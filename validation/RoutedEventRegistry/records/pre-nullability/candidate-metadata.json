@@ -1,0 +1,124 @@
+{
+  "scope": "Public declaration metadata only. No implementation method bodies inspected or executed.",
+  "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+  "sha256": "2D29DD7C9C3326AF505818C63806FA14A0604F3C173DD99648190B7A0B8780F9",
+  "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "types": [
+    {
+      "FullName": "System.Windows.EventManager",
+      "flags": "Public, Abstract, Sealed, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "RegisterRoutedEvent",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent",
+          "parameters": [
+            {
+              "Name": "name",
+              "type": "System.String",
+              "HasDefaultValue": false
+            },
+            {
+              "Name": "routingStrategy",
+              "type": "System.Windows.RoutingStrategy",
+              "HasDefaultValue": false
+            },
+            {
+              "Name": "handlerType",
+              "type": "System.Type",
+              "HasDefaultValue": false
+            },
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "HasDefaultValue": false
+            }
+          ]
+        },
+        {
+          "Name": "GetRoutedEvents",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent[]",
+          "parameters": []
+        },
+        {
+          "Name": "GetRoutedEventsForOwner",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent[]",
+          "parameters": [
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "HasDefaultValue": false
+            }
+          ]
+        }
+      ],
+      "constructors": []
+    },
+    {
+      "FullName": "System.Windows.RoutedEvent",
+      "flags": "Public, Sealed, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "get_Name",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.String",
+          "parameters": []
+        },
+        {
+          "Name": "get_RoutingStrategy",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Windows.RoutingStrategy",
+          "parameters": []
+        },
+        {
+          "Name": "get_HandlerType",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Type",
+          "parameters": []
+        },
+        {
+          "Name": "get_OwnerType",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Type",
+          "parameters": []
+        },
+        {
+          "Name": "AddOwner",
+          "flags": "Public, HideBySig",
+          "returnType": "System.Windows.RoutedEvent",
+          "parameters": [
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "HasDefaultValue": false
+            }
+          ]
+        },
+        {
+          "Name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "returnType": "System.String",
+          "parameters": []
+        }
+      ],
+      "constructors": [
+        [
+          {
+            "Name": "name",
+            "type": "System.String",
+            "HasDefaultValue": false,
+            "defaultValue": null
+          },
+          {
+            "Name": "routingStrategy",
+            "type": "System.Windows.RoutingStrategy",
+            "HasDefaultValue": true,
+            "defaultValue": "1"
+          }
+        ]
+      ]
+    }
+  ]
+}

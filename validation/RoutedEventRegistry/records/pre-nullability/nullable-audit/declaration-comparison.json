@@ -1,0 +1,512 @@
+{
+  "passed": false,
+  "scope": "All matching public EventManager registry methods and RoutedEvent methods/properties; recursive effective read/write nullability, array element states, public names/types/flags/parameter metadata. The additive public constructor is recorded separately and excluded from canonical-member equality.",
+  "reference": [
+    {
+      "FullName": "System.Windows.EventManager",
+      "flags": "Public, Abstract, Sealed, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "GetRoutedEvents",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent[]",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": [],
+              "elementType": null
+            }
+          },
+          "parameters": []
+        },
+        {
+          "Name": "GetRoutedEventsForOwner",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent[]",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": [],
+              "elementType": null
+            }
+          },
+          "parameters": [
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "Unknown",
+                "writeState": "Unknown",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            }
+          ]
+        },
+        {
+          "Name": "RegisterRoutedEvent",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": [
+            {
+              "Name": "name",
+              "type": "System.String",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "Unknown",
+                "writeState": "Unknown",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            },
+            {
+              "Name": "routingStrategy",
+              "type": "System.Windows.RoutingStrategy",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "NotNull",
+                "writeState": "NotNull",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            },
+            {
+              "Name": "handlerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "Unknown",
+                "writeState": "Unknown",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            },
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "Unknown",
+                "writeState": "Unknown",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            }
+          ]
+        }
+      ],
+      "properties": []
+    },
+    {
+      "FullName": "System.Windows.RoutedEvent",
+      "flags": "Public, Sealed, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "AddOwner",
+          "flags": "Public, HideBySig",
+          "returnType": "System.Windows.RoutedEvent",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": [
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "Unknown",
+                "writeState": "Unknown",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            }
+          ]
+        },
+        {
+          "Name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "returnType": "System.String",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_HandlerType",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Type",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_Name",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.String",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_OwnerType",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Type",
+          "returnNullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_RoutingStrategy",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Windows.RoutingStrategy",
+          "returnNullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "HandlerType",
+          "type": "System.Type",
+          "flags": "None",
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        },
+        {
+          "Name": "Name",
+          "type": "System.String",
+          "flags": "None",
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        },
+        {
+          "Name": "OwnerType",
+          "type": "System.Type",
+          "flags": "None",
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        },
+        {
+          "Name": "RoutingStrategy",
+          "type": "System.Windows.RoutingStrategy",
+          "flags": "None",
+          "nullability": {
+            "readState": "NotNull",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "FullName": "System.Windows.EventManager",
+      "flags": "Public, Abstract, Sealed, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "GetRoutedEvents",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent[]",
+          "returnNullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull",
+            "genericTypeArguments": [],
+            "elementType": {
+              "readState": "NotNull",
+              "writeState": "NotNull",
+              "genericTypeArguments": [],
+              "elementType": null
+            }
+          },
+          "parameters": []
+        },
+        {
+          "Name": "GetRoutedEventsForOwner",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent[]",
+          "returnNullability": {
+            "readState": "Nullable",
+            "writeState": "Nullable",
+            "genericTypeArguments": [],
+            "elementType": {
+              "readState": "NotNull",
+              "writeState": "NotNull",
+              "genericTypeArguments": [],
+              "elementType": null
+            }
+          },
+          "parameters": [
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "NotNull",
+                "writeState": "NotNull",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            }
+          ]
+        },
+        {
+          "Name": "RegisterRoutedEvent",
+          "flags": "Public, Static, HideBySig",
+          "returnType": "System.Windows.RoutedEvent",
+          "returnNullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": [
+            {
+              "Name": "name",
+              "type": "System.String",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "NotNull",
+                "writeState": "NotNull",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            },
+            {
+              "Name": "routingStrategy",
+              "type": "System.Windows.RoutingStrategy",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "NotNull",
+                "writeState": "NotNull",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            },
+            {
+              "Name": "handlerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "NotNull",
+                "writeState": "NotNull",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            },
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "NotNull",
+                "writeState": "NotNull",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            }
+          ]
+        }
+      ],
+      "properties": []
+    },
+    {
+      "FullName": "System.Windows.RoutedEvent",
+      "flags": "Public, Sealed, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "AddOwner",
+          "flags": "Public, HideBySig",
+          "returnType": "System.Windows.RoutedEvent",
+          "returnNullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": [
+            {
+              "Name": "ownerType",
+              "type": "System.Type",
+              "flags": "None",
+              "HasDefaultValue": false,
+              "nullability": {
+                "readState": "NotNull",
+                "writeState": "NotNull",
+                "genericTypeArguments": [],
+                "elementType": null
+              }
+            }
+          ]
+        },
+        {
+          "Name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "returnType": "System.String",
+          "returnNullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_HandlerType",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Type",
+          "returnNullability": {
+            "readState": "Nullable",
+            "writeState": "Nullable",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_Name",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.String",
+          "returnNullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_OwnerType",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Type",
+          "returnNullability": {
+            "readState": "Nullable",
+            "writeState": "Nullable",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_RoutingStrategy",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Windows.RoutingStrategy",
+          "returnNullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull",
+            "genericTypeArguments": [],
+            "elementType": null
+          },
+          "parameters": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "HandlerType",
+          "type": "System.Type",
+          "flags": "None",
+          "nullability": {
+            "readState": "Nullable",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        },
+        {
+          "Name": "Name",
+          "type": "System.String",
+          "flags": "None",
+          "nullability": {
+            "readState": "NotNull",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        },
+        {
+          "Name": "OwnerType",
+          "type": "System.Type",
+          "flags": "None",
+          "nullability": {
+            "readState": "Nullable",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        },
+        {
+          "Name": "RoutingStrategy",
+          "type": "System.Windows.RoutingStrategy",
+          "flags": "None",
+          "nullability": {
+            "readState": "NotNull",
+            "writeState": "Unknown",
+            "genericTypeArguments": [],
+            "elementType": null
+          }
+        }
+      ]
+    }
+  ]
+}

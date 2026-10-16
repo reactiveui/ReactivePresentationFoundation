@@ -1,0 +1,29 @@
+{
+  "reference": "Microsoft.WindowsDesktop.App.Ref 10.0.13, PresentationCore public declaration metadata and XML only",
+  "officialRuntime": "Blocked: native official PresentationCore execution unavailable on this Linux host; no runtime parity claim.",
+  "contract": [
+    "Non-null nonempty unique owner-local names",
+    "Defined RoutingStrategy",
+    "Non-null delegate handler type",
+    "Non-null owner type",
+    "GetRoutedEventsForOwner searches base classes and returns null when unmatched",
+    "AddOwner returns the existing event identifier",
+    "ToString equals Name"
+  ],
+  "candidatePolicies": [
+    "Ordinal case-sensitive exact-owner name uniqueness; derived same-name registration is allowed",
+    "Repeated AddOwner for the same identity/type is idempotent; different identity with the same name conflicts",
+    "Queries return independent arrays of unique identities in global registration order",
+    "One lock serializes catalog publication, ownership changes, and query snapshots",
+    "No owner static-constructor forcing",
+    "Arbitrary non-null owner Types are accepted, including value and interface types",
+    "Any Type assignable to Delegate is accepted without imposing handler signatures",
+    "Legacy public constructor creates unregistered synthetic identities with null HandlerType/OwnerType; duplicate names remain accepted; AddOwner rejects synthetic events"
+  ],
+  "excluded": [
+    "Class handler APIs and dispatch",
+    "Generated event registration",
+    "UIElement and event schema edits",
+    "Unrelated full suites and examples"
+  ]
+}

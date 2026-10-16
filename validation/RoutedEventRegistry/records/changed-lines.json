@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.PresentationCore/RoutedEvent.cs",
+      "ranges": [
+        {
+          "start": 11,
+          "end": 22
+        },
+        {
+          "start": 24,
+          "end": 24
+        },
+        {
+          "start": 26,
+          "end": 26
+        },
+        {
+          "start": 30,
+          "end": 56
+        }
+      ]
+    },
+    {
+      "path": "src/RPF.PresentationCore/EventManager.Registry.cs",
+      "ranges": null
+    }
+  ]
+}

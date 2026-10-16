@@ -1,0 +1,33 @@
+{
+  "reference": "Microsoft.WindowsDesktop.App.Ref 10.0.13, PresentationCore public declaration metadata and XML only",
+  "declarationGate": "All matching public EventManager registry methods and RoutedEvent methods/properties compare names, types, flags, parameter metadata, and recursive NullabilityInfoContext effective read/write states, including array elements. Canonical reference slots are Unknown; RoutingStrategy value slots are NotNull.",
+  "annotationRepair": "Scoped annotation directives preserve canonical Unknown states. The additive public constructor retains its original annotations/defaults. A method-scoped SST2306 suppression preserves the XML-required null result without changing behavior.",
+  "priorEvidence": "records/pre-nullability retains the original frozen sources, metadata, tests, coverage, and the pre-repair nullable-audit failure.",
+  "composedInputs": "composed-source-before/after.sha256 and composed-dependencies-before/after.sha256 pin the stable PC/PF source trees and explicit dependency/configuration/generator inputs across the coordinated PC build. The composed binary also contains the separate RoutedEventArgs/UIElement work; registry coverage owns only its two stated product files.",
+  "officialRuntime": "Blocked: native official PresentationCore execution unavailable on this Linux host; no runtime parity claim.",
+  "contract": [
+    "Non-null nonempty unique owner-local names",
+    "Defined RoutingStrategy",
+    "Non-null delegate handler type",
+    "Non-null owner type",
+    "GetRoutedEventsForOwner searches base classes and returns null when unmatched",
+    "AddOwner returns the existing event identifier",
+    "ToString equals Name"
+  ],
+  "candidatePolicies": [
+    "Ordinal case-sensitive exact-owner name uniqueness; derived same-name registration is allowed",
+    "Repeated AddOwner for the same identity/type is idempotent; different identity with the same name conflicts",
+    "Queries return independent arrays of unique identities in global registration order",
+    "One lock serializes catalog publication, ownership changes, and query snapshots",
+    "No owner static-constructor forcing",
+    "Arbitrary non-null owner Types are accepted, including value and interface types",
+    "Any Type assignable to Delegate is accepted without imposing handler signatures",
+    "Legacy public constructor creates unregistered synthetic identities with null HandlerType/OwnerType; duplicate names remain accepted; AddOwner rejects synthetic events"
+  ],
+  "excluded": [
+    "Class handler APIs and dispatch",
+    "Generated event registration",
+    "UIElement and event schema edits",
+    "Unrelated full suites and examples"
+  ]
+}
