@@ -28,6 +28,8 @@ After the current animation, serializer and annotation sections, prioritize thes
 
 The dated queue verifies all 1,557 graph edges and retains absent prerequisites. Existing behavioral gaps and source/SDK caller failures determine bounded implementation sections within that order. Linux metadata inspection does not certify native Windows/macOS behavior or SDK-only conversion of an arbitrary application.
 
+The separate [four-assembly runtime attribute audit](validation/public-runtime-attributes/README.md) supplements reference declarations. It verifies runtime converter/forwarding metadata for TypeExtension and StaticExtension and identifies DependencyProperty's serializer prerequisite. Existing ValueSerializer and IValueSerializerContext declarations, and the BCL-owned ValueSerializerAttribute, already exist; verify and repair their base behavior before dependent serializer work. Internal type names in attributes provide dependency evidence, not an implementation algorithm. The audit's 1,207 raw metadata differences are not missing API counts and do not alter the dated queue.
+
 ## Historical Events planning snapshot
 
 The earlier queue uses the six tested assembly families from the Dispatcher events closure, executed over `36674ea9` and published in `aee78ede`. The [historical inventory receipt](validation/api-parity-inventory-current/README.md) pins all 18 products, 538 producer inputs and the same 22 public reference assemblies. That JSON embeds exact input identities. Its comparison baseline was the `3c60d95` extensibility snapshot, with 373 present names. Subsequent delivery records remain separate: this metadata snapshot is not live functional completion.

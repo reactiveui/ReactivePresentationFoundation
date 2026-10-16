@@ -1,0 +1,281 @@
+--- ../source001/Program.cs	2026-10-16 10:15:45.864365473 +0000
++++ Program.cs	2026-10-16 10:21:41.864028858 +0000
+@@ -85,8 +85,11 @@
+                     {
+                         runtime.TryGetValue(key, out var left);
+                         reference.TryGetValue(key, out var right);
+-                        var equal = left is not null && right is not null && left.Kind == right.Kind && JsonSerializer.Serialize(left.Attributes, Json) == JsonSerializer.Serialize(right.Attributes, Json);
+-                        return new { key, kind = left is null ? "reference-only-declaration" : right is null ? "runtime-only-declaration" : !equal ? "declared-attribute-difference" : left.AccessorAssociation != right.AccessorAssociation ? "accessor-association-difference" : "equal", runtime = left, reference = right };
++                        var attributesEqual = left is not null && right is not null && left.Kind == right.Kind && JsonSerializer.Serialize(left.Attributes, Json) == JsonSerializer.Serialize(right.Attributes, Json);
++                        var scopedSignatureEqual = left is not null && right is not null && left.ScopedSignature == right.ScopedSignature;
++                        var accessorAssociationEqual = left is not null && right is not null && left.AccessorAssociation == right.AccessorAssociation;
++                        return new { key, pairingProjection = "name-only declaration signature; not cross-assembly identity equality", attributesEqual, scopedSignatureEqual, accessorAssociationEqual,
++                            kind = left is null ? "reference-only-declaration" : right is null ? "runtime-only-declaration" : !attributesEqual ? "declared-attribute-difference" : !scopedSignatureEqual ? "scoped-signature-difference" : !accessorAssociationEqual ? "accessor-association-difference" : "equal", runtime = left, reference = right };
+                     }).Where(row => row.kind != "equal").ToArray();
+                     WriteRows(Path.Combine(destination, pair.Runtime.Name + "-runtime.jsonl"), runtime.Values);
+                     WriteRows(Path.Combine(destination, pair.Runtime.Name + "-reference.jsonl"), reference.Values);
+@@ -104,7 +107,7 @@
+                         pair.Runtime.Name, runtimeDeclarations = runtime.Count, referenceDeclarations = reference.Count, differences = differences.Length,
+                         runtimeUndecoded = runtime.Values.Sum(row => row.Attributes.Count(attribute => attribute.Unresolved is not null)),
+                         referenceUndecoded = reference.Values.Sum(row => row.Attributes.Count(attribute => attribute.Unresolved is not null)),
+-                        excluded = pair.Runtime.Exclusions,
++                        runtimeExcluded = pair.Runtime.Exclusions, referenceExcluded = pair.Reference.Exclusions,
+                     });
+                 }
+                 Write(Path.Combine(destination, "summary.json"), new
+@@ -127,7 +130,7 @@
+     private static string Hash(string path) { using var stream = File.OpenRead(path); return Convert.ToHexStringLower(SHA256.HashData(stream)); }
+     private static object ReferenceRow(string source, string declaration, AttributeRow attribute) => new
+     {
+-        source, declaration, attribute.TypeNameReference, attribute.OwnerAssemblyScope, attribute.ConstructorReference,
++        source, declaration, attribute.TypeNameReference, attribute.OwnerAssemblyScope, attribute.ConstructorReference, attribute.ScopedConstructorReference,
+         attribute.Decoded, attribute.Unresolved,
+         // These public attribute contracts accept an explicit string-or-Type dependency.
+         explicitTypeNameArguments = attribute.TypeNameReference is "System.ComponentModel.TypeConverterAttribute" or "System.Windows.Markup.ValueSerializerAttribute" or "System.ComponentModel.Design.Serialization.DesignerSerializerAttribute",
+@@ -141,8 +144,8 @@
+         foreach (var value in values) output.WriteLine(JsonSerializer.Serialize(value, Json));
+     }
+ 
+-    private sealed record Declaration(string Key, string Kind, string SignatureBlob, AttributeRow[] Attributes, string AccessorAssociation);
+-    private sealed record AttributeRow(string TypeNameReference, string OwnerAssemblyScope, string ConstructorReference, string RawBlob, object? Decoded, string? Unresolved);
++    private sealed record Declaration(string Key, string Kind, string SignatureBlob, AttributeRow[] Attributes, string AccessorAssociation, string ScopedSignature);
++    private sealed record AttributeRow(string TypeNameReference, string OwnerAssemblyScope, string ConstructorReference, string ScopedConstructorReference, string RawBlob, object? Decoded, string? Unresolved);
+ 
+     private sealed class Image : IDisposable
+     {
+@@ -150,6 +153,7 @@
+         private readonly PEReader _pe;
+         private readonly MetadataReader _reader;
+         private readonly Names _names;
++        private readonly Names _scopedNames;
+         private readonly Dictionary<TypeDefinitionHandle, bool> _visible = [];
+         internal string Name { get; }
+         internal object Identity { get; }
+@@ -162,30 +166,33 @@
+             _pe = new(_stream, PEStreamOptions.PrefetchMetadata);
+             _reader = _pe.GetMetadataReader();
+             _names = new(_reader);
++            _scopedNames = new(_reader, scoped: true);
+             var assembly = _reader.GetAssemblyDefinition();
+             Name = _reader.GetString(assembly.Name);
+             var token = Convert.ToHexStringLower(SHA1.HashData(_reader.GetBlobBytes(assembly.PublicKey)).TakeLast(8).Reverse().ToArray());
+-            var expectedToken = expected is "System.Xaml" or "WindowsBase" ? "b77a5c561934e089" : "31bf3856ad364e35";
++            var expectedToken = expected == "System.Xaml" ? "b77a5c561934e089" : "31bf3856ad364e35";
++            var culture = assembly.Culture.IsNil ? "" : _reader.GetString(assembly.Culture);
+             var isReference = assembly.GetCustomAttributes().Any(handle => Attribute(handle).TypeNameReference.EndsWith("System.Runtime.CompilerServices.ReferenceAssemblyAttribute", StringComparison.Ordinal));
+-            if (Name != expected || assembly.Version != new Version(10, 0, 0, 0) || token != expectedToken || isReference != reference)
++            if (Name != expected || assembly.Version != new Version(10, 0, 0, 0) || culture.Length != 0 || token != expectedToken || isReference != reference)
+                 throw new InvalidDataException("Asset identity/reference provenance mismatch.");
+-            Identity = new { path, bytes = bytes.Length, sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes)), name = Name, version = assembly.Version.ToString(), token, isReference };
++            Identity = new { path, bytes = bytes.Length, sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes)), name = Name, version = assembly.Version.ToString(), culture = "neutral", token, isReference };
+         }
+ 
+         internal SortedDictionary<string, Declaration> Scan()
+         {
+             var rows = new SortedDictionary<string, Declaration>(StringComparer.Ordinal);
+-            void Add(string key, string kind, CustomAttributeHandleCollection attributes, BlobHandle signature = default, string association = "")
++            void Add(string key, string kind, CustomAttributeHandleCollection attributes, BlobHandle signature = default, string association = "", string scopedSignature = "")
+             {
+-                var values = attributes.Select(Attribute).OrderBy(value => value.TypeNameReference, StringComparer.Ordinal).ThenBy(value => value.OwnerAssemblyScope, StringComparer.Ordinal).ThenBy(value => value.ConstructorReference, StringComparer.Ordinal).ThenBy(value => value.RawBlob, StringComparer.Ordinal).ToArray();
+-                rows.Add(key, new(key, kind, signature.IsNil ? "" : Convert.ToHexStringLower(_reader.GetBlobBytes(signature)), values, association));
++                var values = attributes.Select(Attribute).OrderBy(value => value.TypeNameReference, StringComparer.Ordinal).ThenBy(value => value.OwnerAssemblyScope, StringComparer.Ordinal).ThenBy(value => value.ConstructorReference, StringComparer.Ordinal).ThenBy(value => value.ScopedConstructorReference, StringComparer.Ordinal).ThenBy(value => value.RawBlob, StringComparer.Ordinal).ToArray();
++                rows.Add(key, new(key, kind, signature.IsNil ? "" : Convert.ToHexStringLower(_reader.GetBlobBytes(signature)), values, association, scopedSignature));
+             }
+             foreach (var handle in _reader.TypeDefinitions)
+             {
+                 var type = _reader.GetTypeDefinition(handle);
+                 if (!Visible(handle)) { Exclude("nonpublic-type"); continue; }
+                 var typeName = Name + "::" + _names.Type(handle);
+-                Add(typeName, "type", type.GetCustomAttributes());
++                Add(typeName, "type", type.GetCustomAttributes(), scopedSignature: "base=" + (type.BaseType.IsNil ? "absent" : _scopedNames.Type(type.BaseType))
++                    + ";interfaces=" + string.Join('|', type.GetInterfaceImplementations().Select(value => _scopedNames.Type(_reader.GetInterfaceImplementation(value).Interface))));
+                 Generic(typeName, type.GetGenericParameters());
+                 foreach (var methodHandle in type.GetMethods())
+                 {
+@@ -193,7 +200,7 @@
+                     if (!Accessible(method.Attributes)) { Exclude("nonpublic-method-in-public-type"); continue; }
+                     var signature = method.DecodeSignature(_names, (object?)null);
+                     var key = typeName + "/method:" + _reader.GetString(method.Name) + "`" + signature.GenericParameterCount + "(" + string.Join(',', signature.ParameterTypes) + ")->" + signature.ReturnType + ";call=" + signature.Header.RawValue + ";required=" + signature.RequiredParameterCount;
+-                    Add(key, "method", method.GetCustomAttributes(), method.Signature);
++                    Add(key, "method", method.GetCustomAttributes(), method.Signature, scopedSignature: FormatSignature(method.DecodeSignature(_scopedNames, (object?)null)));
+                     Generic(key, method.GetGenericParameters());
+                     foreach (var parameterHandle in method.GetParameters())
+                     {
+@@ -205,7 +212,7 @@
+                 {
+                     var field = _reader.GetFieldDefinition(fieldHandle);
+                     if (!Accessible(field.Attributes)) { Exclude("nonpublic-field-in-public-type"); continue; }
+-                    Add(typeName + "/field:" + _reader.GetString(field.Name) + ":" + field.DecodeSignature(_names, (object?)null), "field", field.GetCustomAttributes(), field.Signature);
++                    Add(typeName + "/field:" + _reader.GetString(field.Name) + ":" + field.DecodeSignature(_names, (object?)null), "field", field.GetCustomAttributes(), field.Signature, scopedSignature: field.DecodeSignature(_scopedNames, (object?)null));
+                 }
+                 foreach (var propertyHandle in type.GetProperties())
+                 {
+@@ -214,14 +221,14 @@
+                     if (!MethodVisible(accessors.Getter) && !MethodVisible(accessors.Setter) && !accessors.Others.Any(MethodVisible)) { Exclude("nonpublic-property"); continue; }
+                     var signature = property.DecodeSignature(_names, (object?)null);
+                     Add(typeName + "/property:" + _reader.GetString(property.Name) + "(" + string.Join(',', signature.ParameterTypes) + ")->" + signature.ReturnType, "property", property.GetCustomAttributes(), property.Signature,
+-                        "get=" + Accessor(accessors.Getter) + ";set=" + Accessor(accessors.Setter) + ";others=" + string.Join('|', accessors.Others.Select(Accessor)));
++                        "get=" + Accessor(accessors.Getter) + ";set=" + Accessor(accessors.Setter) + ";others=" + string.Join('|', accessors.Others.Select(Accessor)), FormatSignature(property.DecodeSignature(_scopedNames, (object?)null)));
+                 }
+                 foreach (var eventHandle in type.GetEvents())
+                 {
+                     var value = _reader.GetEventDefinition(eventHandle);
+                     var accessors = value.GetAccessors();
+                     if (!MethodVisible(accessors.Adder) && !MethodVisible(accessors.Remover) && !MethodVisible(accessors.Raiser) && !accessors.Others.Any(MethodVisible)) { Exclude("nonpublic-event"); continue; }
+-                    Add(typeName + "/event:" + _reader.GetString(value.Name) + ":" + _names.Type(value.Type), "event", value.GetCustomAttributes(), association:
++                    Add(typeName + "/event:" + _reader.GetString(value.Name) + ":" + _names.Type(value.Type), "event", value.GetCustomAttributes(), scopedSignature: _scopedNames.Type(value.Type), association:
+                         "add=" + Accessor(accessors.Adder) + ";remove=" + Accessor(accessors.Remover) + ";raise=" + Accessor(accessors.Raiser) + ";others=" + string.Join('|', accessors.Others.Select(Accessor)));
+                 }
+             }
+@@ -231,7 +238,7 @@
+                 if (!ExportVisible(handle)) { Exclude("nonpublic-export"); continue; }
+                 // Metadata only; raw export rows remain separate, never an empty TypeDef attribute set.
+                 var key = Name + "::export:" + ExportName(handle);
+-                rows.Add(key, new(key, "exported-type:" + type.Attributes + ":" + ExportTarget(handle), "", [], ""));
++                rows.Add(key, new(key, "exported-type:" + type.Attributes + ":" + ExportTarget(handle), "", [], "", ExportTarget(handle)));
+             }
+             return rows;
+ 
+@@ -251,6 +258,9 @@
+             module = _reader.GetModuleDefinition().GetCustomAttributes().Select(Attribute).ToArray(),
+         };
+ 
++        private static string FormatSignature(MethodSignature<string> signature) => "call=" + signature.Header.RawValue + ";generic=" + signature.GenericParameterCount
++            + ";required=" + signature.RequiredParameterCount + "(" + string.Join(',', signature.ParameterTypes) + ")->" + signature.ReturnType;
++
+         private string Accessor(MethodDefinitionHandle handle)
+         {
+             if (handle.IsNil) return "absent";
+@@ -268,6 +278,7 @@
+             string owner;
+             string ownerScope;
+             string constructor;
++            string scopedConstructor;
+             string? unavailable = null;
+             if (attribute.Constructor.Kind == HandleKind.MemberReference)
+             {
+@@ -275,6 +286,7 @@
+                 owner = _names.Type(member.Parent);
+                 ownerScope = _names.Scope(member.Parent);
+                 constructor = owner + "::" + _reader.GetString(member.Name) + "(" + string.Join(',', member.DecodeMethodSignature(_names, (object?)null).ParameterTypes) + ")";
++                scopedConstructor = ownerScope + "::" + owner + "::" + _reader.GetString(member.Name) + ":" + FormatSignature(member.DecodeMethodSignature(_scopedNames, (object?)null));
+             }
+             else if (attribute.Constructor.Kind == HandleKind.MethodDefinition)
+             {
+@@ -285,9 +297,14 @@
+                 if (!Accessible(method.Attributes) || !Visible(method.GetDeclaringType()))
+                 {
+                     constructor = owner + "::<nonpublic-schema-not-inspected>";
++                    scopedConstructor = ownerScope + "::" + constructor;
+                     unavailable = "Constructor/type is nonpublic; only its referenced type name and raw attribute blob retained.";
+                 }
+-                else constructor = owner + "::" + _reader.GetString(method.Name) + "(" + string.Join(',', method.DecodeSignature(_names, (object?)null).ParameterTypes) + ")";
++                else
++                {
++                    constructor = owner + "::" + _reader.GetString(method.Name) + "(" + string.Join(',', method.DecodeSignature(_names, (object?)null).ParameterTypes) + ")";
++                    scopedConstructor = ownerScope + "::" + owner + "::" + _reader.GetString(method.Name) + ":" + FormatSignature(method.DecodeSignature(_scopedNames, (object?)null));
++                }
+             }
+             else throw new BadImageFormatException("Unexpected attribute constructor handle.");
+             object? decoded = null;
+@@ -305,7 +322,7 @@
+                 catch (Exception error) when (error is BadImageFormatException or NotSupportedException or InvalidOperationException)
+                 { unavailable = error.GetType().Name + ":" + error.Message; }
+             }
+-            return new(owner, ownerScope, constructor, Convert.ToHexStringLower(bytes), decoded, unavailable);
++            return new(owner, ownerScope, constructor, scopedConstructor, Convert.ToHexStringLower(bytes), decoded, unavailable);
+         }
+ 
+         private static object Argument(CustomAttributeTypedArgument<string> argument) => new { argument.Type, value = Value(argument.Value) };
+@@ -347,18 +364,24 @@
+         public void Dispose() { _pe.Dispose(); _stream.Dispose(); }
+     }
+ 
+-    private sealed class Names(MetadataReader reader) : ISignatureTypeProvider<string, object?>, ICustomAttributeTypeProvider<string>
++    private sealed class Names(MetadataReader reader, bool scoped = false) : ISignatureTypeProvider<string, object?>, ICustomAttributeTypeProvider<string>
+     {
+         internal string Scope(EntityHandle handle) => handle.Kind switch
+         {
+-            HandleKind.TypeDefinition => "local:" + reader.GetString(reader.GetAssemblyDefinition().Name),
++            HandleKind.TypeDefinition => LocalScope(),
+             HandleKind.TypeReference => Scope(reader.GetTypeReference((TypeReferenceHandle)handle).ResolutionScope),
+             HandleKind.AssemblyReference => AssemblyScope((AssemblyReferenceHandle)handle),
+-            HandleKind.ModuleDefinition => "local-module:" + reader.GetString(reader.GetModuleDefinition().Name),
++            HandleKind.ModuleDefinition => LocalScope() + "/module:" + reader.GetString(reader.GetModuleDefinition().Name),
+             HandleKind.ModuleReference => "module-reference:" + reader.GetString(reader.GetModuleReference((ModuleReferenceHandle)handle).Name),
+             HandleKind.AssemblyFile => "assembly-file:" + reader.GetString(reader.GetAssemblyFile((AssemblyFileHandle)handle).Name),
+             _ => "unresolved-scope:" + handle.Kind,
+         };
++        private string LocalScope()
++        {
++            var assembly = reader.GetAssemblyDefinition();
++            return "local:" + reader.GetString(assembly.Name) + ", Version=" + assembly.Version + ", Culture=" + (assembly.Culture.IsNil ? "neutral" : reader.GetString(assembly.Culture))
++                + ", PublicKey=" + Convert.ToHexStringLower(reader.GetBlobBytes(assembly.PublicKey)) + ", Flags=" + assembly.Flags;
++        }
+         private string AssemblyScope(AssemblyReferenceHandle handle)
+         {
+             var value = reader.GetAssemblyReference(handle);
+@@ -367,8 +390,8 @@
+         }
+         internal string Type(EntityHandle handle) => handle.Kind switch
+         {
+-            HandleKind.TypeDefinition => Definition((TypeDefinitionHandle)handle),
+-            HandleKind.TypeReference => Reference((TypeReferenceHandle)handle),
++            HandleKind.TypeDefinition => (scoped ? "[" + Scope(handle) + "]" : "") + Definition((TypeDefinitionHandle)handle),
++            HandleKind.TypeReference => (scoped ? "[" + Scope(handle) + "]" : "") + Reference((TypeReferenceHandle)handle),
+             HandleKind.TypeSpecification => reader.GetTypeSpecification((TypeSpecificationHandle)handle).DecodeSignature(this, (object?)null),
+             _ => "<reference:" + handle.Kind + ">",
+         };
+@@ -395,8 +418,8 @@
+         public string GetPointerType(string elementType) => elementType + "*";
+         public string GetPrimitiveType(PrimitiveTypeCode typeCode) => "primitive:" + typeCode;
+         public string GetSZArrayType(string elementType) => elementType + "[]";
+-        public string GetTypeFromDefinition(MetadataReader metadata, TypeDefinitionHandle handle, byte rawTypeKind) => Definition(handle);
+-        public string GetTypeFromReference(MetadataReader metadata, TypeReferenceHandle handle, byte rawTypeKind) => Reference(handle);
++        public string GetTypeFromDefinition(MetadataReader metadata, TypeDefinitionHandle handle, byte rawTypeKind) => (scoped ? "kind=" + rawTypeKind + ":" : "") + Type(handle);
++        public string GetTypeFromReference(MetadataReader metadata, TypeReferenceHandle handle, byte rawTypeKind) => (scoped ? "kind=" + rawTypeKind + ":" : "") + Type(handle);
+         public string GetTypeFromSpecification(MetadataReader metadata, object? genericContext, TypeSpecificationHandle handle, byte rawTypeKind) => Type(handle);
+         public string GetSystemType() => "System.Type";
+         public bool IsSystemType(string type) => type == "System.Type";
+--- ../source001/ALLOWLIST.json	2026-10-16 10:15:15.992708895 +0000
++++ ALLOWLIST.json	2026-10-16 10:21:21.128274454 +0000
+@@ -8,6 +8,14 @@
+     "runtimes/win-x64/lib/net10.0/System.Xaml.dll"
+   ],
+   "referenceDirectory": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0",
++  "expectedVersion": "10.0.0.0",
++  "expectedCulture": "neutral",
++  "expectedPublicKeyToken": {
++    "WindowsBase": "31bf3856ad364e35",
++    "PresentationCore": "31bf3856ad364e35",
++    "PresentationFramework": "31bf3856ad364e35",
++    "System.Xaml": "b77a5c561934e089"
++  },
+   "referenceSha256": {
+     "WindowsBase": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+     "PresentationCore": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+--- ../source001/README.md	2026-10-16 10:15:47.072351602 +0000
++++ README.md	2026-10-16 10:21:21.728267226 +0000
+@@ -1,4 +1,4 @@
+-# Public runtime attribute inventory utility: SOURCE001
++# Public runtime attribute inventory utility: SOURCE002
+ 
+ Uncompiled source proposal under approved PLAN.md d2d39a28b54d7aa7ae81c78a6c3ee6c2859ce551f651b51f3d68312e7a51443e. Root must review this source, config and allowlist before any compiler or asset preflight/scan. No executable, package extraction, asset metadata scan, assembly execution, new download or product change has occurred for this proposal.
+ 
+@@ -12,6 +12,8 @@
+ 
+ Attribute blobs (1MiB cap) retain raw bytes, owner assembly scope, constructor overload and decoded primitive/string/System.Type/array values where supported. Enum underlying schemas are deliberately unresolved, even when a separate public schema could later be admitted. Their complete raw blobs/reasons remain visible; this is partial decoding, not complete semantic interpretation. Internal attribute schemas similarly remain unresolved. Explicit TypeConverter/ValueSerializer/DesignerSerializer argument contracts and TypeForwardedFrom serialized assembly identity are tagged without following type-name strings. No broad Nullable/compiler-attribute or assembly-version normalization exists.
+ 
+-Declaration pairing uses own assembly name, full nested owner name, complete method/property/field signature (including modifiers, generic arity and calling convention) and parameter position. Accessor associations are recorded and compared separately. Signature blobs are diagnostic only because reference/runtime token RIDs differ. This is a declared attribute inventory, not a complete CLR API-shape comparison: it does not compare all flags/defaults/layout or calculate effective NRT, inherited attributes, TypeDescriptor merges, converter behavior or parity percentages. External assembly scopes on attribute types are retained raw; declaration signature names are not a cross-assembly type-equivalence proof. Non-scanned WindowsDesktop assemblies are explicitly outside this four-asset scope.
++Declaration pairing is an explicitly labeled NAME-ONLY projection using own assembly name, full nested owner name, complete method/property/field signature (including modifiers, generic arity and calling convention) and parameter position. A separate raw scope-qualified signature is retained and compared, including every referenced type's assembly scope/identity, local public-key identity, nested scope, modifiers and class/value-type signature kind. Types additionally record raw scoped base/interface references. An assembly-scope mismatch therefore emits a difference even when the name-only pairing matches; the three equality predicates are explicit. Attribute constructor signatures likewise retain both name-only and raw scope-qualified forms, and the raw form participates in attribute comparison. Accessor associations are recorded and compared separately. Signature blobs are diagnostic only because reference/runtime token RIDs differ. This is a declared attribute inventory, not a complete CLR API-shape comparison: it does not compare all flags/defaults/layout or calculate effective NRT, inherited attributes, TypeDescriptor merges, converter behavior or parity percentages. Raw scopes are not normalized into cross-assembly type equivalence. Non-scanned WindowsDesktop assemblies are explicitly outside this four-asset scope.
++
++SOURCE002 preserves SOURCE001 unchanged. Root review corrected the original draft's mistaken WindowsBase b77 token to 31bf (System.Xaml alone uses b77); all assets additionally require neutral culture and version10.0.0.0. The existing official-manifest001 receipt, not a new asset read, supplies that correction. SOURCE002 also adds the raw scoped signatures described above and separate runtime/reference exclusion counts. Exact changes are in source001-to002.diff. Both revisions remain uncompiled and unexecuted.
+ 
+ Future admission sequence remains root-owned: tiny compile and actual input guard; System.Xaml preflight/scan and known Static/Type attribute sanity review; accessibility/exclusion/raw completeness review; only then the remaining three selected assets. Raw output size/coverage and unresolved counts are unknown. Results require separate interpretation before any worklist or product authoring. No implementation algorithm, native Windows behavior or performance claim follows from an attribute reference.
+--- ../source001/prior-provenance-receipts.sha256	2026-10-16 10:16:07.531652729 +0000
++++ prior-provenance-receipts.sha256	2026-10-16 10:21:42.084026205 +0000
+@@ -2,3 +2,4 @@
+ 7ec71e435b06b966000cb3222240014c588f22f0591b8cb2ea6865110872c6f1  /dev/shm/rpf-namespace-oracle-feasibility/acquisition/signature.txt
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /dev/shm/rpf-namespace-oracle-feasibility/acquisition/signature.stderr.txt
+ 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  /dev/shm/rpf-namespace-oracle-feasibility/acquisition/signature.exit
++209d2813a85b46d7289acad9ea08b7305955bbcb5f102487dee812e22053f5d2  /dev/shm/rpf-group-description-official-oracle/records/official-manifest001.json

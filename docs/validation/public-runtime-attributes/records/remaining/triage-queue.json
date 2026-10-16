@@ -1,0 +1,71 @@
+{
+  "scope": "Declared runtime-only converter/serializer payloads versus matching public reference rows across exactly four assets. Priority reflects existing RPF API/source presence, not implementation admission.",
+  "queue": [
+    {
+      "priority": 1,
+      "owner": "System.Windows.DependencyProperty",
+      "assembly": "WindowsBase",
+      "rpfPresence": "Existing public source /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/DependencyProperty.cs",
+      "attribute": "System.Windows.Markup.ValueSerializerAttribute",
+      "dependency": "System.Windows.DependencyPropertyValueSerializer",
+      "evidence": {
+        "key": "WindowsBase::System.Windows.DependencyProperty",
+        "pairingProjection": "name-only declaration signature; not cross-assembly identity equality",
+        "kind": "declared-attribute-difference",
+        "attributes": [
+          {
+            "TypeNameReference": "System.Windows.Markup.ValueSerializerAttribute",
+            "OwnerAssemblyScope": "System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyOrToken=b03f5f7f11d50a3a, Flags=0",
+            "ConstructorReference": "System.Windows.Markup.ValueSerializerAttribute::.ctor(System.Type)",
+            "ScopedConstructorReference": "System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyOrToken=b03f5f7f11d50a3a, Flags=0::System.Windows.Markup.ValueSerializerAttribute::.ctor:call=32;generic=0;required=1(kind=18:[System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyOrToken=b03f5f7f11d50a3a, Flags=0]System.Type)->primitive:Void",
+            "RawBlob": "01003053797374656d2e57696e646f77732e446570656e64656e637950726f706572747956616c756553657269616c697a65720000",
+            "Decoded": {
+              "fixedArguments": [
+                {
+                  "Type": "System.Type",
+                  "value": "serialized-type:System.Windows.DependencyPropertyValueSerializer"
+                }
+              ],
+              "namedArguments": []
+            },
+            "Unresolved": null
+          }
+        ]
+      },
+      "next": "Public reference/XML and public runtime behavior admission for serializer before any implementation/attribute attachment. Existing DependencyPropertyConverter string is ALREADY present in public ref and is not this new omission."
+    },
+    {
+      "priority": 2,
+      "owner": "System.Windows.Markup.TypeExtension",
+      "assembly": "System.Xaml",
+      "rpfPresence": "Separate in-flight new class/converter owner api_priority_worklist; absent from published source at pilot time",
+      "attribute": "TypeConverter + TypeForwardedFrom",
+      "dependency": "System.Windows.Markup.TypeExtensionConverter",
+      "next": "Already admitted runtime repair; avoid duplicate authoring."
+    },
+    {
+      "priority": 3,
+      "owner": "System.Windows.Markup.StaticExtension",
+      "assembly": "System.Xaml",
+      "rpfPresence": "No exact public class source found in selected published SX tree at pilot time",
+      "attribute": "TypeConverter + TypeForwardedFrom",
+      "dependency": "System.Windows.Markup.StaticExtensionConverter",
+      "next": "Separate class/algorithm public-contract admission; name reference does not specify converter behavior."
+    },
+    {
+      "priority": 4,
+      "owner": "System.Windows.Markup.PropertyDefinition.Type",
+      "assembly": "System.Xaml",
+      "rpfPresence": "No exact PropertyDefinition class source found in selected published SX tree at pilot time",
+      "attribute": "TypeConverter",
+      "dependency": "System.Xaml.Schema.XamlTypeTypeConverter",
+      "next": "Schema/type prerequisite branch remains separate; do not inspect internal converter schema or infer algorithm."
+    }
+  ],
+  "sharedRuntimeIdentity": {
+    "owner": "System.Windows.Markup.MarkupExtension",
+    "attribute": "TypeForwardedFrom(WindowsBase4.0.0.0/token31bf)",
+    "status": "Existing public base; separate TypeExtension runtime repair owns sole attribute edit."
+  },
+  "limits": "PresentationCore/PresentationFramework add no new TypeConverter/ValueSerializer/DesignerSerializer payloads beyond their public refs under this comparison; this does not establish RPF implementation coverage or inherited/runtime behavior. No worklist or product edit."
+}

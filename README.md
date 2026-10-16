@@ -16,6 +16,8 @@ RPF is a cross-platform reactive UI framework. Its compatibility goal is to run 
 
 The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.md) at `f71c0be1` finds 380 of 2,428 pinned WPF type identities present, with 2,048 absent. It records 5,227 SDK-signature and 4,928 stricter declaration matches among 37,100 reference rows. These declaration counts include accessors and do not measure functional completion. The [inheritance-ordered work list](docs/api-parity-worklist.md) links the dated queue, remaining base contracts and separate implementation evidence.
 
+A separate [runtime attribute audit](docs/validation/public-runtime-attributes/README.md), with a C# metadata utility, checks compatibility metadata omitted by public reference assemblies. It identifies converter and serializer prerequisites for the base-first work list. Its metadata differences do not change the dated API counts or establish functional parity.
+
 ## Guide contents
 
 - [Get started](#get-started)
