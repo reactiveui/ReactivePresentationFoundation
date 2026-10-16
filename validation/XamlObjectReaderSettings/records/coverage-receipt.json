@@ -1,0 +1,50 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/xaml-object-reader-settings-v2-root-product/coverage/coverage.cobertura.xml",
+  "reportSha256": "1174FC0761D0F19DA19E05647C2BABDB3D4F3C3519C2A86FDD6EA80FA5E18B64",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 4,
+    "total": 4,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlObjectReaderSettings.cs",
+      "sourceSha256": "A3232941C28CC33E7A6A40829841CFC2052F7B32B4CDB6FA314183E685783DDC",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 14,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 16,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 22,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 23,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

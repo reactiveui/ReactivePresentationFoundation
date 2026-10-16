@@ -1,0 +1,4 @@
+a3232941c28cc33e7a6a40829841cfc2052f7b32b4cdb6fa314183e685783ddc  src/RPF.System.Xaml/XamlObjectReaderSettings.cs
+0a10d82e49cb86e4e0dc08db7c96a83881ad6164675a5e68499fdf887eb30cf0  validation/XamlObjectReaderSettings/SourceModule/bin/Release/net10.0/System.Xaml.dll
+b3afa6a303197b0009995c8081b74261e8ab522241468c8dd67d62307f6146de  validation/XamlObjectReaderSettings/SourceModule/bin/Release/net10.0/System.Xaml.pdb
+dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48  artifacts/reference-extension-oracle/System.Xaml.dll

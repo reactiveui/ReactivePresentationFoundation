@@ -1,0 +1,3915 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "properties": [
+    "AllowProtectedMembersOnRoot",
+    "BaseUri",
+    "IgnoreUidsOnPropertyElements",
+    "LocalAssembly",
+    "ProvideLineInfo",
+    "RequireExplicitContentVisibility",
+    "ValuesMustBeString"
+  ],
+  "rows": [
+    {
+      "name": "defaults",
+      "state": [
+        false,
+        null,
+        false,
+        null,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "null-base-copy",
+      "state": [
+        false,
+        null,
+        false,
+        null,
+        false,
+        false
+      ]
+    },
+    {
+      "baseCopy": false,
+      "count": 1,
+      "name": "declared-constructors",
+      "objectCopy": false
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 0,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 0,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 1,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 1,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 2,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 2,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 3,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 3,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 4,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 4,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 5,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 5,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 6,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 6,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 7,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 7,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 8,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 8,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 9,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 9,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 10,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 10,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 11,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 11,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 12,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 12,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 13,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 13,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 14,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 14,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 15,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 15,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 16,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 16,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 17,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 17,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 18,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 18,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 19,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 19,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 20,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 20,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 21,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 21,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 22,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 22,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 23,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 23,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 24,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 24,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 25,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 25,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 26,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 26,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 27,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 27,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 28,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 28,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 29,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 29,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 30,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 30,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 31,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": null,
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "relative/../path?x=1",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "https://example.test/base?q=1#fragment",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": null,
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "assemblyIdentity": true,
+      "equal": true,
+      "isolated": true,
+      "local": "System.Xaml",
+      "mask": 31,
+      "name": "base-copy",
+      "uri": "",
+      "uriIdentity": true
+    },
+    {
+      "name": "derived-base-copy",
+      "source": [
+        false,
+        null,
+        false,
+        null,
+        true,
+        true,
+        false
+      ],
+      "state": [
+        false,
+        null,
+        false,
+        null,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "independent-default",
+      "state": [
+        false,
+        null,
+        false,
+        null,
+        false,
+        false,
+        false
+      ]
+    }
+  ]
+}
