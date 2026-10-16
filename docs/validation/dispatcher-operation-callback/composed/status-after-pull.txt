@@ -1,0 +1,5 @@
+ M src/RPF.WindowsBase.Facade/TypeForwarders.cs
+?? docs/dispatcher-operation-callback.md
+?? src/RPF.WindowsBase/DispatcherOperationCallback.cs
+?? tests/RPF.WindowsBase.Tests/DispatcherOperationCallbackTests.cs
+?? validation/DispatcherOperationCallback/

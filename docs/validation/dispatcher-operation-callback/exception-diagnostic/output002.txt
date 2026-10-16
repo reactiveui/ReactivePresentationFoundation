@@ -1,0 +1,28 @@
+Task=Faulted; System.AggregateException: One or more errors occurred. (Exception has been thrown by the target of an invocation.)
+ ---> System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.InvalidOperationException: queued callback failure
+   at Program.<>c__DisplayClass0_0.<<Main>$>b__1(Object arg) in /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/exception-diagnostic/Program.cs:line 6
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   --- End of inner exception stack trace ---
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Windows.Threading.Dispatcher.<>c__DisplayClass43_0.<BeginInvoke>b__0() in /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase/Dispatcher.cs:line 166
+   at System.Windows.Threading.DispatcherDelegateOperation.InvokeDelegateCore() in /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase/DispatcherDelegateOperation.cs:line 23
+   at System.Windows.Threading.DispatcherOperation.Execute() in /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase/DispatcherOperation.cs:line 192
+   --- End of inner exception stack trace ---
+Routed=System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+ ---> System.InvalidOperationException: queued callback failure
+   at Program.<>c__DisplayClass0_0.<<Main>$>b__1(Object arg) in /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/exception-diagnostic/Program.cs:line 6
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   --- End of inner exception stack trace ---
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Windows.Threading.Dispatcher.<>c__DisplayClass43_0.<BeginInvoke>b__0() in /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase/Dispatcher.cs:line 166
+   at System.Windows.Threading.DispatcherDelegateOperation.InvokeDelegateCore() in /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase/DispatcherDelegateOperation.cs:line 23
+   at System.Windows.Threading.DispatcherOperation.Execute() in /tmp/rpf-dispatcher-operation-callback/src/RPF.WindowsBase/DispatcherOperation.cs:line 192
+TaskBase=False
+RoutedBase=True

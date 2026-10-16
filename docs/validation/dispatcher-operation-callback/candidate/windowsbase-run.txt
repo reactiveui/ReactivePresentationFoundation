@@ -1,0 +1,20 @@
+failed QueuedFailureUsesExistingTaskAndExceptionRoute (13ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(ReferenceEquals(taskFault?.GetBaseException(), expected)).IsTrue()
+    at RPF.WindowsBase.Tests.DispatcherOperationCallbackTests.QueuedFailureUsesExistingTaskAndExceptionRoute() in /tmp/rpf-dispatcher-operation-callback/tests/RPF.WindowsBase.Tests/DispatcherOperationCallbackTests.cs:159
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/candidate/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/candidate/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 319
+  failed: 1
+  succeeded: 318
+  skipped: 0
+  duration: 1s 167ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/candidate/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+

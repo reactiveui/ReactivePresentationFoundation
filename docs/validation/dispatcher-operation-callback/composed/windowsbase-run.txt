@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/composed/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/composed/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 326
+  failed: 0
+  succeeded: 326
+  skipped: 0
+  duration: 1s 816ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/composed/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+

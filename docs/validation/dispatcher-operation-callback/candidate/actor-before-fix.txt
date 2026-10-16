@@ -1,0 +1,1 @@
+No actor DLL exists after failed build002 in this fresh sparse worktree. No before-actor hash can honestly be recorded. The exact failed source/log/exit and corrected source are guarded separately; the successful actor is hashed before any execution.

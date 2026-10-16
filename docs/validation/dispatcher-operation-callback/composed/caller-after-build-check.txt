@@ -1,0 +1,2 @@
+validation/DispatcherOperationCallback/Shared/Caller.cs: OK
+artifacts/dispatcher-operation-callback/p2-before/runtime/Genuine.dll: OK

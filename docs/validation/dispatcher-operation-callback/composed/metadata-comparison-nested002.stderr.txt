@@ -1,0 +1,6 @@
+Unhandled exception. System.InvalidOperationException: Expected an assembly-scoped forwarder.
+   at Program.<>c__DisplayClass0_0.<<Main>$>b__7(ExportedTypeHandle handle) in /tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Compare/Program.cs:line 47
+   at System.Linq.Enumerable.IEnumerableSelectIterator`2.ToArray()
+   at System.Linq.Enumerable.OrderedIterator`1.ToArray()
+   at Program.<<Main>$>g__Forwarders|0_6(String path) in /tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Compare/Program.cs:line 44
+   at Program.<Main>$(String[] args) in /tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Compare/Program.cs:line 19

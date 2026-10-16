@@ -1,0 +1,5 @@
+8716240e6903c6199b820d3bab6d2d41d60d258d7a094b73ba8a928ea5ae19b3  /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/runtime002/windowsbase-runtime/RPF.WindowsBase.Tests.dll
+a7fae816b128625a5fe9712f4f5cb0e1eb7cef0567f5fdada1fe0b8816837d97  /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/runtime002/presentation-runtime/RPF.Presentation.Tests.dll
+57920f97adde693eb5b72f3bbf3b43534c4a35960187c82d9ceb81888c93f835  /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/runtime002/skia-runtime/RPF.Wpf.Skia.Tests.dll
+d0e936e2610aa4d67603dc950b731e30b602d687da22529eaac5c3b0598def7b  /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/runtime002/probe-runtime/Lifetime.dll
+d7130192a9c333fdcdb5cdf91110419c32f8408bed29da44805b83de84b6dfec  /tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/runtime002/probe-runtime/Measurements.dll

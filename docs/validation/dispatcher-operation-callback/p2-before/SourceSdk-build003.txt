@@ -1,0 +1,21 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(18,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(21,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(29,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(39,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(46,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+
+Build FAILED.
+
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(18,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(21,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(29,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(39,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs(46,9): error CS0246: The type or namespace name 'DispatcherOperationCallback' could not be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj]
+    0 Warning(s)
+    5 Error(s)
+
+Time Elapsed 00:00:03.34

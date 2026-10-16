@@ -1,0 +1,4 @@
+/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/exception-diagnostic/Program.cs(12,49): error CA1508: 'routed' is always 'null'. Remove or refactor the condition(s) to avoid dead code. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1508) [/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/exception-diagnostic/Measurements.csproj]
+/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/exception-diagnostic/Program.cs(12,33): error CA1508: 'ReferenceEquals(routed?.GetBaseException(),expected)' is always 'false'. Remove or refactor the condition(s) to avoid dead code. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1508) [/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/exception-diagnostic/Measurements.csproj]
+
+The build failed. Fix the build errors and run again.

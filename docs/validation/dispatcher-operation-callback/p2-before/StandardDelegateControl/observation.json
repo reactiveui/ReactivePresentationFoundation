@@ -1,0 +1,34 @@
+{
+  "passed": false,
+  "marker": 31,
+  "fixture": "/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/p2-before/runtime/Genuine.dll",
+  "fixtureSha256Before": "9f2a3fdc6ab41fb7bd5e22fac28f8aca3f9588ba26fed9b87340f639256a5486",
+  "fixtureSha256After": "9f2a3fdc6ab41fb7bd5e22fac28f8aca3f9588ba26fed9b87340f639256a5486",
+  "entryType": "DispatcherOperationCallbackFixture.Caller",
+  "method": "StandardDelegateControl",
+  "error": null,
+  "expectedWindowsBase": "/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/p2-before/runtime/RPF.WindowsBase.dll",
+  "expectedWindowsBaseHash": "9b79302ab97255142fb6ea036f5b48977afb25f10ca8aa80bdd75d3c75c4820b",
+  "actualPrivateWindowsBase": false,
+  "observedActorsDuringRun": [
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/p2-before/runtime/RPF.Wpf.Compatibility.dll",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "ContextName": "Default",
+      "IsDefaultContext": true
+    }
+  ],
+  "observerFailures": [],
+  "postRunActors": [
+    {
+      "context": "Default",
+      "isDefaultContext": true,
+      "identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-dispatcher-operation-callback/artifacts/dispatcher-operation-callback/p2-before/runtime/RPF.Wpf.Compatibility.dll",
+      "sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"
+    }
+  ],
+  "scope": "One unchanged caller entry through real WpfCompatibilityHost; exact private WindowsBase path, hash and nondefault context required. PresentationFramework need not load for a pure static WindowsBase call; no Microsoft runtime or native UI claim."
+}

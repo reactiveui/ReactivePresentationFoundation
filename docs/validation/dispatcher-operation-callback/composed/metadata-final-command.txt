@@ -1,0 +1,2 @@
+DOTNET_GCHeapHardLimit=30000000 dotnet validation/DispatcherOperationCallback/Compare/bin/Release/net11.0/Compare.dll artifacts/dispatcher-operation-callback/composed/metadata.jsonl artifacts/dispatcher-operation-callback/composed/TypeForwarders-before.cs src/RPF.WindowsBase.Facade/TypeForwarders.cs /tmp/rpf-visual-ancestry-root/products/WindowsBase.dll artifacts/dispatcher-operation-callback/composed/products/WindowsBase.dll
+Actual persisted numeric exit: 0. The earlier final-tiny script's net10 invocation failure is preserved separately.

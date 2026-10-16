@@ -1,0 +1,15 @@
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Compare/Compare.csproj: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Compare/Program.cs: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Directory.Build.props: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Directory.Build.targets: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Genuine/Genuine.csproj: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Lifetime/Lifetime.csproj: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Lifetime/Program.cs: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Measurements/Measurements.csproj: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Measurements/Program.cs: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Metadata/Metadata.csproj: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Metadata/Program.cs: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Observer/Observer.csproj: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Observer/Program.cs: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/Shared/Caller.cs: OK
+/tmp/rpf-dispatcher-operation-callback/validation/DispatcherOperationCallback/SourceSdk/SourceSdk.csproj: OK

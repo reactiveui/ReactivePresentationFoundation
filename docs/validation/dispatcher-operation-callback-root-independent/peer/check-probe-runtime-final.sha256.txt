@@ -1,0 +1,12 @@
+Lifetime.deps.json: OK
+Lifetime.dll: OK
+Lifetime.runtimeconfig.json: OK
+Measurements.deps.json: OK
+Measurements.dll: OK
+Measurements.runtimeconfig.json: OK
+PresentationCore.dll: OK
+PresentationFramework.dll: OK
+RPF.Core.dll: OK
+RPF.WindowsBase.dll: OK
+System.Xaml.dll: OK
+WindowsBase.dll: OK
