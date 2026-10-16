@@ -1,0 +1,1196 @@
+{
+  "callerPath": "/workspace/ReactivePresentationFoundation/validation/GridDefinitionValidation/GenuineCaller/bin/Release/net10.0/GridDefinitionValidation.GenuineCaller.dll",
+  "callerSha256": "4035511aad0984243641a9202580ca869a93aab75df7e49c937f78294b2bafdd",
+  "actorPath": "/workspace/ReactivePresentationFoundation/artifacts/font-converters-composed-v6/actor/PresentationFramework.dll",
+  "actorSha256": "faf347a65a1d712f7915adf2b8a809c6119d400b4e562fcceb72a26430aa8e19",
+  "outcome": {
+    "rows": [
+      {
+        "id": "row/default",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/-1/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-1/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-1/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-1/Pixel/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "row/-1/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Star/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "row/-1/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/-5E-324/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-5E-324/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-5E-324/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-5E-324/Pixel/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "row/-5E-324/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Star/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "row/-5E-324/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/-0/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-0/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-0/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/-0/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/-0/Pixel/clr",
+        "result": "-0",
+        "error": null
+      },
+      {
+        "id": "row/-0/Pixel/set",
+        "result": "-0",
+        "error": null
+      },
+      {
+        "id": "row/-0/Pixel/current",
+        "result": "-0",
+        "error": null
+      },
+      {
+        "id": "row/-0/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/-0/Star/clr",
+        "result": "-0*",
+        "error": null
+      },
+      {
+        "id": "row/-0/Star/set",
+        "result": "-0*",
+        "error": null
+      },
+      {
+        "id": "row/-0/Star/current",
+        "result": "-0*",
+        "error": null
+      },
+      {
+        "id": "row/0/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/0/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/0/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/0/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/0/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/0/Pixel/clr",
+        "result": "0",
+        "error": null
+      },
+      {
+        "id": "row/0/Pixel/set",
+        "result": "0",
+        "error": null
+      },
+      {
+        "id": "row/0/Pixel/current",
+        "result": "0",
+        "error": null
+      },
+      {
+        "id": "row/0/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/0/Star/clr",
+        "result": "0*",
+        "error": null
+      },
+      {
+        "id": "row/0/Star/set",
+        "result": "0*",
+        "error": null
+      },
+      {
+        "id": "row/0/Star/current",
+        "result": "0*",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Pixel/clr",
+        "result": "5E-324",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Pixel/set",
+        "result": "5E-324",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Pixel/current",
+        "result": "5E-324",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Star/clr",
+        "result": "5E-324*",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Star/set",
+        "result": "5E-324*",
+        "error": null
+      },
+      {
+        "id": "row/5E-324/Star/current",
+        "result": "5E-324*",
+        "error": null
+      },
+      {
+        "id": "row/1/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/1/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/1/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/1/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/1/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/1/Pixel/clr",
+        "result": "1",
+        "error": null
+      },
+      {
+        "id": "row/1/Pixel/set",
+        "result": "1",
+        "error": null
+      },
+      {
+        "id": "row/1/Pixel/current",
+        "result": "1",
+        "error": null
+      },
+      {
+        "id": "row/1/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/1/Star/clr",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "row/1/Star/set",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "row/1/Star/current",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/clr",
+        "result": "1.7976931348623157E\u002B308",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/set",
+        "result": "1.7976931348623157E\u002B308",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/current",
+        "result": "1.7976931348623157E\u002B308",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/clr",
+        "result": "1.7976931348623157E\u002B308*",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/set",
+        "result": "1.7976931348623157E\u002B308*",
+        "error": null
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/current",
+        "result": "1.7976931348623157E\u002B308*",
+        "error": null
+      },
+      {
+        "id": "column/default",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/-1/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-1/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-1/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-1/Pixel/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "column/-1/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Star/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "column/-1/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/-5E-324/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-5E-324/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-5E-324/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-5E-324/Pixel/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "column/-5E-324/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Star/valid",
+        "result": false,
+        "error": null
+      },
+      {
+        "id": "column/-5E-324/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.ArgumentException",
+            "Message": "The value fails dependency-property validation. (Parameter \u0027value\u0027)",
+            "parameter": "value"
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/-0/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-0/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-0/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/-0/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/-0/Pixel/clr",
+        "result": "-0",
+        "error": null
+      },
+      {
+        "id": "column/-0/Pixel/set",
+        "result": "-0",
+        "error": null
+      },
+      {
+        "id": "column/-0/Pixel/current",
+        "result": "-0",
+        "error": null
+      },
+      {
+        "id": "column/-0/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/-0/Star/clr",
+        "result": "-0*",
+        "error": null
+      },
+      {
+        "id": "column/-0/Star/set",
+        "result": "-0*",
+        "error": null
+      },
+      {
+        "id": "column/-0/Star/current",
+        "result": "-0*",
+        "error": null
+      },
+      {
+        "id": "column/0/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/0/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/0/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/0/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/0/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/0/Pixel/clr",
+        "result": "0",
+        "error": null
+      },
+      {
+        "id": "column/0/Pixel/set",
+        "result": "0",
+        "error": null
+      },
+      {
+        "id": "column/0/Pixel/current",
+        "result": "0",
+        "error": null
+      },
+      {
+        "id": "column/0/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/0/Star/clr",
+        "result": "0*",
+        "error": null
+      },
+      {
+        "id": "column/0/Star/set",
+        "result": "0*",
+        "error": null
+      },
+      {
+        "id": "column/0/Star/current",
+        "result": "0*",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Pixel/clr",
+        "result": "5E-324",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Pixel/set",
+        "result": "5E-324",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Pixel/current",
+        "result": "5E-324",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Star/clr",
+        "result": "5E-324*",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Star/set",
+        "result": "5E-324*",
+        "error": null
+      },
+      {
+        "id": "column/5E-324/Star/current",
+        "result": "5E-324*",
+        "error": null
+      },
+      {
+        "id": "column/1/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/1/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/1/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/1/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/1/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/1/Pixel/clr",
+        "result": "1",
+        "error": null
+      },
+      {
+        "id": "column/1/Pixel/set",
+        "result": "1",
+        "error": null
+      },
+      {
+        "id": "column/1/Pixel/current",
+        "result": "1",
+        "error": null
+      },
+      {
+        "id": "column/1/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/1/Star/clr",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "column/1/Star/set",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "column/1/Star/current",
+        "result": "*",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/clr",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/set",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/current",
+        "result": "Auto",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/clr",
+        "result": "1.7976931348623157E\u002B308",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/set",
+        "result": "1.7976931348623157E\u002B308",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/current",
+        "result": "1.7976931348623157E\u002B308",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/valid",
+        "result": true,
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/clr",
+        "result": "1.7976931348623157E\u002B308*",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/set",
+        "result": "1.7976931348623157E\u002B308*",
+        "error": null
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/current",
+        "result": "1.7976931348623157E\u002B308*",
+        "error": null
+      }
+    ]
+  }
+}

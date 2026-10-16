@@ -1,0 +1,9 @@
+{
+  "actorPath": "/workspace/ReactivePresentationFoundation/validation/GridDefinitionValidation/bin/baseline-execution/PresentationFramework.dll",
+  "mvid": "c5f4d77c-1cc4-4f1f-962f-207c985eb545",
+  "loadedSha256": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+  "originalSha256": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+  "coverage": "0",
+  "callerPath": "/workspace/ReactivePresentationFoundation/validation/GridDefinitionValidation/bin/baseline-execution/GridDefinitionValidation.GenuineCaller.dll",
+  "callerSha256": "4035511aad0984243641a9202580ca869a93aab75df7e49c937f78294b2bafdd"
+}

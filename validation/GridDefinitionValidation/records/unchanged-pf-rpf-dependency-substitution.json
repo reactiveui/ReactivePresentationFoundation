@@ -1,0 +1,3114 @@
+{
+  "callerPath": "/workspace/ReactivePresentationFoundation/validation/GridDefinitionValidation/GenuineCaller/bin/Release/net10.0/GridDefinitionValidation.GenuineCaller.dll",
+  "callerSha256": "4035511aad0984243641a9202580ca869a93aab75df7e49c937f78294b2bafdd",
+  "actorPath": "/workspace/ReactivePresentationFoundation/validation/GridDefinitionValidation/hybrid-unchanged-presentationframework-rpf-dependencies/PresentationFramework.dll",
+  "actorSha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+  "outcome": {
+    "rows": [
+      {
+        "id": "row/default",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1.7976931348623157E\u002B308/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-1/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-5E-324/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/-0/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/0/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/5E-324/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.RowDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "row/1.7976931348623157E\u002B308/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/default",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1.7976931348623157E\u002B308/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-1/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-5E-324/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/-0/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/0/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/5E-324/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Auto/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Pixel/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/valid",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.ColumnDefinition\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingFieldException",
+            "Message": "Field not found: \u0027System.Windows.PropertyMetadata._flags\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/clr",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/set",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      },
+      {
+        "id": "column/1.7976931348623157E\u002B308/Star/current",
+        "result": null,
+        "error": [
+          {
+            "type": "System.TypeInitializationException",
+            "Message": "The type initializer for \u0027System.Windows.Controls.DefinitionBase\u0027 threw an exception.",
+            "parameter": null
+          },
+          {
+            "type": "System.MissingMethodException",
+            "Message": "Method not found: \u0027Void System.Windows.PropertyMetadata.set_IsInherited(Boolean)\u0027.",
+            "parameter": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -11,7 +11,8 @@ public class ColumnDefinition : DefinitionBase
         nameof(Width),
         typeof(GridLength),
         typeof(ColumnDefinition),
-        new(new GridLength(1, GridUnitType.Star)));
+        new(new GridLength(1, GridUnitType.Star)),
+        static value => ((GridLength)value!).Value >= 0);
 
     /// <summary>Identifies the MinWidth property.</summary>
     public static readonly DependencyProperty MinWidthProperty = DependencyProperty.Register(

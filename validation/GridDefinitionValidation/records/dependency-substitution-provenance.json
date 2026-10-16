@@ -1,0 +1,33 @@
+{
+  "evidenceKind": "Unchanged genuine PresentationFramework with explicitly substituted RPF dependencies; no native WPF equivalence claim",
+  "genuinePresentationFramework": "artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+  "successfulBehaviorObservations": 0,
+  "blockedBehaviorObservations": 194,
+  "failure": "DefinitionBase type initialization requires absent PropertyMetadata.set_IsInherited(Boolean)",
+  "dependencies": [
+    {
+      "name": "PresentationCore.dll",
+      "sha256": "3ba76213654c0d961eb6cc54b8c616a9b26d219b01e32cd1e930db1c4c0403da"
+    },
+    {
+      "name": "PresentationFramework.dll",
+      "sha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609"
+    },
+    {
+      "name": "RPF.Core.dll",
+      "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b"
+    },
+    {
+      "name": "RPF.WindowsBase.dll",
+      "sha256": "7af3dc6a294d6847e1f12ba268f66a3bd2fcac14c01815c753ff1574fe966ae1"
+    },
+    {
+      "name": "System.Xaml.dll",
+      "sha256": "dc8708f2c1ea4ef6658edc2bbb450acb9f270a98b5b4718fa1aeafa9c3cb8aa7"
+    },
+    {
+      "name": "WindowsBase.dll",
+      "sha256": "86d935f114abb30eb76c752db16becd669e93e1b597505b281e0036121f1b686"
+    }
+  ]
+}
