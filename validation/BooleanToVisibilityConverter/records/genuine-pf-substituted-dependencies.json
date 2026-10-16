@@ -1,0 +1,1173 @@
+{
+  "implementation": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+  "dependencies": "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor",
+  "substitution": true,
+  "loadedAssemblies": [
+    {
+      "identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationCore.dll",
+      "mvid": "16adb4b6-e1b6-4b08-a163-d3bc8ad9ec9d",
+      "sha256": "3BA76213654C0D961EB6CC54B8C616A9B26D219B01E32CD1E930DB1C4C0403DA"
+    },
+    {
+      "identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+      "mvid": "1448376b-42a6-4f5a-a823-636433cb698d",
+      "sha256": "2446F9A76B605F910A3C90FE4134F7B9C96B13F4B742B646363E7C5A43D69609"
+    }
+  ],
+  "observations": [
+    {
+      "method": "Convert",
+      "input": "true",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "true",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "true",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "true",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "false",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "false",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "false",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "false",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-true",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-true",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-true",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-true",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "0",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-false",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-false",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-false",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-false",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-null",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-null",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-null",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "nullable-null",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "null",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "null",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "null",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "null",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-zero",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-zero",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-zero",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-zero",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-one",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-one",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-one",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "integer-one",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-true",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-true",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-true",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-true",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-empty",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-empty",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-empty",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "string-empty",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "object",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "object",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "object",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "object",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "convertible-bomb",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "convertible-bomb",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "convertible-bomb",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "convertible-bomb",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "other-enum",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "other-enum",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "other-enum",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "other-enum",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "visible",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "visible",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "visible",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "visible",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "hidden",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "hidden",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "hidden",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "hidden",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "collapsed",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "collapsed",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "collapsed",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "collapsed",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-negative",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-negative",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-negative",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-negative",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-large",
+      "context": "all-null",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-large",
+      "context": "regular",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-large",
+      "context": "incompatible-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "Convert",
+      "input": "invalid-large",
+      "context": "open-generic-target",
+      "resultType": "System.Windows.Visibility",
+      "result": "2",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "true",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "true",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "true",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "true",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "false",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "false",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "false",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "false",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-true",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-true",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-true",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-true",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-false",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-false",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-false",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-false",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-null",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-null",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-null",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "nullable-null",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "null",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "null",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "null",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "null",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-zero",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-zero",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-zero",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-zero",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-one",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-one",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-one",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "integer-one",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-true",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-true",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-true",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-true",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-empty",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-empty",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-empty",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "string-empty",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "object",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "object",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "object",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "object",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "convertible-bomb",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "convertible-bomb",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "convertible-bomb",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "convertible-bomb",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "other-enum",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "other-enum",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "other-enum",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "other-enum",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "visible",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "True",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "visible",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "True",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "visible",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "True",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "visible",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "True",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "hidden",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "hidden",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "hidden",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "hidden",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "collapsed",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "collapsed",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "collapsed",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "collapsed",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-negative",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-negative",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-negative",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-negative",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-large",
+      "context": "all-null",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-large",
+      "context": "regular",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-large",
+      "context": "incompatible-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    },
+    {
+      "method": "ConvertBack",
+      "input": "invalid-large",
+      "context": "open-generic-target",
+      "resultType": "System.Boolean",
+      "result": "False",
+      "error": null
+    }
+  ]
+}

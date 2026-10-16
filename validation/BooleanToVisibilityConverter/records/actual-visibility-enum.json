@@ -1,0 +1,26 @@
+{
+  "name": "System.Windows.Visibility",
+  "flags": "Public, Sealed",
+  "baseType": "System.Enum",
+  "underlying": "System.Byte",
+  "fields": [
+    {
+      "Name": "Visible",
+      "type": "System.Windows.Visibility",
+      "flags": "Public, Static, Literal, HasDefault",
+      "constant": 0
+    },
+    {
+      "Name": "Hidden",
+      "type": "System.Windows.Visibility",
+      "flags": "Public, Static, Literal, HasDefault",
+      "constant": 1
+    },
+    {
+      "Name": "Collapsed",
+      "type": "System.Windows.Visibility",
+      "flags": "Public, Static, Literal, HasDefault",
+      "constant": 2
+    }
+  ]
+}
