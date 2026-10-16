@@ -34,5 +34,13 @@ On the updated Release .NET 10 products, the same frozen DLL passed with marker
 31 and the expected private `PresentationFramework` actor. Its before/after
 hashes matched, and every staged runtime DLL passed the post-run manifest hash
 check. The local result is
-`artifacts/framework-content-element-name-2026-10-16/final/observation/observation.json`;
+`artifacts/framework-content-element-name-2026-10-16/final-current/observation/observation.json`;
 the adjacent runtime manifests and verification receipt preserve the snapshot.
+
+Release .NET 10 validation on 16 October 2026 passed all six focused name tests
+and all 1,887 Presentation tests, with no skipped or failed tests. The final
+PresentationCore, PresentationFramework, and Presentation test builds completed
+with zero warnings and errors. Raw build logs, TRX files, and the final test
+runtime manifest are under
+`artifacts/framework-content-element-name-2026-10-16/reports`; the final suite
+receipt is `full-current.log` and its `full-current` report directory.
