@@ -77,3 +77,6 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.KeyConverter))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.KeyValueSerializer))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.ModifierKeysValueSerializer))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Int32Rect))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Int32RectConverter))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Converters.Int32RectValueSerializer))]

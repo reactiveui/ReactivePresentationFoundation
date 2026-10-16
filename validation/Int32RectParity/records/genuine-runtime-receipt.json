@@ -1,0 +1,22 @@
+{
+  "rowCount": 5008,
+  "int32RectTypeAttributes": "Public, SequentialLayout, Sealed, Serializable, BeforeFieldInit",
+  "int32RectIsSerializable": true,
+  "assemblies": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/Genuine/bin/Release/net10.0/Int32RectParity.Genuine.dll",
+      "mvid": "4b3d893c-0198-4386-81c2-42adbf593750",
+      "sha256": "8cb48d0fc7332a022f59a2b73fd3cc1a2b529f5577d6fdc3456cc27795279dfc"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/WindowsBase.dll",
+      "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496",
+      "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/System.Xaml.dll",
+      "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+      "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48"
+    }
+  ]
+}

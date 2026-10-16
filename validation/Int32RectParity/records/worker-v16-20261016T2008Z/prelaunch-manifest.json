@@ -1,0 +1,148 @@
+{
+  "Files": [
+    {
+      "Role": "original:PresentationCore.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/PresentationCore.pdb",
+      "Sha256": "df6456e4c56085cb232de9ed7c3dcc1fbe0959375d28e15d6ea035e3ac8c50a1",
+      "Mvid": null
+    },
+    {
+      "Role": "copy:PresentationCore.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/PresentationCore.pdb",
+      "Sha256": "df6456e4c56085cb232de9ed7c3dcc1fbe0959375d28e15d6ea035e3ac8c50a1",
+      "Mvid": null
+    },
+    {
+      "Role": "original:PresentationCore.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/PresentationCore.dll",
+      "Sha256": "506b7de812f906eb73e9fab6a28e529967b2995f552f38368bb1e7901285ac24",
+      "Mvid": "be56d772-34ac-4d24-aa30-47d6de0695a5"
+    },
+    {
+      "Role": "copy:PresentationCore.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/PresentationCore.dll",
+      "Sha256": "506b7de812f906eb73e9fab6a28e529967b2995f552f38368bb1e7901285ac24",
+      "Mvid": "be56d772-34ac-4d24-aa30-47d6de0695a5"
+    },
+    {
+      "Role": "original:System.Xaml.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/System.Xaml.dll",
+      "Sha256": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5",
+      "Mvid": "97c12eb9-b624-4ede-b3e1-d298241ed7c4"
+    },
+    {
+      "Role": "copy:System.Xaml.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/System.Xaml.dll",
+      "Sha256": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5",
+      "Mvid": "97c12eb9-b624-4ede-b3e1-d298241ed7c4"
+    },
+    {
+      "Role": "original:WindowsBase.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/WindowsBase.dll",
+      "Sha256": "9769c7c8f174b603d0b691f09a9b8f365bd60de72431af24b6786281b4eecc6b",
+      "Mvid": "dea85727-3735-4189-ba97-2d625ae5430c"
+    },
+    {
+      "Role": "copy:WindowsBase.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/WindowsBase.dll",
+      "Sha256": "9769c7c8f174b603d0b691f09a9b8f365bd60de72431af24b6786281b4eecc6b",
+      "Mvid": "dea85727-3735-4189-ba97-2d625ae5430c"
+    },
+    {
+      "Role": "original:RPF.WindowsBase.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/RPF.WindowsBase.pdb",
+      "Sha256": "ff3e8a22a0d86f20db50cd58ff6d4513ad8c2d7ce1ab02c301ac8351912532e4",
+      "Mvid": null
+    },
+    {
+      "Role": "copy:RPF.WindowsBase.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/RPF.WindowsBase.pdb",
+      "Sha256": "ff3e8a22a0d86f20db50cd58ff6d4513ad8c2d7ce1ab02c301ac8351912532e4",
+      "Mvid": null
+    },
+    {
+      "Role": "original:RPF.Core.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/RPF.Core.dll",
+      "Sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+      "Mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d"
+    },
+    {
+      "Role": "copy:RPF.Core.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/RPF.Core.dll",
+      "Sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+      "Mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d"
+    },
+    {
+      "Role": "original:RPF.WindowsBase.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/RPF.WindowsBase.dll",
+      "Sha256": "e8cb9a801a91f380eec0ee966b824bca40a51a79c70baf54995de50d08dd6c82",
+      "Mvid": "e349592a-a445-43b5-abce-15e0f8243909"
+    },
+    {
+      "Role": "copy:RPF.WindowsBase.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/RPF.WindowsBase.dll",
+      "Sha256": "e8cb9a801a91f380eec0ee966b824bca40a51a79c70baf54995de50d08dd6c82",
+      "Mvid": "e349592a-a445-43b5-abce-15e0f8243909"
+    },
+    {
+      "Role": "original:RPF.Core.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/RPF.Core.pdb",
+      "Sha256": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+      "Mvid": null
+    },
+    {
+      "Role": "copy:RPF.Core.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/RPF.Core.pdb",
+      "Sha256": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+      "Mvid": null
+    },
+    {
+      "Role": "original:System.Xaml.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/System.Xaml.pdb",
+      "Sha256": "44aa3705666df5362be390eb8f67816df177132e508ea75e92701417e913021c",
+      "Mvid": null
+    },
+    {
+      "Role": "copy:System.Xaml.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/System.Xaml.pdb",
+      "Sha256": "44aa3705666df5362be390eb8f67816df177132e508ea75e92701417e913021c",
+      "Mvid": null
+    },
+    {
+      "Role": "original:WindowsBase.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/geometry-int32-rect-composed-v16/actor/WindowsBase.pdb",
+      "Sha256": "048274ddc01528b64db67cd95974868339631b60d26b72f40ff5e4b1638b7e72",
+      "Mvid": null
+    },
+    {
+      "Role": "copy:WindowsBase.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/WindowsBase.pdb",
+      "Sha256": "048274ddc01528b64db67cd95974868339631b60d26b72f40ff5e4b1638b7e72",
+      "Mvid": null
+    },
+    {
+      "Role": "original:Int32RectParity.Genuine.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/Genuine/bin/Release/net10.0/Int32RectParity.Genuine.dll",
+      "Sha256": "8cb48d0fc7332a022f59a2b73fd3cc1a2b529f5577d6fdc3456cc27795279dfc",
+      "Mvid": "4b3d893c-0198-4386-81c2-42adbf593750"
+    },
+    {
+      "Role": "copy:Int32RectParity.Genuine.dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/Int32RectParity.Genuine.dll",
+      "Sha256": "8cb48d0fc7332a022f59a2b73fd3cc1a2b529f5577d6fdc3456cc27795279dfc",
+      "Mvid": "4b3d893c-0198-4386-81c2-42adbf593750"
+    },
+    {
+      "Role": "original:Int32RectParity.Genuine.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/Genuine/bin/Release/net10.0/Int32RectParity.Genuine.pdb",
+      "Sha256": "c0bc94cad729bcb47fc45326910841e62b22eab7beb2ae07ba69d1d70b200395",
+      "Mvid": null
+    },
+    {
+      "Role": "copy:Int32RectParity.Genuine.pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/Int32RectParity/bin/actor-execution/Int32RectParity.Genuine.pdb",
+      "Sha256": "c0bc94cad729bcb47fc45326910841e62b22eab7beb2ae07ba69d1d70b200395",
+      "Mvid": null
+    }
+  ]
+}

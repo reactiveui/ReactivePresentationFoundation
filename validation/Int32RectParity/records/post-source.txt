@@ -1,0 +1,3 @@
+src/RPF.WindowsBase/Int32Rect.cs: OK
+src/RPF.WindowsBase/Int32RectConverter.cs: OK
+src/RPF.WindowsBase/Converters/Int32RectValueSerializer.cs: OK
