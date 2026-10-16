@@ -19,8 +19,9 @@ public sealed partial class DateTimeValueSerializerTests
     /// <summary>Unused contexts and prior values are released while their calling thread remains alive.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task BuiltinDoesNotRetainContextOrPriorValues()
+    public async Task BuiltinDoesNotRetainContextOrPriorValues()
     {
+        var observations = new CallbackObservations();
         using var ready = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         WeakReference[]? references = null;
@@ -29,7 +30,7 @@ public sealed partial class DateTimeValueSerializerTests
         {
             try
             {
-                references = CreateLifetimeReferences();
+                references = CreateLifetimeReferences(observations);
             }
             catch (Exception error)
             {
@@ -46,20 +47,20 @@ public sealed partial class DateTimeValueSerializerTests
         var joined = false;
         try
         {
-            Require(ready.Wait(TimeSpan.FromSeconds(WorkerTimeoutSeconds)), "The lifetime worker must finish setup.");
+            observations.Record(ready.Wait(TimeSpan.FromSeconds(WorkerTimeoutSeconds)), "The lifetime worker must finish setup.");
             if (failure is not null)
             {
                 throw failure;
             }
 
             var weak = references ?? throw new InvalidOperationException("The lifetime exercise did not run.");
-            Require(HasLifetimeRoots(), "The positive-control roots must be installed before collection.");
+            observations.Record(HasLifetimeRoots(), "The positive-control roots must be installed before collection.");
             CollectLifetime();
-            Require(Array.TrueForAll(weak, static reference => reference.IsAlive), "Intentional caller roots must keep every observed object alive.");
+            observations.Record(Array.TrueForAll(weak, static reference => reference.IsAlive), "Intentional caller roots must keep every observed object alive.");
             ClearLifetimeRoots();
             CollectLifetime();
-            Require(worker.IsAlive, "Collection is measured before the physical worker exits.");
-            Require(Array.TrueForAll(weak, static reference => !reference.IsAlive), "A fixed builtin cannot retain contexts, rejected objects or prior boxed values.");
+            observations.Record(worker.IsAlive, "Collection is measured before the physical worker exits.");
+            observations.Record(Array.TrueForAll(weak, static reference => !reference.IsAlive), "A fixed builtin cannot retain contexts, rejected objects or prior boxed values.");
         }
         finally
         {
@@ -68,23 +69,24 @@ public sealed partial class DateTimeValueSerializerTests
             joined = worker.Join(TimeSpan.FromSeconds(WorkerTimeoutSeconds));
         }
 
-        Require(joined, "The background lifetime worker must finish cleanup.");
-        return Task.CompletedTask;
+        observations.Record(joined, "The background lifetime worker must finish cleanup.");
+        await observations.VerifyAsync();
     }
 
     /// <summary>Calls the builtin from a separate frame without leaving strong targets on the idle caller.</summary>
+    /// <param name="observations">The already evaluated callback conditions.</param>
     /// <returns>Weak observations of application-owned arguments.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference[] CreateLifetimeReferences()
+    private static WeakReference[] CreateLifetimeReferences(CallbackObservations observations)
     {
         var serializer = ValueSerializer.GetSerializerFor(typeof(DateTime)) ?? throw new InvalidOperationException();
         var context = new DateContext();
         var rejected = new HostileValue();
         object date = UtcValue;
-        Require(serializer.CanConvertFromString("invalid", context), "Capabilities accept non-null text without services.");
-        Require(!serializer.CanConvertToString(rejected, context), "The wrong value kind is rejected without callbacks.");
-        Require(serializer.ConvertToString(date, context) == CanonicalText, "The supplied boxed value is actually consumed.");
-        Require(context.Calls == 0 && rejected.Calls == 0, "No application callback was invoked.");
+        observations.Record(serializer.CanConvertFromString("invalid", context), "Capabilities accept non-null text without services.");
+        observations.Record(!serializer.CanConvertToString(rejected, context), "The wrong value kind is rejected without callbacks.");
+        observations.Record(serializer.ConvertToString(date, context) == CanonicalText, "The supplied boxed value is actually consumed.");
+        observations.Record(context.Calls == 0 && rejected.Calls == 0, "No application callback was invoked.");
         _lifetimeRoots = [context, rejected, date];
         return [new(context), new(rejected), new(date)];
     }

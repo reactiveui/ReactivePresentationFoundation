@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -61,17 +62,26 @@ public sealed partial class DateTimeValueSerializerTests
         }
     }
 
-    /// <summary>Checks an operational contract without mirroring serializer internals.</summary>
-    /// <param name="condition">The required observation.</param>
-    /// <param name="message">The failure detail.</param>
-    private static void Require(bool condition, string message)
+    /// <summary>Captures synchronous callback checks for awaited assertions on the test context.</summary>
+    private sealed class CallbackObservations
     {
-        if (condition)
-        {
-            return;
-        }
+        /// <summary>The concrete conditions observed by this test's callbacks.</summary>
+        private readonly ConcurrentQueue<(bool Condition, string Message)> _observations = new();
 
-        throw new InvalidOperationException(message);
+        /// <summary>Records a condition at the point where the callback observes it.</summary>
+        /// <param name="condition">The already evaluated condition.</param>
+        /// <param name="message">The original assertion message.</param>
+        public void Record(bool condition, string message) => _observations.Enqueue((condition, message));
+
+        /// <summary>Asserts every captured condition after the synchronous callbacks finish.</summary>
+        /// <returns>The completed assertions.</returns>
+        public async Task VerifyAsync()
+        {
+            while (_observations.TryDequeue(out var observation))
+            {
+                await Assert.That(observation.Condition).IsTrue().Because(observation.Message);
+            }
+        }
     }
 
     /// <summary>Detects accidental user formatting.</summary>
