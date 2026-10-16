@@ -7,7 +7,7 @@ namespace RPF.Browser.Servo.Engine.Tests;
 
 /// <summary>Verifies logical browser input against native device-scaled hit testing.</summary>
 [NotInParallel]
-public sealed class ServoScaledInputEngineTests
+public sealed partial class ServoScaledInputEngineTests
 {
     /// <summary>The logical viewport dimension.</summary>
     private const int ViewSize = 128;
@@ -44,7 +44,9 @@ public sealed class ServoScaledInputEngineTests
         function payload(name){return name==='dpr'?devicePixelRatio:window[name]}
         function diagnostic(){const r=targetElement.getBoundingClientRect();return JSON.stringify({dpr:devicePixelRatio,
           viewport:innerWidth,bounds:[r.x,r.y,r.width,r.height],hit:document.elementFromPoint(60,60)?.id,
-          moves,clicks,wheels,downX:window.downX,downY:window.downY,wheelX:window.wheelX,wheelY:window.wheelY})}
+          moves,clicks,wheels,downX:window.downX,downY:window.downY,wheelX:window.wheelX,wheelY:window.wheelY,
+          readyState:document.readyState,focused:document.hasFocus(),active:document.activeElement?.id,
+          hovered:targetElement.matches(':hover'),cssCursor:getComputedStyle(targetElement).cursor,domTime:performance.now()})}
         </script></body></html>
         """;
 
@@ -72,20 +74,27 @@ public sealed class ServoScaledInputEngineTests
     private static (Point Pointer, Point Wheel, double Delta, double Mode, double Dpr, bool Handled) ReadScaledInput(int scale)
     {
         using var backend = CreateBackend();
+        using var trace = new ScaledInputTrace(backend, scale);
         backend.Resize(new(ViewSize, ViewSize), scale);
+        trace.Capture("resize-returned");
         var loaded = false;
         backend.LoadCompleted += (_, _) => loaded = true;
         backend.NavigateToString(Fixture);
-        PumpUntil(backend, () => loaded);
+        trace.Capture("navigate-returned");
+        PumpUntil(backend, () => loaded, trace, "load-completed");
+        trace.Capture("before-focus");
         backend.SetFocus(true);
+        trace.Capture("focus-returned");
         var position = new Point(PointerPosition, PointerPosition);
+        trace.Capture("before-initial-move");
         backend.SendPointer(new(BrowserPointerAction.Moved, position, default));
-        PumpUntil(backend, () => backend.InvokeScript("hovered", []) is true);
+        trace.Capture("initial-move-returned");
+        PumpUntil(backend, () => backend.InvokeScript("hovered", []) is true, trace, "initial-hover");
         backend.SendPointer(new(BrowserPointerAction.Pressed, position, default));
         backend.SendPointer(new(BrowserPointerAction.Released, position, default));
-        PumpUntil(backend, () => backend.InvokeScript("clicked", []) is true);
+        PumpUntil(backend, () => backend.InvokeScript("clicked", []) is true, trace, "click");
         var handled = backend.SendWheel(new(position, WheelDetent, false, default));
-        PumpUntil(backend, () => backend.InvokeScript("wheelObserved", []) is true);
+        PumpUntil(backend, () => backend.InvokeScript("wheelObserved", []) is true, trace, "wheel");
         return (
             new(ReadNumber(backend, "downX"), ReadNumber(backend, "downY")),
             new(ReadNumber(backend, "wheelX"), ReadNumber(backend, "wheelY")),
@@ -118,18 +127,25 @@ public sealed class ServoScaledInputEngineTests
     /// <summary>Pumps until a genuine DOM event arrives or reports read-only diagnostics.</summary>
     /// <param name="backend">The actual provider.</param>
     /// <param name="predicate">The observed transition predicate.</param>
-    private static void PumpUntil(IBrowserBackend backend, Func<bool> predicate)
+    /// <param name="trace">The passive bounded recorder.</param>
+    /// <param name="phase">The original transition being awaited.</param>
+    private static void PumpUntil(IBrowserBackend backend, Func<bool> predicate, ScaledInputTrace trace, string phase)
     {
         var started = Stopwatch.GetTimestamp();
+        trace.BeginWait(phase);
         while (!predicate())
         {
             if (Stopwatch.GetElapsedTime(started) > TimeSpan.FromSeconds(TimeoutSeconds))
             {
-                throw new TimeoutException($"The scaled DOM transition did not finish: {backend.InvokeScript("diagnostic", [])}");
+                throw trace.CreateTimeout(started);
             }
 
+            trace.BeforePump();
             backend.Pump();
+            trace.AfterPump();
             _ = Thread.Yield();
         }
+
+        trace.Capture("predicate-satisfied");
     }
 }

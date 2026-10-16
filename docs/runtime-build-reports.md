@@ -45,3 +45,5 @@ git show refs/remotes/origin/CP_dashboard-runtime-reports:docs/runtime-issues/Li
 Compare the branch head and report blobs with the retained provenance. If unchanged, record no new evidence. If changed, retain the exact new report and its commit/blob/SHA256, tested source/tree, hosts, SDK, target frameworks, commands and outcomes before triage. Distinguish source corrections, independently verified local results and unresolved external observations. Keep original failures visible and ask the reporting host for missing raw evidence when causal investigation requires it.
 
 Existing broad suites and examples must next start no earlier than **2026-10-16 20:54:33 UTC**, one hour after hourly-v6 completion. A report-branch inspection does not require those suites to rerun and does not change that gate.
+
+Initial-hover traces and their evidence limits are documented in [Servo hover diagnostics](servo-hover-diagnostics.md).
