@@ -1,0 +1,887 @@
+{
+  "different": [
+    {
+      "id": "parse//1",
+      "expected": {
+        "id": "parse//1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ''."
+        }
+      },
+      "actual": {
+        "id": "parse//1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse//2",
+      "expected": {
+        "id": "parse//2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ' '."
+        }
+      },
+      "actual": {
+        "id": "parse//2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse//8",
+      "expected": {
+        "id": "parse//8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 1 while parsing ',1,2'."
+        }
+      },
+      "actual": {
+        "id": "parse//8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse//9",
+      "expected": {
+        "id": "parse//9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 3 while parsing '1,,2'."
+        }
+      },
+      "actual": {
+        "id": "parse//9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse//10",
+      "expected": {
+        "id": "parse//10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 4 while parsing '1,2,'."
+        }
+      },
+      "actual": {
+        "id": "parse//10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse//11",
+      "expected": {
+        "id": "parse//11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Extra data encountered at position 4 while parsing '1,2,3'."
+        }
+      },
+      "actual": {
+        "id": "parse//11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse//12",
+      "expected": {
+        "id": "parse//12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing '1'."
+        }
+      },
+      "actual": {
+        "id": "parse//12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/fr-FR/1",
+      "expected": {
+        "id": "parse/fr-FR/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ''."
+        }
+      },
+      "actual": {
+        "id": "parse/fr-FR/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/fr-FR/2",
+      "expected": {
+        "id": "parse/fr-FR/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ' '."
+        }
+      },
+      "actual": {
+        "id": "parse/fr-FR/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/fr-FR/8",
+      "expected": {
+        "id": "parse/fr-FR/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 1 while parsing ',1,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/fr-FR/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/fr-FR/9",
+      "expected": {
+        "id": "parse/fr-FR/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 3 while parsing '1,,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/fr-FR/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/fr-FR/10",
+      "expected": {
+        "id": "parse/fr-FR/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 4 while parsing '1,2,'."
+        }
+      },
+      "actual": {
+        "id": "parse/fr-FR/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/fr-FR/11",
+      "expected": {
+        "id": "parse/fr-FR/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Extra data encountered at position 4 while parsing '1,2,3'."
+        }
+      },
+      "actual": {
+        "id": "parse/fr-FR/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/fr-FR/12",
+      "expected": {
+        "id": "parse/fr-FR/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing '1'."
+        }
+      },
+      "actual": {
+        "id": "parse/fr-FR/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/de-DE/1",
+      "expected": {
+        "id": "parse/de-DE/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ''."
+        }
+      },
+      "actual": {
+        "id": "parse/de-DE/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/de-DE/2",
+      "expected": {
+        "id": "parse/de-DE/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ' '."
+        }
+      },
+      "actual": {
+        "id": "parse/de-DE/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/de-DE/8",
+      "expected": {
+        "id": "parse/de-DE/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 1 while parsing ',1,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/de-DE/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/de-DE/9",
+      "expected": {
+        "id": "parse/de-DE/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 3 while parsing '1,,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/de-DE/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/de-DE/10",
+      "expected": {
+        "id": "parse/de-DE/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 4 while parsing '1,2,'."
+        }
+      },
+      "actual": {
+        "id": "parse/de-DE/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/de-DE/11",
+      "expected": {
+        "id": "parse/de-DE/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Extra data encountered at position 4 while parsing '1,2,3'."
+        }
+      },
+      "actual": {
+        "id": "parse/de-DE/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/de-DE/12",
+      "expected": {
+        "id": "parse/de-DE/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing '1'."
+        }
+      },
+      "actual": {
+        "id": "parse/de-DE/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/custom/1",
+      "expected": {
+        "id": "parse/custom/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ''."
+        }
+      },
+      "actual": {
+        "id": "parse/custom/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/custom/2",
+      "expected": {
+        "id": "parse/custom/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ' '."
+        }
+      },
+      "actual": {
+        "id": "parse/custom/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/custom/8",
+      "expected": {
+        "id": "parse/custom/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 1 while parsing ',1,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/custom/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/custom/9",
+      "expected": {
+        "id": "parse/custom/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 3 while parsing '1,,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/custom/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/custom/10",
+      "expected": {
+        "id": "parse/custom/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 4 while parsing '1,2,'."
+        }
+      },
+      "actual": {
+        "id": "parse/custom/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/custom/11",
+      "expected": {
+        "id": "parse/custom/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Extra data encountered at position 4 while parsing '1,2,3'."
+        }
+      },
+      "actual": {
+        "id": "parse/custom/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/custom/12",
+      "expected": {
+        "id": "parse/custom/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing '1'."
+        }
+      },
+      "actual": {
+        "id": "parse/custom/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/null/1",
+      "expected": {
+        "id": "parse/null/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ''."
+        }
+      },
+      "actual": {
+        "id": "parse/null/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/null/2",
+      "expected": {
+        "id": "parse/null/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ' '."
+        }
+      },
+      "actual": {
+        "id": "parse/null/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/null/8",
+      "expected": {
+        "id": "parse/null/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 1 while parsing ',1,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/null/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/null/9",
+      "expected": {
+        "id": "parse/null/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 3 while parsing '1,,2'."
+        }
+      },
+      "actual": {
+        "id": "parse/null/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "parse/null/10",
+      "expected": {
+        "id": "parse/null/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 4 while parsing '1,2,'."
+        }
+      },
+      "actual": {
+        "id": "parse/null/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/null/11",
+      "expected": {
+        "id": "parse/null/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Extra data encountered at position 4 while parsing '1,2,3'."
+        }
+      },
+      "actual": {
+        "id": "parse/null/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "parse/null/12",
+      "expected": {
+        "id": "parse/null/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing '1'."
+        }
+      },
+      "actual": {
+        "id": "parse/null/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "serializer-from/1",
+      "expected": {
+        "id": "serializer-from/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ''."
+        }
+      },
+      "actual": {
+        "id": "serializer-from/1",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "serializer-from/2",
+      "expected": {
+        "id": "serializer-from/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing ' '."
+        }
+      },
+      "actual": {
+        "id": "serializer-from/2",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "serializer-from/8",
+      "expected": {
+        "id": "serializer-from/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 1 while parsing ',1,2'."
+        }
+      },
+      "actual": {
+        "id": "serializer-from/8",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "serializer-from/9",
+      "expected": {
+        "id": "serializer-from/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 3 while parsing '1,,2'."
+        }
+      },
+      "actual": {
+        "id": "serializer-from/9",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    },
+    {
+      "id": "serializer-from/10",
+      "expected": {
+        "id": "serializer-from/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Empty token encountered at position 4 while parsing '1,2,'."
+        }
+      },
+      "actual": {
+        "id": "serializer-from/10",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "serializer-from/11",
+      "expected": {
+        "id": "serializer-from/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Extra data encountered at position 4 while parsing '1,2,3'."
+        }
+      },
+      "actual": {
+        "id": "serializer-from/11",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Unexpected numeric component or separator."
+        }
+      }
+    },
+    {
+      "id": "serializer-from/12",
+      "expected": {
+        "id": "serializer-from/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "Premature string termination encountered while parsing '1'."
+        }
+      },
+      "actual": {
+        "id": "serializer-from/12",
+        "result": null,
+        "error": {
+          "type": "System.InvalidOperationException",
+          "parameter": null,
+          "message": "A numeric component is required."
+        }
+      }
+    }
+  ],
+  "rows": 311
+}
