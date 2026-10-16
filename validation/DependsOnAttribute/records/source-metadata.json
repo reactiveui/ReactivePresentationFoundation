@@ -1,0 +1,160 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "System.Xaml",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "blobHex": "01000c43687269732050756c6d616e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "blobHex": "010007302e312e302e300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "blobHex": "01003c302e312e302d707265766965772e302e3333322b373365306663396465323532313933343836653234353263396631383931316262636238343832340000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "blobHex": "01000b53797374656d2e58616d6c0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "type": "System.Windows.Markup.DependsOnAttribute",
+      "assembly": "System.Xaml",
+      "path": "/workspace/ReactivePresentationFoundation/validation/DependsOnAttribute/SourceModule/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "2c439c320c391d392fd7d073099203fa6fdc830f630eb1b769c4d9e4c66b231d",
+      "baseType": "System.Attribute",
+      "metadataFlags": "Public, Sealed, BeforeFieldInit",
+      "attributes": [
+        {
+          "name": "System.AttributeUsageAttribute",
+          "blobHex": "0100c0000000010054020d416c6c6f774d756c7469706c6501",
+          "usage": {
+            "targets": 192,
+            "targetNames": "Method, Property",
+            "explicitNamedArguments": {
+              "AllowMultiple": true
+            },
+            "inherited": true,
+            "allowMultiple": true
+          }
+        }
+      ],
+      "constants": [],
+      "properties": [
+        {
+          "name": "Name",
+          "signature": "28000e",
+          "attributes": [],
+          "getter": {
+            "name": "get_Name",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "20000e",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "TypeId",
+          "signature": "28001c",
+          "attributes": [],
+          "getter": {
+            "name": "get_TypeId",
+            "flags": "Public, Virtual, HideBySig, SpecialName",
+            "signature": "20001c",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        }
+      ],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "2001010e",
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "name",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Name",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "20000e",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_TypeId",
+          "flags": "Public, Virtual, HideBySig, SpecialName",
+          "signature": "20001c",
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    }
+  ]
+}

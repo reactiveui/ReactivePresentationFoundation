@@ -1,0 +1,4 @@
+c5695e773cc9e2ab49c67030a61b4263b6b5dc0d0f2a5b03fb61535add818d16  artifacts/depends-on-product-v3/snapshot/System.Xaml.dll
+e39b16d7dd51e7a500d3acf0f0e3a3b3190c2518d3fb8af109ace40e01fef387  artifacts/depends-on-product-v3/snapshot/System.Xaml.pdb
+ee72d9e155ce336ff21f29124619775a0a9f1ab55ec8bd7932c986604a647440  src/RPF.System.Xaml/Markup/DependsOnAttribute.cs
+7c8c559403e29296786796cd3e906e28e86be940b0885154e1fd17a9815eac4b  validation/DependsOnAttribute/Probe/bin/Release/net10.0/Probe.dll
