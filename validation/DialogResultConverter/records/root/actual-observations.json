@@ -1,0 +1,3994 @@
+{
+  "scope": "Public canonical typed caller; no private inspection",
+  "path": "/workspace/ReactivePresentationFoundation/artifacts/input-culture-converters-composed-v12/actor/PresentationFramework.dll",
+  "sha256": "820eabe09d565f051a407dc6448689a374e5e855318c0a329e27ca090126fdaa",
+  "mvid": "5ced638b-fb5e-4ed1-975c-9e83861d13ca",
+  "callerPath": "/workspace/ReactivePresentationFoundation/validation/DialogResultConverter/Genuine/bin/Release/net10.0/DialogResultConverter.Genuine.dll",
+  "callerSha256": "1c6f9bbfd5f4e690814cfcf2a07b5e325e3ff3619cbe1803350e8b444e6501dd",
+  "rows": [
+    {
+      "Name": "can-from:null:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:null:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:null:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:null:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:null:System.Boolean",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:null:System.Boolean",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:null:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:null:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:null:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:null:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:null:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:null:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:null:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:null:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::0",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::2",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::3",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::4",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::5",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::6",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::7",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::8",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::0",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::2",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::2:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::3",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::3:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::4",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::4:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::5",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::5:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::6",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::6:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::7",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::7:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null::8",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null::8:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:0",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:0:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:0:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:0:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:0:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:0:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:0:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:1:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:1:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:1:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:2",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:2:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:2:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:2:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:2:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:2:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:2:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:2:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:3",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:3:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:3:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:3:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:3:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:3:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:3:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:3:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:4",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:4:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:4:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:4:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:4:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:4:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:4:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:4:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:5",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:5:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:5:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:5:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:5:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:5:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:5:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:5:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:6",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:6:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:6:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:6:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:6:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:6:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:6:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:6:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:7",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:7:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:7:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:7:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:7:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:7:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:7:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:7:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:null:fr-FR:8",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:8:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:8:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:8:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:8:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:8:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:8:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:null:fr-FR:8:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "supported:null",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "exclusive:null",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "values:null",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "properties-supported:null",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "create-supported:null",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:0",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:1",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:2",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:3",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:4",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:5",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:6",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:7",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:null:8",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:hostile:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:hostile:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:hostile:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:hostile:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:hostile:System.Boolean",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:hostile:System.Boolean",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:hostile:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:hostile:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:hostile:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:hostile:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:hostile:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:hostile:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-from:hostile:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "can-to:hostile:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::0",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::2",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::3",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::4",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::5",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::6",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::7",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::8",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::0",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::2",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::2:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::3",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::3:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::4",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::4:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::5",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::5:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::6",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::6:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::7",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::7:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile::8",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile::8:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:0",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:0:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:0:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:0:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:0:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:0:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:0:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:1:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:1:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:1:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:2",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:2:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:2:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:2:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:2:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:2:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:2:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:2:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:3",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:3:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:3:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:3:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:3:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:3:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:3:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:3:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:4",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:4:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:4:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:4:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:4:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:4:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:4:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:4:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:5",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:5:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:5:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:5:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:5:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:5:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:5:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:5:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:6",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:6:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:6:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:6:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:6:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:6:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:6:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:6:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:7",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:7:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:7:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:7:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:7:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:7:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:7:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:7:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from:hostile:fr-FR:8",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:8:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:8:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:8:System.Boolean",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:8:System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:8:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:8:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to:hostile:fr-FR:8:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "supported:hostile",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "exclusive:hostile",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "values:hostile",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "properties-supported:hostile",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "create-supported:hostile",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:0",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:1",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:2",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:3",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:4",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:5",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:6",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:7",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "valid:hostile:8",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from-convenience",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from-string",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "from-invariant",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to-convenience",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to-string",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "to-invariant",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "property-discovery",
+      "ResultType": "System.String",
+      "Result": "System.Windows.DialogResultConverter",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "property-can-from",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "property-from",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    },
+    {
+      "Name": "property-to",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidOperationException",
+      "Message": "DialogResult property cannot be set in markup or serialized to string.",
+      "Parameter": null
+    }
+  ]
+}

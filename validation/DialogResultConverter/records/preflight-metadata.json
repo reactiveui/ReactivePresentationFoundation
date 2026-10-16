@@ -1,0 +1,258 @@
+{
+  "source": "/workspace/ReactivePresentationFoundation/validation/DialogResultConverter/Preflight/bin/Release/net10.0/Preflight.dll",
+  "sha256": "4da534b978dffadc10a010fd7da1a5f53c88e8fd7d991e70e2d48921d211b956",
+  "contract": {
+    "name": "System.Windows.DialogResultConverter",
+    "attributes": "Public, BeforeFieldInit",
+    "baseType": "System.ComponentModel.TypeConverter",
+    "interfaces": [],
+    "customAttributes": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "CanConvertFrom",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "typeDescriptorContext",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "sourceType",
+            "type": "System.Type",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "CanConvertTo",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "typeDescriptorContext",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "destinationType",
+            "type": "System.Type",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "ConvertFrom",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "typeDescriptorContext",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "cultureInfo",
+            "type": "System.Globalization.CultureInfo",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "source",
+            "type": "System.Object",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Object",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "Unknown",
+          "write": "Unknown",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "ConvertTo",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "typeDescriptorContext",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "cultureInfo",
+            "type": "System.Globalization.CultureInfo",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "destinationType",
+            "type": "System.Type",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Object",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "Unknown",
+          "write": "Unknown",
+          "customAttributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [],
+    "events": []
+  }
+}
