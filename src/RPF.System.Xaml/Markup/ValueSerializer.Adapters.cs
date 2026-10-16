@@ -7,7 +7,7 @@ using System.Globalization;
 namespace System.Windows.Markup;
 
 /// <summary>Adapts supported conversion without sharing user-owned serializer state.</summary>
-public abstract partial class ValueSerializer
+internal static partial class ValueSerializerRuntime
 {
     /// <summary>Preserves string identity and null without consulting object formatting.</summary>
     private sealed class StringValueSerializer : ValueSerializer

@@ -8,7 +8,7 @@ using System.Runtime.ExceptionServices;
 namespace System.Windows.Markup;
 
 /// <summary>Discovers current serializer metadata without adding a global RPF cache.</summary>
-public abstract partial class ValueSerializer
+internal static partial class ValueSerializerRuntime
 {
     /// <summary>Finds current type metadata on every lookup so providers can change it.</summary>
     /// <param name="type">The requested value type.</param>
