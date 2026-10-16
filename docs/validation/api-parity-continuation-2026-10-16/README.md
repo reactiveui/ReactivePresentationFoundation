@@ -21,6 +21,12 @@ measures public declaration coverage separately from behavior.
 - [Canonical equality argument names](../../guides/canonical-equality-calls.md)
   and Rect method metadata for source and reflection compatibility.
 
+## Later scoped guides
+
+Later documentation covers [dispatcher synchronization contexts](../../dispatcher-synchronization-context.md), [attachable member identifiers](../../attachable-member-identifier.md), [attached-property services](../../attached-property-services.md), [XAML node types](../../xaml-node-type.md), [object event arguments](../../xaml-object-event-args.md), the [XAML exception family](../../xaml-exception-family.md), and [writer settings](../../xaml-writer-settings.md). Conversion and layout contracts include [Visibility](../../visibility-enum.md), [ValueConversionAttribute](../../value-conversion-attribute.md), [GridLength](../../grid-length.md), [GridLengthConverter](../../grid-length-converter.md), [BooleanToVisibilityConverter](../../boolean-to-visibility-converter.md), [AlternationConverter](../../alternation-converter.md), and [ExpressionConverter](../../expression-converter.md).
+
+These guides retain separate validation scopes and receipts. They do not extend the composed suite receipts below or revise the frozen [17:40 declaration baseline](../../api-parity-baseline-2026-10-16-1740.md): 453 present type names, 6,057 SDK-key matches and 5,794 strict declaration matches.
+
 ## Verification
 
 Five Release `net10.0` suites passed with no failures or skips:
