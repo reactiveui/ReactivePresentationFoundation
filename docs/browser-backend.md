@@ -1,6 +1,10 @@
 # Browser backend investigation
 
-RPF's portable `WebBrowser` control is not implemented. Native Windows builds continue to use Microsoft WPF. This document records the browser investigation on 13 October 2026; none of the proposed portable capabilities is a shipped compatibility claim.
+RPF now has a partial portable `WebBrowser` implementation with a C# frontend and independently written Rust adapter around the external Servo engine. Linux evidence includes rendering, input, navigation, primitive scripting, independent views, retained tabs and popup adoption. Native Windows builds continue to use Microsoft WPF. See the [current completion assessment](browser-compatibility.md) and [provider deployment guide](../src/RPF.Browser.Servo/README.md) for verified behavior, deployment requirements and remaining gaps.
+
+## Historical investigation — 13 October 2026
+
+The investigation and initial checkpoints below describe their recorded source revisions. Statements about pending implementation or tests are historical; use the current assessment above to determine today's support. They do not establish complete WPF compatibility or engine support on untested platforms.
 
 The approved direction is an independently authored RPF C# control and Rust platform adapter around Servo as a separately licensed third-party dependency. Embedding Servo is not an independent implementation of the browser engine. RPF must retain the engine's notices and inventory the actual bundled dependencies before packaging it.
 
