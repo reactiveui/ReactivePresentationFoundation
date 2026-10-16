@@ -18,7 +18,7 @@ public class RectValueSerializer : ValueSerializer
 
     /// <inheritdoc/>
     public override object ConvertFromString(string value, IValueSerializerContext context) =>
-        value is not null ? Rect.Parse(value, CultureInfo.InvariantCulture) : throw GetConvertFromException(value);
+        value is not null ? Rect.Parse(value) : throw GetConvertFromException(value);
 
     /// <inheritdoc/>
     public override string ConvertToString(object value, IValueSerializerContext context) =>

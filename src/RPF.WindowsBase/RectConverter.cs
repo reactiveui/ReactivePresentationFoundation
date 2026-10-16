@@ -18,7 +18,7 @@ public sealed class RectConverter : TypeConverter
 
     /// <inheritdoc/>
     public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value) =>
-        value is string source ? Rect.Parse(source, CultureInfo.InvariantCulture) : base.ConvertFrom(context, culture, value);
+        value is string source ? Rect.Parse(source) : base.ConvertFrom(context, culture, value);
 
     /// <inheritdoc/>
     public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)

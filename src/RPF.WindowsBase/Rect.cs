@@ -276,7 +276,29 @@ public struct Rect : IFormattable
     /// <summary>Parses invariant bounds or the Empty token.</summary>
     /// <param name="source">The representation.</param>
     /// <returns>The parsed bounds.</returns>
-    public static Rect Parse(string source) => Parse(source, CultureInfo.InvariantCulture);
+    public static Rect Parse(string source)
+    {
+        var position = 0;
+        var first = Vector.ReadToken(source, ref position, ',');
+        if (first.SequenceEqual("Empty"))
+        {
+            Vector.RequireEnd(source, position);
+            return Empty;
+        }
+
+        var provider = CultureInfo.InvariantCulture;
+        var x = double.Parse(first, NumberStyles.Float, provider);
+        var y = double.Parse(Vector.ReadToken(source, ref position, ','), NumberStyles.Float, provider);
+        var width = double.Parse(Vector.ReadToken(source, ref position, ','), NumberStyles.Float, provider);
+        var height = double.Parse(Vector.ReadToken(source, ref position, ','), NumberStyles.Float, provider);
+        if (width < 0 || height < 0)
+        {
+            throw new ArgumentException("Width and Height must be non-negative.");
+        }
+
+        Vector.RequireEnd(source, position);
+        return new(x, y, width, height);
+    }
 
     /// <summary>Computes axis-aligned bounds after an affine transformation.</summary>
     /// <param name="rect">The bounds.</param>
@@ -482,37 +504,6 @@ public struct Rect : IFormattable
         height = _height;
     }
 
-    /// <summary>Parses bounds using a converter's culture.</summary>
-    /// <param name="source">The representation.</param>
-    /// <param name="provider">The numeric culture.</param>
-    /// <returns>The parsed bounds.</returns>
-    internal static Rect Parse(string source, IFormatProvider provider)
-    {
-        if (source.AsSpan().Trim().SequenceEqual("Empty"))
-        {
-            return Empty;
-        }
-
-        var remaining = source.AsSpan().Trim();
-        var separator = NumberFormatInfo.GetInstance(provider).NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
-        Span<double> components = stackalloc double[4];
-        for (var index = 0; index < components.Length; index++)
-        {
-            components[index] = ReadNumber(ref remaining, separator, provider);
-            if (index < components.Length - 1 && !remaining.IsEmpty && remaining[0] == separator)
-            {
-                remaining = remaining[1..].TrimStart();
-            }
-        }
-
-        if (!remaining.IsEmpty)
-        {
-            throw new InvalidOperationException("Unexpected rectangle content.");
-        }
-
-        return new(components[0], components[1], components[2], components[3]);
-    }
-
     /// <inheritdoc/>
     string IFormattable.ToString(string format, IFormatProvider formatProvider)
     {
@@ -524,29 +515,6 @@ public struct Rect : IFormattable
         var separator = NumberFormatInfo.GetInstance(formatProvider).NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
         var template = string.Concat("{0:", format, "}{4}{1:", format, "}{4}{2:", format, "}{4}{3:", format, "}");
         return string.Format(formatProvider, template, _x, _y, _width, _height, separator);
-    }
-
-    /// <summary>Consumes one numeric component.</summary>
-    /// <param name="remaining">The unconsumed text.</param>
-    /// <param name="separator">The list separator.</param>
-    /// <param name="provider">The numeric culture.</param>
-    /// <returns>The numeric component.</returns>
-    private static double ReadNumber(ref ReadOnlySpan<char> remaining, char separator, IFormatProvider provider)
-    {
-        var end = 0;
-        while (end < remaining.Length && remaining[end] != separator && !char.IsWhiteSpace(remaining[end]))
-        {
-            end++;
-        }
-
-        if (end == 0)
-        {
-            throw new InvalidOperationException("A rectangle requires four numbers.");
-        }
-
-        var value = double.Parse(remaining[..end], NumberStyles.Float, provider);
-        remaining = remaining[end..].TrimStart();
-        return value;
     }
 
     /// <summary>Rejects negative dimensions.</summary>

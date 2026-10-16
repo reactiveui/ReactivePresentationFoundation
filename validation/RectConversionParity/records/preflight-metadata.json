@@ -1,0 +1,514 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "RectConversionParity.SourcePreflight",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "constructorSignature": {
+            "owner": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+            "name": ".ctor",
+            "rawSignature": "20010108",
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "constructorSignature": {
+            "owner": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+            "name": ".ctor",
+            "rawSignature": "200001",
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "constructorSignature": {
+            "owner": "System.Diagnostics.DebuggableAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001011111",
+            "ReturnType": "Void",
+            "parameters": [
+              ".DebuggingModes"
+            ]
+          },
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "constructorSignature": {
+            "owner": "System.Runtime.Versioning.TargetFrameworkAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyCompanyAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000c43687269732050756c6d616e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyConfigurationAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyCopyrightAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyFileVersionAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010007302e312e302e300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyInformationalVersionAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01003c302e312e302d707265766965772e302e3432342b373333336336376165313335383531303235643834363136353063386531623733336430613866300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyProductAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyTitleAttribute",
+            "name": ".ctor",
+            "rawSignature": "2001010e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01002452656374436f6e76657273696f6e5061726974792e536f75726365507265666c696768740000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "owner": "System.Reflection.AssemblyMetadataAttribute",
+            "name": ".ctor",
+            "rawSignature": "2002010e0e",
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "constructorSignature": {
+            "owner": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+            "name": ".ctor",
+            "rawSignature": "20010108",
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "interfaces": [],
+      "type": "System.Windows.RectConverter",
+      "assembly": "RectConversionParity.SourcePreflight",
+      "path": "/workspace/ReactivePresentationFoundation/validation/RectConversionParity/Preflight/bin/Release/net10.0/RectConversionParity.SourcePreflight.dll",
+      "sha256": "852f3bfba8f61128cb4e2c17dd75e033acb781836254f23df64fae767744a3bf",
+      "baseType": "System.ComponentModel.TypeConverter",
+      "metadataFlags": "Public, Sealed, BeforeFieldInit",
+      "attributes": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200202126d123d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "sourceType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "CanConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200202126d123d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20031c126d12651c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 3,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "culture",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "flags": "None",
+              "name": "value",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20041c126d12651c123d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 4,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "culture",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "flags": "None",
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "flags": "None",
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "200001",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "interfaces": [],
+      "type": "System.Windows.Converters.RectValueSerializer",
+      "assembly": "RectConversionParity.SourcePreflight",
+      "path": "/workspace/ReactivePresentationFoundation/validation/RectConversionParity/Preflight/bin/Release/net10.0/RectConversionParity.SourcePreflight.dll",
+      "sha256": "852f3bfba8f61128cb4e2c17dd75e033acb781836254f23df64fae767744a3bf",
+      "baseType": "System.Windows.Markup.ValueSerializer",
+      "metadataFlags": "Public, BeforeFieldInit",
+      "attributes": [],
+      "constants": [],
+      "fields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanConvertFromString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "2002020e128089",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "String",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "CanConvertToString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "2002021c128089",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "Object",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertFromString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20021c0e128089",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Object",
+            "parameters": [
+              "String",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertToString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20020e1c128089",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "String",
+            "parameters": [
+              "Object",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "200001",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    }
+  ]
+}
