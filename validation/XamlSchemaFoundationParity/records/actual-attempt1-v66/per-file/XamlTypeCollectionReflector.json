@@ -1,0 +1,392 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/xaml-schema-actual-v66/attempt1/results/coverage.cobertura.xml",
+  "reportSha256": "094C399B6C547AA59CB134FF33D9B96BC80AA35BB35B84F14A0558AC9DBE254C",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 60,
+    "total": 61,
+    "percent": 98.36065573770491803278688525
+  },
+  "branches": {
+    "covered": 81,
+    "total": 82,
+    "percent": 98.78048780487804878048780488
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlTypeCollectionReflector.cs",
+      "sourceSha256": "290ADB2B1F18F66363D2722256CE9B6789B99BD7108EC3C30DE4E99C09781DEC",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 23,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 25,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 28,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 30,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 33,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 35,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 38,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 40,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 43,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 45,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 48,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 57,
+          "covered": true,
+          "coveredBranches": 6,
+          "totalBranches": 6
+        },
+        {
+          "number": 59,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 62,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 63,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 64,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 65,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 74,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 75,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 83,
+          "covered": true,
+          "coveredBranches": 1,
+          "totalBranches": 2
+        },
+        {
+          "number": 85,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 88,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 90,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 93,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 94,
+          "covered": true,
+          "coveredBranches": 6,
+          "totalBranches": 6
+        },
+        {
+          "number": 104,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 105,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 107,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 110,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 111,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 113,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 116,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 117,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 118,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 119,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 120,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 121,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 122,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 123,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 124,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 125,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 126,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 127,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 129,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 132,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 134,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 137,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 146,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 148,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 151,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 152,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 154,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 156,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 160,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 169,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 170,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 172,
+          "covered": true,
+          "coveredBranches": 6,
+          "totalBranches": 6
+        },
+        {
+          "number": 174,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 178,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 184,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 189,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        }
+      ]
+    }
+  ]
+}

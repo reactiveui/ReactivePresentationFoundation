@@ -1,0 +1,12 @@
+{
+  "entrypoint": "Rpf.XamlTypeParity.TypeParityCases.Run",
+  "oracle": "validation/XamlTypeParity/records/oracle-frozen-v54.json",
+  "rows": 1047,
+  "callerSha256": "718d60b7e8965989a08b9a26fcbca63d2db61d6e88872411dec52c3bcd7c21d5",
+  "pdbSha256": "1c23e3d848be943d9d812b581ccba1edeebfea5ab852cb658f153552299b1cc2",
+  "canonicalReference": "Microsoft.WindowsDesktop.App.Ref/10.0.13",
+  "oracleRuntime": "Microsoft.WindowsDesktop.App/10.0.12",
+  "privateMicrosoftInspection": false,
+  "producerBuilds": 0,
+  "python": false
+}

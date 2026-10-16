@@ -14,26 +14,26 @@ namespace System.Windows.Markup
         /// <param name="descriptor">The property being serialized.</param>
         /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
         public static ValueSerializer GetSerializerFor(global::System.ComponentModel.PropertyDescriptor descriptor) =>
-            ValueSerializerRuntime.GetSerializerFor(descriptor);
+            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor);
 
         /// <summary>Finds a property serializer using a context override before ordinary discovery.</summary>
         /// <param name="descriptor">The property being serialized.</param>
         /// <param name="context">Optional serializer selection services.</param>
         /// <returns>The selected serializer, or null when no serializer applies.</returns>
         public static ValueSerializer GetSerializerFor(global::System.ComponentModel.PropertyDescriptor descriptor, IValueSerializerContext context) =>
-            ValueSerializerRuntime.GetSerializerFor(descriptor, context);
+            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor, context);
 
         /// <summary>Finds the serializer declared for a value type.</summary>
         /// <param name="type">The value type being serialized.</param>
         /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
-        public static ValueSerializer GetSerializerFor(global::System.Type type) => ValueSerializerRuntime.GetSerializerFor(type);
+        public static ValueSerializer GetSerializerFor(global::System.Type type) => global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type);
 
         /// <summary>Finds a type serializer using a context override before ordinary discovery.</summary>
         /// <param name="type">The value type being serialized.</param>
         /// <param name="context">Optional serializer selection services.</param>
         /// <returns>The selected serializer, or null when no serializer applies.</returns>
         public static ValueSerializer GetSerializerFor(global::System.Type type, IValueSerializerContext context) =>
-            ValueSerializerRuntime.GetSerializerFor(type, context);
+            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type, context);
 
         /// <summary>Determines whether this serializer can convert the supplied text.</summary>
         /// <param name="value">The text to inspect.</param>

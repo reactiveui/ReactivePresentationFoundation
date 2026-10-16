@@ -1,0 +1,5 @@
+4019b4368b952d1efad91af32ef812c1ad9896c7b5d403387f8baf4141bcecf3  src/RPF.System.Xaml/Markup/ValueSerializer.cs
+bb37d4b03db594e602ce47cc29efd055043d3fbc71a869329def5a39dbb45c8d  src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs
+37cb7aca893de2835c682007394db2e2773d9a33f2c8162c36851f41cacaf2a5  src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs
+f84b0098eff22534c5448d7ec2b7d96acd70231d1651bc9996a168c71dbdd12b  schema/value-serializer.cs.template
+0832137dfaa603a584fd16ba5be72f6d40c9ffb6771aee15c1133ae8fb9f3c42  tools/GenerateWpfEventApi.cs

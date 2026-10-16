@@ -2,8 +2,9 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
+using System.Windows.Markup;
 
-namespace System.Windows.Markup;
+namespace System.Xaml.Internal;
 
 /// <summary>Selects serializers for the canonical WPF API using current descriptor metadata.</summary>
 internal static partial class ValueSerializerRuntime

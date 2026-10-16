@@ -1,0 +1,51 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Schema/CollectionReflector.cs",
+    "file": "guidance/CollectionReflector.cs",
+    "sha256": "212db925e53e87409e0e81896eacb8af2a8813b85ba2025933fbfec67bbf5588",
+    "license": "MIT",
+    "licenseFile": "guidance/LICENSE.TXT"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Schema/BuiltInValueConverter.cs",
+    "file": "guidance/BuiltInValueConverter.cs",
+    "sha256": "4e3c446f99307e6e92e136fe68d779298ee24548e2b965329195721b3a8bd218",
+    "license": "MIT",
+    "licenseFile": "guidance/LICENSE.TXT"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/EventConverter.cs",
+    "file": "guidance/EventConverter.cs",
+    "sha256": "7a423f486f5de1787113895742dfcd6e6657f1abcd573f42b3f31ab79b485dab",
+    "license": "MIT",
+    "licenseFile": "guidance/LICENSE.TXT"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Replacements/TypeTypeConverter.cs",
+    "file": "guidance/TypeTypeConverter.cs",
+    "sha256": "159d644e56f5d428926b2d9fa0778d43072e5f0c5815895f719d68ba2743eeed",
+    "license": "MIT",
+    "licenseFile": "guidance/LICENSE.TXT"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Replacements/TypeListConverter.cs",
+    "file": "guidance/TypeListConverter.cs",
+    "sha256": "551a0707573020610111ebf5bed54030225a4c42df67adb731d2a9ab39b1f541",
+    "license": "MIT",
+    "licenseFile": "guidance/LICENSE.TXT"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Replacements/DateTimeConverter2.cs",
+    "file": "guidance/DateTimeConverter2.cs",
+    "sha256": "50deffd8dc6126870387c4ffcd2aefa528f4b0f8bbb78e10d8e8c97bc2899835",
+    "license": "MIT",
+    "licenseFile": "guidance/LICENSE.TXT"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Replacements/DateTimeOffsetConverter2.cs",
+    "file": "guidance/DateTimeOffsetConverter2.cs",
+    "sha256": "6ef587c285978de577f6973df34ac539ed1db157dd222871103e7e6e67bd0261",
+    "license": "MIT",
+    "licenseFile": "guidance/LICENSE.TXT"
+  }
+]

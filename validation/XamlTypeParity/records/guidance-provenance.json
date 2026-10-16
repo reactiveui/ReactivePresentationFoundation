@@ -1,0 +1,5 @@
+[
+ {"url":"https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Schema/CollectionReflector.cs","file":"guidance/CollectionReflector.cs","sha256":"212db925e53e87409e0e81896eacb8af2a8813b85ba2025933fbfec67bbf5588","license":"MIT","licenseFile":"../../../artifacts/xaml-schema-design-v39/guidance/LICENSE.TXT"},
+ {"url":"https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/Schema/BuiltInValueConverter.cs","file":"guidance/BuiltInValueConverter.cs","sha256":"4e3c446f99307e6e92e136fe68d779298ee24548e2b965329195721b3a8bd218","license":"MIT","licenseFile":"../../../artifacts/xaml-schema-design-v39/guidance/LICENSE.TXT"},
+ {"url":"https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Xaml/System/Xaml/EventConverter.cs","file":"guidance/EventConverter.cs","sha256":"7a423f486f5de1787113895742dfcd6e6657f1abcd573f42b3f31ab79b485dab","license":"MIT","licenseFile":"../../../artifacts/xaml-schema-design-v39/guidance/LICENSE.TXT"}
+]

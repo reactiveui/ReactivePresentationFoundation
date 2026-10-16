@@ -3,8 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Markup;
 
-namespace System.Windows.Markup;
+namespace System.Xaml.Internal;
 
 /// <summary>Adapts supported conversion without sharing user-owned serializer state.</summary>
 internal static partial class ValueSerializerRuntime

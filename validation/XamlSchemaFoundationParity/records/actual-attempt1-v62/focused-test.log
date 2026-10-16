@@ -1,0 +1,35 @@
+failed FrozenCanonicalFixturesMatch (874ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Type:protected.runtime.DuckWrappedList
+    at Rpf.XamlSchemaFoundationParity.Contracts.FrozenCanonicalFixturesMatch() in /workspace/ReactivePresentationFoundation/validation/XamlSchemaFoundationParity/FocusedTests/Contracts.cs:59
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/xaml-schema-actual-v62/attempt1/results/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/artifacts/xaml-schema-actual-v62/attempt1/results/FocusedTests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/xaml-schema-actual-v62/attempt1/runner/FocusedTests.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 516ms
+
+  Code Coverage Summary:
+    Total - Line: 85.8%
+    Total - Block: N/A
+    System.Xaml - Line: 84.9%
+    System.Xaml - Block: N/A
+    ContextParityCaller - Line: 95.9%
+    ContextParityCaller - Block: N/A
+    XamlMemberParity.CanonicalCaller - Line: 87.5%
+    XamlMemberParity.CanonicalCaller - Block: N/A
+    ContextSupplementCallerV4 - Line: 94.8%
+    ContextSupplementCallerV4 - Block: N/A
+    Oracle - Line: 97.6%
+    Oracle - Block: N/A
+    XamlInvocationParity.CanonicalCaller - Line: 88.8%
+    XamlInvocationParity.CanonicalCaller - Block: N/A
+    XamlTypeParity - Line: 78.4%
+    XamlTypeParity - Block: N/A
+    XamlNamesDefinitionsParity.Genuine - Line: 88.1%
+    XamlNamesDefinitionsParity.Genuine - Block: N/A

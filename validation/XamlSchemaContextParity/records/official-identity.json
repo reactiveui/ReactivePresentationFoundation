@@ -1,0 +1,18 @@
+{
+  "canonicalVersion": "10.0.13",
+  "runtimeVersion": "10.0.12",
+  "runtime": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/bin/Release/net10.0/System.Xaml.dll",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "sha256": "DBA0B135A53A2C7381BC36AD4D714FF4ECD88713127CDB2040B9D455EC921C48"
+  },
+  "caller": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/bin/Release/net10.0/ContextParityCaller.dll",
+    "mvid": "433262fe-40bd-423c-a236-8d83bd547565",
+    "sha256": "F15C1637F7A0837B2E2A571B5271EFC890A3DAF7B788D583AD980DCF3D16F8C9"
+  },
+  "caseCount": 157,
+  "entrypoint": "ContextParityCases.Run",
+  "sourceControlQueries": false,
+  "sourceLink": false
+}

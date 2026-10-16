@@ -1,0 +1,14 @@
+{
+  "owner": "F",
+  "canonicalPublicProtectedRows": 25,
+  "explicitInterfaceMethodsAlsoAudited": ["System.Xaml.XamlReader.System.IDisposable.Dispose"],
+  "types": ["System.Xaml.XamlReader", "System.Xaml.XamlDeferringLoader"],
+  "implementationFiles": ["src/RPF.System.Xaml/XamlReader.cs", "src/RPF.System.Xaml/XamlSubreader.cs", "src/RPF.System.Xaml/XamlDeferringLoader.cs"],
+  "canonicalReferenceVersion": "10.0.13",
+  "publicRuntimeOracleVersion": "10.0.12",
+  "cases": 42,
+  "readerEntryPoint": "Rpf.Xaml.ReaderLoaderParity.ReaderLoaderParityCases.Run",
+  "status": "Typed official oracle captured; whole-cohort analyzer, metadata and actual-DLL coverage acceptance pending root integration.",
+  "loaderCoverage": "Explicit protected constructor is executable and covered by the concrete Loader fixture. Abstract Load and Save declarations have no executable bodies. Whole class must not be reported as zero-body N/A.",
+  "malformedSkip": "Official implementation continues Read calls after false until matching closing node. Bounded reader fixture throws on read 51 to record this without hanging."
+}

@@ -1,0 +1,19 @@
+{
+  "version":4,
+  "scope":"System.Xaml.XamlMember and System.Xaml.XamlDirective",
+  "canonicalReferenceVersion":"10.0.13",
+  "genuineRuntimeVersion":"10.0.12",
+  "entryType":"XamlMemberParityV43.MemberParityCases",
+  "entryMethod":"Run",
+  "returnType":"System.Collections.Generic.Dictionary<string,object>",
+  "caseCount":183,
+  "callerDllGzip":"validation/XamlMemberParity/records/canonical-caller-v4.dll.gz",
+  "callerPdbGzip":"validation/XamlMemberParity/records/canonical-caller-v4.pdb.gz",
+  "callerDllSha256":"606b9dcc0224b73b3b4f1478fa6874e29f6f45d89ff9ac6261444f2fdaf36136",
+  "callerPdbSha256":"c13c700e66f1032b6d77a6ce6390385ae551451a783635bfda35e5fc3f7c23a6",
+  "callerSource":"validation/XamlMemberParity/MemberParityCases.cs",
+  "callerSourceSha256":"e093483fdf1bc0974634ee6600679f74751a50758aa7b6a1d1243e68b1cffeef",
+  "oracleJson":"validation/XamlMemberParity/records/genuine-attempt15.json",
+  "oracleJsonSha256":"907ba67700a8e2256ea324144e20cf37c799156d124725f62a92d515b32918f5",
+  "status":"Frozen canonical fixture; actual-DLL parity and coverage pending root integration. Source-linked diagnostics are mutable-cohort evidence only."
+}

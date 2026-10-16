@@ -1,0 +1,6 @@
+System.Xaml.IXamlSchemaContextProvider: methods=1, points=0, visible=0, file-visible=0: N/A_DECLARATION_ONLY_NO_IL_BODIES_OR_EXECUTABLE_SOURCE_POINTS
+System.Xaml.Schema.AllowedMemberLocations: methods=0, points=0, visible=0, file-visible=0: N/A_DECLARATION_ONLY_NO_IL_BODIES_OR_EXECUTABLE_SOURCE_POINTS
+System.Xaml.Schema.ShouldSerializeResult: methods=0, points=0, visible=0, file-visible=0: N/A_DECLARATION_ONLY_NO_IL_BODIES_OR_EXECUTABLE_SOURCE_POINTS
+System.Xaml.Schema.XamlCollectionKind: methods=0, points=0, visible=0, file-visible=0: N/A_DECLARATION_ONLY_NO_IL_BODIES_OR_EXECUTABLE_SOURCE_POINTS
+System.Windows.Markup.MemberDefinition: methods=3, points=2, visible=2, file-visible=2: MUST_INCLUDE_WHOLE_FILE_IN_COVERAGE_GATE
+PE/PDB identity MATCH; MVID=6a7b636d-3983-4424-a2e6-6fbe5fc607b7; DLL SHA256=197B4C4FB2615625D4297F7E61F17FCC4606C5962E8CA7DF647CF67CB8DBA162; PDB SHA256=480E8A5BC69E3B5DCC2EF9D9D3058F502B3D5EE5BCC1AA3DE6C2C9E640F88669

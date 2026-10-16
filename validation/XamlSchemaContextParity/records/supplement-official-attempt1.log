@@ -1,0 +1,4 @@
+System.InvalidOperationException: Context supplement failed: parallel.enumeration.publication
+   at ContextSupplementCases.<>c__DisplayClass0_0.<Run>g__Check|0(String name, Boolean condition) in /workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/ContextSupplementCases.cs:line 19
+   at ContextSupplementCases.Run() in /workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/ContextSupplementCases.cs:line 33
+   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/SupplementProgram.cs:line 2

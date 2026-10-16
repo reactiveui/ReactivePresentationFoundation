@@ -1,0 +1,31 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/xaml-schema-actual-v66/attempt1/results/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/artifacts/xaml-schema-actual-v66/attempt1/results/FocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/xaml-schema-actual-v66/attempt1/runner/FocusedTests.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 2s 501ms
+
+  Code Coverage Summary:
+    Total - Line: 85.8%
+    Total - Block: N/A
+    System.Xaml - Line: 85.0%
+    System.Xaml - Block: N/A
+    ContextParityCaller - Line: 95.9%
+    ContextParityCaller - Block: N/A
+    XamlMemberParity.CanonicalCaller - Line: 87.5%
+    XamlMemberParity.CanonicalCaller - Block: N/A
+    ContextSupplementCallerV4 - Line: 94.8%
+    ContextSupplementCallerV4 - Block: N/A
+    Oracle - Line: 97.6%
+    Oracle - Block: N/A
+    XamlInvocationParity.CanonicalCaller - Line: 88.8%
+    XamlInvocationParity.CanonicalCaller - Block: N/A
+    XamlTypeParity - Line: 78.4%
+    XamlTypeParity - Block: N/A
+    XamlNamesDefinitionsParity.Genuine - Line: 88.1%
+    XamlNamesDefinitionsParity.Genuine - Block: N/A

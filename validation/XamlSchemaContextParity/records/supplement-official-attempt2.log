@@ -1,0 +1,8 @@
+System.Xaml.XamlSchemaException: There is more than one XmlnsCompatibleWithAttribute in assembly 'ContextSupplementCompatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' for OldNamespace 'urn:context:supplement:old'. Remove the extra attribute(s).
+   at System.Xaml.MS.Impl.XmlNsInfo.LoadOldToNewNsHelper(Dictionary`2 result, String oldns, String newns, Assembly assembly)
+   at System.Xaml.MS.Impl.XmlNsInfo.LoadOldToNewNs()
+   at System.Xaml.MS.Impl.XmlNsInfo.get_OldToNewNs()
+   at System.Xaml.XamlSchemaContext.GetCompatibleNamespace(String oldNs)
+   at System.Xaml.XamlSchemaContext.TryGetCompatibleXamlNamespace(String xamlNamespace, String& compatibleNamespace)
+   at ContextSupplementCases.Run() in /workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/ContextSupplementCases.cs:line 52
+   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/SupplementProgram.cs:line 2

@@ -1,0 +1,4 @@
+8ef2f1e4988cd5eeb41083e71fa9a68985fcaec076e36b51a1b14f8afef9895b  src/RPF.System.Xaml/Schema/XamlTypeName.cs
+a5d1ee9abb07398fb93e641acb06c3f628913bc32c1e6c30325027fba172fcd3  src/RPF.System.Xaml/Schema/XamlTypeTypeConverter.cs
+83df0c2bd444b717c4cd363381da15649637f14b15070ab553bbf4ed36d8063f  src/RPF.System.Xaml/Markup/MemberDefinition.cs
+bc9455a0f6360e92282c8fd8860afe76e1c6bffa006915c1c86ffa379ba7288e  src/RPF.System.Xaml/Markup/PropertyDefinition.cs

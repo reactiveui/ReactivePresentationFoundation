@@ -1,0 +1,231 @@
+{
+  "Scope": "Independent relocation source and optional own-product PE/PDB changed-span audit. No Microsoft private IL. This is not coverage measurement or a full-file coverage claim.",
+  "BeforeArchive": "/workspace/ReactivePresentationFoundation/validation/XamlSchemaContextParity/records/serializer-relocation/before-source.tar.gz",
+  "BeforeArchiveSha256": "C762F6E9575905DB36CC0787740DA34DBBBD4C4B0CF0056C347E0980991BFC4C",
+  "LegacyFiles": [
+    {
+      "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.cs",
+      "BeforeSha256": "4019B4368B952D1EFAD91AF32EF812C1AD9896C7B5D403387F8BAF4141BCECF3",
+      "CurrentSha256": "09B9A810CD21F84C63121018D5E27015542B57259151AEA261199E87B23F402D",
+      "RestoredSha256": "4019B4368B952D1EFAD91AF32EF812C1AD9896C7B5D403387F8BAF4141BCECF3",
+      "RestoredBytesExactlyEqual": true,
+      "ChangedCurrentLines": [
+        5,
+        7
+      ]
+    },
+    {
+      "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs",
+      "BeforeSha256": "37CB7ACA893DE2835C682007394DB2E2773D9A33F2C8162C36851F41CACAF2A5",
+      "CurrentSha256": "0ED6EF8F00ED2D93BF10C7E65EB639B8450852A0AD2B0C5325823A9CBAA4E489",
+      "RestoredSha256": "37CB7ACA893DE2835C682007394DB2E2773D9A33F2C8162C36851F41CACAF2A5",
+      "RestoredBytesExactlyEqual": true,
+      "ChangedCurrentLines": [
+        6,
+        8
+      ]
+    },
+    {
+      "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
+      "BeforeSha256": "BB37D4B03DB594E602CE47CC29EFD055043D3FBC71A869329DEF5A39DBB45C8D",
+      "CurrentSha256": "64EBB3B85CC7EB3EAAABA5011E67659FE1498029EED05EB28897929B0CAFDC2D",
+      "RestoredSha256": "BB37D4B03DB594E602CE47CC29EFD055043D3FBC71A869329DEF5A39DBB45C8D",
+      "RestoredBytesExactlyEqual": true,
+      "ChangedCurrentLines": [
+        7,
+        9
+      ]
+    }
+  ],
+  "LegacyDecision": "Removing exactly one added import and restoring exactly one namespace declaration restores each archived file byte for byte; executable source text unchanged.",
+  "Template": {
+    "Path": "schema/value-serializer.cs.template",
+    "BeforeSha256": "F84B0098EFF22534C5448D7EC2B7D96ACD70231D1651BC9996A168C71DBDD12B",
+    "CurrentSha256": "BFBDBBF681423ACFC4824E6C1F3E49912E4F50C9A6C4AA18F53B2ABE45CB54A1",
+    "ExactlyFourQualifierChangesOnly": true
+  },
+  "Generated": {
+    "Path": "src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs",
+    "Sha256": "6F1B3F12825041A8DD00D97E74A43660E501906892D4E06517FB510BABD3399B",
+    "ExactTemplateContained": true,
+    "CompleteChangedExecutableCallLines": [
+      {
+        "Line": 38,
+        "CurrentText": "            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor);",
+        "BeforeText": "            ValueSerializerRuntime.GetSerializerFor(descriptor);"
+      },
+      {
+        "Line": 45,
+        "CurrentText": "            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor, context);",
+        "BeforeText": "            ValueSerializerRuntime.GetSerializerFor(descriptor, context);"
+      },
+      {
+        "Line": 50,
+        "CurrentText": "        public static ValueSerializer GetSerializerFor(global::System.Type type) =\u003E global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type);",
+        "BeforeText": "        public static ValueSerializer GetSerializerFor(global::System.Type type) =\u003E ValueSerializerRuntime.GetSerializerFor(type);"
+      },
+      {
+        "Line": 57,
+        "CurrentText": "            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type, context);",
+        "BeforeText": "            ValueSerializerRuntime.GetSerializerFor(type, context);"
+      }
+    ]
+  },
+  "ActualActorStatus": "MATCHED_PE_PDB_AND_CURRENT_SOURCE_CHECKSUMS; CHANGED_SPANS_MAPPED; COVERAGE_PENDING_ROOT_REPORT",
+  "ActualActor": {
+    "Dll": "/workspace/ReactivePresentationFoundation/artifacts/xaml-schema-composed-v66/actor/System.Xaml.dll",
+    "DllSha256": "197B4C4FB2615625D4297F7E61F17FCC4606C5962E8CA7DF647CF67CB8DBA162",
+    "Pdb": "/workspace/ReactivePresentationFoundation/artifacts/xaml-schema-composed-v66/actor/System.Xaml.pdb",
+    "PdbSha256": "480E8A5BC69E3B5DCC2EF9D9D3058F502B3D5EE5BCC1AA3DE6C2C9E640F88669",
+    "Mvid": "6a7b636d-3983-4424-a2e6-6fbe5fc607b7",
+    "PortablePdbId": "16A76880EC516D4F93EF8736556AE297BBEF79CA",
+    "CodeView": [
+      {
+        "Path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/obj/Release/net10.0/System.Xaml.pdb",
+        "Guid": "8068a716-51ec-4f6d-93ef-8736556ae297",
+        "Age": 1,
+        "Stamp": 3396988859,
+        "Matches": true
+      }
+    ],
+    "Documents": [
+      {
+        "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.cs",
+        "PdbDocument": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/ValueSerializer.cs",
+        "Sha256": "09B9A810CD21F84C63121018D5E27015542B57259151AEA261199E87B23F402D",
+        "MatchesCurrentSource": true
+      },
+      {
+        "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs",
+        "PdbDocument": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs",
+        "Sha256": "0ED6EF8F00ED2D93BF10C7E65EB639B8450852A0AD2B0C5325823A9CBAA4E489",
+        "MatchesCurrentSource": true
+      },
+      {
+        "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
+        "PdbDocument": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
+        "Sha256": "64EBB3B85CC7EB3EAAABA5011E67659FE1498029EED05EB28897929B0CAFDC2D",
+        "MatchesCurrentSource": true
+      },
+      {
+        "Path": "src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs",
+        "PdbDocument": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs",
+        "Sha256": "6F1B3F12825041A8DD00D97E74A43660E501906892D4E06517FB510BABD3399B",
+        "MatchesCurrentSource": true
+      }
+    ],
+    "LegacyChangedSpans": [
+      {
+        "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.cs",
+        "ChangedCurrentLines": [
+          5,
+          7
+        ],
+        "VisibleSequencePointCount": 6,
+        "ChangedSpanIntersections": [],
+        "Decision": "NAMESPACE_AND_IMPORT_ONLY; UNCHANGED_EXECUTABLE_SOURCE_BYTES; NO_CHANGED_VISIBLE_SEQUENCE_POINT"
+      },
+      {
+        "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs",
+        "ChangedCurrentLines": [
+          6,
+          8
+        ],
+        "VisibleSequencePointCount": 10,
+        "ChangedSpanIntersections": [],
+        "Decision": "NAMESPACE_AND_IMPORT_ONLY; UNCHANGED_EXECUTABLE_SOURCE_BYTES; NO_CHANGED_VISIBLE_SEQUENCE_POINT"
+      },
+      {
+        "Path": "src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
+        "ChangedCurrentLines": [
+          7,
+          9
+        ],
+        "VisibleSequencePointCount": 37,
+        "ChangedSpanIntersections": [],
+        "Decision": "NAMESPACE_AND_IMPORT_ONLY; UNCHANGED_EXECUTABLE_SOURCE_BYTES; NO_CHANGED_VISIBLE_SEQUENCE_POINT"
+      }
+    ],
+    "GeneratedChangedExecutableSpans": [
+      {
+        "Line": 38,
+        "CurrentText": "            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor);",
+        "BeforeText": "            ValueSerializerRuntime.GetSerializerFor(descriptor);",
+        "SequencePoints": [
+          {
+            "MethodToken": "0x060000F0",
+            "Type": "System.Windows.Markup.ValueSerializer",
+            "Method": "GetSerializerFor",
+            "Document": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs",
+            "IlOffset": 0,
+            "StartLine": 38,
+            "StartColumn": 13,
+            "EndLine": 38,
+            "EndColumn": 93
+          }
+        ],
+        "Decision": "CHANGED_EXECUTABLE_SPAN_REQUIRES_COVERAGE"
+      },
+      {
+        "Line": 45,
+        "CurrentText": "            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor, context);",
+        "BeforeText": "            ValueSerializerRuntime.GetSerializerFor(descriptor, context);",
+        "SequencePoints": [
+          {
+            "MethodToken": "0x060000F1",
+            "Type": "System.Windows.Markup.ValueSerializer",
+            "Method": "GetSerializerFor",
+            "Document": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs",
+            "IlOffset": 0,
+            "StartLine": 45,
+            "StartColumn": 13,
+            "EndLine": 45,
+            "EndColumn": 102
+          }
+        ],
+        "Decision": "CHANGED_EXECUTABLE_SPAN_REQUIRES_COVERAGE"
+      },
+      {
+        "Line": 50,
+        "CurrentText": "        public static ValueSerializer GetSerializerFor(global::System.Type type) =\u003E global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type);",
+        "BeforeText": "        public static ValueSerializer GetSerializerFor(global::System.Type type) =\u003E ValueSerializerRuntime.GetSerializerFor(type);",
+        "SequencePoints": [
+          {
+            "MethodToken": "0x060000F2",
+            "Type": "System.Windows.Markup.ValueSerializer",
+            "Method": "GetSerializerFor",
+            "Document": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs",
+            "IlOffset": 0,
+            "StartLine": 50,
+            "StartColumn": 85,
+            "EndLine": 50,
+            "EndColumn": 159
+          }
+        ],
+        "Decision": "CHANGED_EXECUTABLE_SPAN_REQUIRES_COVERAGE"
+      },
+      {
+        "Line": 57,
+        "CurrentText": "            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type, context);",
+        "BeforeText": "            ValueSerializerRuntime.GetSerializerFor(type, context);",
+        "SequencePoints": [
+          {
+            "MethodToken": "0x060000F3",
+            "Type": "System.Windows.Markup.ValueSerializer",
+            "Method": "GetSerializerFor",
+            "Document": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs",
+            "IlOffset": 0,
+            "StartLine": 57,
+            "StartColumn": 13,
+            "EndLine": 57,
+            "EndColumn": 96
+          }
+        ],
+        "Decision": "CHANGED_EXECUTABLE_SPAN_REQUIRES_COVERAGE"
+      }
+    ]
+  },
+  "PendingRequirements": [
+    "Root coverage report must cover all four mapped changed executable spans"
+  ]
+}

@@ -1,0 +1,457 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.Concurrent;
+using System.Reflection;
+using System.Text;
+using System.Windows.Markup;
+
+namespace System.Xaml;
+
+#nullable disable annotations
+
+/// <summary>Provides namespace discovery for the schema context.</summary>
+public partial class XamlSchemaContext
+{
+    /// <summary>The cached enumeration results, including empty collections.</summary>
+    private readonly ConcurrentDictionary<string, ICollection<XamlType>> _namespaceTypes = new(StringComparer.Ordinal);
+
+    /// <summary>The cached CLR namespace assembly resolutions, including null.</summary>
+    private readonly ConcurrentDictionary<string, Assembly[]> _clrAssemblies = new(StringComparer.Ordinal);
+
+    /// <summary>The preferred prefixes discovered or generated so far.</summary>
+    private readonly ConcurrentDictionary<string, string> _prefixes = new(StringComparer.Ordinal);
+
+    /// <summary>The latest immutable namespace enumeration snapshot.</summary>
+    private NamespaceSnapshot _namespaceSnapshot;
+
+    /// <summary>Gets the XML namespaces defined by assemblies in this context.</summary>
+    /// <returns>An immutable namespace snapshot.</returns>
+    public virtual IEnumerable<string> GetAllXamlNamespaces()
+    {
+        var assemblies = new List<Assembly>();
+        var namespaces = new List<string>();
+        foreach (Assembly assembly in GetAssemblies())
+        {
+            bool mapped = false;
+            foreach (var definition in GetDefinitions(assembly))
+            {
+                mapped = true;
+                if (!namespaces.Contains(definition.XmlNamespace))
+                {
+                    namespaces.Add(definition.XmlNamespace);
+                }
+            }
+
+            if (mapped)
+            {
+                assemblies.Add(assembly);
+            }
+        }
+
+        var snapshot = System.Threading.Volatile.Read(ref _namespaceSnapshot);
+        if (snapshot?.Matches(assemblies) == true)
+        {
+            return snapshot.Value;
+        }
+
+        IEnumerable<string> result = namespaces.AsReadOnly();
+        var published = System.Threading.Interlocked.CompareExchange(ref _namespaceSnapshot, new(assemblies, result), snapshot);
+        return published?.Matches(assemblies) == true ? published.Value : result;
+    }
+
+    /// <summary>Gets all types defined in a XAML namespace.</summary>
+    /// <param name="xamlNamespace">The namespace URI.</param>
+    /// <returns>An immutable collection of descriptors.</returns>
+    public virtual ICollection<XamlType> GetAllXamlTypes(string xamlNamespace)
+    {
+        ArgumentNullException.ThrowIfNull(xamlNamespace, "key");
+        if (_namespaceTypes.TryGetValue(xamlNamespace, out var cached))
+        {
+            return cached;
+        }
+
+        var result = new List<XamlType>();
+        foreach (var binding in GetNamespaceBindings(xamlNamespace))
+        {
+            foreach (Type type in binding.Assembly.GetTypes())
+            {
+                if (type.Namespace == binding.ClrNamespace)
+                {
+                    result.Add(GetXamlType(type));
+                }
+            }
+        }
+
+        return _namespaceTypes.GetOrAdd(xamlNamespace, result.AsReadOnly());
+    }
+
+    /// <summary>Gets the preferred prefix for a namespace URI.</summary>
+    /// <param name="xmlns">The namespace URI.</param>
+    /// <returns>The declared or generated prefix.</returns>
+    public virtual string GetPreferredPrefix(string xmlns)
+    {
+        ArgumentNullException.ThrowIfNull(xmlns);
+        string prefix = null;
+        foreach (Assembly assembly in GetAssemblies())
+        {
+            foreach (var attribute in assembly.GetCustomAttributes<XmlnsPrefixAttribute>())
+            {
+                if (attribute.XmlNamespace == xmlns)
+                {
+                    prefix = prefix is null ? attribute.Prefix : ChoosePrefix(prefix, attribute.Prefix);
+                }
+            }
+        }
+
+        prefix ??= GeneratePrefix(xmlns);
+        return _prefixes.AddOrUpdate(xmlns, static (_, candidate) => candidate, static (_, existing, candidate) => ChoosePrefix(existing, candidate), prefix);
+    }
+
+    /// <summary>Finds a known namespace compatible with the supplied namespace.</summary>
+    /// <param name="xamlNamespace">The requested namespace.</param>
+    /// <param name="compatibleNamespace">The compatible namespace, or null.</param>
+    /// <returns>Whether the resulting namespace exists.</returns>
+    public virtual bool TryGetCompatibleXamlNamespace(string xamlNamespace, out string compatibleNamespace)
+    {
+        ArgumentNullException.ThrowIfNull(xamlNamespace);
+        if (_compatibleNamespaces.TryGetValue(xamlNamespace, out compatibleNamespace))
+        {
+            return true;
+        }
+
+        compatibleNamespace = FindCompatibleNamespace(xamlNamespace) ?? xamlNamespace;
+        using var bindings = GetNamespaceBindings(compatibleNamespace).GetEnumerator();
+        if (bindings.MoveNext())
+        {
+            compatibleNamespace = _compatibleNamespaces.GetOrAdd(xamlNamespace, compatibleNamespace);
+            return true;
+        }
+
+        compatibleNamespace = null;
+        return false;
+    }
+
+    /// <summary>Gets the namespace list for a CLR type.</summary>
+    /// <param name="type">The CLR type.</param>
+    /// <returns>The immutable namespace list.</returns>
+    internal IList<string> GetXamlNamespaces(Type type)
+    {
+        var result = new List<string>();
+        if (XamlLanguage.IsBuiltInType(type))
+        {
+            result.Add(XamlLanguage.Xaml2006Namespace);
+        }
+
+        foreach (var attribute in GetDefinitions(type.Assembly))
+        {
+            if (attribute.ClrNamespace == (type.Namespace ?? string.Empty) && !result.Contains(attribute.XmlNamespace))
+            {
+                result.Add(attribute.XmlNamespace);
+            }
+        }
+
+        string assemblyName = FullyQualifyAssemblyNamesInClrNamespaces ? type.Assembly.FullName : type.Assembly.GetName().Name;
+        result.Add($"clr-namespace:{type.Namespace};assembly={assemblyName}");
+        return result.AsReadOnly();
+    }
+
+    /// <summary>Reads namespace definitions declared on an assembly.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <returns>The namespace definitions.</returns>
+    private static IEnumerable<XmlnsDefinitionAttribute> GetDefinitions(Assembly assembly) => assembly.GetCustomAttributes<XmlnsDefinitionAttribute>();
+
+    /// <summary>Chooses the shortest prefix, with an ordinal tie break.</summary>
+    /// <param name="first">The first prefix.</param>
+    /// <param name="second">The second prefix.</param>
+    /// <returns>The preferred prefix.</returns>
+    private static string ChoosePrefix(string first, string second)
+    {
+        if (first.Length != second.Length)
+        {
+            return first.Length < second.Length ? first : second;
+        }
+
+        return string.CompareOrdinal(first, second) < 0 ? first : second;
+    }
+
+    /// <summary>Generates a prefix from a CLR namespace URI.</summary>
+    /// <param name="xmlns">The namespace URI.</param>
+    /// <returns>The generated prefix.</returns>
+    private static string GeneratePrefix(string xmlns)
+    {
+        if (xmlns == XamlLanguage.Xaml2006Namespace)
+        {
+            return "x";
+        }
+
+        if (!TryParseClrNamespace(xmlns, out string clrNamespace, out string assemblyName))
+        {
+            return "p";
+        }
+
+        if (string.IsNullOrEmpty(assemblyName))
+        {
+            return "local";
+        }
+
+        var prefix = new StringBuilder();
+        foreach (string segment in clrNamespace.Split('.', StringSplitOptions.RemoveEmptyEntries))
+        {
+            _ = prefix.Append(char.ToLowerInvariant(segment[0]));
+        }
+
+        string result = prefix.ToString();
+        if (result.Length == 0)
+        {
+            return "local";
+        }
+
+        return result is "x" or "xml" ? "p" : result;
+    }
+
+    /// <summary>Parses the CLR namespace URI grammar.</summary>
+    /// <param name="uri">The URI to parse.</param>
+    /// <param name="clrNamespace">The CLR namespace.</param>
+    /// <param name="assemblyName">The optional assembly identity.</param>
+    /// <returns>Whether the URI is a CLR namespace URI.</returns>
+    private static bool TryParseClrNamespace(string uri, out string clrNamespace, out string assemblyName)
+    {
+        clrNamespace = null;
+        assemblyName = null;
+        const string start = "clr-namespace:";
+        if (!uri.StartsWith(start, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        int separator = uri.IndexOf(';');
+        if (separator < 0)
+        {
+            clrNamespace = uri[start.Length..];
+            return true;
+        }
+
+        const string assembly = ";assembly=";
+        if (!uri.AsSpan(separator).StartsWith(assembly, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        clrNamespace = uri[start.Length..separator];
+        assemblyName = uri[(separator + assembly.Length)..];
+        return true;
+    }
+
+    /// <summary>Resolves a CLR type and closes any generic arguments.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The CLR namespace.</param>
+    /// <param name="name">The XAML type name.</param>
+    /// <param name="arguments">The CLR generic arguments.</param>
+    /// <returns>The CLR type, or null.</returns>
+    private static Type ResolveType(Assembly assembly, string clrNamespace, string name, Type[] arguments)
+    {
+        int arrayStart = name.IndexOf('[', StringComparison.Ordinal);
+        if (arguments.Length == 0 || arrayStart < 0)
+        {
+            return ResolveNonArrayType(assembly, clrNamespace, name, arguments);
+        }
+
+        Type type = ResolveNonArrayType(assembly, clrNamespace, name[..arrayStart], arguments);
+        while (type is not null && arrayStart < name.Length)
+        {
+            int rank = ReadArrayRank(name, ref arrayStart);
+            if (rank == 0)
+            {
+                return null;
+            }
+
+            type = rank == 1 ? type.MakeArrayType() : type.MakeArrayType(rank);
+        }
+
+        return type;
+    }
+
+    /// <summary>Reads one array-rank suffix after a generic type name.</summary>
+    /// <param name="name">The type name with array suffixes.</param>
+    /// <param name="position">The current suffix position.</param>
+    /// <returns>The array rank, or zero for invalid syntax.</returns>
+    private static int ReadArrayRank(string name, ref int position)
+    {
+        char first = name[position];
+        position++;
+        if (first != '[')
+        {
+            return 0;
+        }
+
+        int rank = 1;
+        while (position < name.Length && name[position] != ']')
+        {
+            char value = name[position];
+            position++;
+            if (value == ',')
+            {
+                rank++;
+            }
+            else if (!char.IsWhiteSpace(value))
+            {
+                return 0;
+            }
+        }
+
+        if (position == name.Length)
+        {
+            return 0;
+        }
+
+        position++;
+        return rank;
+    }
+
+    /// <summary>Resolves a CLR type name before generic array suffixes are applied.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <param name="clrNamespace">The CLR namespace.</param>
+    /// <param name="name">The type name without array suffixes.</param>
+    /// <param name="arguments">The CLR generic arguments.</param>
+    /// <returns>The resolved CLR type, or null.</returns>
+    private static Type ResolveNonArrayType(Assembly assembly, string clrNamespace, string name, Type[] arguments)
+    {
+        string clrName = string.IsNullOrEmpty(clrNamespace) ? name : $"{clrNamespace}.{name}";
+        string arity = arguments.Length > 0 ? $"`{arguments.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)}" : string.Empty;
+        Type type = assembly.GetType(clrName + arity) ?? assembly.GetType($"{clrName}Extension{arity}");
+        if (type is null && assembly == typeof(XamlLanguage).Assembly && clrNamespace == "System.Windows.Markup")
+        {
+            type = name switch
+            {
+                "Member" => typeof(MemberDefinition),
+                "Property" => typeof(PropertyDefinition),
+                _ => null,
+            };
+        }
+
+        return type is not null && arguments.Length > 0 ? type.MakeGenericType(arguments) : type;
+    }
+
+    /// <summary>Finds a single compatibility mapping and detects conflicting declarations.</summary>
+    /// <param name="xamlNamespace">The requested namespace.</param>
+    /// <returns>The mapped namespace, or null.</returns>
+    private string FindCompatibleNamespace(string xamlNamespace)
+    {
+        string result = null;
+        foreach (Assembly assembly in GetAssemblies())
+        {
+            foreach (var mapping in GetCompatibilityMappings(assembly))
+            {
+                if (mapping.Key == xamlNamespace)
+                {
+                    if (result is not null && result != mapping.Value)
+                    {
+                        throw new XamlSchemaException($"Assemblies declare conflicting compatible namespaces for {xamlNamespace}.");
+                    }
+
+                    result = mapping.Value;
+                }
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Validates compatibility declarations within one assembly.</summary>
+    /// <param name="assembly">The declaring assembly.</param>
+    /// <returns>The valid compatibility mappings.</returns>
+    private Dictionary<string, string> GetCompatibilityMappings(Assembly assembly)
+    {
+        var mappings = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            foreach (var attribute in assembly.GetCustomAttributes<XmlnsCompatibleWithAttribute>())
+            {
+                if (!mappings.TryAdd(attribute.OldNamespace, attribute.NewNamespace))
+                {
+                    throw new XamlSchemaException($"Assembly {assembly.FullName} declares duplicate compatible namespaces for {attribute.OldNamespace}.");
+                }
+            }
+        }
+        catch (XamlSchemaException) when (_referenceAssemblies is null)
+        {
+            mappings.Clear();
+        }
+
+        return mappings;
+    }
+
+    /// <summary>Enumerates assemblies and CLR namespaces bound to a XAML namespace.</summary>
+    /// <param name="xmlns">The namespace URI.</param>
+    /// <returns>The assembly and CLR namespace bindings.</returns>
+    private IEnumerable<(Assembly Assembly, string ClrNamespace)> GetNamespaceBindings(string xmlns)
+    {
+        if (TryParseClrNamespace(xmlns, out string clrNamespace, out string assemblyName))
+        {
+            Assembly assembly = _clrAssemblies.GetOrAdd(xmlns, static (_, state) => [state.Context.OnAssemblyResolve(state.Name)], (Context: this, Name: assemblyName))[0];
+            if (assembly is not null)
+            {
+                yield return (assembly, clrNamespace);
+            }
+        }
+        else
+        {
+            foreach (Assembly assembly in GetAssemblies())
+            {
+                foreach (var definition in GetDefinitions(assembly))
+                {
+                    if (definition.XmlNamespace == xmlns)
+                    {
+                        yield return (assembly, definition.ClrNamespace);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Stores namespace strings with weak references to their declaring assemblies.</summary>
+    private sealed class NamespaceSnapshot
+    {
+        /// <summary>The assemblies contributing namespace definitions.</summary>
+        private readonly WeakReference[] _assemblies;
+
+        /// <summary>Initializes a new instance of the <see cref="NamespaceSnapshot"/> class.</summary>
+        /// <param name="assemblies">The contributing assemblies.</param>
+        /// <param name="value">The immutable namespace list.</param>
+        internal NamespaceSnapshot(List<Assembly> assemblies, IEnumerable<string> value)
+        {
+            _assemblies = new WeakReference[assemblies.Count];
+            for (int i = 0; i < assemblies.Count; i++)
+            {
+                _assemblies[i] = new(assemblies[i]);
+            }
+
+            Value = value;
+        }
+
+        /// <summary>Gets the immutable namespace list.</summary>
+        internal IEnumerable<string> Value { get; }
+
+        /// <summary>Determines whether the same contributing assemblies remain loaded.</summary>
+        /// <param name="assemblies">The current contributing assemblies.</param>
+        /// <returns>Whether this snapshot remains current.</returns>
+        internal bool Matches(List<Assembly> assemblies)
+        {
+            if (_assemblies.Length != assemblies.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < assemblies.Count; i++)
+            {
+                if (!ReferenceEquals(_assemblies[i].Target, assemblies[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+}

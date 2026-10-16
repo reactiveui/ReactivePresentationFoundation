@@ -1,0 +1,8 @@
+Context: ContextParityCaller, 157 rows, MVID 433262fe-40bd-423c-a236-8d83bd547565, DLL/PDB/oracle verified
+Type: XamlTypeParity, 1082 rows, MVID 48d8321f-a515-48c4-aff8-8bb7954644f0, DLL/PDB/oracle verified
+Member: XamlMemberParity.CanonicalCaller, 183 rows, MVID dc748f3c-6d56-41da-82b1-a4c7f265c72b, DLL/PDB/oracle verified
+Invocation: XamlInvocationParity.CanonicalCaller, 101 rows, MVID 9c8fbf81-8da4-4311-ae8b-e12e5ee4accf, DLL/PDB/oracle verified
+Names: XamlNamesDefinitionsParity.Genuine, 435 rows, MVID 2d64b230-f97f-4430-b74a-ac823749d557, DLL/PDB/oracle verified
+Reader: Oracle, 42 rows, MVID 1afe3702-cb8a-4e17-8dea-0714b9ce4d23, DLL/PDB/oracle verified
+Supplement: ContextSupplementCallerV4, 4296 rows, MVID e9cb901d-1377-4d40-869c-2afc8cff69ef, DLL/PDB/oracle verified
+PASS: 7 immutable callers / 6296 rows; sources and archives unchanged.

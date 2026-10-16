@@ -1,0 +1,21 @@
+{
+  "comparison": "Archived pre-change source vs current source after removing added namespace import and restoring original namespace declaration.",
+  "files": [
+    {
+      "file": "src/RPF.System.Xaml/Markup/ValueSerializer.cs",
+      "onlyNamespaceAndUsingChanged": true
+    },
+    {
+      "file": "src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs",
+      "onlyNamespaceAndUsingChanged": true
+    },
+    {
+      "file": "src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs",
+      "onlyNamespaceAndUsingChanged": true
+    }
+  ],
+  "partialExecutableBodiesChanged": false,
+  "templateQualifiedCallCount": 4,
+  "generatorAlgorithmChanged": false,
+  "actualPePdbChangedSpanProof": "Pending root rebuilt actor PE/PDB; source declaration-only spans must not be described as executable coverage."
+}

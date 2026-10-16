@@ -1,0 +1,3 @@
+bfbdbbf681423acfc4824e6c1f3e49912e4f50c9a6c4aa18f53b2abe45cb54a1  schema/value-serializer.cs.template
+0832137dfaa603a584fd16ba5be72f6d40c9ffb6771aee15c1133ae8fb9f3c42  tools/GenerateWpfEventApi.cs
+2583f5c3ad5da4a14e4f03c3144173b79b664ca89ee52cd1aab305799bb8e785  src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs

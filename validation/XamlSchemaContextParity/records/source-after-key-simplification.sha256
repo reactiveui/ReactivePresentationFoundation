@@ -1,0 +1,4 @@
+1907dc3b414313a28a06b1cc222ec08919e948fa978178b135df106c8c51bc0d  src/RPF.System.Xaml/XamlSchemaContext.cs
+4f306b477f246703c1b4df739e4d267d4697b5057ae03d6db3ab9be7734ab2da  src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs
+430a02cb728529732a1bff183c8e887a05e2c5bd8d6488c0d6b2c4847a1dae64  src/RPF.System.Xaml/XamlLanguage.cs
+cafb9a79612d86d2f84aa734926e185cfbe4bd0c6c02bfc88894d8d3efdcf5d2  src/RPF.System.Xaml/IXamlSchemaContextProvider.cs

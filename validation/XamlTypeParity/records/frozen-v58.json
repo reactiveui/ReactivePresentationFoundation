@@ -1,0 +1,18 @@
+{
+  "entrypoint": "Rpf.XamlTypeParity.TypeParityCases.Run",
+  "oracle": "validation/XamlTypeParity/records/oracle-frozen-v58.json",
+  "rows": 1082,
+  "callerArchive": "validation/XamlTypeParity/records/canonical-caller-v58.dll.gz",
+  "pdbArchive": "validation/XamlTypeParity/records/canonical-caller-v58.pdb.gz",
+  "callerSha256": "94d43fe58192eb2178374e3578a176e79018b02d1eabd0582efd05f559b91421",
+  "pdbSha256": "c816df42cda50cda32e3636e41450325ed11d55d2f9456ed07100cc29ee63a56",
+  "oracleSha256": "991b21b939d3e29229a3bfa6340e7210eaac8b1f25141b52cb790c36854ae710",
+  "canonicalReference": "Microsoft.WindowsDesktop.App.Ref/10.0.13",
+  "oracleRuntime": "Microsoft.WindowsDesktop.App/10.0.12",
+  "sourceGuard": "validation/XamlTypeParity/records/source-frozen-v58.sha256",
+  "callerSourceGuard": "validation/XamlTypeParity/records/caller-source-frozen-v58.sha256",
+  "originalV54Preserved": true,
+  "privateMicrosoftInspection": false,
+  "producerBuilds": 0,
+  "python": false
+}

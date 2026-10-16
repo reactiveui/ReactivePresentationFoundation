@@ -1,0 +1,367 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[1].metadataSignatures.methods[2].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[3].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[4].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[5].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[6].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[7].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[1].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[2].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[3].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[4].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[5].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[6].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[1].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[1].setter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[2].setter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[3].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[3].setter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.methods[3].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[2].methods[2].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[2].properties[1].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.methods[2].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.methods[3].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.methods[4].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].methods[1].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].methods[2].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].methods[3].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].properties[0].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].properties[1].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.methods[2].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.methods[3].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.methods[4].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.methods[5].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].methods[1].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].methods[2].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].methods[3].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].methods[4].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].properties[0].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].properties[0].setter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].properties[1].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[4].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[9].metadataSignatures.methods[7].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[9].methods[5].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[9].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.methods[10].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[10].methods[8].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[10].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.methods[11].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.methods[12].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.methods[14].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.methods[15].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].methods[7].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].methods[8].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].methods[10].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].methods[11].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].properties[0].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].properties[0].setter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].properties[1].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[11].properties[1].setter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.methods[8].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.methods[9].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.methods[10].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].methods[6].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].methods[7].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].methods[8].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].properties[1].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[13].properties[3].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[20].metadataSignatures.methods[77].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[20].methods[73].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[20].properties[27].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    }
+  ]
+}

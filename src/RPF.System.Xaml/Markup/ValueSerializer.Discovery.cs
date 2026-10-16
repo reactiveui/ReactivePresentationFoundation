@@ -4,8 +4,9 @@
 using System.ComponentModel;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using System.Windows.Markup;
 
-namespace System.Windows.Markup;
+namespace System.Xaml.Internal;
 
 /// <summary>Discovers current serializer metadata without adding a global RPF cache.</summary>
 internal static partial class ValueSerializerRuntime
