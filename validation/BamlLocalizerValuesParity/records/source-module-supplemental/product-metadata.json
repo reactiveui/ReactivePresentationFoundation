@@ -1,0 +1,1125 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "PresentationFramework",
+      "path": "/workspace/ReactivePresentationFoundation/validation/BamlLocalizerValuesParity/SourceModule/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "17b0d53d49ad25570401c16a5189802430b1b6568ee8b140fc1b27ba2908bfb9",
+      "mvid": "e564fc2f-3382-4639-829f-501ccf37f9bd",
+      "assemblyReferences": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        }
+      ],
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              ".DebuggingModes"
+            ]
+          },
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000c43687269732050756c6d616e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010007302e312e302e300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01003c302e312e302d707265766965772e302e3434392b643836316138633663653735383530363534353135616665616462333937336263623134363838320000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01001550726573656e746174696f6e4672616d65776f726b0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "type": "System.Windows.Markup.Localizer.BamlLocalizableResource",
+      "assembly": "PresentationFramework",
+      "path": "/workspace/ReactivePresentationFoundation/validation/BamlLocalizerValuesParity/SourceModule/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "17b0d53d49ad25570401c16a5189802430b1b6568ee8b140fc1b27ba2908bfb9",
+      "baseType": "System.Object",
+      "metadataFlags": "Public, BeforeFieldInit",
+      "interfaces": [],
+      "fields": [],
+      "attributes": [],
+      "constants": [],
+      "properties": [
+        {
+          "name": "Category",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.LocalizationCategory",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Category",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "System.Windows.LocalizationCategory",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_Category",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "System.Windows.LocalizationCategory"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "flags": "None",
+                "attributes": []
+              }
+            ]
+          }
+        },
+        {
+          "name": "Comments",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Comments",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "String",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_Comments",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "String"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "flags": "None",
+                "attributes": []
+              }
+            ]
+          }
+        },
+        {
+          "name": "Content",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Content",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "String",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_Content",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "String"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "flags": "None",
+                "attributes": []
+              }
+            ]
+          }
+        },
+        {
+          "name": "Modifiable",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Modifiable",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "Boolean",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_Modifiable",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "Boolean"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "flags": "None",
+                "attributes": []
+              }
+            ]
+          }
+        },
+        {
+          "name": "Readable",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Readable",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "Boolean",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_Readable",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "Boolean"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "flags": "None",
+                "attributes": []
+              }
+            ]
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 5,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String",
+              "System.Windows.LocalizationCategory",
+              "Boolean",
+              "Boolean"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "content",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "comments",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "category",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "modifiable",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 5,
+              "name": "readable",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Category",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.LocalizationCategory",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Category",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Windows.LocalizationCategory"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Comments",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Comments",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Content",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Content",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Modifiable",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Modifiable",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Boolean"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Readable",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Readable",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Boolean"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "other",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "GetHashCode",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Markup.Localizer.ElementLocalizability",
+      "assembly": "PresentationFramework",
+      "path": "/workspace/ReactivePresentationFoundation/validation/BamlLocalizerValuesParity/SourceModule/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "17b0d53d49ad25570401c16a5189802430b1b6568ee8b140fc1b27ba2908bfb9",
+      "baseType": "System.Object",
+      "metadataFlags": "Public, BeforeFieldInit",
+      "interfaces": [],
+      "fields": [],
+      "attributes": [],
+      "constants": [],
+      "properties": [
+        {
+          "name": "Attribute",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.LocalizabilityAttribute",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Attribute",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "System.Windows.LocalizabilityAttribute",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_Attribute",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "System.Windows.LocalizabilityAttribute"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "flags": "None",
+                "attributes": []
+              }
+            ]
+          }
+        },
+        {
+          "name": "FormattingTag",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_FormattingTag",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "String",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_FormattingTag",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "String"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "flags": "None",
+                "attributes": []
+              }
+            ]
+          }
+        }
+      ],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "formattingTag",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "attribute",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Attribute",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.LocalizabilityAttribute",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Attribute",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_FormattingTag",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_FormattingTag",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Markup.Localizer.BamlLocalizabilityResolver",
+      "assembly": "PresentationFramework",
+      "path": "/workspace/ReactivePresentationFoundation/validation/BamlLocalizerValuesParity/SourceModule/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "17b0d53d49ad25570401c16a5189802430b1b6568ee8b140fc1b27ba2908bfb9",
+      "baseType": "System.Object",
+      "metadataFlags": "Public, Abstract, BeforeFieldInit",
+      "interfaces": [],
+      "fields": [],
+      "attributes": [],
+      "constants": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Family, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "GetElementLocalizability",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "System.Windows.Markup.Localizer.ElementLocalizability",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "assembly",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "className",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "GetPropertyLocalizability",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 3,
+            "ReturnType": "System.Windows.LocalizabilityAttribute",
+            "parameters": [
+              "String",
+              "String",
+              "String"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "assembly",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "className",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "property",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ResolveAssemblyFromClass",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "String",
+            "parameters": [
+              "String"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "className",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ResolveFormattingTagToClass",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "String",
+            "parameters": [
+              "String"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "formattingTag",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
