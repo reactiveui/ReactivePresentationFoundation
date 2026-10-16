@@ -33,6 +33,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Resource dictionary initialization](docs/resource-dictionary-initialization.md)
 - [Dependency-property invalidation](docs/dependency-property-invalidation.md)
 - [Dispatcher operation priority](docs/dispatcher-operation-priority.md)
+- [XAML type and root-object services](docs/xaml-service-contracts.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -267,6 +268,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 [Resource dictionary collection contracts](docs/resource-dictionary-entry-contracts.md) restore canonical nongeneric keys, values, enumeration, removal and copying, with explicit generic interfaces available for typed operations. Unchanged WPF-reference and actual SDK callers pass, alongside 2,215 composed Linux tests. Construction and warmed lookup allocations are unchanged; typed copying uses the existing storage without an intermediate snapshot. The guide documents snapshot/threading policies, older RPF-specific call migration and one pre-existing indexer reflection nullability gap; full ResourceDictionary parity remains open.
 
 [Binding source transfers](docs/binding-transfer-reentry.md) preserve the newest source value when application conversion raises another notification. Replaced bindings retain authority, source-writing conversion avoids target echoes, and nonsettling conversion is bounded. The canonical nullable-oblivious `IValueConverter` contract also permits unchanged WPF converters to compile with nullable warnings treated as errors.
+
+[XAML type and root-object services](docs/xaml-service-contracts.md) supply the canonical `IXamlTypeResolver` and `IRootObjectProvider` contracts. Unchanged WPF-reference and RPF SDK callers exchange resolver, root, target and URI services through a custom markup extension. All 2,272 composed Linux tests pass, with exact public metadata and unchanged existing System.Xaml bodies and fields. Framework-owned runtime XAML service production and `TypeExtension` remain separate work.
 
 [XAML name scopes](docs/name-scopes.md) provide the canonical inheritable `NameScope` and its dictionary interfaces. Explicit scopes drive framework name services and live `ElementName` bindings with weak ownership and owner-thread notification delivery. The dashboard includes an isolated registration-swap lab; automatic loader/template scope creation remains separate work.
 

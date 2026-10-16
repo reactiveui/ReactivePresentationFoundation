@@ -1,0 +1,92 @@
+{
+  "scope": "Two canonical pure System.Xaml interfaces and unchanged existing service peers; no framework parser producer or TypeExtension completion claim",
+  "parent": "ce5a57f332379d7ec0793bc919aa71f640d7c268",
+  "beforeSelectedOwnerContinuity": "System.Xaml c51daaf7 unchanged from ea0 to65d",
+  "added": [
+    "System.Windows.Markup.IXamlTypeResolver",
+    "System.Xaml.IRootObjectProvider"
+  ],
+  "unchangedPeers": [
+    "System.Windows.Markup.IProvideValueTarget",
+    "System.Windows.Markup.IUriContext"
+  ],
+  "publicContract": {
+    "rawEqual": true,
+    "normalization": "none, assembly identities included",
+    "newUnknownReferencePositions": 3,
+    "existingUnknownReferencePositions": 4,
+    "newFields": 0,
+    "newBodies": 0
+  },
+  "build": {
+    "normalSX": {
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "seconds": 5.26
+    },
+    "sdkBefore": {
+      "exit": 1,
+      "warnings": 0,
+      "CS0234": 1,
+      "CS0246": 4
+    },
+    "sdkAfter": {
+      "exit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "seconds": 2.54
+    }
+  },
+  "runtime": {
+    "genuineAfter": {
+      "exit": 0,
+      "marker": 31
+    },
+    "sdkAfter": {
+      "exit": 0,
+      "marker": 31
+    },
+    "threadLifetime": {
+      "exit": 0,
+      "framework": ".NET10.0.12",
+      "mainThread": 1,
+      "workerThread": 4,
+      "retainedFive": true,
+      "releasedFive": true
+    }
+  },
+  "regression": {
+    "total": 2272,
+    "WB": 399,
+    "PF": 1706,
+    "Skia": 167,
+    "failed": 0,
+    "skipped": 0,
+    "allNumericExits": 0
+  },
+  "retainedOwnSX": {
+    "types": 19,
+    "methods": 68,
+    "bodies": 55,
+    "fields": 10,
+    "properties": 8,
+    "events": 0,
+    "differences": 0
+  },
+  "nativeVerification": "Linux managed only; native Windows/macOS pending",
+  "pending": [
+    "TypeExtension state/cache compatibility",
+    "NamespaceDeclaration",
+    "IXamlNamespaceResolver",
+    "Framework-owned runtime XAML service production"
+  ],
+  "buildSourceParent": "65d10ee59c69bc8d28042aa3e29d08dd77d3d0fb",
+  "historical65dRegression": {
+    "total": 2260,
+    "WB": 387,
+    "PF": 1706,
+    "Skia": 167
+  },
+  "recomposition": "Only published WB trio and399 actor advanced; unchanged SX sources/refs and target-only service observations retained; no rebuild"
+}
