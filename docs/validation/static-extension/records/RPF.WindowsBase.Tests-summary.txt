@@ -1,0 +1,11 @@
+    - /dev/shm/rpf-static-extension-implementation/final5f001/results-RPF.WindowsBase.Tests/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-static-extension-implementation/final5f001/runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 551
+  failed: 0
+  succeeded: 551
+  skipped: 0
+  duration: 1s 462ms
+  Out of process file artifacts produced:
+    - /dev/shm/rpf-static-extension-implementation/final5f001/results-RPF.WindowsBase.Tests/results.trx
+

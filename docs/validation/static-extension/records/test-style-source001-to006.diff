@@ -1,0 +1,741 @@
+--- /dev/shm/rpf-static-extension-implementation/checkpoints/source001/source/tests/RPF.WindowsBase.Tests/StaticExtensionTests.Helpers.cs	2026-10-16 10:35:22.104714978 +0000
++++ tests/RPF.WindowsBase.Tests/StaticExtensionTests.Helpers.cs	2026-10-16 11:06:27.922624076 +0000
+@@ -12,6 +12,12 @@
+     /// <summary>The ordinary public constant value.</summary>
+     private const int SampleNumber = 31;
+ 
++    /// <summary>The two repeated lookups.</summary>
++    private const int RepeatedCalls = 2;
++
++    /// <summary>The mutation plus nested getter calls.</summary>
++    private const int NestedGetterCalls = 3;
++
+     /// <summary>The derived public constant value.</summary>
+     private const int DerivedNumber = 32;
+ 
+@@ -30,6 +36,18 @@
+     /// <summary>The verified runtime-only type history string.</summary>
+     private const string ForwardedAssembly = "PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35";
+ 
++    /// <summary>The own enum values supplied to the public extension.</summary>
++    [Flags]
++    public enum SampleOptions
++    {
++        /// <summary>No flags are selected.</summary>
++        None,
++        /// <summary>The first flag.</summary>
++        A = 1,
++        /// <summary>The second flag.</summary>
++        B = 2,
++    }
++
+     /// <summary>Creates an extension with a defining type that bypasses services.</summary>
+     /// <param name="member">The selected member.</param>
+     /// <param name="type">The optional defining type.</param>
+@@ -45,8 +63,15 @@
+     /// <returns>The error, or null after success.</returns>
+     private static Exception? Capture(Action action)
+     {
+-        try { action(); return null; }
+-        catch (Exception error) { return error; }
++        try
++        {
++            action();
++            return null;
++        }
++        catch (Exception error)
++        {
++            return error;
++        }
+     }
+ 
+     /// <summary>Asserts synchronous callback observations.</summary>
+@@ -54,79 +79,53 @@
+     /// <param name="message">The failure explanation.</param>
+     private static void Require([DoesNotReturnIf(false)] bool condition, string message)
+     {
+-        if (!condition) throw new InvalidOperationException(message);
++        if (condition)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException(message);
+     }
+ 
+-    /// <summary>Supplies an actual resolver while counting calls and consuming callbacks before invocation.</summary>
+-    private sealed class Services(Type type) : IServiceProvider, IXamlTypeResolver
++    /// <summary>Provides a distinct reference for callback type changes.</summary>
++    public static class OtherMembers
+     {
+-        /// <summary>Gets or sets the one-shot service callback.</summary>
+-        public Action? BeforeService { get; set; }
+-
+-        /// <summary>Gets or sets the one-shot resolver callback.</summary>
+-        public Action? BeforeResolve { get; set; }
+-
+-        /// <summary>Gets or sets an actual application service failure.</summary>
+-        public Exception? ServiceFailure { get; set; }
+-
+-        /// <summary>Gets or sets an actual application resolver failure.</summary>
+-        public Exception? ResolveFailure { get; set; }
+-
+-        /// <summary>Gets or sets whether the service is unavailable.</summary>
+-        public bool Missing { get; set; }
+-
+-        /// <summary>Gets or sets whether the resolver returns null.</summary>
+-        public bool NullType { get; set; }
+-
+-        /// <summary>Gets the number of service requests.</summary>
+-        public int ServiceCalls { get; private set; }
+-
+-        /// <summary>Gets the number of resolver requests.</summary>
+-        public int ResolveCalls { get; private set; }
+-
+-        /// <summary>Gets the last type spelling.</summary>
+-        public string? LastName { get; private set; }
++        /// <summary>The distinct reference result.</summary>
++        public static readonly object Reference = new();
++    }
+ 
+-        /// <summary>Returns the current service after the consumed application callback.</summary>
+-        /// <param name="serviceType">The requested service identity.</param>
+-        /// <returns>The resolver or null.</returns>
+-        public object? GetService(Type serviceType)
+-        {
+-            ServiceCalls++;
+-            var callback = BeforeService;
+-            BeforeService = null;
+-            callback?.Invoke();
+-            if (ServiceFailure is { } failure) throw failure;
+-            return !Missing && serviceType == typeof(IXamlTypeResolver) ? this : null;
+-        }
++    /// <summary>Exposes an own private getter through a public property.</summary>
++    public static class PrivateGetter
++    {
++        /// <summary>Gets or sets the number of getter executions.</summary>
++        public static int Reads { get; set; }
+ 
+-        /// <summary>Returns the configured type after the consumed resolver callback.</summary>
+-        /// <param name="qualifiedTypeName">The exact requested spelling.</param>
+-        /// <returns>The type, or the deliberately invalid null result.</returns>
+-        public Type Resolve(string qualifiedTypeName)
++        /// <summary>Gets or sets the private value with a public unused write.</summary>
++        public static int Restricted
+         {
+-            ResolveCalls++;
+-            LastName = qualifiedTypeName;
+-            var callback = BeforeResolve;
+-            BeforeResolve = null;
+-            callback?.Invoke();
+-            if (ResolveFailure is { } failure) throw failure;
+-            return NullType ? null! : type;
++            private get
++            {
++                Reads++;
++                return PrivateGetterNumber;
++            }
++            set => GC.KeepAlive(value);
+         }
+     }
+ 
+     /// <summary>Supplies public static fields/properties and one-shot property callbacks.</summary>
+     public class Members
+     {
+-        /// <summary>The stable reference result.</summary>
+-        public static readonly object Reference = new();
+-
+         /// <summary>The ordinary integer result.</summary>
++        [SuppressMessage("Style", "SST2311", Justification = "A public literal field is an intentional reflection lookup fixture.")]
+         public const int Number = SampleNumber;
+ 
+         /// <summary>The distinct reparsed-suffix control.</summary>
++        [SuppressMessage("Style", "SST2311", Justification = "A public literal field is an intentional reflection lookup fixture.")]
+         public const int Padding12345Number = ChangedMemberNumber;
+ 
++        /// <summary>The stable reference result.</summary>
++        public static readonly object Reference = new();
++
+         /// <summary>The private own member used for negative lookup.</summary>
+         private static readonly object Hidden = new();
+ 
+@@ -142,10 +141,8 @@
+         /// <summary>Gets a null static value.</summary>
+         public static object? NullValue => null;
+ 
+-        /// <summary>Gets an instance-only value, which static lookup rejects.</summary>
+-        public object Instance => Reference;
+-
+         /// <summary>Sets an own write-only property.</summary>
++        [SuppressMessage("Style", "SST1421", Justification = "The intentionally write-only property is a negative static lookup control.")]
+         public static object WriteOnly { set => GC.KeepAlive(value); }
+ 
+         /// <summary>Gets the reference after consuming an application callback.</summary>
+@@ -157,22 +154,35 @@
+                 var callback = BeforeRead;
+                 BeforeRead = null;
+                 callback?.Invoke();
+-                if (Failure is { } failure) throw failure;
++                if (Failure is { } failure)
++                {
++                    throw failure;
++                }
++
+                 return Reference;
+             }
+         }
+ 
++        /// <summary>Gets an instance-only value, which static lookup rejects.</summary>
++        public object Instance => Reference;
++
+         /// <summary>Uses the private fixture field as a positive own lifetime control.</summary>
+         /// <returns>Whether the private object was initialized.</returns>
+         public static bool OwnPrivateControl() => Hidden is not null;
+ 
+         /// <summary>Clears callback observations between tests.</summary>
+-        public static void Reset() { BeforeRead = null; Failure = null; Reads = 0; }
++        public static void Reset()
++        {
++            BeforeRead = null;
++            Failure = null;
++            Reads = 0;
++        }
+ 
+         /// <summary>Exposes a public nested defining type.</summary>
+         public static class Nested
+         {
+             /// <summary>The nested type's public reference.</summary>
++            [SuppressMessage("Style", "SST1484", Justification = "The nested defining type intentionally exposes the same public member name.")]
+             public static readonly object Reference = Members.Reference;
+         }
+     }
+@@ -181,17 +191,13 @@
+     public sealed class DerivedMembers : Members
+     {
+         /// <summary>The derived integer result.</summary>
++        [SuppressMessage("Style", "SST2311", Justification = "A public literal field is an intentional reflection lookup fixture.")]
++        [SuppressMessage("Style", "SST1206", Justification = "C# requires the new modifier before const for this intentional inherited-field hiding fixture.")]
+         public new const int Number = DerivedNumber;
+     }
+ 
+-    /// <summary>Provides a distinct reference for callback type changes.</summary>
+-    public static class OtherMembers
+-    {
+-        /// <summary>The distinct reference result.</summary>
+-        public static readonly object Reference = new();
+-    }
+-
+     /// <summary>Provides the base field in a cross-kind hiding pair.</summary>
++    [SuppressMessage("Style", "SST1432", Justification = "An inheritable fixture is required to test cross-kind member hiding.")]
+     public class BaseField
+     {
+         /// <summary>The public base field.</summary>
+@@ -202,10 +208,11 @@
+     public sealed class DerivedProperty : BaseField
+     {
+         /// <summary>Gets an error if property lookup incorrectly precedes inherited field lookup.</summary>
+-        public new static int Conflict => throw new InvalidOperationException("The base field should be selected.");
++        public static new int Conflict => throw new InvalidOperationException("The base field should be selected.");
+     }
+ 
+     /// <summary>Provides the base property in a cross-kind hiding pair.</summary>
++    [SuppressMessage("Style", "SST1432", Justification = "An inheritable fixture is required to test cross-kind member hiding.")]
+     public class BaseProperty
+     {
+         /// <summary>Gets an error if property lookup incorrectly precedes the derived field.</summary>
+@@ -216,33 +223,74 @@
+     public sealed class DerivedField : BaseProperty
+     {
+         /// <summary>The public derived field.</summary>
+-        public new static readonly int Conflict = DerivedFieldNumber;
++        public static new readonly int Conflict = DerivedFieldNumber;
+     }
+ 
+-    /// <summary>Exposes an own private getter through a public property.</summary>
+-    public static class PrivateGetter
++    /// <summary>Supplies an actual resolver while counting calls and consuming callbacks before invocation.</summary>
++    /// <param name="type">The type returned by the resolver.</param>
++    private sealed class Services(Type type) : IServiceProvider, IXamlTypeResolver
+     {
+-        /// <summary>Gets or sets the number of getter executions.</summary>
+-        public static int Reads { get; set; }
++        /// <summary>Gets or sets the one-shot service callback.</summary>
++        public Action? BeforeService { get; set; }
+ 
+-        /// <summary>Gets the private value or accepts a public unused write.</summary>
+-        public static int Restricted
++        /// <summary>Gets or sets the one-shot resolver callback.</summary>
++        public Action? BeforeResolve { get; set; }
++
++        /// <summary>Gets or sets an actual application service failure.</summary>
++        public Exception? ServiceFailure { get; set; }
++
++        /// <summary>Gets or sets an actual application resolver failure.</summary>
++        public Exception? ResolveFailure { get; set; }
++
++        /// <summary>Gets or sets whether the service is unavailable.</summary>
++        public bool Missing { get; set; }
++
++        /// <summary>Gets or sets whether the resolver returns null.</summary>
++        public bool NullType { get; set; }
++
++        /// <summary>Gets the number of service requests.</summary>
++        public int ServiceCalls { get; private set; }
++
++        /// <summary>Gets the number of resolver requests.</summary>
++        public int ResolveCalls { get; private set; }
++
++        /// <summary>Gets the last type spelling.</summary>
++        public string? LastName { get; private set; }
++
++        /// <summary>Returns the current service after the consumed application callback.</summary>
++        /// <param name="serviceType">The requested service identity.</param>
++        /// <returns>The resolver or null.</returns>
++        public object? GetService(Type serviceType)
+         {
+-            private get { Reads++; return PrivateGetterNumber; }
+-            set => GC.KeepAlive(value);
++            ServiceCalls++;
++            var callback = BeforeService;
++            BeforeService = null;
++            callback?.Invoke();
++            if (ServiceFailure is { } failure)
++            {
++                throw failure;
++            }
++
++            return !Missing && serviceType == typeof(IXamlTypeResolver) ? this : null;
+         }
+-    }
+ 
+-    /// <summary>The own enum values supplied to the public extension.</summary>
+-    [Flags]
+-    public enum SampleFlags
+-    {
+-        /// <summary>No flags are selected.</summary>
+-        None,
+-        /// <summary>The first flag.</summary>
+-        A = 1,
+-        /// <summary>The second flag.</summary>
+-        B = 2,
++        /// <summary>Returns the configured type after the consumed resolver callback.</summary>
++        /// <param name="qualifiedTypeName">The exact requested spelling.</param>
++        /// <returns>The type, or the deliberately invalid null result.</returns>
++        public Type Resolve(string qualifiedTypeName)
++        {
++            ResolveCalls++;
++            LastName = qualifiedTypeName;
++            var callback = BeforeResolve;
++            BeforeResolve = null;
++            callback?.Invoke();
++            if (ResolveFailure is { } failure)
++            {
++                throw failure;
++            }
++
++            return NullType ? null! : type;
++        }
+     }
+ 
+     /// <summary>Exercises the inherited public virtual slot without adding a new slot.</summary>
+--- /dev/shm/rpf-static-extension-implementation/checkpoints/source001/source/tests/RPF.WindowsBase.Tests/StaticExtensionTests.Lifetime.cs	2026-10-16 10:35:22.107972785 +0000
++++ tests/RPF.WindowsBase.Tests/StaticExtensionTests.Lifetime.cs	2026-10-16 11:06:28.860413017 +0000
+@@ -2,20 +2,20 @@
+ // Chris Pulman and contributors licenses this file to you under the MIT license.
+ // See the LICENSE file in the project root for full license information.
+ using System.Diagnostics.CodeAnalysis;
+-using System.Runtime.CompilerServices;
+ using System.Reflection;
++using System.Runtime.CompilerServices;
+ 
+ namespace RPF.WindowsBase.Tests;
+ 
+ /// <summary>Separates static-value ownership from providers/results that should not be retained by an extension.</summary>
+ public sealed partial class StaticExtensionTests
+ {
+-    /// <summary>The finite synchronization budget.</summary>
+-    private static readonly TimeSpan ThreadBudget = TimeSpan.FromSeconds(10);
+-
+     /// <summary>The bounded forced-collection attempts.</summary>
+     private const int CollectionAttempts = 8;
+ 
++    /// <summary>The finite synchronization budget.</summary>
++    private static readonly TimeSpan ThreadBudget = TimeSpan.FromSeconds(10);
++
+     /// <summary>A public value getter executes on the real calling thread without dispatcher affinity.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
+@@ -32,7 +32,10 @@
+                 workerId = Environment.CurrentManagedThreadId;
+                 observed = (int)Typed(nameof(ThreadMember.Id), typeof(ThreadMember)).ProvideValue(null!);
+             }
+-            catch (Exception error) { failure = error; }
++            catch (Exception error)
++            {
++                failure = error;
++            }
+         }) { IsBackground = true };
+         worker.Start();
+         Require(worker.Join(ThreadBudget), "The physical caller finishes within the bounded budget.");
+@@ -58,8 +61,8 @@
+             try
+             {
+                 var held = CreateHeldLookup(extension);
+-                heldProvider = new WeakReference(held.Provider);
+-                heldResult = new WeakReference(held.Result);
++                heldProvider = new(held.Provider);
++                heldResult = new(held.Result);
+                 (provider, result) = CreateReleasedLookup(extension);
+                 ready.Set();
+                 Require(release.Wait(ThreadBudget), "Observer releases the live owner thread.");
+@@ -67,26 +70,35 @@
+                 GC.KeepAlive(held.Result);
+                 GC.KeepAlive(extension);
+             }
+-            catch (Exception error) { failure = error; }
+-            finally { ready.Set(); }
++            catch (Exception error)
++            {
++                failure = error;
++            }
++            finally
++            {
++                ready.Set();
++            }
+         }) { IsBackground = true };
+         worker.Start();
+         try
+         {
+-            Require(ready.Wait(ThreadBudget) && failure is null, "The creation frames returned on a live physical thread.");
++            Require(ready.Wait(ThreadBudget), "The creation frames returned on a live physical thread.");
++            Require(failure is null, "The live owner did not report a creation failure.");
+             Require(provider is not null && result is not null && heldProvider is not null && heldResult is not null, "All weak controls were created.");
+-            for (var attempt = 0; attempt < CollectionAttempts && (Alive(provider) || Alive(result)); attempt++) CollectTransientValues();
++            for (var attempt = 0; attempt < CollectionAttempts && (Alive(provider) || Alive(result)); attempt++)
++            {
++                CollectTransientValues();
++            }
++
+             Require(!Alive(provider) && !Alive(result), "The retained extension has no hidden provider/result cache.");
+             Require(Alive(heldProvider) && Alive(heldResult) && worker.IsAlive, "Real held objects remain alive on the idle owner thread.");
+             GC.KeepAlive(extension);
+         }
+         finally
+         {
+-            release.Set();
+-            var joined = worker.Join(ThreadBudget);
+-            if (joined) { ready.Dispose(); release.Dispose(); }
+-            Require(joined, "The background owner thread finishes after release.");
++            CompleteOwnerThread(worker, ready, release);
+         }
++
+         Require(failure is null, "The physical owner completed without an application failure.");
+         return Task.CompletedTask;
+     }
+@@ -100,12 +112,33 @@
+         CollectTransientValues();
+         Require(Alive(observation.Type), "The retained extension intentionally owns its explicit type.");
+         observation.Extension.MemberType = typeof(Members);
+-        for (var attempt = 0; attempt < CollectionAttempts && Alive(observation.Type); attempt++) CollectTransientValues();
++        for (var attempt = 0; attempt < CollectionAttempts && Alive(observation.Type); attempt++)
++        {
++            CollectTransientValues();
++        }
++
+         Require(!Alive(observation.Type), "Replacing the explicit type releases the old own wrapper.");
+         GC.KeepAlive(observation.Extension);
+         return Task.CompletedTask;
+     }
+ 
++    /// <summary>Releases the observer and disposes signals only after the finite background join.</summary>
++    /// <param name="worker">The actual owner thread.</param>
++    /// <param name="ready">The creation-completion signal.</param>
++    /// <param name="release">The live-owner release signal.</param>
++    private static void CompleteOwnerThread(Thread worker, ManualResetEventSlim ready, ManualResetEventSlim release)
++    {
++        release.Set();
++        var joined = worker.Join(ThreadBudget);
++        if (joined)
++        {
++            ready.Dispose();
++            release.Dispose();
++        }
++
++        Require(joined, "The background owner thread finishes after release.");
++    }
++
+     /// <summary>Returns after the only strong creation frame for an own type wrapper ends.</summary>
+     /// <returns>The retained extension and weak type observation.</returns>
+     [MethodImpl(MethodImplOptions.NoInlining)]
+@@ -148,7 +181,12 @@
+ 
+     /// <summary>Distinguishes transient release from intentionally held positive roots.</summary>
+     [SuppressMessage("Performance", "PSH1021", Justification = "Bounded forced collections test real provider/result release against held positive roots on a live thread.")]
+-    private static void CollectTransientValues() { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); }
++    private static void CollectTransientValues()
++    {
++        GC.Collect();
++        GC.WaitForPendingFinalizers();
++        GC.Collect();
++    }
+ 
+     /// <summary>Reports the actual synchronous property caller.</summary>
+     public static class ThreadMember
+@@ -166,7 +204,12 @@
+         /// <summary>Gets and clears the own transient value.</summary>
+         public static object? Take
+         {
+-            get { var result = _next; _next = null; return result; }
++            get
++            {
++                var result = _next;
++                _next = null;
++                return result;
++            }
+         }
+ 
+         /// <summary>Supplies the next result outside any collection interval.</summary>
+--- /dev/shm/rpf-static-extension-implementation/checkpoints/source001/source/tests/RPF.WindowsBase.Tests/StaticExtensionTests.Reentry.cs	2026-10-16 10:35:22.111059309 +0000
++++ tests/RPF.WindowsBase.Tests/StaticExtensionTests.Reentry.cs	2026-10-16 11:06:27.922817489 +0000
+@@ -1,6 +1,7 @@
+ // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+ // Chris Pulman and contributors licenses this file to you under the MIT license.
+ // See the LICENSE file in the project root for full license information.
++using System.Diagnostics.CodeAnalysis;
+ using System.Reflection;
+ 
+ namespace RPF.WindowsBase.Tests;
+@@ -22,7 +23,15 @@
+         var extension = Qualified();
+         var services = new Services(typeof(Members));
+         Action mutation = () => extension.Member = shortText ? "x" : "x.Padding12345Number";
+-        if (provider) services.BeforeService = mutation; else services.BeforeResolve = mutation;
++        if (provider)
++        {
++            services.BeforeService = mutation;
++        }
++        else
++        {
++            services.BeforeResolve = mutation;
++        }
++
+         if (shortText)
+         {
+             Require(Capture(() => extension.ProvideValue(services)) is ArgumentOutOfRangeException { ParamName: "startIndex" }, "Initial index remains observable.");
+@@ -31,6 +40,7 @@
+         {
+             Require(extension.ProvideValue(services) is SampleNumber, "Original delimiter selects Number31, not reparsed full-name47 or original reference.");
+         }
++
+         Require(services.LastName == "probe:Members" && services.ResolveCalls == 1, "Initial type prefix remains selected.");
+         Require(extension.Member == (shortText ? "x" : "x.Padding12345Number"), "Callback state is not rolled back.");
+         return Task.CompletedTask;
+@@ -47,7 +57,15 @@
+         var extension = Qualified();
+         var services = new Services(typeof(Members));
+         Action mutation = () => extension.MemberType = typeof(OtherMembers);
+-        if (provider) services.BeforeService = mutation; else services.BeforeResolve = mutation;
++        if (provider)
++        {
++            services.BeforeService = mutation;
++        }
++        else
++        {
++            services.BeforeResolve = mutation;
++        }
++
+         Require(ReferenceEquals(extension.ProvideValue(services), Members.Reference), "Outer call uses the resolver's returned type.");
+         Require(extension.MemberType == typeof(OtherMembers), "New explicit type remains installed.");
+         return Task.CompletedTask;
+@@ -59,6 +77,7 @@
+     [Test]
+     [Arguments(false)]
+     [Arguments(true)]
++    [SuppressMessage("Maintainability", "CA1508", Justification = "The resolver executes the one-shot callback and assigns the captured nested error.")]
+     public Task NestedResolution(bool rejected)
+     {
+         var extension = Qualified();
+@@ -87,9 +106,13 @@
+             object? nested = null;
+             Members.BeforeRead = () => nested = extension.ProvideValue(null!);
+             Require(ReferenceEquals(extension.ProvideValue(null!), Members.Reference) && ReferenceEquals(nested, Members.Reference), "Finite nested getter values.");
+-            Require(Members.Reads == 3, "One mutation getter plus two nested getter executions.");
++            Require(Members.Reads == NestedGetterCalls, "One mutation getter plus two nested getter executions.");
++        }
++        finally
++        {
++            Members.Reset();
+         }
+-        finally { Members.Reset(); }
++
+         return Task.CompletedTask;
+     }
+ 
+@@ -101,20 +124,25 @@
+         var marker = new InvalidOperationException("own-static-marker");
+         Require(ReferenceEquals(Capture(() => Qualified().ProvideValue(new Services(typeof(Members)) { ServiceFailure = marker })), marker), "Provider error identity.");
+         Require(ReferenceEquals(Capture(() => Qualified().ProvideValue(new Services(typeof(Members)) { ResolveFailure = marker })), marker), "Resolver error identity.");
+-        Require(Capture(() => Qualified().ProvideValue(new Services(typeof(Members)) { NullType = true })) is NullReferenceException, "No improved null-resolver policy.");
++        Require(Capture(static () => Qualified().ProvideValue(new Services(typeof(Members)) { NullType = true })) is NullReferenceException, "No improved null-resolver policy.");
+         Require(ReferenceEquals(Typed(nameof(Members.Reference)).ProvideValue(new Services(typeof(Members)) { ServiceFailure = marker }), Members.Reference), "Explicit type bypasses provider.");
+         Members.Reset();
+         try
+         {
+             Members.Failure = marker;
+-            Require(Capture(() => Typed(nameof(Members.Property)).ProvideValue(null!))
+-                is TargetInvocationException error && ReferenceEquals(error.InnerException, marker), "Getter wrapper and inner identity.");
++            var getterError = Capture(static () => Typed(nameof(Members.Property)).ProvideValue(null!));
++            Require(getterError is TargetInvocationException error && ReferenceEquals(error.InnerException, marker), "Getter wrapper and inner identity.");
++        }
++        finally
++        {
++            Members.Reset();
+         }
+-        finally { Members.Reset(); }
++
+         foreach (var text in new[] { string.Empty, " ", ".", "probe:Members", ".Reference", "probe:Members.", "probe:Members.Reference.More" })
+         {
+             Require(Capture(() => new System.Windows.Markup.StaticExtension(text).ProvideValue(new Services(typeof(Members)))) is ArgumentException { ParamName: null }, "Malformed member error.");
+         }
++
+         return Task.CompletedTask;
+     }
+ }
+--- /dev/shm/rpf-static-extension-implementation/checkpoints/source001/source/tests/RPF.WindowsBase.Tests/StaticExtensionTests.cs	2026-10-16 10:35:22.114516376 +0000
++++ tests/RPF.WindowsBase.Tests/StaticExtensionTests.cs	2026-10-16 11:06:27.922852145 +0000
+@@ -3,6 +3,7 @@
+ // See the LICENSE file in the project root for full license information.
+ using System.ComponentModel;
+ using System.ComponentModel.Design.Serialization;
++using System.Diagnostics.CodeAnalysis;
+ using System.Globalization;
+ using System.Reflection;
+ using System.Runtime.CompilerServices;
+@@ -21,13 +22,13 @@
+     {
+         var empty = new StaticExtension();
+         Require(empty.Member is null && empty.MemberType is null, "Default construction leaves both values unset.");
+-        Require(Capture(() => _ = new StaticExtension(null!)) is ArgumentNullException { ParamName: "member" }, "Constructor names member.");
++        Require(Capture(static () => _ = new StaticExtension(null!)) is ArgumentNullException { ParamName: "member" }, "Constructor names member.");
+         var extension = Typed(nameof(Members.Reference));
+         Require(Capture(() => extension.Member = null!) is ArgumentNullException { ParamName: "value" }, "Member setter names value.");
+         Require(Capture(() => extension.MemberType = null!) is ArgumentNullException { ParamName: "value" }, "Type setter names value.");
+         Require(extension.Member == nameof(Members.Reference) && extension.MemberType == typeof(Members), "Failed setters preserve state.");
+         Require(Capture(() => empty.ProvideValue(null!)) is InvalidOperationException, "Unset member wins before provider validation.");
+-        Require(Capture(() => Qualified().ProvideValue(null!)) is ArgumentNullException { ParamName: "serviceProvider" }, "Qualified work needs services.");
++        Require(Capture(static () => Qualified().ProvideValue(null!)) is ArgumentNullException { ParamName: "serviceProvider" }, "Qualified work needs services.");
+         Require(ReferenceEquals(extension.ProvideValue(null!), Members.Reference), "An explicit type bypasses null services.");
+         return Task.CompletedTask;
+     }
+@@ -44,12 +45,13 @@
+     {
+         Members.Reset();
+         var value = Typed(member).ProvideValue(null!);
+-        Require(member switch
++        var matches = member switch
+         {
+             nameof(Members.Number) => value is SampleNumber,
+             nameof(Members.NullValue) => value is null,
+             _ => ReferenceEquals(value, Members.Reference),
+-        }, "The selected value retains reference, integer or null identity.");
++        };
++        Require(matches, "The selected value retains reference, integer or null identity.");
+         Require(Members.Reads == (member == nameof(Members.Property) ? 1 : 0), "Only the selected getter executes.");
+         return Task.CompletedTask;
+     }
+@@ -64,8 +66,8 @@
+         var extension = new StaticExtension("probe:Members.Property");
+         Require(ReferenceEquals(extension.ProvideValue(services), Members.Reference), "First getter value.");
+         Require(ReferenceEquals(extension.ProvideValue(services), Members.Reference), "Second getter value.");
+-        Require(services.ServiceCalls == 2 && services.ResolveCalls == 2 && services.LastName == "probe:Members", "Each call uses current services.");
+-        Require(Members.Reads == 2 && extension.MemberType is null, "Getter executes twice without changing explicit type state.");
++        Require(services.ServiceCalls == RepeatedCalls && services.ResolveCalls == RepeatedCalls && services.LastName == "probe:Members", "Each call uses current services.");
++        Require(Members.Reads == RepeatedCalls && extension.MemberType is null, "Getter executes twice without changing explicit type state.");
+         var nested = new Services(typeof(Members.Nested));
+         Require(ReferenceEquals(new StaticExtension("probe:Members+Nested.Reference").ProvideValue(nested), Members.Reference), "Nested type is resolver-owned.");
+         Require(nested.LastName == "probe:Members+Nested", "Nested type spelling reaches the resolver unchanged.");
+@@ -75,6 +77,7 @@
+     /// <summary>Public lookup gives fields hierarchy priority and permits a readable public property with a private own getter.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
++    [SuppressMessage("Maintainability", "CA1508", Justification = "Reflection executes the selected private getter and changes its actual counter.")]
+     public Task FieldAndPropertyHierarchy()
+     {
+         Require(Typed(nameof(Members.Number), typeof(DerivedMembers)).ProvideValue(null!) is DerivedNumber, "Derived field wins same-kind hiding.");
+@@ -90,6 +93,7 @@
+         {
+             Require(Capture(() => Typed(member).ProvideValue(null!)) is ArgumentException { ParamName: null }, "Unsupported static lookup has no parameter name.");
+         }
++
+         return Task.CompletedTask;
+     }
+ 
+@@ -103,8 +107,8 @@
+     [Arguments("1", 1)]
+     public Task EnumValues(string member, int expected)
+     {
+-        Require(Typed(member, typeof(SampleFlags)).ProvideValue(null!) is SampleFlags value && (int)value == expected, "Enum text retains its value.");
+-        Require(Capture(() => Typed("Missing", typeof(SampleFlags)).ProvideValue(null!)) is ArgumentException { ParamName: null }, "Bad enum text remains an argument error.");
++        Require(Typed(member, typeof(SampleOptions)).ProvideValue(null!) is SampleOptions value && (int)value == expected, "Enum text retains its value.");
++        Require(Capture(static () => Typed("Missing", typeof(SampleOptions)).ProvideValue(null!)) is ArgumentException { ParamName: null }, "Bad enum text remains an argument error.");
+         return Task.CompletedTask;
+     }
+ 
+@@ -123,10 +127,22 @@
+         Require(type.GetCustomAttribute<TypeForwardedFromAttribute>()!.AssemblyFullName == ForwardedAssembly, "Verified runtime history attribute.");
+         var member = type.GetProperty(nameof(StaticExtension.Member))!;
+         Require(member.GetCustomAttribute<ConstructorArgumentAttribute>()!.ArgumentName == "member", "Canonical constructor argument metadata.");
+-        var defaultValue = type.GetProperty(nameof(StaticExtension.MemberType))!.GetCustomAttributesData()
+-            .Single(attribute => attribute.AttributeType == typeof(DefaultValueAttribute));
+-        Require(defaultValue.Constructor.GetParameters().Single().ParameterType == typeof(string)
+-            && defaultValue.ConstructorArguments.Single().Value is null, "DefaultValue retains the string-null overload.");
++        CustomAttributeData? defaultValue = null;
++        foreach (var attribute in type.GetProperty(nameof(StaticExtension.MemberType))!.GetCustomAttributesData())
++        {
++            if (attribute.AttributeType == typeof(DefaultValueAttribute))
++            {
++                Require(defaultValue is null, "Only one DefaultValue attribute exists.");
++                defaultValue = attribute;
++            }
++        }
++
++        Require(defaultValue is not null, "The DefaultValue attribute exists.");
++        var parameters = defaultValue.Constructor.GetParameters();
++        Require(
++            parameters.Length == 1 && parameters[0].ParameterType == typeof(string)
++                && defaultValue.ConstructorArguments.Count == 1 && defaultValue.ConstructorArguments[0].Value is null,
++            "DefaultValue retains the string-null overload.");
+         return Task.CompletedTask;
+     }
+ 
+@@ -142,15 +158,23 @@
+         foreach (var extension in new[] { new StaticExtension(), new StaticExtension(string.Empty), Typed(nameof(Members.Reference)) })
+         {
+             var descriptor = converter.ConvertTo(null, CultureInfo.InvariantCulture, extension, typeof(InstanceDescriptor)) as InstanceDescriptor;
+-            Require(descriptor is not null && descriptor.MemberInfo is ConstructorInfo { IsPublic: true } constructor
+-                && constructor.DeclaringType == typeof(StaticExtension), "Descriptor selects a public owned constructor.");
+-            Require(((ConstructorInfo)descriptor.MemberInfo!).GetParameters().Single().ParameterType == typeof(string), "Descriptor signature is string.");
+-            Require(Equals(descriptor.Arguments.Cast<object?>().Single(), extension.Member) && descriptor.IsComplete, "Only current Member is serialized.");
++            Require(descriptor is not null, "A real descriptor is returned.");
++            Require(
++                descriptor.MemberInfo is ConstructorInfo { IsPublic: true } constructor && constructor.DeclaringType == typeof(StaticExtension),
++                "Descriptor selects a public owned constructor.");
++            var parameters = ((ConstructorInfo)descriptor.MemberInfo!).GetParameters();
++            Require(parameters.Length == 1 && parameters[0].ParameterType == typeof(string), "Descriptor signature is string.");
++            Require(descriptor.Arguments.Count == 1 && descriptor.IsComplete, "One current Member argument is complete.");
++            foreach (var argument in descriptor.Arguments)
++            {
++                Require(Equals(argument, extension.Member), "Only current Member is serialized.");
++            }
+         }
++
+         Require(Capture(() => converter.ConvertTo(null, CultureInfo.InvariantCulture, null, typeof(InstanceDescriptor))) is ArgumentException { ParamName: null }, "Null value error.");
+-        Require(Capture(() => converter.ConvertTo(null, CultureInfo.InvariantCulture, new object(), typeof(InstanceDescriptor))) is ArgumentException { ParamName: null }, "Wrong value error.");
+-        Require(Capture(() => converter.ConvertTo(null, CultureInfo.InvariantCulture, new StaticExtension(), null!))
+-            is ArgumentNullException { ParamName: "destinationType" }, "Null destination error.");
++        Require(Capture(() => converter.ConvertTo(null, CultureInfo.InvariantCulture, new(), typeof(InstanceDescriptor))) is ArgumentException { ParamName: null }, "Wrong value error.");
++        var destinationError = Capture(() => converter.ConvertTo(null, CultureInfo.InvariantCulture, new StaticExtension(), null!));
++        Require(destinationError is ArgumentNullException { ParamName: "destinationType" }, "Null destination error.");
+         Require(Capture(() => converter.ConvertFromInvariantString("probe:Members.Reference")) is NotSupportedException, "No added string parser.");
+         return Task.CompletedTask;
+     }

@@ -1,0 +1,129 @@
+[
+  {
+    "caseId": "converter-descriptor-null",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "'value' must be of type 'StaticExtension'.",
+        "portable": "The value must be a StaticExtension."
+      }
+    ]
+  },
+  {
+    "caseId": "converter-descriptor-wrong",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "'value' must be of type 'StaticExtension'.",
+        "portable": "The value must be a StaticExtension."
+      }
+    ]
+  },
+  {
+    "caseId": "value-instance-property",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "'StaticAdmission.Matrix+Members.Instance' StaticExtension value cannot be resolved to an enumeration, static field, or static property.",
+        "portable": "'Instance' StaticExtension value cannot be resolved to an enumeration, static field, or static property."
+      }
+    ]
+  },
+  {
+    "caseId": "value-missing-service",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "Markup extension 'StaticExtension' requires 'IXamlTypeResolver' be implemented in the IServiceProvider for ProvideValue.",
+        "portable": "The service provider must supply IXamlTypeResolver."
+      }
+    ]
+  },
+  {
+    "caseId": "value-private-field",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "'StaticAdmission.Matrix+Members.Hidden' StaticExtension value cannot be resolved to an enumeration, static field, or static property.",
+        "portable": "'Hidden' StaticExtension value cannot be resolved to an enumeration, static field, or static property."
+      }
+    ]
+  },
+  {
+    "caseId": "value-resolver-nested-rejected",
+    "differences": [
+      {
+        "path": [
+          "nested",
+          0,
+          "error",
+          "Message"
+        ],
+        "official": "Markup extension 'StaticExtension' requires 'IXamlTypeResolver' be implemented in the IServiceProvider for ProvideValue.",
+        "portable": "The service provider must supply IXamlTypeResolver."
+      }
+    ]
+  },
+  {
+    "caseId": "value-unset-null-provider",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "StaticExtension must have Member property set before ProvideValue can be called.",
+        "portable": "The static member has not been set."
+      }
+    ]
+  },
+  {
+    "caseId": "value-write-only-property",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "Property Get method was not found.",
+        "portable": "'WriteOnly' StaticExtension value cannot be resolved to an enumeration, static field, or static property."
+      }
+    ]
+  },
+  {
+    "caseId": "value-wrong-service",
+    "differences": [
+      {
+        "path": [
+          "observation",
+          "error",
+          "Message"
+        ],
+        "official": "Markup extension 'StaticExtension' requires 'IXamlTypeResolver' be implemented in the IServiceProvider for ProvideValue.",
+        "portable": "The service provider must supply IXamlTypeResolver."
+      }
+    ]
+  }
+]
