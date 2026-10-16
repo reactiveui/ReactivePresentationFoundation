@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Describes the slant of a font.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.FontStyleConverter")]
 public readonly record struct FontStyle
 {
     /// <summary>Defines the oblique style code.</summary>

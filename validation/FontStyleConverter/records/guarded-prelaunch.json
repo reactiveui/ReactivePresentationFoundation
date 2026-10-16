@@ -1,0 +1,41 @@
+{
+  "CreatedUtc": "2026-10-16T18:45:09.9635307Z",
+  "Files": [
+    {
+      "Role": "actor-dll",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/font-converters-composed-v6/actor/PresentationCore.dll",
+      "Sha256": "f4ba3b31bec077c7eab1c296eb5a17b344902f6d39546a2cfe723023aad523b1",
+      "Mvid": "34154692-07a1-4d1d-8888-2761fe24267c"
+    },
+    {
+      "Role": "actor-pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/font-converters-composed-v6/actor/PresentationCore.pdb",
+      "Sha256": "cda94ade7a2667778f37bb9ccdb27f4676965536d8255b846a10dccf146681ab",
+      "Mvid": null
+    },
+    {
+      "Role": "loaded-dll",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/FontStyleConverter/FocusedTests/bin/Release/net10.0/PresentationCore.dll",
+      "Sha256": "f4ba3b31bec077c7eab1c296eb5a17b344902f6d39546a2cfe723023aad523b1",
+      "Mvid": "34154692-07a1-4d1d-8888-2761fe24267c"
+    },
+    {
+      "Role": "loaded-pdb",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/FontStyleConverter/FocusedTests/bin/Release/net10.0/PresentationCore.pdb",
+      "Sha256": "cda94ade7a2667778f37bb9ccdb27f4676965536d8255b846a10dccf146681ab",
+      "Mvid": null
+    },
+    {
+      "Role": "canonical-caller",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/FontStyleConverter/Genuine/bin/Release/net10.0/FontStyleConverter.Genuine.dll",
+      "Sha256": "96ea3b9f112f78be1cf9e67523d9d53018876833b7cc98f3cbb57a035ca1f45f",
+      "Mvid": "095fd741-8384-43d1-8374-6f63218aca0b"
+    },
+    {
+      "Role": "loaded-caller",
+      "Path": "/workspace/ReactivePresentationFoundation/validation/FontStyleConverter/FocusedTests/bin/Release/net10.0/FontStyleConverter.Genuine.dll",
+      "Sha256": "96ea3b9f112f78be1cf9e67523d9d53018876833b7cc98f3cbb57a035ca1f45f",
+      "Mvid": "095fd741-8384-43d1-8374-6f63218aca0b"
+    }
+  ]
+}

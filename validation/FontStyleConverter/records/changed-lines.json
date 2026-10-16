@@ -1,0 +1,6 @@
+{
+  "files": [
+    { "path": "src/RPF.PresentationCore/FontStyleConverter.cs", "ranges": null },
+    { "path": "src/RPF.PresentationCore/FontStyle.cs", "ranges": [ { "start": 7, "end": 7 } ] }
+  ]
+}

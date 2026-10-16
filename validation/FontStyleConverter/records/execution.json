@@ -1,0 +1,36 @@
+{
+  "actor": "artifacts/font-converters-composed-v6/actor/PresentationCore.dll",
+  "actorSha256": "f4ba3b31bec077c7eab1c296eb5a17b344902f6d39546a2cfe723023aad523b1",
+  "pdbSha256": "cda94ade7a2667778f37bb9ccdb27f4676965536d8255b846a10dccf146681ab",
+  "focusedProject": "validation/FontStyleConverter/FocusedTests/FocusedTests.csproj",
+  "canonicalCaller": "validation/FontStyleConverter/Genuine/Genuine.csproj",
+  "canonicalReferenceVersion": "10.0.13",
+  "result": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "declarationComparison": "candidate-declaration.diff is empty: normalized entire public FontStyleConverter declaration exact; no full FontStyle parity claim",
+  "coverage": {
+    "unfilteredCollector": true,
+    "wholeNewConverterFile": true,
+    "lines": "24/24",
+    "branches": "24/24",
+    "percent": 100
+  },
+  "oracleComparison": "not performed: genuine 10.0.12 native initialization is blocked before public converter construction; source guidance is explicitly v10.0.0 MIT upstream, not runtime equivalence",
+  "producerBuildsPerformedByThisAgent": 0,
+  "fullTestSuiteRunsPerformedByThisAgent": 0,
+  "guardedValidation": {
+    "rerun": "bash validation/FontStyleConverter/RunGuarded.sh",
+    "prelaunchManifest": "guarded-prelaunch.json",
+    "perTest": "Exact loaded PC/canonical-caller assembly paths and frozen actor MVIDs; frozen original actor DLL/PDB and caller SHA checks",
+    "beforeAndAfter": "Byte cmp and manifest SHA/MVID verification of actor/copy PC DLL+PDB and original/copied canonical caller",
+    "collectorBehavior": "Microsoft coverage temporarily instruments copied DLLs on disk; copied SHA equality is enforced before and after collection, runtime uses path/MVID and original-file SHA guards",
+    "tests": "8/8 passed",
+    "wholeConverterLines": "24/24",
+    "wholeConverterBranches": "24/24",
+    "receipt": "guarded-changed-coverage.json",
+    "report": "guarded-coverage.cobertura.xml.gz"
+  }
+}

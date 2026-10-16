@@ -1,0 +1,2 @@
+validation/FontStyleConverter/Genuine/bin/Release/net10.0/FontStyleConverter.Genuine.dll: OK
+validation/FontStyleConverter/Genuine/Calls.cs: OK
