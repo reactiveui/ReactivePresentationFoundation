@@ -1,0 +1,56 @@
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+internal static class BodyProof
+{
+ static readonly HashSet<string> Names=["GetValue","SetValue","ClearValue","SetCurrentValue"];
+ internal static int Run(string before,string after,string[] files)
+ {
+  var previous=Capture(before,files,false);var current=Capture(after,files,true);
+  var changed=previous.Where(pair=>!current.TryGetValue(pair.Key,out var actual)||pair.Value!=actual).Select(pair=>pair.Key).ToArray();
+  var added=current.Keys.Except(previous.Keys).ToArray();
+  Console.WriteLine(JsonSerializer.Serialize(new{scope="All existing selected source callable bodies/accessor bodies/field+property initializers; moved implementation bodies mapped to Core; only required explicit base-call names normalized; wrappers checked separately",beforeEntries=previous.Count,afterEntries=current.Count,changed,added,unchanged=changed.Length==0&&added.Length==0},new JsonSerializerOptions{WriteIndented=true}));
+  return changed.Length==0&&added.Length==0?0:1;
+ }
+ static Dictionary<string,string> Capture(string directory,string[] files,bool after)
+ {
+  var result=new Dictionary<string,string>();
+  foreach(var file in files)
+  {
+   var root=CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(directory,file))).GetRoot();
+   foreach(var node in root.DescendantNodes().Where(node=>node is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or PropertyDeclarationSyntax or VariableDeclaratorSyntax))
+   {
+    SyntaxNode? body=null;var identity="";
+    var owner=string.Join(".",node.Ancestors().OfType<TypeDeclarationSyntax>().Reverse().Select(type=>type.Identifier.ValueText));
+    if(node is MethodDeclarationSyntax method)
+    {
+     var name=method.Identifier.ValueText;
+     if(after&&file=="src/RPF.WindowsBase/DependencyObject.cs"&&Names.Contains(name)&&method.ParameterList.Parameters.FirstOrDefault()?.Type?.ToString()=="DependencyProperty")
+     {
+      var args=string.Join(", ",method.ParameterList.Parameters.Select(parameter=>parameter.Identifier.ValueText));
+      var expected=(name=="GetValue"?"return ":"")+name+"Core("+args+");";
+      if(method.Body?.Statements.Count!=1||method.Body.Statements[0].ToString()!=expected)throw new InvalidOperationException("Not a single delegate wrapper: "+name);
+      continue;
+     }
+     if(after&&name.EndsWith("Core",StringComparison.Ordinal)&&Names.Contains(name[..^4]))name=name[..^4];
+     identity="method:"+name+"("+string.Join(",",method.ParameterList.Parameters.Select(parameter=>parameter.Type?.ToString()))+")";
+     body=(SyntaxNode?)method.Body??method.ExpressionBody;
+    }
+    else if(node is ConstructorDeclarationSyntax constructor){identity="constructor:"+constructor.Identifier+constructor.ParameterList;body=(SyntaxNode?)constructor.Body??constructor.ExpressionBody;}
+    else if(node is AccessorDeclarationSyntax accessor){identity="accessor:"+accessor.Parent?.Parent?.Kind()+":"+(accessor.Parent?.Parent as PropertyDeclarationSyntax)?.Identifier+":"+accessor.Keyword;body=(SyntaxNode?)accessor.Body??accessor.ExpressionBody;}
+    else if(node is PropertyDeclarationSyntax property){identity="property:"+property.Identifier;body=(SyntaxNode?)property.ExpressionBody??property.Initializer;}
+    else if(node is VariableDeclaratorSyntax variable&&variable.Parent?.Parent is FieldDeclarationSyntax){identity="field:"+variable.Identifier;body=variable.Initializer;}
+    if(body is null)continue;
+    var tokens=body.DescendantTokens().Select(token=>
+    {
+     var value=token.Text;
+     if(after&&value.EndsWith("Core",StringComparison.Ordinal)&&Names.Contains(value[..^4])&&token.Parent is IdentifierNameSyntax{Parent:MemberAccessExpressionSyntax {Expression:BaseExpressionSyntax}})value=value[..^4];
+     return value;
+    });
+    result.Add(file+"::"+owner+"::"+identity,string.Join(" ",tokens));
+   }
+  }
+  return result;
+ }
+}

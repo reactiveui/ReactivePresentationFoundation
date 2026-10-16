@@ -1,0 +1,1 @@
+{"method":"RejectedValidationControl","result":{"origin":"rejected","before":2,"rawUnset":false,"raw":1,"effectiveAfterOuter":99,"effectiveAfterFreshCoercion":2,"caught":"System.ArgumentException","originalGetterFailurePreserved":false}}

@@ -1,0 +1,8 @@
+{
+  "scope": "All existing selected source callable bodies/accessor bodies/field\u002Bproperty initializers; moved implementation bodies mapped to Core; only required explicit base-call names normalized; wrappers checked separately",
+  "beforeEntries": 769,
+  "afterEntries": 769,
+  "changed": [],
+  "added": [],
+  "unchanged": true
+}

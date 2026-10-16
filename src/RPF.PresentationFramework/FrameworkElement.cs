@@ -157,24 +157,6 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets the templated parent.</summary>
     public Control? TemplatedParent { get; internal set; }
 
-    /// <summary>Reads the effective value after resolving implicit styles.</summary>
-    /// <param name="dp">The dependency property.</param>
-    /// <returns>The effective value.</returns>
-#nullable disable annotations
-    public override object GetValue(DependencyProperty dp)
-#nullable restore annotations
-    {
-        ArgumentNullException.ThrowIfNull(dp);
-        VerifyAccess();
-        EnsureResourceSubscription();
-        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
-        {
-            RefreshResources(false);
-        }
-
-        return base.GetValue(dp);
-    }
-
     /// <summary>Registers a name in this element's scope.</summary>
     /// <param name="name">The name.</param>
     /// <param name="scopedElement">The named object.</param>
@@ -267,91 +249,6 @@ public partial class FrameworkElement : UIElement
         _resourceExpressionsChanged = true;
         _resourcesResolved = false;
         RefreshResources();
-    }
-
-    /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>
-    /// <param name="dp">The dependency property.</param>
-    /// <param name="value">The local value.</param>
-#nullable disable annotations
-    public override void SetValue(DependencyProperty dp, object value)
-#nullable restore annotations
-    {
-        ArgumentNullException.ThrowIfNull(dp);
-        if (dp.ReadOnly)
-        {
-            throw new InvalidOperationException("The dependency property is read-only.");
-        }
-
-        VerifyAccess();
-        if (TryAcceptBindingExpression(dp, value))
-        {
-            return;
-        }
-
-        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
-        {
-            throw new ArgumentException("The value does not match the property type.", nameof(value));
-        }
-
-        if (ReferenceEquals(dp, StyleProperty) && value is Style style)
-        {
-            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
-        }
-
-        if (_resourceReferences.Remove(dp))
-        {
-            _resourceExpressionsChanged = true;
-            _resourcesResolved = false;
-        }
-
-        if (TrySetBoundValue(dp, value))
-        {
-            return;
-        }
-
-        if (ReferenceEquals(dp, StyleProperty))
-        {
-            SetLocalStyle(value);
-            return;
-        }
-
-        base.SetValue(dp, value);
-    }
-
-    /// <summary>Performs the clear value operation.</summary>
-    /// <param name = "dp">The property identity.</param>
-#nullable disable annotations
-    public override void ClearValue(DependencyProperty dp)
-#nullable restore annotations
-    {
-        ArgumentNullException.ThrowIfNull(dp);
-        if (dp.ReadOnly)
-        {
-            throw new InvalidOperationException("The dependency property is read-only.");
-        }
-
-        VerifyAccess();
-        if (_resourceReferences.Remove(dp))
-        {
-            _resourceExpressionsChanged = true;
-            _resourcesResolved = false;
-        }
-
-        if (!_bindings.TryGetValue(dp, out var binding) || binding?.IsTemplate != true)
-        {
-            RemoveBinding(dp);
-        }
-
-        var previous = GetValue(dp);
-        var wasLocal = HasLocalValue(dp);
-        base.ClearValue(dp);
-        RefreshResources();
-        if (!wasLocal || !ReferenceEquals(dp, DataContextProperty) || !Equals(previous, GetValue(dp)))
-        {
-            return;
-        }
-
-        NotifyDataContextChanged();
     }
 
     /// <summary>Assigns a binding to a named CLR property.</summary>
@@ -503,7 +400,7 @@ public partial class FrameworkElement : UIElement
     /// <summary>Reads a condition without recursively refreshing styles.</summary>
     /// <param name="property">The condition property.</param>
     /// <returns>The current effective value.</returns>
-    internal object? ReadEffectiveValue(DependencyProperty property) => base.GetValue(property);
+    internal object? ReadEffectiveValue(DependencyProperty property) => base.GetValueCore(property);
 
     /// <summary>Applies a trigger value on a named template child.</summary>
     /// <param name="property">The target property.</param>
@@ -531,6 +428,109 @@ public partial class FrameworkElement : UIElement
     /// <summary>Removes a binding from a property name.</summary>
     /// <param name="property">The property name.</param>
     internal void ClearBinding(string property) => RemoveBinding(ResolveBindingProperty(property));
+
+    /// <summary>Reads the effective value after resolving implicit styles.</summary>
+    /// <param name="dp">The dependency property.</param>
+    /// <returns>The effective value.</returns>
+#nullable disable annotations
+    protected override object GetValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        EnsureResourceSubscription();
+        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
+        {
+            RefreshResources(false);
+        }
+
+        return base.GetValueCore(dp);
+    }
+
+    /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>
+    /// <param name="dp">The dependency property.</param>
+    /// <param name="value">The local value.</param>
+#nullable disable annotations
+    protected override void SetValueCore(DependencyProperty dp, object value)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        if (dp.ReadOnly)
+        {
+            throw new InvalidOperationException("The dependency property is read-only.");
+        }
+
+        VerifyAccess();
+        if (TryAcceptBindingExpression(dp, value))
+        {
+            return;
+        }
+
+        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException("The value does not match the property type.", nameof(value));
+        }
+
+        if (ReferenceEquals(dp, StyleProperty) && value is Style style)
+        {
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
+        }
+
+        if (_resourceReferences.Remove(dp))
+        {
+            _resourceExpressionsChanged = true;
+            _resourcesResolved = false;
+        }
+
+        if (TrySetBoundValue(dp, value))
+        {
+            return;
+        }
+
+        if (ReferenceEquals(dp, StyleProperty))
+        {
+            SetLocalStyle(value);
+            return;
+        }
+
+        base.SetValueCore(dp, value);
+    }
+
+    /// <summary>Performs the clear value operation.</summary>
+    /// <param name = "dp">The property identity.</param>
+#nullable disable annotations
+    protected override void ClearValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        if (dp.ReadOnly)
+        {
+            throw new InvalidOperationException("The dependency property is read-only.");
+        }
+
+        VerifyAccess();
+        if (_resourceReferences.Remove(dp))
+        {
+            _resourceExpressionsChanged = true;
+            _resourcesResolved = false;
+        }
+
+        if (!_bindings.TryGetValue(dp, out var binding) || binding?.IsTemplate != true)
+        {
+            RemoveBinding(dp);
+        }
+
+        var previous = GetValue(dp);
+        var wasLocal = HasLocalValue(dp);
+        base.ClearValueCore(dp);
+        RefreshResources();
+        if (!wasLocal || !ReferenceEquals(dp, DataContextProperty) || !Equals(previous, GetValue(dp)))
+        {
+            return;
+        }
+
+        NotifyDataContextChanged();
+    }
 
     /// <summary>Performs the arrange operation.</summary>
     /// <param name = "finalRect">The finalRect value.</param>
@@ -790,11 +790,11 @@ public partial class FrameworkElement : UIElement
     /// <param name="value">The new local style.</param>
     private void SetLocalStyle(object? value)
     {
-        var previous = base.GetValue(StyleProperty);
+        var previous = base.GetValueCore(StyleProperty);
         var wasLocal = HasLocalValue(StyleProperty);
         try
         {
-            base.SetValue(StyleProperty, value);
+            base.SetValueCore(StyleProperty, value);
             RefreshResources();
         }
         catch
@@ -814,7 +814,7 @@ public partial class FrameworkElement : UIElement
         try
         {
             ObserveStyle(null);
-            base.SetValue(StyleProperty, previous);
+            base.SetValueCore(StyleProperty, previous);
         }
         finally
         {
@@ -827,7 +827,7 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
-        base.ClearValue(StyleProperty);
+        base.ClearValueCore(StyleProperty);
     }
 
     /// <summary>Performs the notify data context changed operation.</summary>
@@ -910,7 +910,7 @@ public partial class FrameworkElement : UIElement
             var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType(), out canCache) as Style;
             if (HasLocalValue(StyleProperty))
             {
-                style = base.GetValue(StyleProperty) as Style;
+                style = base.GetValueCore(StyleProperty) as Style;
                 canCache = true;
             }
 
@@ -950,7 +950,7 @@ public partial class FrameworkElement : UIElement
     private void EnsureResourceStyleSelectionCurrent(Style? style, bool styleIsLocal)
     {
         var currentStyleIsLocal = HasLocalValue(StyleProperty);
-        if (styleIsLocal == currentStyleIsLocal && (!currentStyleIsLocal || ReferenceEquals(style, base.GetValue(StyleProperty))))
+        if (styleIsLocal == currentStyleIsLocal && (!currentStyleIsLocal || ReferenceEquals(style, base.GetValueCore(StyleProperty))))
         {
             return;
         }
@@ -1112,11 +1112,11 @@ public partial class FrameworkElement : UIElement
 
             if (resource is null)
             {
-                base.ClearValue(reference.Key);
+                base.ClearValueCore(reference.Key);
             }
             else
             {
-                base.SetValue(reference.Key, resource);
+                base.SetValueCore(reference.Key, resource);
             }
 
             if (_resourceExpressionsChanged)

@@ -81,22 +81,10 @@ public partial class DependencyObject : DispatcherObject
     /// <param name = "dp">The property value.</param>
     /// <returns>The operation result.</returns>
 #nullable disable annotations
-    public virtual object GetValue(DependencyProperty dp)
+    public object GetValue(DependencyProperty dp)
 #nullable restore annotations
     {
-        ArgumentNullException.ThrowIfNull(dp);
-        VerifyAccess();
-        if (_frozenValues is { } frozen)
-        {
-            return frozen.TryGetValue(dp, out var captured) ? captured : GetFrozenDefault(dp);
-        }
-
-        if (HasStoredValue(dp))
-        {
-            return _properties!.GetValue(dp.Storage);
-        }
-
-        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
+        return GetValueCore(dp);
     }
 
     /// <summary>Performs the has local value operation.</summary>
@@ -154,12 +142,10 @@ public partial class DependencyObject : DispatcherObject
     /// <param name = "dp">The property value.</param>
     /// <param name = "value">The value.</param>
 #nullable disable annotations
-    public virtual void SetValue(DependencyProperty dp, object value)
+    public void SetValue(DependencyProperty dp, object value)
 #nullable restore annotations
     {
-        ArgumentNullException.ThrowIfNull(dp);
-        dp.EnsureWritable();
-        SetLocalValue(dp, value);
+        SetValueCore(dp, value);
     }
 
     /// <summary>Assigns a read-only property using its authorization key.</summary>
@@ -178,66 +164,19 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="dp">The property identity.</param>
     /// <param name="value">The current value.</param>
 #nullable disable annotations
-    public virtual void SetCurrentValue(DependencyProperty dp, object value)
+    public void SetCurrentValue(DependencyProperty dp, object value)
 #nullable restore annotations
     {
-        ArgumentNullException.ThrowIfNull(dp);
-        dp.EnsureWritable();
-        VerifyMutationAccess();
-        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
-        {
-            throw new ArgumentException(InvalidValueMessage, nameof(value));
-        }
-
-        var request = BeginCurrentValue(dp, value);
-        try
-        {
-            ValidateChildAccess(value);
-            if (!IsCurrentValueRequest(dp, request))
-            {
-                return;
-            }
-
-            ValidateRequestedValue(dp, value);
-            if (!IsCurrentValueRequest(dp, request) || !ResolveCurrentValueOrigin(dp, request))
-            {
-                return;
-            }
-
-            InvalidateExpressionValueRequest(dp, ExpressionValuePriority.Local, false);
-            InvalidateInheritedValueRequest(dp);
-            InitializeStorage(dp, currentValue: request);
-            if (!IsCurrentValueRequest(dp, request))
-            {
-                return;
-            }
-
-            var previous = ReadPublicationPreviousValue(dp, GetValue(dp));
-            if (!IsCurrentValueRequest(dp, request))
-            {
-                return;
-            }
-
-            using var phase = BeginValuePublication(dp);
-            ActivateCurrentValue(request);
-            InvalidateOlderValuePublications(dp, phase);
-            UpdateEffectiveValue(dp, value, previous, new(CurrentValue: request, Phase: phase));
-        }
-        finally
-        {
-            CompleteCurrentValue(dp, request);
-        }
+        SetCurrentValueCore(dp, value);
     }
 
     /// <summary>Performs the clear value operation.</summary>
     /// <param name = "dp">The property identity.</param>
 #nullable disable annotations
-    public virtual void ClearValue(DependencyProperty dp)
+    public void ClearValue(DependencyProperty dp)
 #nullable restore annotations
     {
-        ArgumentNullException.ThrowIfNull(dp);
-        dp.EnsureWritable();
-        ClearLocalValue(dp);
+        ClearValueCore(dp);
     }
 
     /// <summary>Clears a read-only property's local value using its authorization key.</summary>
@@ -625,6 +564,110 @@ public partial class DependencyObject : DispatcherObject
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         return (TryGetLayerValue(_localValues, dp, out var value) && !ReferenceEquals(value, DependencyProperty.UnsetValue)) || HasLocalExpression(dp);
+    }
+
+    /// <summary>Reads an effective value through the optional RPF extension hook.</summary>
+    /// <param name="dp">The property identity.</param>
+    /// <returns>The effective value.</returns>
+    /// <remarks>This protected hook extends RPF; the public WPF-compatible method is nonvirtual.</remarks>
+#nullable disable annotations
+    protected virtual object GetValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        if (_frozenValues is { } frozen)
+        {
+            return frozen.TryGetValue(dp, out var captured) ? captured : GetFrozenDefault(dp);
+        }
+
+        if (HasStoredValue(dp))
+        {
+            return _properties!.GetValue(dp.Storage);
+        }
+
+        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
+    }
+
+    /// <summary>Assigns an ordinary local value through the optional RPF extension hook.</summary>
+    /// <param name="dp">The property identity.</param>
+    /// <param name="value">The requested value.</param>
+    /// <remarks>This protected hook extends RPF; the public WPF-compatible method is nonvirtual.</remarks>
+#nullable disable annotations
+    protected virtual void SetValueCore(DependencyProperty dp, object value)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        dp.EnsureWritable();
+        SetLocalValue(dp, value);
+    }
+
+    /// <summary>Changes the current value through the optional RPF extension hook.</summary>
+    /// <param name="dp">The property identity.</param>
+    /// <param name="value">The requested value.</param>
+    /// <remarks>This protected hook extends RPF; the public WPF-compatible method is nonvirtual.</remarks>
+#nullable disable annotations
+    protected virtual void SetCurrentValueCore(DependencyProperty dp, object value)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        dp.EnsureWritable();
+        VerifyMutationAccess();
+        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
+        }
+
+        var request = BeginCurrentValue(dp, value);
+        try
+        {
+            ValidateChildAccess(value);
+            if (!IsCurrentValueRequest(dp, request))
+            {
+                return;
+            }
+
+            ValidateRequestedValue(dp, value);
+            if (!IsCurrentValueRequest(dp, request) || !ResolveCurrentValueOrigin(dp, request))
+            {
+                return;
+            }
+
+            InvalidateExpressionValueRequest(dp, ExpressionValuePriority.Local, false);
+            InvalidateInheritedValueRequest(dp);
+            InitializeStorage(dp, currentValue: request);
+            if (!IsCurrentValueRequest(dp, request))
+            {
+                return;
+            }
+
+            var previous = ReadPublicationPreviousValue(dp, GetValue(dp));
+            if (!IsCurrentValueRequest(dp, request))
+            {
+                return;
+            }
+
+            using var phase = BeginValuePublication(dp);
+            ActivateCurrentValue(request);
+            InvalidateOlderValuePublications(dp, phase);
+            UpdateEffectiveValue(dp, value, previous, new(CurrentValue: request, Phase: phase));
+        }
+        finally
+        {
+            CompleteCurrentValue(dp, request);
+        }
+    }
+
+    /// <summary>Clears an ordinary local value through the optional RPF extension hook.</summary>
+    /// <param name="dp">The property identity.</param>
+    /// <remarks>This protected hook extends RPF; the public WPF-compatible method is nonvirtual.</remarks>
+#nullable disable annotations
+    protected virtual void ClearValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        dp.EnsureWritable();
+        ClearLocalValue(dp);
     }
 
     /// <summary>Assigns a value in the Style layer.</summary>

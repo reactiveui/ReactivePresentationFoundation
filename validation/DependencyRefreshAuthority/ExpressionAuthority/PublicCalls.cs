@@ -85,9 +85,9 @@ public static class RefreshAuthorityCalls
                 ?? throw new InvalidOperationException("Required private RPF refresh integration point is missing.");
             method.Invoke(this, [ValueProperty]);
         }
-        public override object? GetValue(DependencyProperty dp)
+        protected override object? GetValueCore(DependencyProperty dp)
         {
-            var previous = base.GetValue(dp);
+            var previous = base.GetValueCore(dp);
             if (ReferenceEquals(dp, ValueProperty))
             {
                 var callback = Getting;

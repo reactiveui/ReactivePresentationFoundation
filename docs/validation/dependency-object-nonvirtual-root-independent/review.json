@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "parent": "c06dc75549b29195d3fdbbca7e5b7648a4520291",
+  "fieldCount": 210,
+  "fieldLayoutAndNonNullableAttributesUnchanged": true,
+  "fieldNullableChanges": [],
+  "privateExistingDeclarationsUnchanged": true,
+  "normalizedExistingMethodBodies": 668,
+  "rawMethodChanges": 72,
+  "normalization": "Approved movement to Core hooks and explicit-base/ordinary-wrapper call targets only; raw changes retained, no raw IL identity claim.",
+  "genuine": {
+    "sha256": "45db512604188cf3cc47a4e817d47c969e1a10cf70c7cbc289ced789214d3c11",
+    "marker": 31,
+    "privateWindowsBase": "892593f44bec01dc6b90a67ec9b429390ab4476ae34d27af17b28d4a05766b87",
+    "actualPrivateOwner": true
+  },
+  "sdk": {
+    "sha256": "deb318af1d6339ce49031feea6af47510ac618836ee2d56f0f5795b148b80366",
+    "marker": 31,
+    "actualPrivateOwner": true
+  },
+  "scope": "Root independently reran original genuine/current SDK through actual compatibility host plus RPF-only field/execution guards. Worker regression and reference metadata gates reviewed separately."
+}

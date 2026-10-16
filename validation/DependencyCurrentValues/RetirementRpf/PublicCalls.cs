@@ -50,12 +50,12 @@ public static class RefreshAuthorityCalls
         public static readonly DependencyProperty ValueProperty = DependencyProperty.Register("Value", typeof(int), typeof(Owner), new PropertyMetadata(0, null, static (owner, value) => ((Owner)owner).Coerce(value)), static value => value is int number && number >= 0);
         public Exception? GetterFailure { get; set; }
         public Func<object?, object?>? Coercing { get; set; }
-        public override object? GetValue(DependencyProperty dp)
+        public void SetStyle(int value) => SetStyleValue(ValueProperty, value);
+        protected override object? GetValueCore(DependencyProperty dp)
         {
             if (GetterFailure is { } failure) throw failure;
-            return base.GetValue(dp);
+            return base.GetValueCore(dp);
         }
-        public void SetStyle(int value) => SetStyleValue(ValueProperty, value);
         private object? Coerce(object? value)
         {
             var callback = Coercing;

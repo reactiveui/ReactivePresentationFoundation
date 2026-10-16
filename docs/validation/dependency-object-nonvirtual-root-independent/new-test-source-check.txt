@@ -1,0 +1,2 @@
+tests/RPF.WindowsBase.Tests/DependencyObjectCoreHookTests.cs: OK
+tests/RPF.Presentation.Tests/DependencyObjectCoreFamilyTests.cs: OK

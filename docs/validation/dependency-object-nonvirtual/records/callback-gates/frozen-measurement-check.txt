@@ -1,0 +1,6 @@
+validation/DependencyObjectNonvirtual/Measurements/Measurements.csproj: OK
+validation/DependencyObjectNonvirtual/Measurements/Program.cs: OK
+artifacts/dependency-object-nonvirtual/frozen-measurement/Measurements.deps.json: OK
+artifacts/dependency-object-nonvirtual/frozen-measurement/Measurements.dll: OK
+artifacts/dependency-object-nonvirtual/frozen-measurement/Measurements.pdb: OK
+artifacts/dependency-object-nonvirtual/frozen-measurement/Measurements.runtimeconfig.json: OK

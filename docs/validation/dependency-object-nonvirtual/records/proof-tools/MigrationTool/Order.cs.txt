@@ -1,0 +1,26 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+internal static partial class Ordering
+{
+ internal static int Run(string directory,string[] files)
+ {
+  var names=new HashSet<string>(["GetValueCore","SetValueCore","ClearValueCore","SetCurrentValueCore"]);
+  foreach(var file in files.Where(file=>!file.EndsWith("DependencyObject.cs",StringComparison.Ordinal)))
+  {
+   var path=Path.Combine(directory,file);var text=File.ReadAllText(path);var root=CSharpSyntaxTree.ParseText(text).GetRoot();var edits=new List<(int Start,int Length,string Text)>();
+   foreach(var group in root.DescendantNodes().OfType<MethodDeclarationSyntax>().Where(method=>names.Contains(method.Identifier.ValueText)&&method.Modifiers.Any(SyntaxKind.OverrideKeyword)).GroupBy(method=>method.Parent))
+   {
+    var parent=(TypeDeclarationSyntax)group.Key!;var methods=group.ToArray();
+    var target=parent.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(method=>!methods.Contains(method)&&method.Modifiers.Any(SyntaxKind.ProtectedKeyword)&&!method.Modifiers.Any(SyntaxKind.InternalKeyword)&&!method.Modifiers.Any(SyntaxKind.StaticKeyword));
+    target??=parent.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(method=>!methods.Contains(method)&&method.Modifiers.Any(SyntaxKind.PrivateKeyword));
+    var position=target?.FullSpan.Start??parent.CloseBraceToken.FullSpan.Start;
+    foreach(var method in methods)edits.Add((method.FullSpan.Start,method.FullSpan.Length,""));
+    edits.Add((position,0,string.Concat(methods.Select(method=>method.ToFullString()))));
+   }
+   foreach(var edit in edits.OrderByDescending(edit=>edit.Start))text=text.Remove(edit.Start,edit.Length).Insert(edit.Start,edit.Text);
+   if(edits.Count>0)File.WriteAllText(path,text);
+  }
+  return 0;
+ }
+}

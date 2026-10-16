@@ -879,7 +879,7 @@ public sealed class ProgressBarIndeterminateTests
         /// <summary>Preserves normal owner reads except the deliberately selected real unloaded-mode access.</summary>
         /// <param name="dp">The genuine property being read.</param>
         /// <returns>The actual base value when the selected failure does not apply.</returns>
-        public override object? GetValue(DependencyProperty dp)
+        protected override object? GetValueCore(DependencyProperty dp)
         {
             VerifyAccess();
             if (FailUnloadedModeReads && ReferenceEquals(dp, IsIndeterminateProperty) && !IsLoaded)
@@ -888,7 +888,7 @@ public sealed class ProgressBarIndeterminateTests
                 throw GetterFailure;
             }
 
-            return base.GetValue(dp);
+            return base.GetValueCore(dp);
         }
     }
 

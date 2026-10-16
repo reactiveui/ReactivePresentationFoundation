@@ -144,22 +144,6 @@ public abstract class TextElement : FrameworkContentElement
     /// <summary>Gets the nearest character background range affecting rendered text.</summary>
     internal Brush? RenderingBackground => Background ?? DecorationParent?.RenderingBackground;
 
-    /// <inheritdoc/>
-    /// <param name = "dp">The property identity.</param>
-#nullable disable annotations
-    public override object GetValue(DependencyProperty dp)
-#nullable restore annotations
-    {
-        ArgumentNullException.ThrowIfNull(dp);
-        VerifyAccess();
-        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp))
-        {
-            return base.GetValue(dp);
-        }
-
-        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
-    }
-
     /// <summary>Provides IsFormattingProperty.</summary>
     /// <param name = "property">The property value.</param>
     /// <returns>The operation result.</returns>
@@ -345,6 +329,22 @@ public abstract class TextElement : FrameworkContentElement
                 target.ClearValue(property);
             }
         }
+    }
+
+    /// <inheritdoc/>
+    /// <param name = "dp">The property identity.</param>
+#nullable disable annotations
+    protected override object GetValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp))
+        {
+            return base.GetValueCore(dp);
+        }
+
+        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
     }
 
     /// <summary>Refreshes this element's context-dependent default style values.</summary>

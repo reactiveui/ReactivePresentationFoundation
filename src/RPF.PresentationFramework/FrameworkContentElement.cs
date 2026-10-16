@@ -57,44 +57,6 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Gets the current logical-context revision.</summary>
     internal ulong LogicalParentVersion => _logicalParentVersion;
 
-    /// <inheritdoc/>
-    /// <param name="dp">The property identity.</param>
-    /// <param name="value">The requested local value.</param>
-#nullable disable annotations
-    public override void SetValue(DependencyProperty dp, object value)
-#nullable restore annotations
-    {
-        if (!ReferenceEquals(dp, StyleProperty))
-        {
-            base.SetValue(dp, value);
-            return;
-        }
-
-        var values = new Dictionary<DependencyProperty, object?>();
-        if (value is Style style)
-        {
-            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
-        }
-
-        base.SetValue(dp, value);
-        ApplyStyleValues(values);
-    }
-
-    /// <inheritdoc/>
-    /// <param name="dp">The property identity.</param>
-#nullable disable annotations
-    public override void ClearValue(DependencyProperty dp)
-#nullable restore annotations
-    {
-        base.ClearValue(dp);
-        if (!ReferenceEquals(dp, StyleProperty))
-        {
-            return;
-        }
-
-        ApplyStyleValues([]);
-    }
-
     /// <summary>Reserves one parent-dependent inherited request before callbacks run.</summary>
     /// <param name="property">The inherited property identity.</param>
     /// <returns>The actual parent and request revisions.</returns>
@@ -149,6 +111,44 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
 
     /// <summary>Publishes an ownership change after every collection relationship is committed.</summary>
     internal void PublishParentChange() => OnParentChanged();
+
+    /// <inheritdoc/>
+    /// <param name="dp">The property identity.</param>
+    /// <param name="value">The requested local value.</param>
+#nullable disable annotations
+    protected override void SetValueCore(DependencyProperty dp, object value)
+#nullable restore annotations
+    {
+        if (!ReferenceEquals(dp, StyleProperty))
+        {
+            base.SetValueCore(dp, value);
+            return;
+        }
+
+        var values = new Dictionary<DependencyProperty, object?>();
+        if (value is Style style)
+        {
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
+        }
+
+        base.SetValueCore(dp, value);
+        ApplyStyleValues(values);
+    }
+
+    /// <inheritdoc/>
+    /// <param name="dp">The property identity.</param>
+#nullable disable annotations
+    protected override void ClearValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        base.ClearValueCore(dp);
+        if (!ReferenceEquals(dp, StyleProperty))
+        {
+            return;
+        }
+
+        ApplyStyleValues([]);
+    }
 
     /// <summary>Refreshes context-dependent values after logical ownership changes.</summary>
     protected virtual void OnParentChanged()

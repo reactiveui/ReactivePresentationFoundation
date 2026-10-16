@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "sameFrozenActor": true,
+  "positiveControlBefore": 8216,
+  "positiveControlAfter": 8216,
+  "samples": [
+    {
+      "name": "construct",
+      "before": 120,
+      "after": 120
+    },
+    {
+      "name": "read",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "name": "write-same",
+      "before": 48,
+      "after": 48
+    },
+    {
+      "name": "write-changing",
+      "before": 48,
+      "after": 48
+    },
+    {
+      "name": "current",
+      "before": 104,
+      "after": 104
+    },
+    {
+      "name": "resource-read",
+      "before": 0,
+      "after": 0
+    },
+    {
+      "name": "macro-256-reads",
+      "before": 0,
+      "after": 0
+    }
+  ],
+  "scope": "Root independently replayed unchanged before-compiled C# measurement actor on guarded before/after closures. Exact allocation comparison; shared-host CPU timings do not establish speed equivalence."
+}

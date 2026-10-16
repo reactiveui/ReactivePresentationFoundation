@@ -48,23 +48,6 @@ public partial class FrameworkContentElement
         set => SetValue(DataContextProperty, value);
     }
 
-    /// <inheritdoc/>
-    /// <param name="dp">The property identity.</param>
-    /// <returns>The effective value on the current ownership route.</returns>
-#nullable disable annotations
-    public override object GetValue(DependencyProperty dp)
-#nullable restore annotations
-    {
-        ArgumentNullException.ThrowIfNull(dp);
-        VerifyAccess();
-        if (!ReferenceEquals(dp, DataContextProperty) && dp.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
-        {
-            TrackContentProperty(dp);
-        }
-
-        return base.GetValue(dp);
-    }
-
     /// <summary>Finds the actual logical source, including existing document fallback contexts.</summary>
     /// <returns>The effective framework context owner.</returns>
     internal virtual DependencyObject? GetContentContextParent() => Parent;
@@ -173,6 +156,23 @@ public partial class FrameworkContentElement
         VerifyAccess();
         _logicalParentVersion = unchecked(_logicalParentVersion + 1);
         return _logicalParentVersion;
+    }
+
+    /// <inheritdoc/>
+    /// <param name="dp">The property identity.</param>
+    /// <returns>The effective value on the current ownership route.</returns>
+#nullable disable annotations
+    protected override object GetValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        if (!ReferenceEquals(dp, DataContextProperty) && dp.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+        {
+            TrackContentProperty(dp);
+        }
+
+        return base.GetValueCore(dp);
     }
 
     /// <inheritdoc/>

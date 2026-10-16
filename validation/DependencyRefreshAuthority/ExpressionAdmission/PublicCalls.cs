@@ -62,9 +62,9 @@ public static class RefreshAuthorityCalls
         public Func<object?, object?>? Coercing { get; set; }
         public List<object?[]> Transitions { get; } = [];
         public void SetLowerStyle(int value) => SetStyleValue(ValueProperty, value);
-        public override object? GetValue(DependencyProperty dp)
+        protected override object? GetValueCore(DependencyProperty dp)
         {
-            var previous = base.GetValue(dp);
+            var previous = base.GetValueCore(dp);
             if (ReferenceEquals(dp, ValueProperty))
             {
                 var callback = Getting;

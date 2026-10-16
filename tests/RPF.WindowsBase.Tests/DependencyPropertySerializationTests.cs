@@ -107,13 +107,6 @@ public sealed class DependencyPropertySerializationTests
         /// <summary>Gets the number of effective-value reads.</summary>
         internal int GetCalls { get; private set; }
 
-        /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
-        {
-            GetCalls++;
-            return base.GetValue(dp);
-        }
-
         /// <summary>Invokes the actual canonical base hook.</summary>
         /// <param name="property">The property identity.</param>
         /// <returns>Whether a local origin is serializable.</returns>
@@ -128,5 +121,12 @@ public sealed class DependencyPropertySerializationTests
         /// <param name="property">The property identity.</param>
         /// <param name="value">The inherited value.</param>
         internal void ApplyInherited(DependencyProperty property, object? value) => SetInheritedValue(property, value);
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            GetCalls++;
+            return base.GetValueCore(dp);
+        }
     }
 }

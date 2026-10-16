@@ -1,0 +1,12 @@
+git show --format=fuller --no-ext-diff HEAD > "$proof/coauthor-only-change.patch"
+mkdir -p "$proof/products"
+cp "$rpf_packet/products-final/"* "$proof/products/"
+for pair in 'RPF.Core RPF.Core' 'RPF.System.Xaml System.Xaml' 'RPF.WindowsBase RPF.WindowsBase' 'RPF.WindowsBase.Facade WindowsBase' 'RPF.PresentationCore PresentationCore' 'RPF.PresentationFramework PresentationFramework'; do
+ read -r project assembly <<< "$pair"
+ mkdir -p "src/$project/bin/Release/net10.0" "src/$project/obj/Release/net10.0/ref"
+ cp "$proof/products/$assembly."* "src/$project/bin/Release/net10.0/"
+ cp "$proof/products/$assembly.dll" "src/$project/obj/Release/net10.0/ref/$assembly.dll"
+ done
+find "$proof/products" -type f | sort | xargs sha256sum > "$proof/products.sha256"
+dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -f net10.0 -m:1 -nr:false -p:UseSharedCompilation=false -p:BuildProjectReferences=false -warnaserror > "$proof/Presentation-build.txt" 2>&1
+status=$?; echo "$status" > "$proof/Presentation-build.exit"; tail -8 "$proof/Presentation-build.txt"

@@ -22,9 +22,9 @@ public static class RefreshAuthorityCalls
         public static readonly DependencyProperty ValueProperty = DependencyProperty.Register("Value", typeof(object), typeof(Owner), new PropertyMetadata(null, static (owner, change) => ((Owner)owner).Transitions.Add([Name(change.OldValue), Name(change.NewValue)])));
         public Action? Getting { get; set; }
         public List<object?[]> Transitions { get; } = [];
-        public override object? GetValue(DependencyProperty dp)
+        protected override object? GetValueCore(DependencyProperty dp)
         {
-            var reported = base.GetValue(dp);
+            var reported = base.GetValueCore(dp);
             var callback = Getting;
             Getting = null;
             callback?.Invoke();

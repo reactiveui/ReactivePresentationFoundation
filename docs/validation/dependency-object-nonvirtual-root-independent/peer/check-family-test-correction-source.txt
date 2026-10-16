@@ -1,0 +1,1 @@
+tests/RPF.Presentation.Tests/DependencyObjectCoreFamilyTests.cs: OK

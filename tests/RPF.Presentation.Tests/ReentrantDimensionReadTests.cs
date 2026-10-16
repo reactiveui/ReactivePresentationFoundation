@@ -64,9 +64,9 @@ public sealed class ReentrantDimensionReadTests
         public void ArmReentrantRead() => _reentrantReadArmed = true;
 
         /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
+        protected override object? GetValueCore(DependencyProperty dp)
         {
-            var value = base.GetValue(dp);
+            var value = base.GetValueCore(dp);
             if (_reentrantReadArmed && ReferenceEquals(dp, HeightProperty))
             {
                 _reentrantReadArmed = false;

@@ -1,0 +1,60 @@
+{
+  "iterations": 20000,
+  "warmup": 20000,
+  "positiveBytes": 8216,
+  "sink": 317440000,
+  "stopwatchFrequency": 1000000000,
+  "runtime": ".NET 10.0.12",
+  "timingClaim": "Shared-host diagnostic only; no CPU ratio or WPF speed claim",
+  "samples": [
+    {
+      "Name": "construct",
+      "Iterations": 20000,
+      "Bytes": 2400000,
+      "BytesPerOperation": 120,
+      "ElapsedTicks": 1715852
+    },
+    {
+      "Name": "read",
+      "Iterations": 20000,
+      "Bytes": 0,
+      "BytesPerOperation": 0,
+      "ElapsedTicks": 1714513
+    },
+    {
+      "Name": "write-same",
+      "Iterations": 20000,
+      "Bytes": 960000,
+      "BytesPerOperation": 48,
+      "ElapsedTicks": 18841503
+    },
+    {
+      "Name": "write-changing",
+      "Iterations": 20000,
+      "Bytes": 960000,
+      "BytesPerOperation": 48,
+      "ElapsedTicks": 21466876
+    },
+    {
+      "Name": "current",
+      "Iterations": 20000,
+      "Bytes": 2080000,
+      "BytesPerOperation": 104,
+      "ElapsedTicks": 30892471
+    },
+    {
+      "Name": "resource-read",
+      "Iterations": 20000,
+      "Bytes": 0,
+      "BytesPerOperation": 0,
+      "ElapsedTicks": 2255742
+    },
+    {
+      "Name": "macro-256-reads",
+      "Iterations": 20000,
+      "Bytes": 0,
+      "BytesPerOperation": 0,
+      "ElapsedTicks": 82620222
+    }
+  ]
+}

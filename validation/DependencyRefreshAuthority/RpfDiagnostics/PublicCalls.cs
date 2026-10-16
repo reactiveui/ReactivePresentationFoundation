@@ -79,17 +79,17 @@ public static class RefreshAuthorityCalls
         public Action? Evaluating { get; set; }
         public Action? DefaultGetting { get; set; }
         public Action? Getting { get; set; }
-        public override object? GetValue(DependencyProperty dp)
-        {
-            var callback = Getting;
-            Getting = null;
-            callback?.Invoke();
-            return base.GetValue(dp);
-        }
         public void Refresh() => InvalidateEffectiveValue(ValueProperty);
         public void SetStyle(int value) => SetStyleValue(ValueProperty, value);
         public void ClearStyle() => ClearStyleValue(ValueProperty);
         public void SetInherited(int value) => SetInheritedValue(ValueProperty, value);
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            var callback = Getting;
+            Getting = null;
+            callback?.Invoke();
+            return base.GetValueCore(dp);
+        }
         protected override object? EvaluateEffectiveValue(DependencyProperty dependencyProperty, object? baseValue)
         {
             var callback = Evaluating;

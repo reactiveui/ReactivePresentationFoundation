@@ -254,15 +254,6 @@ public sealed class DependencyCurrentValueTests
         /// <summary>Gets or sets one-shot style-source reentry.</summary>
         public Action? FindingStyle { get; set; }
 
-        /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
-        {
-            var action = Getting;
-            Getting = null;
-            action?.Invoke();
-            return base.GetValue(dp);
-        }
-
         /// <summary>Assigns the hidden inherited layer.</summary>
         /// <param name="value">The inherited value.</param>
         public void AssignInherited(int value) => SetInheritedValue(ValueProperty, value);
@@ -274,6 +265,15 @@ public sealed class DependencyCurrentValueTests
         /// <summary>Queries the canonical serialization hook.</summary>
         /// <returns>Whether an actual local origin exists.</returns>
         public bool Serialize() => ShouldSerializeProperty(ValueProperty);
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            var action = Getting;
+            Getting = null;
+            action?.Invoke();
+            return base.GetValueCore(dp);
+        }
 
         /// <inheritdoc/>
         protected override bool TryGetDefaultStyleValue(DependencyProperty dependencyProperty, out object? value)

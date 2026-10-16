@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+export DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false DOTNET_GCHeapHardLimit=80000000
+rpf_task=/tmp/rpf-api-workers/nonvirtual-coauthor406c
+rpf_frozen=/tmp/rpf-api-workers/dependency-object-nonvirtual-implementation
+rpf_packet=$rpf_frozen/artifacts/dependency-object-nonvirtual
+flock /workspace/rpf-main-pull.lock git -C /workspace/ReactivePresentationFoundation worktree add --detach --no-checkout "$rpf_task" 406c79d6c46978dac15f7bcbb56a50a2a2ae1ee0
+git -C "$rpf_task" sparse-checkout init --cone
+git -C "$rpf_task" sparse-checkout set src schema tools build tests/RPF.WindowsBase.Tests tests/RPF.Presentation.Tests validation/DependencyCurrentValues validation/DependencyRefreshAuthority
+git -C "$rpf_task" checkout
+cd "$rpf_task"
+proof=artifacts/nonvirtual-coauthor406c
+mkdir -p "$proof"
+flock /workspace/rpf-main-pull.lock git pull --ff-only /workspace/ReactivePresentationFoundation refs/remotes/origin/main > "$proof/pull-local.txt" 2>&1
+git rev-parse HEAD > "$proof/parent.txt"
+test "$(cat "$proof/parent.txt")" = 406c79d6c46978dac15f7bcbb56a50a2a2ae1ee0
+git apply "$rpf_packet/implementation.patch"
+cp "$rpf_frozen/tests/RPF.WindowsBase.Tests/DependencyObjectCoreHookTests.cs" tests/RPF.WindowsBase.Tests/
+cp "$rpf_frozen/tests/RPF.Presentation.Tests/DependencyObjectCoreFamilyTests.cs" tests/RPF.Presentation.Tests/
+sha256sum -c "$rpf_packet/implementation-source.sha256" > "$proof/implementation-check.txt"
+sha256sum -c "$rpf_packet/new-test-source.sha256" > "$proof/new-tests-check.txt"
+sha256sum -c "$rpf_packet/p2-immutable-source.sha256" > "$proof/p2-check.txt"
+# Exact actor-source continuity: only the published isolation attribute differs.
+sha256sum -c "$rpf_packet/test-source-final.sha256" > "$proof/prior303-test-source-check.txt" 2>&1 || true
+{ git ls-files tests/RPF.WindowsBase.Tests tests/RPF.Presentation.Tests tests/RPF.Wpf.Skia.Tests; printf '%s\n' tests/RPF.WindowsBase.Tests/DependencyObjectCoreHookTests.cs tests/RPF.Presentation.Tests/DependencyObjectCoreFamilyTests.cs; } | sort -u | xargs sha256sum > "$proof/current303-test-source.sha256"
+git show --format=fuller --no-ext-diff HEAD > "$proof/coauthor-only-change.patch"
+mkdir -p "$proof/products"
+cp "$rpf_packet/products-final/"* "$proof/products/"
+for pair in 'RPF.Core RPF.Core' 'RPF.System.Xaml System.Xaml' 'RPF.WindowsBase RPF.WindowsBase' 'RPF.WindowsBase.Facade WindowsBase' 'RPF.PresentationCore PresentationCore' 'RPF.PresentationFramework PresentationFramework'; do
+ read -r project assembly <<< "$pair"
+ mkdir -p "src/$project/bin/Release/net10.0" "src/$project/obj/Release/net10.0/ref"
+ cp "$proof/products/$assembly."* "src/$project/bin/Release/net10.0/"
+ cp "$proof/products/$assembly.dll" "src/$project/obj/Release/net10.0/ref/$assembly.dll"
+ done
+find "$proof/products" -type f | sort | xargs sha256sum > "$proof/products.sha256"
+dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -f net10.0 -m:1 -nr:false -p:UseSharedCompilation=false -p:BuildProjectReferences=false -warnaserror > "$proof/Presentation-build.txt" 2>&1
+status=$?; echo "$status" > "$proof/Presentation-build.exit"; tail -8 "$proof/Presentation-build.txt"

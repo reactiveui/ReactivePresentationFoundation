@@ -1,0 +1,1 @@
+{"method":"StyleRetirementThenGetterFailure","result":{"origin":"style","before":2,"rawUnset":true,"raw":null,"effectiveAfterOuter":99,"effectiveAfterFreshCoercion":2,"caught":"System.InvalidOperationException","originalGetterFailurePreserved":true}}

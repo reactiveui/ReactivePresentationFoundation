@@ -39,6 +39,12 @@ The shared [ShiftThemeDictionary](../samples/OperationsDashboard/OperationsDashb
 
 Local validation passes 2,169 current managed tests with zero failures/skips, an unchanged earlier SDK actor's 384 tests, genuine-reference derived callers, seventeen allocation/lifetime observations and the sample/dashboard raster and native lifecycle checks. The measured allocation paths have no regression. See the [validation record](validation/api-extensibility/README.md) for exact actors, scopes and remaining failures outside this repair.
 
+## Canonical property-method restrictions
+
+`DependencyObject.GetValue`, ordinary `SetValue`/`ClearValue`, and `SetCurrentValue` now match WPF's nonvirtual public methods. The existing authorized-key overloads retain their direct validation and mutation paths. All six property/key overloads are checked through eight base and derived static type families. This corrects an earlier RPF extension conflict; ordinary WPF subclasses already obey these restrictions and need no source changes.
+
+RPF's framework specializations and optional custom extensions use protected virtual `GetValueCore`, `SetValueCore`, `ClearValueCore` and `SetCurrentValueCore` hooks. Explicit `base.*Core` calls preserve direct-base behavior. Earlier RPF-only public overrides must move to the corresponding protected hook and be rebuilt; existing binaries containing those overrides cannot use the corrected base slots. See [the migration and validation guide](dependency-object-call-extensibility.md). The composed Linux gate passes 2,030 tests, with unchanged instance fields and matched allocation amounts. This slice does not complete the property system or native Windows/macOS verification.
+
 ## Remaining compatibility work
 
 The audit also records constructor, hierarchy, abstract-class, interface and member-contract differences. Those findings are retained rather than hidden by a sealing-only check. In particular:

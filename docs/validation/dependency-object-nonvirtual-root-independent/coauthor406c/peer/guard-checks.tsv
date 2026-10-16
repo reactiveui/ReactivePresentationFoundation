@@ -1,0 +1,11 @@
+ledger	entries	exit
+READY.sha256	29	0
+current303-test-source.sha256	303	0
+products.sha256	18	0
+actor.sha256	4	0
+runtime.sha256	165	0
+generated-test-sources.sha256	5	0
+implementation-source.sha256	22	0
+new-test-source.sha256	2	0
+p2-immutable-source.sha256	2	0
+producer-final-candidate.sha256	541	0

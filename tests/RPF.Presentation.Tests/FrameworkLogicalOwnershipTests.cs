@@ -986,9 +986,9 @@ public sealed class FrameworkLogicalOwnershipTests
         internal Action? ReadAction { get; set; }
 
         /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
+        protected override object? GetValueCore(DependencyProperty dp)
         {
-            var value = base.GetValue(dp);
+            var value = base.GetValueCore(dp);
             if (ReferenceEquals(dp, ReadProperty) && ReadAction is { } action)
             {
                 ReadAction = null;

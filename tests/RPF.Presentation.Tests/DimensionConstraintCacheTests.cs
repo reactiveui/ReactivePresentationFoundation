@@ -331,14 +331,14 @@ public sealed class DimensionConstraintCacheTests
         public int ConstructorReadCount { get; private set; }
 
         /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
+        protected override object? GetValueCore(DependencyProperty dp)
         {
             if (!_constructorComplete)
             {
                 ConstructorReadCount++;
             }
 
-            return base.GetValue(dp);
+            return base.GetValueCore(dp);
         }
     }
 }

@@ -87,16 +87,6 @@ public sealed partial class ValuePublicationAuthorityTests
         /// <summary>Gets the actual old/new metadata notification payloads.</summary>
         internal List<(int Old, int New)> Transitions { get; } = [];
 
-        /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
-        {
-            var value = base.GetValue(dp);
-            var callback = Getting;
-            Getting = null;
-            callback?.Invoke();
-            return value;
-        }
-
         /// <summary>Installs exactly one callback at the requested real boundary.</summary>
         /// <param name="stage">The callback boundary.</param>
         /// <param name="callback">The nested accepted assignment.</param>
@@ -147,6 +137,16 @@ public sealed partial class ValuePublicationAuthorityTests
                 _ => throw new ArgumentException("Unknown source layer.", nameof(layer)),
             };
             assign(value);
+        }
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            var value = base.GetValueCore(dp);
+            var callback = Getting;
+            Getting = null;
+            callback?.Invoke();
+            return value;
         }
 
         /// <inheritdoc/>

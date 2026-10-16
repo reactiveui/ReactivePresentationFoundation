@@ -110,20 +110,6 @@ public abstract partial class Freezable : DependencyObject
         throw new InvalidOperationException("The Freezable graph cannot become immutable.");
     }
 
-    /// <inheritdoc/>
-#nullable disable annotations
-    public override object GetValue(DependencyProperty dp)
-#nullable restore annotations
-    {
-        var value = base.GetValue(dp);
-        if (!IsFrozen && _operationDepth == 0)
-        {
-            _readValues[dp] = value;
-        }
-
-        return value;
-    }
-
     /// <summary>Adds a child context without retaining the owning object.</summary>
     /// <param name="owner">The owner whose value retains this child.</param>
     /// <param name="property">The optional property identity.</param>
@@ -170,6 +156,20 @@ public abstract partial class Freezable : DependencyObject
         }
 
         return _freezeSession is { } session ? session.ProcessNode(freezable, isChecking) : freezable.RunFreeze(isChecking);
+    }
+
+    /// <inheritdoc/>
+#nullable disable annotations
+    protected override object GetValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        var value = base.GetValueCore(dp);
+        if (!IsFrozen && _operationDepth == 0)
+        {
+            _readValues[dp] = value;
+        }
+
+        return value;
     }
 
     /// <summary>Creates an instance through the derived object's factory.</summary>

@@ -90,15 +90,6 @@ public sealed class CurrentValueSourceAuthorityTests
         /// <summary>Gets or sets the virtual default-style source.</summary>
         public object? DefaultStyle { get; set; }
 
-        /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
-        {
-            var callback = Getting;
-            Getting = null;
-            callback?.Invoke();
-            return base.GetValue(dp);
-        }
-
         /// <summary>Starts an actual raw source assignment before promotion and reentrant current-value creation.</summary>
         /// <param name="layer">The layer name.</param>
         /// <param name="value">The raw value.</param>
@@ -134,6 +125,15 @@ public sealed class CurrentValueSourceAuthorityTests
                 _ => throw new ArgumentException("Unknown raw layer.", nameof(layer)),
             };
             action();
+        }
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            var callback = Getting;
+            Getting = null;
+            callback?.Invoke();
+            return base.GetValueCore(dp);
         }
 
         /// <inheritdoc/>

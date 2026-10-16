@@ -124,15 +124,6 @@ public sealed class CurrentValueAcceptanceBoundaryTests
         /// <summary>Gets or sets one-shot coercion reentry.</summary>
         public Func<object?, object?>? Coercing { get; set; }
 
-        /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
-        {
-            var callback = Getting;
-            Getting = null;
-            callback?.Invoke();
-            return base.GetValue(dp);
-        }
-
         /// <summary>Assigns the actual raw layer.</summary>
         /// <param name="layer">The source name.</param>
         /// <param name="value">The source value.</param>
@@ -168,6 +159,15 @@ public sealed class CurrentValueAcceptanceBoundaryTests
                 _ => throw new ArgumentException("Unknown source.", nameof(layer)),
             };
             clear();
+        }
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            var callback = Getting;
+            Getting = null;
+            callback?.Invoke();
+            return base.GetValueCore(dp);
         }
 
         /// <summary>Runs coercion reentry once.</summary>

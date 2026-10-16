@@ -209,22 +209,22 @@ public sealed partial class ExpressionPublicationAuthorityTests
         /// <summary>Gets actual accepted old/new notification payloads.</summary>
         internal List<(int Old, int New)> Transitions { get; } = [];
 
-        /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
-        {
-            var previous = base.GetValue(dp);
-            var callback = Getting;
-            Getting = null;
-            callback?.Invoke();
-            return previous;
-        }
-
         /// <summary>Writes a real hidden style source.</summary>
         /// <param name="value">The accepted style value.</param>
         internal void SetLowerStyle(int value) => SetStyleValue(ValueProperty, value);
 
         /// <summary>Removes a real hidden style source.</summary>
         internal void ClearLowerStyle() => ClearStyleValue(ValueProperty);
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            var previous = base.GetValueCore(dp);
+            var callback = Getting;
+            Getting = null;
+            callback?.Invoke();
+            return previous;
+        }
 
         /// <summary>Runs at most one callback before returning the requested effective candidate.</summary>
         /// <param name="value">The candidate.</param>

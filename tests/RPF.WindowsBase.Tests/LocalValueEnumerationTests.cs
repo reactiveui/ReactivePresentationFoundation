@@ -393,13 +393,6 @@ public sealed class LocalValueEnumerationTests
         /// <summary>Gets the number of effective-value reads.</summary>
         internal int EffectiveReadCount { get; private set; }
 
-        /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dp)
-        {
-            EffectiveReadCount++;
-            return base.GetValue(dp);
-        }
-
         /// <summary>Assigns values at every supported lower precedence origin.</summary>
         internal void AssignLowerLayers()
         {
@@ -418,6 +411,13 @@ public sealed class LocalValueEnumerationTests
 
         /// <summary>Starts an independent effective-read observation.</summary>
         internal void ResetReadCount() => EffectiveReadCount = 0;
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            EffectiveReadCount++;
+            return base.GetValueCore(dp);
+        }
 
         /// <inheritdoc/>
         protected override object? EvaluateEffectiveValue(DependencyProperty dependencyProperty, object? baseValue) =>
