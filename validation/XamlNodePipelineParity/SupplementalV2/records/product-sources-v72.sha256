@@ -1,0 +1,6 @@
+098a2ac116a7d4aa8d7fab463c6ffe72a921988182d4476a693639088478256d  src/RPF.System.Xaml/XamlWriter.cs
+08754435020b143e70fa3e0ad3e125ec99e95de9ad802d3820f0bd5b9b99eb91  src/RPF.System.Xaml/XamlNodeList.cs
+ec2e78bd1331943566f1750d937c49f709c9f8b91cd060bac93f42bbd909c007  src/RPF.System.Xaml/XamlNodeQueue.cs
+3ed5676a8a692381c0d5818b9212f0ff2370356a1b0d025daf8a4fd2e6c80ee0  src/RPF.System.Xaml/XamlBufferNode.cs
+51e48ee08deaef26ed013481b68dc424b77cff1fe6d05d2c7e12ecb9ee451cca  src/RPF.System.Xaml/XamlBufferWriter.cs
+8cc9b07ac43f3962c137dcd7fcd0eb9f7d4f3dcd7d65c27633acc8ac8e25c119  src/RPF.System.Xaml/XamlBufferReader.cs

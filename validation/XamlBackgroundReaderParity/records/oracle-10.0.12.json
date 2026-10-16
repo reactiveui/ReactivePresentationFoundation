@@ -1,0 +1,1234 @@
+{
+  "caller": {
+    "mvid": "a5cbecac-caa3-474a-aa99-3eaec273db85",
+    "sha256": "341e8b3611ab585083476ee0e38eae57017f747fe914052109f5662bd6024725"
+  },
+  "actor": {
+    "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48"
+  },
+  "rows": {
+    "null": {
+      "error": "System.ArgumentNullException",
+      "param": "wrappedReader",
+      "message": "Value cannot be null. (Parameter \u0027wrappedReader\u0027)"
+    },
+    "initial": {
+      "state": {
+        "node": "None",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "ReadCalls": 0,
+      "DisposeCalls": 0
+    },
+    "schema": {
+      "same": true,
+      "SchemaCalls": 3
+    },
+    "empty": {
+      "drain": [
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 0,
+            "position": 0
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 0,
+            "position": 0
+          }
+        }
+      ],
+      "state": {
+        "node": "None",
+        "eof": true,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "ReadCalls": 1,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "values": {
+      "drain": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "state": {
+        "node": "None",
+        "eof": true,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 11,
+        "position": 21
+      },
+      "ReadCalls": 3,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "nodepayloads": {
+      "drain": [
+        {
+          "read": true,
+          "state": {
+            "node": "NamespaceDeclaration",
+            "eof": false,
+            "ns": "urn:test",
+            "prefix": "p",
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "StartObject",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": "Thing",
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "StartMember",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": "Part",
+            "value": null,
+            "hasLine": true,
+            "line": 12,
+            "position": 22
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-3",
+            "hasLine": true,
+            "line": 13,
+            "position": 23
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "EndMember",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 14,
+            "position": 24
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "GetObject",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 15,
+            "position": 25
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "EndObject",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 16,
+            "position": 26
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 16,
+            "position": 26
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 16,
+            "position": 26
+          }
+        }
+      ],
+      "state": {
+        "node": "None",
+        "eof": true,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 16,
+        "position": 26
+      },
+      "ReadCalls": 8,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "lineinfo": {
+      "drain": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "state": {
+        "node": "None",
+        "eof": true,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 11,
+        "position": 21
+      },
+      "ReadCalls": 3,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "nolineinfo": {
+      "error": "System.InvalidCastException",
+      "param": null,
+      "message": "Unable to cast object of type \u0027Source\u0027 to type \u0027System.Xaml.IXamlLineInfo\u0027."
+    },
+    "lineinfofalse": {
+      "drain": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": false,
+            "line": 0,
+            "position": 0
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": false,
+            "line": 0,
+            "position": 0
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": false,
+            "line": 0,
+            "position": 0
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": false,
+            "line": 0,
+            "position": 0
+          }
+        }
+      ],
+      "state": {
+        "node": "None",
+        "eof": true,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": false,
+        "line": 0,
+        "position": 0
+      },
+      "ReadCalls": 3,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "thread-default": {
+      "before": {
+        "WorkerName": "XAML reader thread",
+        "WorkerBackground": false,
+        "otherThread": true,
+        "state": {
+          "node": "None",
+          "eof": false,
+          "ns": null,
+          "prefix": null,
+          "type": null,
+          "member": null,
+          "value": null,
+          "hasLine": true,
+          "line": 0,
+          "position": 0
+        }
+      },
+      "action": "none",
+      "result": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "DisposeCalls": 0
+    },
+    "thread-name": {
+      "before": {
+        "WorkerName": "canonical-background",
+        "WorkerBackground": false,
+        "otherThread": true,
+        "state": {
+          "node": "None",
+          "eof": false,
+          "ns": null,
+          "prefix": null,
+          "type": null,
+          "member": null,
+          "value": null,
+          "hasLine": true,
+          "line": 0,
+          "position": 0
+        }
+      },
+      "action": "none",
+      "result": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "DisposeCalls": 0
+    },
+    "thread-null": {
+      "before": {
+        "WorkerName": null,
+        "WorkerBackground": false,
+        "otherThread": true,
+        "state": {
+          "node": "None",
+          "eof": false,
+          "ns": null,
+          "prefix": null,
+          "type": null,
+          "member": null,
+          "value": null,
+          "hasLine": true,
+          "line": 0,
+          "position": 0
+        }
+      },
+      "action": "none",
+      "result": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "DisposeCalls": 0
+    },
+    "thread-empty": {
+      "before": {
+        "WorkerName": "",
+        "WorkerBackground": false,
+        "otherThread": true,
+        "state": {
+          "node": "None",
+          "eof": false,
+          "ns": null,
+          "prefix": null,
+          "type": null,
+          "member": null,
+          "value": null,
+          "hasLine": true,
+          "line": 0,
+          "position": 0
+        }
+      },
+      "action": "none",
+      "result": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "DisposeCalls": 0
+    },
+    "start-twice": {
+      "before": {
+        "WorkerName": "XAML reader thread",
+        "WorkerBackground": false,
+        "otherThread": true,
+        "state": {
+          "node": "None",
+          "eof": false,
+          "ns": null,
+          "prefix": null,
+          "type": null,
+          "member": null,
+          "value": null,
+          "hasLine": true,
+          "line": 0,
+          "position": 0
+        }
+      },
+      "action": {
+        "error": "System.InvalidOperationException",
+        "param": null,
+        "message": "Thread is already started."
+      },
+      "result": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "DisposeCalls": 0
+    },
+    "read-no-start": {
+      "timeout": true,
+      "stdout": "",
+      "stderr": ""
+    },
+    "error-first": {
+      "drain": [
+        {
+          "error": "System.InvalidOperationException",
+          "param": null,
+          "message": "source boom"
+        }
+      ],
+      "state": {
+        "node": "None",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "ReadCalls": 1,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "error-after": {
+      "drain": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "error": "System.InvalidOperationException",
+          "param": null,
+          "message": "source boom"
+        }
+      ],
+      "state": {
+        "node": "Value",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": "value-0",
+        "hasLine": true,
+        "line": 10,
+        "position": 20
+      },
+      "ReadCalls": 2,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "close-initial": {
+      "state": {
+        "node": "None",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "action": "none",
+      "DisposeCalls": 0
+    },
+    "close-after": {
+      "drain": [
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-0",
+            "hasLine": true,
+            "line": 10,
+            "position": 20
+          }
+        },
+        {
+          "read": true,
+          "state": {
+            "node": "Value",
+            "eof": false,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": "value-1",
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 11,
+            "position": 21
+          }
+        }
+      ],
+      "state": {
+        "node": "None",
+        "eof": true,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 11,
+        "position": 21
+      },
+      "ReadCalls": 3,
+      "DisposeCalls": 0,
+      "sourceDisposed": false
+    },
+    "close-active": {
+      "before": {
+        "WorkerName": "XAML reader thread",
+        "WorkerBackground": false,
+        "otherThread": true,
+        "state": {
+          "node": "None",
+          "eof": false,
+          "ns": null,
+          "prefix": null,
+          "type": null,
+          "member": null,
+          "value": null,
+          "hasLine": true,
+          "line": 0,
+          "position": 0
+        }
+      },
+      "action": "ok",
+      "state": {
+        "node": "None",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "DisposeCalls": 0
+    },
+    "close-twice": {
+      "state": {
+        "node": "None",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "action": {
+        "error": "System.ObjectDisposedException",
+        "param": null,
+        "message": "Cannot access a disposed object.\nObject name: \u0027Microsoft.Win32.SafeHandles.SafeWaitHandle\u0027."
+      },
+      "DisposeCalls": 0
+    },
+    "read-after-close": {
+      "state": {
+        "node": "None",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "action": {
+        "error": "System.ObjectDisposedException",
+        "param": null,
+        "message": "Cannot access a disposed object.\nObject name: \u0027System.Xaml.XamlReader\u0027."
+      },
+      "DisposeCalls": 0
+    },
+    "start-after-close": {
+      "state": {
+        "node": "None",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 0,
+        "position": 0
+      },
+      "action": "ok",
+      "DisposeCalls": 0
+    },
+    "skip": {
+      "state": {
+        "node": "Value",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": "value-5",
+        "hasLine": true,
+        "line": 15,
+        "position": 25
+      },
+      "remaining": [
+        {
+          "read": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 15,
+            "position": 25
+          }
+        },
+        {
+          "readAgain": false,
+          "state": {
+            "node": "None",
+            "eof": true,
+            "ns": null,
+            "prefix": null,
+            "type": null,
+            "member": null,
+            "value": null,
+            "hasLine": true,
+            "line": 15,
+            "position": 25
+          }
+        }
+      ]
+    },
+    "subtree": {
+      "states": [
+        "StartObject",
+        "StartMember",
+        "Value",
+        "EndMember",
+        "EndObject"
+      ],
+      "parent": {
+        "node": "Value",
+        "eof": false,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": "value-5",
+        "hasLine": true,
+        "line": 15,
+        "position": 25
+      },
+      "next": false,
+      "nextState": {
+        "node": "None",
+        "eof": true,
+        "ns": null,
+        "prefix": null,
+        "type": null,
+        "member": null,
+        "value": null,
+        "hasLine": true,
+        "line": 15,
+        "position": 25
+      }
+    }
+  }
+}

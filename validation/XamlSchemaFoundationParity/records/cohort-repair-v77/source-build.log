@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/XamlSchemaFoundationParity/Module/Module.csproj]
+/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlBufferReader.cs(35,39): error SST1420: Convert this property to an auto-property and remove its backing field (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1420.md) [/workspace/ReactivePresentationFoundation/validation/XamlSchemaFoundationParity/Module/Module.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlBufferReader.cs(35,39): error SST1420: Convert this property to an auto-property and remove its backing field (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1420.md) [/workspace/ReactivePresentationFoundation/validation/XamlSchemaFoundationParity/Module/Module.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:13.60

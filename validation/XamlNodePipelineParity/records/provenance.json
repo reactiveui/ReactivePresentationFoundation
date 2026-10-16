@@ -1,0 +1,74 @@
+{
+  "scope": "Preparatory canonical public behavior and metadata only; product sources held; no product builds, actual-DLL parity, coverage, existing suite runs, commits or pushes.",
+  "canonicalReference": {
+    "package": "Microsoft.WindowsDesktop.App.Ref",
+    "version": "10.0.13",
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+    "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+    "execution": "Never executed; inspected only with MetadataLoadContext."
+  },
+  "runtimePackage": {
+    "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
+    "version": "10.0.12",
+    "path": "artifacts/reference-extension-oracle/microsoft.windowsdesktop.app.runtime.win-x64.10.0.12.nupkg",
+    "sha256": "68bce56d2402969d82ac77fbd2b2a54f55fda86ea060366e6ddb832353dab80a",
+    "repositoryCommit": "95017c711e6afc1085133d440e42b4bd78155701",
+    "license": "MIT"
+  },
+  "toolchain": {
+    "dotnet": "/workspace/toolchains/dotnet/dotnet",
+    "sdk": "11.0.100-rc.2.26504.105",
+    "targetFramework": "net10.0",
+    "DOTNET_PROCESSOR_COUNT": 2,
+    "COMPlus_ReadyToRun": 0
+  },
+  "loadedIdentity": {
+    "oracle": {
+      "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "ModuleVersionId": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlNodePipelineParity/Oracle/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "DBA0B135A53A2C7381BC36AD4D714FF4ECD88713127CDB2040B9D455EC921C48",
+      "fileVersion": "10.0.1226.42308"
+    },
+    "caller": {
+      "assembly": "Oracle, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "ModuleVersionId": "9c9dee6c-1e84-425c-be8a-cdbc318a6785",
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlNodePipelineParity/Oracle/bin/Release/net10.0/Oracle.dll",
+      "sha256": "9E358A355C335541FDB10747FF7B2B916A82D87C87644145D3056550A53A3D0C",
+      "fileVersion": "1.0.0.0"
+    },
+    "coreRuntime": {
+      "assembly": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "ModuleVersionId": "473d0ad3-441b-4fee-a00f-67c03eb1e2b3",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "sha256": "26304A2985357B9EE277F273667FCD9C892EDAE3EE6EBA76F739033E95EB39B3",
+      "fileVersion": "10.0.1226.42308"
+    }
+  },
+  "caller": {
+    "entryPoint": "Rpf.Xaml.NodePipelineParity.NodePipelineParityCases.Run",
+    "source": "NodePipelineParityCases.cs",
+    "cases": 93,
+    "caseSourceSha256": "f9c26fcf6d582f0aa21921db02d6b440c8dc268dc859e49da1bdb76891d96d11",
+    "frozenDirectory": "records/frozen-caller",
+    "hashes": "records/caller.sha256"
+  },
+  "observations": {
+    "path": "records/oracle-10.0.12.json",
+    "sha256": "1ae34f93a0edee487a91f70d8b26464e8afc704c93b75f0415e841aa74f76d9a",
+    "limits": "Single-process managed node storage, writer helpers, line info, indexing, and lifecycle only. No full serialization pipeline, XML parser integration, object activation, or concurrent access claims."
+  },
+  "metadata": {
+    "path": "records/canonical-metadata-10.0.13.json",
+    "sha256": "d1d75ae4d9c8d1d88d98c5c7fd42afca203d108531da9610ddd515c43c5db22a",
+    "publicProtectedDeclarationRows": 32,
+    "explicitInterfaceAlsoAudited": "System.Xaml.XamlWriter.System.IDisposable.Dispose"
+  },
+  "guidance": {
+    "tag": "v10.0.0",
+    "license": "MIT",
+    "urls": "records/guidance-provenance.json",
+    "hashes": "records/guidance.sha256",
+    "privateMicrosoftIL": "Not inspected, extracted, or copied."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "task": "XamlBackgroundReader supplemental public lifecycle oracle V2",
+  "dateUtc": "2026-10-16",
+  "canonicalReference": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+  "genuine": {
+    "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48"
+  },
+  "caller": {
+    "mvid": "5315d802-0655-4848-8fc9-7e5b4060892b",
+    "sha256": "da83e410375bc41ef7539101626b973a15d3a6e4a959e48ac454c16530340de0"
+  },
+  "entryPoint": "public Cases.Run(string), public Cases.Names",
+  "source": "SupplementV2/Program.cs",
+  "genuineOrigin": "artifacts/reference-extension-oracle/microsoft.windowsdesktop.app.runtime.win-x64.10.0.12.nupkg",
+  "toolchain": {
+    "sdk": "11.0.100-rc.2.26504.105 compiler only",
+    "runtime": "Microsoft.NETCore.App 10.0.12 Linux",
+    "DOTNET_PROCESSOR_COUNT": "2",
+    "COMPlus_ReadyToRun": "0"
+  },
+  "scenarios": [
+    "dispose-false",
+    "dispose-false-after-close",
+    "dispose-false-after-read",
+    "dispose-false-close",
+    "dispose-false-twice",
+    "dynamic-false-true",
+    "dynamic-true-false",
+    "error-repeat",
+    "none-node",
+    "unknown-node"
+  ],
+  "synchronization": "Each scenario isolated in child process with 10-second watchdog. Repeated-error consumer uses ManualResetEventSlim entry and Thread.Join(3000); no sleeps.",
+  "limits": "Custom managed readers only; no native WPF/parser/COM/STA/scheduling conclusions. No reference execution or private IL inspection. No product edits/builds/tests/git. Original 25-scenario capsule unchanged."
+}

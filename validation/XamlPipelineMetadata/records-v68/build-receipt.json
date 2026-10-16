@@ -1,0 +1,53 @@
+{
+  "status": "Canonical preparation and comparator checks PASS; actual assembly comparison and root acceptance PENDING",
+  "referenceVersion": "10.0.13",
+  "extraction": "MetadataLoadContext and PE metadata only; no Microsoft assembly execution, method bodies, private IL or product builds",
+  "canonicalFile": "validation/XamlPipelineMetadata/records-v68/canonical-metadata-v68.json",
+  "canonicalSha256": "973da579a59e29c2878b68ce1935bbda88e1c641cdd401ca49294f08f7922ae7",
+  "sourceSha256": "e0a327203457511242662d3cfdf642f4fc2acfaeebbf6d76f0efb582c4ad4c4e",
+  "projectSha256": "5ba1f79034673744971bccd4eef8e5657ba74d37d8927671f0a4c4b9b3d14718",
+  "scopeSha256": "d9957ff84e1cea142eb4e68a1afca4e5d4a689ae035011fb352dec464f62405a",
+  "buildLog": "validation/XamlPipelineMetadata/build-v68.log",
+  "selfCompare": "PASS",
+  "negativeFixtures": "Eight expected rejections PASS; generic-owner uses clearly labelled comparator-selftest-only baseline and asserts exact owner path",
+  "sourceOwnerBoundary": "Foreign declared owner exempt only in source mode; actual comparison has no exemption; same-name version and raw reference changes rejected",
+  "originalSourceGuard": "PASS; see original-source-guard.log and baseline manifest",
+  "summaries": [
+    {
+      "type": "System.Xaml.XamlWriter",
+      "constructors": 1,
+      "methodsIncludingAccessors": 12,
+      "properties": 2,
+      "events": 0,
+      "fields": 0,
+      "explicitMethods": 1
+    },
+    {
+      "type": "System.Xaml.XamlNodeList",
+      "constructors": 2,
+      "methodsIncludingAccessors": 4,
+      "properties": 2,
+      "events": 0,
+      "fields": 0,
+      "explicitMethods": 0
+    },
+    {
+      "type": "System.Xaml.XamlNodeQueue",
+      "constructors": 1,
+      "methodsIncludingAccessors": 4,
+      "properties": 4,
+      "events": 0,
+      "fields": 0,
+      "explicitMethods": 0
+    },
+    {
+      "type": "System.Xaml.XamlBackgroundReader",
+      "constructors": 1,
+      "methodsIncludingAccessors": 14,
+      "properties": 10,
+      "events": 0,
+      "fields": 0,
+      "explicitMethods": 0
+    }
+  ]
+}

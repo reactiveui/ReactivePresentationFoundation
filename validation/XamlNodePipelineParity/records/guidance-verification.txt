@@ -1,0 +1,4 @@
+validation/XamlNodePipelineParity/records/guidance/LICENSE.TXT: OK
+validation/XamlNodePipelineParity/records/guidance/XamlNodeList.cs: OK
+validation/XamlNodePipelineParity/records/guidance/XamlNodeQueue.cs: OK
+validation/XamlNodePipelineParity/records/guidance/XamlWriter.cs: OK

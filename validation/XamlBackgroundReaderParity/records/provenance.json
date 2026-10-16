@@ -1,0 +1,67 @@
+{
+  "task": "XamlBackgroundReader public metadata and managed oracle fixture; pre-acceptance",
+  "dateUtc": "2026-10-16",
+  "canonical": {
+    "reference": {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+      "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "mvid": "e9e40c52-f02a-40d5-9238-3ae3f8f10550"
+    },
+    "contractSha256": "0611982fd12050b03c83eb0893ff97fc7ac944ca6041b4207581a26223f3eee6",
+    "declaredMemberRows": 25,
+    "typeInclusiveRows": 26,
+    "execution": "MetadataLoadContext only; no reference execution; no private Microsoft IL inspection"
+  },
+  "genuine": {
+    "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48"
+  },
+  "caller": {
+    "mvid": "a5cbecac-caa3-474a-aa99-3eaec273db85",
+    "sha256": "341e8b3611ab585083476ee0e38eae57017f747fe914052109f5662bd6024725"
+  },
+  "source": "Oracle/Program.cs",
+  "genuineOrigin": {
+    "runtimePackage": "artifacts/reference-extension-oracle/microsoft.windowsdesktop.app.runtime.win-x64.10.0.12.nupkg",
+    "assembly": "artifacts/reference-extension-oracle/System.Xaml.dll",
+    "windowsBase": "artifacts/reference-extension-oracle/WindowsBase.dll"
+  },
+  "toolchain": {
+    "sdk": "11.0.100-rc.2.26504.105 (compiler only)",
+    "runtime": "Microsoft.NETCore.App 10.0.12 Linux",
+    "targetFramework": "net10.0",
+    "DOTNET_PROCESSOR_COUNT": "2",
+    "COMPlus_ReadyToRun": "0"
+  },
+  "scenarios": [
+    "close-active",
+    "close-after",
+    "close-initial",
+    "close-twice",
+    "empty",
+    "error-after",
+    "error-first",
+    "initial",
+    "lineinfo",
+    "lineinfofalse",
+    "nodepayloads",
+    "nolineinfo",
+    "null",
+    "read-after-close",
+    "read-no-start",
+    "schema",
+    "skip",
+    "start-after-close",
+    "start-twice",
+    "subtree",
+    "thread-default",
+    "thread-empty",
+    "thread-name",
+    "thread-null",
+    "values"
+  ],
+  "synchronization": "ManualResetEventSlim worker entry/release; 3-second waits, 5-second source gate; per-case isolated process with 12-second watchdog; no sleeps",
+  "timeoutInterpretation": "read-no-start is bounded liveness evidence only, not proof of indefinite wait",
+  "limits": "Managed custom reader scenarios only. No WPF native/parser/renderer/dispatcher/COM/STA guarantees. No product changes, product builds, existing suites, actual-DLL parity/coverage, commits or pushes. Root owns acceptance."
+}

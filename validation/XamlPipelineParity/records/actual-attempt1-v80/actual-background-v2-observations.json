@@ -1,0 +1,363 @@
+{
+  "dispose-false": {
+    "first": "ok",
+    "state": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "second": "none",
+    "final": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "DisposeCalls": 0
+  },
+  "dispose-false-twice": {
+    "first": "ok",
+    "state": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "second": {
+      "error": "System.ObjectDisposedException",
+      "message": "Cannot access a disposed object.\nObject name: \u0027Microsoft.Win32.SafeHandles.SafeWaitHandle\u0027.",
+      "objectName": "Microsoft.Win32.SafeHandles.SafeWaitHandle"
+    },
+    "final": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "DisposeCalls": 0
+  },
+  "dispose-false-close": {
+    "first": "ok",
+    "state": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "second": {
+      "error": "System.ObjectDisposedException",
+      "message": "Cannot access a disposed object.\nObject name: \u0027Microsoft.Win32.SafeHandles.SafeWaitHandle\u0027.",
+      "objectName": "Microsoft.Win32.SafeHandles.SafeWaitHandle"
+    },
+    "final": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "DisposeCalls": 0
+  },
+  "dispose-false-after-read": {
+    "first": "ok",
+    "state": {
+      "node": "Value",
+      "eof": false,
+      "value": "payload-0",
+      "hasLine": true,
+      "line": 100,
+      "position": 200,
+      "disposed": true
+    },
+    "second": "none",
+    "final": {
+      "node": "Value",
+      "eof": false,
+      "value": "payload-0",
+      "hasLine": true,
+      "line": 100,
+      "position": 200,
+      "disposed": true
+    },
+    "DisposeCalls": 0
+  },
+  "dispose-false-after-close": {
+    "first": {
+      "error": "System.ObjectDisposedException",
+      "message": "Cannot access a disposed object.\nObject name: \u0027Microsoft.Win32.SafeHandles.SafeWaitHandle\u0027.",
+      "objectName": "Microsoft.Win32.SafeHandles.SafeWaitHandle"
+    },
+    "state": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "second": "none",
+    "final": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": true
+    },
+    "DisposeCalls": 0
+  },
+  "error-repeat": {
+    "first": true,
+    "firstState": {
+      "node": "Value",
+      "eof": false,
+      "value": "payload-0",
+      "hasLine": true,
+      "line": 100,
+      "position": 200,
+      "disposed": false
+    },
+    "error": {
+      "error": "System.InvalidOperationException",
+      "message": "supplement boom",
+      "objectName": null
+    },
+    "errorState": {
+      "node": "Value",
+      "eof": false,
+      "value": "payload-0",
+      "hasLine": true,
+      "line": 100,
+      "position": 200,
+      "disposed": false
+    },
+    "repeatCompleted": true,
+    "repeat": false,
+    "final": {
+      "node": "None",
+      "eof": true,
+      "value": null,
+      "hasLine": true,
+      "line": 100,
+      "position": 200,
+      "disposed": false
+    },
+    "DisposeCalls": 0
+  },
+  "dynamic-true-false": {
+    "before": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": false
+    },
+    "toggled": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": true,
+      "line": 0,
+      "position": 0,
+      "disposed": false
+    },
+    "drain": [
+      {
+        "result": true,
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-0",
+          "hasLine": true,
+          "line": 0,
+          "position": 0,
+          "disposed": false
+        }
+      },
+      {
+        "result": true,
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-1",
+          "hasLine": true,
+          "line": 0,
+          "position": 0,
+          "disposed": false
+        }
+      },
+      {
+        "result": false,
+        "state": {
+          "node": "None",
+          "eof": true,
+          "value": null,
+          "hasLine": true,
+          "line": 0,
+          "position": 0,
+          "disposed": false
+        }
+      }
+    ],
+    "HasCalls": 2,
+    "LineCalls": 0,
+    "PositionCalls": 0
+  },
+  "dynamic-false-true": {
+    "before": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": false,
+      "line": 0,
+      "position": 0,
+      "disposed": false
+    },
+    "toggled": {
+      "node": "None",
+      "eof": false,
+      "value": null,
+      "hasLine": false,
+      "line": 0,
+      "position": 0,
+      "disposed": false
+    },
+    "drain": [
+      {
+        "result": true,
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-0",
+          "hasLine": false,
+          "line": 0,
+          "position": 0,
+          "disposed": false
+        }
+      },
+      {
+        "result": true,
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-1",
+          "hasLine": false,
+          "line": 0,
+          "position": 0,
+          "disposed": false
+        }
+      },
+      {
+        "result": false,
+        "state": {
+          "node": "None",
+          "eof": true,
+          "value": null,
+          "hasLine": false,
+          "line": 0,
+          "position": 0,
+          "disposed": false
+        }
+      }
+    ],
+    "HasCalls": 2,
+    "LineCalls": 0,
+    "PositionCalls": 0
+  },
+  "none-node": {
+    "drain": [
+      {
+        "result": true,
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-0",
+          "hasLine": true,
+          "line": 100,
+          "position": 200,
+          "disposed": false
+        }
+      },
+      {
+        "result": true,
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-2",
+          "hasLine": true,
+          "line": 102,
+          "position": 202,
+          "disposed": false
+        }
+      },
+      {
+        "result": false,
+        "state": {
+          "node": "None",
+          "eof": true,
+          "value": null,
+          "hasLine": true,
+          "line": 102,
+          "position": 202,
+          "disposed": false
+        }
+      }
+    ],
+    "DisposeCalls": 0
+  },
+  "unknown-node": {
+    "drain": [
+      {
+        "result": true,
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-0",
+          "hasLine": true,
+          "line": 100,
+          "position": 200,
+          "disposed": false
+        }
+      },
+      {
+        "result": {
+          "error": "System.NotImplementedException",
+          "message": "Missing case in Default processing of XamlNodes.",
+          "objectName": null
+        },
+        "state": {
+          "node": "Value",
+          "eof": false,
+          "value": "payload-0",
+          "hasLine": true,
+          "line": 101,
+          "position": 201,
+          "disposed": false
+        }
+      }
+    ],
+    "DisposeCalls": 0
+  }
+}

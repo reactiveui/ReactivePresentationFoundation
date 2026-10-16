@@ -1,0 +1,160 @@
+[
+  {
+    "stage": "after-background-before-node",
+    "bindings": [
+      {
+        "assembly": "Oracle, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/Oracle.dll",
+        "mvid": "a5cbecac-caa3-474a-aa99-3eaec273db85",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/Oracle.dll",
+        "sourceSha256": "341e8b3611ab585083476ee0e38eae57017f747fe914052109f5662bd6024725",
+        "expectedRuntimeSha256": "341e8b3611ab585083476ee0e38eae57017f747fe914052109f5662bd6024725"
+      },
+      {
+        "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/System.Xaml.dll",
+        "mvid": "bdfc5425-6334-4673-8e4e-94fce3862f98",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/System.Xaml.dll",
+        "sourceSha256": "16fcb384bdf3076389bf8f677d031cbe9262d2c3e977e79d7539633d706c792a",
+        "expectedRuntimeSha256": "16fcb384bdf3076389bf8f677d031cbe9262d2c3e977e79d7539633d706c792a"
+      },
+      {
+        "assembly": "SupplementV2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/SupplementV2.dll",
+        "mvid": "5315d802-0655-4848-8fc9-7e5b4060892b",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/SupplementV2.dll",
+        "sourceSha256": "da83e410375bc41ef7539101626b973a15d3a6e4a959e48ac454c16530340de0",
+        "expectedRuntimeSha256": "da83e410375bc41ef7539101626b973a15d3a6e4a959e48ac454c16530340de0"
+      },
+      {
+        "assembly": "SupplementV3, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/SupplementV3.dll",
+        "mvid": "a7a603af-19c1-45a1-a7fd-28a77206e428",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/SupplementV3.dll",
+        "sourceSha256": "205e0cd470dfa5c39538222961ed378d7ab6e3a058036ef6ee1a93e6d39b313a",
+        "expectedRuntimeSha256": "205e0cd470dfa5c39538222961ed378d7ab6e3a058036ef6ee1a93e6d39b313a"
+      },
+      {
+        "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/WindowsBase.dll",
+        "mvid": "bb447406-83b5-46ba-9319-c971bf2d3519",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/WindowsBase.dll",
+        "sourceSha256": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640",
+        "expectedRuntimeSha256": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640"
+      },
+      {
+        "assembly": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/RPF.WindowsBase.dll",
+        "mvid": "ed9e3509-7fb2-4e91-84a3-dbf9cf0d511c",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/RPF.WindowsBase.dll",
+        "sourceSha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16",
+        "expectedRuntimeSha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16"
+      },
+      {
+        "assembly": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/RPF.Core.dll",
+        "mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/RPF.Core.dll",
+        "sourceSha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+        "expectedRuntimeSha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b"
+      },
+      {
+        "assembly": "OracleV2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/OracleV2.dll",
+        "mvid": "346cde34-4bd9-4f58-be67-a44deb6478fd",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/OracleV2.dll",
+        "sourceSha256": "aa60d3e9900ce8f56207c34a8086444ce773976736138728fe4a37738f69a61f",
+        "expectedRuntimeSha256": "aa60d3e9900ce8f56207c34a8086444ce773976736138728fe4a37738f69a61f"
+      }
+    ],
+    "requiredNames": [
+      "System.Xaml",
+      "WindowsBase",
+      "RPF.WindowsBase",
+      "RPF.Core",
+      "OracleV2",
+      "Oracle",
+      "SupplementV2",
+      "SupplementV3"
+    ]
+  },
+  {
+    "stage": "after-all-frozen-callers",
+    "bindings": [
+      {
+        "assembly": "Oracle, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/Oracle.dll",
+        "mvid": "a5cbecac-caa3-474a-aa99-3eaec273db85",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/Oracle.dll",
+        "sourceSha256": "341e8b3611ab585083476ee0e38eae57017f747fe914052109f5662bd6024725",
+        "expectedRuntimeSha256": "341e8b3611ab585083476ee0e38eae57017f747fe914052109f5662bd6024725"
+      },
+      {
+        "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/System.Xaml.dll",
+        "mvid": "bdfc5425-6334-4673-8e4e-94fce3862f98",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/System.Xaml.dll",
+        "sourceSha256": "16fcb384bdf3076389bf8f677d031cbe9262d2c3e977e79d7539633d706c792a",
+        "expectedRuntimeSha256": "16fcb384bdf3076389bf8f677d031cbe9262d2c3e977e79d7539633d706c792a"
+      },
+      {
+        "assembly": "SupplementV2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/SupplementV2.dll",
+        "mvid": "5315d802-0655-4848-8fc9-7e5b4060892b",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/SupplementV2.dll",
+        "sourceSha256": "da83e410375bc41ef7539101626b973a15d3a6e4a959e48ac454c16530340de0",
+        "expectedRuntimeSha256": "da83e410375bc41ef7539101626b973a15d3a6e4a959e48ac454c16530340de0"
+      },
+      {
+        "assembly": "SupplementV3, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/SupplementV3.dll",
+        "mvid": "a7a603af-19c1-45a1-a7fd-28a77206e428",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/SupplementV3.dll",
+        "sourceSha256": "205e0cd470dfa5c39538222961ed378d7ab6e3a058036ef6ee1a93e6d39b313a",
+        "expectedRuntimeSha256": "205e0cd470dfa5c39538222961ed378d7ab6e3a058036ef6ee1a93e6d39b313a"
+      },
+      {
+        "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/WindowsBase.dll",
+        "mvid": "bb447406-83b5-46ba-9319-c971bf2d3519",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/WindowsBase.dll",
+        "sourceSha256": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640",
+        "expectedRuntimeSha256": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640"
+      },
+      {
+        "assembly": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/RPF.WindowsBase.dll",
+        "mvid": "ed9e3509-7fb2-4e91-84a3-dbf9cf0d511c",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/RPF.WindowsBase.dll",
+        "sourceSha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16",
+        "expectedRuntimeSha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16"
+      },
+      {
+        "assembly": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/RPF.Core.dll",
+        "mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-composed-v79/actor/RPF.Core.dll",
+        "sourceSha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+        "expectedRuntimeSha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b"
+      },
+      {
+        "assembly": "OracleV2, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtime": "/workspace/ReactivePresentationFoundation/artifacts/xaml-pipeline-actual-v80/attempt1/runner/OracleV2.dll",
+        "mvid": "346cde34-4bd9-4f58-be67-a44deb6478fd",
+        "source": "/workspace/ReactivePresentationFoundation/artifacts/pipeline-fixtures-v76/callers/OracleV2.dll",
+        "sourceSha256": "aa60d3e9900ce8f56207c34a8086444ce773976736138728fe4a37738f69a61f",
+        "expectedRuntimeSha256": "aa60d3e9900ce8f56207c34a8086444ce773976736138728fe4a37738f69a61f"
+      }
+    ],
+    "requiredNames": [
+      "System.Xaml",
+      "WindowsBase",
+      "RPF.WindowsBase",
+      "RPF.Core",
+      "OracleV2",
+      "Oracle",
+      "SupplementV2",
+      "SupplementV3"
+    ]
+  }
+]
