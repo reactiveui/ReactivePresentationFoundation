@@ -6,7 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.Windows.Threading;
 
 /// <summary>Runs queued callbacks and timers on its owning thread.</summary>
-public sealed class Dispatcher
+public sealed partial class Dispatcher
 {
     /// <summary>The failure reported when work requires a live dispatcher.</summary>
     private const string ShutdownMessage = "The dispatcher has shut down.";
@@ -295,24 +295,19 @@ public sealed class Dispatcher
 
         // Invoke outside the queue lock. One failing owner must not skip another owner's cleanup.
         var firstError = RaiseShutdownHandlers(ShutdownStarted);
+        DispatcherOperation[] operations;
+        DispatcherTimer[] timers;
         lock (_gate)
         {
-            while (_queue.TryDequeue(out var operation, out _))
-            {
-                _ = operation.Abort();
-            }
-
-            while (_delayed.TryDequeue(out var operation, out _))
-            {
-                _ = operation.Abort();
-            }
-
-            foreach (var timer in _timers)
-            {
-                timer.Shutdown();
-            }
-
+            operations = DrainShutdownOperations();
+            timers = _timers.ToArray();
             _timers.Clear();
+        }
+
+        firstError = AbortShutdownOperations(operations, firstError);
+        firstError = StopShutdownTimers(timers, firstError);
+        lock (_gate)
+        {
             _shutdownFinished = true;
         }
 
@@ -418,7 +413,13 @@ public sealed class Dispatcher
         VerifyAccess();
         lock (_gate)
         {
-            _ = _timers.Remove(timer);
+            for (var index = _timers.Count - 1; index >= 0; index--)
+            {
+                if (ReferenceEquals(_timers[index], timer))
+                {
+                    _timers.RemoveAt(index);
+                }
+            }
         }
     }
 

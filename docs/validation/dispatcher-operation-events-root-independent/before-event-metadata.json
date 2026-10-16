@@ -1,0 +1,238 @@
+{
+  "passed": false,
+  "reference": {
+    "events": [
+      {
+        "Name": "Aborted",
+        "type": "System.EventHandler",
+        "attributes": "None",
+        "nullable": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "attributesData": []
+      },
+      {
+        "Name": "Completed",
+        "type": "System.EventHandler",
+        "attributes": "None",
+        "nullable": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "attributesData": []
+      }
+    ],
+    "accessors": [
+      {
+        "name": "add_Aborted",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsVirtual": false,
+        "slot": "nonvirtual",
+        "attributesData": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributesData": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributesData": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      },
+      {
+        "name": "add_Completed",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsVirtual": false,
+        "slot": "nonvirtual",
+        "attributesData": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributesData": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributesData": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      },
+      {
+        "name": "remove_Aborted",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsVirtual": false,
+        "slot": "nonvirtual",
+        "attributesData": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributesData": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributesData": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      },
+      {
+        "name": "remove_Completed",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsVirtual": false,
+        "slot": "nonvirtual",
+        "attributesData": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributesData": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributesData": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "events": [],
+    "accessors": []
+  },
+  "scope": "Exact selected EventDefs and all four public accessors, raw attributes/flags/names/defaults/ref/custom modifiers and recursive nullable states. Public reference metadata only; no native policy certification."
+}

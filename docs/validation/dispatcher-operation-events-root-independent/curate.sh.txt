@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+r=$PWD/artifacts/dispatcher-operation-events-root-independent
+d=$PWD/docs/validation/dispatcher-operation-events-root-independent
+[ ! -e "$d" ]
+mkdir -p "$d"
+for epoch in before after; do
+ for method in Control SubscribeEvents; do
+  f=$r/$epoch-Genuine-$method/observation.json
+  expected=true
+  if [ "$epoch-$method" = before-SubscribeEvents ]; then
+   jq -e '.passed==false and .marker==null and .error.type=="System.MissingMethodException" and (.error.Message|contains("add_Completed"))' "$f" >/dev/null
+  else jq -e '.passed and .marker==31 and .error==null' "$f" >/dev/null; fi
+ done
+ jq -e '.records|length==3' "$r/$epoch-shape.json" >/dev/null
+ jq -e 'all(.records[];.bytesPerInstance==80) and (.records[0].declaredFields|length==8) and (.records[1].declaredFields|length==0) and (.records[2].declaredFields|length==0)' "$r/$epoch-shape.json" >/dev/null
+ jq -e '.bytesPerOperation==168' "$r/$epoch-action.json" >/dev/null
+ jq -e '.bytesPerOperation==200' "$r/$epoch-typed.json" >/dev/null
+ jq -e '.bytesPerRead==0 and .stableIdentity and .value==42' "$r/$epoch-getter.json" >/dev/null
+ for flavor in Genuine SourceSdk; do
+  [ "$epoch-$flavor" != before-SourceSdk ] || continue
+  for method in Control SubscribeEvents; do
+   f=$r/$epoch-$flavor-$method/observation.json
+   jq -e --arg wb "$(sha256sum "$r/$epoch-runtime/RPF.WindowsBase.dll"|cut -d' ' -f1)" --arg pf "$(sha256sum "$r/$epoch-runtime/PresentationFramework.dll"|cut -d' ' -f1)" --arg flavor "$flavor" --arg facade "$(sha256sum "$r/$epoch-runtime/WindowsBase.dll"|cut -d' ' -f1)" '.actualPrivateFramework and (.observerFailures|length==0) and (.fixtureSha256Before==.fixtureSha256After) and any(.observedActorsDuringRun[];.Name=="RPF.WindowsBase" and .Sha256==$wb and (.IsDefaultContext|not)) and ($flavor=="SourceSdk" or any(.observedActorsDuringRun[];.Name=="WindowsBase" and .Sha256==$facade and (.IsDefaultContext|not))) and any(.observedActorsDuringRun[];.Name=="PresentationFramework" and .Sha256==$pf and (.IsDefaultContext|not))' "$f" >/dev/null
+   if [ "$flavor" = SourceSdk ]; then jq -e '.passed and .marker==31 and .error==null' "$f" >/dev/null; fi
+   jq -c --arg label "$epoch-$flavor-$method" '{label:$label,record:.}' "$f" >> "$d/private-caller-receipts.jsonl"
+  done
+ done
+ cp "$r/$epoch-event-metadata.json" "$d/$epoch-event-metadata.json"
+ cp "$r/$epoch-field-and-generic.jsonl" "$d/$epoch-field-and-generic.jsonl"
+done
+jq -e '.passed and (.reference.events|length==2) and (.candidate.events|length==2) and (.candidate.accessors|length==4)' "$r/after-event-metadata.json" >/dev/null
+jq -e '(.observations|length==6) and all(.observations[];.passed and .positiveSubscriber and .positiveOperation and .subscriberCollected and .operationCollected and .idleThreadAlive and .taskStillHeld and .joined and .error==null)' "$r/after-event-lifetime.json" >/dev/null
+jq -e '.passed and (.records|length==6) and .clockAdmission.Passed' "$r/after-result-retention.json" >/dev/null
+jq -e '(.results|length==9) and all(.results[];.notifications==.expectedCalls) and ([.results[]|select(.scenario=="none" or .scenario=="null")|.bytesPerOperation]==[168,168]) and any(.results[];.scenario=="completed" and .bytesPerOperation==272) and any(.results[];.scenario=="typed" and .bytesPerOperation==304) and any(.results[];.scenario=="abort" and .bytesPerOperation==352) and any(.results[];.scenario=="existing-carrier" and .bytesPerOperation==0)' "$r/after-subscribed-costs.json" >/dev/null
+for f in before-action before-typed before-shape before-getter after-action after-typed after-shape after-getter after-subscribed-costs after-event-lifetime after-result-retention; do jq -c --arg label "$f" '{label:$label,record:.}' "$r/$f.json" >> "$d/operational-receipts.jsonl"; done
+for f in "$r/"*.exit; do printf '%s %s\n' "$(basename "$f")" "$(cat "$f")" >> "$d/process-exits.txt"; done
+for f in "$r/"*.json "$r/"*.jsonl "$r/"*-Genuine-*/observation.json "$r/"*-SourceSdk-*/observation.json; do sha256sum "$f"; done > "$d/raw-record-identities.sha256"
+cat "$r/frozen-actors.sha256" "$r/frozen-tools.sha256" "$r/current-inputs.sha256" > "$d/actor-tool-inputs.sha256"
+cp "$r/run.sh" "$d/run.sh.txt"
+cp "$r/curate.sh" "$d/curate.sh.txt"
+cp artifacts/dispatcher-object-annotations-root/products.sha256 "$d/before-products.sha256"
+cp artifacts/dispatcher-operation-events-root/products.sha256 "$d/after-products.sha256"
+# Recheck every input group; retain concise numeric results binding complete local ledgers.
+: > "$d/guard-results.jsonl"
+check(){
+ local label=$1 base=$2 ledger=$3 expected=$4
+ local count
+ count=$(wc -l < "$ledger")
+ test "$count" -eq "$expected"
+ (cd "$base" && sha256sum -c "$ledger") > "$r/final-$label.txt"
+ test "$(wc -l < "$r/final-$label.txt")" -eq "$expected"
+ jq -cn --arg label "$label" --arg ledger "$ledger" --arg hash "$(sha256sum "$ledger"|cut -d' ' -f1)" --argjson count "$count" '{label:$label,ledger:$ledger,ledgerSha256:$hash,entries:$count,verified:$count,failed:0,exit:0}' >> "$d/guard-results.jsonl"
+}
+check producers "$PWD" "$PWD/artifacts/dispatcher-operation-events-root/producer-before.sha256" 538
+check testSources "$PWD" "$PWD/artifacts/dispatcher-operation-events-root/test-source-before.sha256" 244
+check callerSource "$PWD" "$PWD/artifacts/dispatcher-operation-events-root/caller-source-before.sha256" 1
+check actors "$r/actors" "$r/frozen-actors.sha256" 17
+check tools "$PWD" "$r/frozen-tools.sha256" 3
+check sdkAndPhysicalSource "$PWD" "$r/current-inputs.sha256" 2
+check beforeProducts /tmp/rpf-dispatcher-object-annotations-root/products "$d/before-products.sha256" 18
+check afterProducts /tmp/rpf-dispatcher-operation-events-root/products "$d/after-products.sha256" 18
+check beforeRuntime "$r/before-runtime" "$r/before-runtime.sha256" 83
+check afterRuntime "$r/after-runtime" "$r/after-runtime.sha256" 84
+cp "$r/before-runtime.sha256" "$d/before-runtime.sha256"
+cp "$r/after-runtime.sha256" "$d/after-runtime.sha256"
+jq -n --arg parent "$(cat artifacts/dispatcher-operation-events-root/parent.txt)" --arg wb "$(sha256sum /tmp/rpf-dispatcher-operation-events-root/products/RPF.WindowsBase.dll|cut -d' ' -f1)" --arg pf "$(sha256sum /tmp/rpf-dispatcher-operation-events-root/products/PresentationFramework.dll|cut -d' ' -f1)" --arg flavor "$flavor" --arg facade "$(sha256sum /tmp/rpf-dispatcher-operation-events-root/products/WindowsBase.dll|cut -d' ' -f1)" '{passed:true,parent:$parent,actualAfter:{windowsBase:$wb,presentationFramework:$pf,facade:$facade},privateCallerEntries:6,afterMarker31Entries:4,beforeHealthy31Entries:1,beforeMissingAccessorEntries:1,canonical:{events:2,accessors:4,exact:true},layout:{baseFields:8,rawInstanceBytes:80,derivedOwnFields:0,privateInitOnlyChanged:true},allocations:{actionBeforeAfter:[168,168],typedBeforeAfter:[200,200],cachedResultReadBeforeAfter:[0,0],carrier:104,subscribedAction:272,subscribedTyped:304,subscribedAbortScenario:352,existingCarrierSingleHandlerEdit:0},eventLifetimeScenarios:6,resultRetentionScenarios:6,clockAdmissionControl:true,scope:"Linux managed execution; no native WPF policy or CPU-ranking certification"}' > "$d/summary.json"

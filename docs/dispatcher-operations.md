@@ -51,7 +51,7 @@ awaiter methods. These current results are distinct from the historical worker
 counts above. The existing nongeneric `Task` return annotation remains more
 specific than WPF's nullable-oblivious metadata and is recorded as separate debt.
 
-This feature does not complete the Dispatcher API. Remaining work includes operation completion/abort events, mutable operation priority with actual queue reordering, the remaining synchronous/legacy invocation overloads, dispatcher frames/hooks, and full native lifecycle comparison. Windows and macOS execution has not been verified in this Linux environment. No WebBrowser implementation is involved.
+The separately delivered [completion/abort events](dispatcher-operation-events.md) preserve task identity and deliver terminal notifications outside internal locks. Remaining work includes mutable operation priority with actual queue reordering, the remaining synchronous/legacy invocation overloads, dispatcher frames/hooks, and full native lifecycle comparison. Windows and macOS execution has not been verified in this Linux environment. No WebBrowser implementation is involved.
 
 The operation status values now match the WPF public reference metadata: `Pending = 0`, `Aborted = 1`, `Completed = 2`, `Executing = 3`. Earlier RPF builds had the last two values reversed. Rebuild applications and libraries compiled against those earlier RPF enum constants; enum values are embedded in consumer binaries. Existing WPF-compiled consumers already embed the correct constants. The unchanged WPF fixture detected this mismatch even though source tests rebuilt against the earlier RPF enum could not.
 

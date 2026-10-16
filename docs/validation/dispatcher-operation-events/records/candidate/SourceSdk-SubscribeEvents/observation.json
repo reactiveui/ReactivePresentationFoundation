@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "marker": 31,
+  "fixture": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/SourceSdk.dll",
+  "fixtureSha256Before": "06331b2a4191a227e74a66572b395be2a908812731e9b51ed9651c2d419b1792",
+  "fixtureSha256After": "06331b2a4191a227e74a66572b395be2a908812731e9b51ed9651c2d419b1792",
+  "entryType": "DispatcherOperationEventsPlan.Caller",
+  "method": "SubscribeEvents",
+  "error": null,
+  "expectedFramework": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/PresentationFramework.dll",
+  "expectedFrameworkHash": "365b0d8ae7af071593695a37433ff97898371aac1ee98b01994dc49b56a69740",
+  "actualPrivateFramework": true,
+  "observedActorsDuringRun": [
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/RPF.Wpf.Compatibility.dll",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "ContextName": "Default",
+      "IsDefaultContext": true
+    },
+    {
+      "Name": "RPF.WindowsBase",
+      "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/RPF.WindowsBase.dll",
+      "Sha256": "27050328f4707591cfbb274152c5b6c7bdfdab238480e095490836792833951b",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "PresentationFramework",
+      "Identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/PresentationFramework.dll",
+      "Sha256": "365b0d8ae7af071593695a37433ff97898371aac1ee98b01994dc49b56a69740",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "PresentationCore",
+      "Identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/PresentationCore.dll",
+      "Sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "System.Xaml",
+      "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/System.Xaml.dll",
+      "Sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+      "ContextName": null,
+      "IsDefaultContext": false
+    }
+  ],
+  "observerFailures": [],
+  "postRunActors": [
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/PresentationCore.dll",
+      "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/PresentationFramework.dll",
+      "sha256": "365b0d8ae7af071593695a37433ff97898371aac1ee98b01994dc49b56a69740"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/RPF.WindowsBase.dll",
+      "sha256": "27050328f4707591cfbb274152c5b6c7bdfdab238480e095490836792833951b"
+    },
+    {
+      "context": "Default",
+      "isDefaultContext": true,
+      "identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/RPF.Wpf.Compatibility.dll",
+      "sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "path": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/runtime/System.Xaml.dll",
+      "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9"
+    }
+  ],
+  "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+}

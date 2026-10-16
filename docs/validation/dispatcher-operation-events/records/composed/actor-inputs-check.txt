@@ -1,0 +1,17 @@
+/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll: OK
+artifacts/dispatcher-operation-events/baseline/Genuine.dll: OK
+artifacts/dispatcher-operation-events/composed/runtime/Genuine.dll: OK
+artifacts/dispatcher-operation-events/composed/runtime/SourceSdk.dll: OK
+artifacts/dispatcher-operation-events/composed/runtime/DecoratorRecovery.PortableHost.dll: OK
+artifacts/dispatcher-operation-events/composed/runtime/RPF.Wpf.Compatibility.dll: OK
+artifacts/dispatcher-operation-events/composed/probe-runtime/Measurements.dll: OK
+artifacts/dispatcher-operation-events/composed/probe-runtime/Lifetime.dll: OK
+artifacts/dispatcher-operation-events/composed/measure-runtime/DispatcherOperations.Measurements.dll: OK
+artifacts/dispatcher-operation-events/composed/measure-runtime/GenuineOperations.dll: OK
+artifacts/dispatcher-operation-events/composed/measure-runtime/Observer.dll: OK
+validation/DispatcherOperationEvents/Metadata/bin/Release/net11.0/Metadata.dll: OK
+validation/DispatcherOperationEvents/Tools/bin/Release/net11.0/Tools.dll: OK
+/tmp/rpf-dispatcher-operation-events-plan/artifacts/dispatcher-operation-events-plan/FieldAudit/bin/Release/net11.0/FieldAudit.dll: OK
+artifacts/dispatcher-operation-events/composed/windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
+artifacts/dispatcher-operation-events/composed/presentation-runtime/RPF.Presentation.Tests.dll: OK
+artifacts/dispatcher-operation-events/composed/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK

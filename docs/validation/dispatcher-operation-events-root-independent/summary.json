@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "parent": "36674ea9a290e58c37da49c849952f8d474aadc7",
+  "actualAfter": {
+    "windowsBase": "00cac7d9f34eab392ed648236ecaea61147305f2e47321f0b8a89fe17c1cfe53",
+    "presentationFramework": "530c0cbc8bdaabce087e766c21ad5d0e3834fc76f52b93400876007139166601",
+    "facade": "e033d1bf477db42d184d85e12eaa493ee9a203567e9c9c771a1731386c7987f5"
+  },
+  "privateCallerEntries": 6,
+  "afterMarker31Entries": 4,
+  "beforeHealthy31Entries": 1,
+  "beforeMissingAccessorEntries": 1,
+  "canonical": {
+    "events": 2,
+    "accessors": 4,
+    "exact": true
+  },
+  "layout": {
+    "baseFields": 8,
+    "rawInstanceBytes": 80,
+    "derivedOwnFields": 0,
+    "privateInitOnlyChanged": true
+  },
+  "allocations": {
+    "actionBeforeAfter": [
+      168,
+      168
+    ],
+    "typedBeforeAfter": [
+      200,
+      200
+    ],
+    "cachedResultReadBeforeAfter": [
+      0,
+      0
+    ],
+    "carrier": 104,
+    "subscribedAction": 272,
+    "subscribedTyped": 304,
+    "subscribedAbortScenario": 352,
+    "existingCarrierSingleHandlerEdit": 0
+  },
+  "eventLifetimeScenarios": 6,
+  "resultRetentionScenarios": 6,
+  "clockAdmissionControl": true,
+  "scope": "Linux managed execution; no native WPF policy or CPU-ranking certification"
+}

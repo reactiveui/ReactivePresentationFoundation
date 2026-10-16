@@ -135,8 +135,8 @@ public class DispatcherTimer
     public void Stop()
     {
         _dispatcher.VerifyAccess();
-        Shutdown();
         _dispatcher.Unregister(this);
+        Shutdown();
     }
 
     /// <summary>Queues a due tick.</summary>
@@ -156,8 +156,9 @@ public class DispatcherTimer
     internal void Shutdown()
     {
         _isEnabled = false;
-        _ = _pending?.Abort();
+        var pending = _pending;
         _pending = null;
+        _ = pending?.Abort();
     }
 
     /// <summary>Validates the documented interval range without converting ticks through floating-point milliseconds.</summary>

@@ -1,0 +1,1 @@
+{"scenario":"cached-int-function-queue-and-pump","iterations":200000,"allocated":40000000,"bytesPerOperation":200,"elapsedTicks":432118774,"frequency":1000000000}

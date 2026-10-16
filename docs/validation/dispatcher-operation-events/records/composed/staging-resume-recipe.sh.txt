@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /tmp/rpf-dispatcher-operation-events
+. /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=80000000 DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1
+gate=$PWD/artifacts/dispatcher-operation-events/composed
+product=$gate/products
+cp validation/DispatcherOperationEvents/SourceSdk/bin/Release/net10.0/SourceSdk.dll "$gate/runtime/"
+cp "$product/"*.dll "$gate/runtime/"
+for fixture in Genuine SourceSdk; do
+ for method in Control SubscribeEvents; do
+  set +e
+  dotnet "$gate/runtime/DecoratorRecovery.PortableHost.dll" "$gate/runtime/$fixture.dll" DispatcherOperationEventsPlan.Caller "$method" "$gate/$fixture-$method" > "$gate/$fixture-$method.txt" 2>&1
+  status=$?
+  set -e
+  echo "$status" > "$gate/$fixture-$method.exit"
+  test "$status" -eq 0
+ done
+done
+dotnet validation/DispatcherOperationEvents/Metadata/bin/Release/net11.0/Metadata.dll "$product" > "$gate/metadata.jsonl"
+dotnet validation/DispatcherOperationEvents/Tools/bin/Release/net11.0/Tools.dll metadata "$gate/metadata.jsonl" > "$gate/event-metadata-comparison.json"
+echo $? > "$gate/event-metadata-comparison.exit"
+mkdir "$gate/probe-runtime"
+for file in artifacts/dispatcher-operation-events/candidate/event-probe-runtime/*; do name=$(basename "$file"); case "$name" in RPF.Core.dll|RPF.WindowsBase.dll|WindowsBase.dll|System.Xaml.dll|PresentationCore.dll|PresentationFramework.dll) ;; *) cp -a "$file" "$gate/probe-runtime/";; esac; done
+cp "$product/"*.dll "$gate/probe-runtime/"
+for tuple in 'Measurements event-costs' 'Lifetime event-lifetime'; do
+ read -r actor output <<< "$tuple"
+ set +e
+ dotnet "$gate/probe-runtime/$actor.dll" > "$gate/$output.json" 2> "$gate/$output.stderr.txt"
+ status=$?
+ set -e
+ echo "$status" > "$gate/$output.exit"
+ test "$status" -eq 0
+done
+(cd "$product" && sha256sum -c "$gate/products.sha256") > "$gate/products-after.txt"

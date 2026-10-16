@@ -1,0 +1,88 @@
+{
+  "product": "/tmp/rpf-dispatcher-operation-events/artifacts/dispatcher-operation-events/candidate/event-probe-runtime/RPF.WindowsBase.dll",
+  "sha256": "27050328f4707591cfbb274152c5b6c7bdfdab238480e095490836792833951b",
+  "results": [
+    {
+      "scenario": "none",
+      "iterations": 200000,
+      "bytesPerOperation": 168,
+      "elapsedTicks": 291929398,
+      "frequency": 1000000000,
+      "notifications": 0,
+      "expectedCalls": 0
+    },
+    {
+      "scenario": "null",
+      "iterations": 200000,
+      "bytesPerOperation": 168,
+      "elapsedTicks": 139118298,
+      "frequency": 1000000000,
+      "notifications": 0,
+      "expectedCalls": 0
+    },
+    {
+      "scenario": "completed",
+      "iterations": 200000,
+      "bytesPerOperation": 272,
+      "elapsedTicks": 152761292,
+      "frequency": 1000000000,
+      "notifications": 200000,
+      "expectedCalls": 200000
+    },
+    {
+      "scenario": "both",
+      "iterations": 200000,
+      "bytesPerOperation": 272,
+      "elapsedTicks": 65443241,
+      "frequency": 1000000000,
+      "notifications": 200000,
+      "expectedCalls": 200000
+    },
+    {
+      "scenario": "removed",
+      "iterations": 200000,
+      "bytesPerOperation": 272,
+      "elapsedTicks": 67789946,
+      "frequency": 1000000000,
+      "notifications": 0,
+      "expectedCalls": 0
+    },
+    {
+      "scenario": "typed",
+      "iterations": 200000,
+      "bytesPerOperation": 304,
+      "elapsedTicks": 142765533,
+      "frequency": 1000000000,
+      "notifications": 200000,
+      "expectedCalls": 200000
+    },
+    {
+      "scenario": "abort",
+      "iterations": 200000,
+      "bytesPerOperation": 352,
+      "elapsedTicks": 200149472,
+      "frequency": 1000000000,
+      "notifications": 200000,
+      "expectedCalls": 200000
+    },
+    {
+      "scenario": "late",
+      "iterations": 200000,
+      "bytesPerOperation": 272,
+      "elapsedTicks": 187346013,
+      "frequency": 1000000000,
+      "notifications": 0,
+      "expectedCalls": 0
+    },
+    {
+      "scenario": "existing-carrier",
+      "iterations": 200000,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 27398328,
+      "frequency": 1000000000,
+      "notifications": 0,
+      "expectedCalls": 0
+    }
+  ],
+  "scope": "Post-only subscribed-event costs; no-subscriber/null168B and warmed existing-carrier0B are explicit controls. Cached callbacks and handlers; no native WPF performance claim."
+}

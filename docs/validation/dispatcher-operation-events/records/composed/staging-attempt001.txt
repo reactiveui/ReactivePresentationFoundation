@@ -1,0 +1,1 @@
+The final runner completed all three suites and the strict source SDK build, then exited1 while copying SourceSdk.dll from the requested net10.0-windows directory. RPFPortableWpf correctly emits net10.0. The runner staging path was corrected to its actual output; no product, caller or assertion changed and the successful suites were not repeated for that staging correction.

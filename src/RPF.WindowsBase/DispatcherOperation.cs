@@ -4,13 +4,13 @@
 namespace System.Windows.Threading;
 
 /// <summary>Tracks completion and cancellation of a queued callback.</summary>
-public class DispatcherOperation
+public partial class DispatcherOperation
 {
-    /// <summary>Stores completion.</summary>
-    private readonly object _completion;
-
     /// <summary>Determines whether callback failures also reach the dispatcher exception route.</summary>
     private readonly bool _useUnhandledException;
+
+    /// <summary>Stores the original completion source or its lazy subscription carrier.</summary>
+    private object _completion;
 
     /// <summary>Protects registration publication and cleanup only when a token can cancel.</summary>
     private Lock? _gate;
@@ -75,10 +75,17 @@ public class DispatcherOperation
         : throw new InvalidOperationException("Callback access requires an executing operation.");
 
     /// <summary>Gets the single completion source.</summary>
-    internal object CompletionSource => _completion;
+    internal object CompletionSource
+    {
+        get
+        {
+            var completion = Volatile.Read(ref _completion);
+            return completion is EventState state ? state.Completion : completion;
+        }
+    }
 
     /// <summary>Gets the task without allocating an adapter for typed operations.</summary>
-    internal virtual Task CompletionTask => ((TaskCompletionSource)_completion).Task;
+    internal virtual Task CompletionTask => ((TaskCompletionSource)CompletionSource).Task;
 
     /// <summary>Gets an awaiter for operation completion.</summary>
     /// <returns>The completion awaiter.</returns>
@@ -178,6 +185,7 @@ public class DispatcherOperation
 
         object? result = null;
         Exception? failure = null;
+        EventHandler? completed = null;
         try
         {
             // Winning the status transition guarantees cancellation cannot claim this callback.
@@ -194,30 +202,41 @@ public class DispatcherOperation
             UnregisterCancellation();
 
             // A task continuation must never observe an operation that still reports Executing.
-            Volatile.Write(ref _status, (int)DispatcherOperationStatus.Completed);
+            completed = CompleteStatus();
         }
 
         if (failure is null)
         {
             CompleteResult(result);
-            return null;
+        }
+        else
+        {
+            CompleteException(failure);
         }
 
-        CompleteException(failure);
+        try
+        {
+            completed?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception exception)
+        {
+            return _useUnhandledException && failure is not null ? failure : exception;
+        }
+
         return _useUnhandledException ? failure : null;
     }
 
     /// <summary>Completes the operation successfully.</summary>
     /// <param name="result">The callback result.</param>
-    internal virtual void CompleteResult(object? result) => ((TaskCompletionSource)_completion).TrySetResult();
+    internal virtual void CompleteResult(object? result) => ((TaskCompletionSource)CompletionSource).TrySetResult();
 
     /// <summary>Completes the operation with a callback failure.</summary>
     /// <param name="exception">The callback failure.</param>
-    internal virtual void CompleteException(Exception exception) => ((TaskCompletionSource)_completion).TrySetException(exception);
+    internal virtual void CompleteException(Exception exception) => ((TaskCompletionSource)CompletionSource).TrySetException(exception);
 
     /// <summary>Completes the operation after cancellation wins.</summary>
     /// <param name="cancellationToken">The token that won cancellation, or none for explicit abort.</param>
-    internal virtual void CompleteCanceled(CancellationToken cancellationToken) => ((TaskCompletionSource)_completion).TrySetCanceled(cancellationToken);
+    internal virtual void CompleteCanceled(CancellationToken cancellationToken) => ((TaskCompletionSource)CompletionSource).TrySetCanceled(cancellationToken);
 
     /// <summary>Invokes the action associated with this operation.</summary>
     /// <returns>Null for an action callback.</returns>
@@ -234,7 +253,7 @@ public class DispatcherOperation
     /// <returns>Whether cancellation claimed the callback.</returns>
     private bool Abort(CancellationToken cancellationToken)
     {
-        if (Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Aborted, (int)DispatcherOperationStatus.Pending) != (int)DispatcherOperationStatus.Pending)
+        if (!TryAbortStatus(out var aborted))
         {
             return false;
         }
@@ -243,6 +262,7 @@ public class DispatcherOperation
         UnregisterCancellation();
 
         CompleteCanceled(cancellationToken);
+        aborted?.Invoke(this, EventArgs.Empty);
         return true;
     }
 
