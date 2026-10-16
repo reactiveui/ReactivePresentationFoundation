@@ -55,6 +55,11 @@ The preview is drawn through the splitter's own rendering path, rather than a fu
 
 ## Masked input
 
+`PasswordBox` is sealed, matching the WPF inheritance contract. Earlier portable
+builds exposed an additional protected virtual `OnPasswordChanged` hook; migrate
+those subclasses to composition and the public `PasswordChanged` event, then
+rebuild. Event routing and masked editing retain their existing behavior.
+
 `PasswordBox` supports masked text entry, pointer and keyboard selection, deletion, `SelectAll()`, `Paste()` and `Clear()`. `PasswordChar` defaults to the filled circle U+25CF. The mask contains one character per UTF-16 code unit. `MaxLength="0"` means no configured length limit; retained passwords still have a hard limit of 65,536 UTF-16 code units. A positive `MaxLength` constrains user entry and paste within that hard limit. Assigning `Password` directly bypasses `MaxLength`, but an assignment exceeding the retained-buffer limit throws `ArgumentOutOfRangeException`.
 
 ```xml

@@ -9,7 +9,7 @@ namespace System.Windows.Controls;
 /// Retained characters use mutable storage; managed runtime memory is not guaranteed to be encrypted.
 /// Reading Password creates a caller-owned immutable plaintext string.
 /// </remarks>
-public partial class PasswordBox : Control
+public sealed partial class PasswordBox : Control
 {
     /// <summary>Identifies the character used to conceal each UTF-16 password unit.</summary>
     public static readonly DependencyProperty PasswordCharProperty = DependencyProperty.Register(
@@ -198,17 +198,6 @@ public partial class PasswordBox : Control
     {
         VerifyAccess();
         _ = Insert(Clipboard.GetText());
-    }
-
-    /// <summary>Publishes a password change without including secret characters in its arguments.</summary>
-    /// <param name="e">The routed notification.</param>
-    protected virtual void OnPasswordChanged(RoutedEventArgs e)
-    {
-        VerifyAccess();
-        ArgumentNullException.ThrowIfNull(e);
-        e.RoutedEvent = PasswordChangedEvent;
-        e.Source = this;
-        RaiseEvent(e);
     }
 
     /// <inheritdoc/>
@@ -492,6 +481,17 @@ public partial class PasswordBox : Control
         var changed = _password.Replace(start, SelectionLength, value);
         MoveCaret(_password.Boundary(start + value.Length, true), false);
         PublishChange(changed);
+    }
+
+    /// <summary>Publishes a password change without including secret characters in its arguments.</summary>
+    /// <param name="e">The routed notification.</param>
+    private void OnPasswordChanged(RoutedEventArgs e)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(e);
+        e.RoutedEvent = PasswordChangedEvent;
+        e.Source = this;
+        RaiseEvent(e);
     }
 
     /// <summary>Invalidates geometry and raises one routed notification for an actual change.</summary>
