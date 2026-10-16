@@ -19,6 +19,8 @@ Start with the workflow you need. These guides separate application setup from t
 | [Repository and releases](repository-and-releases.md) | Native/pack/inspect/test tooling, examples, six-RID requirements, signed artifacts and opt-in publication |
 | [Scoped compatibility evidence](compatibility-evidence.md) | Preserved contract summaries and links to raw receipts; historical counts are attributed to their own source snapshot |
 
+For the distinction between declaration-shape counts and raw assembly identity, see the [WindowsBase identity guide](../windowsbase-identity.md) and its [review evidence](../../validation/WindowsBaseIdentityReviewV90/REPORT.md).
+
 For custom APIs, start with [inheritance and extensibility](../api-extensibility.md), [value serializers](../guides/value-serializers.md), [DateTime serialization](../guides/date-time-serialization.md), [constructor metadata](../constructor-arguments.md), [dependency-property invalidation](../dependency-property-invalidation.md) and the [inheritance-ordered API work list](../api-parity-worklist.md).
 
 For dispatcher and markup foundations, see [synchronization contexts](../dispatcher-synchronization-context.md), [explicit frames](../dispatcher-frames.md), [data-context event payloads](../framework-element-data-context.md), [XAML name resolution](../xaml-name-resolver.md), [Reference](../reference-extension.md), and [FrameworkContentElement.Name](../framework-content-element-name.md).
