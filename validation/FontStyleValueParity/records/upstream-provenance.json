@@ -1,0 +1,13 @@
+{
+  "guidanceOnly": true,
+  "runtimeOracleClaim": false,
+  "license": "MIT; retained as upstream-LICENSE.TXT",
+  "sources": [
+    "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/FontStyle.cs",
+    "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/FontStyles.cs",
+    "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT"
+  ],
+  "hashes": "upstream.sha256",
+  "canonicalReference": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+  "canonicalNativeRuntime": "10.0.12 execution remains blocked; no genuine PresentationCore execution is claimed."
+}

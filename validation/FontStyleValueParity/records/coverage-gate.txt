@@ -1,0 +1,2 @@
+Lines: 17/17; branches: 6/6; minimum: 98%; PASS
+/workspace/ReactivePresentationFoundation/validation/FontStyleValueParity/records/whole-files-coverage-receipt.json

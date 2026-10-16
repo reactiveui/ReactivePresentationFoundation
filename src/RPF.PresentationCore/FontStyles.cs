@@ -6,12 +6,15 @@ namespace System.Windows;
 /// <summary>Provides standard font styles.</summary>
 public static class FontStyles
 {
+    /// <summary>Defines the canonical italic style code.</summary>
+    private const int ItalicStyle = 2;
+
     /// <summary>Gets the upright style.</summary>
     public static FontStyle Normal => default;
 
     /// <summary>Gets the italic style.</summary>
-    public static FontStyle Italic => new(1);
+    public static FontStyle Italic => new(ItalicStyle);
 
     /// <summary>Gets the oblique style.</summary>
-    public static FontStyle Oblique => new(FontStyle.ObliqueStyle);
+    public static FontStyle Oblique => new(1);
 }
