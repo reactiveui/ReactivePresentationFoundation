@@ -1,0 +1,5 @@
+bin/
+obj/
+records/**/runner/
+records/**/coverage/
+records/**/plain/
