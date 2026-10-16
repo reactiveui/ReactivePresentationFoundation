@@ -1,0 +1,1 @@
+{"passed":true,"reference":"validation/ResourceReferenceException/records/reference-metadata.json","candidate":"validation/ResourceReferenceException/records/candidate-metadata.json","scope":"Exact full exception public/protected declarations and attributes; exact selected FrameworkElement method signatures, flags, defaults, modifiers and effective nullability."}

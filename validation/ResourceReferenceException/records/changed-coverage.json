@@ -1,0 +1,146 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/focused/coverage.cobertura.xml",
+  "reportSha256": "865E4FEAFFC1494AA86F2501BD1D8A73012CB1A38D3DB2376F0F6588CF1230E1",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 16,
+    "total": 16,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 6,
+    "total": 6,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ResourceReferenceKeyNotFoundException.cs",
+      "sourceSha256": "5DEA9A762ED3AC50AF52FBD4EF86E773868A6632CDBB1AA704A495F344E47769",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 23,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 25,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 31,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 42,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 46,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 59,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 61,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 63,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 64,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.cs",
+      "sourceSha256": "31915314463CA9F98C1B81B8330156FE0249951826C55AE135BF892AA84194E4",
+      "ranges": [
+        {
+          "start": 265,
+          "end": 269
+        },
+        {
+          "start": 945,
+          "end": 952
+        },
+        {
+          "start": 960,
+          "end": 960
+        },
+        {
+          "start": 966,
+          "end": 968
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 267,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 268,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 945,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 960,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 966,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 967,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 968,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        }
+      ]
+    }
+  ]
+}

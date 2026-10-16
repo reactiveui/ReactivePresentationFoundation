@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
+#nullable disable annotations
+
 /// <summary>Reports an unresolved resource key while retaining the original key object.</summary>
 [SuppressMessage(
     "StyleSharp",
@@ -14,6 +16,9 @@ namespace System.Windows;
     Justification = "WPF formatter ABI has no Obsolete annotations. Only required inherited formatter calls and the override declaration use compiler exclusions.")]
 public class ResourceReferenceKeyNotFoundException : InvalidOperationException
 {
+    /// <summary>The original unresolved key, including a supplied null.</summary>
+    private readonly object _key;
+
     /// <summary>Initializes a new instance of the <see cref="ResourceReferenceKeyNotFoundException"/> class.</summary>
     public ResourceReferenceKeyNotFoundException()
     {
@@ -23,7 +28,7 @@ public class ResourceReferenceKeyNotFoundException : InvalidOperationException
     /// <param name="message">The diagnostic message.</param>
     /// <param name="resourceKey">The unresolved resource key.</param>
     public ResourceReferenceKeyNotFoundException(string message, object resourceKey)
-        : base(message) => Key = resourceKey;
+        : base(message) => _key = resourceKey;
 
     /// <summary>Initializes a new instance of the <see cref="ResourceReferenceKeyNotFoundException"/> class from legacy formatter data.</summary>
     /// <param name="info">The serialized exception information.</param>
@@ -34,11 +39,11 @@ public class ResourceReferenceKeyNotFoundException : InvalidOperationException
         Justification = "The protected serialization constructor belongs to the independently audited WPF public/protected declaration set.")]
 #pragma warning disable SYSLIB0051
     protected ResourceReferenceKeyNotFoundException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
-        : base(info, context) => Key = info.GetValue(nameof(Key), typeof(object))!;
+        : base(info, context) => _key = info.GetValue(nameof(Key), typeof(object));
 #pragma warning restore SYSLIB0051
 
     /// <summary>Gets the unresolved key, or null when the parameterless constructor supplied no key.</summary>
-    public object Key { get; } = null!;
+    public object Key => _key;
 
     /// <summary>Writes the inherited exception state and original resource key to legacy formatter data.</summary>
     /// <param name="info">The receiving exception information.</param>

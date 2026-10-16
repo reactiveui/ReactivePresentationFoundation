@@ -262,7 +262,11 @@ public partial class FrameworkElement : UIElement
     /// <param name="resourceKey">The resource key.</param>
     /// <returns>The resolved resource.</returns>
 #nullable disable annotations
-    public object FindResource(object resourceKey) => TryFindResource(resourceKey) ?? throw new KeyNotFoundException($"Resource '{resourceKey}' was not found.");
+    public object FindResource(object resourceKey)
+    {
+        var value = TryFindResource(resourceKey, out _, out var found);
+        return found ? value : throw new ResourceReferenceKeyNotFoundException($"Resource '{resourceKey}' was not found.", resourceKey);
+    }
 #nullable restore annotations
 
     /// <summary>Assigns a live resource expression to a dependency property.</summary>
@@ -938,7 +942,14 @@ public partial class FrameworkElement : UIElement
     /// <param name="resourceKey">The requested resource key.</param>
     /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
     /// <returns>The requested value or null.</returns>
-    private object? TryFindResource(object resourceKey, out bool canCache)
+    private object? TryFindResource(object resourceKey, out bool canCache) => TryFindResource(resourceKey, out canCache, out _);
+
+    /// <summary>Finds a resource while distinguishing a stored null from a missing key.</summary>
+    /// <param name="resourceKey">The requested resource key.</param>
+    /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
+    /// <param name="found">Whether a dictionary contains the key.</param>
+    /// <returns>The requested value or null.</returns>
+    private object? TryFindResource(object resourceKey, out bool canCache, out bool found)
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
         VerifyAccess();
@@ -946,12 +957,15 @@ public partial class FrameworkElement : UIElement
         {
             if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value, out canCache))
             {
+                found = true;
                 return value;
             }
         }
 
         canCache = true;
-        return Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out var applicationValue, out canCache) == true ? applicationValue : null;
+        object? applicationValue = null;
+        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
+        return found ? applicationValue : null;
     }
 
     /// <summary>Updates style defaults and live resource values.</summary>

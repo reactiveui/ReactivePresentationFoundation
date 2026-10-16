@@ -1,0 +1,45 @@
+<members>
+  <member name="M:System.Windows.FrameworkElement.FindResource(System.Object)">
+    <summary>Searches for a resource with the specified key, and throws an exception if the requested resource is not found.</summary>
+    <param name="resourceKey">The key identifier for the requested resource.</param>
+    <exception cref="T:System.Windows.ResourceReferenceKeyNotFoundException">
+      <paramref name="resourceKey" /> was not found and an event handler does not exist for the <see cref="E:System.Windows.Threading.Dispatcher.UnhandledException" /> event.
+
+ -or-
+
+ <paramref name="resourceKey" /> was not found and the <see cref="P:System.Windows.Threading.DispatcherUnhandledExceptionEventArgs.Handled" /> property is <see langword="false" /> in the <see cref="E:System.Windows.Threading.Dispatcher.UnhandledException" /> event.</exception>
+    <exception cref="T:System.ArgumentNullException">
+      <paramref name="resourceKey" /> is <see langword="null" />.</exception>
+    <returns>The requested resource. If no resource with the provided key was found, an exception is thrown. An <see cref="F:System.Windows.DependencyProperty.UnsetValue" /> value might also be returned in the exception case.</returns>
+  </member>
+  <member name="M:System.Windows.FrameworkElement.TryFindResource(System.Object)">
+    <summary>Searches for a resource with the specified key, and returns that resource if found.</summary>
+    <param name="resourceKey">The key identifier of the resource to be found.</param>
+    <returns>The found resource, or <see langword="null" /> if no resource with the provided <paramref name="resourceKey" /> is found.</returns>
+  </member>
+  <member name="T:System.Windows.ResourceReferenceKeyNotFoundException">
+    <summary>The exception that is thrown when a resource reference key cannot be found during parsing or serialization of markup extension resources.</summary>
+  </member>
+  <member name="M:System.Windows.ResourceReferenceKeyNotFoundException.#ctor">
+    <summary>Initializes a new instance of the <see cref="T:System.Windows.ResourceReferenceKeyNotFoundException" /> class.</summary>
+  </member>
+  <member name="M:System.Windows.ResourceReferenceKeyNotFoundException.#ctor(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+    <summary>Initializes a new instance of the <see cref="T:System.Windows.ResourceReferenceKeyNotFoundException" /> class with the specified serialization information and streaming context.</summary>
+    <param name="info">Specific information from the serialization process.</param>
+    <param name="context">The context at the time the exception was thrown.</param>
+  </member>
+  <member name="M:System.Windows.ResourceReferenceKeyNotFoundException.#ctor(System.String,System.Object)">
+    <summary>Initializes a new instance of the <see cref="T:System.Windows.ResourceReferenceKeyNotFoundException" /> class with the specified error message and resource key.</summary>
+    <param name="message">A possible descriptive message.</param>
+    <param name="resourceKey">The key that was not found.</param>
+  </member>
+  <member name="M:System.Windows.ResourceReferenceKeyNotFoundException.GetObjectData(System.Runtime.Serialization.SerializationInfo,System.Runtime.Serialization.StreamingContext)">
+    <summary>Reports specifics of the exception to debuggers or dialogs.</summary>
+    <param name="info">Specific information from the serialization process.</param>
+    <param name="context">The context at the time the exception was thrown.</param>
+  </member>
+  <member name="P:System.Windows.ResourceReferenceKeyNotFoundException.Key">
+    <summary>Gets the key that was not found and caused the exception to be thrown.</summary>
+    <returns>The resource key.</returns>
+  </member>
+</members>

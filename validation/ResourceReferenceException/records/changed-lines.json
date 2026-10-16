@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.PresentationFramework/ResourceReferenceKeyNotFoundException.cs",
+      "ranges": null
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.cs",
+      "ranges": [
+        {
+          "start": 265,
+          "end": 269
+        },
+        {
+          "start": 945,
+          "end": 952
+        },
+        {
+          "start": 960,
+          "end": 960
+        },
+        {
+          "start": 966,
+          "end": 968
+        }
+      ]
+    }
+  ]
+}
