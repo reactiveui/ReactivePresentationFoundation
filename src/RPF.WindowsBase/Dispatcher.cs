@@ -89,7 +89,7 @@ public sealed partial class Dispatcher
     public event DispatcherUnhandledExceptionFilterEventHandler? UnhandledExceptionFilter;
 
     /// <summary>Gets the dispatcher for the current thread.</summary>
-    public static Dispatcher CurrentDispatcher => _current ??= new();
+    public static Dispatcher CurrentDispatcher => _current ??= CreateCurrentDispatcher();
 
     /// <summary>Gets the clock used by this dispatcher.</summary>
     public TimeProvider TimeProvider { get; }
