@@ -1,0 +1,35 @@
+{
+  "positions": [
+    {
+      "method": "RegisterName",
+      "name": "name",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    {
+      "method": "RegisterName",
+      "name": "scopedElement",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    {
+      "method": "FindName",
+      "name": null,
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    {
+      "method": "FindName",
+      "name": "name",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    {
+      "method": "UnregisterName",
+      "name": "name",
+      "read": "Unknown",
+      "write": "Unknown"
+    }
+  ],
+  "passed": true
+}

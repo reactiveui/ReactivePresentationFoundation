@@ -25,7 +25,9 @@ public partial class FrameworkElement
 
     /// <summary>Removes a registered name and refreshes bindings that resolve it.</summary>
     /// <param name="name">The nonempty registered name.</param>
+#nullable disable annotations
     public void UnregisterName(string name)
+#nullable restore annotations
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         VerifyAccess();

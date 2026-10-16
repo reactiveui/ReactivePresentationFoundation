@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "marker": 31,
+  "runtime": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime",
+  "caller": "/dev/shm/rpf-fe-name-boundaries-current/Fixtures/Genuine/bin/Release/net10.0-windows/Genuine.dll",
+  "callerSha256": "f11d7519783d7992631e9855387f433f3b553fd1332e9c4d297a894c9f28099c",
+  "checks": [
+    "Actual explicit NameScope register/find uses same object",
+    "Unchanged nullable registration and lookup caller is operational",
+    "Unchanged inherited Button entrypoint preserves object identity",
+    "Unknown name returns null despite legacy-oblivious return contract",
+    "Duplicate error preserves prior registration",
+    "Unchanged unregister caller removes the actual registration",
+    "Missing unregister keeps existing failure policy",
+    "Nullable-forwarding source does not weaken runtime name validation",
+    "Nullable-forwarding source does not weaken runtime value validation",
+    "Physical foreign-thread operation completes within bound",
+    "Physical foreign-thread caller retains owner-thread rejection",
+    "All required and observed RPF owners are private and match admitted runtime bytes"
+  ],
+  "failures": {
+    "duplicate": {
+      "Item1": "System.ArgumentException",
+      "Item2": "name"
+    },
+    "missing": {
+      "Item1": "System.ArgumentException",
+      "Item2": "name"
+    },
+    "nullFind": {
+      "Item1": "System.ArgumentNullException",
+      "Item2": "name"
+    },
+    "nullRegister": {
+      "Item1": "System.ArgumentNullException",
+      "Item2": "scopedElement"
+    },
+    "foreign": {
+      "Item1": "System.InvalidOperationException",
+      "Item2": null
+    }
+  },
+  "owners": [
+    {
+      "name": "PresentationCore",
+      "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/PresentationCore.dll",
+      "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+      "privateContext": true
+    },
+    {
+      "name": "PresentationFramework",
+      "assembly": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/PresentationFramework.dll",
+      "sha256": "fdd679d88a5a1a35b02ef8d2ef6350aa32e5cf580f0583d9c9f6428562b6a65a",
+      "privateContext": true
+    },
+    {
+      "name": "RPF.Core",
+      "assembly": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/RPF.Core.dll",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "privateContext": true
+    },
+    {
+      "name": "RPF.WindowsBase",
+      "assembly": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/RPF.WindowsBase.dll",
+      "sha256": "116f390db4dec1462c95f564069974e2514aab58ae9f9c0bc894ad656fd451a9",
+      "privateContext": true
+    },
+    {
+      "name": "System.Xaml",
+      "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/System.Xaml.dll",
+      "sha256": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+      "privateContext": true
+    },
+    {
+      "name": "WindowsBase",
+      "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/WindowsBase.dll",
+      "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+      "privateContext": true
+    }
+  ],
+  "framework": ".NET 10.0.12",
+  "scope": "Actual unchanged genuine/SDK callable execution on private RPF; validation/thread policies compared before/after, not native WPF execution."
+}

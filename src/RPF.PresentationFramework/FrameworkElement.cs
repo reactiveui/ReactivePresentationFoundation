@@ -168,7 +168,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Registers a name in this element's scope.</summary>
     /// <param name="name">The name.</param>
     /// <param name="scopedElement">The named object.</param>
+#nullable disable annotations
     public void RegisterName(string name, object scopedElement)
+#nullable restore annotations
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(scopedElement);
@@ -191,7 +193,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Finds a registered name or a named descendant.</summary>
     /// <param name="name">The name.</param>
     /// <returns>The named object or null.</returns>
-    public object? FindName(string name)
+#nullable disable annotations
+    public object FindName(string name)
+#nullable restore annotations
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         VerifyAccess();
