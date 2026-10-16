@@ -61,7 +61,7 @@ public partial class UIElement : Media.Visual, IInputElement
     private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
 
     /// <summary>Stores the handlers.</summary>
-    private readonly Dictionary<RoutedEvent, List<RoutedHandlerRegistration>> _handlers = [];
+    private readonly Dictionary<RoutedEvent, List<RoutedEventHandlerRegistration>> _handlers = [];
 
     /// <summary>Stores typed delegate identities and their registration adapters.</summary>
     private readonly Dictionary<RoutedEvent, List<TypedHandlerRegistration>> _typedHandlers = [];
@@ -375,7 +375,7 @@ public partial class UIElement : Media.Visual, IInputElement
         }
         else
         {
-            AddTypedHandler(routedEvent, handler, DelegateInvokers.GetOrAdd(handler.GetType(), CreateDelegateInvoker), handledEventsToo);
+            AddTypedHandler(routedEvent, handler, GetRoutedHandlerInvoker(handler.GetType()), handledEventsToo);
         }
     }
 
@@ -513,28 +513,9 @@ public partial class UIElement : Media.Visual, IInputElement
         {
             UpdateInputModifiers(e);
             e.Source ??= this;
-            var route = new List<(UIElement Element, EventManager.ClassHandlerRegistration[] ClassHandlers, RoutedHandlerRegistration[] Handlers)>();
-            for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
+            foreach (var entry in RoutedEventRouteEntry.CaptureRoute(this, e.RoutedEvent))
             {
-                var handlers = e.RoutedEvent is not null && current._handlers.TryGetValue(e.RoutedEvent, out var registrations)
-                    ? registrations.ToArray()
-                    : [];
-                var classHandlers = e.RoutedEvent is null ? [] : EventManager.GetClassHandlers(current.GetType(), e.RoutedEvent);
-                route.Add((current, classHandlers, handlers));
-                if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct)
-                {
-                    break;
-                }
-            }
-
-            if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
-            {
-                route.Reverse();
-            }
-
-            foreach (var (element, classHandlers, handlers) in route)
-            {
-                element.InvokeRoutedHandlers(e, classHandlers, handlers);
+                entry.InvokeHandlers(e);
             }
         }
         finally
@@ -547,6 +528,29 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="type">The registered delegate type.</param>
     /// <returns>The typed invocation adapter.</returns>
     internal static Action<Delegate, object, RoutedEventArgs> CreateClassHandlerInvoker(Type type) => CreateDelegateInvoker(type);
+
+    /// <summary>Reuses the cached invocation adapter for an instance handler's delegate type.</summary>
+    /// <param name="type">The registered delegate type.</param>
+    /// <returns>The cached typed invocation adapter.</returns>
+    internal static Action<Delegate, object, RoutedEventArgs> GetRoutedHandlerInvoker(Type type) => DelegateInvokers.GetOrAdd(type, CreateDelegateInvoker);
+
+    /// <summary>Prepares keyboard modifiers before content-origin input enters a visual route.</summary>
+    /// <param name="e">The routed input.</param>
+    internal static void PrepareRoutedInput(RoutedEventArgs e) => UpdateInputModifiers(e);
+
+    /// <summary>Runs the existing visual input hook before class and instance handlers.</summary>
+    /// <param name="e">The routed input.</param>
+    internal void InvokeRoutedInputHook(RoutedEventArgs e) => InvokeInputHook(e);
+
+    /// <summary>Captures this element's instance and class registrations before dispatch.</summary>
+    /// <param name="routedEvent">The routed event identifier.</param>
+    /// <returns>The immutable route entry.</returns>
+    internal RoutedEventRouteEntry CaptureRouteEntry(RoutedEvent? routedEvent)
+    {
+        var handlers = routedEvent is not null && _handlers.TryGetValue(routedEvent, out var registrations) ? registrations.ToArray() : [];
+        var classHandlers = routedEvent is null ? [] : EventManager.GetClassHandlers(GetType(), routedEvent);
+        return new(this, classHandlers, handlers);
+    }
 
     /// <summary>Allows framework measurement preparation after owner access is verified.</summary>
     internal virtual void OnMeasureStarting()
@@ -912,34 +916,6 @@ public partial class UIElement : Media.Visual, IInputElement
         }
     }
 
-    /// <summary>Invokes input hooks and registered handlers for one route element.</summary>
-    /// <param name="e">The routed event.</param>
-    /// <param name="classHandlers">The class registrations captured before routing began.</param>
-    /// <param name="handlers">The registrations captured before routing began.</param>
-    private void InvokeRoutedHandlers(RoutedEventArgs e, EventManager.ClassHandlerRegistration[] classHandlers, RoutedHandlerRegistration[] handlers)
-    {
-        if (!e.Handled)
-        {
-            InvokeInputHook(e);
-        }
-
-        foreach (var registration in classHandlers)
-        {
-            if (!e.Handled || registration.HandledEventsToo)
-            {
-                e.InvokeHandler(registration.Handler, this, registration.Adapter);
-            }
-        }
-
-        foreach (var registration in handlers)
-        {
-            if (!e.Handled || registration.HandledEventsToo)
-            {
-                e.InvokeHandler(registration.OriginalHandler, this, registration.Handler);
-            }
-        }
-    }
-
     /// <summary>Invokes the control input hook before registered handlers.</summary>
     /// <param name="e">The routed event.</param>
     private void InvokeInputHook(RoutedEventArgs e)
@@ -1045,10 +1021,4 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="Handler">The original invocation.</param>
     /// <param name="Adapter">The registered invocation adapter.</param>
     private sealed record TypedHandlerRegistration(Delegate Handler, EventHandler<RoutedEventArgs> Adapter);
-
-    /// <summary>Stores one callback and its handled-event eligibility.</summary>
-    /// <param name="Handler">The callback.</param>
-    /// <param name="HandledEventsToo">Whether handled events are included.</param>
-    /// <param name="OriginalHandler">The original delegate supplied to the registration.</param>
-    private sealed record RoutedHandlerRegistration(EventHandler<RoutedEventArgs> Handler, bool HandledEventsToo, Delegate OriginalHandler);
 }

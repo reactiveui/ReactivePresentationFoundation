@@ -1,0 +1,9 @@
+{
+  "scope": "ContentElement instance registration and content-parent routes into contiguous UIElement visual parents, including existing UIElement typed registration preservation.",
+  "reference": "Microsoft.WindowsDesktop.App.Ref 10.0.13 selected public metadata, XML, NRT, and unchanged reference-compiled caller executed against actual product assemblies.",
+  "nativeWindowsOracle": "BLOCKED: this Linux environment cannot execute the genuine native Windows PresentationCore runtime. Reference assembly method bodies are never executed or inspected; tests establish the specified candidate contract, not native behavioral equivalence.",
+  "knownFlagDifferences": ["ContentElement.AddHandler(RoutedEvent, Delegate)", "ContentElement.RemoveHandler(RoutedEvent, Delegate)", "ContentElement.RaiseEvent(RoutedEventArgs)"],
+  "flagDifference": "Reference is Public Final Virtual NewSlot; candidate is ordinary public nonvirtual C#. Three-argument AddHandler must match exactly. Full IInputElement compatibility is not claimed or faked.",
+  "removalPolicy": "Candidate identity removal validates owner access and nulls, then removes the last contiguous original invocation sequence. Unsupported or mismatched nonnull removal does not assert native parity.",
+  "collectorPolicy": "One unfiltered actual product DLL collector invocation; no collector source/member exclusions or report merging. Coverage denominator includes all new executable lines and branches plus all changed executable lines and branches. Before/after pins identify source, dependencies, PDBs, reference caller, and execution copies."
+}

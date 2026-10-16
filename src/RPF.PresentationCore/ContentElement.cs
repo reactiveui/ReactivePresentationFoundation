@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides dependency properties for nonvisual content.</summary>
-public class ContentElement : DependencyObject
+public partial class ContentElement : DependencyObject
 {
     /// <summary>Gets or sets the nonvisual parent association owned by this element.</summary>
     internal DependencyObject? ContentParent

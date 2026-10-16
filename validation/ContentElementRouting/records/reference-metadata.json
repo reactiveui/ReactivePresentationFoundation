@@ -1,0 +1,103 @@
+{
+  "scope": "Selected public ContentElement declarations and effective nullability only. No implementation bodies or private fields inspected. Three flag gaps for AddHandler(two arguments), RemoveHandler and RaiseEvent are expected: reference Public Final Virtual NewSlot versus candidate ordinary nonvirtual C#. No full IInputElement claim.",
+  "target": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+  "sha256": "BEA140C070282B1B9C42F8637218B88EC27B0ED1DE2DD72FB80F138612F8EFA5",
+  "methods": [
+    {
+      "Name": "AddHandler",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "returnType": "System.Void",
+      "returnNullability": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    {
+      "Name": "AddHandler",
+      "flags": "Public, HideBySig",
+      "returnType": "System.Void",
+      "returnNullability": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handledEventsToo",
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "NotNull",
+          "write": "NotNull"
+        }
+      ]
+    },
+    {
+      "Name": "RaiseEvent",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "returnType": "System.Void",
+      "returnNullability": "NotNull",
+      "parameters": [
+        {
+          "Name": "e",
+          "type": "System.Windows.RoutedEventArgs",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    {
+      "Name": "RemoveHandler",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "returnType": "System.Void",
+      "returnNullability": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    }
+  ]
+}

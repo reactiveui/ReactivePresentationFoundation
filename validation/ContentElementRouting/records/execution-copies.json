@@ -1,0 +1,32 @@
+[
+  {
+    "original": "/workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+    "copied": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/RPF.Core.dll",
+    "sha256": "EF882DCE4759EF38504DDFBF6B26769633504FCCD85589073C903C13D1AA630B"
+  },
+  {
+    "original": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "copied": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "sha256": "EF543DB4433FFC146D6CE017F13C76C311BD592611D5200B6DA28B4BF4890688"
+  },
+  {
+    "original": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+    "copied": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/System.Xaml.dll",
+    "sha256": "B6509D046A6B5A8C97A07905D230691CC5F19AA8A69B320791C58744D854FB20"
+  },
+  {
+    "original": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+    "copied": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/PresentationCore.dll",
+    "sha256": "D75849CF0AAB93520794594E5E715C78D88C8E0AE229B1A38F5AB8866C860525"
+  },
+  {
+    "original": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+    "copied": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/PresentationFramework.dll",
+    "sha256": "5B81BD9A3B89CD54CE7C9235029536FD1B6F89F9C7C76692FECB6AD197B2913F"
+  },
+  {
+    "original": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/Genuine/bin/Release/net10.0/ContentElementRouting.Genuine.dll",
+    "copied": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/ContentElementRouting.Genuine.dll",
+    "sha256": "8AE5102758A9575EBF0BB868895D55BCF284F2526520CD63A355285A42750C29"
+  }
+]

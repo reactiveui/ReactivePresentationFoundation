@@ -1,0 +1,37 @@
+{
+  "process": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/FocusedTests",
+  "commandLine": [
+    "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/FocusedTests.dll",
+    "--coverage",
+    "--coverage-output-format",
+    "cobertura",
+    "--coverage-output",
+    "coverage.cobertura.xml",
+    "--results-directory",
+    "/workspace/ReactivePresentationFoundation/artifacts/content-routing-validation-v3",
+    "--internal-testhostcontroller-pid",
+    "96855"
+  ],
+  "assemblies": [
+    {
+      "FullName": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/PresentationCore.dll",
+      "mvid": "ab0ee46b-0101-427a-80e2-f73d0e5030df"
+    },
+    {
+      "FullName": "ContentElementRouting.Genuine, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Location": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/ContentElementRouting.Genuine.dll",
+      "mvid": "393c933f-7939-4ce3-9878-d1d378ec8084"
+    },
+    {
+      "FullName": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Location": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "mvid": "b9973943-4a72-4a10-9bbf-ba306eb89438"
+    },
+    {
+      "FullName": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/bin/Release/net10.0/PresentationFramework.dll",
+      "mvid": "0a5c0beb-db94-4344-88c4-7d35bb8665f6"
+    }
+  ]
+}

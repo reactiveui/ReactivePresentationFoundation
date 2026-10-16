@@ -1,0 +1,25 @@
+<member name="M:System.Windows.ContentElement.AddHandler(System.Windows.RoutedEvent,System.Delegate,System.Boolean)">
+  <summary>Adds a routed event handler for a specified routed event, adding the handler to the handler collection on the current element. Specify <paramref name="handledEventsToo" /> as <see langword="true" /> to have the provided handler be invoked for routed event that had already been marked as handled by another element along the event route.</summary>
+  <param name="routedEvent">An identifier for the.routed event to be handled.</param>
+  <param name="handler">A reference to the handler implementation.</param>
+  <param name="handledEventsToo">
+    <see langword="true" /> to register the handler such that it is invoked even when the routed event is marked handled in its event data; <see langword="false" /> to register the handler with the default condition that it will not be invoked if the routed event is already marked handled.
+
+ The default is <see langword="false" />.
+
+ Do not routinely ask to rehandle a routed event.</param>
+</member>
+<member name="M:System.Windows.ContentElement.AddHandler(System.Windows.RoutedEvent,System.Delegate)">
+  <summary>Adds a routed event handler for a specified routed event, adding the handler to the handler collection on the current element.</summary>
+  <param name="routedEvent">An identifier for the routed event to be handled.</param>
+  <param name="handler">A reference to the handler implementation.</param>
+</member>
+<member name="M:System.Windows.ContentElement.RaiseEvent(System.Windows.RoutedEventArgs)">
+  <summary>Raises a specific routed event. The <see cref="T:System.Windows.RoutedEvent" /> to be raised is identified within the <see cref="T:System.Windows.RoutedEventArgs" /> instance that is provided (as the <see cref="P:System.Windows.RoutedEventArgs.RoutedEvent" /> property of that event data).</summary>
+  <param name="e">A <see cref="T:System.Windows.RoutedEventArgs" /> that contains the event data and also identifies the event to raise.</param>
+</member>
+<member name="M:System.Windows.ContentElement.RemoveHandler(System.Windows.RoutedEvent,System.Delegate)">
+  <summary>Removes the specified routed event handler from this element.</summary>
+  <param name="routedEvent">The identifier of the.routed event for which the handler is attached.</param>
+  <param name="handler">The specific handler implementation to remove from the event handler collection on this element.</param>
+</member>
