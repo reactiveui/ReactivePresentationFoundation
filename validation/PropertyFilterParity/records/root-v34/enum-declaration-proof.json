@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "scope": "Declaration-only enum; coverage N/A, no executable methods or sequence points. Actual PE plus matching portable PDB proof.",
+  "dll": "/workspace/ReactivePresentationFoundation/artifacts/xaml-foundations-composed-v34/actor/RPF.WindowsBase.dll",
+  "pdb": "/workspace/ReactivePresentationFoundation/artifacts/xaml-foundations-composed-v34/actor/RPF.WindowsBase.pdb",
+  "dllSha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16",
+  "pdbSha256": "33b6e2beaa6bdd60ca5e265d4baeae499dedf74d9dee8e100b2780c642e1f031",
+  "mvid": "ed9e3509-7fb2-4e91-84a3-dbf9cf0d511c",
+  "matchingPdb": true,
+  "enumMethodDefinitions": 0,
+  "enumSourceDocuments": [
+    "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/ComponentModel/PropertyFilterOptions.cs"
+  ],
+  "enumSourceSequencePoints": 0
+}

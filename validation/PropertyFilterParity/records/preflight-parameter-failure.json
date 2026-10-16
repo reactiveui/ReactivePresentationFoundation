@@ -1,0 +1,1 @@
+{"passed":false,"scope":"Complete selected public/protected declarations, constructor-aware attributes, effective recursive nullability, modifiers, names, flags and defaults. ClassLayout is separately reported: reference size 1 is a ref placeholder, candidate retains production storage."}
