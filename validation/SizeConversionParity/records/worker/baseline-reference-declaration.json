@@ -1,0 +1,811 @@
+[
+  {
+    "type": "System.Windows.Converters.SizeValueSerializer",
+    "baseType": "System.Windows.Markup.ValueSerializer",
+    "metadataFlags": "Public, BeforeFieldInit",
+    "interfaces": [],
+    "attributes": [],
+    "constants": [],
+    "properties": [],
+    "methods": [
+      {
+        "name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Void",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "CanConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "String",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "CanConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "Object",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Object",
+          "parameters": [
+            "String",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "String",
+          "parameters": [
+            "Object",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "packingSize": 0
+  },
+  {
+    "type": "System.Windows.Size",
+    "baseType": "System.ValueType",
+    "metadataFlags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+    "interfaces": [
+      "System.IFormattable"
+    ],
+    "attributes": [
+      {
+        "name": "System.ComponentModel.TypeConverterAttribute",
+        "constructorParameters": [
+          "System.Type"
+        ],
+        "blobHex": "01001c53797374656d2e57696e646f77732e53697a65436f6e7665727465720000",
+        "usage": null
+      },
+      {
+        "name": "System.Windows.Markup.ValueSerializerAttribute",
+        "constructorParameters": [
+          "System.Type"
+        ],
+        "blobHex": "01002d53797374656d2e57696e646f77732e436f6e766572746572732e53697a6556616c756553657269616c697a65720000",
+        "usage": null
+      }
+    ],
+    "constants": [],
+    "properties": [
+      {
+        "name": "Empty",
+        "attributes": [],
+        "getter": {
+          "name": "get_Empty",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.Size",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        "setter": null
+      },
+      {
+        "name": "Height",
+        "attributes": [],
+        "getter": {
+          "name": "get_Height",
+          "flags": "Public, HideBySig, SpecialName",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Double",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        "setter": {
+          "name": "set_Height",
+          "flags": "Public, HideBySig, SpecialName",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Double"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            }
+          ]
+        }
+      },
+      {
+        "name": "IsEmpty",
+        "attributes": [],
+        "getter": {
+          "name": "get_IsEmpty",
+          "flags": "Public, HideBySig, SpecialName",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        "setter": null
+      },
+      {
+        "name": "Width",
+        "attributes": [],
+        "getter": {
+          "name": "get_Width",
+          "flags": "Public, HideBySig, SpecialName",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Double",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        "setter": {
+          "name": "set_Width",
+          "flags": "Public, HideBySig, SpecialName",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Double"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            }
+          ]
+        }
+      }
+    ],
+    "methods": [
+      {
+        "name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Void",
+          "parameters": [
+            "Double",
+            "Double"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "width",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "height",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "Equals",
+        "flags": "Public, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.Windows.Size"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "Equals",
+        "flags": "Public, Static, HideBySig",
+        "decodedSignature": {
+          "header": 0,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.Windows.Size",
+            "System.Windows.Size"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "size1",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "size2",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "Equals",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "Object"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "o",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "GetHashCode",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Int32",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "Parse",
+        "flags": "Public, Static, HideBySig",
+        "decodedSignature": {
+          "header": 0,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "System.Windows.Size",
+          "parameters": [
+            "String"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "source",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "System.IFormattable.ToString",
+        "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "String",
+          "parameters": [
+            "String",
+            "System.IFormatProvider"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "format",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "provider",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ToString",
+        "flags": "Public, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "String",
+          "parameters": [
+            "System.IFormatProvider"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "provider",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ToString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "String",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "get_Empty",
+        "flags": "Public, Static, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 0,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "System.Windows.Size",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "get_Height",
+        "flags": "Public, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Double",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "get_IsEmpty",
+        "flags": "Public, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Boolean",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "get_Width",
+        "flags": "Public, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Double",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "op_Equality",
+        "flags": "Public, Static, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 0,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.Windows.Size",
+            "System.Windows.Size"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "size1",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "size2",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "op_Explicit",
+        "flags": "Public, Static, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 0,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "System.Windows.Point",
+          "parameters": [
+            "System.Windows.Size"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "size",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "op_Explicit",
+        "flags": "Public, Static, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 0,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "System.Windows.Vector",
+          "parameters": [
+            "System.Windows.Size"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "size",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "op_Inequality",
+        "flags": "Public, Static, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 0,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.Windows.Size",
+            "System.Windows.Size"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "size1",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "size2",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "set_Height",
+        "flags": "Public, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "Void",
+          "parameters": [
+            "Double"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "set_Width",
+        "flags": "Public, HideBySig, SpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 1,
+          "ReturnType": "Void",
+          "parameters": [
+            "Double"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "packingSize": 0
+  },
+  {
+    "type": "System.Windows.SizeConverter",
+    "baseType": "System.ComponentModel.TypeConverter",
+    "metadataFlags": "Public, Sealed, BeforeFieldInit",
+    "interfaces": [],
+    "attributes": [],
+    "constants": [],
+    "properties": [],
+    "methods": [
+      {
+        "name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Void",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "CanConvertFrom",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Type"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "sourceType",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "CanConvertTo",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Type"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "destinationType",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertFrom",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 3,
+          "ReturnType": "Object",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Globalization.CultureInfo",
+            "Object"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "culture",
+            "attributes": []
+          },
+          {
+            "sequence": 3,
+            "name": "value",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertTo",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 4,
+          "ReturnType": "Object",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Globalization.CultureInfo",
+            "Object",
+            "System.Type"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "culture",
+            "attributes": []
+          },
+          {
+            "sequence": 3,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 4,
+            "name": "destinationType",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "packingSize": 0
+  }
+]

@@ -1,0 +1,175 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-root-final/results/coverage.cobertura.xml",
+  "reportSha256": "9C4705043412A4E38FDB541F5A727C798AFCEA8F47EB0E21E8A3BF6B6849CD6E",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 21,
+    "total": 21,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 18,
+    "total": 18,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/Size.cs",
+      "sourceSha256": "747C862D01174F3D4FBFFF89098D85F5C55519820AA592BFC870350E44094FAA",
+      "ranges": [
+        {
+          "start": 133,
+          "end": 133
+        },
+        {
+          "start": 139,
+          "end": 162
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 133,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 141,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 142,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 144,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 146,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 150,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 151,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 152,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 154,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 157,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 160,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 161,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/SizeConverter.cs",
+      "sourceSha256": "2E3CEE4F66182D918FBE1FAAA73537F6105801AFC79EECFBD770E1D9B440B4B4",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 14,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 17,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 21,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 26,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 27,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        }
+      ]
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/Converters/SizeValueSerializer.cs",
+      "sourceSha256": "0694DEFBAB7AFD2A69D08E448B00FCF462FA4F7A8D7BEFBF86670D808AA1CA79",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 14,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 17,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 21,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 25,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        }
+      ]
+    }
+  ]
+}

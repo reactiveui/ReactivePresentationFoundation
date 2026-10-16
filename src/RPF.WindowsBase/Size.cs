@@ -128,7 +128,9 @@ public struct Size : IFormattable
     public void Deconstruct(out double width, out double height) => (width, height) = (Width, Height);
 
     /// <inheritdoc/>
-    string IFormattable.ToString(string format, IFormatProvider formatProvider) => Format(format, formatProvider);
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "The canonical WPF explicit interface parameter name is provider.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "The canonical WPF explicit interface parameter name is provider.")]
+    string IFormattable.ToString(string format, IFormatProvider provider) => Format(format, provider);
 
     /// <summary>Parses dimensions using the converter's culture.</summary>
     /// <param name="source">The numeric representation.</param>
@@ -136,13 +138,27 @@ public struct Size : IFormattable
     /// <returns>The parsed size.</returns>
     internal static Size Parse(string source, IFormatProvider provider)
     {
-        if (source.AsSpan().Trim().SequenceEqual("Empty"))
+        var position = 0;
+        var token = Vector.ReadToken(source, ref position, ',');
+        Size result;
+        if (token.SequenceEqual("Empty"))
         {
-            return Empty;
+            result = Empty;
+        }
+        else
+        {
+            var width = double.Parse(token, NumberStyles.Float, provider);
+            var height = double.Parse(Vector.ReadToken(source, ref position, ','), NumberStyles.Float, provider);
+            if (width < 0 || height < 0)
+            {
+                throw new ArgumentException("Width and Height must be non-negative.");
+            }
+
+            result = new(width, height);
         }
 
-        var vector = Vector.Parse(source, provider);
-        return new(vector.X, vector.Y);
+        Vector.RequireEnd(source, position);
+        return result;
     }
 
     /// <summary>Formats numeric dimensions or the empty sentinel.</summary>

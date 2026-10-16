@@ -1,0 +1,127 @@
+{
+  "scope": "Independent prelaunch actor/canonical caller byte comparison, SHA and MVID pins; collector may rewrite runner bytes until restoration",
+  "bindings": [
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/PresentationCore.pdb",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/PresentationCore.pdb",
+      "sha256": "df6456e4c56085cb232de9ed7c3dcc1fbe0959375d28e15d6ea035e3ac8c50a1",
+      "mvid": null
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/PresentationCore.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/PresentationCore.dll",
+      "sha256": "506b7de812f906eb73e9fab6a28e529967b2995f552f38368bb1e7901285ac24",
+      "mvid": "be56d772-34ac-4d24-aa30-47d6de0695a5"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/System.Xaml.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/System.Xaml.dll",
+      "sha256": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5",
+      "mvid": "97c12eb9-b624-4ede-b3e1-d298241ed7c4"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/WindowsBase.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/WindowsBase.dll",
+      "sha256": "eb5a8950a0c139de53989e1d88faabdcdf12fe3671a09be00633e48cc12828ed",
+      "mvid": "8db28e90-5ed9-4147-83f3-f564829e7fd1"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.WindowsBase.pdb",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.WindowsBase.pdb",
+      "sha256": "db7d13839e497227547d2bde748f3fe1927460c0a24939c7011502651ccc5187",
+      "mvid": null
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.Core.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.Core.dll",
+      "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+      "mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.WindowsBase.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.WindowsBase.dll",
+      "sha256": "8cc8e8c6ca1b5e5ec919a07d6ec3fbdb875949affad2f786800050cc0de42512",
+      "mvid": "84908683-bade-46e2-80a4-63ecf82e9572"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.Core.pdb",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.Core.pdb",
+      "sha256": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+      "mvid": null
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/System.Xaml.pdb",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/System.Xaml.pdb",
+      "sha256": "44aa3705666df5362be390eb8f67816df177132e508ea75e92701417e913021c",
+      "mvid": null
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/WindowsBase.pdb",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/WindowsBase.pdb",
+      "sha256": "f4fa5ec6dfb4bdb707128ab7d48b65d501b5a2751ffb35e238181b96afc5f181",
+      "mvid": null
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/validation/SizeConversionParity/Genuine/bin/Release/net10.0/SizeConversionParity.Genuine.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/SizeConversionParity.Genuine.dll",
+      "sha256": "35f45260afa1b5b96c83bcd01804cf8c71b19152a83dd0fed46c76049df13f43",
+      "mvid": "705aa76c-c689-4158-bd5d-52cf3af75f6d"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/validation/SizeConversionParity/Genuine/bin/Release/net10.0/SizeConversionParity.Genuine.pdb",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/SizeConversionParity.Genuine.pdb",
+      "sha256": "5710df86265536b1cb500f33dd70ddb78b25690545c83dfe28457e7e463ccb09",
+      "mvid": null
+    }
+  ],
+  "files": {
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/PresentationCore.dll": "506b7de812f906eb73e9fab6a28e529967b2995f552f38368bb1e7901285ac24",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/PresentationCore.pdb": "df6456e4c56085cb232de9ed7c3dcc1fbe0959375d28e15d6ea035e3ac8c50a1",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.Core.dll": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.Core.pdb": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.WindowsBase.dll": "8cc8e8c6ca1b5e5ec919a07d6ec3fbdb875949affad2f786800050cc0de42512",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.WindowsBase.pdb": "db7d13839e497227547d2bde748f3fe1927460c0a24939c7011502651ccc5187",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/System.Xaml.dll": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/System.Xaml.pdb": "44aa3705666df5362be390eb8f67816df177132e508ea75e92701417e913021c",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/WindowsBase.dll": "eb5a8950a0c139de53989e1d88faabdcdf12fe3671a09be00633e48cc12828ed",
+    "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/WindowsBase.pdb": "f4fa5ec6dfb4bdb707128ab7d48b65d501b5a2751ffb35e238181b96afc5f181",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/FocusedTests.dll": "c7805deb5ae59b60cb9a6bc6e29cd1b0fbfe4080be4e98fa9dfd9a7f3a6833a9",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/FocusedTests.pdb": "6fa39d7a0931934454341157a28c5282db5a4564ae465e519e1acb15aa92e01f",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.ApplicationInsights.dll": "bf9a4b88c7f94267e1cc7ed0700c575d3eb3266ff25bcb76e4f40f1b0fba022d",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.CodeCoverage.Core.dll": "6a332099c9b4940dcb2876d507527988f5911bf68478089e73694b2d23b26a0c",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.CodeCoverage.Instrumentation.Core.dll": "b47729f86fe70c502b8c8525d800419928f2ea6ca8d4128cabf4c453d1a88022",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.CodeCoverage.Instrumentation.dll": "2956072ce225f43c6f55ea13269e95a7499edc8bfce54131910f96f35c415b12",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.CodeCoverage.Interprocess.dll": "562d1db168d56d9068a8be0213e53c22915d595843733c8c0a8ffd4411df6092",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.DiaSymReader.dll": "b954800a263122a383573c8698bb28629fb2af7fe3ef8a2621522a7fae979440",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.Extensions.DependencyModel.dll": "2385bfbc9344e03acb2ff44f1ed21a3770fbafdf1ba4be2dbcacd42027b8c3bd",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.Testing.Extensions.CodeCoverage.dll": "d4c5b20901c33cbc7a162d6720754faafff94d39a37dccc0ad0261a464430504",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.Testing.Extensions.MSBuild.dll": "828e7dc4e0206da2a9a58df26651acc2f28b7169509c5c26dcff3c991513fe09",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.Testing.Extensions.Telemetry.dll": "c4f35fc45c100733d6f00f9aba87fe6c96481d3c43c416d32a4722fddd6e79e1",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.Testing.Extensions.TrxReport.Abstractions.dll": "f57bc3dcd63c0dcd08db8d5e729836d156351a2d18041a5b7978a424e5b37142",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.Testing.Extensions.TrxReport.dll": "93db5ce5447c44a85a042037e85816b2ac95b6e39a42c3cb787b931966102019",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.Testing.Platform.dll": "a3319a6bb4bdfb1df2e531765c5a48c2b48de1fe7cf4dcd932c9b82f114107da",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Microsoft.VisualStudio.CodeCoverage.Shim.dll": "30d1b68b025cde0f5653475b1602c02c5ef089cb43bdc035fc726ce7675c3711",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Mono.Cecil.Mdb.dll": "28cb367972bdc1cd43e4006306af2fd96d37f4ed4b239ee90e1dc7237a93af7f",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Mono.Cecil.Pdb.dll": "a332332633fbcb20e8d50e49b4db7bd1557721417122cf0c5f4c42f2332391d0",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Mono.Cecil.Rocks.dll": "bf992f3dce364ebcc3200fa7832ef07e20b4e2dbc3a8a6213ce44e3d239db984",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/Mono.Cecil.dll": "831dca77470d85cb6ffbea3072daa7a3df5b7c9fcfd9c3f43674a9be99d4bfcf",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/PresentationCore.dll": "506b7de812f906eb73e9fab6a28e529967b2995f552f38368bb1e7901285ac24",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/PresentationCore.pdb": "df6456e4c56085cb232de9ed7c3dcc1fbe0959375d28e15d6ea035e3ac8c50a1",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.Core.dll": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.Core.pdb": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.WindowsBase.dll": "8cc8e8c6ca1b5e5ec919a07d6ec3fbdb875949affad2f786800050cc0de42512",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/RPF.WindowsBase.pdb": "db7d13839e497227547d2bde748f3fe1927460c0a24939c7011502651ccc5187",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/SizeConversionParity.Genuine.dll": "35f45260afa1b5b96c83bcd01804cf8c71b19152a83dd0fed46c76049df13f43",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/SizeConversionParity.Genuine.pdb": "5710df86265536b1cb500f33dd70ddb78b25690545c83dfe28457e7e463ccb09",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/System.Xaml.dll": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/System.Xaml.pdb": "44aa3705666df5362be390eb8f67816df177132e508ea75e92701417e913021c",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/TUnit.Assertions.dll": "867ae8d7f99b0bdea29e64c50abd7fd1fdc5a2dd4355fa7a1bc128360ed9eb09",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/TUnit.Core.dll": "aa45890944e65e1b723f5d15d65cb676e3324aee60b241592db12a609791ecbc",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/TUnit.Engine.dll": "fb96d139ba7fe2dcfcc24a1d5d0486e86589c30dc3c4b6ba23e78b922c7279e2",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/TUnit.dll": "3bcc0349ec59e31a5ee41f75593bd7cf3beff56a8b23da039cce1e64a06faeac",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/WindowsBase.dll": "eb5a8950a0c139de53989e1d88faabdcdf12fe3671a09be00633e48cc12828ed",
+    "/workspace/ReactivePresentationFoundation/artifacts/size-conversion-v15-worker-baseline/runner/WindowsBase.pdb": "f4fa5ec6dfb4bdb707128ab7d48b65d501b5a2751ffb35e238181b96afc5f181",
+    "/workspace/ReactivePresentationFoundation/validation/SizeConversionParity/Genuine/bin/Release/net10.0/SizeConversionParity.Genuine.dll": "35f45260afa1b5b96c83bcd01804cf8c71b19152a83dd0fed46c76049df13f43",
+    "/workspace/ReactivePresentationFoundation/validation/SizeConversionParity/Genuine/bin/Release/net10.0/SizeConversionParity.Genuine.pdb": "5710df86265536b1cb500f33dd70ddb78b25690545c83dfe28457e7e463ccb09"
+  }
+}
