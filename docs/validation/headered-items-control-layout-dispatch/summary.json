@@ -1,0 +1,152 @@
+{
+  "status": "ready for independent final review",
+  "sourceParent": "49908138d2bb6ee09d8a45856e4cd476758da7c0",
+  "compiledParent": "591d92a5ae46e3808bc565c047652da7808a1479",
+  "selectedSourceAndConfigDiffBytes": 0,
+  "products": {
+    "PF": "211ace2fda3c46b91ef4d1d26d2185a8a7063fea71a1a2d85fd50104469e2b9d",
+    "SX": "4d8eefee02074de58707b3ecd6e7a5e8177fe98be24f98bd602cfe4765ffb50e",
+    "normalPFref": "90a94896b683e2a85dc206ed15707083feeddbf71d27854f20898a976a0f2832"
+  },
+  "tests": {
+    "passed": true,
+    "total": 2386,
+    "runs": [
+      {
+        "actualResults": 432,
+        "newRows": 0,
+        "actualExit": 0,
+        "counters": [
+          {
+            "total": 432,
+            "executed": 432,
+            "passed": 432,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          }
+        ]
+      },
+      {
+        "actualResults": 1781,
+        "newRows": 16,
+        "actualExit": 0,
+        "counters": [
+          {
+            "total": 1781,
+            "executed": 1781,
+            "passed": 1781,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          }
+        ]
+      },
+      {
+        "actualResults": 173,
+        "newRows": 2,
+        "actualExit": 0,
+        "counters": [
+          {
+            "total": 173,
+            "executed": 173,
+            "passed": 173,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          }
+        ]
+      }
+    ]
+  },
+  "body": {
+    "passed": true,
+    "counts": {
+      "types": 345,
+      "methods": 3983,
+      "bodies": 3872,
+      "fields": 1530,
+      "properties": 735,
+      "events": 57
+    },
+    "permittedExistingBodyChanges": 2,
+    "internalAdditions": 2,
+    "fieldChanges": 0,
+    "compilerMap": {
+      "after": "System.Windows.Controls.HeaderedItemsControl/<>c__DisplayClass47_0",
+      "before": "System.Windows.Controls.HeaderedItemsControl/<>c__DisplayClass45_0"
+    },
+    "differences": []
+  },
+  "callers": {
+    "samePhysicalSource": true,
+    "genuineAndSdkEntryProcesses": 16,
+    "allFinalExits": 0,
+    "threePairedHeaderedFailuresBefore": true,
+    "SelectorControlsHealthy": true,
+    "baseMemberRefOwner": "System.Windows.Controls.Control"
+  },
+  "journal": {
+    "rows": 11,
+    "unexpected": 0,
+    "originalDetachExceptionAndCurrentOwnershipPreserved": true
+  },
+  "costs": {
+    "beforeRuntime": "10.0.12",
+    "afterRuntime": "10.0.12",
+    "rows": 36,
+    "differences": [
+      {
+        "name": "no-header.replace.template.invalidated",
+        "before": 72,
+        "after": 0
+      }
+    ],
+    "sameProtocol": true
+  },
+  "visual": {
+    "headlessExit": 0,
+    "scenes": 8,
+    "pngs": 19,
+    "newHeaderPngs": 4,
+    "dashboardSdkLibraryExit": 0,
+    "dashboardModes": 8
+  },
+  "limitations": [
+    "No native Windows WPF runtime/theme-order proof",
+    "No Browser source or compilation changes",
+    "MenuItem and concrete Selector descendants remain partial; HeaderedContentControl deferred",
+    "No full dashboard executable/XAML/native-window claim",
+    "CPU measurements diagnostic; no fixed constructor instance-size claim"
+  ]
+}

@@ -38,7 +38,10 @@ public sealed class LayoutControlsWindow : Window
 
     /// <summary>The bounded set of real inherited content and item replacement/base-forwarding scenes.</summary>
     private readonly IContentLayoutProbe[] _contentScenes =
-        [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true), new ItemsLayoutProbe(), new ItemsLayoutProbe(true)];
+    [
+        new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true),
+        new ItemsLayoutProbe(), new ItemsLayoutProbe(true), new HeaderedLayoutProbe(), new HeaderedLayoutProbe(true),
+    ];
 
     /// <summary>The retained stage that owns the currently selected content-control scene.</summary>
     private readonly Border _contentStage = new()
@@ -58,7 +61,7 @@ public sealed class LayoutControlsWindow : Window
     /// <summary>Initializes a new instance of the <see cref="LayoutControlsWindow"/> class.</summary>
     public LayoutControlsWindow()
     {
-        Title = "Control, content and item layout lab";
+        Title = "Control, content, item and header layout lab";
         Width = WindowWidth;
         Height = ContentWindowHeight;
         var panel = new StackPanel { Margin = new Thickness(SceneMargin) };
@@ -76,7 +79,7 @@ public sealed class LayoutControlsWindow : Window
         resize.Click += ResizeControl;
         panel.Children.Add(resize);
         panel.Children.Add(_status);
-        panel.Children.Add(new TextBlock { Text = "Content/User/ItemsControl: red replaces default layout; blue forwards to real content." });
+        panel.Children.Add(new TextBlock { Text = "Content/User/Items/HeaderedItems: red replaces layout; base scenes retain blue content and a green header." });
         var mode = new Button { Content = "Next content layout mode", Margin = new Thickness(0, ButtonSpacing, 0, ButtonSpacing) };
         mode.Click += ChangeContentMode;
         panel.Children.Add(mode);
@@ -102,7 +105,7 @@ public sealed class LayoutControlsWindow : Window
         RefreshStatus();
     }
 
-    /// <summary>Switches the actual stage owner through all six inherited layout scenes.</summary>
+    /// <summary>Switches the actual stage owner through all eight inherited layout scenes.</summary>
     /// <param name="sender">The mode button.</param>
     /// <param name="e">The routed click event.</param>
     private void ChangeContentMode(object sender, RoutedEventArgs e)

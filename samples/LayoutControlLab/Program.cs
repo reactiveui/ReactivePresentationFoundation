@@ -49,11 +49,14 @@ internal static class Program
     /// <summary>Exports replacement and base-forwarding content and item scenes before and after resizing.</summary>
     /// <param name="output">The PNG destination.</param>
     /// <param name="observations">All actual geometry, callbacks, pixels and hit identities.</param>
-    /// <returns>Whether all six real scenes produce their expected content.</returns>
+    /// <returns>Whether all eight real scenes produce their expected content.</returns>
     private static bool CaptureContents(string output, out object observations)
     {
         IContentLayoutProbe[] scenes =
-            [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true), new ItemsLayoutProbe(), new ItemsLayoutProbe(true)];
+        [
+            new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true),
+            new ItemsLayoutProbe(), new ItemsLayoutProbe(true), new HeaderedLayoutProbe(), new HeaderedLayoutProbe(true),
+        ];
         var actual = new List<object>();
         var passed = true;
         foreach (var scene in scenes)
@@ -81,22 +84,62 @@ internal static class Program
         using var bitmap = Paint(target);
         Save(bitmap, output, fileName);
         var expected = ExpectedContentBounds(scene);
-        var point = scene.ForwardToBase ? new Point(G.TemplateInsideX, G.BackgroundSample) : new Point(G.RedInsideX, G.RedSampleY);
+        var point = ContentSamplePoint(scene);
         var expectedHit = scene.ForwardToBase ? CurrentChild(target) : target;
         var insidePixel = bitmap.GetPixel((int)point.X, (int)point.Y);
         var hit = VisualHitTester.HitTest(target, point);
         var outsidePixel = bitmap.GetPixel(G.OutsideX, G.RedSampleY);
         var passed = ContentGeometryMatches(target, scene, expected) &&
-            insidePixel == (scene.ForwardToBase ? SKColors.Blue : SKColors.Red) && outsidePixel == SKColors.White && ReferenceEquals(hit, expectedHit);
+            insidePixel == (scene.ForwardToBase ? SKColors.Blue : SKColors.Red) && outsidePixel == SKColors.White &&
+            ReferenceEquals(hit, expectedHit) && HeaderMatches(scene, bitmap);
         observation = new
         {
             passed, scene.ForwardToBase, scene.Extent, target.Bounds, target.DesiredSize, target.RenderSize, scene.MeasureCalls, scene.ArrangeCalls,
             insidePixel = insidePixel.ToString(), outsidePixel = outsidePixel.ToString(), hitMatches = ReferenceEquals(hit, expectedHit),
             outsideHit = VisualHitTester.HitTest(target, new(G.OutsideX, G.RedSampleY))?.GetType().Name,
             childRendered = ChildRenderedSize(target),
+            headerRendered = HeaderRenderedSize(target),
+            headerPixel = HeaderPixel(target, bitmap),
         };
         return passed;
     }
+
+    /// <summary>Independently checks header pixels, size and hit identity when a header scene is selected.</summary>
+    /// <param name="scene">The current real scene.</param>
+    /// <param name="bitmap">The actual rendered raster.</param>
+    /// <returns>Whether header work matches the application's base choice.</returns>
+    private static bool HeaderMatches(IContentLayoutProbe scene, SKBitmap bitmap)
+    {
+        if (scene is not HeaderedLayoutProbe { Header: FrameworkElement header } owner)
+        {
+            return true;
+        }
+
+        var pixel = bitmap.GetPixel(G.TemplateInsideX, G.BackgroundSample);
+        return owner.ForwardToBase
+            ? pixel == SKColors.Green && header.RenderSize == new Size(scene.Extent.Width, HeaderedLayoutProbe.HeaderHeight) &&
+                ReferenceEquals(VisualHitTester.HitTest(owner, new(G.TemplateInsideX, G.BackgroundSample)), header)
+            : pixel == SKColors.White && header.RenderSize == default;
+    }
+
+    /// <summary>Chooses the same independent item/header-aware sample point.</summary>
+    /// <param name="scene">The real scene mode.</param>
+    /// <returns>The pixel and pointer sample position.</returns>
+    private static Point ContentSamplePoint(IContentLayoutProbe scene) => scene.ForwardToBase
+        ? new(G.TemplateInsideX, G.BackgroundSample + (scene is HeaderedLayoutProbe ? HeaderedLayoutProbe.HeaderHeight : 0))
+        : new(G.RedInsideX, G.RedSampleY);
+
+    /// <summary>Records the current header's actual rendered extent.</summary>
+    /// <param name="target">The real scene control.</param>
+    /// <returns>The extent, or null in scenes without the headered probe.</returns>
+    private static Size? HeaderRenderedSize(Control target) => target is HeaderedLayoutProbe { Header: FrameworkElement header } ? header.RenderSize : null;
+
+    /// <summary>Records the same independently chosen header raster sample.</summary>
+    /// <param name="target">The real scene control.</param>
+    /// <param name="bitmap">The actual raster.</param>
+    /// <returns>The pixel text, or null outside headered scenes.</returns>
+    private static string? HeaderPixel(Control target, SKBitmap bitmap) =>
+        target is HeaderedLayoutProbe ? bitmap.GetPixel(G.TemplateInsideX, G.BackgroundSample).ToString() : null;
 
     /// <summary>Computes the same independent returned-size alignment for the selected scene.</summary>
     /// <param name="scene">The actual content scene.</param>

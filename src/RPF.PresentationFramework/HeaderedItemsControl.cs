@@ -67,7 +67,7 @@ public class HeaderedItemsControl : ItemsControl
     /// <summary>Measures the default header and items, or an explicit control template.</summary>
     /// <param name="availableSize">The available extent.</param>
     /// <returns>The required extent.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    internal override Size MeasureControlContent(Size availableSize)
     {
         if (Template is not null)
         {
@@ -77,24 +77,37 @@ public class HeaderedItemsControl : ItemsControl
         }
 
         _headerPresentation.Measure(availableSize);
-        var items = base.MeasureCore(new(availableSize.Width, Math.Max(0, availableSize.Height - _headerPresentation.DesiredSize.Height)));
+        var items = base.MeasureControlContent(new(availableSize.Width, Math.Max(0, availableSize.Height - _headerPresentation.DesiredSize.Height)));
         return new(Math.Max(_headerPresentation.DesiredSize.Width, items.Width), _headerPresentation.DesiredSize.Height + items.Height);
     }
 
     /// <summary>Arranges retained items below the header, or arranges an explicit template.</summary>
     /// <param name="finalSize">The assigned extent.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The assigned control extent.</returns>
+    internal override Size ArrangeControlContent(Size finalSize)
     {
         if (Template is not null)
         {
             TemplateRoot?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
-            return;
+            return finalSize;
         }
 
         var headerHeight = Math.Min(finalSize.Height, _headerPresentation.DesiredSize.Height);
         _headerPresentation.Arrange(new(0, 0, finalSize.Width, headerHeight));
         ItemPresentation.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
+        return finalSize;
     }
+
+    /// <summary>Forwards legacy measurement through the inherited canonical callback.</summary>
+    /// <param name="availableSize">The available extent.</param>
+    /// <returns>The canonical callback's requested extent.</returns>
+    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedItemsControl legacy Core slot while routing inherited canonical callbacks.")]
+    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
+
+    /// <summary>Forwards legacy arrangement through the inherited canonical callback.</summary>
+    /// <param name="finalSize">The assigned extent.</param>
+    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedItemsControl legacy Core slot while routing inherited canonical callbacks.")]
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
 
     /// <summary>Refreshes the header presentation after its data changes.</summary>
     /// <param name="oldHeader">The previous header data.</param>

@@ -1,0 +1,9 @@
+# Independent headered-layout verification
+
+The orchestrator reviewed the one-file product patch and independent source/final reports. The old Core slots remain open base forwards; default header/item/template work moves into existing internal content hooks. No new product field or owned public/protected override slot is added. The complete own-PF audit permits exactly the two moved Core bodies and two internal additions, with one explicitly reviewed generated closure name mapping (47 to 45); the unmapped failure remains historical.
+
+Eighteen additional fixed .NET 10.0.12 private-host processes replayed the original eight genuine and eight SDK entries, the eleven-row journal and the 36-row allocation actor against PF `211ace2fda3c46b91ef4d1d26d2185a8a7063fea71a1a2d85fd50104469e2b9d`. All markers, private-owner paths/hashes and outcome checks passed. Thirty-five allocation rows match the aligned Sort baseline; only no-base template invalidation changes from 72 bytes to zero. The journal has no unexpected errors.
+
+The four new after images were viewed individually. Replacement renders a centered red extent on white with no header; base forwarding renders a green header strip above a blue item at the expected resized extent. These are headless Skia checks, separate from native-window or full-dashboard execution.
+
+An independent complete XML parse verified all 2,386 current499 results, actual exits zero and all other counters zero; see `suite-xml.json`. All 57 frozen delivery paths pass manifest `97836298820854e957162abd4de6be2b5cf5403bd66f1090ec27163ec79317d7`. Publication follows the independent Resources compiler commit `7c79d428`; its selected PF/test/sample/build source diff is empty, so the normally built PF and already-tested SDK fixture remain valid with their original compiler provenance. No product rebuild or native claim is inferred. Raw independent receipts remain ignored under `/dev/shm/rpf-headered-root-review`.
