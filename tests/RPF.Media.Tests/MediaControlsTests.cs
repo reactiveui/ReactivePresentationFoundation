@@ -495,7 +495,7 @@ public sealed class MediaControlsTests
     /// <param name="player">The expected retained player.</param>
     /// <param name="clock">The expected retained clock.</param>
     /// <param name="rectangle">The exactly stored base rectangle.</param>
-    private static void CheckPublishedVideo(DrawingVisual visual, MediaPlayer player, AnimationClock clock, in Rect rectangle)
+    private static void CheckPublishedVideo(DrawingVisual visual, MediaPlayer player, AnimationClock clock, Rect rectangle)
     {
         using var replay = new DrawingContext();
         visual.RenderDrawing(replay);

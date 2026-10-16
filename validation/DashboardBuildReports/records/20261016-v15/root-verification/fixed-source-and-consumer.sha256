@@ -1,0 +1,5 @@
+f3f6a4a08f291293452857d22b1d2c903d5af4e9b7657a7f64360f1dc9ef2a81  tests/RPF.Media.Tests/MediaControlsTests.cs
+e379e22c2d12475a2f5f03698bd7d316fa39b4018cd3472b573f525b9e148b97  tests/RPF.Media.Tests/bin/Release/net10.0/RPF.Media.Tests.dll
+6417a402adcf5cafee8daf9aa546012ccbf54f98348a33bb7028f3c5d44bf86d  tests/RPF.Media.Tests/bin/Release/net10.0/RPF.Media.Tests.pdb
+e379e22c2d12475a2f5f03698bd7d316fa39b4018cd3472b573f525b9e148b97  artifacts/hourly-regression-v6/pinned/RPF.Media.Tests/RPF.Media.Tests.dll
+6417a402adcf5cafee8daf9aa546012ccbf54f98348a33bb7028f3c5d44bf86d  artifacts/hourly-regression-v6/pinned/RPF.Media.Tests/RPF.Media.Tests.pdb
