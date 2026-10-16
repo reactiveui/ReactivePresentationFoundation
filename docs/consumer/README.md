@@ -25,11 +25,13 @@ For dispatcher and markup foundations, see [synchronization contexts](../dispatc
 
 For specific dispatcher, markup, resource and event contracts:
 
-- Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), and [thread lookup](../dispatcher-thread-lookup.md).
+- Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), [thread lookup](../dispatcher-thread-lookup.md), [Run](../dispatcher-run.md), and [queued shutdown](../dispatcher-begin-invoke-shutdown.md).
 - XAML errors and XML content: [XamlException](../xaml-exception.md), [XamlParseException](../xaml-parse-exception.md), and [XData](../xdata.md).
-- XAML metadata: [deferred-load attribute](../xaml-defer-load-attribute.md).
+- XAML metadata: [deferred-load attribute](../xaml-defer-load-attribute.md), [set-handler attributes](../xaml-set-attributes.md), and [name attributes](../xaml-name-attributes.md).
 - XAML settings: [reader settings](../xaml-reader-settings.md), [object-reader settings](../xaml-object-reader-settings.md), [XML-reader settings](../xaml-xml-reader-settings.md), and [schema-context settings](../xaml-schema-context-settings.md).
-- Resources and routed events: [resource lookup annotations](../resource-lookup-annotations.md), [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), and [event arguments](../routed-event-arguments.md).
+- Resources: [resource lookup annotations](../resource-lookup-annotations.md) and [lookup failures and stored null values](../resource-reference-exception.md).
+- Routed events: [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), [event arguments](../routed-event-arguments.md), and [class handlers](../class-event-handlers.md).
+- Content and input: [content parent association](../content-operations.md) and [keyboard and mouse wheel event registration](../input-event-registration.md).
 
 Each linked guide defines its own contract and validation limits; these navigation links do not revise the frozen historical snapshots below.
 
