@@ -79,6 +79,7 @@ internal static class InspectPackages
 
                 PackagePayloadInspector.Validate(archive, identity.Id, identity.Version, allowPartialNative, nativeReports);
                 PackageLicensingInspector.Validate(archive, metadata);
+                PackageReadmeInspector.Validate(archive, metadata, identity.Id);
                 ManagedFrameworkInspector.Validate(archive, identity.Id);
             }
 
@@ -227,6 +228,36 @@ internal static class InspectPackages
             }
 
             throw new InvalidDataException("Package icon differs from the product asset.");
+        }
+    }
+
+    /// <summary>Validates the package-specific consumer documentation.</summary>
+    internal static class PackageReadmeInspector
+    {
+        /// <summary>Checks the declared README and its checked-in package source.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="metadata">Package metadata element.</param>
+        /// <param name="id">Package identifier matching its source directory.</param>
+        internal static void Validate(ZipArchive archive, XElement metadata, string id)
+        {
+            const string readmeName = "README.md";
+            var ns = metadata.Name.Namespace;
+            if (metadata.Element(ns + "readme")?.Value != readmeName)
+            {
+                throw new InvalidDataException($"{id} must declare its embedded README.md.");
+            }
+
+            var entry = archive.GetEntry(readmeName) ?? throw new InvalidDataException($"{id} package README is missing.");
+            using var stream = entry.Open();
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            var source = Path.Combine("src", id, readmeName);
+            if (copy.ToArray().AsSpan().SequenceEqual(File.ReadAllBytes(source)))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"{id} package README differs from {source}.");
         }
     }
 
