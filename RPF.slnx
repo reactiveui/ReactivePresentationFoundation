@@ -13,6 +13,7 @@
     <Project Path="src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
     <Project Path="src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <Project Path="src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <Project Path="src/RPF.Linux.DBus/RPF.Linux.DBus.csproj" />
     <Project Path="src/RPF.Media.Rust/RPF.Media.Rust.csproj" />
     <Project Path="src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj" />
     <Project Path="src/RPF.Baml/RPF.Baml.csproj" />
@@ -29,6 +30,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RPF.Platform.Rust.Tests/RPF.Platform.Rust.Tests.csproj" />
+    <Project Path="tests/RPF.Linux.DBus.Tests/RPF.Linux.DBus.Tests.csproj" />
     <Project Path="tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" />
     <Project Path="tests/RPF.Media.Tests/RPF.Media.Tests.csproj" />
     <Project Path="tests/RPF.Wpf.Compatibility.Tests/RPF.Wpf.Compatibility.Tests.csproj" />

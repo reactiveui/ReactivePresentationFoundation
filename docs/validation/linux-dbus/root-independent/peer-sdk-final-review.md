@@ -1,0 +1,11 @@
+# Linux D-Bus SDK integration final acceptance
+
+ACCEPT the SDK integration component, subject to the separate transport feature's final acceptance. Frozen DELIVERY manifest SHA cfa9048b583b7cda84e480ae25588b403942948fec91edacd5a2e6b65bed2ccf checks all 45 files; all six nested absolute operational/source/input/runtime ledgers pass. Preliminary handoff's approximate file count is superseded by exact 45. No build, test or daemon replay by reviewer.
+
+Source gates remain favorable: default-off Portable-only RPFEnableLinuxDbus, host/RID-independent selection, RPFVersion ordinary/central metadata, explicit RPF0007 for native backend opt-in. All nineteen-package inventory updates agree. SOURCE004 corrects the raw handle name to ProtocolConnection and sample/documentation accurately explains session environment/no auto-launch, explicit owned connection, ten-second cancellation, wait cancellation versus subscription lifetime, callbacks/nonthrowing handlers and already in-flight removal.
+
+Actual normal focused SDK/Release actor passed 42/42, no skip/failure, persisted exit zero; independently inspected raw TRX all 42 outcome=Passed and total/executed/passed=42, every other counter zero. Build002 zero warnings/errors; original long-string style build failure retained. These are selected SDK/Release tests, not a full compiler/native SDK suite.
+
+Actual selected-package consumer imports edited SDK targets without a direct transport PackageReference or assembly Reference. Ridless, linux-x64 and central restores/builds all persist exit zero; references/graphs bind the actual local package and Tmds.DBus.Protocol 0.95.1. Five fresh private-daemon sample outputs and numeric-zero exits cover three session configurations, explicit address and system override redirected solely to the private daemon, with valid bus IDs/unique names, daemon names and owner=true. No existing host bus or system policy was modified.
+
+The evidence is correctly scoped to source SDK targets and local package consumer, not a freshly packed SDK nupkg, real Windows/macOS execution or complete AT-SPI2 bridge. Portable sample/guide links and preserved failures are truthful. Separate transport API/lifecycle/threading/four-target tests and package evidence remain owned by the main transport packet.

@@ -53,6 +53,7 @@ A separate [runtime attribute audit](docs/validation/public-runtime-attributes/R
 - [Indexed XAML reader service](docs/xaml-indexing-reader.md)
 - [XAML namespace declarations and resolver services](docs/xaml-namespaces.md)
 - [Desktop validation record](docs/desktop-validation.md)
+- [Linux D-Bus transport](docs/linux-dbus.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
 - [Troubleshooting and compatibility limits](#troubleshooting-and-compatibility-limits)
@@ -604,6 +605,7 @@ These options are implemented in [Sdk.props](src/RPF.Sdk/Sdk/Sdk.props) and [Sdk
 | `RPFBackend` | Automatic; `WindowsWpf` or `Portable` | Selects backend; Windows WPF design-time selection can override the effective backend |
 | `RPFVersion` | Version embedded by the packed SDK | Runtime dependency version override; normally leave it aligned with the SDK package |
 | `RPFIncludeNativeGeometry` | Not enabled; `true` opts in | Adds `RPF.Native` to portable executable projects; the window bridge remains part of the default graph |
+| `RPFEnableLinuxDbus` | Off; `true` opts in | Adds the managed `RPF.Linux.DBus` package to portable applications or libraries, including headless projects; APIs open connections only on Linux |
 | `RPFEnableMedia` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Media.Rust` provider |
 | `RPFEnableViewport3D` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Viewport.Rust` provider |
 | `RPFOptionalNativeAssetsRoot` | Unset | Explicit reviewed media/viewport engine root with direct RID subdirectories |
@@ -643,6 +645,8 @@ Portable executable defaults use atomic registration, preserve caller-owned prov
 
 
 Rendering and platform services use composition; WPF-shaped public types retain the inheritance needed for API compatibility. [Architecture](docs/architecture-and-compatibility.md#composition) lists the responsibilities of each package. Without `UseWPF=true`, the SDK does not automatically supply the WPF compatibility graph; reference the desired core/headless packages explicitly, as [ReactiveFrame.csproj](samples/ReactiveFrame/ReactiveFrame.csproj) does.
+
+[Linux D-Bus](docs/linux-dbus.md) provides optional C# session, system and explicit-address connections using Tmds.DBus.Protocol. Set `RPFEnableLinuxDbus=true` with the portable backend; this selection also works without `UseWPF`. The [console sample](samples/LinuxDbusProbe/README.md) runs with `dotnet run` or an isolated `dbus-run-session`. Real private-bus tests cover calls, signals, service export, cancellation, disposal and UI-context delivery. This transport is the foundation for a future AT-SPI2 bridge; RPF does not yet expose an AT-SPI2 accessibility tree.
 
 ## Troubleshooting and compatibility limits
 

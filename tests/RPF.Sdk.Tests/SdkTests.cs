@@ -4,7 +4,7 @@
 namespace RPF.Sdk.Tests;
 
 /// <summary>Checks SDK evaluation against real MSBuild projects.</summary>
-public sealed class SdkTests
+public sealed partial class SdkTests
 {
     /// <summary>The optional geometry package identity.</summary>
     private const string GeometryPackage = "RPF.Native";

@@ -1,0 +1,8 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-linux-dbus-implementation/repo/src/RPF.Linux.DBus/RPF.Linux.DBus.csproj (in 752 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-linux-dbus-implementation/repo/src/RPF.Linux.DBus/RPF.Linux.DBus.csproj::TargetFramework=net8.0]
+  RPF.Linux.DBus -> /dev/shm/rpf-linux-dbus-implementation/repo/src/RPF.Linux.DBus/bin/Release/net8.0/RPF.Linux.DBus.dll
+  RPF.Linux.DBus -> /dev/shm/rpf-linux-dbus-implementation/repo/src/RPF.Linux.DBus/bin/Release/net9.0/RPF.Linux.DBus.dll
+  RPF.Linux.DBus -> /dev/shm/rpf-linux-dbus-implementation/repo/src/RPF.Linux.DBus/bin/Release/net10.0/RPF.Linux.DBus.dll
+  RPF.Linux.DBus -> /dev/shm/rpf-linux-dbus-implementation/repo/src/RPF.Linux.DBus/bin/Release/net11.0/RPF.Linux.DBus.dll
+  Successfully created package '/dev/shm/rpf-linux-dbus-implementation/feed/RPF.Linux.DBus.0.1.0-dbus.1.nupkg'.

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Rpf.DBus.IndependentFunctional</AssemblyName></PropertyGroup>
+<ItemGroup><Compile Include="Program.cs"/><Compile Include="Shared/*.cs"/><Reference Include="RPF.Linux.DBus"><HintPath>$(ProductAssemblyPath)</HintPath><Private>true</Private></Reference><PackageReference Include="Tmds.DBus.Protocol" Version="0.95.1"/></ItemGroup>
+<Target Name="RequireProduct" BeforeTargets="ResolveReferences"><Error Condition="'$(ProductAssemblyPath)' == '' Or !Exists('$(ProductAssemblyPath)')" Text="Supply the exact frozen owner product assembly path."/></Target>
+<Target Name="RecordReferences" AfterTargets="ResolveReferences"><WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true"/></Target>
+</Project>

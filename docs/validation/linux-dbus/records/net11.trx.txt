@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0220d4a3-6fc8-48ba-8fe9-ea96f8071bb4" name="@c1935a65e975 2026-10-16 12:25:28.9602573" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-16T12:25:28.3834223Z" queuing="2026-10-16T12:25:28.3834223Z" start="2026-10-16T12:25:28.3834223Z" finish="2026-10-16T12:25:28.960819Z" />
+  <TestSettings name="default" id="b7dcf196-67a9-4e96-a55b-8021b3848fba">
+    <Deployment runDeploymentRoot="_c1935a65e975_2026-10-16_12_25_28.9602573" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="db8a1e5e-6915-46d2-b52f-3460f6a5e965" testId="2999d776-e601-f826-ee69-035085a1d0c2" testName="PrivateDaemonSupportsTypedCalls" computerName="c1935a65e975" duration="00:00:00.2004958" startTime="2026-10-16T12:25:28.5469272+00:00" endTime="2026-10-16T12:25:28.7474230+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="db8a1e5e-6915-46d2-b52f-3460f6a5e965" />
+    <UnitTestResult executionId="9c3a515b-6c62-4498-92ce-a9be096f5b82" testId="78bcd76f-f7f9-0522-a6b0-62e93576919c" testName="CanceledWaitLeavesConnectionUsable" computerName="c1935a65e975" duration="00:00:00.2005153" startTime="2026-10-16T12:25:28.5469040+00:00" endTime="2026-10-16T12:25:28.7474193+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c3a515b-6c62-4498-92ce-a9be096f5b82" />
+    <UnitTestResult executionId="046fa7fe-264b-4aec-9a9d-bd46e3e356ad" testId="632cd54f-9a8b-b308-f688-808d4167940b" testName="CanceledEstablishmentDoesNotReturnOwner" computerName="c1935a65e975" duration="00:00:00.0042422" startTime="2026-10-16T12:25:28.7632920+00:00" endTime="2026-10-16T12:25:28.7675342+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="046fa7fe-264b-4aec-9a9d-bd46e3e356ad" />
+    <UnitTestResult executionId="4259c90e-0a71-4ef9-be3e-e09ff7b70680" testId="1fd60d42-1e7f-78c9-fdfa-4853c02a8b16" testName="DisposeRetiresTypedAndRawAccess" computerName="c1935a65e975" duration="00:00:00.0936394" startTime="2026-10-16T12:25:28.7632910+00:00" endTime="2026-10-16T12:25:28.8569304+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4259c90e-0a71-4ef9-be3e-e09ff7b70680" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="PrivateDaemonSupportsTypedCalls" storage="/dev/shm/rpf-linux-dbus-implementation/repo/tests/rpf.linux.dbus.tests/bin/release/net11.0/rpf.linux.dbus.tests.dll" id="2999d776-e601-f826-ee69-035085a1d0c2">
+      <Execution id="db8a1e5e-6915-46d2-b52f-3460f6a5e965" />
+      <TestMethod codeBase="/dev/shm/rpf-linux-dbus-implementation/repo/tests/RPF.Linux.DBus.Tests/bin/Release/net11.0/RPF.Linux.DBus.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Linux.DBus.Tests.ConnectionTests" name="PrivateDaemonSupportsTypedCalls" />
+    </UnitTest>
+    <UnitTest name="CanceledWaitLeavesConnectionUsable" storage="/dev/shm/rpf-linux-dbus-implementation/repo/tests/rpf.linux.dbus.tests/bin/release/net11.0/rpf.linux.dbus.tests.dll" id="78bcd76f-f7f9-0522-a6b0-62e93576919c">
+      <Execution id="9c3a515b-6c62-4498-92ce-a9be096f5b82" />
+      <TestMethod codeBase="/dev/shm/rpf-linux-dbus-implementation/repo/tests/RPF.Linux.DBus.Tests/bin/Release/net11.0/RPF.Linux.DBus.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Linux.DBus.Tests.ConnectionTests" name="CanceledWaitLeavesConnectionUsable" />
+    </UnitTest>
+    <UnitTest name="CanceledEstablishmentDoesNotReturnOwner" storage="/dev/shm/rpf-linux-dbus-implementation/repo/tests/rpf.linux.dbus.tests/bin/release/net11.0/rpf.linux.dbus.tests.dll" id="632cd54f-9a8b-b308-f688-808d4167940b">
+      <Execution id="046fa7fe-264b-4aec-9a9d-bd46e3e356ad" />
+      <TestMethod codeBase="/dev/shm/rpf-linux-dbus-implementation/repo/tests/RPF.Linux.DBus.Tests/bin/Release/net11.0/RPF.Linux.DBus.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Linux.DBus.Tests.ConnectionTests" name="CanceledEstablishmentDoesNotReturnOwner" />
+    </UnitTest>
+    <UnitTest name="DisposeRetiresTypedAndRawAccess" storage="/dev/shm/rpf-linux-dbus-implementation/repo/tests/rpf.linux.dbus.tests/bin/release/net11.0/rpf.linux.dbus.tests.dll" id="1fd60d42-1e7f-78c9-fdfa-4853c02a8b16">
+      <Execution id="4259c90e-0a71-4ef9-be3e-e09ff7b70680" />
+      <TestMethod codeBase="/dev/shm/rpf-linux-dbus-implementation/repo/tests/RPF.Linux.DBus.Tests/bin/Release/net11.0/RPF.Linux.DBus.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Linux.DBus.Tests.ConnectionTests" name="DisposeRetiresTypedAndRawAccess" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="2999d776-e601-f826-ee69-035085a1d0c2" executionId="db8a1e5e-6915-46d2-b52f-3460f6a5e965" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="78bcd76f-f7f9-0522-a6b0-62e93576919c" executionId="9c3a515b-6c62-4498-92ce-a9be096f5b82" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="632cd54f-9a8b-b308-f688-808d4167940b" executionId="046fa7fe-264b-4aec-9a9d-bd46e3e356ad" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1fd60d42-1e7f-78c9-fdfa-4853c02a8b16" executionId="4259c90e-0a71-4ef9-be3e-e09ff7b70680" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="4" executed="4" passed="4" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="c1935a65e975" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="c1935a65e975/RPF.Linux.DBus.Tests-linux-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

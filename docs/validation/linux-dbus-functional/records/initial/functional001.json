@@ -1,0 +1,322 @@
+{
+  "passed": true,
+  "assertions": 37,
+  "failures": 0,
+  "cases": [
+    {
+      "name": "explicit-address-roundtrip-and-daemon-error",
+      "passed": true,
+      "elapsedMs": 181.9688
+    },
+    {
+      "name": "fresh-session-and-private-system-override",
+      "passed": true,
+      "elapsedMs": 16.7762
+    },
+    {
+      "name": "watch-removal-and-token-lifetime",
+      "passed": true,
+      "elapsedMs": 38.8725
+    },
+    {
+      "name": "context-pump-signal-and-service-export",
+      "passed": true,
+      "elapsedMs": 20.5859
+    },
+    {
+      "name": "custom-service-unicode-and-error",
+      "passed": true,
+      "elapsedMs": 24.8597
+    },
+    {
+      "name": "wait-cancellation-and-idempotent-disposal",
+      "passed": true,
+      "elapsedMs": 9.9068
+    },
+    {
+      "name": "stalled-authentication-factory-cancellation",
+      "passed": true,
+      "elapsedMs": 4.2245
+    },
+    {
+      "name": "owned-daemon-disconnect",
+      "passed": true,
+      "elapsedMs": 36.7177
+    }
+  ],
+  "trace": [
+    {
+      "check": "explicit-address-retained",
+      "passed": true
+    },
+    {
+      "check": "registered-unique-name",
+      "passed": true
+    },
+    {
+      "check": "stable-bus-id",
+      "passed": true
+    },
+    {
+      "check": "daemon-and-self-listed",
+      "passed": true
+    },
+    {
+      "check": "exact-daemon-error-name",
+      "passed": true
+    },
+    {
+      "phase": "daemon-error",
+      "ErrorName": "org.freedesktop.DBus.Error.NameHasNoOwner",
+      "ErrorMessage": "Could not get owner of name \u0027org.rpf.CodexTest.nb8eb72ef6c67494eab8990c0bcb6b329\u0027: no such name"
+    },
+    {
+      "check": "connection-healthy-after-error",
+      "passed": true
+    },
+    {
+      "phase": "roundtrip",
+      "Address": "unix:path=/dev/shm/rpf-dbus-independent-functional/sockets/bus-ceb09e1ad6d343589602fb71bea6b18b,guid=be6071b169fc62703bbe73776ad2166f",
+      "Pid": 1006278,
+      "UniqueName": ":1.0",
+      "id": "750dd76136c5023b153f0b2f6ad2166f"
+    },
+    {
+      "check": "session-address-read-fresh-no-cache",
+      "passed": true
+    },
+    {
+      "check": "system-factory-private-override-only",
+      "passed": true
+    },
+    {
+      "check": "unset-session-no-autolaunch",
+      "passed": true
+    },
+    {
+      "check": "daemon-signal-body",
+      "passed": true
+    },
+    {
+      "check": "raw-daemon-signal-headers-and-payload",
+      "passed": true
+    },
+    {
+      "check": "own-name-release",
+      "passed": true
+    },
+    {
+      "check": "positive-signal-after-removal-barrier",
+      "passed": true
+    },
+    {
+      "check": "removed-watch-no-later-frame",
+      "passed": true
+    },
+    {
+      "check": "watch-token-stops-future-frame",
+      "passed": true
+    },
+    {
+      "phase": "signals",
+      "accepted": {
+        "Name": "org.rpf.CodexTest.n53c93100ad654d68a9b3117a1bf2b3cc",
+        "PreviousOwner": "",
+        "NewOwner": ":1.1"
+      },
+      "wire": {
+        "Name": "org.rpf.CodexTest.n53c93100ad654d68a9b3117a1bf2b3cc",
+        "OldOwner": "",
+        "NewOwner": ":1.1",
+        "Sender": "org.freedesktop.DBus",
+        "Path": "/org/freedesktop/DBus",
+        "Interface": "org.freedesktop.DBus",
+        "Member": "NameOwnerChanged",
+        "ReaderThread": 7
+      },
+      "released": {
+        "Name": "org.rpf.CodexTest.n53c93100ad654d68a9b3117a1bf2b3cc",
+        "PreviousOwner": ":1.1",
+        "NewOwner": ""
+      },
+      "delivered": 1,
+      "cancelledDeliveries": 0
+    },
+    {
+      "check": "ui-pump-positive-yield",
+      "passed": true
+    },
+    {
+      "check": "explicit-ui-context-signal",
+      "passed": true
+    },
+    {
+      "check": "ui-context-daemon-roundtrip",
+      "passed": true
+    },
+    {
+      "check": "ui-context-exported-service-roundtrip",
+      "passed": true
+    },
+    {
+      "check": "ui-service-entered-once-on-owner-thread",
+      "passed": true
+    },
+    {
+      "phase": "ui-service",
+      "thread": 13,
+      "calls": [
+        {
+          "InterfaceAsString": "org.rpf.CodexTest.Echo1",
+          "MemberAsString": "Echo",
+          "threadId": 13,
+          "contextName": "ThreadContext"
+        }
+      ]
+    },
+    {
+      "check": "ui-context-used-and-worker-joined",
+      "passed": true
+    },
+    {
+      "phase": "ui-context",
+      "ThreadId": 13,
+      "Posts": 14
+    },
+    {
+      "check": "own-service-unicode-roundtrip",
+      "passed": true
+    },
+    {
+      "check": "own-service-exact-error-name-and-message",
+      "passed": true
+    },
+    {
+      "phase": "own-service-error",
+      "ErrorName": "org.rpf.CodexTest.Error.Deliberate",
+      "ErrorMessage": "own error: \u00E9 / \u65E5\u672C\u8A9E"
+    },
+    {
+      "check": "own-service-healthy-after-error",
+      "passed": true
+    },
+    {
+      "check": "own-handler-entered-three-times",
+      "passed": true
+    },
+    {
+      "phase": "own-service",
+      "name": "org.rpf.CodexTest.nb39840988fae44b08c91172142b78bcb",
+      "calls": [
+        {
+          "InterfaceAsString": "org.rpf.CodexTest.Echo1",
+          "MemberAsString": "Echo",
+          "threadId": 10,
+          "contextName": null
+        },
+        {
+          "InterfaceAsString": "org.rpf.CodexTest.Echo1",
+          "MemberAsString": "Fail",
+          "threadId": 5,
+          "contextName": null
+        },
+        {
+          "InterfaceAsString": "org.rpf.CodexTest.Echo1",
+          "MemberAsString": "Echo",
+          "threadId": 5,
+          "contextName": null
+        }
+      ]
+    },
+    {
+      "check": "pre-cancelled-factory",
+      "passed": true
+    },
+    {
+      "check": "pre-cancelled-method-wait",
+      "passed": true
+    },
+    {
+      "check": "disconnect-wait-token",
+      "passed": true
+    },
+    {
+      "check": "cancelled-wait-leaves-connection-usable",
+      "passed": true
+    },
+    {
+      "check": "completed-factory-unregisters-cancellation",
+      "passed": true
+    },
+    {
+      "check": "idempotent-dispose-rejects-use",
+      "passed": true
+    },
+    {
+      "check": "stalled-peer-authentication-really-entered",
+      "passed": true
+    },
+    {
+      "check": "in-flight-factory-authentication-cancel",
+      "passed": true
+    },
+    {
+      "check": "stalled-peer-authentication-input-bound",
+      "passed": true
+    },
+    {
+      "check": "cancelled-factory-closes-owned-socket",
+      "passed": true
+    },
+    {
+      "phase": "stalled-peer",
+      "address": "unix:path=/dev/shm/rpf-dbus-independent-functional/sockets/auth-3050490e029249619387ca2dad0f43ae",
+      "initial": 1,
+      "drainedBytes": 24
+    },
+    {
+      "check": "owned-daemon-disconnect-observed",
+      "passed": true
+    },
+    {
+      "check": "post-disconnect-call-fails-without-hang",
+      "passed": true
+    },
+    {
+      "phase": "disconnect",
+      "reason": {
+        "type": "System.IO.IOException",
+        "Message": "Connection closed by peer",
+        "HResult": -2146232800,
+        "stack": "   at Tmds.DBus.Protocol.ThrowHelper.ThrowConnectionClosedByPeer()\n   at Tmds.DBus.Protocol.MessageStream.ReceiveMessages[T](MessageReceivedHandler\u00601 handler, T state)",
+        "inner": null
+      },
+      "afterCall": {
+        "type": "Tmds.DBus.Protocol.DBusConnectionClosedException",
+        "Message": "Connection closed by peer",
+        "HResult": -2146233088,
+        "stack": "   at Tmds.DBus.Protocol.DBusConnection.ConnectCoreAsync(Boolean explicitConnect)\n   at Tmds.DBus.Protocol.DBusConnection.CallMethodAsync[T](MessageBuffer message, MessageValueReader\u00601 reader, Object readerState)\n   at Program.Disconnect() in /dev/shm/rpf-dbus-independent-functional/Program.cs:line 228",
+        "inner": {
+          "type": "System.IO.IOException",
+          "Message": "Connection closed by peer",
+          "HResult": -2146232800,
+          "stack": "   at Tmds.DBus.Protocol.ThrowHelper.ThrowConnectionClosedByPeer()\n   at Tmds.DBus.Protocol.MessageStream.ReceiveMessages[T](MessageReceivedHandler\u00601 handler, T state)",
+          "inner": null
+        }
+      }
+    }
+  ],
+  "assemblyInputs": [
+    {
+      "FullName": "RPF.Linux.DBus, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-dbus-independent-functional/bin/Release/net10.0/RPF.Linux.DBus.dll",
+      "sha256": "8a668754d7e508384cf77c542298ae7b18f461a1c3f313f6a3d6f836764c342c"
+    },
+    {
+      "FullName": "Tmds.DBus.Protocol, Version=0.95.1.0, Culture=neutral, PublicKeyToken=9abd76e9812c1bca",
+      "path": "/dev/shm/rpf-dbus-independent-functional/bin/Release/net10.0/Tmds.DBus.Protocol.dll",
+      "sha256": "6a80ba07449d57a9f050d06bf4c94172f4670a685d4d30e0effeeb049a2676f8"
+    }
+  ],
+  "scope": "Real Linux private D-Bus only: own daemons, temporary names and own service. No real user/system bus, service activation, Browser, native WPF or AT-SPI provider certification."
+}
