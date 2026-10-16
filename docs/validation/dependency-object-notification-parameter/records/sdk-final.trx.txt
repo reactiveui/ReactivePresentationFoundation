@@ -1,0 +1,119 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="4ef73932-de13-479d-8be8-162b44cbba06" name="@c1935a65e975 2026-10-16 01:36:51.0928485" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-16T01:36:46.9429037Z" queuing="2026-10-16T01:36:46.9429037Z" start="2026-10-16T01:36:46.9429037Z" finish="2026-10-16T01:36:51.0933547Z" />
+  <TestSettings name="default" id="53ca89a2-fc75-4b6c-82b7-b1d6f52faaef">
+    <Deployment runDeploymentRoot="_c1935a65e975_2026-10-16_01_36_51.0928485" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="bb5b1089-708b-41ba-9a19-15be2099cae4" testId="a1037d9b-d9d2-14be-373b-85522268bf56" testName="BaseUriPrecedesSourceAssignment(False)" computerName="c1935a65e975" duration="00:00:00.0632828" startTime="2026-10-16T01:36:47.1424009+00:00" endTime="2026-10-16T01:36:47.2056837+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bb5b1089-708b-41ba-9a19-15be2099cae4" />
+    <UnitTestResult executionId="9f0b907f-79ba-4fa1-ab70-059158f3136b" testId="3a41821a-f8b3-9e64-e928-c2da9962bef2" testName="BaseUriPrecedesSourceAssignment(True)" computerName="c1935a65e975" duration="00:00:00.0002415" startTime="2026-10-16T01:36:47.2242575+00:00" endTime="2026-10-16T01:36:47.2244990+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f0b907f-79ba-4fa1-ab70-059158f3136b" />
+    <UnitTestResult executionId="080a59a4-7430-46a4-a271-c88e4cd35662" testId="909d92fe-ce4b-0112-620e-9e74c0e8fd90" testName="InvalidMediaMarkupRetainsSourceDiagnostics(Volume=&quot;NaN&quot;, finite number)" computerName="c1935a65e975" duration="00:00:00.0074534" startTime="2026-10-16T01:36:47.2246553+00:00" endTime="2026-10-16T01:36:47.2321087+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="080a59a4-7430-46a4-a271-c88e4cd35662" />
+    <UnitTestResult executionId="4642ad3e-1338-4c6a-978c-e7e4b9cc5827" testId="bcc0e2be-3209-9fbb-8056-b1077efc5a4c" testName="InvalidMediaMarkupRetainsSourceDiagnostics(Balance=&quot;Infinity&quot;, finite number)" computerName="c1935a65e975" duration="00:00:00.0002706" startTime="2026-10-16T01:36:47.2322605+00:00" endTime="2026-10-16T01:36:47.2325311+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4642ad3e-1338-4c6a-978c-e7e4b9cc5827" />
+    <UnitTestResult executionId="f9eb06f3-7004-4389-921b-e1b12f9186c5" testId="d4e78631-aaf1-b6ba-296d-1e93327d44a0" testName="InvalidMediaMarkupRetainsSourceDiagnostics(SpeedRatio=&quot;Infinity&quot;, finite number)" computerName="c1935a65e975" duration="00:00:00.0000994" startTime="2026-10-16T01:36:47.2326969+00:00" endTime="2026-10-16T01:36:47.2327963+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f9eb06f3-7004-4389-921b-e1b12f9186c5" />
+    <UnitTestResult executionId="23ffc049-d571-413c-936b-0299f0d6ec39" testId="3ecda0a1-a3ae-647b-26aa-2a245f166919" testName="InvalidMediaMarkupRetainsSourceDiagnostics(IsMuted=&quot;sometimes&quot;, True or False)" computerName="c1935a65e975" duration="00:00:00.0000653" startTime="2026-10-16T01:36:47.2328588+00:00" endTime="2026-10-16T01:36:47.2329241+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="23ffc049-d571-413c-936b-0299f0d6ec39" />
+    <UnitTestResult executionId="105bd17a-0b64-4b59-b695-fcb835b5e948" testId="e1fc1951-f66b-dd17-340f-aa2775e4ea3c" testName="InvalidMediaMarkupRetainsSourceDiagnostics(ScrubbingEnabled=&quot;sometimes&quot;, True or False)" computerName="c1935a65e975" duration="00:00:00.0001574" startTime="2026-10-16T01:36:47.2329788+00:00" endTime="2026-10-16T01:36:47.2331362+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="105bd17a-0b64-4b59-b695-fcb835b5e948" />
+    <UnitTestResult executionId="f0b79a05-c704-470c-9c20-c27418032d13" testId="35b72d60-5cb7-cae2-0c6c-a889c2f7c9af" testName="InvalidMediaMarkupRetainsSourceDiagnostics(MediaFailed=&quot;bad-handler&quot;, requires a method name)" computerName="c1935a65e975" duration="00:00:00.0001008" startTime="2026-10-16T01:36:47.2332669+00:00" endTime="2026-10-16T01:36:47.2333677+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f0b79a05-c704-470c-9c20-c27418032d13" />
+    <UnitTestResult executionId="bb3a677c-fd60-462e-97ce-f15d75833b88" testId="f97d9cd3-6afe-7fbc-8250-37a136de0d4e" testName="UnsupportedPresentationElementsRemainDiagnostics(MediaTimeline)" computerName="c1935a65e975" duration="00:00:00.0039263" startTime="2026-10-16T01:36:47.2334950+00:00" endTime="2026-10-16T01:36:47.2374213+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bb3a677c-fd60-462e-97ce-f15d75833b88" />
+    <UnitTestResult executionId="ebed2eda-5548-4aff-affc-e4d65be13182" testId="dcf69e81-8f80-86b0-83a6-4d5c99c43fc1" testName="CustomClrMediaElementDoesNotAcquireUriContext" computerName="c1935a65e975" duration="00:00:00.0044985" startTime="2026-10-16T01:36:47.2375965+00:00" endTime="2026-10-16T01:36:47.2420950+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ebed2eda-5548-4aff-affc-e4d65be13182" />
+    <UnitTestResult executionId="289df901-d2c2-45d0-b022-015ee70da2a7" testId="1219cea2-d4a8-1880-e4e7-fa75c293374d" testName="ClassedDictionaryRetainsLogicalMediaContext" computerName="c1935a65e975" duration="00:00:00.0061824" startTime="2026-10-16T01:36:47.2422226+00:00" endTime="2026-10-16T01:36:47.2484050+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="289df901-d2c2-45d0-b022-015ee70da2a7" />
+    <UnitTestResult executionId="ad8c0877-cd70-4980-9623-d64fa510e1b2" testId="783057ab-4bac-7e7e-b94c-238f3ff77986" testName="LinkedMediaViewCompilesAndInitializesRealContracts(··/Assets/clip·mp4)" computerName="c1935a65e975" duration="00:00:01.2401127" startTime="2026-10-16T01:36:47.1423832+00:00" endTime="2026-10-16T01:36:48.3824959+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ad8c0877-cd70-4980-9623-d64fa510e1b2" />
+    <UnitTestResult executionId="3c28d7f0-2244-46ff-bcfc-0c92ca60c134" testId="76948e87-0cb7-45e2-a400-63e03ff7957c" testName="LinkedMediaViewCompilesAndInitializesRealContracts(··/Assets/clip%20one·mp4)" computerName="c1935a65e975" duration="00:00:01.0057791" startTime="2026-10-16T01:36:48.3865746+00:00" endTime="2026-10-16T01:36:49.3923537+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c28d7f0-2244-46ff-bcfc-0c92ca60c134" />
+    <UnitTestResult executionId="dfc8886c-7ad3-4228-8c56-32f118aec0ac" testId="31a375cb-d6a1-44fd-0a9a-71e28dcc8e79" testName="LinkedMediaViewCompilesAndInitializesRealContracts(clip·mp4?edition=2#chapter)" computerName="c1935a65e975" duration="00:00:00.8423246" startTime="2026-10-16T01:36:49.3932924+00:00" endTime="2026-10-16T01:36:50.2356170+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dfc8886c-7ad3-4228-8c56-32f118aec0ac" />
+    <UnitTestResult executionId="35acb151-4bb7-4df2-8401-036a6b4de355" testId="5fa79625-2812-efcf-7067-7223c300244b" testName="LinkedMediaViewCompilesAndInitializesRealContracts(https://media·example·test/clip·mp4)" computerName="c1935a65e975" duration="00:00:00.7710622" startTime="2026-10-16T01:36:50.2361619+00:00" endTime="2026-10-16T01:36:51.0072241+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="35acb151-4bb7-4df2-8401-036a6b4de355" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="BaseUriPrecedesSourceAssignment(False)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="a1037d9b-d9d2-14be-373b-85522268bf56">
+      <Execution id="bb5b1089-708b-41ba-9a19-15be2099cae4" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="BaseUriPrecedesSourceAssignment" />
+    </UnitTest>
+    <UnitTest name="BaseUriPrecedesSourceAssignment(True)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="3a41821a-f8b3-9e64-e928-c2da9962bef2">
+      <Execution id="9f0b907f-79ba-4fa1-ab70-059158f3136b" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="BaseUriPrecedesSourceAssignment" />
+    </UnitTest>
+    <UnitTest name="InvalidMediaMarkupRetainsSourceDiagnostics(Volume=&quot;NaN&quot;, finite number)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="909d92fe-ce4b-0112-620e-9e74c0e8fd90">
+      <Execution id="080a59a4-7430-46a4-a271-c88e4cd35662" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="InvalidMediaMarkupRetainsSourceDiagnostics" />
+    </UnitTest>
+    <UnitTest name="InvalidMediaMarkupRetainsSourceDiagnostics(Balance=&quot;Infinity&quot;, finite number)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="bcc0e2be-3209-9fbb-8056-b1077efc5a4c">
+      <Execution id="4642ad3e-1338-4c6a-978c-e7e4b9cc5827" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="InvalidMediaMarkupRetainsSourceDiagnostics" />
+    </UnitTest>
+    <UnitTest name="InvalidMediaMarkupRetainsSourceDiagnostics(SpeedRatio=&quot;Infinity&quot;, finite number)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="d4e78631-aaf1-b6ba-296d-1e93327d44a0">
+      <Execution id="f9eb06f3-7004-4389-921b-e1b12f9186c5" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="InvalidMediaMarkupRetainsSourceDiagnostics" />
+    </UnitTest>
+    <UnitTest name="InvalidMediaMarkupRetainsSourceDiagnostics(IsMuted=&quot;sometimes&quot;, True or False)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="3ecda0a1-a3ae-647b-26aa-2a245f166919">
+      <Execution id="23ffc049-d571-413c-936b-0299f0d6ec39" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="InvalidMediaMarkupRetainsSourceDiagnostics" />
+    </UnitTest>
+    <UnitTest name="InvalidMediaMarkupRetainsSourceDiagnostics(ScrubbingEnabled=&quot;sometimes&quot;, True or False)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="e1fc1951-f66b-dd17-340f-aa2775e4ea3c">
+      <Execution id="105bd17a-0b64-4b59-b695-fcb835b5e948" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="InvalidMediaMarkupRetainsSourceDiagnostics" />
+    </UnitTest>
+    <UnitTest name="InvalidMediaMarkupRetainsSourceDiagnostics(MediaFailed=&quot;bad-handler&quot;, requires a method name)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="35b72d60-5cb7-cae2-0c6c-a889c2f7c9af">
+      <Execution id="f0b79a05-c704-470c-9c20-c27418032d13" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="InvalidMediaMarkupRetainsSourceDiagnostics" />
+    </UnitTest>
+    <UnitTest name="UnsupportedPresentationElementsRemainDiagnostics(MediaTimeline)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="f97d9cd3-6afe-7fbc-8250-37a136de0d4e">
+      <Execution id="bb3a677c-fd60-462e-97ce-f15d75833b88" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="UnsupportedPresentationElementsRemainDiagnostics" />
+    </UnitTest>
+    <UnitTest name="CustomClrMediaElementDoesNotAcquireUriContext" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="dcf69e81-8f80-86b0-83a6-4d5c99c43fc1">
+      <Execution id="ebed2eda-5548-4aff-affc-e4d65be13182" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="CustomClrMediaElementDoesNotAcquireUriContext" />
+    </UnitTest>
+    <UnitTest name="ClassedDictionaryRetainsLogicalMediaContext" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="1219cea2-d4a8-1880-e4e7-fa75c293374d">
+      <Execution id="289df901-d2c2-45d0-b022-015ee70da2a7" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="ClassedDictionaryRetainsLogicalMediaContext" />
+    </UnitTest>
+    <UnitTest name="LinkedMediaViewCompilesAndInitializesRealContracts(··/Assets/clip·mp4)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="783057ab-4bac-7e7e-b94c-238f3ff77986">
+      <Execution id="ad8c0877-cd70-4980-9623-d64fa510e1b2" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="LinkedMediaViewCompilesAndInitializesRealContracts" />
+    </UnitTest>
+    <UnitTest name="LinkedMediaViewCompilesAndInitializesRealContracts(··/Assets/clip%20one·mp4)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="76948e87-0cb7-45e2-a400-63e03ff7957c">
+      <Execution id="3c28d7f0-2244-46ff-bcfc-0c92ca60c134" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="LinkedMediaViewCompilesAndInitializesRealContracts" />
+    </UnitTest>
+    <UnitTest name="LinkedMediaViewCompilesAndInitializesRealContracts(clip·mp4?edition=2#chapter)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="31a375cb-d6a1-44fd-0a9a-71e28dcc8e79">
+      <Execution id="dfc8886c-7ad3-4228-8c56-32f118aec0ac" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="LinkedMediaViewCompilesAndInitializesRealContracts" />
+    </UnitTest>
+    <UnitTest name="LinkedMediaViewCompilesAndInitializesRealContracts(https://media·example·test/clip·mp4)" storage="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/rpf.sdk.tests.dll" id="5fa79625-2812-efcf-7067-7223c300244b">
+      <Execution id="35acb151-4bb7-4df2-8401-036a6b4de355" />
+      <TestMethod codeBase="/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/sdk-runtime/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MediaElementCompilerTests" name="LinkedMediaViewCompilesAndInitializesRealContracts" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="a1037d9b-d9d2-14be-373b-85522268bf56" executionId="bb5b1089-708b-41ba-9a19-15be2099cae4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a41821a-f8b3-9e64-e928-c2da9962bef2" executionId="9f0b907f-79ba-4fa1-ab70-059158f3136b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="909d92fe-ce4b-0112-620e-9e74c0e8fd90" executionId="080a59a4-7430-46a4-a271-c88e4cd35662" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bcc0e2be-3209-9fbb-8056-b1077efc5a4c" executionId="4642ad3e-1338-4c6a-978c-e7e4b9cc5827" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d4e78631-aaf1-b6ba-296d-1e93327d44a0" executionId="f9eb06f3-7004-4389-921b-e1b12f9186c5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3ecda0a1-a3ae-647b-26aa-2a245f166919" executionId="23ffc049-d571-413c-936b-0299f0d6ec39" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e1fc1951-f66b-dd17-340f-aa2775e4ea3c" executionId="105bd17a-0b64-4b59-b695-fcb835b5e948" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="35b72d60-5cb7-cae2-0c6c-a889c2f7c9af" executionId="f0b79a05-c704-470c-9c20-c27418032d13" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f97d9cd3-6afe-7fbc-8250-37a136de0d4e" executionId="bb3a677c-fd60-462e-97ce-f15d75833b88" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dcf69e81-8f80-86b0-83a6-4d5c99c43fc1" executionId="ebed2eda-5548-4aff-affc-e4d65be13182" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1219cea2-d4a8-1880-e4e7-fa75c293374d" executionId="289df901-d2c2-45d0-b022-015ee70da2a7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="783057ab-4bac-7e7e-b94c-238f3ff77986" executionId="ad8c0877-cd70-4980-9623-d64fa510e1b2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="76948e87-0cb7-45e2-a400-63e03ff7957c" executionId="3c28d7f0-2244-46ff-bcfc-0c92ca60c134" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="31a375cb-d6a1-44fd-0a9a-71e28dcc8e79" executionId="dfc8886c-7ad3-4228-8c56-32f118aec0ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5fa79625-2812-efcf-7067-7223c300244b" executionId="35acb151-4bb7-4df2-8401-036a6b4de355" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="15" executed="15" passed="15" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="c1935a65e975" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="c1935a65e975/RPF.Sdk.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

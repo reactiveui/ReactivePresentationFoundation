@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/DependencyObjectNotificationParameter/SourceSdk/SourceSdk.csproj (in 136 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DependencyObjectNotificationParameter/SourceSdk/SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+/workspace/ReactivePresentationFoundation/validation/DependencyObjectNotificationParameter/Shared/Caller.cs(13,88): error CS1739: The best overload for 'OnPropertyChanged' does not have a parameter named 'e' [/workspace/ReactivePresentationFoundation/validation/DependencyObjectNotificationParameter/SourceSdk/SourceSdk.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/validation/DependencyObjectNotificationParameter/Shared/Caller.cs(13,88): error CS1739: The best overload for 'OnPropertyChanged' does not have a parameter named 'e' [/workspace/ReactivePresentationFoundation/validation/DependencyObjectNotificationParameter/SourceSdk/SourceSdk.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:02.29

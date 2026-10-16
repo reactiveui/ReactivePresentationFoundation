@@ -77,11 +77,11 @@ public sealed partial class MediaElementCompilerTests
             public partial class RootMedia : global::System.Windows.Controls.MediaElement
             {
                 public bool SourceSawBase { get; private set; }
-                protected override void OnPropertyChanged(global::System.Windows.DependencyPropertyChangedEventArgs args)
+                protected override void OnPropertyChanged(global::System.Windows.DependencyPropertyChangedEventArgs e)
                 {
-                    if (args.Property == SourceProperty)
+                    if (e.Property == SourceProperty)
                         SourceSawBase = ((global::System.Windows.Markup.IUriContext)this).BaseUri is { IsAbsoluteUri: true };
-                    base.OnPropertyChanged(args);
+                    base.OnPropertyChanged(e);
                 }
             }
         }

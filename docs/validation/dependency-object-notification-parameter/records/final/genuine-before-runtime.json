@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "marker": 31,
+  "fixture": "/tmp/rpf-dependency-object-notification-parameter-implementation/validation/DependencyObjectNotificationParameter/Genuine/bin/Release/net10.0-windows/Genuine.dll",
+  "fixtureBefore": "97e94bcdf4928df9a7774c867d4685b60e0f72de5a7da0c447eb17e47360535f",
+  "fixtureAfter": "97e94bcdf4928df9a7774c867d4685b60e0f72de5a7da0c447eb17e47360535f",
+  "actualOwner": "/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.WindowsBase.dll",
+  "expectedOwner": "/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.WindowsBase.dll",
+  "expectedHash": "892593f44bec01dc6b90a67ec9b429390ab4476ae34d27af17b28d4a05766b87",
+  "ownerHash": "892593f44bec01dc6b90a67ec9b429390ab4476ae34d27af17b28d4a05766b87",
+  "privateOwner": true,
+  "parameterName": "args",
+  "error": null,
+  "scope": "The same compiled library invokes its real protected hook via Report in a private RPF context, before and after the parameter-name-only change. Default value-type argument is a continuity control, not native WPF policy certification. No Microsoft reference assembly executes."
+}

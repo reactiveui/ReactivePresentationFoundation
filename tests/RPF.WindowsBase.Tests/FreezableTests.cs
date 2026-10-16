@@ -1174,10 +1174,10 @@ public sealed class FreezableTests
         }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             _copyCallback?.Invoke(this);
-            base.OnPropertyChanged(args);
+            base.OnPropertyChanged(e);
         }
 
         /// <summary>Copies custom fields through the matching graph-aware public copy method.</summary>

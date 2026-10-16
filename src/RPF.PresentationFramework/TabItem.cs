@@ -230,18 +230,18 @@ public partial class TabItem : HeaderedContentControl
     }
 
     /// <summary>Synchronizes selection and selected-content properties with the owner.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property == IsSelectedProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property == IsSelectedProperty)
         {
             Owner?.HandleTabSelection(this);
-            RaiseSelectionTransition((bool)args.NewValue!);
+            RaiseSelectionTransition((bool)e.NewValue!);
         }
         else
         {
-            UpdateContentProperty(args);
+            UpdateContentProperty(e);
         }
     }
 

@@ -217,10 +217,10 @@ public sealed class FreezableAssignedFallbackTests
         }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            base.OnPropertyChanged(args);
-            if (!ReferenceEquals(args.Property, ChildrenProperty) || _default is null || ReferenceEquals(args.NewValue, _default))
+            base.OnPropertyChanged(e);
+            if (!ReferenceEquals(e.Property, ChildrenProperty) || _default is null || ReferenceEquals(e.NewValue, _default))
             {
                 return;
             }

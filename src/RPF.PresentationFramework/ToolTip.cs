@@ -113,10 +113,10 @@ public class ToolTip : ContentControl
     }
 
     /// <summary>Synchronizes placement, context and lifetime with the transient presenter.</summary>
-    /// <param name="args">The dependency property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The dependency property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         if (_synchronizing)
         {
             return;
@@ -124,14 +124,14 @@ public class ToolTip : ContentControl
 
         try
         {
-            ApplyPopupChange(args);
+            ApplyPopupChange(e);
         }
         catch
         {
             _synchronizing = true;
             try
             {
-                SetCurrentValue(args.Property, args.Property == IsOpenProperty ? _popup.IsOpen : args.OldValue);
+                SetCurrentValue(e.Property, e.Property == IsOpenProperty ? _popup.IsOpen : e.OldValue);
             }
             finally
             {

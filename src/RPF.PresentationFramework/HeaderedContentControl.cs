@@ -175,38 +175,38 @@ public class HeaderedContentControl : ContentControl
     protected virtual void OnHeaderStringFormatChanged(string? oldHeaderStringFormat, string? newHeaderStringFormat) => UpdateHeaderPresentation();
 
     /// <summary>Updates the composed presenters and invokes header change callbacks.</summary>
-    /// <param name="args">The dependency-property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The dependency-property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (IsContentAlignmentProperty(args.Property))
+        base.OnPropertyChanged(e);
+        if (IsContentAlignmentProperty(e.Property))
         {
             RefreshContentAlignment();
         }
 
-        if (args.Property == HeaderProperty)
+        if (e.Property == HeaderProperty)
         {
-            SetValue(HasHeaderPropertyKey, args.NewValue is not null);
-            OnHeaderChanged(args.OldValue, args.NewValue);
+            SetValue(HasHeaderPropertyKey, e.NewValue is not null);
+            OnHeaderChanged(e.OldValue, e.NewValue);
         }
-        else if (args.Property == HeaderTemplateProperty)
+        else if (e.Property == HeaderTemplateProperty)
         {
-            OnHeaderTemplateChanged((DataTemplate?)args.OldValue, (DataTemplate?)args.NewValue);
+            OnHeaderTemplateChanged((DataTemplate?)e.OldValue, (DataTemplate?)e.NewValue);
         }
-        else if (args.Property == HeaderTemplateSelectorProperty)
+        else if (e.Property == HeaderTemplateSelectorProperty)
         {
-            OnHeaderTemplateSelectorChanged((DataTemplateSelector?)args.OldValue, (DataTemplateSelector?)args.NewValue);
+            OnHeaderTemplateSelectorChanged((DataTemplateSelector?)e.OldValue, (DataTemplateSelector?)e.NewValue);
         }
-        else if (args.Property == HeaderStringFormatProperty)
+        else if (e.Property == HeaderStringFormatProperty)
         {
-            OnHeaderStringFormatChanged((string?)args.OldValue, (string?)args.NewValue);
+            OnHeaderStringFormatChanged((string?)e.OldValue, (string?)e.NewValue);
         }
-        else if (IsContentPresentationChange(args))
+        else if (IsContentPresentationChange(e))
         {
             _contentPresentation.ContentTemplate = ContentTemplate;
             _contentPresentation.Content = UsesHeaderOnlyPresentation ? null : Content;
         }
-        else if (args.Property == TemplateProperty)
+        else if (e.Property == TemplateProperty)
         {
             UpdatePresentationTree();
         }

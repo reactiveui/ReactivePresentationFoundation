@@ -64,10 +64,10 @@ public sealed class MaterialGroup : Material
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (!ReferenceEquals(args.Property, ChildrenProperty) || _defaultChildren is null || ReferenceEquals(args.NewValue, _defaultChildren))
+        base.OnPropertyChanged(e);
+        if (!ReferenceEquals(e.Property, ChildrenProperty) || _defaultChildren is null || ReferenceEquals(e.NewValue, _defaultChildren))
         {
             return;
         }

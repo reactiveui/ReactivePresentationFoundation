@@ -339,15 +339,15 @@ public sealed class Viewport3DChildrenTests
         }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            if (ReferenceEquals(args.Property, ChildrenProperty))
+            if (ReferenceEquals(e.Property, ChildrenProperty))
             {
                 CoherentDuringPropertyChange = ReferenceEquals(GetValue(ChildrenProperty), Children) &&
                     ReferenceEquals(ReadLocalValue(ChildrenProperty), Children);
             }
 
-            base.OnPropertyChanged(args);
+            base.OnPropertyChanged(e);
         }
     }
 }

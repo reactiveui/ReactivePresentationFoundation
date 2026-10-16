@@ -273,9 +273,9 @@ public abstract partial class Freezable : DependencyObject
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         if (_propertyFrame is { } frame)
         {
             frame.Notified = true;

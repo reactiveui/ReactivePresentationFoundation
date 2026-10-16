@@ -314,18 +314,18 @@ public partial class RichTextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Invalidates inherited document layout when editor formatting changes.</summary>
-    /// <param name="args">The changed editor property.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The changed editor property.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (_document is not null && ReferenceEquals(args.Property, IsDocumentEnabledProperty))
+        base.OnPropertyChanged(e);
+        if (_document is not null && ReferenceEquals(e.Property, IsDocumentEnabledProperty))
         {
             _document.DocumentInteractionEnabled = IsDocumentEnabled;
             InvalidateRichLayout();
             InvalidateVisual();
         }
 
-        if (_document is null || !Documents.TextElement.IsFormattingProperty(args.Property))
+        if (_document is null || !Documents.TextElement.IsFormattingProperty(e.Property))
         {
             return;
         }

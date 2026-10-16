@@ -145,10 +145,10 @@ public class Popup : FrameworkElement
     protected override Size MeasureOverride(Size availableSize) => default;
 
     /// <summary>Applies presentation transitions and rolls failed changes back.</summary>
-    /// <param name="args">The changed dependency property.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The changed dependency property.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         if (_rollingBack)
         {
             return;
@@ -156,11 +156,11 @@ public class Popup : FrameworkElement
 
         try
         {
-            ApplyPresentationChange(args);
+            ApplyPresentationChange(e);
         }
         catch
         {
-            if (args.Property == IsOpenProperty && ((IsOpen && _window is not null) || (!IsOpen && _window is null)))
+            if (e.Property == IsOpenProperty && ((IsOpen && _window is not null) || (!IsOpen && _window is null)))
             {
                 throw;
             }
@@ -168,7 +168,7 @@ public class Popup : FrameworkElement
             _rollingBack = true;
             try
             {
-                SetCurrentValue(args.Property, args.OldValue);
+                SetCurrentValue(e.Property, e.OldValue);
             }
             finally
             {

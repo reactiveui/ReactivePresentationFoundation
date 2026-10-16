@@ -55,16 +55,16 @@ public partial class ListBoxItem : ContentControl
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property != IsSelectedProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property != IsSelectedProperty)
         {
             return;
         }
 
         Owner?.ContainerSelectionChanged(this);
-        var selected = (bool)args.NewValue!;
+        var selected = (bool)e.NewValue!;
         if (Owner?.DeferContainerEvent(this, selected) == true)
         {
             return;

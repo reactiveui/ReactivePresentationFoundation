@@ -252,16 +252,16 @@ public partial class ScrollViewer : ContentControl
     }
 
     /// <summary>Updates the composed content presenter.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property == ContentProperty || args.Property == ContentTemplateProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property == ContentProperty || e.Property == ContentTemplateProperty)
         {
             _presentation.ContentTemplate = ContentTemplate;
             _presentation.Content = Content;
         }
-        else if (args.Property == TemplateProperty)
+        else if (e.Property == TemplateProperty)
         {
             if (Template is null)
             {

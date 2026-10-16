@@ -102,11 +102,11 @@ public abstract partial class RangeBase : Control
     protected virtual void OnValueChanged(double oldValue, double newValue) => RangeConstraints.RaiseValueChanged(this, oldValue, newValue);
 
     /// <summary>Recomputes dependent boundaries and values.</summary>
-    /// <param name="args">The effective property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The effective property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        RangeConstraints.OnPropertyChanged(this, args);
+        base.OnPropertyChanged(e);
+        RangeConstraints.OnPropertyChanged(this, e);
     }
 
 }

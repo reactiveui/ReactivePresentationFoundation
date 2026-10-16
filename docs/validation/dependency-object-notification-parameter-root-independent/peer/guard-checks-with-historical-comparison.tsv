@@ -1,0 +1,12 @@
+ledger	entries	exit
+core-source	67	0
+peer-proof	79	0
+portable-callers-final	3	0
+final-products	18	0
+before-products	18	0
+windowsbase-runtime	160	0
+presentation-runtime	164	0
+skia-runtime	140	0
+sdk-runtime	177	0
+historical-producer-before	541	1
+historical-test-source-before	303	1

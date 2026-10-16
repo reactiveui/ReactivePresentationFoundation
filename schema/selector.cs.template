@@ -64,11 +64,11 @@ public abstract partial class Selector : ItemsControl
     internal static object? ReadMemberPath(object? item, string path) => SelectionCoordinator.ReadMemberPath(item, path);
     internal void NotifySelectionChanged(SelectionChangedEventArgs e) => OnSelectionChanged(e);
     /// <summary>Updates the dependent selection state.</summary>
-    /// <param name="args">The changed property.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The changed property.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        _selectionState.OnPropertyChanged(this, args);
+        base.OnPropertyChanged(e);
+        _selectionState.OnPropertyChanged(this, e);
     }
 
     /// <summary>Reconciles selection after collection notifications.</summary>

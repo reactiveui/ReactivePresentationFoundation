@@ -62,11 +62,11 @@ public partial class ToggleButton : ButtonBase
     }
 
     /// <summary>Raises the state-specific event after a checked-state change.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property != IsCheckedProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property != IsCheckedProperty)
         {
             return;
         }

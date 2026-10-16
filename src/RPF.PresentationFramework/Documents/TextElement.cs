@@ -439,10 +439,10 @@ public abstract class TextElement : FrameworkContentElement
     }
 
     /// <inheritdoc/>
-    /// <param name="args">The dependency property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The dependency property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         if (_propertyChangeDepth == _derivedPropertyChangeDepth)
         {
             return;

@@ -40,11 +40,11 @@ public class WrapPanel : Panel
     public double ItemHeight { get => (double)GetValue(ItemHeightProperty)!; set => SetValue(ItemHeightProperty, value); }
 
     /// <summary>Invalidates layout when a wrap property changes.</summary>
-    /// <param name="args">The changed property.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The changed property.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property != OrientationProperty && args.Property != ItemWidthProperty && args.Property != ItemHeightProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property != OrientationProperty && e.Property != ItemWidthProperty && e.Property != ItemHeightProperty)
         {
             return;
         }

@@ -250,12 +250,12 @@ public partial class ComboBox : Primitives.Selector
     }
 
     /// <summary>Updates dropdown lifetime and selected-item presentation.</summary>
-    /// <param name="args">The changed property.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The changed property.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        UpdateDropDownIfNeeded(args.Property);
-        RefreshSelectionFaceIfNeeded(args.Property);
+        base.OnPropertyChanged(e);
+        UpdateDropDownIfNeeded(e.Property);
+        RefreshSelectionFaceIfNeeded(e.Property);
     }
 
     /// <summary>Handles selection navigation and dropdown activation.</summary>

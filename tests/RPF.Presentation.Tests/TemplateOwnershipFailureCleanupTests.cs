@@ -279,10 +279,10 @@ public sealed class TemplateOwnershipFailureCleanupTests
         public Action? FontCallback { get; set; }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            base.OnPropertyChanged(args);
-            if (args.Property != Control.FontSizeProperty || FontCallback is not { } callback)
+            base.OnPropertyChanged(e);
+            if (e.Property != Control.FontSizeProperty || FontCallback is not { } callback)
             {
                 return;
             }
@@ -299,10 +299,10 @@ public sealed class TemplateOwnershipFailureCleanupTests
         public Action<DependencyProperty>? Changed { get; set; }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            base.OnPropertyChanged(args);
-            Changed?.Invoke(args.Property);
+            base.OnPropertyChanged(e);
+            Changed?.Invoke(e.Property);
         }
     }
 

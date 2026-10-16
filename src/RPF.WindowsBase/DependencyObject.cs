@@ -751,8 +751,8 @@ public partial class DependencyObject : DispatcherObject
     protected virtual object? ResolveFallbackValue(DependencyProperty dependencyProperty) => dependencyProperty.GetMetadata(GetType()).DefaultValue;
 
     /// <summary>Performs the on property changed operation.</summary>
-    /// <param name = "args">The args value.</param>
-    protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name = "e">The args value.</param>
+    protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
     }
 

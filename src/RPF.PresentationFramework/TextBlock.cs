@@ -108,10 +108,10 @@ public class TextBlock : FrameworkElement
     }
 
     /// <summary>Invalidates drawing when text appearance changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         InvalidateVisual();
     }
 

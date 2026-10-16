@@ -188,23 +188,23 @@ public sealed class Viewport3DVisual : Visual
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (ReferenceEquals(args.Property, CameraProperty))
+        base.OnPropertyChanged(e);
+        if (ReferenceEquals(e.Property, CameraProperty))
         {
             _cameraSubscription?.Dispose();
-            _cameraSubscription = WeakSceneSubscription.Create(args.NewValue as Camera, this, static viewport => viewport.InvalidateCamera());
+            _cameraSubscription = WeakSceneSubscription.Create(e.NewValue as Camera, this, static viewport => viewport.InvalidateCamera());
             InvalidateCamera();
-            if (args.NewValue is null)
+            if (e.NewValue is null)
             {
                 _scene?.RetireTarget();
             }
         }
-        else if (ReferenceEquals(args.Property, ViewportProperty))
+        else if (ReferenceEquals(e.Property, ViewportProperty))
         {
             InvalidateCamera();
-            var rectangle = (Rect)args.NewValue!;
+            var rectangle = (Rect)e.NewValue!;
             if (rectangle.Width == 0 || rectangle.Height == 0)
             {
                 _scene?.RetireTarget();

@@ -155,28 +155,28 @@ public class HeaderedItemsControl : ItemsControl
     }
 
     /// <summary>Publishes derived header state and updates genuine visual ownership.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property == HeaderProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property == HeaderProperty)
         {
             SetValue(HasHeaderPropertyKey, Header is not null);
-            OnHeaderChanged(args.OldValue, args.NewValue);
+            OnHeaderChanged(e.OldValue, e.NewValue);
         }
-        else if (args.Property == HeaderTemplateProperty)
+        else if (e.Property == HeaderTemplateProperty)
         {
-            OnHeaderTemplateChanged((DataTemplate?)args.OldValue, (DataTemplate?)args.NewValue);
+            OnHeaderTemplateChanged((DataTemplate?)e.OldValue, (DataTemplate?)e.NewValue);
         }
-        else if (args.Property == HeaderTemplateSelectorProperty)
+        else if (e.Property == HeaderTemplateSelectorProperty)
         {
-            OnHeaderTemplateSelectorChanged((DataTemplateSelector?)args.OldValue, (DataTemplateSelector?)args.NewValue);
+            OnHeaderTemplateSelectorChanged((DataTemplateSelector?)e.OldValue, (DataTemplateSelector?)e.NewValue);
         }
-        else if (args.Property == HeaderStringFormatProperty)
+        else if (e.Property == HeaderStringFormatProperty)
         {
-            OnHeaderStringFormatChanged((string?)args.OldValue, (string?)args.NewValue);
+            OnHeaderStringFormatChanged((string?)e.OldValue, (string?)e.NewValue);
         }
-        else if (args.Property == TemplateProperty)
+        else if (e.Property == TemplateProperty)
         {
             UpdatePresentationTree();
         }

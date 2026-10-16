@@ -409,23 +409,23 @@ public partial class MenuItem : HeaderedItemsControl
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property == DataContextProperty && _submenu is not null)
+        base.OnPropertyChanged(e);
+        if (e.Property == DataContextProperty && _submenu is not null)
         {
             _submenu.DataContext = DataContext;
         }
 
-        if (args.Property == IsSubmenuOpenProperty && !_synchronizing && _submenu is not null)
+        if (e.Property == IsSubmenuOpenProperty && !_synchronizing && _submenu is not null)
         {
             UpdateSubmenu();
         }
-        else if (args.Property == IsCheckedProperty)
+        else if (e.Property == IsCheckedProperty)
         {
             UpdateCheckedState();
         }
-        else if (IsInputDisabled(args))
+        else if (IsInputDisabled(e))
         {
             CloseBranch();
         }

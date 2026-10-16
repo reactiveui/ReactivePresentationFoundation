@@ -300,18 +300,18 @@ public class TabControl : Primitives.Selector
     }
 
     /// <summary>Updates content, header templates, placement, and explicit control templates.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        UpdateSelectionRevision(args.Property);
-        base.OnPropertyChanged(args);
-        if (ShouldSynchronizeSelection(args.Property))
+        UpdateSelectionRevision(e.Property);
+        base.OnPropertyChanged(e);
+        if (ShouldSynchronizeSelection(e.Property))
         {
             SynchronizeSelection();
             return;
         }
 
-        UpdatePresentationProperty(args.Property);
+        UpdatePresentationProperty(e.Property);
     }
 
     /// <summary>Navigates enabled headers with arrows, endpoints, and Control+Tab.</summary>

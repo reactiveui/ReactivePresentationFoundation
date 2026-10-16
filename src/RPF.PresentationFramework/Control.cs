@@ -151,16 +151,16 @@ public partial class Control : FrameworkElement
     }
 
     /// <summary>Invalidates the visual tree when appearance or template changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property == TemplateProperty && _templateRoot is not null && _templateRootVersion != _templateChangeVersion)
+        base.OnPropertyChanged(e);
+        if (e.Property == TemplateProperty && _templateRoot is not null && _templateRootVersion != _templateChangeVersion)
         {
             RetireTemplateRoot();
         }
 
-        if (args.Property != ContentControl.ContentProperty || ReferenceEquals(args.OldValue, args.NewValue))
+        if (e.Property != ContentControl.ContentProperty || ReferenceEquals(e.OldValue, e.NewValue))
         {
             RefreshCurrentTemplateOwner();
         }

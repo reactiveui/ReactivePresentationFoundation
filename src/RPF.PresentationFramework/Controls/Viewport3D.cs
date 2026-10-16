@@ -93,10 +93,10 @@ public class Viewport3D : FrameworkElement, IAddChild
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (!ReferenceEquals(args.Property, VisibilityProperty) || (Visibility)args.NewValue! == Visibility.Visible)
+        base.OnPropertyChanged(e);
+        if (!ReferenceEquals(e.Property, VisibilityProperty) || (Visibility)e.NewValue! == Visibility.Visible)
         {
             return;
         }

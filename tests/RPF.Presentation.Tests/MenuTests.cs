@@ -904,10 +904,10 @@ public sealed class MenuTests
         internal bool ThrowOnRetirement { get; set; }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            base.OnPropertyChanged(args);
-            if (!ThrowOnRetirement || args.Property != IsHighlightedProperty || args.NewValue is not false)
+            base.OnPropertyChanged(e);
+            if (!ThrowOnRetirement || e.Property != IsHighlightedProperty || e.NewValue is not false)
             {
                 return;
             }
@@ -923,10 +923,10 @@ public sealed class MenuTests
         internal bool ReopenOnClose { get; set; }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            base.OnPropertyChanged(args);
-            if (!ReopenOnClose || args.Property != IsSubmenuOpenProperty || args.NewValue is not false)
+            base.OnPropertyChanged(e);
+            if (!ReopenOnClose || e.Property != IsSubmenuOpenProperty || e.NewValue is not false)
             {
                 return;
             }
@@ -940,10 +940,10 @@ public sealed class MenuTests
     private sealed class ThrowingRollbackMenuItem : MenuItem
     {
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            base.OnPropertyChanged(args);
-            if (args.Property != IsSubmenuOpenProperty || args.NewValue is not false)
+            base.OnPropertyChanged(e);
+            if (e.Property != IsSubmenuOpenProperty || e.NewValue is not false)
             {
                 return;
             }

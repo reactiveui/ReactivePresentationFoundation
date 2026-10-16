@@ -25,9 +25,9 @@ public class Image : FrameworkElement
     protected override Size MeasureCore(Size availableSize) => GetImageSize(availableSize);
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         InvalidateVisual();
     }
 

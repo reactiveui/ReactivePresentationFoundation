@@ -1,0 +1,849 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Controls;
+
+/// <summary>Edits a flow document with formatted selections and Unicode-safe navigation.</summary>
+public partial class RichTextBox : Primitives.TextBoxBase
+{
+    /// <summary>Identifies whether return inserts a new paragraph.</summary>
+    public static readonly DependencyProperty AcceptsReturnProperty = DependencyProperty.Register(nameof(AcceptsReturn), typeof(bool), typeof(RichTextBox), new(true));
+
+    /// <summary>Identifies whether hosted document elements accept interaction.</summary>
+    public static readonly DependencyProperty IsDocumentEnabledProperty = DependencyProperty.Register(nameof(IsDocumentEnabled), typeof(bool), typeof(RichTextBox), new(false));
+
+    /// <summary>Stores undo document snapshots.</summary>
+    private readonly Stack<EditorState> _undo = new();
+
+    /// <summary>Stores redo document snapshots.</summary>
+    private readonly Stack<EditorState> _redo = new();
+
+    /// <summary>Stores the active document.</summary>
+    private Documents.FlowDocument _document;
+
+    /// <summary>Stores the active selection.</summary>
+    private Documents.TextSelection _selection;
+
+    /// <summary>Stores the document before its next change.</summary>
+    private EditorState _previous;
+
+    /// <summary>Stores the active selection endpoint.</summary>
+    private int _caret;
+
+    /// <summary>Stores the fixed selection endpoint.</summary>
+    private int _anchor;
+
+    /// <summary>Retains directional endpoints during internal selection updates.</summary>
+    private bool _movingSelection;
+
+    /// <summary>Preserves explicit typing formatting while inserting text.</summary>
+    private bool _editingSelection;
+
+    /// <summary>Tracks the document created implicitly for an empty editor.</summary>
+    private bool _implicitDocument;
+
+    /// <summary>Initializes text chrome defaults.</summary>
+    static RichTextBox() => DefaultControlStyle.Register(typeof(RichTextBox), Brushes.Black, Brushes.White);
+
+    /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
+    public RichTextBox()
+        : this(null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
+    /// <param name="document">The document to edit, or null for an implicit empty document.</param>
+    [SuppressMessage(
+        "Safety",
+        "SST2403",
+        Justification = "Establishes the document context after RichTextBox callback-visible state is initialized; delaying ownership until a getter leaves materialized document values stale.")]
+    public RichTextBox(Documents.FlowDocument? document)
+    {
+        _implicitDocument = document is null;
+        _document = document ?? new(new Documents.Paragraph());
+        _selection = new(_document.ContentStart, _document.ContentStart);
+        _previous = new(_document.Clone(), 0, 0, 0, []);
+        _document.Changed += DocumentChanged;
+        _selection.Changed += HandleSelectionChanged;
+        _document.DocumentInteractionEnabled = false;
+        _document.FormattingOwner = this;
+    }
+
+    /// <summary>Gets or sets the edited document.</summary>
+    public Documents.FlowDocument Document
+    {
+        get
+        {
+            _document.FormattingOwner = this;
+            return _document;
+        }
+
+        set
+        {
+            VerifyAccess();
+            ArgumentNullException.ThrowIfNull(value);
+            if (ReferenceEquals(value, _document))
+            {
+                return;
+            }
+
+            AttachDocument(value, 0, 0);
+            _implicitDocument = false;
+            _undo.Clear();
+            _redo.Clear();
+            _previous = Capture();
+            PublishChange();
+        }
+    }
+
+    /// <summary>Gets the formatted selection.</summary>
+    public Documents.TextSelection Selection
+    {
+        get
+        {
+            _document.FormattingOwner = this;
+            return _selection;
+        }
+    }
+
+    /// <summary>Gets or sets the insertion position.</summary>
+    public Documents.TextPointer CaretPosition
+    {
+        get => Pointer(CaretOffset);
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (!ReferenceEquals(value.Document, Document))
+            {
+                throw new ArgumentException("The pointer belongs to a different document.", nameof(value));
+            }
+
+            SelectOffsets(value.Offset, 0);
+        }
+    }
+
+    /// <summary>Gets or sets whether return inserts a paragraph delimiter.</summary>
+    public bool AcceptsReturn { get => (bool?)GetValue(AcceptsReturnProperty) ?? true; set => SetValue(AcceptsReturnProperty, value); }
+
+    /// <summary>Gets or sets whether hosted document elements accept interaction.</summary>
+    public bool IsDocumentEnabled { get => (bool?)GetValue(IsDocumentEnabledProperty) ?? false; set => SetValue(IsDocumentEnabledProperty, value); }
+
+    /// <summary>Gets whether a document edit can be undone.</summary>
+    public bool CanUndo => _undo.Count > 0;
+
+    /// <summary>Gets whether an undone document edit can be restored.</summary>
+    public bool CanRedo => _redo.Count > 0;
+
+    /// <summary>Gets the plain-text document representation.</summary>
+    internal string Text
+    {
+        get
+        {
+            var text = Document.PlainText;
+            return text.EndsWith("\r\n", StringComparison.Ordinal) ? text[..^"\r\n".Length] : text;
+        }
+    }
+
+    /// <summary>Gets the first selected UTF-16 offset.</summary>
+    internal int SelectedStart => Selection.Start.CurrentOffset;
+
+    /// <summary>Gets the selected UTF-16 length.</summary>
+    internal int SelectedLength => Selection.End.CurrentOffset - Selection.Start.CurrentOffset;
+
+    /// <summary>Gets the active UTF-16 endpoint.</summary>
+    internal int CaretOffset => _caret >= SelectedStart && _caret <= SelectedStart + SelectedLength ? _caret : Selection.End.CurrentOffset;
+
+    /// <summary>Selects the entire document.</summary>
+    public void SelectAll()
+    {
+        Selection.TypingFormatting.Clear();
+        _anchor = 0;
+        _caret = Text.Length;
+        _movingSelection = true;
+        try
+        {
+            Selection.Select(Document.ContentStart, Document.ContentEnd);
+        }
+        finally
+        {
+            _movingSelection = false;
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Appends unformatted text at the end of the document.</summary>
+    /// <param name="text">The appended text.</param>
+    public void AppendText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        SelectOffsets(Text.Length, 0);
+        ReplaceSelection(text);
+    }
+
+    /// <summary>Copies selected text and formatted representations to the clipboard.</summary>
+    public void Copy()
+    {
+        if (SelectedLength == 0)
+        {
+            return;
+        }
+
+        Clipboard.SetDataObject(Documents.RichDocumentFormats.CopySelection(Selection));
+    }
+
+    /// <summary>Copies and removes selected text when editing is enabled.</summary>
+    public void Cut()
+    {
+        if (IsReadOnly || SelectedLength == 0)
+        {
+            return;
+        }
+
+        Copy();
+        ReplaceSelection(string.Empty);
+    }
+
+    /// <summary>Inserts the most expressive supported clipboard representation.</summary>
+    public void Paste()
+    {
+        if (IsReadOnly)
+        {
+            return;
+        }
+
+        var data = Clipboard.GetDataObject();
+        if (data is null)
+        {
+            return;
+        }
+
+        if (data.GetDataPresent(DataFormats.XamlPackage, false) || data.GetDataPresent(DataFormats.Xaml, false)
+            || data.GetDataPresent(DataFormats.Rtf, false) || data.GetDataPresent(DataFormats.Html, false)
+            || data.GetDataPresent(DataFormats.Bitmap, false))
+        {
+            PasteFormatted(data);
+        }
+        else if (Clipboard.ContainsText())
+        {
+            ReplaceSelection(FilterInput(Clipboard.GetText()));
+        }
+    }
+
+    /// <summary>Restores the preceding formatted document snapshot.</summary>
+    /// <returns>Whether an edit was undone.</returns>
+    public bool Undo() => RestoreHistory(_undo, _redo);
+
+    /// <summary>Restores the next formatted document snapshot.</summary>
+    /// <returns>Whether an edit was restored.</returns>
+    public bool Redo() => RestoreHistory(_redo, _undo);
+
+    /// <summary>Removes all recorded edits.</summary>
+    public void ClearUndo()
+    {
+        _undo.Clear();
+        _redo.Clear();
+    }
+
+    /// <summary>Determines whether the document contains content requiring serialization.</summary>
+    /// <returns>Whether the document should be serialized.</returns>
+    public bool ShouldSerializeDocument()
+    {
+        if (!_implicitDocument)
+        {
+            return true;
+        }
+
+        if (Document.Blocks.Count == 0)
+        {
+            return false;
+        }
+
+        if (Document.Blocks.Count > 1 || Document.Blocks[0] is not Documents.Paragraph paragraph)
+        {
+            return true;
+        }
+
+        if (paragraph.Inlines.Count == 0)
+        {
+            return false;
+        }
+
+        return paragraph.Inlines.Count > 1 || paragraph.Inlines[0] is not Documents.Run run || run.Text.Length > 0;
+    }
+
+    /// <summary>Selects a range without splitting a text element.</summary>
+    /// <param name="start">The first offset.</param>
+    /// <param name="length">The UTF-16 length.</param>
+    /// <param name="preserveTypingFormatting">Whether an insertion retains pending formatting.</param>
+    internal void SelectOffsets(int start, int length, bool preserveTypingFormatting = false)
+    {
+        VerifyAccess();
+        ArgumentOutOfRangeException.ThrowIfNegative(start);
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        if (!preserveTypingFormatting)
+        {
+            Selection.TypingFormatting.Clear();
+        }
+
+        _anchor = Boundary(Math.Min(start, Text.Length), false);
+        _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
+        UpdateSelection();
+        InvalidateVisual();
+    }
+
+    /// <summary>Moves the active endpoint and optionally extends selection.</summary>
+    /// <param name="position">The target UTF-16 offset.</param>
+    /// <param name="extend">Whether to retain the selection anchor.</param>
+    internal void MoveCaret(int position, bool extend)
+    {
+        Selection.TypingFormatting.Clear();
+        if (_anchor < SelectedStart || _anchor > SelectedStart + SelectedLength)
+        {
+            _anchor = SelectedStart;
+        }
+
+        _caret = Boundary(Math.Clamp(position, 0, Text.Length), false);
+        if (!extend)
+        {
+            _anchor = _caret;
+        }
+
+        UpdateSelection();
+        InvalidateVisual();
+    }
+
+    /// <summary>Invalidates inherited document layout when editor formatting changes.</summary>
+    /// <param name="args">The changed editor property.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnPropertyChanged(args);
+        if (_document is not null && ReferenceEquals(args.Property, IsDocumentEnabledProperty))
+        {
+            _document.DocumentInteractionEnabled = IsDocumentEnabled;
+            InvalidateRichLayout();
+            InvalidateVisual();
+        }
+
+        if (_document is null || !Documents.TextElement.IsFormattingProperty(args.Property))
+        {
+            return;
+        }
+
+        _document.FormattingOwner = this;
+        InvalidateMeasure();
+        InvalidateVisual();
+    }
+
+    /// <inheritdoc/>
+    /// <param name="args">The committed editor property change.</param>
+    /// <param name="state">The state captured before publication.</param>
+    protected override void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state)
+    {
+        try
+        {
+            if (_document is not null && ReferenceEquals(args.Property, IsDocumentEnabledProperty))
+            {
+                _document.DocumentInteractionEnabled = IsDocumentEnabled;
+                _document.RefreshDocumentPresentation();
+            }
+            else if (_document is not null && ReferenceEquals(_document.GetContentContextParent(), this) &&
+                args.Property.GetMetadata(typeof(Documents.FlowDocument)) is FrameworkPropertyMetadata { Inherits: true })
+            {
+                _document.RefreshInheritedProperty(args.Property);
+            }
+        }
+        finally
+        {
+            base.EndPropertyChange(args, state);
+        }
+    }
+
+    /// <summary>Inserts accepted composed text.</summary>
+    /// <param name="e">The composed text event.</param>
+    protected override void OnTextInput(TextCompositionEventArgs e)
+    {
+        base.OnTextInput(e);
+        if (IsReadOnly)
+        {
+            return;
+        }
+
+        var text = FilterInput(e.Text);
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        ReplaceSelection(text);
+        e.Handled = true;
+    }
+
+    /// <summary>Handles document navigation, selection, editing and clipboard shortcuts.</summary>
+    /// <param name="e">The key event.</param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var shift = (e.Modifiers & Input.ModifierKeys.Shift) != 0;
+        var control = (e.Modifiers & Input.ModifierKeys.Control) != 0;
+        if (control && HandleShortcut(e.Key, shift))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        var position = NavigationTarget(e.Key, shift, control);
+        if (position is { } target)
+        {
+            MoveCaret(target, shift);
+            e.Handled = true;
+            return;
+        }
+
+        if (IsReadOnly)
+        {
+            return;
+        }
+
+        if (e.Key is Input.Key.Back or Input.Key.Delete)
+        {
+            Delete(e.Key == Input.Key.Back);
+            e.Handled = true;
+            return;
+        }
+
+        var insertion = e.Key switch
+        {
+            Input.Key.Return when AcceptsReturn => "\r\n",
+            Input.Key.Tab when AcceptsTab => "\t",
+            _ => null,
+        };
+        if (insertion is null)
+        {
+            return;
+        }
+
+        ReplaceSelection(insertion);
+        e.Handled = true;
+    }
+
+    /// <summary>Handles a control-modified editing command.</summary>
+    /// <param name="key">The command key.</param>
+    /// <param name="shift">Whether shift is held.</param>
+    /// <returns>Whether the command was recognized.</returns>
+    private bool HandleShortcut(Key key, bool shift)
+    {
+        if (key == Input.Key.A)
+        {
+            SelectAll();
+            return true;
+        }
+
+        if (key == Input.Key.C)
+        {
+            Copy();
+            return true;
+        }
+
+        if (key == Input.Key.X)
+        {
+            Cut();
+            return true;
+        }
+
+        if (key == Input.Key.V)
+        {
+            Paste();
+            return true;
+        }
+
+        if (key is Input.Key.B or Input.Key.I or Input.Key.U)
+        {
+            ToggleFormatting(key);
+            return true;
+        }
+
+        return key == Input.Key.Z ? HandleHistoryShortcut(shift) : key == Input.Key.Y && HandleHistoryShortcut(true);
+    }
+
+    /// <summary>Runs a recognized undo or redo shortcut.</summary>
+    /// <param name="redo">Whether to redo instead of undo.</param>
+    /// <returns>Whether the shortcut was handled.</returns>
+    private bool HandleHistoryShortcut(bool redo)
+    {
+        _ = redo ? Redo() : Undo();
+        return true;
+    }
+
+    /// <summary>Finds the target of a navigation key.</summary>
+    /// <param name="key">The navigation key.</param>
+    /// <param name="shift">Whether to extend selection.</param>
+    /// <param name="control">Whether to navigate to document boundaries.</param>
+    /// <returns>The target offset, or null for other keys.</returns>
+    private int? NavigationTarget(Key key, bool shift, bool control) => key switch
+    {
+        Input.Key.Left => HorizontalTarget(shift, false),
+        Input.Key.Right => HorizontalTarget(shift, true),
+        Input.Key.Home => control ? 0 : LineStart(CaretOffset),
+        Input.Key.End => control ? Text.Length : LineEnd(CaretOffset),
+        Input.Key.Up => VerticalTarget(-1),
+        Input.Key.Down => VerticalTarget(1),
+        _ => null,
+    };
+
+    /// <summary>Toggles standard character formatting on selected content or future input.</summary>
+    /// <param name="key">The formatting shortcut key.</param>
+    private void ToggleFormatting(Key key)
+    {
+        if (IsReadOnly)
+        {
+            return;
+        }
+
+        if (key == Input.Key.B)
+        {
+            var property = Documents.TextElement.FontWeightProperty;
+            Selection.ApplyPropertyValue(property, Equals(Selection.GetPropertyValue(property), FontWeights.Bold) ? FontWeights.Normal : FontWeights.Bold);
+        }
+        else if (key == Input.Key.I)
+        {
+            var property = Documents.TextElement.FontStyleProperty;
+            Selection.ApplyPropertyValue(property, Equals(Selection.GetPropertyValue(property), FontStyles.Italic) ? FontStyles.Normal : FontStyles.Italic);
+        }
+        else
+        {
+            ToggleUnderline();
+        }
+    }
+
+    /// <summary>Toggles underline while retaining other text decorations.</summary>
+    private void ToggleUnderline()
+    {
+        var decorations = new TextDecorationCollection();
+        var underline = false;
+        if (Selection.GetPropertyValue(Documents.TextElement.TextDecorationsProperty) is TextDecorationCollection current)
+        {
+            foreach (var decoration in current)
+            {
+                if (decoration.Location == TextDecorationLocation.Underline)
+                {
+                    underline = true;
+                }
+                else
+                {
+                    decorations.Add(new() { Location = decoration.Location });
+                }
+            }
+        }
+
+        if (!underline)
+        {
+            decorations.Add(new() { Location = TextDecorationLocation.Underline });
+        }
+
+        Selection.ApplyPropertyValue(Documents.TextElement.TextDecorationsProperty, decorations);
+    }
+
+    /// <summary>Removes unsupported input characters.</summary>
+    /// <param name="text">The incoming text.</param>
+    /// <returns>The accepted text.</returns>
+    private string FilterInput(string text)
+    {
+        if (!AcceptsReturn)
+        {
+            text = text.Replace("\r", string.Empty, StringComparison.Ordinal).Replace("\n", string.Empty, StringComparison.Ordinal);
+        }
+
+        return AcceptsTab ? text : text.Replace("\t", string.Empty, StringComparison.Ordinal);
+    }
+
+    /// <summary>Loads a formatted selection while preserving edit history and typing state.</summary>
+    /// <param name="data">The clipboard representations.</param>
+    private void PasteFormatted(IDataObject data)
+    {
+        VerifyAccess();
+        _previous = Capture();
+        _editingSelection = true;
+        try
+        {
+            if (Documents.RichDocumentFormats.TryLoadSelection(Selection, data))
+            {
+                SelectOffsets(Selection.End.CurrentOffset, 0, true);
+            }
+        }
+        finally
+        {
+            _editingSelection = false;
+        }
+
+        _previous = Capture();
+    }
+
+    /// <summary>Replaces selected content and advances the insertion point.</summary>
+    /// <param name="text">The replacement text.</param>
+    private void ReplaceSelection(string text)
+    {
+        VerifyAccess();
+        _previous = Capture();
+        _editingSelection = true;
+        try
+        {
+            Selection.Text = text;
+            SelectOffsets(Selection.End.CurrentOffset, 0, true);
+        }
+        finally
+        {
+            _editingSelection = false;
+        }
+
+        _previous = Capture();
+    }
+
+    /// <summary>Deletes selected content or an adjacent text element.</summary>
+    /// <param name="backwards">Whether to delete before the caret.</param>
+    private void Delete(bool backwards)
+    {
+        if (SelectedLength == 0)
+        {
+            var caret = CaretOffset;
+            var other = Boundary(Math.Clamp(caret + (backwards ? -1 : 1), 0, Text.Length), !backwards);
+            SelectOffsets(Math.Min(caret, other), Math.Abs(caret - other));
+        }
+
+        if (SelectedLength == 0)
+        {
+            return;
+        }
+
+        ReplaceSelection(string.Empty);
+    }
+
+    /// <summary>Gets an adjacent text-element position or selected edge.</summary>
+    /// <param name="extend">Whether selection is extended.</param>
+    /// <param name="forward">Whether to move forward.</param>
+    /// <returns>The target offset.</returns>
+    private int HorizontalTarget(bool extend, bool forward)
+    {
+        if (!extend && SelectedLength > 0)
+        {
+            return forward ? SelectedStart + SelectedLength : SelectedStart;
+        }
+
+        return Boundary(Math.Clamp(CaretOffset + (forward ? 1 : -1), 0, Text.Length), forward);
+    }
+
+    /// <summary>Finds a neighboring line at the current column.</summary>
+    /// <param name="direction">The line direction.</param>
+    /// <returns>The target offset.</returns>
+    private int VerticalTarget(int direction)
+    {
+        var caret = CaretOffset;
+        var start = LineStart(caret);
+        var end = LineEnd(caret);
+        var delimiter = Text.AsSpan(end).StartsWith("\r\n", StringComparison.Ordinal) ? "\r\n".Length : 1;
+        var previous = start == 0 ? 0 : LineStart(start - 1);
+        var next = direction < 0 ? previous : Math.Min(Text.Length, end + delimiter);
+        return Boundary(Math.Min(LineEnd(next), next + caret - start), false);
+    }
+
+    /// <summary>Finds the beginning of the current line.</summary>
+    /// <param name="position">The current offset.</param>
+    /// <returns>The line start.</returns>
+    private int LineStart(int position) => position == 0 ? 0 : Text.LastIndexOf('\n', position - 1) + 1;
+
+    /// <summary>Finds the end of the current line before its delimiter.</summary>
+    /// <param name="position">The current offset.</param>
+    /// <returns>The line end.</returns>
+    private int LineEnd(int position)
+    {
+        var end = Text.IndexOf('\n', position);
+        if (end < 0)
+        {
+            return Text.Length;
+        }
+
+        return end > 0 && Text[end - 1] == '\r' ? end - 1 : end;
+    }
+
+    /// <summary>Rounds a UTF-16 offset to a grapheme boundary.</summary>
+    /// <param name="position">The UTF-16 offset.</param>
+    /// <param name="forward">Whether to round forward.</param>
+    /// <returns>The safe offset.</returns>
+    private int Boundary(int position, bool forward)
+    {
+        if (position == Text.Length)
+        {
+            return position;
+        }
+
+        var previous = 0;
+        foreach (var boundary in Globalization.StringInfo.ParseCombiningCharacters(Text))
+        {
+            if (boundary == position)
+            {
+                return position;
+            }
+
+            if (boundary > position)
+            {
+                return forward ? boundary : previous;
+            }
+
+            previous = boundary;
+        }
+
+        return forward ? Text.Length : previous;
+    }
+
+    /// <summary>Creates a document pointer for an offset.</summary>
+    /// <param name="offset">The UTF-16 offset.</param>
+    /// <returns>The document pointer.</returns>
+    private Documents.TextPointer Pointer(int offset) => Document.ContentStart.GetPositionAtOffset(offset) ?? throw new InvalidOperationException("The document offset is invalid.");
+
+    /// <summary>Captures the document and active selection.</summary>
+    /// <returns>The formatted editor snapshot.</returns>
+    private EditorState Capture() => new(Document.Clone(), SelectedStart, SelectedLength, CaretOffset, CaptureTypingFormatting());
+
+    /// <summary>Copies pending character formatting without retaining mutable decoration collections.</summary>
+    /// <returns>The pending character formatting snapshot.</returns>
+    private Dictionary<DependencyProperty, object?> CaptureTypingFormatting()
+    {
+        var formatting = new Dictionary<DependencyProperty, object?>();
+        foreach (var property in Selection.TypingFormatting)
+        {
+            formatting.Add(property.Key, Documents.TextElement.CloneFormattingValue(property.Value));
+        }
+
+        return formatting;
+    }
+
+    /// <summary>Updates the range without losing its active endpoint.</summary>
+    private void UpdateSelection()
+    {
+        _movingSelection = true;
+        try
+        {
+            Selection.Select(Pointer(_anchor), Pointer(_caret));
+        }
+        finally
+        {
+            _movingSelection = false;
+        }
+    }
+
+    /// <summary>Tracks externally changed selection boundaries and typing formatting.</summary>
+    /// <param name="sender">The selected range.</param>
+    /// <param name="args">The event arguments.</param>
+    private void HandleSelectionChanged(object? sender, EventArgs args)
+    {
+        if (!_movingSelection)
+        {
+            if (!_editingSelection && (SelectedStart != Math.Min(_anchor, _caret) || Selection.End.CurrentOffset != Math.Max(_anchor, _caret)))
+            {
+                Selection.TypingFormatting.Clear();
+            }
+
+            _anchor = Boundary(SelectedStart, false);
+            _caret = SelectedLength == 0 ? _anchor : Boundary(Selection.End.CurrentOffset, true);
+            if (_anchor != SelectedStart || _caret != Selection.End.CurrentOffset)
+            {
+                UpdateSelection();
+            }
+        }
+
+        _previous = _previous with { Start = SelectedStart, Length = SelectedLength, Caret = CaretOffset, TypingFormatting = CaptureTypingFormatting() };
+        EnsureCaretVisible();
+        if (!Selection.IsFormattingChange)
+        {
+            OnSelectionChanged(new());
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Records document mutations and publishes the change event.</summary>
+    /// <param name="sender">The document.</param>
+    /// <param name="args">The event arguments.</param>
+    private void DocumentChanged(object? sender, EventArgs args)
+    {
+        _undo.Push(_previous);
+        _redo.Clear();
+        _previous = Capture();
+        PublishChange();
+    }
+
+    /// <summary>Restores one document history entry.</summary>
+    /// <param name="source">The source history stack.</param>
+    /// <param name="destination">The reverse history stack.</param>
+    /// <returns>Whether a document was restored.</returns>
+    private bool RestoreHistory(Stack<EditorState> source, Stack<EditorState> destination)
+    {
+        VerifyAccess();
+        if (IsReadOnly || !source.TryPop(out var state))
+        {
+            return false;
+        }
+
+        destination.Push(Capture());
+        Document.Changed -= DocumentChanged;
+        try
+        {
+            Document.RestoreFrom(state.Document);
+        }
+        finally
+        {
+            Document.Changed += DocumentChanged;
+        }
+
+        SelectOffsets(state.Start, state.Length);
+        _caret = state.Caret;
+        _anchor = state.Caret == state.Start ? state.Start + state.Length : state.Start;
+        foreach (var formatting in state.TypingFormatting)
+        {
+            Selection.TypingFormatting[formatting.Key] = formatting.Value;
+        }
+
+        _previous = Capture();
+        PublishChange();
+        return true;
+    }
+
+    /// <summary>Replaces the document subscription and selection.</summary>
+    /// <param name="document">The replacement document.</param>
+    /// <param name="start">The selected start.</param>
+    /// <param name="length">The selected length.</param>
+    private void AttachDocument(Documents.FlowDocument document, int start, int length)
+    {
+        InvalidateRichLayout();
+        _document.Changed -= DocumentChanged;
+        _selection.Changed -= HandleSelectionChanged;
+        _document.FormattingOwner = null;
+        _document.DocumentInteractionEnabled = null;
+        _document.RefreshDocumentPresentation();
+        _document = document;
+        _document.FormattingOwner = this;
+        _document.DocumentInteractionEnabled = IsDocumentEnabled;
+        _document.RefreshDocumentPresentation();
+        _selection = new(document.ContentStart, document.ContentStart);
+        document.Changed += DocumentChanged;
+        SelectOffsets(start, length);
+        _selection.Changed += HandleSelectionChanged;
+    }
+
+    /// <summary>Invalidates content layout and raises the routed text change.</summary>
+    private void PublishChange()
+    {
+        InvalidateRichLayout();
+        InvalidateMeasure();
+        InvalidateVisual();
+        OnTextChanged(new());
+    }
+
+    /// <summary>Stores a formatted document and its selection.</summary>
+    /// <param name="Document">The cloned document.</param>
+    /// <param name="Start">The selection start.</param>
+    /// <param name="Length">The selection length.</param>
+    /// <param name="Caret">The active endpoint.</param>
+    /// <param name="TypingFormatting">The future input formatting.</param>
+    private sealed record EditorState(Documents.FlowDocument Document, int Start, int Length, int Caret, Dictionary<DependencyProperty, object?> TypingFormatting);
+}

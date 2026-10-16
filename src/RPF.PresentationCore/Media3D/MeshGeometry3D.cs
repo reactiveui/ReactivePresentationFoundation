@@ -183,13 +183,13 @@ public sealed class MeshGeometry3D : Geometry3D
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        ReleaseDefault(args, PositionsProperty, ref _defaultPositions, ref _defaultPositionsChanged);
-        ReleaseDefault(args, NormalsProperty, ref _defaultNormals, ref _defaultNormalsChanged);
-        ReleaseDefault(args, TextureCoordinatesProperty, ref _defaultTextureCoordinates, ref _defaultTextureCoordinatesChanged);
-        ReleaseDefault(args, TriangleIndicesProperty, ref _defaultTriangleIndices, ref _defaultTriangleIndicesChanged);
+        base.OnPropertyChanged(e);
+        ReleaseDefault(e, PositionsProperty, ref _defaultPositions, ref _defaultPositionsChanged);
+        ReleaseDefault(e, NormalsProperty, ref _defaultNormals, ref _defaultNormalsChanged);
+        ReleaseDefault(e, TextureCoordinatesProperty, ref _defaultTextureCoordinates, ref _defaultTextureCoordinatesChanged);
+        ReleaseDefault(e, TriangleIndicesProperty, ref _defaultTriangleIndices, ref _defaultTriangleIndicesChanged);
     }
 
     /// <inheritdoc/>

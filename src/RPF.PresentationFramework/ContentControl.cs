@@ -215,19 +215,19 @@ public partial class ContentControl : Control, Markup.IAddChild
     }
 
     /// <summary>Invalidates content when its data or template changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        var contentChanged = args.Property == ContentTemplateProperty || args.Property == TemplateProperty ||
-            (args.Property == ContentProperty && ReferenceEquals(args.OldValue, args.NewValue));
+        var contentChanged = e.Property == ContentTemplateProperty || e.Property == TemplateProperty ||
+            (e.Property == ContentProperty && ReferenceEquals(e.OldValue, e.NewValue));
         if (contentChanged)
         {
             _ = AdvanceContentPresentation();
         }
 
         var version = ContentPresentationVersion;
-        base.OnPropertyChanged(args);
-        InvalidateDefaultContentAlignment(args.Property);
+        base.OnPropertyChanged(e);
+        InvalidateDefaultContentAlignment(e.Property);
         if (!contentChanged || version != ContentPresentationVersion)
         {
             return;

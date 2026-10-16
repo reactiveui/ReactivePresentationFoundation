@@ -266,6 +266,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 
 [Dependency-object property-call extensibility](docs/dependency-object-call-extensibility.md) matches WPF's nonvirtual `GetValue`, `SetValue`, `ClearValue` and `SetCurrentValue` entry points, while retaining framework behavior through protected RPF `*Core` hooks. Valid WPF source needs no changes; earlier RPF-only public overrides must migrate to these hooks and rebuild. All six public property/key overloads match across eight tested type families. The composed Linux gate passes 2,030 tests; measured construction, cached reads and write allocations remain unchanged.
 
+[Dependency-property notification overrides](docs/dependency-object-notification-parameter.md) accept WPF's canonical `OnPropertyChanged(e: ...)` calls across the base classes and existing framework specializations. The correction preserves compiled method bodies, fields, nullable contracts and virtual slots. Unchanged WPF callers compile through the actual RPF SDK, and the composed Linux gate passes 2,045 cases; previous RPF-specific `args:` calls should use `e:` when rebuilt.
+
 [Dependency-object type descriptors](docs/dependency-object-types.md) provide canonical runtime type identity, hierarchy queries and metadata overloads. Weak type caching avoids retaining unregistered collectible types, and ordinary dependency objects gain no instance fields.
 
 [Dependency-property serialization queries](docs/dependency-property-serialization.md) expose WPF's protected overridable hook. It recognizes real local values and current local expressions, including unresolved bindings and dynamic resources, without evaluating them or allocating on warmed queries.

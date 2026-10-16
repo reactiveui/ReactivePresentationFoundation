@@ -314,19 +314,19 @@ public class ListBox : Primitives.Selector
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         if (_committing || _states is null)
         {
             return;
         }
 
-        if (args.Property == SelectionModeProperty && SelectionMode == SelectionMode.Single && _selection.Count > 1)
+        if (e.Property == SelectionModeProperty && SelectionMode == SelectionMode.Single && _selection.Count > 1)
         {
             CommitSelection([_selection[0]]);
         }
-        else if (args.Property == SelectedIndexProperty && !IsSelectionUpdating)
+        else if (e.Property == SelectedIndexProperty && !IsSelectionUpdating)
         {
             AdoptPrimarySelection();
         }

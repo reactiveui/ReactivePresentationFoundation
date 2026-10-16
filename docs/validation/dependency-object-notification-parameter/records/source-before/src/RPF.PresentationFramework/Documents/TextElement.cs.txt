@@ -1,0 +1,508 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Provides inheritable formatting and ownership for flow content.</summary>
+public abstract class TextElement : FrameworkContentElement
+{
+    /// <summary>Identifies the font family.</summary>
+    public static readonly DependencyProperty FontFamilyProperty = DependencyProperty.Register(
+        nameof(FontFamily),
+        typeof(FontFamily),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            new FontFamily("Segoe UI"),
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the font size.</summary>
+    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(
+        nameof(FontSize),
+        typeof(double),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            DefaultFontSize,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is double size && double.IsFinite(size) && size > 0);
+
+    /// <summary>Identifies the font weight.</summary>
+    public static readonly DependencyProperty FontWeightProperty = DependencyProperty.Register(
+        nameof(FontWeight),
+        typeof(FontWeight),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            FontWeights.Normal,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the font style.</summary>
+    public static readonly DependencyProperty FontStyleProperty = DependencyProperty.Register(
+        nameof(FontStyle),
+        typeof(FontStyle),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            FontStyles.Normal,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the font stretch.</summary>
+    public static readonly DependencyProperty FontStretchProperty = DependencyProperty.Register(
+        nameof(FontStretch),
+        typeof(FontStretch),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            FontStretches.Normal,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the foreground brush.</summary>
+    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
+        nameof(Foreground),
+        typeof(Brush),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            Brushes.Black,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the background brush.</summary>
+    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(TextElement));
+
+    /// <summary>Identifies text decoration lines.</summary>
+    internal static readonly DependencyProperty TextDecorationsProperty = DependencyProperty.Register(
+        nameof(TextDecorations),
+        typeof(TextDecorationCollection),
+        typeof(Inline),
+        new FrameworkPropertyMetadata(new TextDecorationCollection()));
+
+    /// <summary>Defines the default font size.</summary>
+    private const double DefaultFontSize = 12;
+
+    /// <summary>Stores the supported formatting properties.</summary>
+    private static readonly DependencyProperty[] FormattingProperties =
+    [
+        FontFamilyProperty,
+        FontSizeProperty,
+        FontWeightProperty,
+        FontStyleProperty,
+        FontStretchProperty,
+        ForegroundProperty,
+        BackgroundProperty,
+        TextDecorationsProperty,
+    ];
+
+    /// <summary>Counts explicit subtree refreshes to avoid repeated descendant publication.</summary>
+    private int _inheritanceRefreshDepth;
+
+    /// <summary>Counts committed property publications, including observer-triggered local edits.</summary>
+    private int _propertyChangeDepth;
+
+    /// <summary>Identifies the publication depth belonging to a derived formatting refresh.</summary>
+    private int _derivedPropertyChangeDepth;
+
+    /// <summary>Gets or sets the font family.</summary>
+    public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }
+
+    /// <summary>Gets or sets the font size.</summary>
+    public double FontSize { get => (double)GetValue(FontSizeProperty)!; set => SetValue(FontSizeProperty, value); }
+
+    /// <summary>Gets or sets the font weight.</summary>
+    public FontWeight FontWeight { get => (FontWeight)GetValue(FontWeightProperty)!; set => SetValue(FontWeightProperty, value); }
+
+    /// <summary>Gets or sets the font style.</summary>
+    public FontStyle FontStyle { get => (FontStyle)GetValue(FontStyleProperty)!; set => SetValue(FontStyleProperty, value); }
+
+    /// <summary>Gets or sets the font stretch.</summary>
+    public FontStretch FontStretch { get => (FontStretch)GetValue(FontStretchProperty)!; set => SetValue(FontStretchProperty, value); }
+
+    /// <summary>Gets or sets the foreground.</summary>
+    public Brush Foreground { get => (Brush)GetValue(ForegroundProperty)!; set => SetValue(ForegroundProperty, value); }
+
+    /// <summary>Gets or sets the background.</summary>
+    public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
+
+    /// <summary>Gets the start of this element's content.</summary>
+    public TextPointer ContentStart => GetDocument().GetElementPointer(this, false);
+
+    /// <summary>Gets the end of this element's content.</summary>
+    public TextPointer ContentEnd => GetDocument().GetElementPointer(this, true);
+
+    /// <summary>Gets the start of this element.</summary>
+    public TextPointer ElementStart => ContentStart;
+
+    /// <summary>Gets the end of this element.</summary>
+    public TextPointer ElementEnd => ContentEnd;
+
+    /// <summary>Gets text decoration lines.</summary>
+    internal TextDecorationCollection? TextDecorations => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
+
+    /// <summary>Gets the logical child elements.</summary>
+    internal abstract IEnumerable<TextElement> Children { get; }
+
+    /// <summary>Gets the owning document.</summary>
+    internal virtual FlowDocument? RootDocument => (Parent as TextElement)?.RootDocument;
+
+    /// <summary>Gets the ancestor whose independent decoration range also affects rendered text.</summary>
+    internal TextElement? DecorationParent => Parent as TextElement;
+
+    /// <summary>Gets the nearest character background range affecting rendered text.</summary>
+    internal Brush? RenderingBackground => Background ?? DecorationParent?.RenderingBackground;
+
+    /// <summary>Provides IsFormattingProperty.</summary>
+    /// <param name = "property">The property value.</param>
+    /// <returns>The operation result.</returns>
+    internal static bool IsFormattingProperty(DependencyProperty property) => Array.IndexOf(FormattingProperties, property) >= 0;
+
+    /// <summary>Copies mutable supported formatting values for editor history and clipboard fragments.</summary>
+    /// <param name="value">The formatting value.</param>
+    /// <returns>The independent formatting value.</returns>
+    internal static object? CloneFormattingValue(object? value)
+    {
+        if (value is SolidColorBrush brush)
+        {
+            return brush.CloneCurrentValue();
+        }
+
+        if (value is not TextDecorationCollection decorations)
+        {
+            return value;
+        }
+
+        var copy = new TextDecorationCollection();
+        foreach (var decoration in decorations)
+        {
+            copy.Add(new() { Location = decoration.Location });
+        }
+
+        return copy;
+    }
+
+    /// <summary>Provides GetDocument.</summary>
+    /// <returns>The operation result.</returns>
+    internal FlowDocument GetDocument() => RootDocument ?? throw new InvalidOperationException("The element is not attached to a document.");
+
+    /// <summary>Refreshes default style values after the owning editor's state changes.</summary>
+    internal void RefreshDocumentPresentation()
+    {
+        _inheritanceRefreshDepth++;
+        var previousDepth = _derivedPropertyChangeDepth;
+        _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            RefreshOwnPresentation();
+            foreach (var property in FormattingProperties)
+            {
+                if (HasEffectiveValueStorage(property) && property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+                {
+                    RefreshInheritedEffectiveValue(property);
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            _inheritanceRefreshDepth--;
+            _derivedPropertyChangeDepth = previousDepth;
+        }
+
+        RefreshChildrenPreservingFailure(null, ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Publishes one inherited property throughout the current subtree.</summary>
+    /// <param name="property">The inherited property identity.</param>
+    internal override void RefreshInheritedProperty(DependencyProperty property)
+    {
+        _inheritanceRefreshDepth++;
+        var previousDepth = _derivedPropertyChangeDepth;
+        _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            if (!IsFormattingProperty(property))
+            {
+                base.RefreshInheritedProperty(property);
+            }
+            else if (HasEffectiveValueStorage(property))
+            {
+                RefreshInheritedEffectiveValue(property);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            _inheritanceRefreshDepth--;
+            _derivedPropertyChangeDepth = previousDepth;
+        }
+
+        if (IsFormattingProperty(property))
+        {
+            RefreshChildrenPreservingFailure(property, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <inheritdoc/>
+    /// <returns>The actual document parent or existing formatting owner fallback.</returns>
+    internal override DependencyObject? GetContentContextParent() => Parent ?? RootDocument?.FormattingOwner;
+
+    /// <inheritdoc/>
+    /// <param name="property">The inherited nonformatting identity.</param>
+    internal override void RefreshContentContextChildren(DependencyProperty property) => RefreshChildren(property);
+
+    /// <inheritdoc/>
+    internal override void RefreshContentResources() => RefreshDocumentPresentation();
+
+    /// <summary>Provides NotifyChanged.</summary>
+    internal void NotifyChanged() => RootDocument?.NotifyDocumentChanged();
+
+    /// <summary>Provides CopyFormattingTo.</summary>
+    /// <param name = "target">The target value.</param>
+    internal void CopyFormattingTo(TextElement target)
+    {
+        foreach (var property in FormattingProperties)
+        {
+            if (ReferenceEquals(property, TextDecorationsProperty))
+            {
+                target.SetValue(property, CopyRenderingDecorations());
+            }
+            else
+            {
+                var value = ReferenceEquals(property, BackgroundProperty) ? RenderingBackground : GetValue(property);
+                target.SetValue(property, CloneFormattingValue(value));
+            }
+        }
+    }
+
+    /// <summary>Copies the distinct decoration ranges affecting a flattened text snapshot.</summary>
+    /// <returns>The independent effective decoration collection.</returns>
+    internal TextDecorationCollection CopyRenderingDecorations()
+    {
+        var decorations = new TextDecorationCollection();
+        var locations = 0;
+        for (TextElement? element = this; element is not null; element = element.DecorationParent)
+        {
+            if (element.TextDecorations is not { } ranges)
+            {
+                continue;
+            }
+
+            foreach (var decoration in ranges)
+            {
+                var location = 1 << (int)decoration.Location;
+                if ((locations & location) == 0)
+                {
+                    locations |= location;
+                    decorations.Add(new() { Location = decoration.Location });
+                }
+            }
+        }
+
+        return decorations;
+    }
+
+    /// <summary>Copies explicit formatting while preserving inherited values.</summary>
+    /// <param name="target">The independent formatting owner.</param>
+    internal void CopyLocalFormattingTo(TextElement target)
+    {
+        if (HasLocalValue(StyleProperty))
+        {
+            target.SetValue(StyleProperty, Style);
+        }
+        else
+        {
+            target.ClearValue(StyleProperty);
+        }
+
+        foreach (var property in FormattingProperties)
+        {
+            if (HasLocalValue(property))
+            {
+                target.SetValue(property, CloneFormattingValue(GetValue(property)));
+            }
+            else
+            {
+                target.ClearValue(property);
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <param name = "dp">The property identity.</param>
+#nullable disable annotations
+    protected override object GetValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp))
+        {
+            return base.GetValueCore(dp);
+        }
+
+        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
+    }
+
+    /// <summary>Refreshes this element's context-dependent default style values.</summary>
+    protected virtual void RefreshOwnPresentation()
+    {
+    }
+
+    /// <inheritdoc/>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <returns>The current inherited formatting or metadata default.</returns>
+    protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
+    {
+        var formattingParent = Parent ?? RootDocument?.FormattingOwner;
+        return dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && formattingParent is DependencyObject parent
+            ? parent.GetValue(dependencyProperty)
+            : base.ResolveFallbackValue(dependencyProperty);
+    }
+
+    /// <inheritdoc/>
+    /// <param name="args">The pending effective property change.</param>
+    /// <returns>The document owning the element before publication.</returns>
+    protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
+    {
+        _propertyChangeDepth++;
+        var document = RootDocument;
+        document?.BeginMutation();
+        return document;
+    }
+
+    /// <inheritdoc/>
+    /// <param name="state">The document owning the element before publication.</param>
+    protected override void EndPropertyChange(object? state)
+    {
+        try
+        {
+            if (state is FlowDocument document)
+            {
+                document.EndMutation();
+            }
+        }
+        finally
+        {
+            _propertyChangeDepth--;
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <param name="args">The committed effective property change.</param>
+    /// <param name="state">The document captured before publication.</param>
+    protected override void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state)
+    {
+        try
+        {
+            if (_inheritanceRefreshDepth == 0 && args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+            {
+                RefreshChildren(args.Property);
+            }
+        }
+        finally
+        {
+            base.EndPropertyChange(args, state);
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void OnParentChanged()
+    {
+        var version = LogicalParentVersion;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            base.OnParentChanged();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (LogicalParentVersion == version)
+        {
+            try
+            {
+                RefreshDocumentPresentation();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <inheritdoc/>
+    /// <param name="args">The dependency property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnPropertyChanged(args);
+        if (_propertyChangeDepth == _derivedPropertyChangeDepth)
+        {
+            return;
+        }
+
+        NotifyChanged();
+    }
+
+    /// <summary>Refreshes an ownership snapshot while allowing observers to move children.</summary>
+    /// <param name="property">The inherited property, or null to refresh all presentation.</param>
+    /// <param name="failure">The first original failure from the owning element.</param>
+    private void RefreshChildrenPreservingFailure(DependencyProperty? property, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            RefreshChildren(property);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Refreshes an ownership snapshot while allowing observers to move children.</summary>
+    /// <param name="property">The inherited property, or null to refresh all presentation.</param>
+    private void RefreshChildren(DependencyProperty? property)
+    {
+        var version = LogicalParentVersion;
+        List<(TextElement Element, ulong Version)> children = [];
+        foreach (var child in Children)
+        {
+            children.Add((child, child.LogicalParentVersion));
+        }
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        foreach (var entry in children)
+        {
+            var child = entry.Element;
+            if (LogicalParentVersion != version || child.LogicalParentVersion != entry.Version || !ReferenceEquals(child.Parent, this))
+            {
+                continue;
+            }
+
+            try
+            {
+                if (property is null)
+                {
+                    child.RefreshDocumentPresentation();
+                }
+                else
+                {
+                    child.RefreshInheritedProperty(property);
+                }
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+}

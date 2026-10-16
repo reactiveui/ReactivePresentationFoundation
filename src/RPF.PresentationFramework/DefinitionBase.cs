@@ -50,9 +50,9 @@ public abstract class DefinitionBase : FrameworkContentElement
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         Owner?.InvalidateMeasure();
     }
 }

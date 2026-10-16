@@ -131,11 +131,11 @@ public partial class Expander : HeaderedContentControl
     }
 
     /// <summary>Changes the presentation host visibility while preserving content ancestry.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property != IsExpandedProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property != IsExpandedProperty)
         {
             return;
         }

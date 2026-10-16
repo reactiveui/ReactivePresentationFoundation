@@ -1,0 +1,423 @@
+{
+  "passed": true,
+  "files": 52,
+  "records": [
+    {
+      "path": "schema/range-base.cs.template",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "schema/selector.cs.template",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/MaterialGroup.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/MeshGeometry3D.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 5,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/Model3DGroup.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/ModelVisual3D.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/Transform3DGroup.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/Viewport3DVisual.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 6,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/Visual3D.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Border.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ButtonBase.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 5,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ComboBox.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ContentControl.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 7,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Control.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 5,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Controls/Viewport3D.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/DefinitionBase.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Documents/TextElement.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Expander.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 9,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/GridSplitter.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/HeaderedContentControl.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 17,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/HeaderedItemsControl.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 14,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Image.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ItemsControl.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 7,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ListBox.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ListBoxItem.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/MediaElement.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 9,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/MenuItem.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 5,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Panel.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Popup.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 5,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ProgressBar.Indeterminate.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/RadioButton.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/RepeatButton.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 4,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/RichTextBox.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ScrollViewer.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 4,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/TabControl.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 4,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/TabItem.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 4,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/TextBlock.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/TextBox.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Thumb.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ToggleButton.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ToolTip.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 5,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.PresentationFramework/WrapPanel.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 4,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.WindowsBase/DependencyObject.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 0,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "src/RPF.WindowsBase/Freezable.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/EffectiveDimensionBoundsCacheTests.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/MenuTests.cs",
+      "equal": true,
+      "Methods": 3,
+      "References": 9,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/TemplateOwnershipFailureCleanupTests.cs",
+      "equal": true,
+      "Methods": 2,
+      "References": 4,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/Viewport3DChildrenTests.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 2,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "tests/RPF.Sdk.Tests/MediaElementCompilerTests.cs",
+      "equal": true,
+      "Methods": 0,
+      "References": 0,
+      "EmbeddedMethods": 1,
+      "EmbeddedReferences": 2
+    },
+    {
+      "path": "tests/RPF.WindowsBase.Tests/FreezableAssignedFallbackTests.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 3,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    },
+    {
+      "path": "tests/RPF.WindowsBase.Tests/FreezableTests.cs",
+      "equal": true,
+      "Methods": 1,
+      "References": 1,
+      "EmbeddedMethods": 0,
+      "EmbeddedReferences": 0
+    }
+  ],
+  "scope": "Read-only full own-source text comparison after normalizing only declaration tokens, references resolving to that exact parameter, matching XML parameter trivia, and the separately parsed embedded SDK source. All remaining text is exact; this is a source proof, not an IL claim."
+}

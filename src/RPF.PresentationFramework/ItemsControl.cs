@@ -109,22 +109,22 @@ public class ItemsControl : Control
     protected override void ArrangeCore(Size finalSize) => _itemsHost.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
 
     /// <summary>Updates subscriptions when the item source changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property == ItemsSourceProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property == ItemsSourceProperty)
         {
             Items.SetItemsSource(ItemsSource);
         }
 
-        if (args.Property != ItemsSourceProperty && args.Property != ItemTemplateProperty && args.Property != DisplayMemberPathProperty)
+        if (e.Property != ItemsSourceProperty && e.Property != ItemTemplateProperty && e.Property != DisplayMemberPathProperty)
         {
             return;
         }
 
         InvalidateItems();
-        if (args.Property != ItemTemplateProperty && args.Property != DisplayMemberPathProperty)
+        if (e.Property != ItemTemplateProperty && e.Property != DisplayMemberPathProperty)
         {
             return;
         }

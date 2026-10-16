@@ -116,10 +116,10 @@ public class GridSplitter : Primitives.Thumb
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (!IsDragging || !ChangesResizeGeometry(args.Property))
+        base.OnPropertyChanged(e);
+        if (!IsDragging || !ChangesResizeGeometry(e.Property))
         {
             return;
         }

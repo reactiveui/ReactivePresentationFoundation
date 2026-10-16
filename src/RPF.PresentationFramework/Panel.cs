@@ -78,10 +78,10 @@ public class Panel : FrameworkElement
     }
 
     /// <summary>Invalidates the visual when a dependency property changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
         InvalidateVisual();
     }
 

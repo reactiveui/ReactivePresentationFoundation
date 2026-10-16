@@ -275,17 +275,17 @@ public partial class ButtonBase : ContentControl
     }
 
     /// <summary>Cancels activation after disabling, hiding, or changing the click mode.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if ((args.Property == IsEnabledProperty && !IsEnabled) ||
-            (args.Property == VisibilityProperty && Visibility != Visibility.Visible) || args.Property == ClickModeProperty)
+        base.OnPropertyChanged(e);
+        if ((e.Property == IsEnabledProperty && !IsEnabled) ||
+            (e.Property == VisibilityProperty && Visibility != Visibility.Visible) || e.Property == ClickModeProperty)
         {
             CancelActivation();
         }
 
-        if (args.Property != IsEnabledProperty)
+        if (e.Property != IsEnabledProperty)
         {
             return;
         }

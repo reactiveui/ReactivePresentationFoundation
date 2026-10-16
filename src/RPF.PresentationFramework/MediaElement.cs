@@ -447,30 +447,30 @@ public class MediaElement : FrameworkElement, IUriContext
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        if (args.Property == SourceProperty)
+        if (e.Property == SourceProperty)
         {
             VerifyClockNotSet();
         }
 
-        base.OnPropertyChanged(args);
-        if (IsAudioMixProperty(args.Property))
+        base.OnPropertyChanged(e);
+        if (IsAudioMixProperty(e.Property))
         {
             _player.Volume = Volume;
             _player.Balance = Balance;
             _player.IsMuted = IsMuted;
         }
-        else if (args.Property == ScrubbingEnabledProperty)
+        else if (e.Property == ScrubbingEnabledProperty)
         {
             _player.ScrubbingEnabled = ScrubbingEnabled;
         }
-        else if (args.Property == SourceProperty || args.Property == LoadedBehaviorProperty || args.Property == UnloadedBehaviorProperty)
+        else if (e.Property == SourceProperty || e.Property == LoadedBehaviorProperty || e.Property == UnloadedBehaviorProperty)
         {
             ApplyPolicy();
             InvalidateMeasure();
         }
-        else if (args.Property == StretchProperty || args.Property == StretchDirectionProperty)
+        else if (e.Property == StretchProperty || e.Property == StretchDirectionProperty)
         {
             InvalidateMeasure();
         }

@@ -48,16 +48,16 @@ public class RepeatButton : ButtonBase
     public int Interval { get => (int)GetValue(IntervalProperty)!; set => SetValue(IntervalProperty, value); }
 
     /// <summary>Starts or stops repeating as pressed state changes and applies timing changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property == IsPressedProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property == IsPressedProperty)
         {
             UpdateTimerState();
         }
         else if (_timer is { IsEnabled: true } &&
-            ((args.Property == DelayProperty && _waitingForDelay) || (args.Property == IntervalProperty && !_waitingForDelay)))
+            ((e.Property == DelayProperty && _waitingForDelay) || (e.Property == IntervalProperty && !_waitingForDelay)))
         {
             _timer.Interval = TimeSpan.FromMilliseconds(_waitingForDelay ? Delay : Interval);
         }

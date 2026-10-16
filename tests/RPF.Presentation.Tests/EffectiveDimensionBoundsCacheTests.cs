@@ -237,10 +237,10 @@ public sealed class EffectiveDimensionBoundsCacheTests
         }
 
         /// <inheritdoc/>
-        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
-            base.OnPropertyChanged(args);
-            if (!ReferenceEquals(args.Property, FrameworkElement.WidthProperty))
+            base.OnPropertyChanged(e);
+            if (!ReferenceEquals(e.Property, FrameworkElement.WidthProperty))
             {
                 return;
             }

@@ -1,0 +1,6 @@
+/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/products/PresentationCore.dll
+/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/products/PresentationFramework.dll
+/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/products/RPF.Core.dll
+/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/products/RPF.WindowsBase.dll
+/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/products/System.Xaml.dll
+/tmp/rpf-dependency-object-notification-parameter-implementation/artifacts/notification-parameter/final/products/WindowsBase.dll

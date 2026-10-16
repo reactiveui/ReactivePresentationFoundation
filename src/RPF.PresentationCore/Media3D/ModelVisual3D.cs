@@ -50,14 +50,14 @@ public class ModelVisual3D : Visual3D
     protected sealed override Visual3D GetVisual3DChild(int index) => Children[index];
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (!ReferenceEquals(args.Property, ContentProperty))
+        base.OnPropertyChanged(e);
+        if (!ReferenceEquals(e.Property, ContentProperty))
         {
             return;
         }
 
-        Visual3DModel = args.NewValue as Model3D;
+        Visual3DModel = e.NewValue as Model3D;
     }
 }

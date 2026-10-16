@@ -48,15 +48,15 @@ public partial class ProgressBar
     }
 
     /// <summary>Stops default feedback when a supplied template or the control's visibility changes.</summary>
-    /// <param name="args">The actual effective property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The actual effective property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        if (args.Property == TemplateProperty || args.Property == VisibilityProperty)
+        if (e.Property == TemplateProperty || e.Property == VisibilityProperty)
         {
             UpdateFeedbackTimer();
         }
 
-        base.OnPropertyChanged(args);
+        base.OnPropertyChanged(e);
     }
 
     /// <summary>Creates a timer callback that cannot retain an abandoned progress control.</summary>

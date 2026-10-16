@@ -629,32 +629,32 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Performs the on property changed operation.</summary>
-    /// <param name = "args">The args value.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name = "e">The args value.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (ReferenceEquals(args.Property, NameScope.NameScopeProperty))
+        base.OnPropertyChanged(e);
+        if (ReferenceEquals(e.Property, NameScope.NameScopeProperty))
         {
             UpdateAttachedNameScopeSubscription();
         }
 
-        InvalidatePropertyLayout(args.Property);
+        InvalidatePropertyLayout(e.Property);
 
-        if (args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+        if (e.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
         {
-            TrackInheritedProperty(args.Property);
-            if (!ReferenceEquals(args.Property, DataContextProperty))
+            TrackInheritedProperty(e.Property);
+            if (!ReferenceEquals(e.Property, DataContextProperty))
             {
-                RefreshContextChildren(args.Property);
+                RefreshContextChildren(e.Property);
             }
         }
 
-        if (ReferenceEquals(args.Property, StyleProperty))
+        if (ReferenceEquals(e.Property, StyleProperty))
         {
             RefreshResources();
         }
 
-        if (!ReferenceEquals(args.Property, DataContextProperty))
+        if (!ReferenceEquals(e.Property, DataContextProperty))
         {
             return;
         }

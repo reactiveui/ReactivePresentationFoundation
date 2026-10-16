@@ -263,11 +263,11 @@ public class TextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Updates selection and publishes text changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property != TextProperty)
+        base.OnPropertyChanged(e);
+        if (e.Property != TextProperty)
         {
             return;
         }

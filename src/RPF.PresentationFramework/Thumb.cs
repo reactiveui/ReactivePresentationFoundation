@@ -197,10 +197,10 @@ public class Thumb : Control
     }
 
     /// <inheritdoc/>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if ((args.Property != IsEnabledProperty || IsEnabled) && (args.Property != VisibilityProperty || Visibility == Visibility.Visible))
+        base.OnPropertyChanged(e);
+        if ((e.Property != IsEnabledProperty || IsEnabled) && (e.Property != VisibilityProperty || Visibility == Visibility.Visible))
         {
             return;
         }

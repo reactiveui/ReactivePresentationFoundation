@@ -92,11 +92,11 @@ public class RadioButton : Primitives.ToggleButton
     }
 
     /// <summary>Reconciles a selected button when its named group changes.</summary>
-    /// <param name="args">The property change.</param>
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    /// <param name="e">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        base.OnPropertyChanged(args);
-        if (args.Property != GroupNameProperty || IsChecked != true)
+        base.OnPropertyChanged(e);
+        if (e.Property != GroupNameProperty || IsChecked != true)
         {
             return;
         }
