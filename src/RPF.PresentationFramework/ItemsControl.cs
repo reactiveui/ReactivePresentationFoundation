@@ -7,7 +7,7 @@ using System.Runtime.ExceptionServices;
 namespace System.Windows.Controls;
 
 /// <summary>Displays items in a vertical stack using optional data templates.</summary>
-public class ItemsControl : Control
+public partial class ItemsControl : Control
 {
     /// <summary>Identifies the source collection.</summary>
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(nameof(ItemsSource), typeof(IEnumerable), typeof(ItemsControl));
@@ -42,7 +42,7 @@ public class ItemsControl : Control
     /// <summary>Initializes a new instance of the <see cref="ItemsControl"/> class.</summary>
     public ItemsControl()
     {
-        Items = new(VerifyAccess);
+        Items = ItemCollection.Create(this);
         _collectionChanged = HandleCollectionChanged;
         Items.CollectionChanged += _collectionChanged;
         AddChildVisual(_itemsHost);
@@ -69,6 +69,27 @@ public class ItemsControl : Control
     /// <summary>Gets the retained default item host for composed controls in this assembly.</summary>
     internal StackPanel ItemPresentation => _itemsHost;
 
+    /// <summary>Finds the preceding data occurrence for a committed container.</summary>
+    /// <param name="container">The container representing the current occurrence.</param>
+    /// <param name="item">The preceding item when present, including null.</param>
+    /// <returns>Whether a preceding source occurrence exists.</returns>
+    internal bool TryGetPreviousItem(UIElement container, out object? item)
+    {
+        var index = RelativeSourceIndexFromContainer(container);
+        item = index > 0 && index <= Items.Count ? Items[index - 1] : null;
+        return index > 0 && index <= Items.Count;
+    }
+
+    /// <summary>Finds the committed occurrence index for this control's presentation.</summary>
+    /// <param name="container">The realized container.</param>
+    /// <returns>The source occurrence index, or minus one.</returns>
+    internal virtual int RelativeSourceIndexFromContainer(UIElement container) => _containers?.IndexFromContainer(container) ?? -1;
+
+    /// <summary>Identifies this control's actual container host.</summary>
+    /// <param name="host">The candidate parent of an item container.</param>
+    /// <returns>Whether the host contains this control's item containers.</returns>
+    internal virtual bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, _itemsHost);
+
     /// <summary>Realizes retained containers independently of whether an owning header uses an explicit template.</summary>
     internal void RefreshItemContainers()
     {
@@ -92,6 +113,8 @@ public class ItemsControl : Control
             _presentationDirty = true;
             throw;
         }
+
+        NotifyRelativeSourceContextChanged();
     }
 
     /// <summary>Measures the generated item containers.</summary>

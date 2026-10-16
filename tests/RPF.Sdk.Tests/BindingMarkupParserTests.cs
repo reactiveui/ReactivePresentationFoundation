@@ -56,6 +56,72 @@ public sealed class BindingMarkupParserTests
         await Assert.That(expression).Contains("RelativeSourceMode.TemplatedParent");
     }
 
+    /// <summary>Checks that each shared relative source mode survives generated C#.</summary>
+    /// <param name="mode">The source mode.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments("Self")]
+    [Arguments("TemplatedParent")]
+    [Arguments("PreviousData")]
+    public async Task ParseSharedRelativeSourceModes(string mode)
+    {
+        var expression = _parser.Parse(Attribute($"{{Binding Width, RelativeSource={{RelativeSource {mode}}}}}"), ResourceLookup);
+        await Assert.That(expression).Contains($"RelativeSourceMode.{mode}");
+        expression = _parser.Parse(Attribute($"{{Binding Width, RelativeSource={{RelativeSource Mode={mode}}}}}"), ResourceLookup);
+        await Assert.That(expression).Contains($"RelativeSourceMode.{mode}");
+    }
+
+    /// <summary>Resolves ancestor types in nested markup and supplies the nearest default level.</summary>
+    /// <param name="relative">The relative-source extension.</param>
+    /// <param name="level">The expected ancestor occurrence.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments("FindAncestor, AncestorType={x:Type Border}, AncestorLevel=2", 2)]
+    [Arguments("Mode=FindAncestor, AncestorType={x:Type Border}", 1)]
+    [Arguments("AncestorType={x:Type Border}, AncestorLevel=1", 1)]
+    public async Task ParseNestedAncestorType(string relative, int level)
+    {
+        var expression = _parser.Parse(Attribute($"{{Binding Width, RelativeSource={{RelativeSource {relative}}}}}"), ResourceLookup);
+        await Assert.That(expression).Contains($"RelativeSourceMode.FindAncestor, typeof(global::System.Windows.Controls.Border), {level})");
+    }
+
+    /// <summary>Preserves actual whitespace separators and resolves an application CLR ancestor.</summary>
+    /// <param name="relative">The complete relative extension.</param>
+    /// <param name="expected">The generated mode or type.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments("{RelativeSource\tSelf}", "RelativeSourceMode.Self")]
+    [Arguments("{RelativeSource,PreviousData}", "RelativeSourceMode.PreviousData")]
+    [Arguments("{RelativeSource\nMode=FindAncestor, AncestorType={x:Type local:Owner}}", "typeof(global::BindingMarkupFixture.Owner)")]
+    public async Task ParseRelativeWhitespaceAndLocalType(string relative, string expected)
+    {
+        var attribute = Attribute("{Binding Width}");
+        attribute.Value = $"{{Binding Width, RelativeSource={relative}}}";
+        await Assert.That(_parser.Parse(attribute, ResourceLookup)).Contains(expected);
+    }
+
+    /// <summary>Rejects malformed ancestor options with a source-located diagnostic.</summary>
+    /// <param name="relative">The invalid relative extension.</param>
+    /// <param name="detail">The diagnostic detail.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments("FindAncestor", "requires an AncestorType")]
+    [Arguments("FindAncestor, AncestorType={x:Type Border}, AncestorLevel=0", "positive integer")]
+    [Arguments("FindAncestor, AncestorType={x:Type Border}, AncestorLevel=2147483648", "positive integer")]
+    [Arguments("FindAncestor, Mode=FindAncestor, AncestorType={x:Type Border}", "duplicate Mode")]
+    [Arguments("Self, Extra=1", "Unsupported RelativeSource option")]
+    [Arguments("FindAncestor, AncestorType={StaticResource Wrong}", "valid x:Type")]
+    [Arguments("FindAncestor, AncestorType={x:Type missing:Owner}", "unknown XML namespace")]
+    [Arguments("FindAncestor, AncestorType={x:Type Border, Extra}", "valid XML type name")]
+    [Arguments("FindAncestor, AncestorType={x:Types Border}", "valid x:Type")]
+    public async Task ParseInvalidRelativeSourceOptions(string relative, string detail)
+    {
+        var failure = await Assert.That(() => _parser.Parse(Attribute($"{{Binding Width, RelativeSource={{RelativeSource {relative}}}}}"), ResourceLookup)).Throws<InvalidDataException>();
+        var exception = await Assert.That(failure).IsNotNull();
+        await Assert.That(exception.Message).Contains("View.xaml(2,");
+        await Assert.That(exception.Message).Contains(detail);
+    }
+
     /// <summary>Verifies converter resources use the supplied lookup and converter parameters remain strings.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -89,7 +155,11 @@ public sealed class BindingMarkupParserTests
     private static XAttribute Attribute(string value)
     {
         var escaped = System.Security.SecurityElement.Escape(value);
-        var source = $"<Root xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>\n  <TextBlock Text='{escaped}' />\n</Root>";
+        var source = $"""
+            <Root xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' xmlns:local='clr-namespace:BindingMarkupFixture'>
+              <TextBlock Text='{escaped}' />
+            </Root>
+            """;
         var root = XElement.Parse(source, LoadOptions.SetLineInfo);
         return root.Element(XName.Get("TextBlock", "http://schemas.microsoft.com/winfx/2006/xaml/presentation"))!.Attribute("Text")!;
     }

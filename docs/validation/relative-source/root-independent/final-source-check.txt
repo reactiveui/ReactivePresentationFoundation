@@ -1,0 +1,6 @@
+validation/RelativeSource/SourceSdk/SourceSdk.csproj: OK
+validation/RelativeSource/Shared/Caller.cs: OK
+validation/RelativeSource/Directory.Build.props: OK
+validation/RelativeSource/Directory.Build.targets: OK
+validation/RelativeSource/MatrixSdk/MatrixSdk.csproj: OK
+validation/RelativeSource/Shared/Matrix.cs: OK

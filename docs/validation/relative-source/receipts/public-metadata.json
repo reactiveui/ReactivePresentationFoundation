@@ -1,0 +1,556 @@
+{
+  "file": "/tmp/rpf-relative-source-final-build/final/products/PresentationFramework.dll",
+  "sha256": "0121f43f85897050af1c4fffcc44e513f6871c933da582c809d9dae90832ea8b",
+  "rows": [
+    {
+      "type": "System.Windows.Data.RelativeSource",
+      "owner": "PresentationFramework",
+      "Attributes": 1048577,
+      "baseType": "System.Windows.Markup.MarkupExtension",
+      "interfaces": [
+        "System.ComponentModel.ISupportInitialize"
+      ],
+      "attributes": [
+        {
+          "type": "System.Windows.Markup.MarkupExtensionReturnTypeAttribute",
+          "constructor": [
+            {
+              "type": "System.Type",
+              "value": "System.Windows.Data.RelativeSource"
+            }
+          ],
+          "named": []
+        }
+      ],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "parameters": [
+            {
+              "Name": "mode",
+              "type": "System.Windows.Data.RelativeSourceMode",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "parameters": [
+            {
+              "Name": "mode",
+              "type": "System.Windows.Data.RelativeSourceMode",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "ancestorType",
+              "type": "System.Type",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "ancestorLevel",
+              "type": "System.Int32",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_PreviousData",
+          "Attributes": 2198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.Data.RelativeSource",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "constructor": [],
+              "named": []
+            }
+          ]
+        },
+        {
+          "Name": "get_Self",
+          "Attributes": 2198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.Data.RelativeSource",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "constructor": [],
+              "named": []
+            }
+          ]
+        },
+        {
+          "Name": "get_TemplatedParent",
+          "Attributes": 2198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.Data.RelativeSource",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "constructor": [],
+              "named": []
+            }
+          ]
+        },
+        {
+          "Name": "get_Mode",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.Data.RelativeSourceMode",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_Mode",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.Windows.Data.RelativeSourceMode",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "get_AncestorType",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Type",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "constructor": [],
+              "named": []
+            }
+          ]
+        },
+        {
+          "Name": "set_AncestorType",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.Type",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "get_AncestorLevel",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Int32",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_AncestorLevel",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.Int32",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "ProvideValue",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Object",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "serviceProvider",
+              "type": "System.IServiceProvider",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "ShouldSerializeAncestorType",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": [
+            {
+              "type": "System.ComponentModel.EditorBrowsableAttribute",
+              "constructor": [
+                {
+                  "type": "System.ComponentModel.EditorBrowsableState",
+                  "value": 1
+                }
+              ],
+              "named": []
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeAncestorLevel",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": [
+            {
+              "type": "System.ComponentModel.EditorBrowsableAttribute",
+              "constructor": [
+                {
+                  "type": "System.ComponentModel.EditorBrowsableState",
+                  "value": 1
+                }
+              ],
+              "named": []
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "Name": "PreviousData",
+          "type": "System.Windows.Data.RelativeSource",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Self",
+          "type": "System.Windows.Data.RelativeSource",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "TemplatedParent",
+          "type": "System.Windows.Data.RelativeSource",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Mode",
+          "type": "System.Windows.Data.RelativeSourceMode",
+          "attributes": [
+            {
+              "type": "System.Windows.Markup.ConstructorArgumentAttribute",
+              "constructor": [
+                {
+                  "type": "System.String",
+                  "value": "mode"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "AncestorType",
+          "type": "System.Type",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "AncestorLevel",
+          "type": "System.Int32",
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Data.RelativeSourceMode",
+      "owner": "PresentationFramework",
+      "Attributes": 257,
+      "baseType": "System.Enum",
+      "interfaces": [
+        "System.IComparable",
+        "System.IConvertible",
+        "System.IFormattable",
+        "System.ISpanFormattable"
+      ],
+      "attributes": [],
+      "constructors": [],
+      "methods": [],
+      "properties": [],
+      "fields": [
+        {
+          "Name": "value__",
+          "type": "System.Int32",
+          "Attributes": 1542,
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "Name": "PreviousData",
+          "type": "System.Windows.Data.RelativeSourceMode",
+          "Attributes": 32854,
+          "constant": 0,
+          "attributes": []
+        },
+        {
+          "Name": "TemplatedParent",
+          "type": "System.Windows.Data.RelativeSourceMode",
+          "Attributes": 32854,
+          "constant": 1,
+          "attributes": []
+        },
+        {
+          "Name": "Self",
+          "type": "System.Windows.Data.RelativeSourceMode",
+          "Attributes": 32854,
+          "constant": 2,
+          "attributes": []
+        },
+        {
+          "Name": "FindAncestor",
+          "type": "System.Windows.Data.RelativeSourceMode",
+          "Attributes": 32854,
+          "constant": 3,
+          "attributes": []
+        }
+      ]
+    }
+  ],
+  "scope": "Public/protected metadata only; no method bodies read or Microsoft code execution."
+}

@@ -9,8 +9,8 @@ namespace System.Windows.Controls;
 /// <summary>Exposes local items or a read-only view of the assigned item source.</summary>
 public sealed class ItemCollection : ObservableCollection<object?>
 {
-    /// <summary>Stores the owner access check.</summary>
-    private readonly Action _verifyAccess;
+    /// <summary>Stores the collection owner.</summary>
+    private readonly ItemsControl _owner;
 
     /// <summary>Stores whether a source snapshot is being published.</summary>
     private bool _refreshingSource;
@@ -28,10 +28,10 @@ public sealed class ItemCollection : ObservableCollection<object?>
     private SourceSubscription? _sourceSubscription;
 
     /// <summary>Initializes a new instance of the <see cref="ItemCollection"/> class.</summary>
-    /// <param name="verifyAccess">The owner access check.</param>
-    internal ItemCollection(Action verifyAccess)
+    /// <param name="owner">The owning items control.</param>
+    internal ItemCollection(ItemsControl owner)
     {
-        _verifyAccess = verifyAccess;
+        _owner = owner;
     }
 
     /// <summary>Gets whether items are supplied by an external source.</summary>
@@ -46,11 +46,16 @@ public sealed class ItemCollection : ObservableCollection<object?>
         return Count - 1;
     }
 
+    /// <summary>Constructs a callback-free owned collection for immediate storage by its owner.</summary>
+    /// <param name="owner">The owning items control.</param>
+    /// <returns>The collection, which only retains the supplied owner during construction.</returns>
+    internal static ItemCollection Create(ItemsControl owner) => new(owner);
+
     /// <summary>Sets the external source and publishes its current contents.</summary>
     /// <param name="source">The source, or null to restore local item mode.</param>
     internal void SetItemsSource(IEnumerable? source)
     {
-        _verifyAccess();
+        _owner.VerifyAccess();
         if (ReferenceEquals(source, this))
         {
             throw new ArgumentException("An item collection cannot use itself as its source.", nameof(source));
@@ -107,6 +112,21 @@ public sealed class ItemCollection : ObservableCollection<object?>
     {
         VerifyMutable();
         base.MoveItem(oldIndex, newIndex);
+    }
+
+    /// <summary>Captures relative subscriptions before owner and public collection callbacks.</summary>
+    /// <param name="e">The committed collection change.</param>
+    protected override void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
+    {
+        var scope = _owner.BeginRelativeSourceNotification();
+        try
+        {
+            base.OnCollectionChanged(e);
+        }
+        finally
+        {
+            scope.Restore();
+        }
     }
 
     /// <summary>Checks whether source notifications contain usable occurrence positions.</summary>
@@ -187,7 +207,7 @@ public sealed class ItemCollection : ObservableCollection<object?>
     /// <param name="change">The source delta, or null when replacing the entire source.</param>
     private void RefreshSource(NotifyCollectionChangedEventArgs? change = null)
     {
-        _verifyAccess();
+        _owner.VerifyAccess();
         if (_refreshingSource)
         {
             _sourceRefreshPending = true;
@@ -294,7 +314,7 @@ public sealed class ItemCollection : ObservableCollection<object?>
     /// <summary>Rejects direct mutations while an item source is active.</summary>
     private void VerifyMutable()
     {
-        _verifyAccess();
+        _owner.VerifyAccess();
         if (!IsReadOnly)
         {
             return;

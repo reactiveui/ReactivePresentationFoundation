@@ -70,6 +70,14 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    private void OpenRelativeSources(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new RelativeSourcesWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void OpenRichReport(object sender, System.Windows.RoutedEventArgs e)
     {
         var window = new RichTextWindow { Owner = this };

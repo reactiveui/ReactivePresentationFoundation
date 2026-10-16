@@ -7,6 +7,9 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Parses the supported Binding markup into a C# expression.</summary>
 internal sealed class BindingMarkupParser
 {
+    /// <summary>The canonical ancestor mode name.</summary>
+    private const string FindAncestorMode = "FindAncestor";
+
     /// <summary>The source-located diagnostic helper.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -40,6 +43,22 @@ internal sealed class BindingMarkupParser
     private static string BuildExpression(string path, List<string> properties) => properties.Count == 0
         ? $"new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)})"
         : $"new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) {{ {string.Join(", ", properties)} }}";
+
+    /// <summary>Checks each component without allocating an enumeration pipeline.</summary>
+    /// <param name="parts">The identifier components.</param>
+    /// <returns>Whether every component is a supported identifier.</returns>
+    private static bool AreIdentifiers(string[] parts)
+    {
+        foreach (var part in parts)
+        {
+            if (!XamlSyntax.IsIdentifier(part))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>Checks the outer markup and extracts the extension body.</summary>
     /// <param name="attribute">The binding attribute.</param>
@@ -171,7 +190,7 @@ internal sealed class BindingMarkupParser
         properties.Add($"ElementName = {XamlSyntax.Quote(name)}");
     }
 
-    /// <summary>Adds the supported templated-parent source when present.</summary>
+    /// <summary>Adds a shared relative-source mode when present.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
@@ -182,12 +201,169 @@ internal sealed class BindingMarkupParser
             return;
         }
 
-        if (source != "{RelativeSource TemplatedParent}")
+        var options = ReadOptions(attribute, ExtractRelativeBody(attribute, source));
+        var mode = ReadRelativeMode(attribute, options);
+        var expression = mode == FindAncestorMode
+            ? BuildAncestorSource(attribute, options)
+            : $"new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.{mode})";
+        if (options.Count != 0)
         {
-            throw _syntax.Error(attribute, "Only RelativeSource={RelativeSource TemplatedParent} is supported.");
+            throw _syntax.Error(attribute, "Unsupported RelativeSource option.");
         }
 
-        properties.Add("RelativeSource = new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.TemplatedParent)");
+        properties.Add($"RelativeSource = {expression}");
+    }
+
+    /// <summary>Accepts whitespace or comma separators without accepting extension-name prefixes.</summary>
+    /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="source">The complete relative-source extension.</param>
+    /// <returns>The trimmed extension body.</returns>
+    private string ExtractRelativeBody(XAttribute attribute, string source)
+    {
+        const string prefix = "{RelativeSource";
+        if (!source.StartsWith(prefix, StringComparison.Ordinal) || !source.EndsWith('}'))
+        {
+            throw _syntax.Error(attribute, "RelativeSource requires a relative-source markup extension.");
+        }
+
+        if (source.Length > prefix.Length + 1 && !char.IsWhiteSpace(source[prefix.Length]) && source[prefix.Length] != ',')
+        {
+            throw _syntax.Error(attribute, "RelativeSource markup requires a separator after RelativeSource.");
+        }
+
+        var body = source[prefix.Length..^1].Trim();
+        return body.Length > 0 && body[0] == ',' ? body[1..].TrimStart() : body;
+    }
+
+    /// <summary>Selects a positional, named or ancestor-implied relative mode.</summary>
+    /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="options">The remaining relative-source options.</param>
+    /// <returns>The supported relative mode name.</returns>
+    private string ReadRelativeMode(XAttribute attribute, Dictionary<string, string> options)
+    {
+        var positional = options.Remove("Path", out var mode);
+        if (options.Remove("Mode", out var named))
+        {
+            if (positional)
+            {
+                throw _syntax.Error(attribute, "RelativeSource markup contains a duplicate Mode.");
+            }
+
+            mode = named;
+        }
+
+        mode ??= options.ContainsKey("AncestorType") || options.ContainsKey("AncestorLevel") ? FindAncestorMode : string.Empty;
+        if (mode is not ("Self" or "TemplatedParent" or "PreviousData" or FindAncestorMode))
+        {
+            throw _syntax.Error(attribute, "Unsupported RelativeSource Mode.");
+        }
+
+        return mode;
+    }
+
+    /// <summary>Resolves ancestor qualifiers using the owning XAML namespace context.</summary>
+    /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="options">The remaining relative-source options.</param>
+    /// <returns>The ancestor constructor expression.</returns>
+    private string BuildAncestorSource(XAttribute attribute, Dictionary<string, string> options)
+    {
+        if (!options.Remove("AncestorType", out var ancestorType) || attribute.Parent is not { } parent)
+        {
+            throw _syntax.Error(attribute, "FindAncestor requires an AncestorType.");
+        }
+
+        var level = 1;
+        if (options.Remove("AncestorLevel", out var text) &&
+            (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out level) || level < 1))
+        {
+            throw _syntax.Error(attribute, "AncestorLevel must be a positive integer.");
+        }
+
+        var type = ResolveAncestorType(attribute, parent, ancestorType);
+        return $"new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.FindAncestor, typeof({type}), {level.ToString(CultureInfo.InvariantCulture)})";
+    }
+
+    /// <summary>Validates the bounded type-name grammar before resolving its actual XML namespace.</summary>
+    /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="parent">The owning XAML element.</param>
+    /// <param name="value">The plain or x:Type ancestor name.</param>
+    /// <returns>The qualified ancestor type.</returns>
+    private string ResolveAncestorType(XAttribute attribute, XElement parent, string value)
+    {
+        var name = ExtractAncestorType(attribute, value);
+        var parts = name.Split(':');
+        if (parts.Length > 2 || !AreIdentifiers(parts))
+        {
+            throw _syntax.Error(attribute, "AncestorType requires a valid XML type name.");
+        }
+
+        var ns = parts.Length == 1 ? parent.GetDefaultNamespace() : parent.GetNamespaceOfPrefix(parts[0]);
+        if (ns is null || ns.NamespaceName.Length == 0)
+        {
+            throw _syntax.Error(attribute, "AncestorType uses an unknown XML namespace prefix.");
+        }
+
+        ValidateAncestorNamespace(attribute, ns.NamespaceName);
+        try
+        {
+            return XamlTypes.ResolveType(parent, name);
+        }
+        catch (InvalidDataException failure)
+        {
+            throw _syntax.Error(attribute, failure.Message);
+        }
+    }
+
+    /// <summary>Unwraps the supported x:Type extension while rejecting malformed nested markup.</summary>
+    /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="value">The ancestor type option.</param>
+    /// <returns>The type's XML qualified name.</returns>
+    private string ExtractAncestorType(XAttribute attribute, string value)
+    {
+        if (!value.StartsWith('{'))
+        {
+            return value.Trim();
+        }
+
+        if (!value.EndsWith('}'))
+        {
+            throw _syntax.Error(attribute, "AncestorType requires a valid x:Type extension.");
+        }
+
+        var body = value[1..^1].Trim();
+        var separator = 0;
+        while (separator < body.Length && !char.IsWhiteSpace(body[separator]))
+        {
+            separator++;
+        }
+
+        var extension = body[..separator].Split(':');
+        if (extension.Length != 2 || !XamlSyntax.IsIdentifier(extension[0]) || extension[1] != "Type" ||
+            attribute.Parent?.GetNamespaceOfPrefix(extension[0]) != XamlSyntax.Language)
+        {
+            throw _syntax.Error(attribute, "AncestorType requires a valid x:Type extension.");
+        }
+
+        return body[separator..].Trim();
+    }
+
+    /// <summary>Rejects malformed CLR namespace text before it can become generated C#.</summary>
+    /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="value">The declared XML namespace.</param>
+    private void ValidateAncestorNamespace(XAttribute attribute, string value)
+    {
+        const string prefix = "clr-namespace:";
+        if (!value.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (AreIdentifiers(value[prefix.Length..].Split(';')[0].Split('.')))
+        {
+            return;
+        }
+
+        throw _syntax.Error(attribute, "AncestorType uses an invalid CLR namespace.");
     }
 
     /// <summary>Adds a converter resolved through the caller's resource lookup.</summary>

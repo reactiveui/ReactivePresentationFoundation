@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "customMarker": 31,
+  "fixturePath": "/tmp/rpf-relative-source-final-build/bin/DashboardSdk/Release/net10.0/DashboardSdk.dll",
+  "fixtureHash": "596f59e8a99e859e9d349dc3c81ca8c936f9ac9dbc237941ea9b18a68cc908cc",
+  "fixtureHashAfter": "596f59e8a99e859e9d349dc3c81ca8c936f9ac9dbc237941ea9b18a68cc908cc",
+  "beforeSelf": {
+    "Width": 48,
+    "Height": 48
+  },
+  "afterSelf": {
+    "Width": 72,
+    "Height": 72
+  },
+  "beforeAncestor": {
+    "Width": 48,
+    "Height": 110
+  },
+  "afterAncestor": {
+    "Width": 48,
+    "Height": 170
+  },
+  "beforeRows": [
+    "Alpha|",
+    "Beta|Alpha",
+    "Gamma|Beta"
+  ],
+  "afterRows": [
+    "Gamma|",
+    "Alpha|Gamma",
+    "Beta|Alpha"
+  ],
+  "beforeTeal": 2256,
+  "afterTeal": 5112,
+  "beforeBlue": 5232,
+  "afterBlue": 8112,
+  "owner": "/tmp/rpf-relative-source-final-build/final/visual-runtime/PresentationFramework.dll",
+  "ownerHash": "0121f43f85897050af1c4fffcc44e513f6871c933da582c809d9dae90832ea8b",
+  "scope": "Actual RPF SDK-generated local-CLR-type page and dashboard, generated Click hooks, retained tree layout and Skia rasterization on Linux; no native WPF execution or Windows/macOS certification."
+}

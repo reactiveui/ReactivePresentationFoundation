@@ -320,7 +320,7 @@ public sealed class BindingExpression : BindingExpressionBase
 
             _oneTimeSource = _source.Root;
             request = BeginValueRequest();
-            refreshSource = false;
+            refreshSource = true;
         }
 
         throw new InvalidOperationException("Binding source changes did not settle during target conversion.");

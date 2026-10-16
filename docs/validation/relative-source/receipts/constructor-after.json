@@ -1,0 +1,30 @@
+[
+  {
+    "name": "ordinary-binding-attachment-and-disposal",
+    "iterations": 10000,
+    "bytes": 54485856,
+    "bytesPerOperation": 5448.5856,
+    "ticks": 127503733
+  },
+  {
+    "name": "actual-expression-constructor-and-disposal",
+    "iterations": 10000,
+    "bytes": 14960000,
+    "bytesPerOperation": 1496,
+    "ticks": 22250663
+  },
+  {
+    "name": "expression-object-storage-only",
+    "iterations": 10000,
+    "bytes": 1040000,
+    "bytesPerOperation": 104,
+    "ticks": 644480
+  },
+  {
+    "name": "source-observer-object-storage-only",
+    "iterations": 10000,
+    "bytes": 1600000,
+    "bytesPerOperation": 160,
+    "ticks": 849711
+  }
+]

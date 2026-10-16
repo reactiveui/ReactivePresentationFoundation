@@ -1,0 +1,13 @@
+[
+  {
+    "name": "TemplateReads",
+    "marker": {
+      "name": "template-source-update-and-read",
+      "iterations": 100000,
+      "bytes": 21599960,
+      "ticks": 634750144,
+      "value": 99
+    },
+    "error": null
+  }
+]

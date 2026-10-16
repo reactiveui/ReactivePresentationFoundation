@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "hasFeature": true,
+  "rows": [
+    {
+      "name": "positive-object-control",
+      "iterations": 10000,
+      "bytes": 240000,
+      "bytesPerOperation": 24
+    },
+    {
+      "name": "ordinary-items-control-construction",
+      "iterations": 10000,
+      "bytes": 70331616,
+      "bytesPerOperation": 7033.1616
+    },
+    {
+      "name": "observer-storage",
+      "iterations": 10000,
+      "bytes": 1600000,
+      "bytesPerOperation": 160
+    },
+    {
+      "name": "warm-private-committed-delivery",
+      "iterations": 1000,
+      "bytes": 0
+    },
+    {
+      "name": "first-private-registration",
+      "iterations": 1000,
+      "bytes": 328000,
+      "bytesPerOperation": 328
+    },
+    {
+      "name": "relative-context-helper-storage",
+      "iterations": 1000,
+      "bytes": 40000
+    }
+  ],
+  "ownership": [
+    {
+      "mode": "actual-previous-data-target",
+      "positiveAttachedAlive": true,
+      "removedTargetAlive": false
+    }
+  ],
+  "owner": "/tmp/rpf-relative-source-final-build/final/measurement-after/PresentationFramework.dll",
+  "scope": "Own managed allocation/lifetime controls; relative feature-only rows have no operational before counterpart. Shared-host elapsed ticks are deliberately omitted."
+}

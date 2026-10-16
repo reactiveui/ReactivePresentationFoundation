@@ -104,18 +104,35 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
+        var relativeRevision = CaptureRelativeSourceRevision();
         var current = ResolveSource();
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return;
+        }
+
         Root = current;
         _owner = null;
         _leaf = null;
         if (current is null)
         {
-            ClearSubscriptions();
-            Value = DependencyProperty.UnsetValue;
+            ClearSubscriptions(relativeRevision: relativeRevision);
+            if (!IsCurrentRelativeSource(relativeRevision))
+            {
+                return;
+            }
+
+            Value = _hasPreviousData && _segments.Length == 0 ? null : DependencyProperty.UnsetValue;
             return;
         }
 
-        Value = ResolvePath(current);
+        var value = ResolvePath(current, relativeRevision);
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return;
+        }
+
+        Value = value;
     }
 
     /// <summary>Writes to the resolved leaf property.</summary>
@@ -162,30 +179,29 @@ internal sealed partial class BindingValueObserver : IDisposable
         Value = null;
         Root = null;
         ClearNameSubscriptions();
+        ClearRelativeSubscriptions();
         ClearSubscriptions(0, ref failure);
     }
 
     /// <summary>Reads and observes each source property segment.</summary>
     /// <param name="current">The root source.</param>
+    /// <param name="relativeRevision">The optional captured relative-context authority.</param>
     /// <returns>The resolved leaf value or the unavailable sentinel.</returns>
-    private object? ResolvePath(object? current)
+    private object? ResolvePath(object? current, ulong? relativeRevision)
     {
         for (var index = 0; index < _segments.Length; index++)
         {
             if (current is null)
             {
-                ClearSubscriptions(index);
-                _owner = null;
-                _leaf = null;
-                return DependencyProperty.UnsetValue;
+                return ClearMissingRelativePath(index, relativeRevision);
             }
 
             var name = _segments[index];
             var property = _pathProperties[index];
             if (!ReferenceEquals(_owners[index], current))
             {
-                ClearSubscriptions(index);
-                if (_disposed)
+                ClearSubscriptions(index, relativeRevision);
+                if (!IsCurrentRelativeSource(relativeRevision))
                 {
                     return DependencyProperty.UnsetValue;
                 }
@@ -196,8 +212,8 @@ internal sealed partial class BindingValueObserver : IDisposable
                 property = resolved;
                 _pathProperties[index] = property;
                 _owners[index] = current;
-                Observe(current, name, index);
-                if (_disposed)
+                Observe(current, name, index, relativeRevision);
+                if (!IsCurrentRelativeSource(relativeRevision))
                 {
                     return DependencyProperty.UnsetValue;
                 }
@@ -207,7 +223,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             _owner = current;
             _leaf = property;
             current = property.GetValue(current);
-            if (_disposed)
+            if (!IsCurrentRelativeSource(relativeRevision))
             {
                 return DependencyProperty.UnsetValue;
             }
@@ -216,22 +232,45 @@ internal sealed partial class BindingValueObserver : IDisposable
         return current;
     }
 
+    /// <summary>Retires an unavailable path only while this refresh still owns its slots.</summary>
+    /// <param name="index">The first unavailable segment.</param>
+    /// <param name="relativeRevision">The optional captured relative-context authority.</param>
+    /// <returns>The unavailable-source sentinel.</returns>
+    private object ClearMissingRelativePath(int index, ulong? relativeRevision)
+    {
+        ClearSubscriptions(index, relativeRevision);
+        if (IsCurrentRelativeSource(relativeRevision))
+        {
+            _owner = null;
+            _leaf = null;
+        }
+
+        return DependencyProperty.UnsetValue;
+    }
+
     /// <summary>Processes binding property synchronization.</summary>
     /// <param name="start">The first segment to detach.</param>
-    private void ClearSubscriptions(int start = 0)
+    /// <param name="relativeRevision">The optional source request whose obsolete cleanup must stop.</param>
+    private void ClearSubscriptions(int start = 0, ulong? relativeRevision = null)
     {
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        ClearSubscriptions(start, ref failure);
+        ClearSubscriptions(start, ref failure, relativeRevision);
         failure?.Throw();
     }
 
     /// <summary>Releases all path layers even when a genuine producer removal fails.</summary>
     /// <param name="start">The first segment to retire.</param>
     /// <param name="failure">The original or first cleanup failure.</param>
-    private void ClearSubscriptions(int start, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    /// <param name="relativeRevision">The optional current source request.</param>
+    private void ClearSubscriptions(int start, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure, ulong? relativeRevision = null)
     {
         for (var index = start; index < _segments.Length; index++)
         {
+            if (relativeRevision is not null && !IsCurrentRelativeSource(relativeRevision))
+            {
+                return;
+            }
+
             var notification = _notificationSubscriptions[index];
             var dependency = _dependencySubscriptions[index];
             _notificationSubscriptions[index] = null;
@@ -247,7 +286,8 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="source">The source value.</param>
     /// <param name="name">The name value.</param>
     /// <param name="index">The path segment index.</param>
-    private void Observe(object source, string name, int index)
+    /// <param name="relativeRevision">The optional captured relative-context authority.</param>
+    private void Observe(object source, string name, int index, ulong? relativeRevision)
     {
         if (source is INotifyPropertyChanged notifications)
         {
@@ -265,12 +305,19 @@ internal sealed partial class BindingValueObserver : IDisposable
             subscription.Register();
         }
 
-        if (_disposed || source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)
+        if (!IsCurrentRelativeSource(relativeRevision) || source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)
         {
             return;
         }
 
-        _dependencySubscriptions[index] = dependencyObject.ObserveChanges(property).Subscribe(new ChangeObserver(RequestChange));
+        var dependency = dependencyObject.ObserveChanges(property).Subscribe(new ChangeObserver(RequestChange));
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            dependency.Dispose();
+            return;
+        }
+
+        _dependencySubscriptions[index] = dependency;
     }
 
     /// <summary>Processes binding property synchronization.</summary>
@@ -299,7 +346,13 @@ internal sealed partial class BindingValueObserver : IDisposable
             return;
         }
 
+        var relativeRevision = CaptureRelativeSourceRevision();
         Refresh();
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return;
+        }
+
         _changed();
     }
 

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "hasFeature": false,
+  "rows": [
+    {
+      "name": "positive-object-control",
+      "iterations": 10000,
+      "bytes": 240000,
+      "bytesPerOperation": 24
+    },
+    {
+      "name": "ordinary-items-control-construction",
+      "iterations": 10000,
+      "bytes": 70891616,
+      "bytesPerOperation": 7089.1616
+    },
+    {
+      "name": "observer-storage",
+      "iterations": 10000,
+      "bytes": 1360000,
+      "bytesPerOperation": 136
+    }
+  ],
+  "ownership": [],
+  "owner": "/tmp/rpf-relative-source-final-build/final/measurement-before/PresentationFramework.dll",
+  "scope": "Own managed allocation/lifetime controls; relative feature-only rows have no operational before counterpart. Shared-host elapsed ticks are deliberately omitted."
+}

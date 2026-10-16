@@ -6,6 +6,12 @@ namespace System.Windows.Data;
 /// <summary>Provides relative source mode behavior.</summary>
 public enum RelativeSourceMode
 {
-    /// <inheritdoc/>
-    TemplatedParent
+    /// <summary>Selects the preceding displayed data occurrence.</summary>
+    PreviousData = 0,
+    /// <summary>Selects the owner of the target's control template.</summary>
+    TemplatedParent = 1,
+    /// <summary>Selects the binding target.</summary>
+    Self = 2,
+    /// <summary>Selects a matching ancestor in the target's parent chain.</summary>
+    FindAncestor = 3
 }

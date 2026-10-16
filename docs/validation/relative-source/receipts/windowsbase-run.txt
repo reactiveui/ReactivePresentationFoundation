@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-relative-source-final-build/final/results/windowsbase/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-relative-source-final-build/final/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 381
+  failed: 0
+  succeeded: 381
+  skipped: 0
+  duration: 1s 256ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-relative-source-final-build/final/results/windowsbase/RPF.WindowsBase.Tests_net10.0_x64.trx
+

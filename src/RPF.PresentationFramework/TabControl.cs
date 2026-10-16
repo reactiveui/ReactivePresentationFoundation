@@ -147,6 +147,12 @@ public class TabControl : Primitives.Selector
     /// <summary>Gets the selected content's composite format.</summary>
     public string? SelectedContentStringFormat => (string?)GetValue(SelectedContentStringFormatProperty);
 
+    /// <inheritdoc/>
+    internal override int RelativeSourceIndexFromContainer(UIElement container) => _containers.IndexFromContainer(container);
+
+    /// <inheritdoc/>
+    internal override bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, _headers);
+
     /// <summary>Refreshes computed selected-content properties and their default visual.</summary>
     internal void RefreshSelectedContent()
     {
@@ -712,6 +718,7 @@ public class TabControl : Primitives.Selector
             throw;
         }
 
+        NotifyRelativeSourceContextChanged();
         SynchronizeSelection();
     }
 

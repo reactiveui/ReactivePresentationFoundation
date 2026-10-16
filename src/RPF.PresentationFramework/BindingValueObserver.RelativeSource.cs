@@ -1,0 +1,245 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Data;
+
+/// <summary>Resolves relative sources against the retained parent and item occurrence models.</summary>
+internal sealed partial class BindingValueObserver
+{
+    /// <summary>Retains parent observers only for tree-dependent modes.</summary>
+    private List<FrameworkElement>? _relativeScopes;
+
+    /// <summary>Retains a weak receiver for ancestor and collection events.</summary>
+    private RelativeContextSubscription? _relativeContext;
+
+    /// <summary>Retains the currently selected occurrence owner.</summary>
+    private ItemsControl? _relativeItems;
+
+    /// <summary>Distinguishes a preceding null item from an unavailable occurrence.</summary>
+    private bool _hasPreviousData;
+
+    /// <summary>Selects visual ancestry before falling back to logical ownership.</summary>
+    /// <param name="element">The child whose parent is required.</param>
+    /// <returns>The current relative-source parent.</returns>
+    private static DependencyObject? RelativeParent(DependencyObject element) => element switch
+    {
+        Visual { VisualParent: { } visualParent } => visualParent,
+        FrameworkElement framework => framework.Parent,
+        _ => null,
+    };
+
+    /// <summary>Captures relative invalidation authority without adding ordinary observer fields.</summary>
+    /// <returns>The tree-dependent revision, or null for other source modes.</returns>
+    private ulong? CaptureRelativeSourceRevision() => _binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData
+        ? (_relativeContext ??= new(this)).Revision
+        : null;
+
+    /// <summary>Checks disposal and tree-dependent source authority.</summary>
+    /// <param name="revision">The optional captured relative revision.</param>
+    /// <returns>Whether this operation may still publish or retire owned slots.</returns>
+    private bool IsCurrentRelativeSource(ulong? revision) => !_disposed && (revision is null || _relativeContext?.Revision == revision);
+
+    /// <summary>Dispatches each relative mode to its actual source producer.</summary>
+    /// <returns>The source object, or null when unavailable.</returns>
+    private object? ResolveRelativeSource()
+    {
+        var relative = _binding.RelativeSource;
+        _hasPreviousData = false;
+        if (relative is null || relative.Mode is RelativeSourceMode.Self or RelativeSourceMode.TemplatedParent)
+        {
+            ClearRelativeSubscriptions();
+            return relative?.Mode switch
+            {
+                RelativeSourceMode.Self => _target,
+                RelativeSourceMode.TemplatedParent => _target.TemplatedParent,
+                _ => _target.DataContext,
+            };
+        }
+
+        RefreshRelativeScopes();
+        if (relative.Mode == RelativeSourceMode.FindAncestor)
+        {
+            SetRelativeItems(null);
+            return FindRelativeAncestor(relative);
+        }
+
+        return FindPreviousData();
+    }
+
+    /// <summary>Finds the specified occurrence among assignable ancestor types.</summary>
+    /// <param name="relative">The required type and matching occurrence.</param>
+    /// <returns>The matching ancestor, or null.</returns>
+    private DependencyObject? FindRelativeAncestor(RelativeSource relative)
+    {
+        var remaining = relative.AncestorLevel;
+        for (var ancestor = RelativeParent(_target); ancestor is not null; ancestor = RelativeParent(ancestor))
+        {
+            if (relative.AncestorType?.IsInstanceOfType(ancestor) != true)
+            {
+                continue;
+            }
+
+            remaining--;
+            if (remaining == 0)
+            {
+                return ancestor;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds the preceding data item using committed source occurrence positions.</summary>
+    /// <returns>The preceding item, including null when that is the actual item.</returns>
+    private object? FindPreviousData()
+    {
+        for (DependencyObject? container = _target; container is not null; container = RelativeParent(container))
+        {
+            if (container is UIElement itemContainer && RelativeParent(container) is { } host && RelativeParent(host) is ItemsControl owner
+                && owner.IsRelativeSourceHost(host))
+            {
+                SetRelativeItems(owner);
+                _hasPreviousData = owner.TryGetPreviousItem(itemContainer, out var item);
+                return item;
+            }
+        }
+
+        SetRelativeItems(null);
+        return null;
+    }
+
+    /// <summary>Retains subscriptions while the selected parent route is unchanged.</summary>
+    private void RefreshRelativeScopes()
+    {
+        if (HasCurrentRelativeScopes())
+        {
+            return;
+        }
+
+        ClearRelativeScopes();
+        _relativeScopes ??= [];
+        _relativeContext ??= new(this);
+        for (DependencyObject? element = _target; element is not null; element = RelativeParent(element))
+        {
+            if (element is not FrameworkElement framework)
+            {
+                continue;
+            }
+
+            _relativeScopes.Add(framework);
+            framework.NameScopeParentChanged += _relativeContext.ParentChanged;
+        }
+    }
+
+    /// <summary>Checks parent identities without allocating a replacement route.</summary>
+    /// <returns>Whether every existing parent observer remains current.</returns>
+    private bool HasCurrentRelativeScopes()
+    {
+        var index = 0;
+        var unchanged = _relativeScopes is not null;
+        for (DependencyObject? element = _target; element is not null; element = RelativeParent(element))
+        {
+            if (element is FrameworkElement)
+            {
+                unchanged &= _relativeScopes is not null && index < _relativeScopes.Count && ReferenceEquals(_relativeScopes[index], element);
+                index++;
+            }
+        }
+
+        return unchanged && _relativeScopes?.Count == index;
+    }
+
+    /// <summary>Moves collection observation to the current item owner.</summary>
+    /// <param name="owner">The occurrence owner, or null to detach.</param>
+    private void SetRelativeItems(ItemsControl? owner)
+    {
+        if (ReferenceEquals(owner, _relativeItems))
+        {
+            return;
+        }
+
+        if (_relativeItems is not null)
+        {
+            _relativeContext!.ClearItemRegistration();
+        }
+
+        _relativeItems = owner;
+        if (owner is null)
+        {
+            return;
+        }
+
+        _relativeContext ??= new(this);
+        _relativeContext.SetItemRegistration(owner.RegisterRelativeSource(_relativeContext.ParentChanged));
+    }
+
+    /// <summary>Detaches every observer on the preceding parent route.</summary>
+    private void ClearRelativeScopes()
+    {
+        if (_relativeScopes is null)
+        {
+            return;
+        }
+
+        foreach (var element in _relativeScopes)
+        {
+            element.NameScopeParentChanged -= _relativeContext!.ParentChanged;
+        }
+
+        _relativeScopes.Clear();
+    }
+
+    /// <summary>Retires both parent and item occurrence subscriptions.</summary>
+    private void ClearRelativeSubscriptions()
+    {
+        _hasPreviousData = false;
+        SetRelativeItems(null);
+        ClearRelativeScopes();
+    }
+
+    /// <summary>Keeps an observed owner from retaining a detached binding target.</summary>
+    /// <param name="observer">The weakly observed binding source resolver.</param>
+    private sealed class RelativeContextSubscription(BindingValueObserver observer)
+    {
+        /// <summary>Does not let a long-lived owner retain a detached target.</summary>
+        private readonly WeakReference<BindingValueObserver> _observer = new(observer);
+
+        /// <summary>Retains only the currently owned occurrence subscription.</summary>
+        private ItemsControl.RelativeSourceRegistration? _itemRegistration;
+
+        /// <summary>Gets the latest accepted parent or occurrence invalidation revision.</summary>
+        internal ulong Revision { get; private set; }
+
+        /// <summary>Stores the identity captured by this occurrence subscription.</summary>
+        /// <param name="registration">The newly registered identity.</param>
+        internal void SetItemRegistration(ItemsControl.RelativeSourceRegistration registration) => _itemRegistration = registration;
+
+        /// <summary>Retires the current identity before any removal callbacks can run.</summary>
+        internal void ClearItemRegistration()
+        {
+            var registration = _itemRegistration;
+            _itemRegistration = null;
+            registration?.Dispose();
+        }
+
+        /// <summary>Refreshes the source after parent changes or item realization.</summary>
+        /// <param name="sender">The event producer.</param>
+        /// <param name="args">The context notification.</param>
+        internal void ParentChanged(object? sender, EventArgs args)
+        {
+            if (_observer.TryGetTarget(out var target))
+            {
+                Revision = unchecked(Revision + 1);
+                target.ContextChanged(sender, args);
+            }
+            else if (sender is FrameworkElement element)
+            {
+                element.NameScopeParentChanged -= ParentChanged;
+                if (element is ItemsControl)
+                {
+                    ClearItemRegistration();
+                }
+            }
+        }
+    }
+}

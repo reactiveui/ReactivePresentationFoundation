@@ -16,15 +16,17 @@ internal sealed partial class BindingValueObserver
         if (_binding.Source is { } source)
         {
             ClearNameSubscriptions();
+            ClearRelativeSubscriptions();
             return source;
         }
 
         if (string.IsNullOrEmpty(_binding.ElementName))
         {
             ClearNameSubscriptions();
-            return _binding.RelativeSource is null ? _target.DataContext : _target.TemplatedParent;
+            return ResolveRelativeSource();
         }
 
+        ClearRelativeSubscriptions();
         RefreshNameScopes();
         var owner = _target.TemplatedParent;
         for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
