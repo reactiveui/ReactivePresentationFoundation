@@ -1,0 +1,6 @@
+{
+  "result": "PASS",
+  "guardedFileCount": 63,
+  "changed": [],
+  "policy": "Read-only existing original21 and original4 tool sources/scopes/records; excludes bin/obj; no tool execution or product build."
+}

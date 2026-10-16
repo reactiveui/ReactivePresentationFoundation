@@ -1,0 +1,13 @@
+{
+  "profile": "xml",
+  "types": [
+    {
+      "type": "System.Xaml.XamlXmlReader",
+      "rows": 37
+    }
+  ],
+  "typeCount": 1,
+  "rowCount": 37,
+  "referenceVersion": "10.0.13",
+  "status": "Canonical metadata preparation; independent source and actual acceptance required per profile."
+}

@@ -1,0 +1,17 @@
+{
+  "profile": "both",
+  "types": [
+    {
+      "type": "System.Xaml.XamlXmlReader",
+      "rows": 37
+    },
+    {
+      "type": "System.Xaml.XamlObjectReader",
+      "rows": 21
+    }
+  ],
+  "typeCount": 2,
+  "rowCount": 58,
+  "referenceVersion": "10.0.13",
+  "status": "Canonical metadata preparation; independent source and actual acceptance required per profile."
+}
