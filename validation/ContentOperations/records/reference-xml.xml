@@ -1,0 +1,15 @@
+<members>
+  <member name="T:System.Windows.ContentOperations">
+    <summary>Provides static utility methods for getting or setting the position of a <see cref="T:System.Windows.ContentElement" /> in an element tree.</summary>
+  </member>
+  <member name="M:System.Windows.ContentOperations.GetParent(System.Windows.ContentElement)">
+    <summary>Gets the parent element of the specified <see cref="T:System.Windows.ContentElement" />.</summary>
+    <param name="reference">The <see cref="T:System.Windows.ContentElement" /> to get the parent from.</param>
+    <returns>The parent element in the current tree.</returns>
+  </member>
+  <member name="M:System.Windows.ContentOperations.SetParent(System.Windows.ContentElement,System.Windows.DependencyObject)">
+    <summary>Sets the parent element of the provided <see cref="T:System.Windows.ContentElement" />.</summary>
+    <param name="reference">The <see cref="T:System.Windows.ContentElement" /> to reparent.</param>
+    <param name="parent">The new parent element.</param>
+  </member>
+</members>

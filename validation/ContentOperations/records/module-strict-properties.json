@@ -1,0 +1,13 @@
+{
+  "Properties": {
+    "TargetFramework": "net10.0",
+    "Nullable": "enable",
+    "TreatWarningsAsErrors": "true",
+    "AnalysisLevel": "latest",
+    "AnalysisMode": "Recommended",
+    "EnforceCodeStyleInBuild": "true",
+    "GenerateDocumentationFile": "true",
+    "DirectoryBuildPropsPath": "/workspace/ReactivePresentationFoundation/validation/ContentOperations/Directory.Build.props",
+    "DirectoryBuildTargetsPath": "/workspace/ReactivePresentationFoundation/validation/ContentOperations/Directory.Build.targets"
+  }
+}

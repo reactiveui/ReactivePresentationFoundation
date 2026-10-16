@@ -4,4 +4,21 @@
 namespace System.Windows;
 
 /// <summary>Provides dependency properties for nonvisual content.</summary>
-public class ContentElement : DependencyObject;
+public class ContentElement : DependencyObject
+{
+    /// <summary>Gets or sets the nonvisual parent association owned by this element.</summary>
+    internal DependencyObject? ContentParent
+    {
+        get
+        {
+            VerifyAccess();
+            return field;
+        }
+
+        set
+        {
+            VerifyAccess();
+            field = value;
+        }
+    }
+}

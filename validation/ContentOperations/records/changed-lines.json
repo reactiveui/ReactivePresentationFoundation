@@ -1,0 +1,6 @@
+{
+  "files": [
+    { "path": "src/RPF.PresentationCore/ContentElement.cs", "ranges": [{ "start": 7, "end": 24 }] },
+    { "path": "src/RPF.PresentationCore/ContentOperations.cs", "ranges": null }
+  ]
+}

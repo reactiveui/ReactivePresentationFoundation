@@ -1,0 +1,51 @@
+{
+  "FullName": "System.Windows.ContentOperations",
+  "flags": "Public, Abstract, Sealed, BeforeFieldInit",
+  "baseType": "System.Object",
+  "attributes": [],
+  "constructors": [],
+  "methods": [
+    {
+      "Name": "GetParent",
+      "flags": "Public, Static, HideBySig",
+      "returnType": "System.Windows.DependencyObject",
+      "returnReadNullability": "Unknown",
+      "returnWriteNullability": "Unknown",
+      "parameters": [
+        {
+          "Name": "reference",
+          "type": "System.Windows.ContentElement",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "readNullability": "Unknown",
+          "writeNullability": "Unknown"
+        }
+      ]
+    },
+    {
+      "Name": "SetParent",
+      "flags": "Public, Static, HideBySig",
+      "returnType": "System.Void",
+      "returnReadNullability": "NotNull",
+      "returnWriteNullability": "NotNull",
+      "parameters": [
+        {
+          "Name": "reference",
+          "type": "System.Windows.ContentElement",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "readNullability": "Unknown",
+          "writeNullability": "Unknown"
+        },
+        {
+          "Name": "parent",
+          "type": "System.Windows.DependencyObject",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "readNullability": "Unknown",
+          "writeNullability": "Unknown"
+        }
+      ]
+    }
+  ]
+}
