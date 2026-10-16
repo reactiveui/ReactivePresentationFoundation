@@ -46,3 +46,8 @@ These are historical results for the product and dependencies pinned in
 They establish the selected nullable source contract and unchanged RPF wrapper
 behavior, not official runtime resource-lookup parity or blanket parity of the
 current repository.
+
+The subsequent runtime change in `68ad1228` is documented in
+[Resource lookup failures and stored null values](resource-reference-exception.md).
+It replaces the missing-key exception and distinguishes stored null from absence;
+the unchanged-body and coverage claims above remain specific to `fc87692a`.
