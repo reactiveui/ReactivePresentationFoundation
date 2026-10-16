@@ -4,7 +4,8 @@
 namespace System.Windows;
 
 /// <summary>Specifies whether an element participates in rendering and layout.</summary>
-public enum Visibility
+[Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST2313", Justification = "Canonical WPF Visibility metadata requires byte storage for API and binary compatibility.")]
+public enum Visibility : byte
 {
     /// <summary>Renders the element and reserves layout space.</summary>
     Visible = 0,

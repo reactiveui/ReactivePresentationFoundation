@@ -26,7 +26,7 @@ public sealed class VisibilityTests
         await Assert.That(hiddenSize).IsEqualTo(new(Extent, Extent));
         await Assert.That(child.DesiredSize).IsEqualTo(new(Extent, Extent + (Margin * Sides)));
         await Assert.That(child.VisualParent).IsSameReferenceAs(parent);
-        await Assert.That(() => child.Visibility = (Visibility)int.MaxValue).Throws<ArgumentException>();
+        await Assert.That(() => child.Visibility = (Visibility)byte.MaxValue).Throws<ArgumentException>();
     }
 
     /// <summary>Hidden ancestry rejects keyboard focus without changing child focusability.</summary>

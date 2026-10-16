@@ -1,0 +1,65 @@
+{
+  "source": "/workspace/ReactivePresentationFoundation/artifacts/visibility-enum-composed-v5/actor/PresentationCore.dll",
+  "sha256": "3BA76213654C0D961EB6CC54B8C616A9B26D219B01E32CD1E930DB1C4C0403DA",
+  "contract": {
+    "name": "System.Windows.Visibility",
+    "flags": "Public, Sealed",
+    "baseType": "System.Enum",
+    "customAttributes": [],
+    "fields": [
+      {
+        "name": "value__",
+        "flags": "Public, SpecialName, RTSpecialName",
+        "signature": {
+          "kind": "Field",
+          "type": "System.Byte"
+        },
+        "customAttributes": [],
+        "constant": null
+      },
+      {
+        "name": "Visible",
+        "flags": "Public, Static, Literal, HasDefault",
+        "signature": {
+          "kind": "Field",
+          "type": "System.Windows.Visibility"
+        },
+        "customAttributes": [],
+        "constant": {
+          "type": "Byte",
+          "blob": "00"
+        }
+      },
+      {
+        "name": "Hidden",
+        "flags": "Public, Static, Literal, HasDefault",
+        "signature": {
+          "kind": "Field",
+          "type": "System.Windows.Visibility"
+        },
+        "customAttributes": [],
+        "constant": {
+          "type": "Byte",
+          "blob": "01"
+        }
+      },
+      {
+        "name": "Collapsed",
+        "flags": "Public, Static, Literal, HasDefault",
+        "signature": {
+          "kind": "Field",
+          "type": "System.Windows.Visibility"
+        },
+        "customAttributes": [],
+        "constant": {
+          "type": "Byte",
+          "blob": "02"
+        }
+      }
+    ],
+    "interfaces": [],
+    "publicDeclaredMethodCount": 0,
+    "declaredPropertyCount": 0,
+    "declaredEventCount": 0
+  }
+}
