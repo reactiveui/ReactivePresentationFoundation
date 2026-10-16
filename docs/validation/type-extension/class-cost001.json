@@ -1,0 +1,78 @@
+{
+  "framework": ".NET 10.0.12",
+  "rows": [
+    {
+      "mode": "positive-object",
+      "iterations": 16384,
+      "bytes": 393216,
+      "bytesPerOperation": 24,
+      "elapsedTicks": 3074297,
+      "serviceCalls": 0,
+      "resolverCalls": 0
+    },
+    {
+      "mode": "constructor-default",
+      "iterations": 16384,
+      "bytes": 524288,
+      "bytesPerOperation": 32,
+      "elapsedTicks": 2322723,
+      "serviceCalls": 0,
+      "resolverCalls": 0
+    },
+    {
+      "mode": "constructor-type",
+      "iterations": 16384,
+      "bytes": 524288,
+      "bytesPerOperation": 32,
+      "elapsedTicks": 1531350,
+      "serviceCalls": 0,
+      "resolverCalls": 0
+    },
+    {
+      "mode": "constructor-name",
+      "iterations": 16384,
+      "bytes": 524288,
+      "bytesPerOperation": 32,
+      "elapsedTicks": 985368,
+      "serviceCalls": 0,
+      "resolverCalls": 0
+    },
+    {
+      "mode": "cached-Type-getter",
+      "iterations": 16384,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 91882,
+      "serviceCalls": 0,
+      "resolverCalls": 0
+    },
+    {
+      "mode": "direct-ProvideValue",
+      "iterations": 16384,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 95758,
+      "serviceCalls": 0,
+      "resolverCalls": 0
+    },
+    {
+      "mode": "cached-ProvideValue",
+      "iterations": 16384,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 95762,
+      "serviceCalls": 0,
+      "resolverCalls": 0
+    },
+    {
+      "mode": "reset-and-resolve",
+      "iterations": 16384,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 382918,
+      "serviceCalls": 16384,
+      "resolverCalls": 16384
+    }
+  ],
+  "scope": "One fixed genuine-reference typed actor. Synchronous thread allocation counters; CPU ticks diagnostic only. Class absent before is a real TypeLoad result, not an allocation baseline."
+}

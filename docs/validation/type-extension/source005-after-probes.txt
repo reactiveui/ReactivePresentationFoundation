@@ -1,0 +1,13 @@
+/dev/shm/rpf-type-extension-current-binding/repository/src/RPF.System.Xaml/Markup/TypeExtension.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/src/RPF.System.Xaml/Markup/TypeExtensionConverter.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/src/RPF.System.Xaml/Markup/MarkupExtension.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.Callbacks.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.Converter.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.ConverterHelpers.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.ConverterOperations.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.ConverterOwnership.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.Helpers.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.Ownership.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.Services.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.State.cs: OK
+/dev/shm/rpf-type-extension-current-binding/repository/tests/RPF.WindowsBase.Tests/TypeExtensionPolicyTests.cs: OK
