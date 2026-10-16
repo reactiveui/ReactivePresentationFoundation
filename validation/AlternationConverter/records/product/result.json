@@ -1,0 +1,14 @@
+{
+  "actualActor": "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor",
+  "actualPresentationFrameworkSha256": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+  "actualPresentationFrameworkMvid": "c5f4d77c-1cc4-4f1f-962f-207c985eb545",
+  "canonicalPublicMetadataAndNullability": "exact match; metadata.diff empty",
+  "genuineOracleRows": 123,
+  "oracleComparison": "exact match after selecting rows; sentinel input/result labels are normalized by ReferenceEquals against each assembly's public DependencyProperty.UnsetValue, preserving sameReference observations",
+  "unchangedCanonicalCaller": "marker41 before and after collection; same frozen caller bytes as official runtime execution; actual WindowsBase facade and RPF.WindowsBase implementation observed in private ALC",
+  "focusedTests": "1/1 pass under coverage and1/1 plain after verified collector restoration",
+  "wholeNewProductFileCoverage": "9/9 executable lines and6/6 branches,100% each; no line ranges, exclusions, source-linked product or merged reports",
+  "collector": "Prelaunch actor and test-copy PF DLL/PDB bytes identical. All focused DLL/PDB hashes restored after collector, plus source actor PF DLL/PDB unchanged. coverage-tests.json and plain-tests.json contain loaded test-copy path and MVID; byte pins and source actor hashes retained separately. Instrumentation temporarily changes copied bytes during collection.",
+  "replay": "validation/AlternationConverter/run-product.sh artifacts/presentation-converters-composed-v5/actor artifacts/alternation-converter-v5/fresh-review",
+  "compressedCoverage": "coverage.cobertura.xml.gz is the exact retained unfiltered raw report compressed with gzip -n; decompress to a fresh output and pass it with the whole AlternationConverter.cs file to ChangedCodeCoverage net11.0 helper"
+}

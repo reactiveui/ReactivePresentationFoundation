@@ -1,0 +1,116 @@
+[
+  {
+    "FullName": "System.Windows.Controls.AlternationConverter",
+    "Assembly": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Interfaces": [
+      "System.Windows.Data.IValueConverter"
+    ],
+    "Flags": "Public, BeforeFieldInit",
+    "Base": "System.Object",
+    "Attributes": [
+      "System.Windows.Markup.ContentPropertyAttribute|System.String:Values"
+    ],
+    "Members": [
+      {
+        "Name": "get_Values",
+        "Kind": "Method",
+        "Declaration": "System.Collections.IList get_Values()",
+        "Flags": "Public, HideBySig, SpecialName",
+        "Nullable": null,
+        "ReturnNullable": "Unknown",
+        "Attributes": [],
+        "Parameters": []
+      },
+      {
+        "Name": "Convert",
+        "Kind": "Method",
+        "Declaration": "System.Object Convert(System.Object, System.Type, System.Object, System.Globalization.CultureInfo)",
+        "Flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "Nullable": null,
+        "ReturnNullable": "Unknown",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "o",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          },
+          {
+            "Name": "targetType",
+            "Type": "System.Type",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          },
+          {
+            "Name": "parameter",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          },
+          {
+            "Name": "culture",
+            "Type": "System.Globalization.CultureInfo",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          }
+        ]
+      },
+      {
+        "Name": "ConvertBack",
+        "Kind": "Method",
+        "Declaration": "System.Object ConvertBack(System.Object, System.Type, System.Object, System.Globalization.CultureInfo)",
+        "Flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "Nullable": null,
+        "ReturnNullable": "Unknown",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "o",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          },
+          {
+            "Name": "targetType",
+            "Type": "System.Type",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          },
+          {
+            "Name": "parameter",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          },
+          {
+            "Name": "culture",
+            "Type": "System.Globalization.CultureInfo",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          }
+        ]
+      },
+      {
+        "Name": ".ctor",
+        "Kind": "Constructor",
+        "Declaration": "System.Void .ctor()",
+        "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "Nullable": null,
+        "ReturnNullable": null,
+        "Attributes": [],
+        "Parameters": []
+      },
+      {
+        "Name": "Values",
+        "Kind": "Property",
+        "Declaration": "System.Collections.IList Values",
+        "Flags": null,
+        "Nullable": "Unknown",
+        "ReturnNullable": null,
+        "Attributes": [],
+        "Parameters": []
+      }
+    ]
+  }
+]

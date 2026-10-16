@@ -1,0 +1,17 @@
+{
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationCore.dll": "3ba76213654c0d961eb6cc54b8c616a9b26d219b01e32cd1e930db1c4c0403da",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationFramework.dll": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/RPF.Core.dll": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/RPF.WindowsBase.dll": "7af3dc6a294d6847e1f12ba268f66a3bd2fcac14c01815c753ff1574fe966ae1",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/System.Xaml.dll": "dc8708f2c1ea4ef6658edc2bbb450acb9f270a98b5b4718fa1aeafa9c3cb8aa7",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/WindowsBase.dll": "86d935f114abb30eb76c752db16becd669e93e1b597505b281e0036121f1b686",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationCore.pdb": "d6b52b6c7900379d1541269856f47135d95fa5d4a75710c15256ab17b392b46d",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationFramework.pdb": "a92891b0cc7381c5bd0258a3c25ee6a17f26d0187c9c1d6c94ab14d5eae376d7",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/RPF.Core.pdb": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/RPF.WindowsBase.pdb": "c8c1633c749c14a930f2407aa6a6618189e8ef3e63a000a2175d660a1144e304",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/System.Xaml.pdb": "d70b19bdb2d08e339fb1af9df8d06dc102df9c69a8b6f84c50044daea2019493",
+  "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/WindowsBase.pdb": "062c502fd7d96640d333cf1eac59bf2eae4d18b080cb4ca54ab500681d8c437f",
+  "/workspace/ReactivePresentationFoundation/validation/AlternationConverter/Caller/bin/Release/net10.0/Caller.dll": "6723002080b46ab6438a2a05d4fb722f7f5b470ff3ddee1e1d1e1bdbd6ae3359",
+  "/workspace/ReactivePresentationFoundation/validation/AlternationConverter/Probe/bin/Release/net10.0/Probe.dll": "49b2d30610e0b33cde1e1b05b78050dfe95d2b695405b31d02ce0aad8ee372f5",
+  "/workspace/ReactivePresentationFoundation/validation/AlternationConverter/Host/bin/Release/net10.0/Host.dll": "982bd19667cc940c11af2e0a1ac5bbd1a1b80528559e8ba19be2f7f15c6c636a"
+}
