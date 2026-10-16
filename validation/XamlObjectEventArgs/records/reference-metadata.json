@@ -1,0 +1,396 @@
+{
+  "scope": "Selected public reference metadata only; no Microsoft method bodies or target execution.",
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+    "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f"
+  },
+  "contractSha256": "43cdde17bb20f1e6788c9c6db9d42deed251e12b6999edda7e7a9901161cc181",
+  "types": [
+    {
+      "name": "System.Xaml.XamlObjectEventArgs",
+      "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "flags": "Public, BeforeFieldInit",
+      "IsAbstract": false,
+      "IsSealed": false,
+      "baseType": "System.EventArgs, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "interfaces": [],
+      "attributes": [],
+      "fields": [],
+      "events": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "declaringType": "System.Xaml.XamlObjectEventArgs",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "instance",
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_ElementLineNumber",
+          "declaringType": "System.Xaml.XamlObjectEventArgs",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_ElementLinePosition",
+          "declaringType": "System.Xaml.XamlObjectEventArgs",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_Instance",
+          "declaringType": "System.Xaml.XamlObjectEventArgs",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_SourceBamlUri",
+          "declaringType": "System.Xaml.XamlObjectEventArgs",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Uri, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Uri, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "ElementLineNumber",
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_ElementLineNumber",
+            "declaringType": "System.Xaml.XamlObjectEventArgs",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "Name": "ElementLinePosition",
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_ElementLinePosition",
+            "declaringType": "System.Xaml.XamlObjectEventArgs",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "Name": "Instance",
+          "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_Instance",
+            "declaringType": "System.Xaml.XamlObjectEventArgs",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "Name": "SourceBamlUri",
+          "type": "System.Uri, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Uri, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_SourceBamlUri",
+            "declaringType": "System.Xaml.XamlObjectEventArgs",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Uri, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Uri, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        }
+      ]
+    }
+  ]
+}
