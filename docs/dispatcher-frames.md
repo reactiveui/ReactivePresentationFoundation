@@ -77,8 +77,9 @@ geometry slices, with its executed products pinned by actor hashes. The nine
 frame tests remain separately reproducible through the isolated module.
 
 This is a managed queue implementation. Native Windows message dispatch, COM
-message pumping, automatic synchronization-context installation, dispatcher
-processing-disable scopes, hooks, and native
-Windows/macOS comparison remain open. No complete dispatcher parity claim is
-made. The implementation is independently authored from public contracts and
-RPF's existing queue and wait machinery; no Microsoft implementation was copied.
+message pumping, automatic synchronization-context installation, hooks, and
+native Windows/macOS comparison remain open. Managed processing-disable scopes
+are documented in [Dispatcher processing scopes](dispatcher-processing.md).
+No complete dispatcher parity claim is made. The implementation is
+independently authored from public contracts and RPF's existing queue and wait
+machinery; no Microsoft implementation was copied.

@@ -60,3 +60,6 @@ or dispatcher parity claim.
 
 [Explicit dispatcher frames](dispatcher-frames.md) are delivered separately; their
 managed loop does not provide native handle-wait or COM pumping integration.
+Owner-thread scopes that suppress managed dispatcher processing are documented
+in [Dispatcher processing scopes](dispatcher-processing.md). Their managed
+guards do not add native message pumping or COM integration to this context.
