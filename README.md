@@ -53,6 +53,10 @@ Recent upstream contracts include [HeaderedContentControl layout](docs/guides/he
 
 This README is the canonical entry point. The [complete guide index](docs/consumer/README.md) links task-focused instructions and the existing detailed contracts, validation receipts and samples.
 
+[Computed header state](docs/guides/headered-content-computed-flag.md) repairs a reentry case in `HeaderedContentControl`: clearing `Header` during a mutation or getter callback now leaves `HasHeader` false. The public API and subclassing hooks are preserved; broader header representation and template reentry remain documented work.
+
+[ArrayExtension](docs/array-extension.md) adds the canonical extensible array markup API, stable mutable items and fresh typed results. Its 27 focused tests and 45 managed public behavior comparisons pass; the shared Linux regression with the header fix passes 2,688 cases. Warmed item-list reads allocate zero bytes in the local probe. Automatic XAML reader integration and native Windows/macOS validation remain separate work.
+
 | Task | Guide |
 | --- | --- |
 | Start an app or switch an existing WPF app/library SDK | [Getting started and migration](docs/consumer/getting-started.md) |

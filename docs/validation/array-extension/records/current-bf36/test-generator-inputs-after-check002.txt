@@ -1,0 +1,5 @@
+/dev/shm/rpf-array-wb-current-bf36/repository/schema/current-changing-test-event-source.cs.template: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/Directory.Build.targets: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tools/GenerateWpfEventApi.cs: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/schema/wpf-events.json: OK

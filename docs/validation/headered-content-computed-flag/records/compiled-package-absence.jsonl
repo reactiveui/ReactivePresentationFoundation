@@ -1,0 +1,20 @@
+{
+  "role": "WB",
+  "project": "/dev/shm/rpf-hcc-computed-flag-final-icv/repo/src/RPF.WindowsBase/RPF.WindowsBase.csproj",
+  "TmdsPresent": false
+}
+{
+  "role": "PF",
+  "project": "/dev/shm/rpf-hcc-computed-flag-final-icv/repo/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj",
+  "TmdsPresent": false
+}
+{
+  "role": "WBActor",
+  "project": "/dev/shm/rpf-hcc-computed-flag-final-icv/repo/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj",
+  "TmdsPresent": false
+}
+{
+  "role": "PFActor",
+  "project": "/dev/shm/rpf-hcc-computed-flag-final-icv/repo/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj",
+  "TmdsPresent": false
+}

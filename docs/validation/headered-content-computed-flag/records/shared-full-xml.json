@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "total": 2687,
+  "rows": [
+    {
+      "path": "/dev/shm/rpf-array-extension-implementation/final-shared003/runs/WindowsBase/results.trx",
+      "sha256": "3c702f2c58f12e3230c80852dea33ecb74ed943e9e7155f46b2757a855ac209a",
+      "total": 637,
+      "counters": {
+        "total": 637,
+        "executed": 637,
+        "passed": 637,
+        "failed": 0,
+        "error": 0,
+        "timeout": 0,
+        "aborted": 0,
+        "inconclusive": 0,
+        "passedButRunAborted": 0,
+        "notRunnable": 0,
+        "notExecuted": 0,
+        "disconnected": 0,
+        "warning": 0,
+        "completed": 0,
+        "inProgress": 0,
+        "pending": 0
+      },
+      "resultRows": 637,
+      "valid": true
+    },
+    {
+      "path": "/dev/shm/rpf-array-extension-implementation/final-shared003/runs/Presentation/results.trx",
+      "sha256": "3f8ba035dcbe218f18bb2f9d5895db9ac8a89bad17de4c917346e9b8813f0750",
+      "total": 1875,
+      "counters": {
+        "total": 1875,
+        "executed": 1875,
+        "passed": 1875,
+        "failed": 0,
+        "error": 0,
+        "timeout": 0,
+        "aborted": 0,
+        "inconclusive": 0,
+        "passedButRunAborted": 0,
+        "notRunnable": 0,
+        "notExecuted": 0,
+        "disconnected": 0,
+        "warning": 0,
+        "completed": 0,
+        "inProgress": 0,
+        "pending": 0
+      },
+      "resultRows": 1875,
+      "valid": true
+    },
+    {
+      "path": "/dev/shm/rpf-array-extension-implementation/final-shared003/runs/Wpf.Skia/results.trx",
+      "sha256": "0edbf48f6baa707bc5f4c238a5d4f0f2367f2b8d175e26dbed3815ffe9529f2d",
+      "total": 175,
+      "counters": {
+        "total": 175,
+        "executed": 175,
+        "passed": 175,
+        "failed": 0,
+        "error": 0,
+        "timeout": 0,
+        "aborted": 0,
+        "inconclusive": 0,
+        "passedButRunAborted": 0,
+        "notRunnable": 0,
+        "notExecuted": 0,
+        "disconnected": 0,
+        "warning": 0,
+        "completed": 0,
+        "inProgress": 0,
+        "pending": 0
+      },
+      "resultRows": 175,
+      "valid": true
+    }
+  ]
+}
