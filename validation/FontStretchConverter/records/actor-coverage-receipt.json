@@ -1,0 +1,164 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/validation/FontStretchConverter/records/actor-coverage.cobertura.xml",
+  "reportSha256": "81634EFEFA1D7F965FED8E98B11C5CA7D150D2558B8B68E85D2929C55C16D59A",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 23,
+    "total": 23,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 24,
+    "total": 24,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontStretchConverter.cs",
+      "sourceSha256": "5A5A1936C31AB6AA5005C4AAB6CD492A02076254B2CAE7AC890DE0D91E5E7813",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 19,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 24,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 27,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 34,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 36,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 39,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 41,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 44,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 45,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 47,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 50,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 56,
+          "covered": true,
+          "coveredBranches": 4,
+          "totalBranches": 4
+        },
+        {
+          "number": 58,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 60,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 63,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 65,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 69,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 77,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 79,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 82,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 84,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 86,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 90,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

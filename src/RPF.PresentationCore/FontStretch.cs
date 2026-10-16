@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Describes an OpenType font width.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.FontStretchConverter")]
 public readonly record struct FontStretch
 {
     /// <summary>Defines the regular OpenType width.</summary>
