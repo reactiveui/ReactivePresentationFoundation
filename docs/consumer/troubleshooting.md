@@ -13,6 +13,7 @@
 | `RPF0002` Windows Forms interop warning | Remove or isolate Windows Forms dependencies on the portable path |
 | `RPF0004` compatibility notice | Informational preview notice; inspect actual unsupported-XAML errors and missing APIs |
 | Unsupported XAML or binding option | Follow the file/line diagnostic, compare the implemented subset and adapt/isolate the feature |
+| XAML exception includes a line or position | Use the coordinates to inspect the markup source; see the [XamlException contract and message behavior](../xaml-exception.md) |
 | Generated members unavailable in an editor | Build once; subsequent design-time evaluation includes generated members |
 | Native window/render library missing | Use a package set with the target RID's assets; local partial packages may lack other architectures |
 | Text renders boxes or Linux font setup fails | Install suitable fonts or set `RPF_FONT_PATH`; fallback can only display glyphs covered by installed candidate fonts |
