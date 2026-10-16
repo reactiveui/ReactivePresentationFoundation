@@ -1,0 +1,17 @@
+/dev/shm/rpf-array-extension-implementation/generator-bf36/tool/GenerateWpfEventApi: OK
+/dev/shm/rpf-array-extension-implementation/generator-bf36/tool/GenerateWpfEventApi.deps.json: OK
+/dev/shm/rpf-array-extension-implementation/generator-bf36/tool/GenerateWpfEventApi.dll: OK
+/dev/shm/rpf-array-extension-implementation/generator-bf36/tool/GenerateWpfEventApi.pdb: OK
+/dev/shm/rpf-array-extension-implementation/generator-bf36/tool/GenerateWpfEventApi.runtimeconfig.dev.json: OK
+/dev/shm/rpf-array-extension-implementation/generator-bf36/tool/GenerateWpfEventApi.runtimeconfig.json: OK
+/dev/shm/rpf-array-extension-implementation/generator-bf36/tool/GenerateWpfEventApi.xml: OK
+/dev/shm/rpf-array-extension-implementation/repository/artifacts/generators/RPF.System.Xaml/Release/net10.0/GenerateWpfEventApi.cs: OK
+/dev/shm/rpf-array-extension-implementation/repository/tools/GenerateWpfEventApi.cs: OK
+/workspace/ReactivePresentationFoundation/tools/GenerateWpfEventApi.cs: OK
+/dev/shm/rpf-array-extension-implementation/repository/schema/wpf-events.json: OK
+/dev/shm/rpf-array-extension-implementation/repository/schema/markup-extension-return-type.cs.template: OK
+/dev/shm/rpf-array-extension-implementation/repository/schema/value-serializer.cs.template: OK
+/workspace/ReactivePresentationFoundation/schema/wpf-events.json: OK
+/workspace/ReactivePresentationFoundation/schema/markup-extension-return-type.cs.template: OK
+/workspace/ReactivePresentationFoundation/schema/value-serializer.cs.template: OK
+/dev/shm/rpf-array-extension-implementation/repository/src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs: OK

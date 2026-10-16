@@ -1,0 +1,8 @@
+?? src/RPF.System.Xaml/Markup/ArrayExtension.cs
+?? tests/RPF.WindowsBase.Tests/ArrayExtensionTests.Callbacks.cs
+?? tests/RPF.WindowsBase.Tests/ArrayExtensionTests.Helpers.cs
+?? tests/RPF.WindowsBase.Tests/ArrayExtensionTests.Lifetime.cs
+?? tests/RPF.WindowsBase.Tests/ArrayExtensionTests.cs
+?? tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Access.cs
+?? tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Helpers.cs
+?? tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.cs

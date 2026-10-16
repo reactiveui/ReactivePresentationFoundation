@@ -1,0 +1,7 @@
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/ArrayExtensionTests.Callbacks.cs: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/ArrayExtensionTests.Helpers.cs: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/ArrayExtensionTests.Lifetime.cs: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/ArrayExtensionTests.cs: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Access.cs: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.Helpers.cs: OK
+/dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/DerivedReadOnlyBooleanTests.cs: OK

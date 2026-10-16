@@ -1,0 +1,340 @@
+{
+  "passed": true,
+  "before": "51f083e3eec556b88547f16f4d97fce6d009d87a5edb85a60340d20d07901edb",
+  "after": "74114f0c96476e6e35a1e57b08e1cef06ee01389a69e4ee1b99dad8b3270d680",
+  "reference": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+  "counts": {
+    "types": 34,
+    "methods": 112,
+    "bodies": 84,
+    "fields": 18,
+    "properties": 21,
+    "events": 0
+  },
+  "additions": [
+    "System.Windows.Markup.ArrayExtension"
+  ],
+  "canonical": [
+    {
+      "name": "System.Windows.Markup.ArrayExtension",
+      "rawReferenceClassAttributesEqual": false,
+      "referenceDeclaredShapeEqual": true,
+      "type": {
+        "Name": "System.Windows.Markup.ArrayExtension",
+        "Flags": "Public, BeforeFieldInit",
+        "Base": "System.Windows.Markup.MarkupExtension",
+        "Attrs": [
+          "System.Runtime.CompilerServices.TypeForwardedFromAttribute:01005850726573656e746174696f6e4672616d65776f726b2c2056657273696f6e3d332e352e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350000",
+          "System.Windows.Markup.ContentPropertyAttribute:0100054974656d730000",
+          "System.Windows.Markup.MarkupExtensionReturnTypeAttribute:01006053797374656d2e41727261792c2053797374656d2e52756e74696d652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d623033663566376631316435306133610000"
+        ],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fields": [
+        {
+          "Name": "System.Type System.Windows.Markup.ArrayExtension::_type",
+          "Type": "System.Type",
+          "Flags": "Private",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": [
+            "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+          ]
+        },
+        {
+          "Name": "System.Collections.ArrayList System.Windows.Markup.ArrayExtension::_items",
+          "Type": "System.Collections.ArrayList",
+          "Flags": "Private",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": [
+            "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "Name": "System.Void System.Windows.Markup.ArrayExtension::.ctor()",
+          "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Markup.ArrayExtension::.ctor(System.Array)",
+          "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "elements",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Array",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Markup.ArrayExtension::.ctor(System.Type)",
+          "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "arrayType",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Type",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Type System.Windows.Markup.ArrayExtension::get_Type()",
+          "Flags": "Public, HideBySig, SpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Type",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Markup.ArrayExtension::set_Type(System.Type)",
+          "Flags": "Public, HideBySig, SpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "value",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Type",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Collections.IList System.Windows.Markup.ArrayExtension::get_Items()",
+          "Flags": "Public, HideBySig, SpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Collections.IList",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Markup.ArrayExtension::AddChild(System.Object)",
+          "Flags": "Public, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "value",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Object",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Markup.ArrayExtension::AddText(System.String)",
+          "Flags": "Public, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "text",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.String",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Object System.Windows.Markup.ArrayExtension::ProvideValue(System.IServiceProvider)",
+          "Flags": "Public, Virtual, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Object",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "serviceProvider",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.IServiceProvider",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "Type",
+          "Type": "System.Type",
+          "Flags": "None",
+          "Getter": "System.Type System.Windows.Markup.ArrayExtension::get_Type()",
+          "Setter": "System.Void System.Windows.Markup.ArrayExtension::set_Type(System.Type)",
+          "Attrs": [
+            "System.Windows.Markup.ConstructorArgumentAttribute:010004747970650000"
+          ],
+          "Parameters": []
+        },
+        {
+          "Name": "Items",
+          "Type": "System.Collections.IList",
+          "Flags": "None",
+          "Getter": "System.Collections.IList System.Windows.Markup.ArrayExtension::get_Items()",
+          "Setter": null,
+          "Attrs": [
+            "System.ComponentModel.DesignerSerializationVisibilityAttribute:0100020000000000"
+          ],
+          "Parameters": []
+        }
+      ]
+    }
+  ],
+  "runtimeAugmentations": [
+    {
+      "name": "System.Windows.Markup.ArrayExtension",
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.TypeForwardedFromAttribute",
+          "constructor": "System.Void System.Runtime.CompilerServices.TypeForwardedFromAttribute::.ctor(System.String)",
+          "arguments": [
+            {
+              "type": "System.String",
+              "value": "PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+            }
+          ],
+          "raw": "01005850726573656e746174696f6e4672616d65776f726b2c2056657273696f6e3d332e352e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350000"
+        }
+      ]
+    }
+  ],
+  "differences": [],
+  "scope": "All preexisting own SX member/field/property/event metadata and symbolic IL/locals/exception regions unchanged. Class attributes differ only by one exact ArrayExtension runtime forwarding history augmentation, verified separately from the public reference facade. No nullable normalization. Reference declaration order ignored by matching method/property names. Whole-reference class attribute equality intentionally false. Assembly attrs/MVID/PDB/version transport excluded. No Microsoft bodies read."
+}
