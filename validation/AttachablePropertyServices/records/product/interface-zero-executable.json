@@ -1,0 +1,36 @@
+{
+  "assemblyPath": "/workspace/ReactivePresentationFoundation/artifacts/attachable-properties-composed-v4/actor/System.Xaml.dll",
+  "assemblySha256": "fc6d65c79e88f21c0cad0d6fa49c64486688c2191b92b65ab06ab304834db895",
+  "pdbPath": "/workspace/ReactivePresentationFoundation/artifacts/attachable-properties-composed-v4/actor/System.Xaml.pdb",
+  "pdbSha256": "a96a200397152d7586e8ecb0e71cd69a8c0a461f4bcf8938796d55a572c6873d",
+  "type": "System.Xaml.IAttachedPropertyStore",
+  "methods": [
+    {
+      "name": "get_PropertyCount",
+      "rva": 0,
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName"
+    },
+    {
+      "name": "CopyPropertiesTo",
+      "rva": 0,
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+    },
+    {
+      "name": "RemoveProperty",
+      "rva": 0,
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+    },
+    {
+      "name": "SetProperty",
+      "rva": 0,
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+    },
+    {
+      "name": "TryGetProperty",
+      "rva": 0,
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+    }
+  ],
+  "executableSequencePoints": 0,
+  "coverage": "N/A: declaration-only interface; zero executable method bodies and portable-PDB sequence points."
+}

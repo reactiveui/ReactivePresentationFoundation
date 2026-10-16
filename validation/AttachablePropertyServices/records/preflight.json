@@ -1,0 +1,1459 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/validation/AttachablePropertyServices/SourceModule/bin/Release/net10.0/System.Xaml.dll",
+  "sha256": "35bb82b05699652e97af31b8432dcf1535ba1278a9c6a366d4913a6465b36b8e",
+  "rows": [
+    {
+      "name": "null/nullkey/count",
+      "result": 0,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/nullkey/get",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/nullkey/get-int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/nullkey/remove",
+      "result": false,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/nullkey/set",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/nullkey/get-after",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/nullkey/get-int-after",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/key/count",
+      "result": 0,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/key/get",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/key/get-int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/key/remove",
+      "result": false,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/key/set",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/key/get-after",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/key/get-int-after",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/null/-1",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/null/0",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/null/1",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/null/4",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/0/-1",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/0/0",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/0/1",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/0/4",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/1/-1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/1/0",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/1/1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/1/4",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/3/-1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/3/0",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/3/1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "null/copy/3/4",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/nullkey/count",
+      "result": 0,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/nullkey/get",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/nullkey/get-int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/nullkey/remove",
+      "result": false,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/nullkey/set",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "name"
+    },
+    {
+      "name": "plain/nullkey/get-after",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/nullkey/get-int-after",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/key/count",
+      "result": 0,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/key/get",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/key/get-int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/key/remove",
+      "result": false,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/key/set",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/key/get-after",
+      "result": {
+        "found": true,
+        "value": "text"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/key/get-int-after",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/copy/null/-1",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "array"
+    },
+    {
+      "name": "plain/copy/null/0",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "array"
+    },
+    {
+      "name": "plain/copy/null/1",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "array"
+    },
+    {
+      "name": "plain/copy/null/4",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "array"
+    },
+    {
+      "name": "plain/copy/0/-1",
+      "result": null,
+      "exception": "System.ArgumentOutOfRangeException",
+      "parameter": "index"
+    },
+    {
+      "name": "plain/copy/0/0",
+      "result": null,
+      "exception": "System.ArgumentException",
+      "parameter": null
+    },
+    {
+      "name": "plain/copy/0/1",
+      "result": null,
+      "exception": "System.ArgumentOutOfRangeException",
+      "parameter": "index"
+    },
+    {
+      "name": "plain/copy/0/4",
+      "result": null,
+      "exception": "System.ArgumentOutOfRangeException",
+      "parameter": "index"
+    },
+    {
+      "name": "plain/copy/1/-1",
+      "result": null,
+      "exception": "System.ArgumentOutOfRangeException",
+      "parameter": "index"
+    },
+    {
+      "name": "plain/copy/1/0",
+      "result": [
+        {
+          "key": "Value",
+          "Value": "text"
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/copy/1/1",
+      "result": null,
+      "exception": "System.ArgumentException",
+      "parameter": null
+    },
+    {
+      "name": "plain/copy/1/4",
+      "result": null,
+      "exception": "System.ArgumentOutOfRangeException",
+      "parameter": "index"
+    },
+    {
+      "name": "plain/copy/3/-1",
+      "result": null,
+      "exception": "System.ArgumentOutOfRangeException",
+      "parameter": "index"
+    },
+    {
+      "name": "plain/copy/3/0",
+      "result": [
+        {
+          "key": "Value",
+          "Value": "text"
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/copy/3/1",
+      "result": [
+        {
+          "key": "Value",
+          "Value": "text"
+        },
+        {
+          "key": "Value",
+          "Value": "text"
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "plain/copy/3/4",
+      "result": null,
+      "exception": "System.ArgumentOutOfRangeException",
+      "parameter": "index"
+    },
+    {
+      "name": "store/nullkey/count",
+      "result": 7,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/nullkey/get",
+      "result": {
+        "found": true,
+        "value": "custom"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/nullkey/get-int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/nullkey/remove",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/nullkey/set",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "name"
+    },
+    {
+      "name": "store/nullkey/get-after",
+      "result": {
+        "found": true,
+        "value": "custom"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/nullkey/get-int-after",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/key/count",
+      "result": 7,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/key/get",
+      "result": {
+        "found": true,
+        "value": "custom"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/key/get-int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/key/remove",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/key/set",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/key/get-after",
+      "result": {
+        "found": true,
+        "value": "custom"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/key/get-int-after",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/null/-1",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/null/0",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/null/1",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/null/4",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/0/-1",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/0/0",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/0/1",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/0/4",
+      "result": [],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/1/-1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/1/0",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/1/1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/1/4",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/3/-1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/3/0",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/3/1",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "store/copy/3/4",
+      "result": [
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        },
+        {
+          "key": null,
+          "Value": null
+        }
+      ],
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "calls": [
+        "count",
+        "get:",
+        "get:",
+        "remove:",
+        "get:",
+        "get:",
+        "count",
+        "get:Value",
+        "get:Value",
+        "remove:Value",
+        "set:Value:text",
+        "get:Value",
+        "get:Value",
+        "copy:null:-1",
+        "copy:null:0",
+        "copy:null:1",
+        "copy:null:4",
+        "copy:0:-1",
+        "copy:0:0",
+        "copy:0:1",
+        "copy:0:4",
+        "copy:1:-1",
+        "copy:1:0",
+        "copy:1:1",
+        "copy:1:4",
+        "copy:3:-1",
+        "copy:3:0",
+        "copy:3:1",
+        "copy:3:4"
+      ]
+    },
+    {
+      "name": "typed/null/object",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/null/string",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/null/int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/null/nullable",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/String/object",
+      "result": {
+        "found": true,
+        "value": "text"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/String/string",
+      "result": {
+        "found": true,
+        "value": "text"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/String/int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/String/nullable",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int32/object",
+      "result": {
+        "found": true,
+        "value": 23
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int32/string",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int32/int",
+      "result": {
+        "found": true,
+        "value": 23
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int32/nullable",
+      "result": {
+        "found": true,
+        "value": 23
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int16/object",
+      "result": {
+        "found": true,
+        "value": 3
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int16/string",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int16/int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "typed/Int16/nullable",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "fresh/null-get",
+      "result": false,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "fresh/null-remove",
+      "result": false,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "fresh/null-copy",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "populated/null-get",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "key"
+    },
+    {
+      "name": "populated/null-remove",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "key"
+    },
+    {
+      "name": "populated/null-copy",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "array"
+    },
+    {
+      "name": "removed/null-get",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "key"
+    },
+    {
+      "name": "removed/null-remove",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "key"
+    },
+    {
+      "name": "removed/null-copy",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "array"
+    },
+    {
+      "name": "outcome/False//object",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/False//int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/False/custom/object",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/False/custom/int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/False/4/object",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/False/4/int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/True//object",
+      "result": {
+        "found": false,
+        "value": null
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/True//int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/True/custom/object",
+      "result": {
+        "found": true,
+        "value": "custom"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/True/custom/int",
+      "result": {
+        "found": false,
+        "value": 0
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/True/4/object",
+      "result": {
+        "found": true,
+        "value": 4
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "outcome/True/4/int",
+      "result": {
+        "found": true,
+        "value": 4
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "provider/set",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "provider/count",
+      "result": 1,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "provider/get",
+      "result": {
+        "found": true,
+        "value": "attached"
+      },
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "provider/remove",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "fixture": "Store",
+      "interfaceMethods": [
+        {
+          "Name": "get_PropertyCount",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName"
+        },
+        {
+          "Name": "CopyPropertiesTo",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+        },
+        {
+          "Name": "RemoveProperty",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+        },
+        {
+          "Name": "SetProperty",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+        },
+        {
+          "Name": "TryGetProperty",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract"
+        }
+      ],
+      "implementationMethods": [
+        {
+          "Name": "get_PropertyCount",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName"
+        },
+        {
+          "Name": "CopyPropertiesTo",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+        },
+        {
+          "Name": "RemoveProperty",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+        },
+        {
+          "Name": "SetProperty",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+        },
+        {
+          "Name": "TryGetProperty",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+        }
+      ]
+    },
+    {
+      "declaration": "System.Xaml.AttachablePropertyServices",
+      "flags": "Public, Abstract, Sealed, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "CopyPropertiesTo",
+          "flags": "Public, Static, HideBySig",
+          "returns": "System.Void",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "instance",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "array",
+              "type": "System.Collections.Generic.KeyValuePair\u00602[System.Xaml.AttachableMemberIdentifier,System.Object][]",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "index",
+              "type": "System.Int32",
+              "flags": "None",
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetAttachedPropertyCount",
+          "flags": "Public, Static, HideBySig",
+          "returns": "System.Int32",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "instance",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "RemoveProperty",
+          "flags": "Public, Static, HideBySig",
+          "returns": "System.Boolean",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "instance",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "name",
+              "type": "System.Xaml.AttachableMemberIdentifier",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetProperty",
+          "flags": "Public, Static, HideBySig",
+          "returns": "System.Void",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "instance",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "name",
+              "type": "System.Xaml.AttachableMemberIdentifier",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "TryGetProperty",
+          "flags": "Public, Static, HideBySig",
+          "returns": "System.Boolean",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "instance",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "name",
+              "type": "System.Xaml.AttachableMemberIdentifier",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object\u0026",
+              "flags": "Out",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "TryGetProperty",
+          "flags": "Public, Static, HideBySig",
+          "returns": "System.Boolean",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "instance",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "name",
+              "type": "System.Xaml.AttachableMemberIdentifier",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "T\u0026",
+              "flags": "Out",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "declaration": "System.Xaml.IAttachedPropertyStore",
+      "flags": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "methods": [
+        {
+          "Name": "CopyPropertiesTo",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returns": "System.Void",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "array",
+              "type": "System.Collections.Generic.KeyValuePair\u00602[System.Xaml.AttachableMemberIdentifier,System.Object][]",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "index",
+              "type": "System.Int32",
+              "flags": "None",
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "get_PropertyCount",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+          "returns": "System.Int32",
+          "returnNrt": "NotNull",
+          "parameters": []
+        },
+        {
+          "Name": "RemoveProperty",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returns": "System.Boolean",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "attachableMemberIdentifier",
+              "type": "System.Xaml.AttachableMemberIdentifier",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetProperty",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returns": "System.Void",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "attachableMemberIdentifier",
+              "type": "System.Xaml.AttachableMemberIdentifier",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "TryGetProperty",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returns": "System.Boolean",
+          "returnNrt": "NotNull",
+          "parameters": [
+            {
+              "Name": "attachableMemberIdentifier",
+              "type": "System.Xaml.AttachableMemberIdentifier",
+              "flags": "None",
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object\u0026",
+              "flags": "Out",
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
