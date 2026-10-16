@@ -1,0 +1,37 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "callerSha256": "9153490237e5fc2d3ec4524b755ad50e93be23ca76790e3444d1f41cac7c7fef",
+  "rows": [
+    {
+      "name": "default",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "name": "copy",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "name": "copy-of-copy",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "name": "null-copy",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "Marker": "retained",
+      "baseCopyType": "System.Xaml.XamlWriterSettings",
+      "baseType": "System.Xaml.XamlWriterSettings",
+      "derivedCopyMarker": null,
+      "name": "inheritance",
+      "nullDerivedMarker": null
+    },
+    {
+      "baseCopyIsDistinct": true,
+      "baseCopyRetainsDerived": false,
+      "copyIsDistinct": true,
+      "defaultIsDistinct": true,
+      "name": "identity"
+    }
+  ]
+}

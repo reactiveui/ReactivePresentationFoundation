@@ -1,0 +1,42 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "identity": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/xaml-writer-settings-composed-v6/actor/System.Xaml.dll",
+    "mvid": "96ee672b-6c02-41f6-91b1-73c5f826584d"
+  },
+  "sha256": "42ff502ebfe282f3159a77b5badad6a6002f225900c7d0cd651debac4439daaf",
+  "callerSha256": "9153490237e5fc2d3ec4524b755ad50e93be23ca76790e3444d1f41cac7c7fef",
+  "rows": [
+    {
+      "name": "default",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "name": "copy",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "name": "copy-of-copy",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "name": "null-copy",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "name": "inheritance",
+      "baseType": "System.Xaml.XamlWriterSettings",
+      "Marker": "retained",
+      "baseCopyType": "System.Xaml.XamlWriterSettings",
+      "derivedCopyMarker": null,
+      "nullDerivedMarker": null
+    },
+    {
+      "name": "identity",
+      "copyIsDistinct": true,
+      "defaultIsDistinct": true,
+      "baseCopyIsDistinct": true,
+      "baseCopyRetainsDerived": false
+    }
+  ]
+}
