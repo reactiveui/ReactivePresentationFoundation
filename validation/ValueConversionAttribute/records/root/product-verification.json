@@ -1,0 +1,180 @@
+{
+  "buildOwnership": "Root produced actual PresentationFramework DLL/PDB; this tool performs validation/source-only builds only.",
+  "snapshot": "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor",
+  "pins": {
+    "product": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+    "pdb": "a92891b0cc7381c5bd0258a3c25ee6a17f26d0187c9c1d6c94ab14d5eae376d7",
+    "source": "70801e1df27868fce0726842f889521e9583bfe724fc387e35c50805cda33da2",
+    "caller": "184836aebc6c1a6e6c8b96be8e6f2e28d7d299d69e17a00efb92ee8c055c86ed",
+    "mvid": "c5f4d77c-1cc4-4f1f-962f-207c985eb545"
+  },
+  "oraclePins": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+    "sha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+    "mvid": "1448376b-42a6-4f5a-a823-636433cb698d",
+    "caller": "184836aebc6c1a6e6c8b96be8e6f2e28d7d299d69e17a00efb92ee8c055c86ed"
+  },
+  "prelaunch": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/FocusedTests/bin/Release/net10.0/PresentationFramework.dll",
+    "dll": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+    "pdb": "a92891b0cc7381c5bd0258a3c25ee6a17f26d0187c9c1d6c94ab14d5eae376d7",
+    "caller": "184836aebc6c1a6e6c8b96be8e6f2e28d7d299d69e17a00efb92ee8c055c86ed",
+    "mvid": "c5f4d77c-1cc4-4f1f-962f-207c985eb545"
+  },
+  "restored": {
+    "dll": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+    "pdb": "a92891b0cc7381c5bd0258a3c25ee6a17f26d0187c9c1d6c94ab14d5eae376d7",
+    "caller": "184836aebc6c1a6e6c8b96be8e6f2e28d7d299d69e17a00efb92ee8c055c86ed",
+    "restoredOriginalCopies": true
+  },
+  "invocations": [
+    {
+      "name": "genuine-caller-metadata",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/Metadata/bin/Release/net10.0/MetadataReader.dll",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/Probe/bin/Release/net10.0/ValueConversionAttribute.Genuine.dll"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "oracle",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/Probe/bin/Release/net10.0/Probe.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/oracle.json"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "metadata",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/Metadata/bin/Release/net10.0/MetadataReader.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationFramework.dll"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "probe",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/Probe/bin/Release/net10.0/Probe.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationFramework.dll",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/product-observations.json"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "compare",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/Compare/bin/Release/net10.0/Compare.dll",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/reference-metadata.json",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/product-metadata.json",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/oracle.json",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/product-observations.json"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "focused-build",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "build",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/FocusedTests",
+        "-c",
+        "Release",
+        "--no-restore",
+        "-t:Rebuild",
+        "-p:UseSharedCompilation=false",
+        "-p:ProductAssemblyPath=/workspace/ReactivePresentationFoundation/artifacts/presentation-converters-composed-v5/actor/PresentationFramework.dll"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "focused-coverage",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/FocusedTests/bin/Release/net10.0/FocusedTests.dll",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "coverage.cobertura.xml",
+        "--results-directory",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/coverage"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "focused-plain",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/FocusedTests/bin/Release/net10.0/FocusedTests.dll",
+        "--results-directory",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/plain"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    },
+    {
+      "name": "coverage-gate",
+      "executable": "/workspace/toolchains/dotnet/dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ChangedCodeCoverage/bin/Release/net11.0/ChangedCodeCoverage.dll",
+        "--source-root",
+        "/workspace/ReactivePresentationFoundation",
+        "--report",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/coverage/coverage.cobertura.xml",
+        "--receipt",
+        "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/records/product-coverage-receipt.json",
+        "--file",
+        "src/RPF.PresentationFramework/ValueConversionAttribute.cs"
+      ],
+      "exitCode": 0,
+      "environment": {
+        "COMPlus_ReadyToRun": "0",
+        "DOTNET_PROCESSOR_COUNT": "2"
+      }
+    }
+  ],
+  "sourceStillFrozen": true,
+  "originalSnapshotStillUnchanged": true,
+  "collectorRestoredPristineOutputBytes": true,
+  "canonicalReference": "Microsoft.WindowsDesktop.App.Ref 10.0.13",
+  "genuineOracle": "Unmodified official managed PresentationFramework 10.0.12, COMPlus_ReadyToRun=0; provenance validation/ResourceReferenceException/records/provenance.json",
+  "scope": "Entire ValueConversionAttribute.cs. Single unmerged report, no exclusions. Declaration-only content has no executable coverage denominator; zero reported branches are N/A."
+}

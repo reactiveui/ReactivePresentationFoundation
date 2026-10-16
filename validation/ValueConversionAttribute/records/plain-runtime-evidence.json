@@ -1,0 +1,8 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/FocusedTests/bin/Release/net10.0/PresentationFramework.dll",
+  "mvid": "c5f4d77c-1cc4-4f1f-962f-207c985eb545",
+  "loadedSha256": "bdc57d0f575742ada19dd80a814b1dfa4a059f0b2240750e8598ce13e2952c55",
+  "callerPath": "/workspace/ReactivePresentationFoundation/validation/ValueConversionAttribute/FocusedTests/bin/Release/net10.0/ValueConversionAttribute.Genuine.dll",
+  "callerSha256": "184836aebc6c1a6e6c8b96be8e6f2e28d7d299d69e17a00efb92ee8c055c86ed",
+  "note": "Collector may instrument DLL and PDB during this run; loaded hash is not asserted equal to pristine bytes."
+}

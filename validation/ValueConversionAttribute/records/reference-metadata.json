@@ -1,0 +1,830 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "PresentationFramework",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "mvid": "800492ad-d4f6-46d8-9b86-7fec4a69c9b4",
+      "assemblyReferences": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b77a5c561934e089"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        },
+        {
+          "name": "System.ComponentModel",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Net.Requests",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.EventBasedAsync",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Linq.Expressions",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections.NonGeneric",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "ReachFramework",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        },
+        {
+          "name": "System.Diagnostics.TraceSource",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Printing",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        },
+        {
+          "name": "UIAutomationProvider",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        }
+      ],
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.ReferenceAssemblyAttribute",
+          "blobHex": "01000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816850726573656e746174696f6e4672616d65776f726b2e526f79616c652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816650726573656e746174696f6e4672616d65776f726b2e4c756e612c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816650726573656e746174696f6e4672616d65776f726b2e4165726f2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816750726573656e746174696f6e4672616d65776f726b2e4165726f322c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816a50726573656e746174696f6e4672616d65776f726b2e4165726f4c6974652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816950726573656e746174696f6e4672616d65776f726b2e436c61737369632c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "01004753797374656d2e57696e646f77732e50726573656e746174696f6e2c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "01004c50726573656e746174696f6e4672616d65776f726b2d53797374656d436f72652c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "01004b50726573656e746174696f6e4672616d65776f726b2d53797374656d586d6c2c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "01004a53797374656d2e57696e646f77732e436f6e74726f6c732e526962626f6e2c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816850726573656e746174696f6e4672616d65776f726b2e466c75656e742c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "blobHex": "0100096d73636f726c69622c010000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "blobHex": "01000753797374656d2c010000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "blobHex": "01000c57696e646f7773426173652c010000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "blobHex": "01001150726573656e746174696f6e436f72652c010000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "blobHex": "01000c53797374656d2e58616d6c2c020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "blobHex": "01000c53797374656d2e436f72652c020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.ThemeInfoAttribute",
+          "blobHex": "010002000000000000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1753797374656d2e57696e646f77732e436f6e74726f6c730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1853797374656d2e57696e646f77732e446f63756d656e74730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1553797374656d2e57696e646f77732e5368617065730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e5368656c6c0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1953797374656d2e57696e646f77732e4e617669676174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1353797374656d2e57696e646f77732e446174610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e2253797374656d2e57696e646f77732e436f6e74726f6c732e5072696d6974697665730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1e53797374656d2e57696e646f77732e4d656469612e416e696d6174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e0261760000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1753797374656d2e57696e646f77732e436f6e74726f6c730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1853797374656d2e57696e646f77732e446f63756d656e74730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1553797374656d2e57696e646f77732e5368617065730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e5368656c6c0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1953797374656d2e57696e646f77732e4e617669676174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1353797374656d2e57696e646f77732e446174610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e2253797374656d2e57696e646f77732e436f6e74726f6c732e5072696d6974697665730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1e53797374656d2e57696e646f77732e4d656469612e416e696d6174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e037770660000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1753797374656d2e57696e646f77732e436f6e74726f6c730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1853797374656d2e57696e646f77732e446f63756d656e74730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1553797374656d2e57696e646f77732e5368617065730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e5368656c6c0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1953797374656d2e57696e646f77732e4e617669676174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1353797374656d2e57696e646f77732e446174610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e2253797374656d2e57696e646f77732e436f6e74726f6c732e5072696d6974697665730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1e53797374656d2e57696e646f77732e4d656469612e416e696d6174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e037770660000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "01002c687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c1553797374656d2e57696e646f77732e4d61726b75700000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "blobHex": "01002c687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c01780000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361753797374656d2e57696e646f77732e436f6e74726f6c730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361853797374656d2e57696e646f77732e446f63756d656e74730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361553797374656d2e57696e646f77732e5368617065730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361953797374656d2e57696e646f77732e4e617669676174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361353797374656d2e57696e646f77732e446174610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30360e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30362253797374656d2e57696e646f77732e436f6e74726f6c732e5072696d6974697665730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361e53797374656d2e57696e646f77732e4d656469612e416e696d6174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f3036056d6574726f0000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsCompatibleWithAttribute",
+          "blobHex": "01003f687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30362f7265736f7572636564696374696f6e6172792d6b65792c687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c0000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "blobHex": "0100154d6963726f736f667420436f72706f726174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "blobHex": "01002ec2a9204d6963726f736f667420436f72706f726174696f6e2e20416c6c207269676874732072657365727665642e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "blobHex": "01000f31302e302e313332362e35303530340000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "blobHex": "01004431302e302e31332d736572766963696e672e32363530342e3130342b343039396638333937376634643239363034613961656239373166623061376263316435663639390000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "blobHex": "01001550726573656e746174696f6e4672616d65776f726b0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "blobHex": "01001550726573656e746174696f6e4672616d65776f726b0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000d5265706f7369746f727955726c2068747470733a2f2f6769746875622e636f6d2f646f746e65742f646f746e65740000",
+          "usage": null
+        },
+        {
+          "name": "System.Resources.NeutralResourcesLanguageAttribute",
+          "blobHex": "010005656e2d55530000",
+          "usage": null
+        },
+        {
+          "name": "System.CLSCompliantAttribute",
+          "blobHex": "0100010000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.InteropServices.DefaultDllImportSearchPathsAttribute",
+          "blobHex": "0100020800000000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyDefaultAliasAttribute",
+          "blobHex": "01001550726573656e746174696f6e4672616d65776f726b0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000b46696c6556657273696f6e0f31302e302e313332362e35303530340000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "0100074275696c7442790f3566653939366434633030303030310000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000a5265706f7369746f72792068747470733a2f2f6769746875622e636f6d2f646f746e65742f646f746e65740000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "010006436f6d6d697428343039396638333937376634643239363034613961656239373166623061376263316435663639390000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "0100084c616e67756167650243230000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Security.UnverifiableCodeAttribute",
+          "blobHex": "01000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "type": "System.Windows.Data.ValueConversionAttribute",
+      "assembly": "PresentationFramework",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "baseType": "System.Attribute",
+      "metadataFlags": "Public, Sealed, BeforeFieldInit",
+      "attributes": [
+        {
+          "name": "System.AttributeUsageAttribute",
+          "blobHex": "010004000000010054020d416c6c6f774d756c7469706c6501",
+          "usage": {
+            "targets": 4,
+            "targetNames": "Class",
+            "explicitNamedArguments": {
+              "AllowMultiple": true
+            },
+            "inherited": true,
+            "allowMultiple": true
+          }
+        }
+      ],
+      "constants": [],
+      "properties": [
+        {
+          "name": "ParameterType",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Type",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_ParameterType",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "System.Type",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": {
+            "name": "set_ParameterType",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "ReturnType": "Void",
+              "parameters": [
+                "System.Type"
+              ]
+            },
+            "attributes": [],
+            "parameters": [
+              {
+                "sequence": 1,
+                "name": "value",
+                "attributes": []
+              }
+            ]
+          }
+        },
+        {
+          "name": "SourceType",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Type",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_SourceType",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "System.Type",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "TargetType",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Type",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_TargetType",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "System.Type",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "TypeId",
+          "signature": {
+            "header": 40,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Object",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_TypeId",
+            "flags": "Public, Virtual, HideBySig, SpecialName",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "Object",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        }
+      ],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Type",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "sourceType",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "targetType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_ParameterType",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Type",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_ParameterType",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_SourceType",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Type",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_TargetType",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Type",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_TypeId",
+          "flags": "Public, Virtual, HideBySig, SpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Object",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "GetHashCode",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    }
+  ]
+}
