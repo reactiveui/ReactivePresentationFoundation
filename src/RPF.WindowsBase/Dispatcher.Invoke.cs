@@ -137,19 +137,7 @@ public sealed partial class Dispatcher
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2016", Justification = "Cleanup uses public Abort; token cancellation is registered separately.")]
     private void InvokeOperation(DispatcherOperation operation, TimeSpan timeout, bool throwOnTimeout, CancellationToken cancellationToken)
     {
-        lock (_gate)
-        {
-            operation.RegisterCancellation(cancellationToken);
-            if (_shutdownStarted)
-            {
-                _ = operation.Abort();
-            }
-            else
-            {
-                var sequence = _sequence++;
-                _queue.Enqueue(operation, (-(int)operation.Priority, sequence));
-            }
-        }
+        _ = PostOperation(operation, cancellationToken: cancellationToken);
 
         try
         {

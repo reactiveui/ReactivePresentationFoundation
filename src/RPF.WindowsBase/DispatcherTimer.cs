@@ -94,9 +94,10 @@ public class DispatcherTimer
                 return;
             }
 
-            _ = _pending?.Abort();
+            var pending = _pending;
             _pending = null;
             _next = _dispatcher.Timestamp + value.Ticks;
+            _ = pending?.Abort();
         }
     }
 
@@ -143,13 +144,20 @@ public class DispatcherTimer
     /// <param name="now">The monotonic timestamp.</param>
     internal void Pump(long now)
     {
+        if (_pending?.Status is DispatcherOperationStatus.Aborted or DispatcherOperationStatus.Completed)
+        {
+            _pending = null;
+        }
+
         if (!IsEnabled || now < _next || _pending is not null)
         {
             return;
         }
 
         _next = now + Interval.Ticks;
-        _pending = _dispatcher.BeginInvoke(_tickAction, _priority);
+        var operation = new DispatcherOperation(_dispatcher, _tickAction, _priority, useUnhandledException: true);
+        _pending = operation;
+        _ = _dispatcher.PostOperation(operation);
     }
 
     /// <summary>Stops pending timer work.</summary>

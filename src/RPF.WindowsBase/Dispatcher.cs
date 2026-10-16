@@ -173,18 +173,13 @@ public sealed partial class Dispatcher
     public DispatcherOperation BeginInvoke(Delegate method, params object[] args)
     {
         ArgumentNullException.ThrowIfNull(method);
-        lock (_gate)
+        var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(args), DispatcherPriority.Normal);
+        if (!PostOperation(operation))
         {
-            if (_shutdownStarted)
-            {
-                throw new InvalidOperationException(ShutdownMessage);
-            }
-
-            var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(args), DispatcherPriority.Normal);
-            var sequence = _sequence++;
-            _queue.Enqueue(operation, (-(int)DispatcherPriority.Normal, sequence));
-            return operation;
+            throw new InvalidOperationException(ShutdownMessage);
         }
+
+        return operation;
     }
 
     /// <summary>Queues a delegate at the requested priority.</summary>
@@ -199,18 +194,13 @@ public sealed partial class Dispatcher
     {
         ArgumentNullException.ThrowIfNull(method);
         ValidatePriority(priority, nameof(priority));
-        lock (_gate)
+        var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(), priority);
+        if (!PostOperation(operation))
         {
-            if (_shutdownStarted)
-            {
-                throw new InvalidOperationException(ShutdownMessage);
-            }
-
-            var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(), priority);
-            var sequence = _sequence++;
-            _queue.Enqueue(operation, (-(int)priority, sequence));
-            return operation;
+            throw new InvalidOperationException(ShutdownMessage);
         }
+
+        return operation;
     }
 
     /// <summary>Queues a callback at normal priority.</summary>
@@ -275,18 +265,10 @@ public sealed partial class Dispatcher
             throw new ArgumentOutOfRangeException(nameof(priority));
         }
 
-        DispatcherOperation<TResult> operation;
-        lock (_gate)
+        var operation = new DispatcherOperation<TResult>(this, callback, priority);
+        if (!PostOperation(operation, cancellationToken: cancellationToken))
         {
-            if (_shutdownStarted)
-            {
-                throw new InvalidOperationException(ShutdownMessage);
-            }
-
-            operation = new(this, callback, priority);
-            operation.RegisterCancellation(cancellationToken);
-            var sequence = _sequence++;
-            _queue.Enqueue(operation, (-(int)priority, sequence));
+            throw new InvalidOperationException(ShutdownMessage);
         }
 
         return operation;
@@ -411,27 +393,13 @@ public sealed partial class Dispatcher
             throw new ArgumentOutOfRangeException(nameof(priority));
         }
 
-        lock (_gate)
+        var operation = new DispatcherOperation(this, action, priority, useUnhandledException);
+        if (!PostOperation(operation, dueTimestamp, cancellationToken))
         {
-            if (_shutdownStarted)
-            {
-                throw new InvalidOperationException(ShutdownMessage);
-            }
-
-            var operation = new DispatcherOperation(this, action, priority, useUnhandledException);
-            operation.RegisterCancellation(cancellationToken);
-            var sequence = _sequence++;
-            if (dueTimestamp <= Timestamp)
-            {
-                _queue.Enqueue(operation, (-(int)priority, sequence));
-            }
-            else
-            {
-                _delayed.Enqueue(operation, (dueTimestamp, sequence));
-            }
-
-            return operation;
+            throw new InvalidOperationException(ShutdownMessage);
         }
+
+        return operation;
     }
 
     /// <summary>Registers an enabled timer.</summary>
@@ -523,14 +491,20 @@ public sealed partial class Dispatcher
     /// <summary>Moves due timer and delayed work into the runnable priority queue.</summary>
     private void PromoteDueOperations()
     {
+        var now = Timestamp;
+        DispatcherTimer[] timers;
         lock (_gate)
         {
-            var now = Timestamp;
-            foreach (var timer in _timers)
-            {
-                timer.Pump(now);
-            }
+            timers = _timers.ToArray();
+        }
 
+        foreach (var timer in timers)
+        {
+            timer.Pump(now);
+        }
+
+        lock (_gate)
+        {
             while (_delayed.TryPeek(out _, out var due) && due.Due <= now)
             {
                 var operation = _delayed.Dequeue();
@@ -576,34 +550,45 @@ public sealed partial class Dispatcher
     /// <returns>Whether an operation is ready for execution.</returns>
     private bool TryDequeueOperation([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DispatcherOperation? operation)
     {
-        VerifyProcessingEnabled();
         operation = null;
-        lock (_gate)
+        while (true)
         {
-            if (_shutdownStarted)
+            VerifyProcessingEnabled();
+            lock (_gate)
             {
-                return false;
-            }
-
-            while (_queue.TryPeek(out var current, out _))
-            {
-                if (current.Status == DispatcherOperationStatus.Aborted)
-                {
-                    _ = _queue.Dequeue();
-                    continue;
-                }
-
-                if (current.Priority == DispatcherPriority.Inactive)
+                if (_shutdownStarted)
                 {
                     return false;
                 }
 
-                operation = _queue.Dequeue();
-                return true;
-            }
-        }
+                while (_queue.TryPeek(out var current, out _))
+                {
+                    if (current.Status == DispatcherOperationStatus.Aborted)
+                    {
+                        _ = _queue.Dequeue();
+                        continue;
+                    }
 
-        return false;
+                    if (current.Priority == DispatcherPriority.Inactive)
+                    {
+                        break;
+                    }
+
+                    _inactive = false;
+                    operation = _queue.Dequeue();
+                    return true;
+                }
+
+                if (_inactive)
+                {
+                    return false;
+                }
+
+                _inactive = true;
+            }
+
+            ExistingHooks?.RaiseInactive();
+        }
     }
 
     /// <summary>Runs every shutdown owner while retaining the first handler failure.</summary>

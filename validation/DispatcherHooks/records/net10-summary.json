@@ -1,0 +1,13 @@
+{
+  "target": "net10.0",
+  "actualProductSha256": "2e537dfc147cb726a71ef08f2b0ad0d07284b8c5b334fd81021d66025a8b2c34",
+  "actualProductPdbSha256": "0680ac529b7cee97ccda6792120af588dc9485b44b782d25d5c62d7062e4a8b0",
+  "actualFacadeSha256": "a8db641d5ee15a6e24675d0422e6127f18f4be35fdebcd455af773ed539a76a9",
+  "exactReference": "Microsoft.WindowsDesktop.App.Ref10.0.13",
+  "metadata": { "matched": 35, "expected": 35, "compilerGeneratedAttributesPreservedInComparison": true, "effectivePropertyAndParameterNrtCompared": true, "obliviousEncodingNormalization": "Explicit NullableContext(0)/Nullable(0) equals implicit Unknown" },
+  "genuineCaller": { "sha256BeforeAndAfter": "c3b7bdfa04438983dc3487f9d53e654a4813f3a845b8c6fac2403a3feccc42ac", "unchangedBinary": true, "allSixHooksExecutedThroughActualFacade": true },
+  "tests": { "passed": 23, "total": 23, "skipped": 0 },
+  "changedCoverage": { "coveredLines": 136, "totalLines": 137, "coveredBranches": 88, "totalBranches": 88, "minimumPercent": 98, "passed": true, "unfilteredSingleReport": true, "merged": false },
+  "integrity": { "fullActualActorSourcesCallersDependenciesBeforeAfterIdentical": true, "allCopiedAndFrozenDllPdbDependencyFilesRestoredAfterInstrumentation": true, "loadedProductPathAndNameCheckedAgainstIndependentPrelaunchReceipt": true, "temporaryInstrumentedHashRetainedInTestLog": true },
+  "runtimeBoundary": "Official public CurrentDispatcher/Hooks runtime oracle blocked at missing user32.dll; managed event behavior is explicit RPF policy and is not claimed as observed native WPF parity"
+}

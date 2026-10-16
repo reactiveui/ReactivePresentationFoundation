@@ -12,6 +12,7 @@ public sealed partial class Dispatcher
     internal void SetOperationPriority(DispatcherOperation operation, DispatcherPriority priority)
     {
 #if NET9_0_OR_GREATER
+        var changed = false;
         lock (_gate)
         {
             if (!CanChangePriority(operation, priority))
@@ -21,16 +22,22 @@ public sealed partial class Dispatcher
 
             if (_queue.Remove(operation, out _, out var ready, ReferenceEqualityComparer.Instance))
             {
-                RequeueReadyPriority(operation, priority, ready);
+                changed = RequeueReadyPriority(operation, priority, ready);
             }
             else if (_delayed.Remove(operation, out _, out var delayed, ReferenceEqualityComparer.Instance))
             {
-                RequeueDelayedPriority(operation, priority, delayed);
+                changed = RequeueDelayedPriority(operation, priority, delayed);
             }
         }
 #else
-        SetPriorityWithPool(operation, priority);
+        var changed = SetPriorityWithPool(operation, priority);
 #endif
+        if (!changed)
+        {
+            return;
+        }
+
+        ExistingHooks?.RaisePriorityChanged(operation);
     }
 
     /// <summary>Tests the portable no-op policy while queue ownership is held.</summary>
@@ -44,12 +51,13 @@ public sealed partial class Dispatcher
     /// <param name="operation">The exact removed identity.</param>
     /// <param name="priority">The requested priority.</param>
     /// <param name="original">The original queue key.</param>
-    private void RequeueReadyPriority(DispatcherOperation operation, DispatcherPriority priority, (int Priority, long Sequence) original)
+    /// <returns>Whether the priority changed.</returns>
+    private bool RequeueReadyPriority(DispatcherOperation operation, DispatcherPriority priority, (int Priority, long Sequence) original)
     {
         if (!operation.TryBeginPriorityChange())
         {
             _queue.Enqueue(operation, original);
-            return;
+            return false;
         }
 
         try
@@ -57,6 +65,7 @@ public sealed partial class Dispatcher
             // Exact removal left a spare slot. This built-in tuple comparer cannot call application code.
             _queue.Enqueue(operation, (-(int)priority, original.Sequence));
             operation.SetPriorityCore(priority);
+            return true;
         }
         finally
         {
@@ -68,12 +77,13 @@ public sealed partial class Dispatcher
     /// <param name="operation">The exact removed identity.</param>
     /// <param name="priority">The requested priority.</param>
     /// <param name="original">The original due key.</param>
-    private void RequeueDelayedPriority(DispatcherOperation operation, DispatcherPriority priority, (long Due, long Sequence) original)
+    /// <returns>Whether the priority changed.</returns>
+    private bool RequeueDelayedPriority(DispatcherOperation operation, DispatcherPriority priority, (long Due, long Sequence) original)
     {
         if (!operation.TryBeginPriorityChange())
         {
             _delayed.Enqueue(operation, original);
-            return;
+            return false;
         }
 
         try
@@ -81,6 +91,7 @@ public sealed partial class Dispatcher
             // The reserved region never rents, reads a clock, acquires an event gate or invokes a callback.
             _delayed.Enqueue(operation, original);
             operation.SetPriorityCore(priority);
+            return true;
         }
         finally
         {
@@ -92,7 +103,8 @@ public sealed partial class Dispatcher
     /// <summary>Rents and returns outside this helper's newly acquired queue scopes.</summary>
     /// <param name="operation">The operation to change.</param>
     /// <param name="priority">The requested priority.</param>
-    private void SetPriorityWithPool(DispatcherOperation operation, DispatcherPriority priority)
+    /// <returns>Whether the priority changed.</returns>
+    private bool SetPriorityWithPool(DispatcherOperation operation, DispatcherPriority priority)
     {
         while (true)
         {
@@ -102,12 +114,11 @@ public sealed partial class Dispatcher
                 required = Math.Max(_queue.Count, _delayed.Count);
                 if (!CanChangePriority(operation, priority) || required == 0)
                 {
-                    return;
+                    return false;
                 }
             }
 
-            // An older custom TimeProvider callout can still own an enclosing queue scope.
-            // This helper never rents or returns with its own queue scope or a partial heap.
+            // Diagnostic listeners run outside the queue gate and never observe a partial heap.
             var buffer = System.Buffers.ArrayPool<(DispatcherOperation Element, long First, long Sequence)>.Shared.Rent(required);
             try
             {
@@ -115,7 +126,7 @@ public sealed partial class Dispatcher
                 {
                     if (!CanChangePriority(operation, priority))
                     {
-                        return;
+                        return false;
                     }
 
                     if (Math.Max(_queue.Count, _delayed.Count) > buffer.Length)
@@ -123,8 +134,7 @@ public sealed partial class Dispatcher
                         continue;
                     }
 
-                    SetPriorityWithBuffer(operation, priority, buffer);
-                    return;
+                    return SetPriorityWithBuffer(operation, priority, buffer);
                 }
             }
             finally
@@ -139,19 +149,23 @@ public sealed partial class Dispatcher
     /// <param name="operation">The exact operation identity.</param>
     /// <param name="priority">The accepted priority.</param>
     /// <param name="buffer">The rental covering both queue counts.</param>
-    private void SetPriorityWithBuffer(
+    /// <returns>Whether the target was rekeyed.</returns>
+    private bool SetPriorityWithBuffer(
         DispatcherOperation operation,
         DispatcherPriority priority,
         (DispatcherOperation Element, long First, long Sequence)[] buffer)
     {
         if (RemoveReadyIdentity(operation, buffer, out var ready))
         {
-            RequeueReadyPriority(operation, priority, ready);
+            return RequeueReadyPriority(operation, priority, ready);
         }
-        else if (RemoveDelayedIdentity(operation, buffer, out var delayed))
+
+        if (!RemoveDelayedIdentity(operation, buffer, out var delayed))
         {
-            RequeueDelayedPriority(operation, priority, delayed);
+            return false;
         }
+
+        return RequeueDelayedPriority(operation, priority, delayed);
     }
 
     /// <summary>Removes one ready identity and restores every earlier tuple, without user equality.</summary>

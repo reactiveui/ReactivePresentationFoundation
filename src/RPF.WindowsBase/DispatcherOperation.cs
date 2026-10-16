@@ -9,6 +9,12 @@ public partial class DispatcherOperation
     /// <summary>Reserves a removed queue entry without exposing a new public status.</summary>
     private const int PriorityChanging = -1;
 
+    /// <summary>Marks a queue publication that admits synchronous abort notifications.</summary>
+    private const int HooksPublished = 1;
+
+    /// <summary>Defers an early abort notification until the accepted operation has been posted.</summary>
+    private const int HooksAbortedBeforePublication = 2;
+
     /// <summary>Determines whether callback failures also reach the dispatcher exception route.</summary>
     private readonly bool _useUnhandledException;
 
@@ -26,6 +32,9 @@ public partial class DispatcherOperation
 
     /// <summary>Stores status.</summary>
     private int _status;
+
+    /// <summary>Stages abortion until queue publication: zero unpublished, one published, two aborted before publication.</summary>
+    private int _hookPublication;
 
     /// <summary>Stores registration.</summary>
     private CancellationTokenRegistration _registration;
@@ -207,8 +216,45 @@ public partial class DispatcherOperation
         }
     }
 
+    /// <summary>Admits synchronous abort notifications as part of accepted queue publication.</summary>
+    /// <returns>Whether a completed early abortion still needs its hook notification.</returns>
+    internal bool PublishHookState() => Interlocked.Exchange(ref _hookPublication, HooksPublished) == HooksAbortedBeforePublication;
+
+    /// <summary>Publishes posting before releasing an early cancellation's terminal notification.</summary>
+    /// <param name="abortedBeforePublication">Whether cancellation finished before queue publication.</param>
+    internal void PublishHooks(bool abortedBeforePublication)
+    {
+        Exception? failure = null;
+        try
+        {
+            Dispatcher.ExistingHooks?.RaisePosted(this);
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+
+        if (abortedBeforePublication)
+        {
+            try
+            {
+                Dispatcher.ExistingHooks?.RaiseAborted(this);
+            }
+            catch (Exception exception)
+            {
+                failure ??= exception;
+            }
+        }
+
+        ThrowHookFailure(failure);
+    }
+
     /// <summary>Executes the pending callback and completes its public task.</summary>
     /// <returns>The legacy callback failure to route, or null for success or task-only faults.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST2490",
+        Justification = "Separate catches attempt both terminal notifications while preserving the earlier failure.")]
     internal Exception? Execute()
     {
         if (Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Executing, (int)DispatcherOperationStatus.Pending) != (int)DispatcherOperationStatus.Pending)
@@ -222,6 +268,7 @@ public partial class DispatcherOperation
         try
         {
             // Winning the status transition guarantees cancellation cannot claim this callback.
+            Dispatcher.ExistingHooks?.RaiseStarted(this);
             result = InvokeDelegateCore();
         }
         catch (Exception exception)
@@ -247,16 +294,26 @@ public partial class DispatcherOperation
             CompleteException(failure);
         }
 
+        var notificationFailure = _useUnhandledException ? failure : null;
         try
         {
             completed?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception exception)
         {
-            return _useUnhandledException && failure is not null ? failure : exception;
+            notificationFailure ??= exception;
         }
 
-        return _useUnhandledException ? failure : null;
+        try
+        {
+            Dispatcher.ExistingHooks?.RaiseCompleted(this);
+        }
+        catch (Exception exception)
+        {
+            notificationFailure ??= exception;
+        }
+
+        return notificationFailure;
     }
 
     /// <summary>Completes the operation successfully.</summary>
@@ -281,6 +338,18 @@ public partial class DispatcherOperation
         return null;
     }
 
+    /// <summary>Propagates the earliest notification failure after all required notifications were attempted.</summary>
+    /// <param name="failure">The first failure, or null after successful notification.</param>
+    private static void ThrowHookFailure(Exception? failure)
+    {
+        if (failure is null)
+        {
+            return;
+        }
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
     /// <summary>Claims cancellation while preserving the supplied token without storing it on every operation.</summary>
     /// <param name="cancellationToken">The token that canceled the operation.</param>
     /// <returns>Whether cancellation claimed the callback.</returns>
@@ -295,7 +364,29 @@ public partial class DispatcherOperation
         UnregisterCancellation();
 
         CompleteCanceled(cancellationToken);
-        aborted?.Invoke(this, EventArgs.Empty);
+        Exception? failure = null;
+        try
+        {
+            aborted?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+
+        if (Interlocked.CompareExchange(ref _hookPublication, HooksAbortedBeforePublication, 0) == HooksPublished)
+        {
+            try
+            {
+                Dispatcher.ExistingHooks?.RaiseAborted(this);
+            }
+            catch (Exception exception)
+            {
+                failure ??= exception;
+            }
+        }
+
+        ThrowHookFailure(failure);
         return true;
     }
 

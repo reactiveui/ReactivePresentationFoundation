@@ -1,0 +1,11 @@
+{
+  "target": "net8.0",
+  "actualProductSha256": "98c2e19a4369fdab80bed55712af81ddce5d038995b00fcedea62e22b81e1419",
+  "conditionalPath": "Actual NET8-compiled pooled priority rekey implementation; successful ready and delayed rekeys and cancellation contention exercised on .NET8 runtime",
+  "metadata": { "reference": "Microsoft.WindowsDesktop.App.Ref10.0.13", "matched": 35, "expected": 35, "compilerGeneratedAttributesPreservedInComparison": true, "effectiveObliviousNrtCompared": true },
+  "tests": { "passed": 23, "total": 23, "skipped": 0 },
+  "consumerBuild": { "target": "net8.0", "warnings": 0, "errors": 0, "referencesActualFrozenProductDirectly": true },
+  "changedCoverage": { "coveredLines": 144, "totalLines": 145, "coveredBranches": 90, "totalBranches": 90, "minimumPercent": 98, "passed": true, "unfilteredSingleReport": true, "merged": false },
+  "integrity": { "fullActualActorSourcesCallersDependenciesBeforeAfterIdentical": true, "allCopiedAndFrozenDllPdbDependencyFilesRestoredAfterInstrumentation": true, "loadedProductPathAndNameCheckedAgainstIndependentPrelaunchReceipt": true },
+  "facadeBoundary": "NET8 focused consumer and runtime validation reference RPF.WindowsBase directly. No NET8 facade binary proof is claimed: its separate build encountered duplicate ModifierKeys from genuine PresentationCore and RPF.WindowsBase. The unchanged genuine reference-compiled all-six-hook facade proof belongs to the NET10 lane."
+}
