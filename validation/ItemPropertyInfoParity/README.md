@@ -40,3 +40,18 @@ metadata comparison against the supplied actor, evaluates whole-file
 coverage, and checks that prelaunch restoration preserved the recorded
 inputs. Build evidence for the product façade is retained separately with the
 product build records.
+
+The typed caller was compiled against the WindowsDesktop 10.0.13 reference
+and observed against genuine managed WindowsDesktop 10.0.12. Canonical
+WindowsBase ownership maps to the RPF implementation through the facade;
+the metadata comparison retains that explicit assembly mapping.
+
+The independent root run restored all 54 actor, copied runtime, and caller
+inputs byte-for-byte. The frozen snapshot contains the new WindowsBase and
+facade with older PresentationCore and PresentationFramework companions
+from v20; these checks cover the WindowsBase carrier. The strict
+[WindowsBase build](records/product-build/RPF.WindowsBase-build.log.gz)
+and [facade build](records/product-build/RPF.WindowsBase.Facade-build.log.gz)
+completed in 15.05 and 5.61 seconds with zero warnings or errors. Source
+and actor hash guards are retained in [product-build](records/product-build/).
+Use a fresh run suffix when reproducing so the accepted root packet remains intact.

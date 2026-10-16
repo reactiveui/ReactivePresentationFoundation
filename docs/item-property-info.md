@@ -7,6 +7,7 @@ by its caller:
 ```csharp
 using System.ComponentModel;
 
+var descriptor = new object();
 var info = new ItemPropertyInfo("Price", typeof(decimal), descriptor);
 Console.WriteLine(info.Name);
 ```
