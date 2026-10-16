@@ -254,12 +254,16 @@ public partial class FrameworkElement : UIElement
     /// <summary>Looks up a resource in this element, its ancestors, and the application.</summary>
     /// <param name="resourceKey">The resource key.</param>
     /// <returns>The resolved resource or null.</returns>
-    public object? TryFindResource(object resourceKey) => TryFindResource(resourceKey, out _);
+#nullable disable annotations
+    public object TryFindResource(object resourceKey) => TryFindResource(resourceKey, out _);
+#nullable restore annotations
 
     /// <summary>Looks up a required resource.</summary>
     /// <param name="resourceKey">The resource key.</param>
     /// <returns>The resolved resource.</returns>
+#nullable disable annotations
     public object FindResource(object resourceKey) => TryFindResource(resourceKey) ?? throw new KeyNotFoundException($"Resource '{resourceKey}' was not found.");
+#nullable restore annotations
 
     /// <summary>Assigns a live resource expression to a dependency property.</summary>
     /// <param name="dependencyProperty">The dependency property.</param>
