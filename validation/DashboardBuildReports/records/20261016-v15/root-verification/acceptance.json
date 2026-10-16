@@ -1,5 +1,5 @@
 {
-  "verifiedUtc": "2026-10-16T19:56:00Z",
+  "verifiedUtc": "2026-10-16T19:56:51Z",
   "reportedIssue": "PSH1003: non-readonly Rect passed by in in private MediaControlsTests.CheckPublishedVideo helper",
   "change": "Remove in from private helper parameter; body and all three callers unchanged",
   "sourceSha256": "f3f6a4a08f291293452857d22b1d2c903d5af4e9b7657a7f64360f1dc9ef2a81",
