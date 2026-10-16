@@ -24,8 +24,8 @@ public sealed partial class ValueSerializerFoundationTests
         await Assert.That(!probe.TypeReferences(null, null).GetEnumerator().MoveNext()).IsTrue().Because("The base has no additional type references.");
         await Assert.That(Capture(() => probe.ConvertFromString("unsupported", null)) is NotSupportedException).IsTrue().Because("Base parsing is unsupported.");
         await Assert.That(Capture(() => probe.ConvertToString(new(), null)) is NotSupportedException).IsTrue().Because("Base formatting is unsupported.");
-        await Assert.That(probe.FromError(null) is InvalidOperationException).IsTrue().Because("The protected from helper returns the approved error without throwing.");
-        await Assert.That(probe.ToError(null, null) is InvalidOperationException).IsTrue().Because("The protected to helper handles nullable inputs without throwing.");
+        await Assert.That(probe.FromError(null) is NotSupportedException).IsTrue().Because("The protected from helper returns the canonical unsupported error.");
+        await Assert.That(probe.ToError(null, typeof(string)) is NotSupportedException).IsTrue().Because("The protected to helper accepts a nullable value with a valid destination.");
     }
 
     /// <summary>String handling preserves identity and does not call arbitrary object formatting.</summary>
@@ -42,7 +42,7 @@ public sealed partial class ValueSerializerFoundationTests
         await Assert.That(serializer.ConvertFromString(null, null) is null && serializer.ConvertToString(null, null) is null).IsTrue().Because("Null roundtrips unchanged.");
         await Assert.That(ReferenceEquals(serializer.ConvertFromString(text, null), text)).IsTrue().Because("Parsing retains the same string object.");
         await Assert.That(ReferenceEquals(serializer.ConvertToString(text, null), text)).IsTrue().Because("Formatting retains the same string object.");
-        await Assert.That(Capture(() => serializer.ConvertToString(wrong, null)) is InvalidOperationException).IsTrue().Because("Wrong types use the unsupported helper.");
+        await Assert.That(Capture(() => serializer.ConvertToString(wrong, null)) is NotSupportedException).IsTrue().Because("Wrong types use the canonical unsupported helper.");
         await Assert.That(wrong.Calls == 0).IsTrue().Because("Neither serialization nor error reporting calls the value's ToString.");
     }
 

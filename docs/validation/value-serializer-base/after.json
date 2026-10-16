@@ -1,0 +1,436 @@
+[
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.Genuine.dll",
+    "method": "Control",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "fixtureSha256After": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.Genuine.dll",
+    "method": "Conversions",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "fixtureSha256After": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.Genuine.dll",
+    "method": "Defaults",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "fixtureSha256After": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.Genuine.dll",
+    "method": "ExtensibilityAndIdentity",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "fixtureSha256After": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.Genuine.dll",
+    "method": "Helpers",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "fixtureSha256After": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.Genuine.dll",
+    "method": "NullDestination",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "fixtureSha256After": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.Genuine.dll",
+    "method": "Run",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "fixtureSha256After": "62efcad18f39b1200fab4d789497d9d9f43df93311bbd9b9f6134c96f1261a78",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.SourceSdk.dll",
+    "method": "Control",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "fixtureSha256After": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.SourceSdk.dll",
+    "method": "Conversions",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "fixtureSha256After": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.SourceSdk.dll",
+    "method": "Defaults",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "fixtureSha256After": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.SourceSdk.dll",
+    "method": "ExtensibilityAndIdentity",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "fixtureSha256After": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.SourceSdk.dll",
+    "method": "Helpers",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "fixtureSha256After": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.SourceSdk.dll",
+    "method": "NullDestination",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "fixtureSha256After": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "fixture": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/ValueSerializerBase.SourceSdk.dll",
+    "method": "Run",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateRequiredOwner": true,
+    "requiredOwner": "System.Xaml",
+    "expectedRequiredOwnerHash": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+    "fixtureSha256Before": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "fixtureSha256After": "f39500371c8886f26983e2741a42922884180ecabb22f043dd1b34f579e93451",
+    "observerFailures": [],
+    "owners": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "System.Xaml",
+        "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Path": "/dev/shm/rpf-value-serializer-base-current/caller-runtime/System.Xaml.dll",
+        "Sha256": "c5bf3bd35074112f0c89994aa0a89cb9498106e9c2d507e6cfc94e40511b1373",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  }
+]

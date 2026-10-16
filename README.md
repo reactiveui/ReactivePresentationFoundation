@@ -30,6 +30,7 @@ A separate [runtime attribute audit](docs/validation/public-runtime-attributes/R
 - [Inheritance-ordered WPF API work list](docs/api-parity-worklist.md)
 - [API inheritance and extensibility](docs/api-extensibility.md)
 - [Value serializers and application contexts](docs/guides/value-serializers.md)
+- [ValueSerializer base conversion contracts](docs/guides/value-serializer-base-contracts.md)
 - [DateTime serialization](docs/guides/date-time-serialization.md)
 - [Constructor argument metadata](docs/constructor-arguments.md)
 - [Resource dictionary initialization](docs/resource-dictionary-initialization.md)
@@ -327,6 +328,8 @@ The [compiled component connector contract](docs/component-connector-contracts.m
 [Markup-extension return metadata](docs/markup-extension-return-type.md) provides the canonical `MarkupExtensionReturnTypeAttribute`, including inherited reflection/TypeDescriptor lookup and the legacy warning contracts. Unchanged WPF-compiled and actual RPF SDK callers pass; the current Linux composition passes 2,030 tests. Parser integration and annotations on existing extensions remain separate work.
 
 [Value serializers](docs/guides/value-serializers.md) provide the canonical extensible `ValueSerializer` base and `IValueSerializerContext`, with attribute/context discovery, declared converter adapters and string handling. Two C# examples, unchanged WPF-compiled callers and actual SDK callers pass alongside 2,067 local Linux regression tests. Named serializers, complete factory selection and automatic XAML integration remain separate work; native Windows/macOS behavior is unverified.
+
+[ValueSerializer base conversion contracts](docs/guides/value-serializer-base-contracts.md) now match the observed protected-helper exception types, diagnostic type names and callback behavior. All 23 focused foundation tests and 2,637 composed Linux tests pass, with existing declarations, fields and unrelated method bodies preserved. Context-null overrides, factory selection, activation and caching remain separate compatibility work.
 
 [DateTime serialization](docs/guides/date-time-serialization.md) adds the inheritable `DateTimeValueSerializer`, its four overridable methods and factory discovery. The C# sample preserves full timestamp precision and Kind. All 2,110 composed Linux tests pass, including bounded thread and lifetime checks; genuine WPF-reference and actual SDK callers also pass in UTC and New York. Warm discovery and capability checks allocate 0 B in measured cases. Parsing follows the documented public BCL policy, including offset normalization and daylight-saving limits; native WPF lexical behavior and other named serializers remain unverified or incomplete.
 

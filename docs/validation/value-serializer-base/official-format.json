@@ -1,0 +1,197 @@
+[
+  {
+    "caseId": "generic-nested-destination",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "failure": null,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": [],
+    "payload": {
+      "caseId": "generic-nested-destination",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "observation": {
+        "generic": {
+          "returned": true,
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'ProbeSerializer' ValueSerializer cannot convert '(null)' to 'System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalFailure": false,
+            "inner": null
+          }
+        },
+        "nested": {
+          "returned": true,
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'ProbeSerializer' ValueSerializer cannot convert '(null)' to 'ValueSerializerHelperFormatAdmission.Oracle+OwnOuter+OwnNested'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalFailure": false,
+            "inner": null
+          }
+        }
+      },
+      "trace": []
+    }
+  },
+  {
+    "caseId": "generic-value",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "failure": null,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": [],
+    "payload": {
+      "caseId": "generic-value",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "observation": {
+        "from": {
+          "returned": true,
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'ProbeSerializer' ValueSerializer cannot convert from 'System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalFailure": false,
+            "inner": null
+          }
+        },
+        "to": {
+          "returned": true,
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'ProbeSerializer' ValueSerializer cannot convert 'System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]' to 'System.String'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalFailure": false,
+            "inner": null
+          }
+        }
+      },
+      "trace": []
+    }
+  },
+  {
+    "caseId": "null-destination",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "failure": null,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": [],
+    "payload": {
+      "caseId": "null-destination",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "observation": {
+        "returned": false,
+        "error": {
+          "type": "System.ArgumentNullException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "Value cannot be null. (Parameter 'destinationType')",
+          "HResult": -2147467261,
+          "parameter": "destinationType",
+          "originalFailure": false,
+          "inner": null
+        }
+      },
+      "trace": []
+    }
+  },
+  {
+    "caseId": "throwing-fullname",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "failure": null,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": [],
+    "payload": {
+      "caseId": "throwing-fullname",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "observation": {
+        "returned": false,
+        "error": {
+          "type": "System.InvalidOperationException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "own-formatting-callback",
+          "HResult": -2146233079,
+          "parameter": null,
+          "originalFailure": true,
+          "inner": null
+        }
+      },
+      "trace": [
+        "destination.FullName"
+      ]
+    }
+  },
+  {
+    "caseId": "type-delegator",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "failure": null,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": [],
+    "payload": {
+      "caseId": "type-delegator",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "observation": {
+        "returned": true,
+        "error": {
+          "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "'ProbeSerializer' ValueSerializer cannot convert 'System.Object' to 'own-full-name'.",
+          "HResult": -2146233067,
+          "parameter": null,
+          "originalFailure": false,
+          "inner": null
+        }
+      },
+      "trace": [
+        "destination.FullName"
+      ]
+    }
+  }
+]

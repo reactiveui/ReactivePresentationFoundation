@@ -1,0 +1,724 @@
+[
+  {
+    "caseId": "base:can-from-null",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:can-from-null",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:can-to-null",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:can-to-null",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:can-to-object",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:can-to-object",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:from-null",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:from-null",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": false,
+        "error": {
+          "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "'EmptySerializer' ValueSerializer cannot convert from '(null)'.",
+          "HResult": -2146233067,
+          "parameter": null,
+          "originalSentinel": false,
+          "inner": null
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:from-text",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:from-text",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": false,
+        "error": {
+          "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "'EmptySerializer' ValueSerializer cannot convert from 'System.String'.",
+          "HResult": -2146233067,
+          "parameter": null,
+          "originalSentinel": false,
+          "inner": null
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:helper-from-null",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:helper-from-null",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "returned-exception",
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'EmptySerializer' ValueSerializer cannot convert from '(null)'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalSentinel": false,
+            "inner": null
+          }
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:helper-from-object",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:helper-from-object",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "returned-exception",
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'EmptySerializer' ValueSerializer cannot convert from 'System.Object'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalSentinel": false,
+            "inner": null
+          }
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:helper-to-null-destination",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:helper-to-null-destination",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": false,
+        "error": {
+          "type": "System.ArgumentNullException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "Value cannot be null. (Parameter 'destinationType')",
+          "HResult": -2147467261,
+          "parameter": "destinationType",
+          "originalSentinel": false,
+          "inner": null
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:helper-to-null",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:helper-to-null",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "returned-exception",
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'EmptySerializer' ValueSerializer cannot convert '(null)' to 'System.String'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalSentinel": false,
+            "inner": null
+          }
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:helper-to-object",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:helper-to-object",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "returned-exception",
+          "error": {
+            "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+            "Message": "'EmptySerializer' ValueSerializer cannot convert 'System.Object' to 'System.String'.",
+            "HResult": -2146233067,
+            "parameter": null,
+            "originalSentinel": false,
+            "inner": null
+          }
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:references-null",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:references-null",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "isNull": false,
+          "values": []
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:references-object",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:references-object",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "isNull": false,
+          "values": []
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:to-null",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:to-null",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": false,
+        "error": {
+          "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "'EmptySerializer' ValueSerializer cannot convert '(null)' to 'System.String'.",
+          "HResult": -2146233067,
+          "parameter": null,
+          "originalSentinel": false,
+          "inner": null
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "base:to-object",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "base:to-object",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": false,
+        "error": {
+          "type": "System.NotSupportedException, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+          "Message": "'EmptySerializer' ValueSerializer cannot convert 'System.Object' to 'System.String'.",
+          "HResult": -2146233067,
+          "parameter": null,
+          "originalSentinel": false,
+          "inner": null
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "healthy:base",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "healthy:base",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "boolean",
+          "value": false
+        }
+      },
+      "trace": [],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  },
+  {
+    "caseId": "healthy:factory",
+    "completed": true,
+    "blocked": false,
+    "blockedInsidePayload": false,
+    "correctReflectionScope": true,
+    "officialOwned": true,
+    "fixtureOwned": true,
+    "unchanged": true,
+    "phase": "completed",
+    "failure": null,
+    "payload": {
+      "caseId": "healthy:factory",
+      "assembly": {
+        "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+        "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+        "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+      },
+      "attributeOwner": "System.Windows.Markup.ValueSerializerAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "observation": {
+        "success": true,
+        "result": {
+          "kind": "serializer",
+          "type": "ValueSerializerAdmission.Oracle+ChosenSerializer, Oracle, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+        }
+      },
+      "trace": [
+        "Chosen.ctor"
+      ],
+      "context": {
+        "typeCalls": 0,
+        "propertyCalls": 0,
+        "serviceCalls": 0,
+        "instanceReads": 0,
+        "propertyReads": 0,
+        "containerReads": 0,
+        "changingCalls": 0,
+        "changedCalls": 0
+      }
+    },
+    "loadedOwnerCount": 29,
+    "allLoadedAllowed": true,
+    "unmanagedRequests": []
+  }
+]
