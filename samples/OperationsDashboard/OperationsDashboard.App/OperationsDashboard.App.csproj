@@ -16,6 +16,7 @@
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../LayoutControlLab/LayoutProbeControl.cs;../../LayoutControlLab/LayoutSceneGeometry.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
     <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />

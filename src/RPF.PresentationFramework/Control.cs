@@ -128,16 +128,36 @@ public partial class Control : FrameworkElement
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
     /// <returns>The operation result.</returns>
-    protected override Size MeasureCore(Size availableSize)
-    {
-        _ = ApplyTemplate();
-        _templateRoot?.Measure(availableSize);
-        return _templateRoot?.DesiredSize ?? new();
-    }
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while dispatching canonical Control overrides through FrameworkElement.")]
+    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
 
     /// <summary>Performs the arrange core operation.</summary>
     /// <param name = "finalSize">The finalSize value.</param>
-    protected override void ArrangeCore(Size finalSize) => _templateRoot?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while dispatching canonical Control overrides through FrameworkElement.")]
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
+
+    /// <summary>Measures the active control template.</summary>
+    /// <param name="constraint">The available template space.</param>
+    /// <returns>The active template's desired size, or zero without a template root.</returns>
+    [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Control override parameter name.")]
+    [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Control override parameter name.")]
+    protected override Size MeasureOverride(Size constraint)
+    {
+        _ = ApplyTemplate();
+        _templateRoot?.Measure(constraint);
+        return _templateRoot?.DesiredSize ?? new();
+    }
+
+    /// <summary>Arranges the active control template within its allocation.</summary>
+    /// <param name="arrangeBounds">The allocated template size.</param>
+    /// <returns>The unchanged allocation.</returns>
+    [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Control override parameter name.")]
+    [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Control override parameter name.")]
+    protected override Size ArrangeOverride(Size arrangeBounds)
+    {
+        _templateRoot?.Arrange(new(0, 0, arrangeBounds.Width, arrangeBounds.Height));
+        return arrangeBounds;
+    }
 
     /// <inheritdoc/>
     protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)

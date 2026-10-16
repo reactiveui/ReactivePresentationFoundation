@@ -1,0 +1,233 @@
+[
+  {
+    "phase": "before",
+    "caller": "Genuine",
+    "method": "Control",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 6,
+    "fixtureSha": "b540b420a22f42ceedc4e67da4feca431267bef645b43fc9b6d7dc3188824535"
+  },
+  {
+    "phase": "before",
+    "caller": "Genuine",
+    "method": "RunControls",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": false,
+    "privateOwners": 6,
+    "fixtureSha": "b540b420a22f42ceedc4e67da4feca431267bef645b43fc9b6d7dc3188824535"
+  },
+  {
+    "phase": "before",
+    "caller": "Genuine",
+    "method": "RunUserControlDeferred",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": true,
+    "privateOwners": 6,
+    "fixtureSha": "b540b420a22f42ceedc4e67da4feca431267bef645b43fc9b6d7dc3188824535"
+  },
+  {
+    "phase": "before",
+    "caller": "OldSourceSdk",
+    "method": "Control",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "ab82fa79dae64b999896fcf90ff72320bbb41536826f25cc2457b958368d5600"
+  },
+  {
+    "phase": "before",
+    "caller": "OldSourceSdk",
+    "method": "RunControls",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "ab82fa79dae64b999896fcf90ff72320bbb41536826f25cc2457b958368d5600"
+  },
+  {
+    "phase": "before",
+    "caller": "OldSourceSdk",
+    "method": "RunUserControlDeferred",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": true,
+    "privateOwners": 5,
+    "fixtureSha": "ab82fa79dae64b999896fcf90ff72320bbb41536826f25cc2457b958368d5600"
+  },
+  {
+    "phase": "before",
+    "caller": "RootSourceSdkBefore",
+    "method": "Control",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "b43ce2a57278e3cb6a6d82c18474c539a8af5dd1bbf8f5a337e899158045dbb4"
+  },
+  {
+    "phase": "before",
+    "caller": "RootSourceSdkBefore",
+    "method": "RunControls",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "b43ce2a57278e3cb6a6d82c18474c539a8af5dd1bbf8f5a337e899158045dbb4"
+  },
+  {
+    "phase": "before",
+    "caller": "RootSourceSdkBefore",
+    "method": "RunUserControlDeferred",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": true,
+    "privateOwners": 5,
+    "fixtureSha": "b43ce2a57278e3cb6a6d82c18474c539a8af5dd1bbf8f5a337e899158045dbb4"
+  },
+  {
+    "phase": "after",
+    "caller": "Genuine",
+    "method": "Control",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 6,
+    "fixtureSha": "b540b420a22f42ceedc4e67da4feca431267bef645b43fc9b6d7dc3188824535"
+  },
+  {
+    "phase": "after",
+    "caller": "Genuine",
+    "method": "RunControls",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 6,
+    "fixtureSha": "b540b420a22f42ceedc4e67da4feca431267bef645b43fc9b6d7dc3188824535"
+  },
+  {
+    "phase": "after",
+    "caller": "Genuine",
+    "method": "RunUserControlDeferred",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": true,
+    "privateOwners": 6,
+    "fixtureSha": "b540b420a22f42ceedc4e67da4feca431267bef645b43fc9b6d7dc3188824535"
+  },
+  {
+    "phase": "after",
+    "caller": "OldSourceSdk",
+    "method": "Control",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "ab82fa79dae64b999896fcf90ff72320bbb41536826f25cc2457b958368d5600"
+  },
+  {
+    "phase": "after",
+    "caller": "OldSourceSdk",
+    "method": "RunControls",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "ab82fa79dae64b999896fcf90ff72320bbb41536826f25cc2457b958368d5600"
+  },
+  {
+    "phase": "after",
+    "caller": "OldSourceSdk",
+    "method": "RunUserControlDeferred",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": true,
+    "privateOwners": 5,
+    "fixtureSha": "ab82fa79dae64b999896fcf90ff72320bbb41536826f25cc2457b958368d5600"
+  },
+  {
+    "phase": "after",
+    "caller": "RootSourceSdkBefore",
+    "method": "Control",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "b43ce2a57278e3cb6a6d82c18474c539a8af5dd1bbf8f5a337e899158045dbb4"
+  },
+  {
+    "phase": "after",
+    "caller": "RootSourceSdkBefore",
+    "method": "RunControls",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "b43ce2a57278e3cb6a6d82c18474c539a8af5dd1bbf8f5a337e899158045dbb4"
+  },
+  {
+    "phase": "after",
+    "caller": "RootSourceSdkBefore",
+    "method": "RunUserControlDeferred",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": true,
+    "privateOwners": 5,
+    "fixtureSha": "b43ce2a57278e3cb6a6d82c18474c539a8af5dd1bbf8f5a337e899158045dbb4"
+  },
+  {
+    "phase": "after",
+    "caller": "RootSourceSdkAfter",
+    "method": "Control",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "bbdf26a688be99ab4ed6a2aedf08abaf40becce5f4e13f94bca71e8df9eb86de"
+  },
+  {
+    "phase": "after",
+    "caller": "RootSourceSdkAfter",
+    "method": "RunControls",
+    "marker": 31,
+    "exit": 0,
+    "expectedPass": true,
+    "deferred": false,
+    "privateOwners": 5,
+    "fixtureSha": "bbdf26a688be99ab4ed6a2aedf08abaf40becce5f4e13f94bca71e8df9eb86de"
+  },
+  {
+    "phase": "after",
+    "caller": "RootSourceSdkAfter",
+    "method": "RunUserControlDeferred",
+    "marker": 0,
+    "exit": 1,
+    "expectedPass": false,
+    "deferred": true,
+    "privateOwners": 5,
+    "fixtureSha": "bbdf26a688be99ab4ed6a2aedf08abaf40becce5f4e13f94bca71e8df9eb86de"
+  }
+]

@@ -1,0 +1,7 @@
+validation/ControlLayoutDispatch/Directory.Build.props: OK
+validation/ControlLayoutDispatch/Directory.Build.targets: OK
+validation/ControlLayoutDispatch/Genuine/Calls.csproj: OK
+validation/ControlLayoutDispatch/Host/Host.csproj: OK
+validation/ControlLayoutDispatch/Host/Program.cs: OK
+validation/ControlLayoutDispatch/Shared/CanonicalCalls.cs: OK
+validation/ControlLayoutDispatch/SourceSdk/Calls.csproj: OK

@@ -10,6 +10,7 @@
           <Button Content="Interaction lab" Style="{StaticResource Action}" Click="OpenInteractionLab" Margin="0,0,8,0" />
           <Button Content="Media and 3D lab" Style="{StaticResource Action}" Click="OpenMediaViewportLab" Margin="0,0,8,0" />
           <Button Content="Relative bindings" Style="{StaticResource Action}" Click="OpenRelativeSources" Margin="0,0,8,0" />
+          <Button Content="Layout lab" Style="{StaticResource Action}" Click="OpenLayoutLab" Margin="0,0,8,0" />
           <Button Content="Browser laboratory" Style="{StaticResource Action}" Click="OpenBrowser" />
         </StackPanel>
         <c:StreamStatus Margin="0,12,0,12" />
