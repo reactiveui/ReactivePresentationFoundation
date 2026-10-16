@@ -1,0 +1,899 @@
+{
+  "passed": true,
+  "scope": "All existing own type/member/field/property/event raw metadata and symbolic IL including offsets, locals and exception regions. Only the exact source-owned seven method/constructor bodies may differ; two internal constructors append the recorded mode/bool only. ONE private readonly observer bool and two reviewed relay types are admitted. Exact existing observer closure37_0-to38_0 full-family pairing only, proven independently from raw snapshots; no nullable attribute stripping or broad ordinal erasure. Assembly attrs/PDB/MVID outside projection; no Microsoft implementation bodies.",
+  "counts": {
+    "types": 345,
+    "methods": 4001,
+    "bodies": 3890,
+    "fields": 1532,
+    "properties": 739,
+    "events": 57
+  },
+  "differences": [],
+  "expectedBodyChanges": [
+    "System.Void System.Windows.Data.BindingExpression::.ctor(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.Binding,System.Object,System.String)",
+    "System.Void System.Windows.Data.BindingExpression::Refresh()",
+    "System.Void System.Windows.Data.BindingExpression::TransferSourceChange()",
+    "System.Windows.Data.BindingExpressionBase System.Windows.Data.BindingOperations::SetBinding(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.BindingBase)",
+    "System.Void System.Windows.Data.BindingValueObserver::.ctor(System.Windows.DependencyObject,System.Windows.Data.Binding,System.Action,System.Object,System.String)",
+    "System.Void System.Windows.Data.BindingValueObserver::Observe(System.Object,System.String,System.Int32,System.Nullable`1<System.UInt64>)",
+    "System.Void System.Windows.Data.BindingValueObserver::PublishChange()"
+  ],
+  "rawChanges": [
+    {
+      "kind": "signature",
+      "before": {
+        "Name": "System.Void System.Windows.Data.BindingExpression::.ctor(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.Binding,System.Object,System.String)",
+        "Flags": "Assembly, HideBySig, SpecialName, RTSpecialName",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableContextAttribute:0100010000"
+        ],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "target",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyObject",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "property",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyProperty",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "binding",
+            "Index": 2,
+            "RowPresent": true,
+            "Type": "System.Windows.Data.Binding",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "source",
+            "Index": 3,
+            "RowPresent": true,
+            "Type": "System.Object",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "path",
+            "Index": 4,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "after": {
+        "Name": "System.Void System.Windows.Data.BindingExpression::.ctor(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.Binding,System.Object,System.String,System.Windows.Data.BindingMode)",
+        "Flags": "Assembly, HideBySig, SpecialName, RTSpecialName",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableContextAttribute:0100010000"
+        ],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "target",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyObject",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "property",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyProperty",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "binding",
+            "Index": 2,
+            "RowPresent": true,
+            "Type": "System.Windows.Data.Binding",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "source",
+            "Index": 3,
+            "RowPresent": true,
+            "Type": "System.Object",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "path",
+            "Index": 4,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "mode",
+            "Index": 5,
+            "RowPresent": true,
+            "Type": "System.Windows.Data.BindingMode",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      }
+    },
+    {
+      "kind": "body",
+      "before": "System.Void System.Windows.Data.BindingExpression::.ctor(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.Binding,System.Object,System.String)",
+      "after": "System.Void System.Windows.Data.BindingExpression::.ctor(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.Binding,System.Object,System.String,System.Windows.Data.BindingMode)"
+    },
+    {
+      "kind": "body",
+      "before": "System.Void System.Windows.Data.BindingExpression::Refresh()",
+      "after": "System.Void System.Windows.Data.BindingExpression::Refresh()"
+    },
+    {
+      "kind": "body",
+      "before": "System.Void System.Windows.Data.BindingExpression::TransferSourceChange()",
+      "after": "System.Void System.Windows.Data.BindingExpression::TransferSourceChange()"
+    },
+    {
+      "kind": "body",
+      "before": "System.Windows.Data.BindingExpressionBase System.Windows.Data.BindingOperations::SetBinding(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.BindingBase)",
+      "after": "System.Windows.Data.BindingExpressionBase System.Windows.Data.BindingOperations::SetBinding(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.BindingBase)"
+    },
+    {
+      "kind": "signature",
+      "before": {
+        "Name": "System.Void System.Windows.Data.BindingValueObserver::.ctor(System.Windows.DependencyObject,System.Windows.Data.Binding,System.Action,System.Object,System.String)",
+        "Flags": "Assembly, HideBySig, SpecialName, RTSpecialName",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "target",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyObject",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "binding",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Windows.Data.Binding",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "changed",
+            "Index": 2,
+            "RowPresent": true,
+            "Type": "System.Action",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "source",
+            "Index": 3,
+            "RowPresent": true,
+            "Type": "System.Object",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "path",
+            "Index": 4,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "after": {
+        "Name": "System.Void System.Windows.Data.BindingValueObserver::.ctor(System.Windows.DependencyObject,System.Windows.Data.Binding,System.Action,System.Object,System.String,System.Boolean)",
+        "Flags": "Assembly, HideBySig, SpecialName, RTSpecialName",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "target",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyObject",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "binding",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Windows.Data.Binding",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "changed",
+            "Index": 2,
+            "RowPresent": true,
+            "Type": "System.Action",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "source",
+            "Index": 3,
+            "RowPresent": true,
+            "Type": "System.Object",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "path",
+            "Index": 4,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "observeSource",
+            "Index": 5,
+            "RowPresent": true,
+            "Type": "System.Boolean",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      }
+    },
+    {
+      "kind": "body",
+      "before": "System.Void System.Windows.Data.BindingValueObserver::.ctor(System.Windows.DependencyObject,System.Windows.Data.Binding,System.Action,System.Object,System.String)",
+      "after": "System.Void System.Windows.Data.BindingValueObserver::.ctor(System.Windows.DependencyObject,System.Windows.Data.Binding,System.Action,System.Object,System.String,System.Boolean)"
+    },
+    {
+      "kind": "body",
+      "before": "System.Void System.Windows.Data.BindingValueObserver::Observe(System.Object,System.String,System.Int32,System.Nullable`1<System.UInt64>)",
+      "after": "System.Void System.Windows.Data.BindingValueObserver::Observe(System.Object,System.String,System.Int32,System.Nullable`1<System.UInt64>)"
+    },
+    {
+      "kind": "body",
+      "before": "System.Void System.Windows.Data.BindingValueObserver::PublishChange()",
+      "after": "System.Void System.Windows.Data.BindingValueObserver::PublishChange()"
+    }
+  ],
+  "added": [
+    "System.Boolean System.Windows.Data.BindingExpression::ObservesRawSource()",
+    "System.Boolean System.Windows.Data.BindingExpression::get_ObservesRawSource()",
+    "System.Boolean System.Windows.Data.BindingValueObserver::_observeNonvisualSource",
+    "System.Void System.Windows.Data.BindingValueObserver::ObserveNonvisualSource(System.Object,System.String,System.Int32,System.Nullable`1<System.UInt64>)"
+  ],
+  "addedTypes": [
+    "System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription",
+    "System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription/QueuedSourceChange"
+  ],
+  "missingTypes": [],
+  "newTypes": [
+    {
+      "shape": {
+        "Name": "System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription",
+        "Flags": "NestedPrivate, Sealed, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableAttribute:0100000000"
+        ],
+        "Interfaces": [
+          "System.IDisposable",
+          "System.IObserver`1<RPF.Core.ReactivePropertyChange`1<System.Object>>"
+        ],
+        "Generics": []
+      },
+      "fields": [
+        {
+          "Name": "System.WeakReference`1<System.Windows.Data.BindingValueObserver> System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_observer",
+          "Type": "System.WeakReference`1<System.Windows.Data.BindingValueObserver>",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        },
+        {
+          "Name": "System.WeakReference`1<System.Windows.Threading.Dispatcher> System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_dispatcher",
+          "Type": "System.WeakReference`1<System.Windows.Threading.Dispatcher>",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        },
+        {
+          "Name": "System.Object System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_producer",
+          "Type": "System.Object",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        },
+        {
+          "Name": "System.String System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_name",
+          "Type": "System.String",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        },
+        {
+          "Name": "System.Int32 System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_index",
+          "Type": "System.Int32",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        },
+        {
+          "Name": "System.Boolean System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_dependency",
+          "Type": "System.Boolean",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        },
+        {
+          "Name": "System.Action System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_queued",
+          "Type": "System.Action",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        },
+        {
+          "Name": "System.IDisposable System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_subscription",
+          "Type": "System.IDisposable",
+          "Flags": "Private",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": [
+            "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+          ]
+        },
+        {
+          "Name": "System.Boolean System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::_disposed",
+          "Type": "System.Boolean",
+          "Flags": "Private",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        }
+      ],
+      "properties": [],
+      "methods": [
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::.ctor(System.Windows.Data.BindingValueObserver,System.Object,System.String,System.Int32,System.Boolean)",
+          "Flags": "Assembly, HideBySig, SpecialName, RTSpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "observer",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Windows.Data.BindingValueObserver",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            },
+            {
+              "Name": "producer",
+              "Index": 1,
+              "RowPresent": true,
+              "Type": "System.Object",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            },
+            {
+              "Name": "name",
+              "Index": 2,
+              "RowPresent": true,
+              "Type": "System.String",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            },
+            {
+              "Name": "index",
+              "Index": 3,
+              "RowPresent": true,
+              "Type": "System.Int32",
+              "ValueType": true,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            },
+            {
+              "Name": "dependency",
+              "Index": 4,
+              "RowPresent": true,
+              "Type": "System.Boolean",
+              "ValueType": true,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::Dispose()",
+          "Flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::OnNext(RPF.Core.ReactivePropertyChange`1<System.Object>)",
+          "Flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "value",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "RPF.Core.ReactivePropertyChange`1<System.Object>",
+              "ValueType": true,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": [
+                "System.Runtime.CompilerServices.NullableAttribute:01000200000000020000"
+              ]
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::OnError(System.Exception)",
+          "Flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "error",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Exception",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::OnCompleted()",
+          "Flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::RegisterNotification(System.ComponentModel.INotifyPropertyChanged)",
+          "Flags": "Assembly, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "source",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.ComponentModel.INotifyPropertyChanged",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::RegisterDependency(System.Windows.DependencyObject,System.Windows.DependencyProperty)",
+          "Flags": "Assembly, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "source",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Windows.DependencyObject",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            },
+            {
+              "Name": "property",
+              "Index": 1,
+              "RowPresent": true,
+              "Type": "System.Windows.DependencyProperty",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::PropertyChanged(System.Object,System.ComponentModel.PropertyChangedEventArgs)",
+          "Flags": "Private, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "sender",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Object",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": [
+                "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+              ]
+            },
+            {
+              "Name": "args",
+              "Index": 1,
+              "RowPresent": true,
+              "Type": "System.ComponentModel.PropertyChangedEventArgs",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::RequestChange()",
+          "Flags": "Private, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription::Deliver()",
+          "Flags": "Private, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        }
+      ]
+    },
+    {
+      "shape": {
+        "Name": "System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription/QueuedSourceChange",
+        "Flags": "NestedPrivate, Sealed, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableAttribute:0100000000"
+        ],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fields": [
+        {
+          "Name": "System.WeakReference`1<System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription> System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription/QueuedSourceChange::_receiver",
+          "Type": "System.WeakReference`1<System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription>",
+          "Flags": "Private, InitOnly",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": []
+        }
+      ],
+      "properties": [],
+      "methods": [
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription/QueuedSourceChange::.ctor(System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription)",
+          "Flags": "Assembly, HideBySig, SpecialName, RTSpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "receiver",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Void System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription/QueuedSourceChange::Invoke()",
+          "Flags": "Assembly, HideBySig",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        }
+      ]
+    }
+  ]
+}

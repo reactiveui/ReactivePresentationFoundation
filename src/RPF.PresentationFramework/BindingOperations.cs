@@ -21,14 +21,14 @@ public static class BindingOperations
             return element.SetBinding(dp, binding);
         }
 
-        if (owner is Freezable || binding is not Binding single || single.Mode != BindingMode.OneTime ||
-            single.Source is not { } source || !string.IsNullOrEmpty(single.ElementName) || single.RelativeSource is not null)
+        if (owner is Freezable || binding is not Binding { Mode: var mode, Source: { } source } single ||
+            mode is not (BindingMode.OneTime or BindingMode.OneWay) || !string.IsNullOrEmpty(single.ElementName) || single.RelativeSource is not null)
         {
-            throw new NotSupportedException("Nonvisual binding targets currently support a nonnull explicit Source and OneTime mode only.");
+            throw new NotSupportedException("Nonvisual binding targets currently support a nonnull explicit Source and OneTime or OneWay mode only.");
         }
 
         var path = single.Path?.Path ?? string.Empty;
-        var expression = new BindingExpression(owner, dp, single, source, path);
+        var expression = new BindingExpression(owner, dp, single, source, path, mode);
         owner.AttachLocalExpression(dp, expression);
         return expression;
     }

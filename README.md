@@ -43,6 +43,7 @@ A separate [runtime attribute audit](docs/validation/public-runtime-attributes/R
 - [Extending HeaderedItemsControl layout](docs/headered-items-control-layout-dispatch.md)
 - [Current-changing event contracts](docs/current-changing-primitives.md)
 - [Sort-description foundations](docs/sort-descriptions.md)
+- [Nonvisual OneWay binding](docs/nonvisual-oneway-binding.md)
 - [Compiled component connector contract](docs/component-connector-contracts.md)
 - [Content-element name services](docs/framework-content-element-name-services.md)
 - [XAML line information services](docs/xaml-line-info.md)
@@ -130,7 +131,9 @@ Binding construction rolls back partially registered source notifications, inclu
 
 Portable `FrameworkElement.SetBinding` now exposes the WPF `BindingBase`/`BindingExpressionBase` overload and string shorthand, using real markup services, definition options, target lifetime and the existing single-source transfer engine. `Binding.DoNothing` is a readonly field. Generic typed/object markup round trips and unchanged Microsoft-reference binaries exercise the implementation; superseded construction, subscriptions and expression-owned property publications preserve the later owner. The [base contract guide](docs/validation/setbinding-base/README.md) and [current admission](docs/validation/setbinding-current/README.md) retain exact failures, migration and callback tests, coherent dependency audits, allocation costs and timing limits. MultiBinding/PriorityBinding, general property-transaction timing, broader conversion recovery and full WPF compatibility remain gaps.
 
-[Nonvisual OneTime binding](docs/nonvisual-one-time-bindings.md) supports explicit nonnull sources on ordinary `DependencyObject` and `FrameworkContentElement`, including raw local `BindingExpression` identity, explicit refresh, current values and cleanup. All 2,427 composed Linux tests pass. Ordinary object construction and warmed reads are unchanged; the retained element-binding workload allocates 8 bytes more per operation. Other nonvisual modes, contextual sources and Freezable targets remain separate work.
+[Nonvisual OneTime binding](docs/nonvisual-one-time-bindings.md) supports explicit nonnull sources on ordinary `DependencyObject` and `FrameworkContentElement`, including raw local `BindingExpression` identity, explicit refresh, current values and cleanup. Its delivery passed 2,427 composed Linux tests. Ordinary object construction and warmed reads were unchanged; the retained element-binding workload allocated 8 bytes more per operation.
+
+[Nonvisual OneWay binding](docs/nonvisual-oneway-binding.md) extends those targets with automatic source updates, dispatcher delivery, weak queued callbacks and subscription cleanup. All 36 focused cases and 2,599 composed Linux tests pass. The retained allocation workloads are unchanged; general live-subscription costs remain unmeasured. Other nonvisual modes, contextual sources and Freezable/Animatable targets remain separate work.
 
 Portable `FrameworkElement` supports real logical parents, derived logical membership, inherited DataContext/resources and existing text formatting across distinct logical and visual owners. The [logical ownership guide](docs/framework-logical-ownership.md) and [validation record](docs/validation/framework-logical-ownership/README.md) preserve unchanged WPF-reference binaries, callback/reentry and lifetime checks, 1,306 composed presentation tests and the remaining collection and event-ABI gaps. A matched private-snapshot comparison removes the measured 960-byte allocation from a warmed one-child DataContext write pair; broader performance costs and limits remain documented.
 
