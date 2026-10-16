@@ -1,0 +1,14 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/SourceModule/SourceModule.csproj (in 293 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/SourceModule/SourceModule.csproj]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Data/ValueUnavailableException.cs(34,1): error SST1426: Suppress 'SYSLIB0051' with a scoped [SuppressMessage] attribute instead of '#pragma warning disable' (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1426.md) [/workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/SourceModule/SourceModule.csproj]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Data/ValueUnavailableException.cs(35,15): error SST1489: 'ValueUnavailableException(SerializationInfo, StreamingContext)' is obsolete on this target framework and can be removed (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1489.md) [/workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/SourceModule/SourceModule.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Data/ValueUnavailableException.cs(34,1): error SST1426: Suppress 'SYSLIB0051' with a scoped [SuppressMessage] attribute instead of '#pragma warning disable' (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1426.md) [/workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/SourceModule/SourceModule.csproj]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Data/ValueUnavailableException.cs(35,15): error SST1489: 'ValueUnavailableException(SerializationInfo, StreamingContext)' is obsolete on this target framework and can be removed (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1489.md) [/workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/SourceModule/SourceModule.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:04.76

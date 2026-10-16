@@ -1,0 +1,10 @@
+{
+  "canonical": "Microsoft.WindowsDesktop.App.Ref 10.0.13 public/protected metadata; constructor signatures of all custom attributes decoded",
+  "genuine": "Microsoft WindowsDesktop runtime 10.0.12; artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+  "genuineSha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+  "method": "49 typed public caller rows; genuine first; no native blockers, private state, or Microsoft IL inspection",
+  "scenarios": "Four cultures; default/null/empty/Unicode messages; null and nonnull inner exception; inherited state; protected serialization constructor through derived consumer; null/missing formatter info; delegate multicast/removal/null inputs/exception identity; consumer lock and enumeration; BeginInvoke/EndInvoke runtime exceptions",
+  "frozenCallerDllSha256": "191e2acae2f59706f7334f71d6019215ddc7201f40671ae864f47e0db1669c4c",
+  "frozenCallerPdbSha256": "0cde8f1085d049499186c97a89206da35a4e9ed0a9c6b9589788309de5c90a6e",
+  "scope": "CollectionSynchronizationCallback and ValueUnavailableException only; does not establish a BindingOperations collection synchronization pipeline"
+}

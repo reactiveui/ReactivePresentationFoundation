@@ -1,0 +1,685 @@
+{
+  "method": "Genuine public managed runtime first; failures retained including inner exceptions. Same-process ALC comparison when candidate supplied.",
+  "observations": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+      "sha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+      "caller": "/workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/Genuine/bin/Release/net10.0/DataSynchronization.Genuine.dll",
+      "callerSha256": "191e2acae2f59706f7334f71d6019215ddc7201f40671ae864f47e0db1669c4c",
+      "callerMvid": "507f6341-1a2a-4920-b119-324f91c6e0aa",
+      "actors": [
+        {
+          "path": "/workspace/ReactivePresentationFoundation/validation/DataSynchronizationContractsParity/Genuine/bin/Release/net10.0/DataSynchronization.Genuine.dll",
+          "mvid": "507f6341-1a2a-4920-b119-324f91c6e0aa"
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+          "mvid": "1448376b-42a6-4f5a-a823-636433cb698d"
+        }
+      ],
+      "rows": [
+        {
+          "key": ":default",
+          "value": {
+            "message": "System error.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "System error."
+          }
+        },
+        {
+          "key": ":message:",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": ":inner::True",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": ":inner::False",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": ":message:",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": ":inner::True",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": ":inner::False",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": ":message:unavailable \u03A9\nline",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": ":inner:unavailable \u03A9\nline:True",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": ":inner:unavailable \u03A9\nline:False",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "en-US:default",
+          "value": {
+            "message": "System error.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "System error."
+          }
+        },
+        {
+          "key": "en-US:message:",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": "en-US:inner::True",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": "en-US:inner::False",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "en-US:message:",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": "en-US:inner::True",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": "en-US:inner::False",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "en-US:message:unavailable \u03A9\nline",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": "en-US:inner:unavailable \u03A9\nline:True",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": "en-US:inner:unavailable \u03A9\nline:False",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "fr-FR:default",
+          "value": {
+            "message": "System error.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "System error."
+          }
+        },
+        {
+          "key": "fr-FR:message:",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": "fr-FR:inner::True",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": "fr-FR:inner::False",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "fr-FR:message:",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": "fr-FR:inner::True",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": "fr-FR:inner::False",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "fr-FR:message:unavailable \u03A9\nline",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": "fr-FR:inner:unavailable \u03A9\nline:True",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": "fr-FR:inner:unavailable \u03A9\nline:False",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "tr-TR:default",
+          "value": {
+            "message": "System error.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "System error."
+          }
+        },
+        {
+          "key": "tr-TR:message:",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": "tr-TR:inner::True",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown."
+          }
+        },
+        {
+          "key": "tr-TR:inner::False",
+          "value": {
+            "message": "Exception of type \u0027System.Windows.Data.ValueUnavailableException\u0027 was thrown.",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "tr-TR:message:",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": "tr-TR:inner::True",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": ""
+          }
+        },
+        {
+          "key": "tr-TR:inner::False",
+          "value": {
+            "message": "",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "tr-TR:message:unavailable \u03A9\nline",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": "tr-TR:inner:unavailable \u03A9\nline:True",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": null,
+            "innerMessage": null,
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "unavailable \u03A9\nline"
+          }
+        },
+        {
+          "key": "tr-TR:inner:unavailable \u03A9\nline:False",
+          "value": {
+            "message": "unavailable \u03A9\nline",
+            "HResult": -2146233087,
+            "innerType": "System.ArgumentException",
+            "innerMessage": "inner (Parameter \u0027value\u0027)",
+            "HelpLink": null,
+            "Source": null,
+            "data": null,
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner (Parameter \u0027value\u0027)"
+          }
+        },
+        {
+          "key": "serialize-roundtrip",
+          "value": {
+            "message": "saved",
+            "HResult": -2146233087,
+            "innerType": "System.Exception",
+            "innerMessage": "inner",
+            "HelpLink": "https://example.org",
+            "Source": "consumer",
+            "data": "value",
+            "target": null,
+            "stack": null,
+            "baseMessage": "inner"
+          }
+        },
+        {
+          "key": "serialize-null",
+          "value": "System.ArgumentNullException:info"
+        },
+        {
+          "key": "serialize-missing",
+          "value": "System.Runtime.Serialization.SerializationException:"
+        },
+        {
+          "key": "delegate-consumer:False",
+          "value": {
+            "trace": [
+              "True:True:False",
+              "second",
+              "True:True:False"
+            ],
+            "total": 7
+          }
+        },
+        {
+          "key": "delegate-consumer:True",
+          "value": {
+            "trace": [
+              "True:True:True",
+              "second",
+              "True:True:True"
+            ],
+            "total": 7
+          }
+        },
+        {
+          "key": "delegate-null",
+          "value": 1
+        },
+        {
+          "key": "delegate-exception",
+          "value": true
+        },
+        {
+          "key": "delegate-begin",
+          "value": "System.PlatformNotSupportedException:"
+        },
+        {
+          "key": "delegate-end",
+          "value": "System.PlatformNotSupportedException:"
+        }
+      ]
+    }
+  ]
+}

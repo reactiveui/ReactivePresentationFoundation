@@ -1,0 +1,39 @@
+{
+  "dll": "/workspace/ReactivePresentationFoundation/artifacts/pf-foundations-composed-v55b/actor/PresentationFramework.dll",
+  "pdb": "/workspace/ReactivePresentationFoundation/artifacts/pf-foundations-composed-v55b/actor/PresentationFramework.pdb",
+  "sha256": "6832910aa05bfdf76c7bece84e421d6685167a0b18ff6cf9950310cf2dec9fb9",
+  "pdbSha256": "bba88a7fb1a32a5973dd9dece4519c982e2c3844c8236e59bf1d24895e3909d4",
+  "mvid": "93981b2a-52ae-4866-a8e3-f289be3e012b",
+  "rows": [
+    {
+      "name": "CollectionSynchronizationCallback",
+      "scope": "N/A executable coverage: actual PE/PDB proves zero IL bodies and zero sequence points; delegate runtime methods retained",
+      "methods": [
+        {
+          "name": ".ctor",
+          "rva": 0,
+          "implementationFlags": "CodeTypeMask",
+          "sequencePoints": 0
+        },
+        {
+          "name": "Invoke",
+          "rva": 0,
+          "implementationFlags": "CodeTypeMask",
+          "sequencePoints": 0
+        },
+        {
+          "name": "BeginInvoke",
+          "rva": 0,
+          "implementationFlags": "CodeTypeMask",
+          "sequencePoints": 0
+        },
+        {
+          "name": "EndInvoke",
+          "rva": 0,
+          "implementationFlags": "CodeTypeMask",
+          "sequencePoints": 0
+        }
+      ]
+    }
+  ]
+}
