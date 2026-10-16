@@ -15,47 +15,51 @@ public sealed partial class ValueSerializerFoundationTests
     /// <summary>Context callbacks can reenter discovery and preserve their original failure.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task ContextReentryAndFailureDoNotPoisonDiscovery()
+    public async Task ContextReentryAndFailureDoNotPoisonDiscovery()
     {
         var context = new CallbackContext();
         var nested = new List<int>();
+        var observations = new CallbackObservations();
         context.BeforeSelection = () =>
         {
-            Require(ValueSerializer.GetSerializerFor(typeof(Parcel)) is ParcelSerializer, "Nested ordinary discovery works.");
+            observations.Record(ValueSerializer.GetSerializerFor(typeof(Parcel)) is ParcelSerializer, "Nested ordinary discovery works.");
             nested.Add(Environment.CurrentManagedThreadId);
         };
-        Require(ValueSerializer.GetSerializerFor(typeof(Parcel), context) is ParcelSerializer && nested.Count == 1, "Context reentry completes once before fallback.");
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(Parcel), context) is ParcelSerializer && nested.Count == 1).IsTrue().Because("Context reentry completes once before fallback.");
+        await observations.VerifyAsync();
         var error = new InvalidOperationException("context-selection");
         context.BeforeSelection = () => throw error;
-        Require(ReferenceEquals(Capture(() => ValueSerializer.GetSerializerFor(typeof(Parcel), context)), error), "The original context error escapes unchanged.");
+        await Assert.That(ReferenceEquals(Capture(() => ValueSerializer.GetSerializerFor(typeof(Parcel), context)), error)).IsTrue().Because("The original context error escapes unchanged.");
         context.BeforeSelection = null;
-        Require(ValueSerializer.GetSerializerFor(typeof(Parcel), context) is ParcelSerializer, "Later discovery recovers without clearing private state.");
-        return Task.CompletedTask;
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(Parcel), context) is ParcelSerializer).IsTrue().Because("Later discovery recovers without clearing private state.");
     }
 
     /// <summary>Current provider attributes are consulted without globally caching a serializer result.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task ProviderUpdateReentryAndFailureRemainObservable()
+    public async Task ProviderUpdateReentryAndFailureRemainObservable()
     {
         var provider = new SerializerProvider(TypeDescriptor.GetProvider(typeof(ProviderValue)));
         TypeDescriptor.AddProvider(provider, typeof(ProviderValue));
         try
         {
             var nested = new List<int>();
+            var observations = new CallbackObservations();
             provider.BeforeAttributes = () =>
             {
-                Require(ValueSerializer.GetSerializerFor(typeof(Parcel)) is ParcelSerializer, "Provider callbacks can discover a different type.");
+                observations.Record(ValueSerializer.GetSerializerFor(typeof(Parcel)) is ParcelSerializer, "Provider callbacks can discover a different type.");
                 nested.Add(Environment.CurrentManagedThreadId);
             };
-            Require(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is ParcelSerializer && nested.Count == 1, "Provider metadata drives real discovery.");
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is ParcelSerializer && nested.Count == 1).IsTrue().Because("Provider metadata drives real discovery.");
+            await observations.VerifyAsync();
             provider.SerializerType = typeof(PropertySerializer);
-            Require(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is PropertySerializer, "Updated metadata is observed without a discovery cache.");
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is PropertySerializer).IsTrue().Because("Updated metadata is observed without a discovery cache.");
+            await observations.VerifyAsync();
             var error = new InvalidOperationException("provider-attributes");
             provider.BeforeAttributes = () => throw error;
-            Require(ReferenceEquals(Capture(static () => ValueSerializer.GetSerializerFor(typeof(ProviderValue))), error), "Provider failures retain their identity.");
+            await Assert.That(ReferenceEquals(Capture(static () => ValueSerializer.GetSerializerFor(typeof(ProviderValue))), error)).IsTrue().Because("Provider failures retain their identity.");
             provider.BeforeAttributes = null;
-            Require(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is PropertySerializer, "A provider failure does not poison recovery.");
+            await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is PropertySerializer).IsTrue().Because("A provider failure does not poison recovery.");
         }
         finally
         {
@@ -63,17 +67,17 @@ public sealed partial class ValueSerializerFoundationTests
             TypeDescriptor.Refresh(typeof(ProviderValue));
         }
 
-        Require(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is null, "Removing the provider removes its serializer declaration.");
-        return Task.CompletedTask;
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(ProviderValue)) is null).IsTrue().Because("Removing the provider removes its serializer declaration.");
     }
 
     /// <summary>Two actual threads can independently discover and use caller-owned serializers.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task PhysicalThreadsKeepContextAndSerializerOwnershipSeparate()
+    public async Task PhysicalThreadsKeepContextAndSerializerOwnershipSeparate()
     {
         var ids = new int[2];
         var errors = new Exception?[2];
+        var observations = new CallbackObservations();
         using var start = new ManualResetEventSlim();
         var threads = new Thread[2];
         for (var index = 0; index < threads.Length; index++)
@@ -88,9 +92,9 @@ public sealed partial class ValueSerializerFoundationTests
                     var own = new ParcelSerializer();
                     var context = new CallbackContext { Selected = own };
                     var serializer = ValueSerializer.GetSerializerFor(typeof(Parcel), context);
-                    Require(ReferenceEquals(serializer, own), "Each thread receives its own context serializer.");
-                    Require(serializer.ConvertFromString("37", context) is Parcel { Units: SampleUnits }, "Each thread performs a real conversion.");
-                    Require(ValueSerializer.GetSerializerFor(typeof(Parcel)) is ParcelSerializer, "Ordinary discovery also works on the physical thread.");
+                    observations.Record(ReferenceEquals(serializer, own), "Each thread receives its own context serializer.");
+                    observations.Record(serializer.ConvertFromString("37", context) is Parcel { Units: SampleUnits }, "Each thread performs a real conversion.");
+                    observations.Record(ValueSerializer.GetSerializerFor(typeof(Parcel)) is ParcelSerializer, "Ordinary discovery also works on the physical thread.");
                 }
                 catch (Exception exception)
                 {
@@ -103,12 +107,12 @@ public sealed partial class ValueSerializerFoundationTests
         start.Set();
         foreach (var thread in threads)
         {
-            Require(thread.Join(TimeSpan.FromSeconds(WorkerTimeoutSeconds)), "The physical serialization worker must finish within the bounded timeout.");
+            observations.Record(thread.Join(TimeSpan.FromSeconds(WorkerTimeoutSeconds)), "The physical serialization worker must finish within the bounded timeout.");
         }
 
-        Require(ids[0] != 0 && ids[1] != 0 && ids[0] != ids[1], "The callbacks ran on two distinct physical threads.");
-        Require(Array.TrueForAll(errors, static error => error is null), "Neither thread failed or mixed context ownership.");
-        return Task.CompletedTask;
+        await observations.VerifyAsync();
+        await Assert.That(ids[0] != 0 && ids[1] != 0 && ids[0] != ids[1]).IsTrue().Because("The callbacks ran on two distinct physical threads.");
+        await Assert.That(Array.TrueForAll(errors, static error => error is null)).IsTrue().Because("Neither thread failed or mixed context ownership.");
     }
 
     /// <summary>Supplies mutable current attributes through the public descriptor protocol.</summary>

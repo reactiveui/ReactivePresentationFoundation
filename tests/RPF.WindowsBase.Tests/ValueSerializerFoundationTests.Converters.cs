@@ -16,39 +16,37 @@ public sealed partial class ValueSerializerFoundationTests
     /// <summary>Only declared converters with both string directions are adapted.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task DeclaredConverterRequiresBothDirectionsWithoutConverting()
+    public async Task DeclaredConverterRequiresBothDirectionsWithoutConverting()
     {
         BothConverter.ConversionCalls = 0;
         var serializer = ValueSerializer.GetSerializerFor(typeof(ConvertedValue));
-        Require(serializer is not null, "An explicitly declared two-direction converter qualifies.");
-        Require(ValueSerializer.GetSerializerFor(typeof(FromOnlyValue)) is null, "A parse-only converter is insufficient.");
-        Require(ValueSerializer.GetSerializerFor(typeof(ToOnlyValue)) is null, "A format-only converter is insufficient.");
-        Require(BothConverter.ConversionCalls == 0, "Discovery never performs conversion to discover a capability.");
+        await Assert.That(serializer is not null).IsTrue().Because("An explicitly declared two-direction converter qualifies.");
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(FromOnlyValue)) is null).IsTrue().Because("A parse-only converter is insufficient.");
+        await Assert.That(ValueSerializer.GetSerializerFor(typeof(ToOnlyValue)) is null).IsTrue().Because("A format-only converter is insufficient.");
+        await Assert.That(BothConverter.ConversionCalls == 0).IsTrue().Because("Discovery never performs conversion to discover a capability.");
         foreach (var type in new[] { typeof(int), typeof(bool), typeof(double), typeof(Uri), typeof(DayOfWeek) })
         {
-            Require(ValueSerializer.GetSerializerFor(type) is null, "An intrinsic converter without declared metadata is outside the approved factory policy.");
+            await Assert.That(ValueSerializer.GetSerializerFor(type) is null).IsTrue().Because("An intrinsic converter without declared metadata is outside the approved factory policy.");
         }
-
-        return Task.CompletedTask;
     }
 
     /// <summary>Property converter declarations are terminal and precede the type converter.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task PropertyConverterOverridesTypeConverter()
+    public async Task PropertyConverterOverridesTypeConverter()
     {
         var both = TypeDescriptor.CreateProperty(typeof(ConverterHost), nameof(ConverterHost.Value), typeof(ConvertedValue), new TypeConverterAttribute(typeof(BothConverter)));
         var from = TypeDescriptor.CreateProperty(typeof(ConverterHost), nameof(ConverterHost.Value), typeof(ConvertedValue), new TypeConverterAttribute(typeof(FromOnlyConverter)));
         var to = TypeDescriptor.CreateProperty(typeof(ConverterHost), nameof(ConverterHost.Value), typeof(ConvertedValue), new TypeConverterAttribute(typeof(ToOnlyConverter)));
-        Require(ValueSerializer.GetSerializerFor(both) is not null, "The property converter can qualify.");
-        Require(ValueSerializer.GetSerializerFor(from) is null && ValueSerializer.GetSerializerFor(to) is null, "Asymmetric property metadata does not fall through to the type converter.");
-        return Task.CompletedTask;
+        await Assert.That(ValueSerializer.GetSerializerFor(both) is not null).IsTrue().Because("The property converter can qualify.");
+        await Assert.That(ValueSerializer.GetSerializerFor(from) is null && ValueSerializer.GetSerializerFor(to) is null).IsTrue()
+            .Because("Asymmetric property metadata does not fall through to the type converter.");
     }
 
     /// <summary>Conversion forwards the actual context and invariant culture without retaining global state.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task ConverterUsesActualContextAndInvariantSerializationCulture()
+    public async Task ConverterUsesActualContextAndInvariantSerializationCulture()
     {
         var serializer = ValueSerializer.GetSerializerFor(typeof(ConvertedValue)) ?? throw new InvalidOperationException("Missing declared converter adapter.");
         var context = new CallbackContext();
@@ -58,21 +56,19 @@ public sealed partial class ValueSerializerFoundationTests
         try
         {
             var value = serializer.ConvertFromString("37", context);
-            Require(value is ConvertedValue { Units: SampleUnits }, "The actual converter parses the value.");
-            Require(ReferenceEquals(BothConverter.LastContext, context), "Parsing receives the original context.");
-            Require(ReferenceEquals(BothConverter.LastCulture, CultureInfo.InvariantCulture), "Parsing uses invariant culture.");
-            Require(serializer.ConvertToString(value, context) == "37", "The actual converter formats the value.");
-            Require(ReferenceEquals(BothConverter.LastContext, context), "Formatting receives the original context.");
-            Require(ReferenceEquals(BothConverter.LastCulture, CultureInfo.InvariantCulture), "Formatting uses invariant culture.");
-            Require(BothConverter.ConversionCalls == ConversionPair, "Each requested conversion runs once.");
+            await Assert.That(value is ConvertedValue { Units: SampleUnits }).IsTrue().Because("The actual converter parses the value.");
+            await Assert.That(ReferenceEquals(BothConverter.LastContext, context)).IsTrue().Because("Parsing receives the original context.");
+            await Assert.That(ReferenceEquals(BothConverter.LastCulture, CultureInfo.InvariantCulture)).IsTrue().Because("Parsing uses invariant culture.");
+            await Assert.That(serializer.ConvertToString(value, context) == "37").IsTrue().Because("The actual converter formats the value.");
+            await Assert.That(ReferenceEquals(BothConverter.LastContext, context)).IsTrue().Because("Formatting receives the original context.");
+            await Assert.That(ReferenceEquals(BothConverter.LastCulture, CultureInfo.InvariantCulture)).IsTrue().Because("Formatting uses invariant culture.");
+            await Assert.That(BothConverter.ConversionCalls == ConversionPair).IsTrue().Because("Each requested conversion runs once.");
         }
         finally
         {
             BothConverter.LastContext = null;
             BothConverter.LastCulture = null;
         }
-
-        return Task.CompletedTask;
     }
 
     /// <summary>Supplies an actual CLR property for converter metadata.</summary>
