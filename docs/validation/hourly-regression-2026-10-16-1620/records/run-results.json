@@ -1,0 +1,99 @@
+[
+  {
+    "name": "RPF.Core.Tests",
+    "command": [
+      "dotnet",
+      "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v3/pinned/RPF.Core.Tests/RPF.Core.Tests.dll"
+    ],
+    "start": "2026-10-16T16:20:26.524265+00:00",
+    "exit": 0,
+    "end": "2026-10-16T16:20:28.026850+00:00",
+    "total": 34,
+    "failed": 0,
+    "succeeded": 34,
+    "skipped": 0,
+    "entrypoint_sha256": "17fe4fdd2e764f8bb8a07f1b0af62a8b48b061a15dd349a2eb55dbcc16c4bb78"
+  },
+  {
+    "name": "RPF.WindowsBase.Tests",
+    "command": [
+      "dotnet",
+      "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v3/pinned/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.dll"
+    ],
+    "start": "2026-10-16T16:20:28.027534+00:00",
+    "exit": 0,
+    "end": "2026-10-16T16:20:31.507830+00:00",
+    "total": 713,
+    "failed": 0,
+    "succeeded": 713,
+    "skipped": 0,
+    "entrypoint_sha256": "69ad248551c4393745d1e34d64d87e985ab6fcfb1b48a5257b7151cf1909407e"
+  },
+  {
+    "name": "RPF.Presentation.Tests",
+    "command": [
+      "dotnet",
+      "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v3/pinned/RPF.Presentation.Tests/RPF.Presentation.Tests.dll"
+    ],
+    "start": "2026-10-16T16:20:31.508233+00:00",
+    "exit": 0,
+    "end": "2026-10-16T16:20:43.185942+00:00",
+    "total": 1887,
+    "failed": 0,
+    "succeeded": 1887,
+    "skipped": 0,
+    "entrypoint_sha256": "19e569bc0286c93089620ad2f1815d0f9a922a5b565ace8bef85fa04e7115779"
+  },
+  {
+    "name": "RPF.Wpf.Skia.Tests",
+    "command": [
+      "dotnet",
+      "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v3/pinned/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.dll"
+    ],
+    "start": "2026-10-16T16:20:43.186490+00:00",
+    "exit": 0,
+    "end": "2026-10-16T16:20:45.910556+00:00",
+    "total": 175,
+    "failed": 0,
+    "succeeded": 175,
+    "skipped": 0,
+    "entrypoint_sha256": "34416a2b1cf9d9b603050ecf2583470678c5e44f39ae14967f3920349d7eae4f"
+  },
+  {
+    "name": "RPF.Rendering.Skia.Tests",
+    "command": [
+      "dotnet",
+      "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v3/pinned/RPF.Rendering.Skia.Tests/RPF.Rendering.Skia.Tests.dll"
+    ],
+    "start": "2026-10-16T16:20:45.911025+00:00",
+    "exit": 0,
+    "end": "2026-10-16T16:20:46.780978+00:00",
+    "total": 4,
+    "failed": 0,
+    "succeeded": 4,
+    "skipped": 0,
+    "entrypoint_sha256": "8c5da81912c6c0719c9e2aa5e70e9c12347314d791fe7e4e6b4035cbde57ec87"
+  },
+  {
+    "name": "ValueSerializer.Direct",
+    "command": [
+      "dotnet",
+      "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v3/pinned/ValueSerializer.Direct/ValueSerializer.Direct.dll"
+    ],
+    "start": "2026-10-16T16:20:46.781458+00:00",
+    "exit": 0,
+    "end": "2026-10-16T16:20:46.846013+00:00",
+    "entrypoint_sha256": "145fdf5e6e6bd76778e9f48f1453247d0f2e281e8565c3aee0091ddc0f5eedc9"
+  },
+  {
+    "name": "DateTimeSerialization",
+    "command": [
+      "dotnet",
+      "/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v3/pinned/DateTimeSerialization/DateTimeSerialization.dll"
+    ],
+    "start": "2026-10-16T16:20:46.846907+00:00",
+    "exit": 0,
+    "end": "2026-10-16T16:20:46.911509+00:00",
+    "entrypoint_sha256": "6593905a7ff5678a062377319c5ff2ac4d8152ae67f42c3ebddff29e7a4d80bd"
+  }
+]

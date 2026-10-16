@@ -1,0 +1,142 @@
+[
+  {
+    "project": "tests/RPF.Core.Tests",
+    "command": [
+      "dotnet",
+      "build",
+      "tests/RPF.Core.Tests/RPF.Core.Tests.csproj",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-f",
+      "net10.0",
+      "-p:BuildProjectReferences=false",
+      "-m:1",
+      "-v:minimal"
+    ],
+    "build_start": "2026-10-16T16:18:16.762163+00:00",
+    "build_end": "2026-10-16T16:18:24.896167+00:00",
+    "build_exit": 0,
+    "pinned_files": 126
+  },
+  {
+    "project": "tests/RPF.WindowsBase.Tests",
+    "command": [
+      "dotnet",
+      "build",
+      "tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-f",
+      "net10.0",
+      "-p:BuildProjectReferences=false",
+      "-m:1",
+      "-v:minimal"
+    ],
+    "build_start": "2026-10-16T16:18:25.489288+00:00",
+    "build_end": "2026-10-16T16:19:03.819999+00:00",
+    "build_exit": 0,
+    "pinned_files": 129
+  },
+  {
+    "project": "tests/RPF.Presentation.Tests",
+    "command": [
+      "dotnet",
+      "build",
+      "tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-f",
+      "net10.0",
+      "-p:BuildProjectReferences=false",
+      "-m:1",
+      "-v:minimal"
+    ],
+    "build_start": "2026-10-16T16:19:04.093143+00:00",
+    "build_end": "2026-10-16T16:19:54.527183+00:00",
+    "build_exit": 0,
+    "pinned_files": 131
+  },
+  {
+    "project": "tests/RPF.Wpf.Skia.Tests",
+    "command": [
+      "dotnet",
+      "build",
+      "tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-f",
+      "net10.0",
+      "-p:BuildProjectReferences=false",
+      "-m:1",
+      "-v:minimal"
+    ],
+    "build_start": "2026-10-16T16:19:54.863475+00:00",
+    "build_end": "2026-10-16T16:20:04.338891+00:00",
+    "build_exit": 0,
+    "pinned_files": 167
+  },
+  {
+    "project": "tests/RPF.Rendering.Skia.Tests",
+    "command": [
+      "dotnet",
+      "build",
+      "tests/RPF.Rendering.Skia.Tests/RPF.Rendering.Skia.Tests.csproj",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-f",
+      "net10.0",
+      "-p:BuildProjectReferences=false",
+      "-m:1",
+      "-v:minimal"
+    ],
+    "build_start": "2026-10-16T16:20:06.493113+00:00",
+    "build_end": "2026-10-16T16:20:08.284392+00:00",
+    "build_exit": 0,
+    "pinned_files": 141
+  },
+  {
+    "project": "samples/ValueSerializer.Direct",
+    "command": [
+      "dotnet",
+      "build",
+      "samples/ValueSerializer.Direct/ValueSerializer.Direct.csproj",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-f",
+      "net10.0",
+      "-p:BuildProjectReferences=false",
+      "-m:1",
+      "-v:minimal"
+    ],
+    "build_start": "2026-10-16T16:20:12.054933+00:00",
+    "build_end": "2026-10-16T16:20:13.442597+00:00",
+    "build_exit": 0,
+    "pinned_files": 4
+  },
+  {
+    "project": "samples/DateTimeSerialization",
+    "command": [
+      "dotnet",
+      "build",
+      "samples/DateTimeSerialization/DateTimeSerialization.csproj",
+      "--no-restore",
+      "-c",
+      "Release",
+      "-f",
+      "net10.0",
+      "-p:BuildProjectReferences=false",
+      "-m:1",
+      "-v:minimal"
+    ],
+    "build_start": "2026-10-16T16:20:13.450058+00:00",
+    "build_end": "2026-10-16T16:20:14.571884+00:00",
+    "build_exit": 0,
+    "pinned_files": 4
+  }
+]

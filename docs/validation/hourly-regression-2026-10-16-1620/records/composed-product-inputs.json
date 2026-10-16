@@ -1,0 +1,192 @@
+[
+  {
+    "consumer": "DateTimeSerialization",
+    "binary": "System.Xaml.dll",
+    "sha256": "7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Core.Tests",
+    "binary": "RPF.Core.dll",
+    "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+    "matching_product_inputs": [
+      "src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase.Facade/bin/Release/net10.0/RPF.Core.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Presentation.Tests",
+    "binary": "PresentationCore.dll",
+    "sha256": "51e3a8f94eb4d4e55ec820a7ca22a91e37172c1dc617181657706b81b654d12b",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Presentation.Tests",
+    "binary": "PresentationFramework.dll",
+    "sha256": "7f0cf4f83242253c164dffa4d874ba7338ed5127f5c2b49c71a2763ad8f8e2a0",
+    "matching_product_inputs": [
+      "src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Presentation.Tests",
+    "binary": "RPF.Core.dll",
+    "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+    "matching_product_inputs": [
+      "src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase.Facade/bin/Release/net10.0/RPF.Core.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Presentation.Tests",
+    "binary": "RPF.WindowsBase.dll",
+    "sha256": "74d90262ac391a5b3174d09163ad19d8f0a3353df9751e7af85775aa81b92561",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Presentation.Tests",
+    "binary": "System.Xaml.dll",
+    "sha256": "7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Rendering.Skia.Tests",
+    "binary": "RPF.Rendering.Skia.dll",
+    "sha256": "85fab080cc35e5de077ea46b17e7d206a51c32c0a327fcb8abfd441c701fda89",
+    "matching_product_inputs": [
+      "src/RPF.Rendering.Skia/bin/Release/net10.0/RPF.Rendering.Skia.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Rendering.Skia.Tests",
+    "binary": "RPF.Rendering.dll",
+    "sha256": "8e5c600fcd280c0832e10fea38cafe1bec239bf7846524fb1507b15eb9578684",
+    "matching_product_inputs": [
+      "src/RPF.Rendering/bin/Release/net10.0/RPF.Rendering.dll",
+      "src/RPF.Rendering.Skia/bin/Release/net10.0/RPF.Rendering.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.WindowsBase.Tests",
+    "binary": "RPF.Core.dll",
+    "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+    "matching_product_inputs": [
+      "src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase.Facade/bin/Release/net10.0/RPF.Core.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.WindowsBase.Tests",
+    "binary": "RPF.WindowsBase.dll",
+    "sha256": "74d90262ac391a5b3174d09163ad19d8f0a3353df9751e7af85775aa81b92561",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.WindowsBase.Tests",
+    "binary": "System.Xaml.dll",
+    "sha256": "7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Wpf.Skia.Tests",
+    "binary": "PresentationCore.dll",
+    "sha256": "51e3a8f94eb4d4e55ec820a7ca22a91e37172c1dc617181657706b81b654d12b",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Wpf.Skia.Tests",
+    "binary": "PresentationFramework.dll",
+    "sha256": "7f0cf4f83242253c164dffa4d874ba7338ed5127f5c2b49c71a2763ad8f8e2a0",
+    "matching_product_inputs": [
+      "src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Wpf.Skia.Tests",
+    "binary": "RPF.Core.dll",
+    "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+    "matching_product_inputs": [
+      "src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "src/RPF.WindowsBase.Facade/bin/Release/net10.0/RPF.Core.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Wpf.Skia.Tests",
+    "binary": "RPF.WindowsBase.dll",
+    "sha256": "74d90262ac391a5b3174d09163ad19d8f0a3353df9751e7af85775aa81b92561",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Wpf.Skia.Tests",
+    "binary": "RPF.Wpf.Skia.dll",
+    "sha256": "463e86e4ad935234f8721d8f08a918183ca1a6e249ffeff26f1391dc0c8fb0c5",
+    "matching_product_inputs": [
+      "src/RPF.Wpf.Skia/bin/Release/net10.0/RPF.Wpf.Skia.dll"
+    ]
+  },
+  {
+    "consumer": "RPF.Wpf.Skia.Tests",
+    "binary": "System.Xaml.dll",
+    "sha256": "7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.dll"
+    ]
+  },
+  {
+    "consumer": "ValueSerializer.Direct",
+    "binary": "System.Xaml.dll",
+    "sha256": "7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42",
+    "matching_product_inputs": [
+      "src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.dll"
+    ]
+  }
+]

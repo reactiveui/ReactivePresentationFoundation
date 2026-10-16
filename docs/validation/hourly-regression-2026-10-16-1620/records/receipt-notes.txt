@@ -1,0 +1,10 @@
+Hourly regression v3 scope: five existing Release net10.0 TUnit executable test suites and two existing headless sample entrypoints. No suite/example execution before 2026-10-16 16:20 UTC.
+Environment: source /workspace/setup/activate.sh; export DOTNET_PROCESSOR_COUNT=2.
+Consumer builds only: --no-restore -c Release -f net10.0 -p:BuildProjectReferences=false -m:1 -v:minimal. No product producer rebuilds.
+Root granted frozen product output read window at16:18 until all seven consumers built and copied. Complete consumer bin/Release/net10.0 directories copied to artifacts/hourly-regression-v3/pinned before tests run, to allow later producer work without runtime input mutation.
+Pinned actual runtime DLL/JSON/SO hashes recorded per consumer; original product own, transitive-copy, and ref input SHA recorded separately. These establish composed inputs, not a claim that every producer was rebuilt together. Root reports PresentationFramework was compiled against preceding PresentationCore 2D29... while current own PresentationCore is51e3a8... .
+PresentationFramework suite actual project: tests/RPF.Presentation.Tests.
+ValueSerializer.Direct actual Program.cs verifies custom Distance serializer roundtrip and prints12.5. DateTimeSerialization actual Program.cs verifies direct/discovered DateTime serializer ticks+Kind roundtrip and prints two timestamp strings. No display/server entrypoints involved.
+
+Sample-only restores (assets initially absent): dotnet restore samples/<name>/<name>.csproj -p:BuildProjectReferences=false -p:RestoreRecursive=false --ignore-failed-sources. No producer builds.
+All seven runtime entrypoints ran exactly once. Execution start16:20:26.524265 UTC; end16:20:46.911509 UTC. Runtime input hashes unchanged; one copied previous generated WindowsBase TestResults report JSON was replaced by this run.
