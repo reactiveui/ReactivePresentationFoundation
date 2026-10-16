@@ -1,13 +1,13 @@
 # FontWeightConverter validation
 
-Retained status: **passed with genuine runtime execution blocked**. The product converter matches canonical declaration and nullable metadata; behavior is validated with public-source-guided assertions. See the [behavior guide](../../docs/font-weight-converter.md).
+Historical converter-v6 status: **passed with genuine runtime execution blocked**. The frozen converter matches canonical declaration and nullable metadata; behavior is validated with public-source-guided assertions. Current `FontWeight` value-family behavior and constructor-aware attribute evidence are documented in the [value-family validation guide](../FontWeightValueParity/README.md). See the [behavior guide](../../docs/font-weight-converter.md).
 
 ## Evidence boundaries
 
 | Evidence | Version and scope | Retained records |
 | --- | --- | --- |
 | Canonical public declarations | Microsoft.WindowsDesktop.App.Ref 10.0.13; converter signatures, names, flags, nullable attributes | `reference-declarations-sorted.json`, `product-declarations-sorted.json`, `product-declaration-diff.txt`, `reference-metadata.json`, `product-metadata.json` |
-| Converter discovery | Canonical string-valued `TypeConverterAttribute` on `FontWeight` | `reference-discovery-attribute.json`, `product-discovery-attribute.json`, `product-discovery-diff.txt` |
+| Converter discovery | Historical `TypeConverterAttribute` blob on `FontWeight`; constructor overload was not compared | `reference-discovery-attribute.json`, `product-discovery-attribute.json`, `product-discovery-diff.txt` |
 | Genuine runtime attempt | PresentationCore 10.0.12; blocked before converter construction | `oracle.json`, `oracle.stderr`, `provenance.json` |
 | SOURCE GUIDANCE | Public MIT WPF v10.0.0 C# `FontWeightConverter.cs` and `FontWeights.cs`, authorized for this revision | `upstream-source.sha256`, `source.json`, `source-tests.log`, `provenance.json` |
 | Genuine public resources | Embedded managed error strings only | `genuine-resources.json` |
@@ -18,11 +18,11 @@ All record names above are relative to [records](records/). Public source proven
 
 The genuine 10.0.12 actor has SHA-256 `a0ce98a232c65ed2b9f9af58b39359a6016066afd62e85ecfd745da202f0b01b`. Its DirectWriteForwarder module initialization requires `api-ms-win-crt-heap-l1-1-0.dll`, unavailable on this Linux host. `oracle.json` therefore contains no observation rows. Public-source guidance and extracted public resource strings are not genuine runtime observations, and this validation makes no genuine runtime parity claim.
 
-The declaration scope covers `FontWeightConverter` and the canonical discovery attribute on `FontWeight`. Other pre-existing `FontWeight` record struct declarations and formatting debt remain outside scope. In particular, successful converter tests do not establish full `FontWeight` parity.
+The historical declaration scope covers `FontWeightConverter` and the serialized discovery-attribute blob on `FontWeight`. That blob-only checker missed the difference between `TypeConverterAttribute(string)` and `TypeConverterAttribute(Type)`; it did not prove constructor-overload equality. Current `FontWeight` uses the canonical Type overload, verified by constructor-aware metadata comparison. The current value family is a plain struct implementing only `IFormattable`, with canonical numeric hashes, operators, aliases, and formatting; see the [current behavior guide](../../docs/font-weight.md). The old record-struct and formatting limitations describe this frozen historical actor, not the current product. Raw receipts, fixture/source freezes, and older snapshots remain unchanged.
 
 ## Frozen product and results
 
-The selected actor is `artifacts/font-converters-composed-v6/actor/PresentationCore.dll`:
+The historical converter-v6 actor is `artifacts/font-converters-composed-v6/actor/PresentationCore.dll`:
 
 - SHA-256: `f4ba3b31bec077c7eab1c296eb5a17b344902f6d39546a2cfe723023aad523b1`
 - MVID: `34154692-07a1-4d1d-8888-2761fe24267c`
