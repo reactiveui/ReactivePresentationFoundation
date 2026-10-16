@@ -1,0 +1,127 @@
+[
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/audit/assembly-metadata.json",
+    "bytes": 355719,
+    "sha256": "a447f023a5e2bb661f242a82e338b465fe81b6928a851835fb4c3b86ea43b6b8"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/audit/candidate-declarations.jsonl",
+    "bytes": 4546867,
+    "sha256": "f7ebe313fcf0023624cb39b660cb546d29481159849f5b662981454ce67ac482"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/audit/execution.json",
+    "bytes": 426,
+    "sha256": "b052196d25a7a32f5f589157cb20e666d6081a1c31cbc8375e714a71522c7b35"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/audit/member-gaps.jsonl",
+    "bytes": 3016623,
+    "sha256": "353500e15458f9e348015afecca4441f50171002f0195d7b7409c907d4116bf3"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/audit/reference-declarations.jsonl",
+    "bytes": 22595005,
+    "sha256": "200be3a753b892f2d26e75aaea8f3c5e2dc74af949e1c18acf464c99a1cc9407"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/audit/summary.json",
+    "bytes": 26930,
+    "sha256": "5c9d272233dd0f139b2a684e060ed3bbe4f1f9c81f9d3df592cb3898559d7857"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/audit/type-comparisons.jsonl",
+    "bytes": 1133136,
+    "sha256": "b8a6e0485aa69186f3841078a47485e5c6ae50e2552e5e0f7c9a800be84a6f63"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-0-pc-build.log",
+    "bytes": 660,
+    "sha256": "018be475be25cc07a63c0408331f4c21c93fdd719c4ead7bafe112746039efc1"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-1-pc-dependencies-before.sha256",
+    "bytes": 360,
+    "sha256": "5778841651367b19e566f4d5996a1939e251a02beaf2c45ec81abc7a4d4fe956"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-10-prebuild-inputs.sha256",
+    "bytes": 745,
+    "sha256": "5ef9b54fb6bfd5166d9cfe45f0033f568da17e699d9b14f20ffba71659321a78"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-11-own-project-outputs.sha256",
+    "bytes": 1268,
+    "sha256": "1c480e3dd294704e6f11a14db7f4f5060fb84188ce6486ebbf8294c57ac4a3ad"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-12-api-parity-1630-capture-commands-sdk.txt",
+    "bytes": 2845,
+    "sha256": "775c8553a51e667ac806d4f8351aeb0f313c64e7afb224b904726071b988a1c1"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-2-pc-dependencies-after.sha256",
+    "bytes": 360,
+    "sha256": "5778841651367b19e566f4d5996a1939e251a02beaf2c45ec81abc7a4d4fe956"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-3-pc-sources-before.sha256",
+    "bytes": 27033,
+    "sha256": "59e851c452a931821e98ef34b1ee85c9739f53e238e3f506455176d584059057"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-4-pc-sources-after.sha256",
+    "bytes": 27033,
+    "sha256": "59e851c452a931821e98ef34b1ee85c9739f53e238e3f506455176d584059057"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-5-product-build.txt",
+    "bytes": 559,
+    "sha256": "b66bb6548a4adb0375da34864549266df4bdad269b613b792122aa306de3a082"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-6-product-inputs.sha256",
+    "bytes": 356,
+    "sha256": "282f7459ca35a234733f16f5aee4345ebfcead09ba6a58bf789efbf9023d2ea2"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-7-invocations.txt",
+    "bytes": 1919,
+    "sha256": "505398de97f63a912689616bad8c59dcdb0721276a3a768057fbc3aa524f2b3c"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-8-product-strict-build.log",
+    "bytes": 635,
+    "sha256": "c3a1de1441c3db567ae3b77dc44fe22b5bb7c334f87228f7a1c4bdfe99fbc2ee"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/build-receipt-9-product-build.txt",
+    "bytes": 605,
+    "sha256": "0feb0c8658b2080d4816aa3a040bb94467e4a433c9f84d0d913460efa6b13aec"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/core-inputs.json",
+    "bytes": 7754,
+    "sha256": "112308c2f76ba6abbff7030d63241010d16939c04fcf4cf617285985a40fb796"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/expanded-inputs.json",
+    "bytes": 15359,
+    "sha256": "07df87cf26ec0b527999c4d21b85b65c8785daafba4208390442cc52d53deec2"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/root-summary.json",
+    "bytes": 40203,
+    "sha256": "f502ad37b1b07e5fae3fc3e00bd11ccefcb065fe1a9216a906888237f6219de6"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/source-provenance.json",
+    "bytes": 259027,
+    "sha256": "83d5dc3720a5fd5c6f2c1c0de2639adff260170d3ecf9a076836ba846ed350db"
+  },
+  {
+    "path": "artifacts/api-parity-baseline-2026-10-16-1630/summary.json",
+    "bytes": 40203,
+    "sha256": "f502ad37b1b07e5fae3fc3e00bd11ccefcb065fe1a9216a906888237f6219de6"
+  }
+]
