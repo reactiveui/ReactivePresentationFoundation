@@ -38,6 +38,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Extending content-control layout](docs/content-control-layout.md)
 - [Extending ItemsControl layout](docs/items-control-layout-dispatch.md)
 - [Current-changing event contracts](docs/current-changing-primitives.md)
+- [Sort-description foundations](docs/sort-descriptions.md)
 - [Compiled component connector contract](docs/component-connector-contracts.md)
 - [Content-element name services](docs/framework-content-element-name-services.md)
 - [XAML line information services](docs/xaml-line-info.md)
@@ -240,6 +241,8 @@ Portable Release publishing removes native `.pdb` files by default; managed appl
 [XAML destination, prefix and name services](docs/xaml-writer-services.md) add the canonical `IDestinationTypeProvider`, `INamespacePrefixLookup` and `IXamlNameProvider` interfaces. Unchanged genuine-reference and SDK examples consume all three through a real service provider. All 2,331 composed Linux tests pass, with existing System.Xaml bodies and fields unchanged. Framework-owned serialization and automatic service production remain open.
 
 [Indexed XAML reader service](docs/xaml-indexing-reader.md) adds the canonical `IXamlIndexingReader` contract. The unchanged C# example combines it with line information to seek through actual XML nodes. Genuine-reference and SDK callers pass alongside 2,348 composed Linux tests; a complete framework XAML reader remains separate work.
+
+[Sort-description foundations](docs/sort-descriptions.md) provide the canonical `SortDescription` value and extensible `SortDescriptionCollection`, with stored-copy sealing, captured change notifications and read-only `Empty` behavior. Genuine-reference and SDK examples pass with all 2,368 composed Linux tests. Descriptor operations allocate zero warmed bytes; view engines that apply the criteria remain separate work.
 
 ## Implemented UI features
 

@@ -1,0 +1,49 @@
+--- source002/before/SortDescription.cs	2026-10-16 08:21:55.994874475 +0000
++++ source002/after/SortDescription.cs	2026-10-16 08:21:57.854495491 +0000
+@@ -6,6 +6,7 @@
+ namespace System.ComponentModel;
+ 
+ /// <summary>Describes the property and direction used to sort a collection.</summary>
++[SuppressMessage("Design", "CA1066", Justification = "The canonical value type exposes object equality and operators without an IEquatable interface.")]
+ #nullable disable annotations
+ public struct SortDescription
+ #nullable restore annotations
+@@ -34,6 +35,7 @@
+     }
+ 
+     /// <summary>Gets whether this descriptor copy is immutable.</summary>
++    [SuppressMessage("Style", "SST1460", Justification = "A readonly public accessor would add an IsReadOnly attribute absent from the canonical contract.")]
+     public bool IsSealed => _isSealed;
+ 
+     /// <summary>Gets or sets the property name used for sorting.</summary>
+@@ -76,11 +78,13 @@
+     /// <param name="sd1">The first descriptor.</param>
+     /// <param name="sd2">The second descriptor.</param>
+     /// <returns>Whether the sorting criteria differ.</returns>
++    [SuppressMessage("Style", "SST1172", Justification = "Negating equality avoids recursively invoking this inequality operator.")]
+     public static bool operator !=(SortDescription sd1, SortDescription sd2) => !(sd1 == sd2);
+ 
+     /// <summary>Compares the sorting criteria with another descriptor.</summary>
+     /// <param name="obj">The value to compare.</param>
+     /// <returns>Whether the value is a descriptor with equal sorting criteria.</returns>
++    [SuppressMessage("Style", "SST1460", Justification = "A readonly public override would add an IsReadOnly attribute absent from the canonical contract.")]
+ #nullable disable annotations
+     public override bool Equals(object obj)
+ #nullable restore annotations
+@@ -88,6 +92,7 @@
+ 
+     /// <summary>Returns a hash code for the property name and direction.</summary>
+     /// <returns>The hash code for these sorting criteria.</returns>
++    [SuppressMessage("Style", "SST1482", Justification = "The canonical mutable value type hashes its current criteria; collection storage seals its own copy.")]
+     public override int GetHashCode() => HashCode.Combine(_propertyName, _direction);
+ 
+     /// <summary>Seals the local descriptor copy stored by a collection.</summary>
+@@ -107,7 +112,7 @@
+     }
+ 
+     /// <summary>Rejects a mutation of a sealed stored copy.</summary>
+-    private void CheckSealed()
++    private readonly void CheckSealed()
+     {
+         if (!_isSealed)
+         {

@@ -1,0 +1,232 @@
+{
+  "epoch": "362548f75f3f7aa693998b1060632c30986548a7",
+  "passed": true,
+  "failures": 0,
+  "checkCount": 33,
+  "checks": [
+    {
+      "name": "two canonical contracts and both actual types absent",
+      "passed": true
+    },
+    {
+      "name": "value canonical sequential sealed header",
+      "passed": true
+    },
+    {
+      "name": "value 10 callables 3 properties",
+      "passed": true
+    },
+    {
+      "name": "reference layout placeholder retained not implementation-size requirement",
+      "passed": true
+    },
+    {
+      "name": "collection canonical open Collection base",
+      "passed": true
+    },
+    {
+      "name": "collection 7 accessible callables 1 event 1 field",
+      "passed": true
+    },
+    {
+      "name": "Empty public static readonly Unknown field",
+      "passed": true
+    },
+    {
+      "name": "protected event nonvirtual",
+      "passed": true
+    },
+    {
+      "name": "two explicit final virtual private interface accessors",
+      "passed": true
+    },
+    {
+      "name": "two exact interface implementation metadata routes",
+      "passed": true
+    },
+    {
+      "name": "all selected public/protected and explicit attributes raw-empty",
+      "passed": true
+    },
+    {
+      "name": "all selected reference-type nullable positions Unknown",
+      "passed": true
+    },
+    {
+      "name": "no canonical converter attributes/prerequisite",
+      "passed": true
+    },
+    {
+      "name": "actual SDK before exact five CS0246 plus one CS0103",
+      "passed": true
+    },
+    {
+      "name": "Control unchanged fixture",
+      "passed": true
+    },
+    {
+      "name": "Control marker31 actual private WB and exit0",
+      "passed": true
+    },
+    {
+      "name": "ValueContract unchanged fixture",
+      "passed": true
+    },
+    {
+      "name": "ValueContract observed TypeLoad through actual private facade and exit1",
+      "passed": true
+    },
+    {
+      "name": "CollectionContract unchanged fixture",
+      "passed": true
+    },
+    {
+      "name": "CollectionContract observed TypeLoad through actual private facade and exit1",
+      "passed": true
+    },
+    {
+      "name": "ImmutableEmptyContract unchanged fixture",
+      "passed": true
+    },
+    {
+      "name": "ImmutableEmptyContract observed TypeLoad through actual private facade and exit1",
+      "passed": true
+    },
+    {
+      "name": "retained measurement actual private WB marker31 exit0",
+      "passed": true
+    },
+    {
+      "name": "retained-struct-constructor measured allocation",
+      "passed": true
+    },
+    {
+      "name": "retained-struct-read measured allocation",
+      "passed": true
+    },
+    {
+      "name": "retained-currentchanging-constructor measured allocation",
+      "passed": true
+    },
+    {
+      "name": "retained-currentchanging-read-write measured allocation",
+      "passed": true
+    },
+    {
+      "name": "retained-dependencyobject-constructor measured allocation",
+      "passed": true
+    },
+    {
+      "name": "retained-dependencyobject-read measured allocation",
+      "passed": true
+    },
+    {
+      "name": "positive-object measured allocation",
+      "passed": true
+    },
+    {
+      "name": "positive-byte4096 measured allocation",
+      "passed": true
+    },
+    {
+      "name": "measure-Current actual new-type preimplementation TypeLoad",
+      "passed": true
+    },
+    {
+      "name": "state-Observe actual new-type preimplementation TypeLoad",
+      "passed": true
+    }
+  ],
+  "diagnostics": [
+    {
+      "line": 18,
+      "column": 25,
+      "code": "CS0246"
+    },
+    {
+      "line": 19,
+      "column": 24,
+      "code": "CS0246"
+    },
+    {
+      "line": 26,
+      "column": 30,
+      "code": "CS0246"
+    },
+    {
+      "line": 30,
+      "column": 25,
+      "code": "CS0246"
+    },
+    {
+      "line": 39,
+      "column": 21,
+      "code": "CS0103"
+    },
+    {
+      "line": 40,
+      "column": 29,
+      "code": "CS0246"
+    }
+  ],
+  "rawAttributeLists": 62,
+  "selectedReferencePositions": 12,
+  "measures": {
+    "count": 20000,
+    "rows": [
+      {
+        "name": "retained-struct-constructor",
+        "bytes": 0,
+        "operations": 20000,
+        "bytesPerOperation": 0
+      },
+      {
+        "name": "retained-struct-read",
+        "bytes": 0,
+        "operations": 20000,
+        "bytesPerOperation": 0
+      },
+      {
+        "name": "retained-currentchanging-constructor",
+        "bytes": 480000,
+        "operations": 20000,
+        "bytesPerOperation": 24
+      },
+      {
+        "name": "retained-currentchanging-read-write",
+        "bytes": 0,
+        "operations": 20000,
+        "bytesPerOperation": 0
+      },
+      {
+        "name": "retained-dependencyobject-constructor",
+        "bytes": 2400000,
+        "operations": 20000,
+        "bytesPerOperation": 120
+      },
+      {
+        "name": "retained-dependencyobject-read",
+        "bytes": 0,
+        "operations": 20000,
+        "bytesPerOperation": 0
+      },
+      {
+        "name": "positive-object",
+        "bytes": 480000,
+        "operations": 20000,
+        "bytesPerOperation": 24
+      },
+      {
+        "name": "positive-byte4096",
+        "bytes": 82400000,
+        "operations": 20000,
+        "bytesPerOperation": 4120
+      }
+    ],
+    "number": 0,
+    "retainedSealed": false,
+    "requiredOwner": "/dev/shm/rpf-sort-description-before-362548/runtime-before/RPF.WindowsBase.dll"
+  },
+  "fixtureSha256": "9affbe25e9a2fd67fb0fe0e1c907f70a8c22f93f54e554391bc84a63d6abcba4",
+  "scope": "Before-only public metadata/source/actual RPF SDK and private RPF runtime evidence; no implementation or native WPF execution. Reference layout Size1 is retained as placeholder and not an implementation size requirement."
+}

@@ -1,0 +1,46 @@
+diff -ru source004/before/SortDescriptionFoundationTests.Collections.cs source004/after/SortDescriptionFoundationTests.Collections.cs
+--- source004/before/SortDescriptionFoundationTests.Collections.cs	2026-10-16 08:29:21.206817842 +0000
++++ source004/after/SortDescriptionFoundationTests.Collections.cs	2026-10-16 08:29:21.211621612 +0000
+@@ -255,9 +255,7 @@
+         }
+ 
+         Require(
+-
+             empty.Count == 0 && calls == 0,
+-
+             "No rejected operation changes Empty or invokes a subscriber.");
+         return Task.CompletedTask;
+     }
+diff -ru source004/before/SortDescriptionFoundationTests.Lifetime.cs source004/after/SortDescriptionFoundationTests.Lifetime.cs
+--- source004/before/SortDescriptionFoundationTests.Lifetime.cs	2026-10-16 08:29:21.206849179 +0000
++++ source004/after/SortDescriptionFoundationTests.Lifetime.cs	2026-10-16 08:29:21.211646923 +0000
+@@ -42,9 +42,7 @@
+             }
+ 
+             Require(
+-
+                 worker.IsAlive && AllReleased(state.Released!),
+-
+                 "The collection, subscriber, name and event payload collect before their creating thread exits.");
+             Require(
+                 AllAlive(state.Retained!),
+@@ -58,9 +56,7 @@
+         }
+ 
+         Require(
+-
+             joined && state.Failure is null,
+-
+             "The background observer exits finitely without masking an original test failure.");
+         return Task.CompletedTask;
+     }
+@@ -80,9 +76,7 @@
+         }
+ 
+         Require(
+-
+             ConsumerReleased(removed) && removed.Collection.IsAlive && removedPublisher.Count == 0,
+-
+             "Removed handlers and their captured values release while the real publisher remains held.");
+         Require(
+             AllAlive(retained),

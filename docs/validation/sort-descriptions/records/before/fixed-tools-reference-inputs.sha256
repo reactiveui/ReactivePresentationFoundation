@@ -1,0 +1,15 @@
+f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll
+e98ca1d52adcb8305684cd17a9f7d1b0e9631c5c63ff34b2cedf4d5f08d2a3fb  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.xml
+f14458d03c0e944ba39ce0718ef7e5eceda598b48902a38f6fa2966748ae36a8  /workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0/System.Runtime.dll
+64859ba6195125b12391a35240fc2fe17155a2a406d08c12a6511c9fa0438872  /workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll
+3ec3cf3484260661a01659a483a2ce43c0c583546174e3c59ee1f1df5b33efc1  /workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.deps.json
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  /workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.runtimeconfig.json
+e6d6fd5205c7f2024320ede39a5e7117e081b903d599158d306503f8cf491512  /workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/DecoratorRecovery.PortableHost.dll
+9407bc97e1464b1ed1cb0010482f0279eb11f33a07560ec5f9ea17e28c30bf05  /workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/DecoratorRecovery.PortableHost.deps.json
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  /workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/DecoratorRecovery.PortableHost.runtimeconfig.json
+c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19  /workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll
+94f202b75b3f0033f7e8635d222524942062a08b9f3fc07f369cb565ae78cdea  /workspace/toolchains/dotnet/sdk/10.0.401/Roslyn/bincore/csc
+28a84f96c8d4c768fd3b620b3e312c281316d3392390b609b03dd9356ae098df  /workspace/toolchains/dotnet/sdk/10.0.401/Roslyn/bincore/csc.dll
+bb3c7c6cde340201441d3d06bb1eef2b29ae24ab7f5d3e655be735516b568b03  /workspace/toolchains/dotnet/sdk/10.0.401/Roslyn/bincore/csc.deps.json
+aeb569d31340ad9db97a185f8c9d376382add37afed215b495c72044c57f1824  /workspace/toolchains/dotnet/sdk/10.0.401/Roslyn/bincore/Microsoft.CodeAnalysis.dll
+be9abcea80916e2022dd5ab3428ba4413454a46ea77cee45730987552e9328f1  /workspace/toolchains/dotnet/sdk/10.0.401/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll

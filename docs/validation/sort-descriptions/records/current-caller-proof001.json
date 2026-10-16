@@ -1,0 +1,179 @@
+{
+  "passed": true,
+  "checkCount": 8,
+  "rows": [
+    {
+      "fixture": "Genuine",
+      "method": "Control",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "9affbe25e9a2fd67fb0fe0e1c907f70a8c22f93f54e554391bc84a63d6abcba4",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        },
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/WindowsBase.dll",
+          "sha256": "ac50b4cb86f85574bbb8bb3d3644599737decaeebb7ff70a5d58ca50e770ec28"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/Genuine-Control/observation.json"
+    },
+    {
+      "fixture": "Genuine",
+      "method": "ValueContract",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "9affbe25e9a2fd67fb0fe0e1c907f70a8c22f93f54e554391bc84a63d6abcba4",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        },
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/WindowsBase.dll",
+          "sha256": "ac50b4cb86f85574bbb8bb3d3644599737decaeebb7ff70a5d58ca50e770ec28"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/Genuine-ValueContract/observation.json"
+    },
+    {
+      "fixture": "Genuine",
+      "method": "CollectionContract",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "9affbe25e9a2fd67fb0fe0e1c907f70a8c22f93f54e554391bc84a63d6abcba4",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        },
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/WindowsBase.dll",
+          "sha256": "ac50b4cb86f85574bbb8bb3d3644599737decaeebb7ff70a5d58ca50e770ec28"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/Genuine-CollectionContract/observation.json"
+    },
+    {
+      "fixture": "Genuine",
+      "method": "ImmutableEmptyContract",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "9affbe25e9a2fd67fb0fe0e1c907f70a8c22f93f54e554391bc84a63d6abcba4",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        },
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/WindowsBase.dll",
+          "sha256": "ac50b4cb86f85574bbb8bb3d3644599737decaeebb7ff70a5d58ca50e770ec28"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/Genuine-ImmutableEmptyContract/observation.json"
+    },
+    {
+      "fixture": "SourceSdk",
+      "method": "Control",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "6929939249dcb431060945b36a261ca49e19aa1b68c826bae8925eb1f33abd65",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/SourceSdk-Control/observation.json"
+    },
+    {
+      "fixture": "SourceSdk",
+      "method": "ValueContract",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "6929939249dcb431060945b36a261ca49e19aa1b68c826bae8925eb1f33abd65",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/SourceSdk-ValueContract/observation.json"
+    },
+    {
+      "fixture": "SourceSdk",
+      "method": "CollectionContract",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "6929939249dcb431060945b36a261ca49e19aa1b68c826bae8925eb1f33abd65",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/SourceSdk-CollectionContract/observation.json"
+    },
+    {
+      "fixture": "SourceSdk",
+      "method": "ImmutableEmptyContract",
+      "passed": true,
+      "marker": 31,
+      "fixtureSha256": "6929939249dcb431060945b36a261ca49e19aa1b68c826bae8925eb1f33abd65",
+      "requiredOwner": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+      "owners": [
+        {
+          "context": null,
+          "isDefaultContext": false,
+          "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "path": "/dev/shm/rpf-sort-description-implementation/final-current/runtime/RPF.WindowsBase.dll",
+          "sha256": "15ac4ca9004d33e8c16d46536f06bfdc5df8dd5ba37c80e372dbd694631396e9"
+        }
+      ],
+      "raw": "/dev/shm/rpf-sort-description-implementation/final-current/observations/SourceSdk-ImmutableEmptyContract/observation.json"
+    }
+  ],
+  "scope": "Only actual loaded families checked. No forced PF load or Microsoft runtime execution."
+}

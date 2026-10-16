@@ -19,6 +19,7 @@ The assembly is `RPF.WindowsBase.dll`. It supplies a defined WPF-shaped subset; 
 - [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
 - [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
 - [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
+- [Sorting criteria and observable sort descriptions](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/sort-descriptions.md)
 
 The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
 

@@ -50,3 +50,5 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.NameScope))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.CurrentChangingEventArgs))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.CurrentChangingEventHandler))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.SortDescription))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.SortDescriptionCollection))]

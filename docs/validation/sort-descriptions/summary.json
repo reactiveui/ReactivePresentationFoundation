@@ -1,0 +1,200 @@
+{
+  "passed": true,
+  "executionParent": "d1a7ae4c46ae7f74fa7a80ba15d380b50c990c73",
+  "compiledSourceParent": "f4b0b5190ad7cd7783f5689511433cf9c43919aa",
+  "currentRuntime": "/dev/shm/rpf-sort-description-implementation/final-current/runtime",
+  "currentProducts": "/dev/shm/rpf-sort-description-implementation/final-current/products",
+  "tests": {
+    "total": 2368,
+    "WindowsBase": 432,
+    "Presentation": 1765,
+    "Skia": 171,
+    "newWindowsBaseRows": 20,
+    "failed": 0,
+    "skipped": 0,
+    "actualExits": [
+      0,
+      0,
+      0
+    ],
+    "proof": "full-XML-proof001.json"
+  },
+  "builds": {
+    "WindowsBase": {
+      "warnings": 0,
+      "errors": 0,
+      "seconds": 7.33
+    },
+    "facade": {
+      "warnings": 0,
+      "errors": 0,
+      "seconds": 3.78
+    },
+    "affectedTests": {
+      "warnings": 0,
+      "errors": 0,
+      "seconds": 8.57
+    },
+    "actualSdk": {
+      "warnings": 0,
+      "errors": 0,
+      "seconds": 2.35
+    },
+    "allProductTestAnalyzers": true,
+    "nativeCopyLocalItems": [],
+    "actualCscInputCounts": {
+      "WB": 259,
+      "facade": 208,
+      "test": 306,
+      "SDK": 187
+    }
+  },
+  "canonical": {
+    "types": 2,
+    "selectedRawAttributeLists": 62,
+    "selectedUnknownReferencePositions": 12,
+    "comparisonChecks": 4,
+    "failures": 0,
+    "normalization": [
+      "implementation owner",
+      "member declaration order"
+    ],
+    "referenceLayoutSize": 1,
+    "referenceSizeIsNotImplementationStorageRequirement": true
+  },
+  "oldOwnWBContinuity": {
+    "types": 77,
+    "methods": 869,
+    "bodies": 824,
+    "fields": 272,
+    "properties": 172,
+    "events": 8,
+    "passed": true,
+    "exclusions": [],
+    "symbolMappings": [],
+    "addedTypes": 2,
+    "descriptorFields": 3,
+    "collectionInstanceFields": 1,
+    "collectionStaticEmptyFields": 1,
+    "dispatcherOperationFields": 8,
+    "dispatcherFields": 15
+  },
+  "callers": {
+    "originalGenuineSha256": "9affbe25e9a2fd67fb0fe0e1c907f70a8c22f93f54e554391bc84a63d6abcba4",
+    "actualSdkSha256": "6929939249dcb431060945b36a261ca49e19aa1b68c826bae8925eb1f33abd65",
+    "sharedSourceSha256": "5607fcccf52fa14b2dd301eec069628c874148adb1e6abddc6735163b4f85412",
+    "beforeGenuine": {
+      "healthy31": 1,
+      "targetTypeLoadFailures": 3
+    },
+    "beforeActualSdk": {
+      "errors": 6,
+      "warnings": 0,
+      "CS0246": 5,
+      "CS0103": 1
+    },
+    "finalPrivateEntries": 8,
+    "finalAllMarker31": true,
+    "finalAllExit0": true
+  },
+  "scope": [
+    "No collection view or sorting engine is introduced.",
+    "Policy edges without public XML guarantees remain native Windows unverified.",
+    "No converter or IEquatable/public Seal/extra protected notification hook.",
+    "Primary allocations use the original pre-edit actor; mutation actor is explicitly post-only.",
+    "Current-family recomposition changed no WB/facade bytes; no redundant microbenchmark."
+  ],
+  "state": {
+    "IsSealed": false,
+    "storedSealed": true,
+    "equality": true,
+    "hashEqual": true,
+    "storedMutation": {
+      "threw": true,
+      "type": "System.InvalidOperationException",
+      "paramName": null
+    },
+    "invalidConstructor": {
+      "threw": true,
+      "type": "System.ComponentModel.InvalidEnumArgumentException",
+      "paramName": "direction"
+    },
+    "invalidSetter": {
+      "threw": true,
+      "type": "System.ComponentModel.InvalidEnumArgumentException",
+      "paramName": "value"
+    },
+    "sealedInvalidSetter": {
+      "threw": true,
+      "type": "System.InvalidOperationException",
+      "paramName": null
+    },
+    "directionAfterInvalid": "Ascending",
+    "notifications": [
+      {
+        "action": "Add",
+        "NewStartingIndex": 0,
+        "OldStartingIndex": -1,
+        "countAtCallback": 1,
+        "newCount": 1,
+        "oldCount": null
+      },
+      {
+        "action": "Replace",
+        "NewStartingIndex": 0,
+        "OldStartingIndex": 0,
+        "countAtCallback": 1,
+        "newCount": 1,
+        "oldCount": 1
+      },
+      {
+        "action": "Remove",
+        "NewStartingIndex": -1,
+        "OldStartingIndex": 0,
+        "countAtCallback": 0,
+        "newCount": null,
+        "oldCount": 1
+      },
+      {
+        "action": "Reset",
+        "NewStartingIndex": -1,
+        "OldStartingIndex": -1,
+        "countAtCallback": 0,
+        "newCount": null,
+        "oldCount": null
+      }
+    ],
+    "emptyCount": 0,
+    "genericReadOnly": true,
+    "nongenericReadOnly": true,
+    "nongenericFixedSize": true,
+    "emptyAttempts": [
+      {
+        "threw": true,
+        "type": "System.NotSupportedException",
+        "paramName": null
+      },
+      {
+        "threw": true,
+        "type": "System.NotSupportedException",
+        "paramName": null
+      },
+      {
+        "threw": true,
+        "type": "System.NotSupportedException",
+        "paramName": null
+      },
+      {
+        "threw": true,
+        "type": "System.NotSupportedException",
+        "paramName": null
+      },
+      {
+        "threw": true,
+        "type": "System.NotSupportedException",
+        "paramName": null
+      }
+    ],
+    "requiredOwner": "/dev/shm/rpf-sort-description-implementation/candidate001/runtime/RPF.WindowsBase.dll"
+  }
+}
