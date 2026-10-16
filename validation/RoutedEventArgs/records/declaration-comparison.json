@@ -1,0 +1,547 @@
+{
+  "passed": true,
+  "reference": {
+    "FullName": "System.Windows.RoutedEventArgs",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.EventArgs",
+    "constructors": [
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "parameters": []
+      },
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "parameters": [
+          {
+            "Name": "routedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "parameters": [
+          {
+            "Name": "routedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          },
+          {
+            "Name": "source",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "Name": "InvokeEventHandler",
+        "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "genericHandler",
+            "type": "System.Delegate",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          },
+          {
+            "Name": "genericTarget",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "OnSetSource",
+        "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "source",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "get_Handled",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Boolean",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "get_OriginalSource",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Object",
+        "returnNullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "get_RoutedEvent",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Windows.RoutedEvent",
+        "returnNullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "get_Source",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Object",
+        "returnNullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "set_Handled",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Boolean",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "NotNull",
+              "writeState": "NotNull",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "set_RoutedEvent",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Windows.RoutedEvent",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "set_Source",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "Name": "Handled",
+        "type": "System.Boolean",
+        "nullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": true
+      },
+      {
+        "Name": "OriginalSource",
+        "type": "System.Object",
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": false
+      },
+      {
+        "Name": "RoutedEvent",
+        "type": "System.Windows.RoutedEvent",
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": true
+      },
+      {
+        "Name": "Source",
+        "type": "System.Object",
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": true
+      }
+    ]
+  },
+  "candidate": {
+    "FullName": "System.Windows.RoutedEventArgs",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.EventArgs",
+    "constructors": [
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "parameters": []
+      },
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "parameters": [
+          {
+            "Name": "routedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "parameters": [
+          {
+            "Name": "routedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          },
+          {
+            "Name": "source",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "Name": "InvokeEventHandler",
+        "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "genericHandler",
+            "type": "System.Delegate",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          },
+          {
+            "Name": "genericTarget",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "OnSetSource",
+        "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "source",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "get_Handled",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Boolean",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "get_OriginalSource",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Object",
+        "returnNullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "get_RoutedEvent",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Windows.RoutedEvent",
+        "returnNullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "get_Source",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Object",
+        "returnNullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": "set_Handled",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Boolean",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "NotNull",
+              "writeState": "NotNull",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "set_RoutedEvent",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Windows.RoutedEvent",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      },
+      {
+        "Name": "set_Source",
+        "flags": "Public, HideBySig, SpecialName",
+        "returnType": "System.Void",
+        "returnNullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullability": {
+              "readState": "Unknown",
+              "writeState": "Unknown",
+              "genericTypeArguments": []
+            }
+          }
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "Name": "Handled",
+        "type": "System.Boolean",
+        "nullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": true
+      },
+      {
+        "Name": "OriginalSource",
+        "type": "System.Object",
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": false
+      },
+      {
+        "Name": "RoutedEvent",
+        "type": "System.Windows.RoutedEvent",
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": true
+      },
+      {
+        "Name": "Source",
+        "type": "System.Object",
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": []
+        },
+        "readable": true,
+        "writable": true
+      }
+    ]
+  }
+}

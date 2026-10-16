@@ -506,29 +506,37 @@ public partial class UIElement : Media.Visual, IInputElement
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(e);
-        UpdateInputModifiers(e);
-        e.Source ??= this;
-        var route = new List<(UIElement Element, RoutedHandlerRegistration[] Handlers)>();
-        for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
+        e.BeginRoute();
+        try
         {
-            var handlers = e.RoutedEvent is not null && current._handlers.TryGetValue(e.RoutedEvent, out var registrations)
-                ? registrations.ToArray()
-                : [];
-            route.Add((current, handlers));
-            if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct)
+            UpdateInputModifiers(e);
+            e.Source ??= this;
+            var route = new List<(UIElement Element, RoutedHandlerRegistration[] Handlers)>();
+            for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
             {
-                break;
+                var handlers = e.RoutedEvent is not null && current._handlers.TryGetValue(e.RoutedEvent, out var registrations)
+                    ? registrations.ToArray()
+                    : [];
+                route.Add((current, handlers));
+                if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct)
+                {
+                    break;
+                }
+            }
+
+            if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
+            {
+                route.Reverse();
+            }
+
+            foreach (var (element, handlers) in route)
+            {
+                element.InvokeRoutedHandlers(e, handlers);
             }
         }
-
-        if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
+        finally
         {
-            route.Reverse();
-        }
-
-        foreach (var (element, handlers) in route)
-        {
-            element.InvokeRoutedHandlers(e, handlers);
+            e.EndRoute();
         }
     }
 
@@ -873,7 +881,7 @@ public partial class UIElement : Media.Visual, IInputElement
             var typed = (TDelegate)entry;
             EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(typed, sender!, e);
             registrations.Add(new(entry, adapter));
-            AddHandlerRegistration(routedEvent, adapter, handledEventsToo);
+            AddHandlerRegistration(routedEvent, adapter, handledEventsToo, entry);
         }
     }
 
@@ -881,7 +889,8 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="routedEvent">The routed event.</param>
     /// <param name="handler">The callbacks to register.</param>
     /// <param name="handledEventsToo">Whether handled events are included.</param>
-    private void AddHandlerRegistration(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler, bool handledEventsToo)
+    /// <param name="originalHandler">The original typed delegate, when the callback is an adapter.</param>
+    private void AddHandlerRegistration(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler, bool handledEventsToo, Delegate? originalHandler = null)
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(routedEvent);
@@ -891,7 +900,7 @@ public partial class UIElement : Media.Visual, IInputElement
 
         foreach (var entry in handler.GetInvocationList())
         {
-            registrations.Add(new((EventHandler<RoutedEventArgs>)entry, handledEventsToo));
+            registrations.Add(new((EventHandler<RoutedEventArgs>)entry, handledEventsToo, originalHandler ?? entry));
         }
     }
 
@@ -909,7 +918,7 @@ public partial class UIElement : Media.Visual, IInputElement
         {
             if (!e.Handled || registration.HandledEventsToo)
             {
-                registration.Handler(this, e);
+                e.InvokeHandler(registration.OriginalHandler, this, registration.Handler);
             }
         }
     }
@@ -1023,5 +1032,6 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Stores one callback and its handled-event eligibility.</summary>
     /// <param name="Handler">The callback.</param>
     /// <param name="HandledEventsToo">Whether handled events are included.</param>
-    private sealed record RoutedHandlerRegistration(EventHandler<RoutedEventArgs> Handler, bool HandledEventsToo);
+    /// <param name="OriginalHandler">The original delegate supplied to the registration.</param>
+    private sealed record RoutedHandlerRegistration(EventHandler<RoutedEventArgs> Handler, bool HandledEventsToo, Delegate OriginalHandler);
 }

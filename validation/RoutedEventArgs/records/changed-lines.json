@@ -1,0 +1,94 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.PresentationCore/RoutedEventArgs.cs",
+      "ranges": [
+        {
+          "start": 6,
+          "end": 8
+        },
+        {
+          "start": 11,
+          "end": 29
+        },
+        {
+          "start": 31,
+          "end": 31
+        },
+        {
+          "start": 35,
+          "end": 38
+        },
+        {
+          "start": 40,
+          "end": 49
+        },
+        {
+          "start": 53,
+          "end": 83
+        },
+        {
+          "start": 85,
+          "end": 86
+        },
+        {
+          "start": 88,
+          "end": 88
+        },
+        {
+          "start": 90,
+          "end": 153
+        }
+      ]
+    },
+    {
+      "path": "src/RPF.PresentationCore/UIElement.cs",
+      "ranges": [
+        {
+          "start": 509,
+          "end": 510
+        },
+        {
+          "start": 512,
+          "end": 515
+        },
+        {
+          "start": 517,
+          "end": 524
+        },
+        {
+          "start": 527,
+          "end": 530
+        },
+        {
+          "start": 532,
+          "end": 537
+        },
+        {
+          "start": 539,
+          "end": 539
+        },
+        {
+          "start": 884,
+          "end": 884
+        },
+        {
+          "start": 892,
+          "end": 893
+        },
+        {
+          "start": 903,
+          "end": 903
+        },
+        {
+          "start": 921,
+          "end": 921
+        },
+        {
+          "start": 1035,
+          "end": 1036
+        }
+      ]
+    }
+  ]
+}
