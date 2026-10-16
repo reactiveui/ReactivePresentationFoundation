@@ -1,0 +1,240 @@
+{
+  "scope": "Orchestrator independent parse of all raw 92 cost rows and 8 actual context inventories. No benchmark rerun; timings not independently ranked.",
+  "rows": [
+    {
+      "target": 8,
+      "observations": 23,
+      "controls": [
+        {
+          "mode": "action",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "action-none",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "generic",
+          "bytesPerOperation": 176,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "legacy",
+          "bytesPerOperation": 264,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "getter",
+          "bytesPerOperation": 0,
+          "coldBefore": 0,
+          "coldAfter": 0
+        },
+        {
+          "mode": "positive",
+          "bytesPerOperation": 4120,
+          "coldBefore": null,
+          "coldAfter": null
+        }
+      ],
+      "setterFirstBytes": 1760,
+      "warmSetterRows": 9,
+      "runtime": "8.0.31"
+    },
+    {
+      "target": 9,
+      "observations": 23,
+      "controls": [
+        {
+          "mode": "action",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "action-none",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "generic",
+          "bytesPerOperation": 176,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "legacy",
+          "bytesPerOperation": 264,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "getter",
+          "bytesPerOperation": 0,
+          "coldBefore": 0,
+          "coldAfter": 0
+        },
+        {
+          "mode": "positive",
+          "bytesPerOperation": 4120,
+          "coldBefore": null,
+          "coldAfter": null
+        }
+      ],
+      "setterFirstBytes": 24,
+      "warmSetterRows": 9,
+      "runtime": "9.0.20"
+    },
+    {
+      "target": 10,
+      "observations": 23,
+      "controls": [
+        {
+          "mode": "action",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "action-none",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "generic",
+          "bytesPerOperation": 176,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "legacy",
+          "bytesPerOperation": 264,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "getter",
+          "bytesPerOperation": 0,
+          "coldBefore": 0,
+          "coldAfter": 0
+        },
+        {
+          "mode": "positive",
+          "bytesPerOperation": 4120,
+          "coldBefore": null,
+          "coldAfter": null
+        }
+      ],
+      "setterFirstBytes": 24,
+      "warmSetterRows": 9,
+      "runtime": "10.0.12"
+    },
+    {
+      "target": 11,
+      "observations": 23,
+      "controls": [
+        {
+          "mode": "action",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "action-none",
+          "bytesPerOperation": 168,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "generic",
+          "bytesPerOperation": 176,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "legacy",
+          "bytesPerOperation": 256,
+          "coldBefore": null,
+          "coldAfter": null
+        },
+        {
+          "mode": "getter",
+          "bytesPerOperation": 0,
+          "coldBefore": 144,
+          "coldAfter": 0
+        },
+        {
+          "mode": "positive",
+          "bytesPerOperation": 4120,
+          "coldBefore": null,
+          "coldAfter": null
+        }
+      ],
+      "setterFirstBytes": 24,
+      "warmSetterRows": 9,
+      "runtime": "11.0.0"
+    }
+  ],
+  "witness": [
+    {
+      "target": 8,
+      "runtimeVersion": "8.0.31",
+      "controlActor": "/dev/shm/rpf-dispatcher-priority-owned/fixtures/DispatcherOperationPriority/AdmissionCosts/bin/Release/net8.0/AdmissionCosts.dll",
+      "sha256": "7b338d94258de8369c4fb0de6f156efca0934c5f6b95eabe8a07e7798b46d307",
+      "actorTarget": 8,
+      "privateLoadedHashesAndTFMsMatch": true,
+      "changedProducts": [
+        "RPF.WindowsBase.dll",
+        "RPF.WindowsBase.pdb",
+        "RPF.WindowsBase.xml"
+      ]
+    },
+    {
+      "target": 9,
+      "runtimeVersion": "9.0.20",
+      "controlActor": "/dev/shm/rpf-dispatcher-priority-owned/fixtures/DispatcherOperationPriority/AdmissionCosts/bin/Release/net8.0/AdmissionCosts.dll",
+      "sha256": "7b338d94258de8369c4fb0de6f156efca0934c5f6b95eabe8a07e7798b46d307",
+      "actorTarget": 8,
+      "privateLoadedHashesAndTFMsMatch": true,
+      "changedProducts": [
+        "RPF.WindowsBase.dll",
+        "RPF.WindowsBase.pdb",
+        "RPF.WindowsBase.xml"
+      ]
+    },
+    {
+      "target": 10,
+      "runtimeVersion": "10.0.12",
+      "controlActor": "/dev/shm/rpf-dispatcher-priority-owned/fixtures/DispatcherOperationPriority/AdmissionCosts/bin/Release/net8.0/AdmissionCosts.dll",
+      "sha256": "7b338d94258de8369c4fb0de6f156efca0934c5f6b95eabe8a07e7798b46d307",
+      "actorTarget": 8,
+      "privateLoadedHashesAndTFMsMatch": true,
+      "changedProducts": [
+        "RPF.WindowsBase.dll",
+        "RPF.WindowsBase.pdb",
+        "RPF.WindowsBase.xml"
+      ]
+    },
+    {
+      "target": 11,
+      "runtimeVersion": "11.0.0",
+      "controlActor": "/dev/shm/rpf-dispatcher-priority-owned/fixtures/DispatcherOperationPriority/AdmissionCosts/bin/Release/net8.0/AdmissionCosts.dll",
+      "sha256": "7b338d94258de8369c4fb0de6f156efca0934c5f6b95eabe8a07e7798b46d307",
+      "actorTarget": 8,
+      "privateLoadedHashesAndTFMsMatch": true,
+      "changedProducts": [
+        "RPF.WindowsBase.dll",
+        "RPF.WindowsBase.pdb",
+        "RPF.WindowsBase.xml"
+      ]
+    }
+  ],
+  "qualification": "Action/None/generic/legacy figures measure queue admission only; Pump and callbacks occur after counters. No setter-before speed baseline. Cold costs remain separate."
+}

@@ -1,0 +1,111 @@
+{
+  "rawSha256": "63ff847ae02a8deefce5d5b5d2aa30479aa9e729ee19ff67abeac7869b313dfc",
+  "rows": 180,
+  "modes": 5,
+  "attempts": 737280,
+  "wins": 147456,
+  "positiveWinnerRows": 36,
+  "zeroWinnerRows": 144,
+  "summaries": [
+    {
+      "mode": "ForeignSample|[4096,4,false]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 147456,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "candidate": {
+        "ratioOfMedianIntervals": 1.0831059394243536,
+        "medianOfPairedRatios": 0.9942387213678391,
+        "medianBeforeIntervalNsPerAttempt": 46.70361328125,
+        "medianAfterIntervalNsPerAttempt": 50.5849609375
+      },
+      "noise": {
+        "ratioOfMedianIntervals": 0.6557967474620078,
+        "medianOfPairedRatios": 1.077691242517712,
+        "medianBeforeIntervalNsPerAttempt": 54.97509765625,
+        "medianAfterIntervalNsPerAttempt": 36.052490234375
+      }
+    },
+    {
+      "mode": "ForeignSample|[4096,4,true]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "ratioOfMedianIntervals": 0.9860304940705974,
+        "medianOfPairedRatios": 0.9781709112117088,
+        "medianBeforeIntervalNsPerAttempt": 8.790771484375,
+        "medianAfterIntervalNsPerAttempt": 8.66796875
+      },
+      "noise": {
+        "ratioOfMedianIntervals": 1.0294100242617907,
+        "medianOfPairedRatios": 1.0783476796850917,
+        "medianBeforeIntervalNsPerAttempt": 8.25146484375,
+        "medianAfterIntervalNsPerAttempt": 8.494140625
+      }
+    },
+    {
+      "mode": "StateFailureSample|[\"Completed\",0]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "ratioOfMedianIntervals": 1.0058693456362098,
+        "medianOfPairedRatios": 1.0050779437058068,
+        "medianBeforeIntervalNsPerAttempt": 8.943115234375,
+        "medianAfterIntervalNsPerAttempt": 8.99560546875
+      },
+      "noise": {
+        "ratioOfMedianIntervals": 0.9993995141523596,
+        "medianOfPairedRatios": 0.9997268729686177,
+        "medianBeforeIntervalNsPerAttempt": 8.944580078125,
+        "medianAfterIntervalNsPerAttempt": 8.939208984375
+      }
+    },
+    {
+      "mode": "StateFailureSample|[\"Completed\",4]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "ratioOfMedianIntervals": 0.9674799053032987,
+        "medianOfPairedRatios": 1.274142812205096,
+        "medianBeforeIntervalNsPerAttempt": 17.221923828125,
+        "medianAfterIntervalNsPerAttempt": 16.661865234375
+      },
+      "noise": {
+        "ratioOfMedianIntervals": 0.8764880713310306,
+        "medianOfPairedRatios": 0.533207411542491,
+        "medianBeforeIntervalNsPerAttempt": 15.196533203125,
+        "medianAfterIntervalNsPerAttempt": 13.319580078125
+      }
+    },
+    {
+      "mode": "StateFailureSample|[\"Executing\",4]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "ratioOfMedianIntervals": 1.1985185185185185,
+        "medianOfPairedRatios": 1.3083651361793918,
+        "medianBeforeIntervalNsPerAttempt": 12.359619140625,
+        "medianAfterIntervalNsPerAttempt": 14.813232421875
+      },
+      "noise": {
+        "ratioOfMedianIntervals": 0.9291783499022856,
+        "medianOfPairedRatios": 0.932837771131566,
+        "medianBeforeIntervalNsPerAttempt": 17.23974609375,
+        "medianAfterIntervalNsPerAttempt": 16.018798828125
+      }
+    }
+  ]
+}

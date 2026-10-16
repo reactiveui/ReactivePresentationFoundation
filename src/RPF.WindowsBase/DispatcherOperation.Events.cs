@@ -24,6 +24,37 @@ public partial class DispatcherOperation
         remove => RemoveEventHandler(value, false);
     }
 
+    /// <summary>Claims cancellation and freezes only the successful transition's subscribers.</summary>
+    /// <param name="handlers">The immutable eligible snapshot.</param>
+    /// <returns>Whether cancellation won.</returns>
+    private bool TryAbortStatus(out EventHandler? handlers)
+    {
+        if (Volatile.Read(ref _completion) is EventState state)
+        {
+            lock (state.Gate)
+            {
+                if (!ClaimAbortedStatus())
+                {
+                    handlers = null;
+                    return false;
+                }
+
+                state.FreezeIfTerminal(DispatcherOperationStatus.Aborted);
+                handlers = state.TakeTerminalHandlers();
+                return true;
+            }
+        }
+
+        if (!ClaimAbortedStatus())
+        {
+            handlers = null;
+            return false;
+        }
+
+        handlers = TakeRacingTerminalHandlers();
+        return true;
+    }
+
     /// <summary>Adds a persistent subscription before or after the terminal cutoff.</summary>
     /// <param name="handler">The optional subscriber.</param>
     /// <param name="completed">Whether this is the Completed event.</param>
@@ -105,41 +136,31 @@ public partial class DispatcherOperation
         return TakeRacingTerminalHandlers();
     }
 
-    /// <summary>Claims cancellation and freezes only the successful transition's subscribers.</summary>
-    /// <param name="handlers">The immutable eligible snapshot.</param>
-    /// <returns>Whether cancellation won.</returns>
-    private bool TryAbortStatus(out EventHandler? handlers)
-    {
-        if (Volatile.Read(ref _completion) is EventState state)
-        {
-            lock (state.Gate)
-            {
-                if (!ClaimAbortedStatus())
-                {
-                    handlers = null;
-                    return false;
-                }
-
-                state.FreezeIfTerminal(DispatcherOperationStatus.Aborted);
-                handlers = state.TakeTerminalHandlers();
-                return true;
-            }
-        }
-
-        if (!ClaimAbortedStatus())
-        {
-            handlers = null;
-            return false;
-        }
-
-        handlers = TakeRacingTerminalHandlers();
-        return true;
-    }
-
     /// <summary>Claims cancellation before an executing callback can own the operation.</summary>
     /// <returns>Whether this caller changed the status.</returns>
-    private bool ClaimAbortedStatus() =>
-        Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Aborted, (int)DispatcherOperationStatus.Pending) == (int)DispatcherOperationStatus.Pending;
+    private bool ClaimAbortedStatus()
+    {
+        var status = Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Aborted, (int)DispatcherOperationStatus.Pending);
+        return status == (int)DispatcherOperationStatus.Pending || (status == PriorityChanging && ClaimAfterPriorityChange());
+    }
+
+    /// <summary>Retries only a removed entry's short callback-free priority reservation.</summary>
+    /// <returns>Whether cancellation won after the reservation finished.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private bool ClaimAfterPriorityChange()
+    {
+        // Only a removed, queued entry may be reserved. Its owner needs no event or registration gate.
+        SpinWait spinner = default;
+        int status;
+        do
+        {
+            spinner.SpinOnce();
+            status = Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Aborted, (int)DispatcherOperationStatus.Pending);
+        }
+        while (status == PriorityChanging);
+
+        return status == (int)DispatcherOperationStatus.Pending;
+    }
 
     /// <summary>Finds a first carrier installed concurrently with the terminal transition.</summary>
     /// <returns>Only handlers that linearized before terminal status.</returns>

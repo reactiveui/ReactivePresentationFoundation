@@ -1,0 +1,134 @@
+{
+  "passed": true,
+  "rawTypedAttributesAndEffectiveNrtExact": true,
+  "baseSlotInherited": true,
+  "scope": "Selected property plus getter/setter slot/flags/modifiers/defaults/names/recursive effective NRT and typed custom attributes. Public reference metadata only; no target code or Microsoft body read.",
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+    "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+  },
+  "candidate": {
+    "path": "/dev/shm/rpf-dispatcher-priority-owned/after/net11-001/products/RPF.WindowsBase.dll",
+    "sha256": "9ba3762398b3b8953978909d08412cfb351fe61227ef5fc398ba71f36c8e3342"
+  },
+  "canonical": {
+    "Name": "Priority",
+    "type": "System.Windows.Threading.DispatcherPriority",
+    "flags": "None",
+    "nullable": "NotNull/NotNull[]",
+    "attributes": [],
+    "requiredModifiers": [],
+    "optionalModifiers": [],
+    "getter": {
+      "Name": "get_Priority",
+      "flags": "Public, HideBySig, SpecialName",
+      "implementationFlags": "IL",
+      "callingConvention": "Standard, HasThis",
+      "attributes": [],
+      "returns": {
+        "Position": -1,
+        "Name": null,
+        "type": "System.Windows.Threading.DispatcherPriority",
+        "flags": "None",
+        "IsOptional": false,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "nullable": "NotNull/NotNull[]",
+        "attributes": []
+      },
+      "parameters": []
+    },
+    "setter": {
+      "Name": "set_Priority",
+      "flags": "Public, HideBySig, SpecialName",
+      "implementationFlags": "IL",
+      "callingConvention": "Standard, HasThis",
+      "attributes": [],
+      "returns": {
+        "Position": -1,
+        "Name": null,
+        "type": "System.Void",
+        "flags": "None",
+        "IsOptional": false,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "nullable": "NotNull/NotNull[]",
+        "attributes": []
+      },
+      "parameters": [
+        {
+          "Position": 0,
+          "Name": "value",
+          "type": "System.Windows.Threading.DispatcherPriority",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        }
+      ]
+    },
+    "indexParameters": []
+  },
+  "implementation": {
+    "Name": "Priority",
+    "type": "System.Windows.Threading.DispatcherPriority",
+    "flags": "None",
+    "nullable": "NotNull/NotNull[]",
+    "attributes": [],
+    "requiredModifiers": [],
+    "optionalModifiers": [],
+    "getter": {
+      "Name": "get_Priority",
+      "flags": "Public, HideBySig, SpecialName",
+      "implementationFlags": "IL",
+      "callingConvention": "Standard, HasThis",
+      "attributes": [],
+      "returns": {
+        "Position": -1,
+        "Name": null,
+        "type": "System.Windows.Threading.DispatcherPriority",
+        "flags": "None",
+        "IsOptional": false,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "nullable": "NotNull/NotNull[]",
+        "attributes": []
+      },
+      "parameters": []
+    },
+    "setter": {
+      "Name": "set_Priority",
+      "flags": "Public, HideBySig, SpecialName",
+      "implementationFlags": "IL",
+      "callingConvention": "Standard, HasThis",
+      "attributes": [],
+      "returns": {
+        "Position": -1,
+        "Name": null,
+        "type": "System.Void",
+        "flags": "None",
+        "IsOptional": false,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "nullable": "NotNull/NotNull[]",
+        "attributes": []
+      },
+      "parameters": [
+        {
+          "Position": 0,
+          "Name": "value",
+          "type": "System.Windows.Threading.DispatcherPriority",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        }
+      ]
+    },
+    "indexParameters": []
+  }
+}

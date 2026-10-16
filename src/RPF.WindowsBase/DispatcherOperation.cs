@@ -6,6 +6,9 @@ namespace System.Windows.Threading;
 /// <summary>Tracks completion and cancellation of a queued callback.</summary>
 public partial class DispatcherOperation
 {
+    /// <summary>Reserves a removed queue entry without exposing a new public status.</summary>
+    private const int PriorityChanging = -1;
+
     /// <summary>Determines whether callback failures also reach the dispatcher exception route.</summary>
     private readonly bool _useUnhandledException;
 
@@ -17,6 +20,9 @@ public partial class DispatcherOperation
 
     /// <summary>Stores the callback until execution replaces it with the completed result.</summary>
     private object? _action;
+
+    /// <summary>Stores the requested priority without adding an operation slot.</summary>
+    private int _priority;
 
     /// <summary>Stores status.</summary>
     private int _status;
@@ -44,7 +50,7 @@ public partial class DispatcherOperation
     {
         Dispatcher = dispatcher;
         Volatile.Write(ref _action, callback);
-        Priority = priority;
+        _priority = (int)priority;
         _useUnhandledException = useUnhandledException;
         _completion = completion;
     }
@@ -58,10 +64,25 @@ public partial class DispatcherOperation
 #nullable restore annotations
 
     /// <summary>Gets the current operation state.</summary>
-    public DispatcherOperationStatus Status => (DispatcherOperationStatus)Volatile.Read(ref _status);
+    public DispatcherOperationStatus Status
+    {
+        get
+        {
+            var status = Volatile.Read(ref _status);
+            return status == PriorityChanging ? DispatcherOperationStatus.Pending : (DispatcherOperationStatus)status;
+        }
+    }
 
-    /// <summary>Gets the requested queue priority.</summary>
-    public DispatcherPriority Priority { get; }
+    /// <summary>Gets or sets the requested queue priority while the operation remains queued.</summary>
+    public DispatcherPriority Priority
+    {
+        get => (DispatcherPriority)Volatile.Read(ref _priority);
+        set
+        {
+            Dispatcher.ValidatePriority(value, nameof(value));
+            Dispatcher.SetOperationPriority(this, value);
+        }
+    }
 
     /// <summary>Gets the retained callback result after completion, or null while incomplete.</summary>
 #nullable disable annotations
@@ -119,6 +140,18 @@ public partial class DispatcherOperation
         WaitForCompletion(timeout);
         return Status;
     }
+
+    /// <summary>Publishes a priority after queue ownership has admitted its change.</summary>
+    /// <param name="priority">The accepted priority.</param>
+    internal void SetPriorityCore(DispatcherPriority priority) => Volatile.Write(ref _priority, (int)priority);
+
+    /// <summary>Reserves only an exact queue entry already removed under its dispatcher gate.</summary>
+    /// <returns>Whether this queue mutation owns the pending status.</returns>
+    internal bool TryBeginPriorityChange() =>
+        Interlocked.CompareExchange(ref _status, PriorityChanging, (int)DispatcherOperationStatus.Pending) == (int)DispatcherOperationStatus.Pending;
+
+    /// <summary>Releases the reservation before any callback or dispatcher gate release.</summary>
+    internal void EndPriorityChange() => Volatile.Write(ref _status, (int)DispatcherOperationStatus.Pending);
 
     /// <summary>Waits without running callbacks or rethrowing a completed task outcome.</summary>
     /// <param name="timeout">The maximum actual elapsed time, or infinite.</param>

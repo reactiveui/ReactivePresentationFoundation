@@ -1,0 +1,1967 @@
+{
+  "passed": true,
+  "scope": "Five targeted modes; nine interleaved paired samples; identical-before noise and actual candidate share SAME physical005 actor. CPU verdict requires root review.",
+  "rawPath": "/dev/shm/rpf-dispatcher-priority-owned/records/net8-targeted001/targeted.json",
+  "rawSha256": "63ff847ae02a8deefce5d5b5d2aa30479aa9e729ee19ff67abeac7869b313dfc",
+  "rows": 180,
+  "modes": 5,
+  "attempts": 737280,
+  "wins": 147456,
+  "positiveWinnerRows": 36,
+  "zeroWinnerRows": 144,
+  "summaries": [
+    {
+      "mode": "ForeignSample|[4096,4,false]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 147456,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "candidate": {
+        "beforeEpoch": "before",
+        "afterEpoch": "after",
+        "before": [
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 87.699951171875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 84.18408203125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 72.686767578125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 46.70361328125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 34.236328125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 32.380126953125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 36.782470703125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 33.877685546875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 48.913330078125
+          }
+        ],
+        "after": [
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 50.5849609375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 75.742919921875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 47.2607421875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 73.491455078125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 67.70556640625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 37.181884765625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 36.570556640625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 1927.69384765625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 27.187255859375
+          }
+        ],
+        "pairedRatios": [
+          0.5767957708250399,
+          0.8997297124860071,
+          0.6501973297506087,
+          1.5735710775857563,
+          1.9775942723486792,
+          1.1482933596724698,
+          0.9942387213678391,
+          56.901580392467736,
+          0.5558250852262802
+        ],
+        "ratioOfMedianIntervals": 1.0831059394243536,
+        "medianOfPairedRatios": 0.9942387213678391,
+        "medianBeforeIntervalNsPerAttempt": 46.70361328125,
+        "medianAfterIntervalNsPerAttempt": 50.5849609375
+      },
+      "noise": {
+        "beforeEpoch": "noise-before",
+        "afterEpoch": "noise-after",
+        "before": [
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 62.96240234375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 56.33349609375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 78.90869140625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 54.97509765625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 24.19677734375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 33.322509765625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 32.478515625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 25.76953125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 214.20556640625
+          }
+        ],
+        "after": [
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 63.535888671875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 238.80908203125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 75.1728515625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 75.162353515625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 32.900634765625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 35.911376953125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 34.67919921875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 31.400390625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,false]",
+            "Epoch": "noise-after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 4096,
+            "Allocated": 327680,
+            "IntervalNsPerAttempt": 36.052490234375
+          }
+        ],
+        "pairedRatios": [
+          1.0091083933709197,
+          4.239202225862652,
+          0.9526561678165898,
+          1.3672072760216363,
+          1.3597114317425083,
+          1.077691242517712,
+          1.067758133381442,
+          1.2185084129149613,
+          0.16830790552846753
+        ],
+        "ratioOfMedianIntervals": 0.6557967474620078,
+        "medianOfPairedRatios": 1.077691242517712,
+        "medianBeforeIntervalNsPerAttempt": 54.97509765625,
+        "medianAfterIntervalNsPerAttempt": 36.052490234375
+      }
+    },
+    {
+      "mode": "ForeignSample|[4096,4,true]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "beforeEpoch": "before",
+        "afterEpoch": "after",
+        "before": [
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.743896484375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.819091796875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.096923828125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.88818359375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.7333984375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.790771484375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.98876953125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.304443359375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.358642578125
+          }
+        ],
+        "after": [
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.6552734375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 12.347900390625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 9.431396484375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.66796875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 6.038330078125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.598876953125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 18.181396484375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.825927734375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 4.93212890625
+          }
+        ],
+        "pairedRatios": [
+          1.375957627920174,
+          1.1413065553424349,
+          0.9340861281040694,
+          0.9752238641982091,
+          0.6914066867941406,
+          0.9781709112117088,
+          2.0226791243413547,
+          1.0713927604532236,
+          0.6702498258186523
+        ],
+        "ratioOfMedianIntervals": 0.9860304940705974,
+        "medianOfPairedRatios": 0.9781709112117088,
+        "medianBeforeIntervalNsPerAttempt": 8.790771484375,
+        "medianAfterIntervalNsPerAttempt": 8.66796875
+      },
+      "noise": {
+        "beforeEpoch": "noise-before",
+        "afterEpoch": "noise-after",
+        "before": [
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 9.199951171875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 6.2412109375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.789794921875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.295654296875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.0986328125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.197998046875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 6.0458984375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.25146484375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 6.907470703125
+          }
+        ],
+        "after": [
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 788.783447265625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.82861328125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.898681640625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.102294921875
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 5.568359375
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 6.137939453125
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.494140625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.578369140625
+          },
+          {
+            "Mode": "ForeignSample|[4096,4,true]",
+            "Epoch": "noise-after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.250244140625
+          }
+        ],
+        "pairedRatios": [
+          85.73778626967068,
+          1.414567360350493,
+          1.433331262554099,
+          1.0783476796850917,
+          0.6875678282889184,
+          0.6018769002417945,
+          1.4049426586981102,
+          0.9184271258654358,
+          1.0496235818046866
+        ],
+        "ratioOfMedianIntervals": 1.0294100242617907,
+        "medianOfPairedRatios": 1.0783476796850917,
+        "medianBeforeIntervalNsPerAttempt": 8.25146484375,
+        "medianAfterIntervalNsPerAttempt": 8.494140625
+      }
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "beforeEpoch": "before",
+        "afterEpoch": "after",
+        "before": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.94384765625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.942626953125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.943115234375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.953857421875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.936767578125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 12.6484375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.939697265625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 66.74658203125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.9326171875
+          }
+        ],
+        "after": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.948486328125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.988037109375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.9970703125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.986328125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.99169921875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.4970703125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 12.390625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.68896484375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.99560546875
+          }
+        ],
+        "pairedRatios": [
+          1.0005186438827318,
+          1.0050779437058068,
+          1.0060331413283832,
+          1.003626448534424,
+          1.0061467012703182,
+          0.9089715873996294,
+          1.3860228855449654,
+          0.17512454552769996,
+          1.0070514922925549
+        ],
+        "ratioOfMedianIntervals": 1.0058693456362098,
+        "medianOfPairedRatios": 1.0050779437058068,
+        "medianBeforeIntervalNsPerAttempt": 8.943115234375,
+        "medianAfterIntervalNsPerAttempt": 8.99560546875
+      },
+      "noise": {
+        "beforeEpoch": "noise-before",
+        "afterEpoch": "noise-after",
+        "before": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.933837890625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.938720703125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.944580078125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.947265625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.94091796875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.228515625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.2177734375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 14.319091796875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.94189453125
+          }
+        ],
+        "after": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.939453125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.936279296875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.930908203125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.932373046875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.937744140625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 12.80419921875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.2734375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.939208984375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+            "Epoch": "noise-after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.265380859375
+          }
+        ],
+        "pairedRatios": [
+          1.0006285355122564,
+          0.9997268729686177,
+          0.9984714905696427,
+          0.9983355162628247,
+          0.9996450221178527,
+          1.1403287528265786,
+          1.004962131104727,
+          0.6242860309287139,
+          1.2598427346693606
+        ],
+        "ratioOfMedianIntervals": 0.9993995141523596,
+        "medianOfPairedRatios": 0.9997268729686177,
+        "medianBeforeIntervalNsPerAttempt": 8.944580078125,
+        "medianAfterIntervalNsPerAttempt": 8.939208984375
+      }
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "beforeEpoch": "before",
+        "afterEpoch": "after",
+        "before": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.86572265625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.221923828125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 6.1123046875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.928955078125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 8.60693359375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 13.934326171875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.910888671875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 18.961181640625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 18.72412109375
+          }
+        ],
+        "after": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 13.844482421875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 19.003662109375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 12.929931640625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 35.80419921875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 190.052001953125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.947021484375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 13.816162109375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.661865234375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 226.53076171875
+          }
+        ],
+        "pairedRatios": [
+          1.274142812205096,
+          1.1034575636863668,
+          2.115393832880652,
+          1.9970042349224506,
+          22.08126737391502,
+          0.8573806395094175,
+          0.7713833948993362,
+          0.878735595184446,
+          12.098338853104545
+        ],
+        "ratioOfMedianIntervals": 0.9674799053032987,
+        "medianOfPairedRatios": 1.274142812205096,
+        "medianBeforeIntervalNsPerAttempt": 17.221923828125,
+        "medianAfterIntervalNsPerAttempt": 16.661865234375
+      },
+      "noise": {
+        "beforeEpoch": "noise-before",
+        "afterEpoch": "noise-after",
+        "before": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 25.2265625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.92138671875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.3515625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 12.815185546875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 31.926025390625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.1923828125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 14.00390625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 3.690185546875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 15.196533203125
+          }
+        ],
+        "after": [
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 4.43310546875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 18.586669921875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 13.319580078125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 3.73046875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.023193359375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 26.07568359375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 6.731689453125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 22.041015625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 3.098388671875
+          }
+        ],
+        "pairedRatios": [
+          0.17573165066584082,
+          1.0984129274274996,
+          1.8118026036131776,
+          0.2910975214798727,
+          0.533207411542491,
+          1.516699801192843,
+          0.4807008368200837,
+          5.972874627853126,
+          0.20388786247891397
+        ],
+        "ratioOfMedianIntervals": 0.8764880713310306,
+        "medianOfPairedRatios": 0.533207411542491,
+        "medianBeforeIntervalNsPerAttempt": 15.196533203125,
+        "medianAfterIntervalNsPerAttempt": 13.319580078125
+      }
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+      "rows": 36,
+      "attempts": 147456,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "candidate": {
+        "beforeEpoch": "before",
+        "afterEpoch": "after",
+        "before": [
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 12.359619140625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 21.04345703125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.299560546875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 14.809326171875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 3.059814453125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.54052734375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.889404296875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.20556640625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 3.320556640625
+          }
+        ],
+        "after": [
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 20.318603515625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 13.639404296875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 13.4755859375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 18.63525390625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 13.30126953125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 14.813232421875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 25.7275390625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.790771484375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 4.206298828125
+          }
+        ],
+        "pairedRatios": [
+          1.6439506172839506,
+          0.6481541638629139,
+          1.3083651361793918,
+          1.2583458349132033,
+          4.347083699034549,
+          1.405359707231204,
+          1.5232946414374304,
+          1.0978185543402934,
+          1.266745092272627
+        ],
+        "ratioOfMedianIntervals": 1.1985185185185185,
+        "medianOfPairedRatios": 1.3083651361793918,
+        "medianBeforeIntervalNsPerAttempt": 12.359619140625,
+        "medianAfterIntervalNsPerAttempt": 14.813232421875
+      },
+      "noise": {
+        "beforeEpoch": "noise-before",
+        "afterEpoch": "noise-after",
+        "before": [
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 7.9384765625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 22.4267578125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.23974609375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 27.729736328125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 10.513671875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.81591796875
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.571533203125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 27.296142578125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-before",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 883.904541015625
+          }
+        ],
+        "after": [
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 1,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 27.263427734375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 2,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 17.451416015625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 3,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 21.2744140625
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 4,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.007080078125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 5,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 2.93505859375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 6,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 15.6865234375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 7,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 16.018798828125
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 8,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 27.716552734375
+          },
+          {
+            "Mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+            "Epoch": "noise-after",
+            "Batch": 9,
+            "Attempts": 4096,
+            "Wins": 0,
+            "Allocated": 0,
+            "IntervalNsPerAttempt": 11.107177734375
+          }
+        ],
+        "pairedRatios": [
+          3.4343400172222904,
+          0.7781515349444807,
+          1.2340329113207014,
+          0.5772532377774452,
+          0.27916589262493036,
+          0.932837771131566,
+          0.9666455500390412,
+          1.015401815661196,
+          0.012566037642042904
+        ],
+        "ratioOfMedianIntervals": 0.9291783499022856,
+        "medianOfPairedRatios": 0.932837771131566,
+        "medianBeforeIntervalNsPerAttempt": 17.23974609375,
+        "medianAfterIntervalNsPerAttempt": 16.018798828125
+      }
+    }
+  ],
+  "privateInputs": [
+    {
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.dll": "590a6bb3ad419852679c7319592e375e95d8c71bb60ea4a3e1811b1bd0e52218",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.pdb": "ef2a07fcb32fe70e9df097fb173688a31d02e6263a41d944a3089bfe133e8f21",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.xml": "bedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.dll": "9cb2ccdff6b8dad3fc61ee9438dae9f81fd61ee01d220b1fea148f8c3d4dc0f4",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.pdb": "c8794bc0f8e28ada5999922605d27e025ec15f8ca95dedfab0e577c43f9cd024",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.xml": "6a5e7e3cb113c917f486298024ea27c18ad31e802a5868b1e2ba73a5c5092b7d",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.dll": "384770fd35289aa8798139c8d693de85c36e0b6b84485c1e236c852926cd9087",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.pdb": "7ab727bd75e1a91511dceb2a790ddfb50d69030615af662971f0f6ebb2fd64b7",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.xml": "4a49fc94dc00dccdf81cf657f1d269f9414a039a6ac4de06930b15e7a2b26922",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Disposables.dll": "5733fe549b59e3c078bcc3522322e6a39a7c97fb797029e2966ef28e0def65dc",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.Core.dll": "e6b65855c14f3775e71e9c173bea27525ea32e810adb60c130a7fbfc915ff369",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.dll": "20e434a883fc6afb266a12ccbeae7523927c65236d4939aab66173dc4e63b79b"
+    },
+    {
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.Core.dll": "590a6bb3ad419852679c7319592e375e95d8c71bb60ea4a3e1811b1bd0e52218",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.Core.pdb": "ef2a07fcb32fe70e9df097fb173688a31d02e6263a41d944a3089bfe133e8f21",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.Core.xml": "bedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.WindowsBase.dll": "173a3e26f2235e32e2ba755a57763b2e7aba128774dd283e92b82500fd00ea6d",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.WindowsBase.pdb": "ad4a8258c99e35411b0111600e1ed1e5454132e13aa1560e94a91bfbec2c4d65",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.WindowsBase.xml": "ebd9cd8a427176fea96749d8aa5feff3b732b95f7684caac4c0bfc220196e37a",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/System.Xaml.dll": "384770fd35289aa8798139c8d693de85c36e0b6b84485c1e236c852926cd9087",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/System.Xaml.pdb": "7ab727bd75e1a91511dceb2a790ddfb50d69030615af662971f0f6ebb2fd64b7",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/System.Xaml.xml": "4a49fc94dc00dccdf81cf657f1d269f9414a039a6ac4de06930b15e7a2b26922",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/ReactiveUI.Disposables.dll": "5733fe549b59e3c078bcc3522322e6a39a7c97fb797029e2966ef28e0def65dc",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/ReactiveUI.Primitives.Core.dll": "e6b65855c14f3775e71e9c173bea27525ea32e810adb60c130a7fbfc915ff369",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/ReactiveUI.Primitives.dll": "20e434a883fc6afb266a12ccbeae7523927c65236d4939aab66173dc4e63b79b"
+    },
+    {
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.dll": "590a6bb3ad419852679c7319592e375e95d8c71bb60ea4a3e1811b1bd0e52218",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.pdb": "ef2a07fcb32fe70e9df097fb173688a31d02e6263a41d944a3089bfe133e8f21",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.xml": "bedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.dll": "9cb2ccdff6b8dad3fc61ee9438dae9f81fd61ee01d220b1fea148f8c3d4dc0f4",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.pdb": "c8794bc0f8e28ada5999922605d27e025ec15f8ca95dedfab0e577c43f9cd024",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.xml": "6a5e7e3cb113c917f486298024ea27c18ad31e802a5868b1e2ba73a5c5092b7d",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.dll": "384770fd35289aa8798139c8d693de85c36e0b6b84485c1e236c852926cd9087",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.pdb": "7ab727bd75e1a91511dceb2a790ddfb50d69030615af662971f0f6ebb2fd64b7",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.xml": "4a49fc94dc00dccdf81cf657f1d269f9414a039a6ac4de06930b15e7a2b26922",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Disposables.dll": "5733fe549b59e3c078bcc3522322e6a39a7c97fb797029e2966ef28e0def65dc",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.Core.dll": "e6b65855c14f3775e71e9c173bea27525ea32e810adb60c130a7fbfc915ff369",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.dll": "20e434a883fc6afb266a12ccbeae7523927c65236d4939aab66173dc4e63b79b"
+    },
+    {
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.dll": "590a6bb3ad419852679c7319592e375e95d8c71bb60ea4a3e1811b1bd0e52218",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.pdb": "ef2a07fcb32fe70e9df097fb173688a31d02e6263a41d944a3089bfe133e8f21",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.xml": "bedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.dll": "9cb2ccdff6b8dad3fc61ee9438dae9f81fd61ee01d220b1fea148f8c3d4dc0f4",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.pdb": "c8794bc0f8e28ada5999922605d27e025ec15f8ca95dedfab0e577c43f9cd024",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.xml": "6a5e7e3cb113c917f486298024ea27c18ad31e802a5868b1e2ba73a5c5092b7d",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.dll": "384770fd35289aa8798139c8d693de85c36e0b6b84485c1e236c852926cd9087",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.pdb": "7ab727bd75e1a91511dceb2a790ddfb50d69030615af662971f0f6ebb2fd64b7",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.xml": "4a49fc94dc00dccdf81cf657f1d269f9414a039a6ac4de06930b15e7a2b26922",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Disposables.dll": "5733fe549b59e3c078bcc3522322e6a39a7c97fb797029e2966ef28e0def65dc",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.Core.dll": "e6b65855c14f3775e71e9c173bea27525ea32e810adb60c130a7fbfc915ff369",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.dll": "20e434a883fc6afb266a12ccbeae7523927c65236d4939aab66173dc4e63b79b"
+    }
+  ],
+  "actor": "/dev/shm/rpf-dispatcher-priority-owned/frozen-callers/net8/Measure.dll",
+  "actorHash": "42a0a15ec500627062405dab70076c3f945e6369239d7f686870eb8ef64b7d72",
+  "allocationPositive": "Actual successful Abort rows positive; no separate classifier allocation certifies participant instrumentation.",
+  "intervalPolicy": "Owner summed API intervals or sum of per-round maximum participant intervals; never wall time; empty pairs not subtracted.",
+  "threadPolicy": "Fresh Thread objects enforced by frozen runner source; managed IDs may be reused after dead threads; live participants checked distinct."
+}

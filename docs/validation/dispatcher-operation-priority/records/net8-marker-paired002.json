@@ -1,0 +1,1427 @@
+{
+  "passed": true,
+  "scope": "Net8 first candidate versus coherent before; same frozen actor; measurements are diagnostics requiring root CPU review.",
+  "rawPath": "/dev/shm/rpf-dispatcher-priority-owned/records/net8-marker-paired002/paired.json",
+  "rawSha256": "28156f7f43cc3170cb5762c03255c922a22b338b3ce83c17c3a6a565839f280f",
+  "rows": 156,
+  "modes": 26,
+  "attempts": 638976,
+  "wins": 221184,
+  "positiveWinnerRows": 54,
+  "zeroWinnerRows": 102,
+  "summaries": [
+    {
+      "mode": "OwnerSample|[1,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 111.9873046875,
+      "maxIntervalNsPerAttempt": 157.281494140625,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 116.306884765625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 118.187255859375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 127.476318359375
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 157.281494140625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 111.9873046875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 113.04150390625
+        }
+      ],
+      "pairedRatios": [
+        1.3522973679294197,
+        0.9475412883834784,
+        0.8867647368632731
+      ],
+      "ratioOfMedianIntervals": 0.9564610252119935,
+      "medianOfPairedRatios": 0.9475412883834784,
+      "medianBeforeIntervalNsPerAttempt": 118.187255859375,
+      "medianAfterIntervalNsPerAttempt": 113.04150390625
+    },
+    {
+      "mode": "OwnerSample|[64,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 93.541748046875,
+      "maxIntervalNsPerAttempt": 137.263671875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 105.45654296875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 93.541748046875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 117.08935546875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 137.263671875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 95.205322265625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 101.5400390625
+        }
+      ],
+      "pairedRatios": [
+        1.3016136126866535,
+        1.0177842968886615,
+        0.8672012810728985
+      ],
+      "ratioOfMedianIntervals": 0.9628614422965621,
+      "medianOfPairedRatios": 1.0177842968886615,
+      "medianBeforeIntervalNsPerAttempt": 105.45654296875,
+      "medianAfterIntervalNsPerAttempt": 101.5400390625
+    },
+    {
+      "mode": "OwnerSample|[4096,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 63.673095703125,
+      "maxIntervalNsPerAttempt": 117.39013671875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 103.347900390625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 117.39013671875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 88.3271484375
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 100.198486328125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 91.38623046875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 63.673095703125
+        }
+      ],
+      "pairedRatios": [
+        0.9695260953478868,
+        0.7784830397437764,
+        0.7208779727354141
+      ],
+      "ratioOfMedianIntervals": 0.884258220276722,
+      "medianOfPairedRatios": 0.7784830397437764,
+      "medianBeforeIntervalNsPerAttempt": 103.347900390625,
+      "medianAfterIntervalNsPerAttempt": 91.38623046875
+    },
+    {
+      "mode": "ForeignSample|[64,1,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 79.947265625,
+      "maxIntervalNsPerAttempt": 198.753662109375,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 195.6474609375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 146.68115234375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 80.61376953125
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 198.753662109375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 105.034912109375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 79.947265625
+        }
+      ],
+      "pairedRatios": [
+        1.0158765217651726,
+        0.7160764040305856,
+        0.9917321332307674
+      ],
+      "ratioOfMedianIntervals": 0.7160764040305856,
+      "medianOfPairedRatios": 0.9917321332307674,
+      "medianBeforeIntervalNsPerAttempt": 146.68115234375,
+      "medianAfterIntervalNsPerAttempt": 105.034912109375
+    },
+    {
+      "mode": "ForeignSample|[64,2,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 58.05078125,
+      "maxIntervalNsPerAttempt": 122.037841796875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 109.7353515625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 89.3583984375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 58.05078125
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 122.037841796875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 89.987548828125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 74.98095703125
+        }
+      ],
+      "pairedRatios": [
+        1.1121105465030392,
+        1.0070407527622045,
+        1.2916442365924232
+      ],
+      "ratioOfMedianIntervals": 1.0070407527622045,
+      "medianOfPairedRatios": 1.1121105465030392,
+      "medianBeforeIntervalNsPerAttempt": 89.3583984375,
+      "medianAfterIntervalNsPerAttempt": 89.987548828125
+    },
+    {
+      "mode": "ForeignSample|[64,4,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 42.413330078125,
+      "maxIntervalNsPerAttempt": 110.57861328125,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 110.57861328125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 57.91796875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 42.413330078125
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 71.570068359375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 63.859375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 51.27001953125
+        }
+      ],
+      "pairedRatios": [
+        0.6472324641776875,
+        1.1025831253793754,
+        1.208818535041013
+      ],
+      "ratioOfMedianIntervals": 1.1025831253793754,
+      "medianOfPairedRatios": 1.1025831253793754,
+      "medianBeforeIntervalNsPerAttempt": 57.91796875,
+      "medianAfterIntervalNsPerAttempt": 63.859375
+    },
+    {
+      "mode": "ForeignSample|[4096,1,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 63.06396484375,
+      "maxIntervalNsPerAttempt": 168.875244140625,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 168.875244140625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 94.765869140625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 63.724365234375
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 134.08251953125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 88.362060546875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 63.06396484375
+        }
+      ],
+      "pairedRatios": [
+        0.7939738012730714,
+        0.932424947380082,
+        0.9896366109227439
+      ],
+      "ratioOfMedianIntervals": 0.932424947380082,
+      "medianOfPairedRatios": 0.932424947380082,
+      "medianBeforeIntervalNsPerAttempt": 94.765869140625,
+      "medianAfterIntervalNsPerAttempt": 88.362060546875
+    },
+    {
+      "mode": "ForeignSample|[4096,2,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 46.013916015625,
+      "maxIntervalNsPerAttempt": 80.989013671875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 80.989013671875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 67.486572265625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 46.013916015625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 69.326904296875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 74.109375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 51.394287109375
+        }
+      ],
+      "pairedRatios": [
+        0.8560038103161899,
+        1.0981351180247807,
+        1.1169292153252721
+      ],
+      "ratioOfMedianIntervals": 1.0272696029664465,
+      "medianOfPairedRatios": 1.0981351180247807,
+      "medianBeforeIntervalNsPerAttempt": 67.486572265625,
+      "medianAfterIntervalNsPerAttempt": 69.326904296875
+    },
+    {
+      "mode": "ForeignSample|[4096,4,false]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 24576,
+      "minBytesPerAttempt": 80,
+      "maxBytesPerAttempt": 80,
+      "minIntervalNsPerAttempt": 25.739501953125,
+      "maxIntervalNsPerAttempt": 113.615478515625,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 68.710693359375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 54.486572265625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 28.10009765625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 113.615478515625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 77.16357421875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 80,
+          "IntervalNsPerAttempt": 25.739501953125
+        }
+      ],
+      "pairedRatios": [
+        1.6535341583789027,
+        1.4161943210993964,
+        0.9159933274253245
+      ],
+      "ratioOfMedianIntervals": 1.4161943210993964,
+      "medianOfPairedRatios": 1.4161943210993964,
+      "medianBeforeIntervalNsPerAttempt": 54.486572265625,
+      "medianAfterIntervalNsPerAttempt": 77.16357421875
+    },
+    {
+      "mode": "OwnerSample|[1,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 29.1904296875,
+      "maxIntervalNsPerAttempt": 38.429931640625,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 36.566650390625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 38.429931640625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 29.1904296875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 29.615478515625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 29.59716796875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 29.608642578125
+        }
+      ],
+      "pairedRatios": [
+        0.809904057365283,
+        0.7701592666238907,
+        1.0143270549663779
+      ],
+      "ratioOfMedianIntervals": 0.8097171127743245,
+      "medianOfPairedRatios": 0.809904057365283,
+      "medianBeforeIntervalNsPerAttempt": 36.566650390625,
+      "medianAfterIntervalNsPerAttempt": 29.608642578125
+    },
+    {
+      "mode": "OwnerSample|[64,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 9.401123046875,
+      "maxIntervalNsPerAttempt": 9.634033203125,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.551025390625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.535400390625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.401123046875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.603271484375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.634033203125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.414794921875
+        }
+      ],
+      "pairedRatios": [
+        1.0054702078167737,
+        1.0103438564149831,
+        1.001454281039811
+      ],
+      "ratioOfMedianIntervals": 1.007117802186548,
+      "medianOfPairedRatios": 1.0054702078167737,
+      "medianBeforeIntervalNsPerAttempt": 9.535400390625,
+      "medianAfterIntervalNsPerAttempt": 9.603271484375
+    },
+    {
+      "mode": "OwnerSample|[4096,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 9.716552734375,
+      "maxIntervalNsPerAttempt": 12.221435546875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 12.221435546875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 10.679443359375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.716552734375
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.475830078125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.422607421875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.995361328125
+        }
+      ],
+      "pairedRatios": [
+        0.9389919894524461,
+        1.06958827698146,
+        1.0286941882961884
+      ],
+      "ratioOfMedianIntervals": 1.06958827698146,
+      "medianOfPairedRatios": 1.0286941882961884,
+      "medianBeforeIntervalNsPerAttempt": 10.679443359375,
+      "medianAfterIntervalNsPerAttempt": 11.422607421875
+    },
+    {
+      "mode": "ForeignSample|[64,1,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 12.7958984375,
+      "maxIntervalNsPerAttempt": 19.95068359375,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 19.95068359375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 12.7958984375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 18.99462890625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 18.9765625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 13.2998046875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 19.298828125
+        }
+      ],
+      "pairedRatios": [
+        0.9511735480555079,
+        1.0393802945890254,
+        1.0160150124675458
+      ],
+      "ratioOfMedianIntervals": 0.9990488676383641,
+      "medianOfPairedRatios": 1.0160150124675458,
+      "medianBeforeIntervalNsPerAttempt": 18.99462890625,
+      "medianAfterIntervalNsPerAttempt": 18.9765625
+    },
+    {
+      "mode": "ForeignSample|[64,2,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 18.2646484375,
+      "maxIntervalNsPerAttempt": 26.43701171875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 19.848388671875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 18.2646484375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 19.216796875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 26.43701171875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 18.95556640625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 20.44580078125
+        }
+      ],
+      "pairedRatios": [
+        1.3319475024293042,
+        1.0378281559108165,
+        1.06395467019006
+      ],
+      "ratioOfMedianIntervals": 1.06395467019006,
+      "medianOfPairedRatios": 1.06395467019006,
+      "medianBeforeIntervalNsPerAttempt": 19.216796875,
+      "medianAfterIntervalNsPerAttempt": 20.44580078125
+    },
+    {
+      "mode": "ForeignSample|[64,4,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 12.491943359375,
+      "maxIntervalNsPerAttempt": 18.00146484375,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 15.60693359375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 12.491943359375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 13.759765625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 18.00146484375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 14.45556640625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 17.39990234375
+        }
+      ],
+      "pairedRatios": [
+        1.1534274004317493,
+        1.157191158363789,
+        1.2645493257629525
+      ],
+      "ratioOfMedianIntervals": 1.2645493257629525,
+      "medianOfPairedRatios": 1.157191158363789,
+      "medianBeforeIntervalNsPerAttempt": 13.759765625,
+      "medianAfterIntervalNsPerAttempt": 17.39990234375
+    },
+    {
+      "mode": "ForeignSample|[4096,1,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 13.913330078125,
+      "maxIntervalNsPerAttempt": 22.833984375,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 17.838134765625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 13.913330078125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 14.040283203125
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 16.97265625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 14.019775390625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 22.833984375
+        }
+      ],
+      "pairedRatios": [
+        0.9514815575172791,
+        1.0076505992384495,
+        1.6263193587090716
+      ],
+      "ratioOfMedianIntervals": 1.2088542662887547,
+      "medianOfPairedRatios": 1.0076505992384495,
+      "medianBeforeIntervalNsPerAttempt": 14.040283203125,
+      "medianAfterIntervalNsPerAttempt": 16.97265625
+    },
+    {
+      "mode": "ForeignSample|[4096,2,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 10.3251953125,
+      "maxIntervalNsPerAttempt": 12.73828125,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 10.37158203125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 12.293701171875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 12.133056640625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 10.3251953125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 10.553955078125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 12.73828125
+        }
+      ],
+      "pairedRatios": [
+        0.9955275175368391,
+        0.8584847582166617,
+        1.0498822866571422
+      ],
+      "ratioOfMedianIntervals": 0.8698512988711592,
+      "medianOfPairedRatios": 0.9955275175368391,
+      "medianBeforeIntervalNsPerAttempt": 12.133056640625,
+      "medianAfterIntervalNsPerAttempt": 10.553955078125
+    },
+    {
+      "mode": "ForeignSample|[4096,4,true]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 7.076416015625,
+      "maxIntervalNsPerAttempt": 16.89892578125,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.090576171875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.073974609375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 16.89892578125
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 7.612060546875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 7.076416015625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.1083984375
+        }
+      ],
+      "pairedRatios": [
+        0.9408551857328223,
+        0.8764476429500166,
+        0.47981738854055306
+      ],
+      "ratioOfMedianIntervals": 0.9408551857328223,
+      "medianOfPairedRatios": 0.8764476429500166,
+      "medianBeforeIntervalNsPerAttempt": 8.090576171875,
+      "medianAfterIntervalNsPerAttempt": 7.612060546875
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Completed\u0022,0]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 8.938232421875,
+      "maxIntervalNsPerAttempt": 15.2861328125,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.938232421875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.950439453125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.985107421875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.829833984375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.001708984375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 15.2861328125
+        }
+      ],
+      "pairedRatios": [
+        1.099751440823796,
+        1.0057281579880526,
+        1.7012743526342962
+      ],
+      "ratioOfMedianIntervals": 1.0982515479665038,
+      "medianOfPairedRatios": 1.099751440823796,
+      "medianBeforeIntervalNsPerAttempt": 8.950439453125,
+      "medianAfterIntervalNsPerAttempt": 9.829833984375
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Completed\u0022,1]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 9.00146484375,
+      "maxIntervalNsPerAttempt": 11.493408203125,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.00146484375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.1845703125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.205810546875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.406982421875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.05810546875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.493408203125
+        }
+      ],
+      "pairedRatios": [
+        1.2672362354217521,
+        0.9862307283359915,
+        1.0256650471687836
+      ],
+      "ratioOfMedianIntervals": 1.24197235513025,
+      "medianOfPairedRatios": 1.0256650471687836,
+      "medianBeforeIntervalNsPerAttempt": 9.1845703125,
+      "medianAfterIntervalNsPerAttempt": 11.406982421875
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Completed\u0022,2]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 6.177001953125,
+      "maxIntervalNsPerAttempt": 17.50634765625,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 13.958251953125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 17.039794921875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.78759765625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 6.177001953125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 17.50634765625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 6.772705078125
+        }
+      ],
+      "pairedRatios": [
+        0.44253406328161893,
+        1.0273801848269934,
+        0.7707117852975496
+      ],
+      "ratioOfMedianIntervals": 0.4852115509068966,
+      "medianOfPairedRatios": 0.7707117852975496,
+      "medianBeforeIntervalNsPerAttempt": 13.958251953125,
+      "medianAfterIntervalNsPerAttempt": 6.772705078125
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Completed\u0022,4]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 13.68798828125,
+      "maxIntervalNsPerAttempt": 20.811279296875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 19.3681640625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 15.78955078125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 20.811279296875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 13.68798828125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 14.30126953125
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 18.58154296875
+        }
+      ],
+      "pairedRatios": [
+        0.7067261634649322,
+        0.9057426477409778,
+        0.8928592377086682
+      ],
+      "ratioOfMedianIntervals": 0.7383905611859023,
+      "medianOfPairedRatios": 0.8928592377086682,
+      "medianBeforeIntervalNsPerAttempt": 19.3681640625,
+      "medianAfterIntervalNsPerAttempt": 14.30126953125
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Executing\u0022,0]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 8.938232421875,
+      "maxIntervalNsPerAttempt": 11.658935546875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.938232421875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.33447265625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.58447265625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.995361328125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.46044921875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.658935546875
+        }
+      ],
+      "pairedRatios": [
+        1.006391521673814,
+        1.011114461724034,
+        1.0064278187565858
+      ],
+      "ratioOfMedianIntervals": 1.011114461724034,
+      "medianOfPairedRatios": 1.0064278187565858,
+      "medianBeforeIntervalNsPerAttempt": 11.33447265625,
+      "medianAfterIntervalNsPerAttempt": 11.46044921875
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Executing\u0022,1]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 8.96875,
+      "maxIntervalNsPerAttempt": 11.4873046875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.13232421875
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.08935546875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 8.96875
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.263427734375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 11.4873046875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.09326171875
+        }
+      ],
+      "pairedRatios": [
+        1.014355985670748,
+        1.0358856941570165,
+        1.0138828397212543
+      ],
+      "ratioOfMedianIntervals": 1.014355985670748,
+      "medianOfPairedRatios": 1.014355985670748,
+      "medianBeforeIntervalNsPerAttempt": 9.13232421875,
+      "medianAfterIntervalNsPerAttempt": 9.263427734375
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Executing\u0022,2]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 19.754150390625,
+      "maxIntervalNsPerAttempt": 53.254638671875,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 25.400146484375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 26.105224609375
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 19.754150390625
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 25.7939453125
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 29.64404296875
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 53.254638671875
+        }
+      ],
+      "pairedRatios": [
+        1.0155038014590683,
+        1.1355597744255426,
+        2.695870873654419
+      ],
+      "ratioOfMedianIntervals": 1.1670815751785388,
+      "medianOfPairedRatios": 1.1355597744255426,
+      "medianBeforeIntervalNsPerAttempt": 25.400146484375,
+      "medianAfterIntervalNsPerAttempt": 29.64404296875
+    },
+    {
+      "mode": "StateFailureSample|[\u0022Executing\u0022,4]",
+      "rows": 6,
+      "attempts": 24576,
+      "wins": 0,
+      "minBytesPerAttempt": 0,
+      "maxBytesPerAttempt": 0,
+      "minIntervalNsPerAttempt": 4.11181640625,
+      "maxIntervalNsPerAttempt": 26.765869140625,
+      "before": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 4.11181640625
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 9.77587890625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 14.646240234375
+        }
+      ],
+      "after": [
+        {
+          "Batch": 1,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 20.8974609375
+        },
+        {
+          "Batch": 2,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 26.765869140625
+        },
+        {
+          "Batch": 3,
+          "bytesPerAttempt": 0,
+          "IntervalNsPerAttempt": 16.449462890625
+        }
+      ],
+      "pairedRatios": [
+        5.082294264339152,
+        2.737950152340043,
+        1.1231184677701656
+      ],
+      "ratioOfMedianIntervals": 2.1376554617651466,
+      "medianOfPairedRatios": 2.737950152340043,
+      "medianBeforeIntervalNsPerAttempt": 9.77587890625,
+      "medianAfterIntervalNsPerAttempt": 20.8974609375
+    }
+  ],
+  "privateInputs": [
+    {
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.dll": "590a6bb3ad419852679c7319592e375e95d8c71bb60ea4a3e1811b1bd0e52218",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.pdb": "ef2a07fcb32fe70e9df097fb173688a31d02e6263a41d944a3089bfe133e8f21",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.Core.xml": "bedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.dll": "9cb2ccdff6b8dad3fc61ee9438dae9f81fd61ee01d220b1fea148f8c3d4dc0f4",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.pdb": "c8794bc0f8e28ada5999922605d27e025ec15f8ca95dedfab0e577c43f9cd024",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/RPF.WindowsBase.xml": "6a5e7e3cb113c917f486298024ea27c18ad31e802a5868b1e2ba73a5c5092b7d",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.dll": "384770fd35289aa8798139c8d693de85c36e0b6b84485c1e236c852926cd9087",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.pdb": "7ab727bd75e1a91511dceb2a790ddfb50d69030615af662971f0f6ebb2fd64b7",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/System.Xaml.xml": "4a49fc94dc00dccdf81cf657f1d269f9414a039a6ac4de06930b15e7a2b26922",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Disposables.dll": "5733fe549b59e3c078bcc3522322e6a39a7c97fb797029e2966ef28e0def65dc",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.Core.dll": "e6b65855c14f3775e71e9c173bea27525ea32e810adb60c130a7fbfc915ff369",
+      "/dev/shm/rpf-dispatcher-priority-owned/before/net8/runtime/ReactiveUI.Primitives.dll": "20e434a883fc6afb266a12ccbeae7523927c65236d4939aab66173dc4e63b79b"
+    },
+    {
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.Core.dll": "590a6bb3ad419852679c7319592e375e95d8c71bb60ea4a3e1811b1bd0e52218",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.Core.pdb": "ef2a07fcb32fe70e9df097fb173688a31d02e6263a41d944a3089bfe133e8f21",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.Core.xml": "bedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.WindowsBase.dll": "173a3e26f2235e32e2ba755a57763b2e7aba128774dd283e92b82500fd00ea6d",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.WindowsBase.pdb": "ad4a8258c99e35411b0111600e1ed1e5454132e13aa1560e94a91bfbec2c4d65",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/RPF.WindowsBase.xml": "ebd9cd8a427176fea96749d8aa5feff3b732b95f7684caac4c0bfc220196e37a",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/System.Xaml.dll": "384770fd35289aa8798139c8d693de85c36e0b6b84485c1e236c852926cd9087",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/System.Xaml.pdb": "7ab727bd75e1a91511dceb2a790ddfb50d69030615af662971f0f6ebb2fd64b7",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/System.Xaml.xml": "4a49fc94dc00dccdf81cf657f1d269f9414a039a6ac4de06930b15e7a2b26922",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/ReactiveUI.Disposables.dll": "5733fe549b59e3c078bcc3522322e6a39a7c97fb797029e2966ef28e0def65dc",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/ReactiveUI.Primitives.Core.dll": "e6b65855c14f3775e71e9c173bea27525ea32e810adb60c130a7fbfc915ff369",
+      "/dev/shm/rpf-dispatcher-priority-owned/after/net8-marker003/runtime/ReactiveUI.Primitives.dll": "20e434a883fc6afb266a12ccbeae7523927c65236d4939aab66173dc4e63b79b"
+    }
+  ],
+  "actor": "/dev/shm/rpf-dispatcher-priority-owned/frozen-callers/net8/Measure.dll",
+  "actorHash": "42a0a15ec500627062405dab70076c3f945e6369239d7f686870eb8ef64b7d72",
+  "allocationPositive": "Actual successful Abort rows positive; no separate classifier allocation certifies participant instrumentation.",
+  "intervalPolicy": "Owner summed API intervals or sum of per-round maximum participant intervals; never wall time; empty pairs not subtracted.",
+  "threadPolicy": "Fresh Thread objects enforced by frozen runner source; managed IDs may be reused after dead threads; live participants checked distinct."
+}

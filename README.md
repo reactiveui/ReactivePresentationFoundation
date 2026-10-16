@@ -32,6 +32,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Constructor argument metadata](docs/constructor-arguments.md)
 - [Resource dictionary initialization](docs/resource-dictionary-initialization.md)
 - [Dependency-property invalidation](docs/dependency-property-invalidation.md)
+- [Dispatcher operation priority](docs/dispatcher-operation-priority.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -338,6 +339,8 @@ Portable `DependencyObject.GetLocalValueEnumerator()` captures assigned local pr
 Completed dispatcher operations replace execution callbacks with their result; canceled operations clear callback storage. Returned results and exceptions may intentionally retain callback targets. Aborted inactive queue entries are drained without executing them; live inactive work remains pending. [Callback lifetime and cancellation-race regressions](tests/RPF.WindowsBase.Tests/DispatcherOperationLifetimeTests.cs) pass on Linux across .NET 8–11.
 
 [Dispatcher result snapshots](docs/dispatcher-operation-result.md) expose the canonical nonvirtual `DispatcherOperation.Result` getter. Base reads return a completed payload without pumping or waiting; typed results retain their existing wait and error behavior. Legacy delegate invocation preserves its actual result. The implementation reuses the callback slot, keeping the measured 168 B Action and 200 B typed queue/pump costs; result ownership and RPF timer-clock admission differences are documented.
+
+[`DispatcherOperation.Priority`](docs/dispatcher-operation-priority.md) supports the canonical setter, including inherited generic operations and synchronized foreign-thread changes. Reprioritization preserves queue identity, FIFO sequence, delayed deadlines, tasks and cancellation. The current Linux composition passes 2,272 tests; separate .NET 8–11 WindowsBase suites pass 401/399/399/399 cases. Existing operation field counts are retained, warmed setter samples allocate zero bytes, and cold-call and cancellation timing tradeoffs are recorded. Native WPF edge comparisons and inherited custom-clock callout behavior remain separate work.
 
 [Dispatcher operation events](docs/dispatcher-operation-events.md) provide canonical `Completed` and `Aborted` subscriptions on typed and untyped operations. Tasks settle before handler delivery, and shutdown attempts every queued cancellation outside internal locks. Subscriptions use a lazy 104 B carrier; unsubscribed operations retain the measured 168 B Action and 200 B typed costs. Race, threading, lifetime and timer-reentry checks pass locally; native event-edge policies remain pending comparison.
 
