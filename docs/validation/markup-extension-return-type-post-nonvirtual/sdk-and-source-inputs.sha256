@@ -1,0 +1,7 @@
+bd546c599ac5149cb6a74ceda9d85c48f019756356b92604e569f7506bfe4560  /tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj
+3ce615a6ce4e70a90acfaaf0364b93ce3fbe231372e572eb0bce608c2e60b786  /tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/Calls.cs
+eb61624f1f918348b3c297fea626bf0f7835a6a0a0786273cac0a13af002e267  /tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/InvalidUsage.cs
+24e183e36f7171e4715a7da76add42141f675804608ef08310d3c3ff8adf060d  /tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs
+baff4bfc6eea43652fcab3abf302e704236613a17e46366f3a0d32772775239d  /workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.props
+655e3b1cca8a35599da46ceaa3ebcc8d053d6dd8f634d9191d6cbfc06c986de7  /workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.targets
+64859ba6195125b12391a35240fc2fe17155a2a406d08c12a6511c9fa0438872  /workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll

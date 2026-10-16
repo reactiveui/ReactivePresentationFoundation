@@ -1,0 +1,2 @@
+error CS0579: Duplicate 'MarkupExtensionReturnType' attribute
+error CS0592: Attribute 'MarkupExtensionReturnType' is not valid on this declaration type. It is only valid on 'class' declarations.

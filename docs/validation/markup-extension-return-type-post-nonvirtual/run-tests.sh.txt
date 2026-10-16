@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x80000000
+r=/tmp/rpf-markup-return-type-post-nonvirtual
+b=/tmp/rpf-api-workers/dependency-object-nonvirtual-implementation/artifacts/dependency-object-nonvirtual
+fresh=/tmp/rpf-api-workers/nonvirtual-coauthor406c/artifacts/nonvirtual-coauthor406c
+(cd /tmp/rpf-api-workers/nonvirtual-coauthor406c && sha256sum -c "$fresh/actor.sha256") > "$r/fresh-pf-actor-before.txt"
+cp "$fresh/current303-test-source.sha256" "$r/current303-test-source.sha256"
+(cd /workspace/ReactivePresentationFoundation && sha256sum -c "$r/current303-test-source.sha256") > "$r/current303-test-source-before.txt"
+filters=()
+for file in "$r/products/"*; do filters+=(! -path "./$(basename "$file")"); done
+for suite in windowsbase presentation skia; do
+ case "$suite" in windowsbase) old=$b/final-WindowsBase-runtime;actor=RPF.WindowsBase.Tests.dll;;presentation) old=$fresh/runtime;actor=RPF.Presentation.Tests.dll;;skia) old=$b/final-Skia-runtime;actor=RPF.Wpf.Skia.Tests.dll;;esac
+ mkdir "$r/$suite-runtime"
+ (cd "$old" && find . -type f "${filters[@]}" -exec cp -al --parents -t "$r/$suite-runtime" {} +)
+ cp "$r/products/"* "$r/$suite-runtime/"
+ cmp "$old/$actor" "$r/$suite-runtime/$actor"
+ sha256sum "$r/$suite-runtime/$actor" >> "$r/test-actors.sha256"
+ (cd "$r/$suite-runtime" && find . -type f -print0|sort -z|xargs -0 sha256sum) > "$r/$suite-runtime.sha256"
+done
+run(){
+ local suite=$1 actor=$2
+ set +e
+ dotnet "$r/$suite-runtime/$actor" --maximum-parallel-tests 2 --report-trx --results-directory "$r/$suite-results" > "$r/$suite-run.txt" 2>&1
+ local status=$?
+ set -e
+ echo "$status" > "$r/$suite-run.exit"
+ return "$status"
+}
+run windowsbase RPF.WindowsBase.Tests.dll & first=$!
+run presentation RPF.Presentation.Tests.dll & second=$!
+wait "$first"
+wait "$second"
+run skia RPF.Wpf.Skia.Tests.dll
+for suite in windowsbase presentation skia; do
+ (cd "$r/$suite-runtime" && sha256sum -c "$r/$suite-runtime.sha256") > "$r/$suite-runtime-after.txt"
+ rg '<Counters ' "$r/$suite-results/"*.trx >> "$r/trx-counters.txt"
+ sha256sum "$r/$suite-results/"*.trx >> "$r/trx-files.sha256"
+done
+(cd /workspace/ReactivePresentationFoundation && sha256sum -c "$r/current-main-producers.sha256") > "$r/current-main-producers-after-tests.txt"
+(cd /workspace/ReactivePresentationFoundation && sha256sum -c "$r/current303-test-source.sha256") > "$r/current303-test-source-after-tests.txt"
+(cd "$r/products" && sha256sum -c "$r/products.sha256") > "$r/products-after-tests.txt"

@@ -1,0 +1,19 @@
+{
+  "passed": false,
+  "beforeRows": 7251,
+  "afterRows": 7259,
+  "changed": [],
+  "added": [
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute",
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute:M:System.Type get_ExpressionType()",
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute:M:System.Type get_ReturnType()",
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute:M:System.Void .ctor()",
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute:M:System.Void .ctor(System.Type)",
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute:M:System.Void .ctor(System.Type, System.Type)",
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute:P:System.Type ExpressionType",
+    "System.Xaml:System.Windows.Markup.MarkupExtensionReturnTypeAttribute:P:System.Type ReturnType"
+  ],
+  "beforeProjectionSha256": "87ec0bbfee52783b1583d487df753a8f8b546e6c4aa117cbd80bf72cf3f2ae39",
+  "afterProjectionSha256": "d44327d54b3cd0903b3c1b2e827cab2d0c37f49a5ed21d17e1a4a85bfd60b0b5",
+  "scope": "All six own RPF assembly families: accessible declared types, members, parameter names/flags/defaults, full raw custom attributes, recursive NRT and facade forwarding. Raw projections are hashed and retained in ignored artifacts; no bodies read."
+}

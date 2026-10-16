@@ -1,0 +1,22 @@
+ledger	entries	exit
+producer-before	541	0
+test-source	252	0
+fixture-final	13	0
+callers-and-shared	6	0
+compiler-sdk-reference-inputs	4	0
+reused-host-inputs	5	0
+test-actors	3	0
+full-public-projection-identities		1
+full-runtime-ledgers		1
+trx-files	3	0
+patch	1	0
+before-products	18	0
+products	18	0
+windowsbase-runtime	122	0
+presentation-runtime	126	0
+skia-runtime	143	0
+metadata-before-runtime	45	0
+metadata-after-runtime	45	0
+historical69	69	0
+curated	80	0
+published-source	166	0

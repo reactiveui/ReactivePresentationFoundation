@@ -1,0 +1,15 @@
+/tmp/rpf-markup-return-type-post-nonvirtual/products/PresentationCore.dll: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/PresentationCore.pdb: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/PresentationCore.xml: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/PresentationFramework.dll: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/PresentationFramework.pdb: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/PresentationFramework.xml: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.Core.dll: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.Core.pdb: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.Core.xml: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.WindowsBase.dll: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.WindowsBase.pdb: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/RPF.WindowsBase.xml: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/WindowsBase.dll: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/WindowsBase.pdb: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/products/WindowsBase.xml: OK

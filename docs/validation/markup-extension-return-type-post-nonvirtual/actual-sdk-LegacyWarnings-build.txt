@@ -1,0 +1,17 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs(5,47): error CS0618: 'MarkupExtensionReturnTypeAttribute.MarkupExtensionReturnTypeAttribute(Type, Type)' is obsolete: 'The expressionType argument is not used by the XAML parser. To specify the expected return type, use MarkupExtensionReturnTypeAttribute(Type). To specify custom handling for expression types, use XamlSetMarkupExtensionAttribute.' [/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs(5,47): error CS0618: 'MarkupExtensionReturnTypeAttribute.ExpressionType' is obsolete: 'This is not used by the XAML parser. Please look at XamlSetMarkupExtensionAttribute.' [/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs(5,24): error CA1024: Use properties where appropriate (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1024) [/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+
+Build FAILED.
+
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs(5,47): error CS0618: 'MarkupExtensionReturnTypeAttribute.MarkupExtensionReturnTypeAttribute(Type, Type)' is obsolete: 'The expressionType argument is not used by the XAML parser. To specify the expected return type, use MarkupExtensionReturnTypeAttribute(Type). To specify custom handling for expression types, use XamlSetMarkupExtensionAttribute.' [/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs(5,47): error CS0618: 'MarkupExtensionReturnTypeAttribute.ExpressionType' is obsolete: 'This is not used by the XAML parser. Please look at XamlSetMarkupExtensionAttribute.' [/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/LegacyWarnings.cs(5,24): error CA1024: Use properties where appropriate (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1024) [/tmp/rpf-markup-return-type-post-nonvirtual/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:02.20

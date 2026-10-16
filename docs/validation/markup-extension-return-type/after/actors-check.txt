@@ -1,0 +1,2 @@
+artifacts/markup-return-type/before/ReferenceFixture.dll: OK
+validation/MarkupReturnType/Host/bin/Release/net10.0/Host.dll: OK

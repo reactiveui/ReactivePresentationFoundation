@@ -1,0 +1,2 @@
+error CS0618: 'MarkupExtensionReturnTypeAttribute.ExpressionType' is obsolete: 'This is not used by the XAML parser. Please look at XamlSetMarkupExtensionAttribute.'
+error CS0618: 'MarkupExtensionReturnTypeAttribute.MarkupExtensionReturnTypeAttribute(Type, Type)' is obsolete: 'The expressionType argument is not used by the XAML parser. To specify the expected return type, use MarkupExtensionReturnTypeAttribute(Type). To specify custom handling for expression types, use XamlSetMarkupExtensionAttribute.'

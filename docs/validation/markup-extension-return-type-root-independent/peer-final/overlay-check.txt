@@ -1,0 +1,18 @@
+Nonvirtual byte-identical: PresentationCore.dll
+Nonvirtual byte-identical: PresentationCore.pdb
+Nonvirtual byte-identical: PresentationCore.xml
+Nonvirtual byte-identical: PresentationFramework.dll
+Nonvirtual byte-identical: PresentationFramework.pdb
+Nonvirtual byte-identical: PresentationFramework.xml
+Nonvirtual byte-identical: RPF.Core.dll
+Nonvirtual byte-identical: RPF.Core.pdb
+Nonvirtual byte-identical: RPF.Core.xml
+Nonvirtual byte-identical: RPF.WindowsBase.dll
+Nonvirtual byte-identical: RPF.WindowsBase.pdb
+Nonvirtual byte-identical: RPF.WindowsBase.xml
+Attribute trio retained: System.Xaml.dll
+Attribute trio retained: System.Xaml.pdb
+Attribute trio retained: System.Xaml.xml
+Nonvirtual byte-identical: WindowsBase.dll
+Nonvirtual byte-identical: WindowsBase.pdb
+Nonvirtual byte-identical: WindowsBase.xml

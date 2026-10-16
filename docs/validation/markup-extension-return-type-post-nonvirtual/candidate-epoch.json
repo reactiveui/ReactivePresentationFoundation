@@ -1,0 +1,15 @@
+{
+  "status": "Candidate composition; root publication continuity is pending",
+  "sourceEpoch": "406c79d6c46978dac15f7bcbb56a50a2a2ae1ee0 plus reviewed Nonvirtual implementation candidate and exact additive attribute",
+  "nonvirtualSourceParent": "c06dc75549b29195d3fdbbca7e5b7648a4520291",
+  "freshPresentationSourceParent": "406c79d6c46978dac15f7bcbb56a50a2a2ae1ee0",
+  "attributeSourceEpoch": "8fa14263973aead73d0dbd211cb20c4aa8db8cc9",
+  "attributeSystemXaml": "28ace9a7d440176475ddea23bc0cbc7885d2dc854ac497b1957d3d9faab90daa",
+  "composition": "Only System.Xaml dll/pdb/xml overlaid; other15 product bytes unchanged",
+  "productBuildsPerformed": false,
+  "regressions": { "windowsBase": 330, "freshPresentation": 1541, "skia": 159, "total": 2030, "failed": 0, "skipped": 0 },
+  "existingRawPublicRows": 7251,
+  "newAttributeRows": 8,
+  "existingPublicRowsChanged": 0,
+  "nativeWpfOracle": false
+}

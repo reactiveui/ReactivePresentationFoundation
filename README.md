@@ -254,6 +254,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 
 [XAML name scopes](docs/name-scopes.md) provide the canonical inheritable `NameScope` and its dictionary interfaces. Explicit scopes drive framework name services and live `ElementName` bindings with weak ownership and owner-thread notification delivery. The dashboard includes an isolated registration-swap lab; automatic loader/template scope creation remains separate work.
 
+[Markup-extension return metadata](docs/markup-extension-return-type.md) provides the canonical `MarkupExtensionReturnTypeAttribute`, including inherited reflection/TypeDescriptor lookup and the legacy warning contracts. Unchanged WPF-compiled and actual RPF SDK callers pass; the current Linux composition passes 2,030 tests. Parser integration and annotations on existing extensions remain separate work.
+
 [Nullable WPF extension contracts](docs/nullable-wpf-contracts.md) allow existing factories, markup extensions, metadata overrides, visual overrides and service implementations to retain their source with nullable warnings treated as errors. Selected canonical declarations preserve WPF's nullable-oblivious metadata while runtime checks and implementation analysis remain active.
 
 [DispatcherObject contracts](docs/dispatcher-object-contracts.md) preserve its abstract base, protected constructor and nonvirtual access methods, and align the Dispatcher getter's nullable and editor metadata with WPF. Ordinary derived WPF source and reference-compiled callers remain unchanged; construction, threading and instance storage are preserved.

@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "publicationParent": "5667a88e9e9a6349aa1c73907805da433c8d0267",
+  "exactRawPublicContract": true,
+  "normalization": "Only record path/hash removed; all raw declaration attributes and flags retained.",
+  "genuine": {
+    "hash": "fe3a7afefadf134f7c66b6f2251a8ef1db0f99f42455d030f07bc73bdbf36096",
+    "marker": 31
+  },
+  "actualRootSdk": {
+    "hash": "6d1da8ce66dc3e471b37d369334d15ba89e6149355b649da20988d2f07a0c063",
+    "marker": 31
+  },
+  "plainSource": {
+    "hash": "4007ba4a10a582f8aedf9dcfa19ab08f1a5d16fe98dd869db41378a7b9af0099",
+    "marker": 31
+  },
+  "privateSystemXaml": "28ace9a7d440176475ddea23bc0cbc7885d2dc854ac497b1957d3d9faab90daa",
+  "beforeError": "System.TypeLoadException: Could not load type 'System.Windows.Markup.MarkupExtensionReturnTypeAttribute' from assembly 'System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'.",
+  "scope": "Root independently rebuilt the portable actual SDK project from its final repository location and replayed caller/metadata probes. Original earlier SDK and genuine binaries remain unchanged; regenerated root SDK differs by compilation path and is separately pinned."
+}

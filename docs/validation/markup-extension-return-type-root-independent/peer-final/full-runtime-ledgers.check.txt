@@ -1,0 +1,5 @@
+/tmp/rpf-markup-return-type-post-nonvirtual/metadata-after-runtime.sha256: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/metadata-before-runtime.sha256: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/presentation-runtime.sha256: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/skia-runtime.sha256: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/windowsbase-runtime.sha256: OK

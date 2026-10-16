@@ -1,0 +1,6 @@
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/ReferenceFixture.dll: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/PlainSourceFixture.dll: OK
+validation/MarkupReturnType/Shared/Calls.cs: OK
+validation/MarkupReturnType/Shared/InvalidUsage.cs: OK
+validation/MarkupReturnType/Shared/LegacyWarnings.cs: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/ActualSourceSdk.dll: OK

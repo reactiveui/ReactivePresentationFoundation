@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/InvalidUsage.cs(7,2): error CS0579: Duplicate 'MarkupExtensionReturnType' attribute [/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/InvalidUsage.cs(3,2): error CS0592: Attribute 'MarkupExtensionReturnType' is not valid on this declaration type. It is only valid on 'class' declarations. [/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+
+Build FAILED.
+
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/InvalidUsage.cs(7,2): error CS0579: Duplicate 'MarkupExtensionReturnType' attribute [/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/Shared/InvalidUsage.cs(3,2): error CS0592: Attribute 'MarkupExtensionReturnType' is not valid on this declaration type. It is only valid on 'class' declarations. [/tmp/rpf-markup-return-type-current/validation/MarkupReturnType/SourceSdk/MarkupReturnType.SourceSdk.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:03.55

@@ -1,0 +1,4 @@
+64859ba6195125b12391a35240fc2fe17155a2a406d08c12a6511c9fa0438872  /workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll
+84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll
+baff4bfc6eea43652fcab3abf302e704236613a17e46366f3a0d32772775239d  src/RPF.Sdk/Sdk/Sdk.props
+655e3b1cca8a35599da46ceaa3ebcc8d053d6dd8f634d9191d6cbfc06c986de7  src/RPF.Sdk/Sdk/Sdk.targets

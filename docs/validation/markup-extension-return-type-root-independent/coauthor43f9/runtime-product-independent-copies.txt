@@ -1,0 +1,12 @@
+1 artifacts/nonvirtual-coauthor43f9/products/PresentationCore.dll
+1 artifacts/nonvirtual-coauthor43f9/products/PresentationFramework.dll
+1 artifacts/nonvirtual-coauthor43f9/products/RPF.Core.dll
+1 artifacts/nonvirtual-coauthor43f9/products/RPF.WindowsBase.dll
+1 artifacts/nonvirtual-coauthor43f9/products/System.Xaml.dll
+1 artifacts/nonvirtual-coauthor43f9/products/WindowsBase.dll
+1 artifacts/nonvirtual-coauthor43f9/runtime/RPF.Core.dll
+1 artifacts/nonvirtual-coauthor43f9/runtime/RPF.WindowsBase.dll
+1 artifacts/nonvirtual-coauthor43f9/runtime/WindowsBase.dll
+1 artifacts/nonvirtual-coauthor43f9/runtime/System.Xaml.dll
+1 artifacts/nonvirtual-coauthor43f9/runtime/PresentationCore.dll
+1 artifacts/nonvirtual-coauthor43f9/runtime/PresentationFramework.dll

@@ -1,0 +1,2 @@
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/surface-final.json.before-rows.json: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/surface-final.json.after-rows.json: OK

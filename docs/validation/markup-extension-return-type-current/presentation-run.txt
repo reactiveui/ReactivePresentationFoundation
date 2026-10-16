@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/presentation-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/presentation-runtime/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1539
+  failed: 0
+  succeeded: 1539
+  skipped: 0
+  duration: 11s 497ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx
+

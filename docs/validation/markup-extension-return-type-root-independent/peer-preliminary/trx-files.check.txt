@@ -1,0 +1,3 @@
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/skia-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx: OK

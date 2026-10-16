@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  Restored /workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj (in 21 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(45,2): error CS0246: The type or namespace name 'MarkupExtensionReturnTypeAttribute' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(45,2): error CS0246: The type or namespace name 'MarkupExtensionReturnType' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(48,2): error CS0246: The type or namespace name 'MarkupExtensionReturnTypeAttribute' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(48,2): error CS0246: The type or namespace name 'MarkupExtensionReturnType' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+
+Build FAILED.
+
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(45,2): error CS0246: The type or namespace name 'MarkupExtensionReturnTypeAttribute' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(45,2): error CS0246: The type or namespace name 'MarkupExtensionReturnType' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(48,2): error CS0246: The type or namespace name 'MarkupExtensionReturnTypeAttribute' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Shared/Calls.cs(48,2): error CS0246: The type or namespace name 'MarkupExtensionReturnType' could not be found (are you missing a using directive or an assembly reference?) [/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/SourceFixture/SourceFixture.csproj]
+    0 Warning(s)
+    4 Error(s)
+
+Time Elapsed 00:00:00.39

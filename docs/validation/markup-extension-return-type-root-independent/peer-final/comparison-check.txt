@@ -1,0 +1,1 @@
+Metadata and both full negative diagnostics comparisons pass.

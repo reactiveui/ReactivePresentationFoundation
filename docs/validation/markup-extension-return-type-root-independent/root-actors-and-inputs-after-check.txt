@@ -1,0 +1,6 @@
+/workspace/ReactivePresentationFoundation/validation/MarkupReturnType/SourceSdk/MarkupReturnType.SourceSdk.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/MarkupReturnType/Shared/Calls.cs: OK
+/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll: OK
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Host/bin/Release/net10.0/Host.dll: OK
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/MetadataReader/bin/Release/net10.0/MetadataReader.dll: OK
+/tmp/rpf-markup-return-type-post-nonvirtual/ReferenceFixture.dll: OK

@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "executionParent": "8fa14263973aead73d0dbd211cb20c4aa8db8cc9",
+  "currentSystemXaml": "28ace9a7d440176475ddea23bc0cbc7885d2dc854ac497b1957d3d9faab90daa",
+  "productSourceAdded": 1,
+  "oldPublicRowsUnchanged": 7242,
+  "newPublicRows": 8,
+  "beforeGenuine": "Expected TypeLoadException",
+  "afterGenuineAndSourceMarkers": [
+    31,
+    31,
+    31
+  ],
+  "beforeActualSdkErrors": {
+    "CS0246": 4
+  },
+  "afterActualSdkWarnings": 0,
+  "afterActualSdkErrors": 0,
+  "sharedInvalidUsageDiagnostics": [
+    "CS0579",
+    "CS0592"
+  ],
+  "sharedLegacyDiagnostics": [
+    "CS0618 constructor",
+    "CS0618 property",
+    "CA1024 fixture helper"
+  ],
+  "strictProductBuilds": 4,
+  "regressions": {
+    "windowsBase": 317,
+    "presentation": 1539,
+    "skia": 159,
+    "total": 2015,
+    "failed": 0,
+    "skipped": 0,
+    "actorsRecompiled": false
+  },
+  "pendingFinalComposition": "Root will preserve post-Nonvirtual PC/PF/WB/facade, overlay only additive System.Xaml, then repeat actualSDK/genuine/metadata/2030 regressions",
+  "nativeOracle": false
+}

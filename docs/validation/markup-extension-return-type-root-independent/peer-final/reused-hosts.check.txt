@@ -1,0 +1,5 @@
+/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/tools/bin/Release/net10.0/CurrentGate.dll: OK
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/Host/bin/Release/net10.0/Host.dll: OK
+/workspace/rpf-api-workers/markup-return-type/validation/MarkupReturnType/MetadataReader/bin/Release/net10.0/MetadataReader.dll: OK
+/workspace/rpf-api-workers/name-scope/artifacts/name-scopes/frozen-caller/NameScopes.Observer.dll: OK
+/workspace/rpf-api-workers/name-scope/artifacts/name-scopes/frozen-caller/NameScopes.ReferenceFixture.dll: OK

@@ -1,0 +1,5 @@
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/metadata-after-runtime.sha256: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/metadata-before-runtime.sha256: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/presentation-runtime.sha256: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/skia-runtime.sha256: OK
+/tmp/rpf-markup-return-type-current/artifacts/markup-return-type-current/windowsbase-runtime.sha256: OK

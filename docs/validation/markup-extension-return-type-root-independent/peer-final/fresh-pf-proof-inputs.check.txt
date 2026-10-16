@@ -1,0 +1,4 @@
+/tmp/rpf-api-workers/nonvirtual-coauthor406c/artifacts/nonvirtual-coauthor406c/READY.sha256: OK
+/tmp/rpf-api-workers/nonvirtual-coauthor406c/artifacts/nonvirtual-coauthor406c/actor.sha256: OK
+/tmp/rpf-api-workers/nonvirtual-coauthor406c/artifacts/nonvirtual-coauthor406c/products.sha256: OK
+/tmp/rpf-api-workers/nonvirtual-coauthor406c/artifacts/nonvirtual-coauthor406c/current303-test-source.sha256: OK

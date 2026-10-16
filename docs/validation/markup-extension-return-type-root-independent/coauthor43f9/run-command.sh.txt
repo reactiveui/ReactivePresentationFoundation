@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+cd /tmp/rpf-api-workers/nonvirtual-coauthor43f9
+export DOTNET_GCHeapHardLimit=80000000
+proof=artifacts/nonvirtual-coauthor43f9
+rpf_prior=/tmp/rpf-markup-return-type-post-nonvirtual
+(cd "$rpf_prior/windowsbase-runtime"; sha256sum -c "$rpf_prior/windowsbase-runtime.sha256") > "$proof/immutable-dependencies-before.txt"
+mkdir -p "$proof/runtime" "$proof/results"
+cp -al "$rpf_prior/windowsbase-runtime/." "$proof/runtime/"
+for file in "$proof/products/"*; do name=${file##*/}; rm -f "$proof/runtime/$name"; cp "$file" "$proof/runtime/$name"; done
+for suffix in dll pdb deps.json runtimeconfig.json; do name=RPF.WindowsBase.Tests.$suffix; rm -f "$proof/runtime/$name"; cp "tests/RPF.WindowsBase.Tests/bin/Release/net10.0/$name" "$proof/runtime/$name"; done
+find "$proof/runtime" -type f -print | sort | xargs sha256sum > "$proof/runtime.sha256"
+sha256sum tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.{dll,pdb,deps.json,runtimeconfig.json} > "$proof/actor.sha256"
+find tests/RPF.WindowsBase.Tests/obj -type f -name '*.cs' -print | sort | xargs sha256sum > "$proof/generated-test-sources.sha256"
+set +e
+dotnet "$proof/runtime/RPF.WindowsBase.Tests.dll" --report-trx --results-directory "$PWD/$proof/results" > "$proof/WindowsBase-run.txt" 2>&1
+status=$?
+set -e
+echo "$status" > "$proof/WindowsBase-run.exit"
+tail -16 "$proof/WindowsBase-run.txt"
+test "$status" -eq 0
+cp "$proof/results/"*.trx "$proof/WindowsBase-final.trx.txt"
+sha256sum -c "$proof/products.sha256" > "$proof/products-check.txt"
+sha256sum -c "$proof/runtime.sha256" > "$proof/runtime-check.txt"
+sha256sum -c "$proof/current303-test-source.sha256" > "$proof/current303-source-check.txt"
+sha256sum -c "$proof/actor.sha256" > "$proof/actor-check.txt"
+(cd "$rpf_prior/windowsbase-runtime"; sha256sum -c "$rpf_prior/windowsbase-runtime.sha256") > "$proof/immutable-dependencies-after.txt"
+stat -c '%h %n' "$proof/products/"*.dll "$proof/runtime/"{RPF.Core,RPF.WindowsBase,WindowsBase,System.Xaml,PresentationCore,PresentationFramework}.dll > "$proof/runtime-product-independent-copies.txt"
