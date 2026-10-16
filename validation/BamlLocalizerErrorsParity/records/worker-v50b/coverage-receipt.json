@@ -1,0 +1,62 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/validation/BamlLocalizerErrorsParity/records/worker-v50b/coverage/coverage.cobertura.xml",
+  "reportSha256": "2ED45370C3712150EF2737A1448A320C78D7AB35ECA2EEEBF2A3C030F3EB948C",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 6,
+    "total": 6,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Markup/Localizer/BamlLocalizerErrorNotifyEventArgs.cs",
+      "sourceSha256": "0664F87B2C27B251002B79B32BB8ACC5E58B474EF71E0E82B85B6D7CA72E6E98",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 20,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 22,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 23,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 24,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 27,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 30,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

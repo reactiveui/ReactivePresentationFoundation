@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/BamlLocalizerErrorsParity/SourceModule/SourceModule.csproj (in 260 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/BamlLocalizerErrorsParity/SourceModule/SourceModule.csproj]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Markup/Localizer/BamlLocalizerErrorNotifyEventHandler.cs(11,22): error CA1711: Rename type name BamlLocalizerErrorNotifyEventHandler so that it does not end in 'EventHandler' (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1711) [/workspace/ReactivePresentationFoundation/validation/BamlLocalizerErrorsParity/SourceModule/SourceModule.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Markup/Localizer/BamlLocalizerErrorNotifyEventHandler.cs(11,22): error CA1711: Rename type name BamlLocalizerErrorNotifyEventHandler so that it does not end in 'EventHandler' (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1711) [/workspace/ReactivePresentationFoundation/validation/BamlLocalizerErrorsParity/SourceModule/SourceModule.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:05.86
