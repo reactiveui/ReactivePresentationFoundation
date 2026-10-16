@@ -293,7 +293,20 @@ internal sealed partial class XamlEmitter
 
         if (property == "Resources")
         {
-            new ResourceEmitter(_syntax, this).EmitDictionary(child, $"{variable}.Resources");
+            var resources = new ResourceEmitter(_syntax, this);
+            var lookup = $"{variable}.Resources";
+            if (!ResourceEmitter.HasDictionaryPopulation(child))
+            {
+                resources.EmitDictionary(child, lookup);
+                return;
+            }
+
+            // Only population captures this target; deferred and factory resource reads retain their live expression.
+            var target = $"rpfResourceTarget{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {target} = {lookup};");
+            var initialization = BeginInitialization(target);
+            resources.EmitDictionary(child, target, lookup);
+            EndInitialization(initialization);
             return;
         }
 

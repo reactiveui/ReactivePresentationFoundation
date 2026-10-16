@@ -39,7 +39,8 @@ public sealed class AttributeEmitterTests
         var emitter = new XamlEmitter(new("TaskCard.xaml"));
         _ = emitter.Emit(root, "this", false);
         var construction = emitter.Statements.ToString();
-        await Assert.That(construction).Contains("this.Resources[\"Status\"]");
+        await Assert.That(construction).Contains("var rpfResourceTarget1 = this.Resources;");
+        await Assert.That(construction).Contains("rpfResourceTarget1[\"Status\"] = rpf0;");
         await Assert.That(construction).Contains("((global::System.Windows.Markup.IAddChild)this).AddChild(rpf1);");
         await Assert.That(construction).DoesNotContain("FindResource(\"Status\")");
         await Assert.That(emitter.DeferredStatements.ToString()).Contains("FindResource(\"Status\")");

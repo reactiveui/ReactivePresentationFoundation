@@ -7,3 +7,5 @@ This executable is bundled in `RPF.Sdk`; applications should select that SDK rat
 Portable compilation runs on .NET 10, independently of the application's target framework. Full WPF XAML and BAML compatibility remains in development. See the [consumer guide](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md) for SDK resolution, supported features and build options.
 
 The compiler is independently implemented in C#. Its package metadata uses the canonical RPF icon and repository MIT LICENSE.
+
+See [generated Resources population](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-resources-initialization.md) for dictionary capture, initialization and live template lookup behavior.

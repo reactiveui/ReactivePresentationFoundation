@@ -1,0 +1,6 @@
+0f7e79be18a7323d3c1af5420a5c39516565f74218c5875e3a81ef1df017067a  /dev/shm/rpf-resources-initialization-final/repository/src/RPF.Xaml.Compiler/ResourceEmitter.cs
+8d9548cf706891d82b4c6926c9f54df3f0d9cec5e1ebece26ba6dafbb0459c6a  /dev/shm/rpf-resources-initialization-final/repository/src/RPF.Xaml.Compiler/XamlEmitter.cs
+a47e95f3f7241600b6c084794f9349527f1e68c8af2a40d2e9cfc0be782617e3  /dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/AttributeEmitterTests.cs
+5fae42f8c704e38dc971b85d320e935a5745a509c0ccccb4b63aacd565bdf34a  /dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.Resources.cs
+73afbc8222921dcfcc23e350f0e5707db9066730cbb24c9a0357f0d9a9a3e4ab  /dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.Resources.Support.cs
+1406cad752c05f030e949e1a1bda9695426f8d5fbc400666d4a6f8f3ca681169  /dev/shm/rpf-resources-initialization-final/repository/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.Resources.Scopes.cs

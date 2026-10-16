@@ -1,0 +1,13 @@
+/dev/shm/rpf-resources-before001/READY.sha256: OK
+/dev/shm/rpf-resources-independent-before/REVIEW.md: OK
+/dev/shm/rpf-resources-independent-source/REVIEW.md: OK
+/dev/shm/rpf-resources-initialization-candidate/artifacts/sdk-results-full001/sdk.trx: OK
+/dev/shm/rpf-resources-initialization-candidate/artifacts/sdk-results-full001/run.txt: OK
+/dev/shm/rpf-resources-initialization-candidate/artifacts/sdk-results-full001/run.exit: OK
+/dev/shm/rpf-resources-initialization-final/artifacts/sdk-results-full002/sdk.trx: OK
+/dev/shm/rpf-resources-initialization-final/artifacts/sdk-results-full002/run.txt: OK
+/dev/shm/rpf-resources-initialization-final/artifacts/sdk-results-full002/run.exit: OK
+/dev/shm/rpf-resources-initialization-final/artifacts/comparison001/Tool/Program.cs: OK
+/dev/shm/rpf-resources-initialization-final/artifacts/comparison001/Tool/Compare.csproj: OK
+/dev/shm/rpf-resources-initialization-final/artifacts/comparison001/Tool/bin/Release/net10.0/ResourcePopulation.Compare.dll: OK
+/dev/shm/rpf-resources-initialization-final/artifacts/inspection001/Tool/bin/Release/net10.0/ResourcePopulation.Inspect.dll: OK

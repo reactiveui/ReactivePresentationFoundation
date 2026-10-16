@@ -1,0 +1,12 @@
+--- repository/tests/RPF.Sdk.Tests/AttributeEmitterTests.cs	2026-10-16 08:49:34.160553738 +0000
++++ artifacts/source004-proposal/AttributeEmitterTests.cs	2026-10-16 09:14:12.929662035 +0000
+@@ -39,7 +39,8 @@
+         var emitter = new XamlEmitter(new("TaskCard.xaml"));
+         _ = emitter.Emit(root, "this", false);
+         var construction = emitter.Statements.ToString();
+-        await Assert.That(construction).Contains("this.Resources[\"Status\"]");
++        await Assert.That(construction).Contains("var rpfResourceTarget1 = this.Resources;");
++        await Assert.That(construction).Contains("rpfResourceTarget1[\"Status\"] = rpf0;");
+         await Assert.That(construction).Contains("((global::System.Windows.Markup.IAddChild)this).AddChild(rpf1);");
+         await Assert.That(construction).DoesNotContain("FindResource(\"Status\")");
+         await Assert.That(emitter.DeferredStatements.ToString()).Contains("FindResource(\"Status\")");

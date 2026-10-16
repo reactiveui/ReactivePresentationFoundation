@@ -1,0 +1,6 @@
+artifacts/compiler-build001/build.txt: OK
+artifacts/sdk-actor002/build.txt: OK
+artifacts/comparison001/build.txt: OK
+artifacts/comparison001/run001.exit: OK
+artifacts/inspection001/build.txt: OK
+artifacts/inspection001/run.exit: OK

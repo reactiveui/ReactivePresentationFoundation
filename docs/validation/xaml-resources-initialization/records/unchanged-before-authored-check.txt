@@ -1,0 +1,9 @@
+/dev/shm/rpf-resources-before001/Observer/Entry.cs: OK
+/dev/shm/rpf-resources-before001/Observer/Observer.csproj: OK
+/dev/shm/rpf-resources-before001/Shared/Caller.cs: OK
+/dev/shm/rpf-resources-before001/Shared/EmptyOwner.xaml: OK
+/dev/shm/rpf-resources-before001/Shared/MergedOwner.xaml: OK
+/dev/shm/rpf-resources-before001/Shared/Owner.xaml: OK
+/dev/shm/rpf-resources-before001/Shared/SourceOwner.xaml: OK
+/dev/shm/rpf-resources-before001/Shared/TemplateOwner.xaml: OK
+/dev/shm/rpf-resources-before001/Shared/TwoBlockOwner.xaml: OK

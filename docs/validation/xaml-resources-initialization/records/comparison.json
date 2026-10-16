@@ -1,0 +1,1281 @@
+{
+  "scope": "Compiler population policy on actual generated callers/private portable actors; no native getter/exception ordering claim.",
+  "currentParent": "49908138d2bb6ee09d8a45856e4cd476758da7c0",
+  "modes": 28,
+  "matchedControls": 6,
+  "owners": 140,
+  "originalBefore": "/dev/shm/rpf-resources-before001",
+  "matchedCurrentBefore": "/dev/shm/rpf-resources-initialization-final/artifacts/matched-before001",
+  "after": "/dev/shm/rpf-resources-initialization-final/artifacts/after001",
+  "sameObserverHash": "d15866818ada748f3be125f3864d5415b1993aec32ce72402bf9ef0e30357576",
+  "generatedFixtureRawFieldsEqual": true,
+  "beforeFields": [
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CGetterCalls\u003Ei__Field:Private, InitOnly:061306",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CIsInitialized\u003Ei__Field:Private, InitOnly:061305",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Centries\u003Ei__Field:Private, InitOnly:061308",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CerrorMessage\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CerrorType\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cevents\u003Ei__Field:Private, InitOnly:06130c",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cfirst\u003Ei__Field:Private, InitOnly:06130a",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CfirstKind\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cgetters\u003Ei__Field:Private, InitOnly:061309",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cmode\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cowner\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cowners\u003Ei__Field:Private, InitOnly:061307",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Csecond\u003Ei__Field:Private, InitOnly:06130b",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cthread\u003Ei__Field:Private, InitOnly:06130d",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CAcquired\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CBeginAttempts\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CEndAttempts\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CduplicateRejected\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CendedActive\u003Ei__Field:Private, InitOnly:061305",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CinitiallyActive\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003Cthread\u003Ei__Field:Private, InitOnly:061306",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CIsInitialized\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CText\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CafterGets\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CinitialGets\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003Cthread\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Centries\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Cgetters\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Cowners\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003CtemplateGetters\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Cthread\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CAcquired\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CActive\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CBeginAttempts\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CCount\u003Ei__Field:Private, InitOnly:061305",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CEndAttempts\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CIdentity\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003Ckeys\u003Ei__Field:Private, InitOnly:061306",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003Cmerged\u003Ei__Field:Private, InitOnly:061307",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003Csource\u003Ei__Field:Private, InitOnly:061308",
+    "ResourceProperty.EmptyOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.Journal:BeginError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:BodyError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:Captured:Public, Static:061224",
+    "ResourceProperty.Journal:EndError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:Entries:Public, Static:0608",
+    "ResourceProperty.Journal:Events:Public, Static, InitOnly:06151255010e",
+    "ResourceProperty.Journal:GetterError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:Getters:Public, Static:0608",
+    "ResourceProperty.Journal:Mode:Public, Static:060e",
+    "ResourceProperty.Journal:Owners:Public, Static:0608",
+    "ResourceProperty.Journal:Recording:Public, Static:0602",
+    "ResourceProperty.Journal:TemplateGetters:Public, Static:0608",
+    "ResourceProperty.MergedOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.Owner:_rpfInitialized:Private:0602",
+    "ResourceProperty.OwnerBase:\u003CCurrent\u003Ek__BackingField:Private:061259",
+    "ResourceProperty.OwnerBase:\u003CFirst\u003Ek__BackingField:Private, InitOnly:061220",
+    "ResourceProperty.OwnerBase:\u003CGetterCalls\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.OwnerBase:\u003CId\u003Ek__BackingField:Private, InitOnly:0608",
+    "ResourceProperty.OwnerBase:\u003CSecond\u003Ek__BackingField:Private, InitOnly:061220",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec:\u003C\u003E9:Public, Static, InitOnly:061248",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec:\u003C\u003E9__0_0:Public, Static:06151275011259",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec:\u003C\u003E9__10_0:Public, Static:06151279021c0e",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec__DisplayClass7_0:template:Public:061265",
+    "ResourceProperty.SourceOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.TemplateOwner:\u003CCurrent\u003Ek__BackingField:Private:061259",
+    "ResourceProperty.TemplateOwner:\u003CFirst\u003Ek__BackingField:Private:061259",
+    "ResourceProperty.TemplateOwner:\u003CGetterCalls\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TemplateOwner:\u003CSecond\u003Ek__BackingField:Private, InitOnly:061259",
+    "ResourceProperty.TemplateOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.TrackedDictionary:\u003CAcquired\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TrackedDictionary:\u003CActive\u003Ek__BackingField:Private:0602",
+    "ResourceProperty.TrackedDictionary:\u003CBeginAttempts\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TrackedDictionary:\u003CEndAttempts\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TrackedDictionary:\u003CIdentity\u003Ek__BackingField:Private, InitOnly:060e",
+    "ResourceProperty.TwoBlockOwner:_rpfInitialized:Private:0602"
+  ],
+  "afterFields": [
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CGetterCalls\u003Ei__Field:Private, InitOnly:061306",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CIsInitialized\u003Ei__Field:Private, InitOnly:061305",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Centries\u003Ei__Field:Private, InitOnly:061308",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CerrorMessage\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CerrorType\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cevents\u003Ei__Field:Private, InitOnly:06130c",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cfirst\u003Ei__Field:Private, InitOnly:06130a",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003CfirstKind\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cgetters\u003Ei__Field:Private, InitOnly:061309",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cmode\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cowner\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cowners\u003Ei__Field:Private, InitOnly:061307",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Csecond\u003Ei__Field:Private, InitOnly:06130b",
+    ".\u003C\u003Ef__AnonymousType0\u006014:\u003Cthread\u003Ei__Field:Private, InitOnly:06130d",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CAcquired\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CBeginAttempts\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CEndAttempts\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CduplicateRejected\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CendedActive\u003Ei__Field:Private, InitOnly:061305",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003CinitiallyActive\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType1\u00607:\u003Cthread\u003Ei__Field:Private, InitOnly:061306",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CIsInitialized\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CText\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CafterGets\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003CinitialGets\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType2\u00605:\u003Cthread\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Centries\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Cgetters\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Cowners\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003CtemplateGetters\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType3\u00605:\u003Cthread\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CAcquired\u003Ei__Field:Private, InitOnly:061302",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CActive\u003Ei__Field:Private, InitOnly:061304",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CBeginAttempts\u003Ei__Field:Private, InitOnly:061301",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CCount\u003Ei__Field:Private, InitOnly:061305",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CEndAttempts\u003Ei__Field:Private, InitOnly:061303",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003CIdentity\u003Ei__Field:Private, InitOnly:061300",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003Ckeys\u003Ei__Field:Private, InitOnly:061306",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003Cmerged\u003Ei__Field:Private, InitOnly:061307",
+    ".\u003C\u003Ef__AnonymousType4\u00609:\u003Csource\u003Ei__Field:Private, InitOnly:061308",
+    "ResourceProperty.EmptyOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.Journal:BeginError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:BodyError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:Captured:Public, Static:061224",
+    "ResourceProperty.Journal:EndError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:Entries:Public, Static:0608",
+    "ResourceProperty.Journal:Events:Public, Static, InitOnly:06151255010e",
+    "ResourceProperty.Journal:GetterError:Public, Static, InitOnly:061251",
+    "ResourceProperty.Journal:Getters:Public, Static:0608",
+    "ResourceProperty.Journal:Mode:Public, Static:060e",
+    "ResourceProperty.Journal:Owners:Public, Static:0608",
+    "ResourceProperty.Journal:Recording:Public, Static:0602",
+    "ResourceProperty.Journal:TemplateGetters:Public, Static:0608",
+    "ResourceProperty.MergedOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.Owner:_rpfInitialized:Private:0602",
+    "ResourceProperty.OwnerBase:\u003CCurrent\u003Ek__BackingField:Private:061259",
+    "ResourceProperty.OwnerBase:\u003CFirst\u003Ek__BackingField:Private, InitOnly:061220",
+    "ResourceProperty.OwnerBase:\u003CGetterCalls\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.OwnerBase:\u003CId\u003Ek__BackingField:Private, InitOnly:0608",
+    "ResourceProperty.OwnerBase:\u003CSecond\u003Ek__BackingField:Private, InitOnly:061220",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec:\u003C\u003E9:Public, Static, InitOnly:061248",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec:\u003C\u003E9__0_0:Public, Static:06151275011259",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec:\u003C\u003E9__10_0:Public, Static:06151279021c0e",
+    "ResourceProperty.PublicCalls\u002B\u003C\u003Ec__DisplayClass7_0:template:Public:061265",
+    "ResourceProperty.SourceOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.TemplateOwner:\u003CCurrent\u003Ek__BackingField:Private:061259",
+    "ResourceProperty.TemplateOwner:\u003CFirst\u003Ek__BackingField:Private:061259",
+    "ResourceProperty.TemplateOwner:\u003CGetterCalls\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TemplateOwner:\u003CSecond\u003Ek__BackingField:Private, InitOnly:061259",
+    "ResourceProperty.TemplateOwner:_rpfInitialized:Private:0602",
+    "ResourceProperty.TrackedDictionary:\u003CAcquired\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TrackedDictionary:\u003CActive\u003Ek__BackingField:Private:0602",
+    "ResourceProperty.TrackedDictionary:\u003CBeginAttempts\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TrackedDictionary:\u003CEndAttempts\u003Ek__BackingField:Private:0608",
+    "ResourceProperty.TrackedDictionary:\u003CIdentity\u003Ek__BackingField:Private, InitOnly:060e",
+    "ResourceProperty.TwoBlockOwner:_rpfInitialized:Private:0602"
+  ],
+  "passed": true,
+  "failures": [],
+  "rows": [
+    {
+      "mode": "begin-error",
+      "observed": {
+        "mode": "begin-error",
+        "firstKind": "begin",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "begin-sentinel",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 0,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "begin-switch",
+      "observed": {
+        "mode": "begin-switch",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "body-end-error",
+      "observed": {
+        "mode": "body-end-error",
+        "firstKind": "body",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "body-sentinel",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 1,
+          "keys": [
+            "first"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "competing-errors",
+      "observed": {
+        "mode": "competing-errors",
+        "firstKind": "getter",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "getter-sentinel",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 0,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "cost-owner",
+      "observed": {
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 1366688,
+        "bytesPerObject": 2669.3125,
+        "ticks": 1758480,
+        "frequency": 1000000000,
+        "retained": 512,
+        "counters": {
+          "owners": 512,
+          "entries": 1024,
+          "getters": 512,
+          "templateGetters": 0,
+          "thread": 1
+        }
+      }
+    },
+    {
+      "mode": "cost-positive",
+      "observed": {
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 2109440,
+        "bytesPerObject": 4120,
+        "ticks": 1028734,
+        "frequency": 1000000000,
+        "retained": 512,
+        "counters": {
+          "owners": 0,
+          "entries": 0,
+          "getters": 0,
+          "templateGetters": 0,
+          "thread": 1
+        }
+      }
+    },
+    {
+      "mode": "cost-template",
+      "observed": {
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 1898568,
+        "bytesPerObject": 3708.140625,
+        "ticks": 8289667,
+        "frequency": 1000000000,
+        "retained": 512,
+        "counters": {
+          "owners": 0,
+          "entries": 0,
+          "getters": 0,
+          "templateGetters": 512,
+          "thread": 1
+        }
+      }
+    },
+    {
+      "mode": "empty",
+      "observed": {
+        "mode": "empty",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 0,
+        "owners": 1,
+        "entries": 0,
+        "getters": 0,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "end-error",
+      "observed": {
+        "mode": "end-error",
+        "firstKind": "end",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "end-sentinel",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "end-reopen",
+      "observed": {
+        "mode": "end-reopen",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 2,
+          "Acquired": 2,
+          "EndAttempts": 1,
+          "Active": true,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1",
+          "begin:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "entry-error",
+      "observed": {
+        "mode": "entry-error",
+        "firstKind": "body",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "body-sentinel",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 1,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "entry-switch",
+      "observed": {
+        "mode": "entry-switch",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "foreign-phase",
+      "observed": {
+        "mode": "foreign-phase",
+        "firstKind": "other",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "The resource dictionary is already initializing.",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 0,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 2,
+          "Acquired": 1,
+          "EndAttempts": 0,
+          "Active": true,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "begin:A1",
+          "get:1:1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "getter-error",
+      "observed": {
+        "mode": "getter-error",
+        "firstKind": "getter",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "getter-sentinel",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 0,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "getter-null",
+      "observed": {
+        "mode": "getter-null",
+        "firstKind": "other",
+        "errorType": "System.NullReferenceException",
+        "errorMessage": "Object reference not set to an instance of an object.",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 1,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "entry:1:A-active=False"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "lifetime-held",
+      "observed": {
+        "held": true,
+        "initiallyAlive": true,
+        "aliveAfterCollections": true,
+        "collections": 8,
+        "positiveHeldReference": true,
+        "ownerType": "ResourceProperty.TemplateOwner",
+        "templateType": "System.Windows.DataTemplate",
+        "ownerAndTemplateKeptAlive": true
+      }
+    },
+    {
+      "mode": "lifetime-release",
+      "observed": {
+        "held": false,
+        "initiallyAlive": true,
+        "aliveAfterCollections": false,
+        "collections": 1,
+        "positiveHeldReference": false,
+        "ownerType": "ResourceProperty.TemplateOwner",
+        "templateType": "System.Windows.DataTemplate",
+        "ownerAndTemplateKeptAlive": true
+      }
+    },
+    {
+      "mode": "merged",
+      "observed": {
+        "mode": "merged",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 1,
+          "keys": [
+            "first"
+          ],
+          "merged": 1,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "other-owner",
+      "observed": {
+        "mode": "other-owner",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 2,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "nested-initialized:True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "same-owner",
+      "observed": {
+        "mode": "same-owner",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "setter-error",
+      "observed": {
+        "mode": "setter-error",
+        "firstKind": "body",
+        "errorType": "System.InvalidOperationException",
+        "errorMessage": "body-sentinel",
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 1,
+          "keys": [
+            "first"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "source",
+      "observed": {
+        "mode": "source",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 1,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "loaded",
+            "local"
+          ],
+          "merged": 0,
+          "source": "memory://resources-before/source"
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "source:A-active=True",
+          "entry:1:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "source-switch",
+      "observed": {
+        "mode": "source-switch",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 1,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "loaded",
+            "local"
+          ],
+          "merged": 0,
+          "source": "memory://resources-before/source"
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "source:A-active=True",
+          "entry:1:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "stable",
+      "observed": {
+        "mode": "stable",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "switch-second-getter",
+      "observed": {
+        "mode": "switch-second-getter",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 1,
+        "owners": 1,
+        "entries": 2,
+        "getters": 1,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "template-late",
+      "observed": {
+        "initialGets": 1,
+        "afterGets": 2,
+        "Text": "B",
+        "IsInitialized": true,
+        "thread": 1
+      }
+    },
+    {
+      "mode": "two-block",
+      "observed": {
+        "mode": "two-block",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 2,
+        "owners": 1,
+        "entries": 2,
+        "getters": 2,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 2,
+          "Acquired": 2,
+          "EndAttempts": 2,
+          "Active": false,
+          "Count": 2,
+          "keys": [
+            "first",
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 0,
+          "Acquired": 0,
+          "EndAttempts": 0,
+          "Active": false,
+          "Count": 0,
+          "keys": [],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "end:A1",
+          "get:1:2",
+          "begin:A1",
+          "entry:2:A-active=True",
+          "end:A1"
+        ],
+        "thread": 1
+      }
+    },
+    {
+      "mode": "two-block-switch",
+      "observed": {
+        "mode": "two-block-switch",
+        "firstKind": "none",
+        "errorType": null,
+        "errorMessage": null,
+        "owner": 1,
+        "IsInitialized": true,
+        "GetterCalls": 2,
+        "owners": 1,
+        "entries": 2,
+        "getters": 2,
+        "first": {
+          "Identity": "A1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 1,
+          "keys": [
+            "first"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "second": {
+          "Identity": "B1",
+          "BeginAttempts": 1,
+          "Acquired": 1,
+          "EndAttempts": 1,
+          "Active": false,
+          "Count": 1,
+          "keys": [
+            "second"
+          ],
+          "merged": 0,
+          "source": null
+        },
+        "events": [
+          "get:1:1",
+          "begin:A1",
+          "entry:1:A-active=True",
+          "end:A1",
+          "get:1:2",
+          "begin:B1",
+          "entry:2:A-active=False",
+          "end:B1"
+        ],
+        "thread": 1
+      }
+    }
+  ]
+}

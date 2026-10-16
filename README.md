@@ -32,6 +32,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Constructor argument metadata](docs/constructor-arguments.md)
 - [Resource dictionary initialization](docs/resource-dictionary-initialization.md)
 - [Generated XAML initialization on failure](docs/xaml-initialization-settlement.md)
+- [Generated Resources population](docs/xaml-resources-initialization.md)
 - [Dependency-property invalidation](docs/dependency-property-invalidation.md)
 - [Dispatcher operation priority](docs/dispatcher-operation-priority.md)
 - [XAML type and root-object services](docs/xaml-service-contracts.md)
@@ -120,7 +121,7 @@ Portable Application resources support ambient scope assignment, atomic null cle
 
 The separate [merged-resource lookup optimization](docs/validation/resource-lookup-allocation/README.md) removes per-read managed allocation for up to eight active dictionary ancestors and reduces deeper-path allocation. Local lookup and construction allocations stay unchanged in the measured scenarios. The recorded depth-32 comparison is about 2.2% slower; the evidence preserves this tradeoff and does not claim a universal speed improvement.
 
-[`ResourceDictionary` initialization](docs/resource-dictionary-initialization.md) provides the canonical `ISupportInitialize` and dictionary-specific `INameScope` methods and class metadata. Accepted edits remain readable while owner notifications are coalesced; callback reentry, partial source failures, foreign completion and retained collection lifetime are tested. All 2,260 composed Linux tests pass, with unchanged measured constructor and collection-change allocations and zero-allocation warmed Begin/End calls without subscribers. URI context, nested source authority, existing Resources property bracketing and native Windows/macOS validation remain separate work; generated failure cleanup is documented below.
+[`ResourceDictionary` initialization](docs/resource-dictionary-initialization.md) provides the canonical `ISupportInitialize` and dictionary-specific `INameScope` methods and class metadata. Accepted edits remain readable while owner notifications are coalesced; callback reentry, partial source failures, foreign completion and retained collection lifetime are tested. All 2,260 composed Linux tests pass, with unchanged measured constructor and collection-change allocations and zero-allocation warmed Begin/End calls without subscribers. URI context, nested source authority and native Windows/macOS validation remain separate work; [generated Resources population](docs/xaml-resources-initialization.md) and failure cleanup are documented separately.
 
 Binding construction rolls back partially registered source notifications, including an add accessor that stores its handler before throwing. Retirement attempts every path segment and preserves the first error; genuine lifetime and successful-path allocation checks are recorded in [binding construction and subscription ownership](docs/binding-constructor-ownership.md). This scoped repair does not change element-inventory totals. The [combined Header/resource/binding gate](docs/validation/resource-binding-combined-300c549/README.md) passes 1,045 presentation tests with zero failures/skips.
 
@@ -237,7 +238,9 @@ Framework-dependent output (`--self-contained false`) needs a suitable .NET runt
 
 Portable Release publishing removes native `.pdb` files by default; managed application symbols remain. The separate Rust geometry package is opt-in. Use one RID to avoid distributing unrelated architectures. See [distribution options](docs/architecture-and-compatibility.md#distribution-size).
 
-[Generated XAML initialization cleanup](docs/xaml-initialization-settlement.md) attempts outstanding `EndInit` calls after a construction or assignment failure, preserves the original exception, and keeps template invocations independent. All 443 SDK tests pass, including 14 new execution cases. Representative construction allocations are unchanged; generated code size increases are recorded. Existing `Resources` property bracketing and native Windows/macOS validation remain separate work.
+[Generated XAML initialization cleanup](docs/xaml-initialization-settlement.md) attempts outstanding `EndInit` calls after a construction or assignment failure, preserves the original exception, and keeps template invocations independent. Its 443-test SDK run includes 14 new execution cases. Representative construction allocations are unchanged; generated code size increases are recorded. Native Windows/macOS validation remains open.
+
+[Generated Resources population](docs/xaml-resources-initialization.md) now captures and initializes one dictionary per nonempty property block, preserving live template lookup and original cleanup errors. All 467 SDK tests pass, including 24 new execution cases. Same-fixture construction allocations are unchanged; getter counts drop from two to one for a two-entry block. Effectful getters run before resource constructors, an explicit portable ordering policy.
 
 [XAML destination, prefix and name services](docs/xaml-writer-services.md) add the canonical `IDestinationTypeProvider`, `INamespacePrefixLookup` and `IXamlNameProvider` interfaces. Unchanged genuine-reference and SDK examples consume all three through a real service provider. All 2,331 composed Linux tests pass, with existing System.Xaml bodies and fields unchanged. Framework-owned serialization and automatic service production remain open.
 

@@ -41,11 +41,41 @@ internal sealed class ResourceEmitter
         _values = new(syntax);
     }
 
+    /// <summary>Finds actual population operations while leaving all validation to the ordinary emission path.</summary>
+    /// <param name="element">The dictionary or resource property block.</param>
+    /// <returns>Whether successful emission writes Source, an entry, or a merged dictionary addition.</returns>
+    internal static bool HasDictionaryPopulation(XElement element)
+    {
+        if (element.Attribute(SourcePropertyName) is not null)
+        {
+            return true;
+        }
+
+        foreach (var child in element.Elements())
+        {
+            if (child.Name.LocalName == DictionaryElement)
+            {
+                if (HasDictionaryPopulation(child))
+                {
+                    return true;
+                }
+            }
+            else if (child.Name.LocalName != "ResourceDictionary.MergedDictionaries" || child.HasElements)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Populates a resource dictionary.</summary>
     /// <param name="element">The dictionary or resource property.</param>
-    /// <param name="variable">The dictionary expression.</param>
-    internal void EmitDictionary(XElement element, string variable)
+    /// <param name="variable">The stable dictionary population target.</param>
+    /// <param name="lookup">The original live resource lookup expression, if different from the target.</param>
+    internal void EmitDictionary(XElement element, string variable, string? lookup = null)
     {
+        lookup ??= variable;
         ValidateAttributes(element, [SourcePropertyName], allowClass: true);
         if (element.Attribute(SourcePropertyName) is { } source)
         {
@@ -56,7 +86,7 @@ internal sealed class ResourceEmitter
         {
             if (child.Name.LocalName == DictionaryElement)
             {
-                EmitDictionary(child, variable);
+                EmitDictionary(child, variable, lookup);
                 continue;
             }
 
@@ -69,7 +99,7 @@ internal sealed class ResourceEmitter
             }
 
             var key = child.Attribute(XamlSyntax.Language + "Key");
-            var value = EmitValue(child, variable);
+            var value = EmitValue(child, lookup);
             var keyExpression = key is not null ? Key(child, key.Value) : child.Name.LocalName switch
             {
                 "Style" => $"typeof({XamlTypes.ResolveType(child, Required(child, XamlEmitter.TargetTypeAttribute))})",

@@ -1,0 +1,11 @@
+--- repository/src/RPF.Xaml.Compiler/XamlEmitter.cs	2026-10-16 08:50:38.800788369 +0000
++++ artifacts/source004-proposal/XamlEmitter.cs	2026-10-16 09:14:12.926362969 +0000
+@@ -302,7 +302,7 @@
+             }
+ 
+             // Only population captures this target; deferred and factory resource reads retain their live expression.
+-            var target = NextVariable();
++            var target = $"rpfResourceTarget{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
+             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {target} = {lookup};");
+             var initialization = BeginInitialization(target);
+             resources.EmitDictionary(child, target, lookup);
