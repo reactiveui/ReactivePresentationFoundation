@@ -13,6 +13,7 @@ use std::rc::{Rc, Weak};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread::{self, ThreadId};
+mod dialogs;
 mod input;
 pub use input::KeyboardInput;
 mod navigation;
@@ -53,6 +54,9 @@ pub struct Event {
 
 // Function pointer types follow only the pinned upstream public declarations.
 struct Api {
+    dialog_enable: Option<dialogs::Enable>,
+    dialog_next: Option<dialogs::Next>,
+    dialog_respond: Option<dialogs::Respond>,
     popup_enable: Option<popups::Enable>,
     popup_take: Option<popups::Take>,
     popup_pending: Option<popups::Pending>,
@@ -144,6 +148,9 @@ impl Api {
         }
         // Both the API and library stay resident for process lifetime.
         let api = Self {
+            dialog_enable: optional!("rpf_servo_engine_dialog_enable"),
+            dialog_next: optional!("rpf_servo_engine_dialog_next"),
+            dialog_respond: optional!("rpf_servo_engine_dialog_respond"),
             popup_enable: optional!("rpf_servo_engine_popup_enable"),
             popup_take: optional!("rpf_servo_engine_popup_take"),
             popup_pending: optional!("rpf_servo_engine_popup_pending"),

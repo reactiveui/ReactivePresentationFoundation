@@ -30,6 +30,23 @@ internal sealed class BrowserRuntimeRegistry
     /// <summary>Guards final shutdown and reentrant cleanup.</summary>
     private bool _shutdown;
 
+    /// <summary>Gets whether any initialized view is presenting a synchronous dialog.</summary>
+    internal bool HasPresentingDialogs
+    {
+        get
+        {
+            foreach (var frontend in Snapshot())
+            {
+                if (frontend.IsPresentingDialog)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Gets the registry belonging to an owner dispatcher.</summary>
     /// <param name="dispatcher">The presentation owner.</param>
     /// <returns>The dispatcher registry.</returns>
@@ -87,6 +104,33 @@ internal sealed class BrowserRuntimeRegistry
     /// <param name="window">The closed owner.</param>
     internal void CloseWindow(Window window) => DisposeViews(window);
 
+    /// <summary>Rejects lifetime changes that would release a browser presenting a dialog.</summary>
+    /// <param name="window">The closing window, or null to check every initialized browser.</param>
+    internal void VerifyNoPresentingDialogs(Window? window)
+    {
+        foreach (var frontend in Snapshot())
+        {
+            if (!frontend.IsPresentingDialog)
+            {
+                continue;
+            }
+
+            if (window is null)
+            {
+                throw new InvalidOperationException("A browser is presenting a script dialog.");
+            }
+
+            frontend.CaptureOwnerWindow();
+            for (var owner = frontend.OwnerWindow; owner is not null; owner = owner.Owner)
+            {
+                if (ReferenceEquals(window, owner))
+                {
+                    throw new InvalidOperationException("A browser is presenting a script dialog.");
+                }
+            }
+        }
+    }
+
     /// <summary>Releases all initialized views, including unattached browsers.</summary>
     internal void Shutdown()
     {
@@ -95,6 +139,7 @@ internal sealed class BrowserRuntimeRegistry
             return;
         }
 
+        VerifyNoPresentingDialogs(null);
         _shutdown = true;
         DisposeViews(null);
         List<Exception> failures = [.. _cleanupFailures];

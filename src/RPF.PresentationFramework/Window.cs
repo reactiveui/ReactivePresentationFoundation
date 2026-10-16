@@ -177,6 +177,8 @@ public partial class Window : ContentControl
             return;
         }
 
+        RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).VerifyNoPresentingDialogs(this);
+        _application?.VerifyWindowCloseAllowed(this);
         if (force)
         {
             CloseCommittedCore(raiseClosing && !_closingInProgress && !_closed);
@@ -188,6 +190,8 @@ public partial class Window : ContentControl
             return;
         }
 
+        RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).VerifyNoPresentingDialogs(this);
+        _application?.VerifyWindowCloseAllowed(this);
         CloseCommittedCore(false);
     }
 

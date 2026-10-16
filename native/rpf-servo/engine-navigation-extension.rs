@@ -27,6 +27,7 @@ struct Mailbox {
     policy_enabled: bool,
     popups: Rc<super::rpf_popup_extension::PopupOwner>,
     view_id: Option<servo_api::WebViewId>,
+    dialogs: Rc<super::rpf_dialog_extension::DialogOwner>,
     routes: Vec<(u64, std::sync::mpsc::Receiver<i32>)>,
     frames: HashMap<u64, bool>,
 }
@@ -128,6 +129,7 @@ impl Drop for Delegate {
             super::rpf_engine_extension::forget_pointer_state(view);
         }
         MAILBOXES.with(|boxes| boxes.borrow_mut().remove(&self.token.get()));
+        self.mailbox.borrow().dialogs.clear();
         self.popup_owner().shutdown();
         let requests = std::mem::take(&mut self.mailbox.borrow_mut().requests);
         for (_, request) in requests {
@@ -136,6 +138,15 @@ impl Drop for Delegate {
     }
 }
 impl WebViewDelegate for Delegate {
+    fn show_embedder_control(&self, _view: WebView, control: servo_api::EmbedderControl) {
+        if self.popup_owner().is_closed() {
+            return;
+        }
+        self.mailbox.borrow().dialogs.show(control);
+    }
+    fn hide_embedder_control(&self, _view: WebView, id: servo_api::EmbedderControlId) {
+        self.mailbox.borrow().dialogs.hide(id);
+    }
     fn show_console_message(
         &self,
         _view: WebView,
@@ -184,13 +195,16 @@ impl WebViewDelegate for Delegate {
         let _ = catch_unwind(AssertUnwindSafe(|| owner.create(parent, request)));
     }
     fn notify_closed(&self, _view: WebView) {
+        self.mailbox.borrow().dialogs.clear();
         self.popup_owner().shutdown();
         let requests = std::mem::take(&mut self.mailbox.borrow_mut().requests);
         for (_, request) in requests {
             request.deny();
         }
     }
-    fn notify_url_changed(&self, _view: WebView, _url: url::Url) {}
+    fn notify_url_changed(&self, _view: WebView, _url: url::Url) {
+        self.mailbox.borrow().dialogs.clear();
+    }
     fn rpf_frame_navigation(
         &self,
         _view: WebView,
@@ -718,4 +732,12 @@ pub unsafe extern "C" fn rpf_servo_engine_reload_navigation(
         unsafe { &*view }.rpf_reload_navigation(no_cache != 0);
         0
     })
+}
+
+pub(super) fn dialog_owner_for_token(
+    token: u64,
+) -> Option<Rc<super::rpf_dialog_extension::DialogOwner>> {
+    let mailbox = MAILBOXES.with(|boxes| boxes.borrow().get(&token).cloned())?;
+    let owner = mailbox.borrow().dialogs.clone();
+    Some(owner)
 }

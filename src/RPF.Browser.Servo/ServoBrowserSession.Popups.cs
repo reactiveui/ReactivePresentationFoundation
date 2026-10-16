@@ -17,9 +17,11 @@ public sealed partial class ServoBrowserSession
 
     /// <summary>Initializes a new instance of the <see cref="ServoBrowserSession"/> class from an owned child handle.</summary>
     /// <param name="handle">The independently registered native child.</param>
-    private ServoBrowserSession(ulong handle)
+    /// <param name="timeProvider">The parent's monotonic owner-loop clock.</param>
+    private ServoBrowserSession(ulong handle, TimeProvider timeProvider)
     {
         _handle = handle;
+        _timeProvider = timeProvider;
         _popupCapabilityEnabled = true;
     }
 
@@ -69,7 +71,7 @@ public sealed partial class ServoBrowserSession
             throw new InvalidDataException("The adapter returned an invalid popup transfer.");
         }
 
-        child = new(handle);
+        child = new(handle, _timeProvider);
         return true;
     }
 

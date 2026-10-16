@@ -54,6 +54,7 @@ internal sealed class ServoEngineExtension
                 Path.Combine(directory, "rpf_popup_extension.rs"),
                 null,
                 File.ReadAllBytes(Path.Combine(root, NativeDirectory, ServoDirectory, "engine-popup-extension.rs"))),
+            CreateOwnedModule(root, source, "ffi/capi/rpf_dialog_extension.rs", "engine-dialog-extension.rs"),
             new(cargo, originalCargo, patchedCargo),
             new(lockPath, originalLock, AddLockedNavigationDependencies(originalLock)),
             CreateEntryPointPatch(entryPoint),
@@ -140,6 +141,8 @@ internal sealed class ServoEngineExtension
             mod rpf_navigation_extension;
             #[path = "rpf_popup_extension.rs"]
             mod rpf_popup_extension;
+            #[path = "rpf_dialog_extension.rs"]
+            mod rpf_dialog_extension;
             #[path = "rpf_engine_text_input.rs"]
             mod rpf_engine_text_input;
 

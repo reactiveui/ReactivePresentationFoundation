@@ -65,6 +65,11 @@ public sealed class ApplicationSession : IDisposable
     public void Shutdown(int exitCode)
     {
         _dispatcher.VerifyAccess();
+        if (!_application.IsShutdown)
+        {
+            BrowserRuntimeRegistry.For(_dispatcher).VerifyNoPresentingDialogs(null);
+        }
+
         try
         {
             _application.Shutdown(exitCode);
@@ -79,6 +84,12 @@ public sealed class ApplicationSession : IDisposable
     public void Dispose()
     {
         _dispatcher.VerifyAccess();
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
+
+        BrowserRuntimeRegistry.For(_dispatcher).VerifyNoPresentingDialogs(null);
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;

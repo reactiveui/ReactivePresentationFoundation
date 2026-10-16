@@ -7,7 +7,7 @@ namespace RPF.Presentation.Tests;
 public sealed partial class TUnitBrowserLifetimeTests
 {
     /// <summary>Simulates view state without implementing or claiming a real browser engine.</summary>
-    private sealed class TestBrowserBackend : IBrowserBackend
+    private sealed class TestBrowserBackend : IBrowserBackend, IBrowserDialogBackend
     {
         /// <inheritdoc/>
         public event EventHandler<BrowserNavigatingEventArgs>? Navigating { add { } remove { } }
@@ -20,6 +20,9 @@ public sealed partial class TUnitBrowserLifetimeTests
 
         /// <inheritdoc/>
         public event EventHandler? FrameChanged;
+
+        /// <inheritdoc/>
+        public Func<BrowserDialogRequest, BrowserDialogResponse>? DialogHandler { get; set; }
 
         /// <inheritdoc/>
         public Uri? Source { get; private set; }
@@ -47,6 +50,9 @@ public sealed partial class TUnitBrowserLifetimeTests
 
         /// <summary>Gets or sets a callback used to mutate view ownership during progress.</summary>
         internal Action? OnPump { get; set; }
+
+        /// <summary>Gets or sets an observer for the native-view cleanup boundary.</summary>
+        internal Action? OnDispose { get; set; }
 
         /// <summary>Gets the number of pumps.</summary>
         internal int PumpCount { get; private set; }
@@ -158,6 +164,7 @@ public sealed partial class TUnitBrowserLifetimeTests
         /// <inheritdoc/>
         public void Dispose()
         {
+            OnDispose?.Invoke();
             DisposeCount++;
             if (!ThrowOnDispose)
             {

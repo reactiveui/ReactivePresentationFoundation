@@ -295,6 +295,7 @@ public sealed partial class ServoBrowserSession
     /// <summary>Fails pending evaluations after an accepted document change.</summary>
     private void InvalidateScripts()
     {
+        CancelPendingDialogs();
         foreach (var entry in _scripts)
         {
             ThrowIfFailed(NativeMethods.AbandonScript(_handle, entry.Key));

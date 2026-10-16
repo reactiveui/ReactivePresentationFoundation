@@ -54,6 +54,9 @@ public sealed partial class ServoBrowserSession : IDisposable
     /// <summary>Stores owner-thread reactive values.</summary>
     private readonly ReactivePropertyStore _properties = new();
 
+    /// <summary>Measures elapsed owner-loop work using a monotonic clock.</summary>
+    private readonly TimeProvider _timeProvider;
+
     /// <summary>Stores drained notifications until dispatch.</summary>
     private readonly ServoNotificationQueue _notifications = new();
 
@@ -68,7 +71,19 @@ public sealed partial class ServoBrowserSession : IDisposable
     /// <param name="width">The initial width, between 1 and 4096.</param>
     /// <param name="height">The initial height, between 1 and 4096.</param>
     public ServoBrowserSession(string engineLibraryPath, int width, int height)
+        : this(engineLibraryPath, width, height, TimeProvider.System)
     {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="ServoBrowserSession"/> class.</summary>
+    /// <param name="engineLibraryPath">The external engine library path.</param>
+    /// <param name="width">The viewport width.</param>
+    /// <param name="height">The viewport height.</param>
+    /// <param name="timeProvider">The monotonic clock.</param>
+    internal ServoBrowserSession(string engineLibraryPath, int width, int height, TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        _timeProvider = timeProvider;
         ArgumentException.ThrowIfNullOrWhiteSpace(engineLibraryPath);
         if (!Path.IsPathFullyQualified(engineLibraryPath) || engineLibraryPath.Contains('\0'))
         {
@@ -136,6 +151,7 @@ public sealed partial class ServoBrowserSession : IDisposable
 
             PruneCanceledScripts();
             ThrowIfFailed(NativeMethods.Pump(_handle));
+            DrainDialogs();
             UpdatePopupClosure();
             DrainScriptResults();
             while (true)

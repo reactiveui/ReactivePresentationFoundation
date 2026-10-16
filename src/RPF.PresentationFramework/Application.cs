@@ -24,6 +24,9 @@ public class Application : Threading.DispatcherObject
     /// <summary>Stores the requested process exit code.</summary>
     private int _exitCode;
 
+    /// <summary>Retains an automatic shutdown request until the active browser pump returns.</summary>
+    private Window? _deferredAutomaticShutdownWindow;
+
     /// <summary>Initializes a new instance of the <see cref="Application"/> class without publishing it during construction.</summary>
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
     public Application()
@@ -248,6 +251,8 @@ public class Application : Threading.DispatcherObject
             return;
         }
 
+        RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).VerifyNoPresentingDialogs(null);
+        _deferredAutomaticShutdownWindow = null;
         _shutdown = true;
         _exitCode = exitCode;
         System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -315,6 +320,7 @@ public class Application : Threading.DispatcherObject
     {
         RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Pump();
         VerifyAccess();
+        CompleteDeferredAutomaticShutdown();
         foreach (Window window in _windows.Snapshot())
         {
             if (!_shutdown)
@@ -338,29 +344,76 @@ public class Application : Threading.DispatcherObject
         _mainWindow ??= window;
     }
 
+    /// <summary>Checks automatic shutdown before a window or its owned windows commit close.</summary>
+    /// <param name="window">The window whose close would include its owned windows.</param>
+    internal void VerifyWindowCloseAllowed(Window window)
+    {
+        VerifyAccess();
+        if (_shutdown)
+        {
+            return;
+        }
+
+        if (ShutdownMode == ShutdownMode.OnMainWindowClose)
+        {
+            if (_mainWindow is null || !ClosesWith(_mainWindow, window))
+            {
+                return;
+            }
+        }
+        else if (ShutdownMode == ShutdownMode.OnLastWindowClose)
+        {
+            foreach (var registered in _windows.Snapshot())
+            {
+                if (!ClosesWith(registered, window))
+                {
+                    return;
+                }
+            }
+        }
+        else
+        {
+            return;
+        }
+
+        RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).VerifyNoPresentingDialogs(null);
+    }
+
     /// <summary>Removes a closed window and evaluates the shutdown policy.</summary>
     /// <param name="window">The window.</param>
     internal void UnregisterWindow(Window window)
     {
         VerifyAccess();
         _windows.Remove(window);
-        if (_shutdown)
+        if (_shutdown || !ShouldShutdownFor(window))
         {
             return;
         }
 
-        var shouldShutdown = ShutdownMode switch
+        if (RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).HasPresentingDialogs)
         {
-            ShutdownMode.OnMainWindowClose => ReferenceEquals(_mainWindow, window),
-            ShutdownMode.OnLastWindowClose => _windows.Count == 0,
-            _ => false,
-        };
-        if (!shouldShutdown)
-        {
+            _deferredAutomaticShutdownWindow = window;
             return;
         }
 
         Shutdown();
+    }
+
+    /// <summary>Checks whether an accepted close also closes an owned descendant.</summary>
+    /// <param name="window">The potentially affected window.</param>
+    /// <param name="closing">The root of the close operation.</param>
+    /// <returns>Whether the window closes with the root.</returns>
+    private static bool ClosesWith(Window window, Window closing)
+    {
+        for (Window? current = window; current is not null; current = current.Owner)
+        {
+            if (ReferenceEquals(current, closing))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
@@ -377,4 +430,31 @@ public class Application : Threading.DispatcherObject
             failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
     }
+
+    /// <summary>Completes a callback-induced shutdown only after browser pumping has returned.</summary>
+    private void CompleteDeferredAutomaticShutdown()
+    {
+        if (_deferredAutomaticShutdownWindow is not { } window)
+        {
+            return;
+        }
+
+        _deferredAutomaticShutdownWindow = null;
+        if (_shutdown || !ShouldShutdownFor(window))
+        {
+            return;
+        }
+
+        Shutdown();
+    }
+
+    /// <summary>Evaluates the current automatic lifetime policy for a closed window.</summary>
+    /// <param name="window">The window whose close requested shutdown.</param>
+    /// <returns>Whether the current policy still requires shutdown.</returns>
+    private bool ShouldShutdownFor(Window window) => ShutdownMode switch
+    {
+        ShutdownMode.OnMainWindowClose => ReferenceEquals(_mainWindow, window),
+        ShutdownMode.OnLastWindowClose => _windows.Count == 0,
+        _ => false,
+    };
 }

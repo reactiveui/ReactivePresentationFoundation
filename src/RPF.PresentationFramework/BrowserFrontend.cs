@@ -103,6 +103,7 @@ internal sealed partial class BrowserFrontend : IDisposable
     /// <summary>Releases the view only at explicit owner lifetime completion.</summary>
     public void Dispose()
     {
+        VerifyNotPresentingDialog();
         _owner.VerifyAccess();
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
@@ -435,6 +436,7 @@ internal sealed partial class BrowserFrontend : IDisposable
     /// <summary>Checks thread affinity and owner lifetime.</summary>
     private void Verify()
     {
+        VerifyNotPresentingDialog();
         _owner.VerifyAccess();
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, _owner);
     }

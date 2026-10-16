@@ -76,6 +76,18 @@ Public API reference: [Servo v0.7.0 WebView](https://github.com/servo/servo/blob
 
 `rpf_servo_shutdown_thread() -> int32` permanently releases all engine runtimes owned by the calling thread. It requires every view on that thread to be closed; otherwise it returns -6 without releasing the runtimes. No mailbox borrow is held during engine release. The owner registry remains registered because Servo's process-global options cannot be initialized again. Call this final shutdown from the UI owner thread before process exit to stop native worker threads cleanly. The managed entry point is `ServoBrowserSession.ShutdownCurrentThreadRuntime()`.
 
-## Optional idle-popup availability
+## Optional dialog and idle-popup capabilities
 
 `rpf_servo_engine_popup_pending(token) -> int32` is an optional owner-thread query: zero means no transferable child can be pending, one is conservative availability and negative means failure. It neither spins Servo nor adopts a view. Closed/stale queued entries may report availability; the authoritative take operation still discards them. Engines without this export use the existing adoption path. All parent, pointer and viewport validation still occurs before the adapter's empty return.
+
+The adapter adds these optional-dialog operations:
+
+| Export | Parameters | Result |
+| --- | --- | --- |
+| `rpf_servo_dialog_enable` | handle, `uint32_t` enabled | zero on success |
+| `rpf_servo_dialog_next` | handle, output request ID, UTF-8 buffer, capacity, output required length | one for the oldest request, zero when empty, -7 for insufficient capacity |
+| `rpf_servo_dialog_respond` | handle, request ID, `uint32_t` accepted, UTF-8 text pointer, byte length | zero on successful consumption; negative for stale/invalid responses |
+
+Corresponding engine exports use `rpf_servo_engine_dialog_*` names and the registered view token. Requests use JSON fields `kind` (1 alert, 2 confirm, 3 prompt), `message` and `defaultValue`. Required length excludes a terminator. Read retains the front request until a response consumes it; only that exact request can be answered. The queue has sixteen entries per native view, with a 1 MiB packet/answer bound. Null/zero answer text means empty text. Accepted empty prompt text differs from canceled null; embedded NUL is supported. Unhandled/retired responders use Servo's public default acknowledgement/cancellation behavior.
+
+Dialog callbacks do not dispatch ordinary navigation/frame notifications during synchronous evaluation. The managed owner loop drains them explicitly, and rejects reentrant operations on the presenting view. Foreign callbacks run after queue/mailbox borrows are released. Linux gate `499` verifies the current exports and public frontend in 528 genuine-engine cases across .NET 8–11, with no skips. This does not establish complete graphical browser dialog support or engine operation on other platforms.

@@ -146,8 +146,9 @@ public sealed partial class ServoPopupEngineTests
     /// <summary>Loads an owned local document and disposes its owner-thread parent on every exit path.</summary>
     /// <typeparam name="T">The scenario's result type.</typeparam>
     /// <param name="operation">The owner-thread scenario.</param>
+    /// <param name="timeProvider">An optional monotonic script clock.</param>
     /// <returns>The copied scenario results.</returns>
-    private static T WithFixture<T>(Func<ServoBrowserSession, T> operation)
+    private static T WithFixture<T>(Func<ServoBrowserSession, T> operation, TimeProvider? timeProvider = null)
     {
         var engine = Environment.GetEnvironmentVariable(EnginePathVariable);
         if (string.IsNullOrWhiteSpace(engine) || !Path.IsPathFullyQualified(engine))
@@ -161,7 +162,7 @@ public sealed partial class ServoPopupEngineTests
         try
         {
             File.WriteAllText(path, "<!doctype html><html><head><meta charset=\"utf-8\"><style>html,body{margin:0;width:100%;height:100%;background:#ff0000}</style></head><body></body></html>");
-            using var parent = new ServoBrowserSession(engine, ViewportSize, ViewportSize);
+            using var parent = new ServoBrowserSession(engine, ViewportSize, ViewportSize, timeProvider ?? TimeProvider.System);
             var uri = new Uri(path);
             parent.Load(uri);
             PumpUntil([parent], () => parent.CurrentUri == uri && Matches(parent, SKColors.Red));

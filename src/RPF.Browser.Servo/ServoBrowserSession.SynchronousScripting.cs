@@ -14,6 +14,7 @@ public sealed partial class ServoBrowserSession
     /// <remarks>
     /// The deadline is checked between native calls. A native call or nonterminating JavaScript cannot be interrupted by this bridge.
     /// Native frame and load notifications remain queued for the next Pump.
+    /// Time spent in a dialog presenter is excluded from the deadline.
     /// </remarks>
     public ServoScriptValue EvaluateJavaScript(string script, TimeSpan timeout)
     {
@@ -39,13 +40,15 @@ public sealed partial class ServoBrowserSession
 
         var request = _scriptRequest;
         BeginScript(_handle, request, ScriptEncoding.GetBytes(script));
-        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var started = _timeProvider.GetTimestamp();
+        var presentedAtStart = _dialogPresentationTicks;
         _pumping = true;
         try
         {
-            while (System.Diagnostics.Stopwatch.GetElapsedTime(started) < timeout)
+            while (_timeProvider.GetElapsedTime(started + (_dialogPresentationTicks - presentedAtStart)) < timeout)
             {
                 ThrowIfFailed(NativeMethods.Pump(_handle));
+                DrainDialogs();
                 if (TryReadSynchronousScript(request, out var value))
                 {
                     return value;
