@@ -1,0 +1,49 @@
+{
+  "scope": "Genuine public/protected oracle; prebound official and caller DLL SHA/MVID/paths asserted against runtime loaded assemblies; PC native interface-dispatch failures retained",
+  "pins": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+      "sha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+      "mvid": "1448376b-42a6-4f5a-a823-636433cb698d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationCore.dll",
+      "sha256": "a0ce98a232c65ed2b9f9af58b39359a6016066afd62e85ecfd745da202f0b01b",
+      "mvid": "4fccf047-3c3d-43a3-aa9e-e7c2f44ce373"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/WindowsBase.dll",
+      "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+      "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Xaml.dll",
+      "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+      "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/xml-namespace-collection-root-v26/canonical-caller/XmlNamespaceMappingCollectionParity.Inheritance.dll",
+      "sha256": "e439a13cf329fb0ca5f1f84a7ee07d9257937689d126293d12fa8f2830652e7a",
+      "mvid": "c2787e7a-bced-404b-9990-1cf260802696"
+    }
+  ],
+  "loaded": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/xml-namespace-collection-root-v26/canonical-caller/XmlNamespaceMappingCollectionParity.Inheritance.dll",
+      "mvid": "c2787e7a-bced-404b-9990-1cf260802696"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+      "mvid": "1448376b-42a6-4f5a-a823-636433cb698d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationCore.dll",
+      "mvid": "4fccf047-3c3d-43a3-aa9e-e7c2f44ce373"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Xaml.dll",
+      "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1"
+    }
+  ],
+  "count": 51
+}

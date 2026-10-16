@@ -1,0 +1,13 @@
+{
+  "dllPath": "/workspace/ReactivePresentationFoundation/artifacts/namespace-collection-composed-v26/actor/PresentationCore.dll",
+  "pdbPath": "/workspace/ReactivePresentationFoundation/artifacts/namespace-collection-composed-v26/actor/PresentationCore.pdb",
+  "dllSha256": "a870b24b71819dc55fd19b908e6cda1980833a0a62ccd43db20e5dda95caa129",
+  "pdbSha256": "eaabefe979139866a72e9ad920e898f134f9afb93efd1d140f4e0667395f0fda",
+  "mvid": "54cff1a8-fcc8-4480-9a3a-ddcf02597080",
+  "codeViewGuid": "f77ea16b-0069-49ed-990c-d236dc330cab",
+  "pdbId": "f77ea16b-0069-49ed-990c-d236dc330cab",
+  "markerMethodCount": 0,
+  "executableMethods": 0,
+  "sequencePoints": 0,
+  "coverage": "N/A: declaration-only internal marker has no methods or executable sequence points; PE and matching portable PDB inspected."
+}
