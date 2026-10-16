@@ -1,0 +1,55 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "sha256": "7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42",
+  "properties": [
+    "AllowProtectedMembersOnRoot",
+    "BaseUri",
+    "CloseInput",
+    "IgnoreUidsOnPropertyElements",
+    "LocalAssembly",
+    "ProvideLineInfo",
+    "SkipXmlCompatibilityProcessing",
+    "ValuesMustBeString",
+    "XmlLang",
+    "XmlSpacePreserve"
+  ],
+  "observationSha256": "ac57d63fa4885ca82e094171d876ff42515e05780e7629b1b31276ed81ad8ae3",
+  "defaults": [
+    {
+      "name": "defaults",
+      "state": [
+        false,
+        null,
+        false,
+        false,
+        null,
+        false,
+        false,
+        false,
+        null,
+        false
+      ]
+    },
+    {
+      "name": "null-copy",
+      "state": [
+        false,
+        null,
+        false,
+        false,
+        null,
+        false,
+        false,
+        false,
+        null,
+        false
+      ]
+    }
+  ],
+  "copyCases": 10752,
+  "allCopyChecksPass": true,
+  "booleanMasks": 128,
+  "uriValues": 4,
+  "assemblyValues": 3,
+  "languageValues": 7
+}

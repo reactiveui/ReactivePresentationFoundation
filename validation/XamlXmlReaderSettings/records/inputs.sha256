@@ -1,0 +1,6 @@
+7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42  /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+8caea9703ddf12ad46128b09bcdec5cc02dfcf7c5eba4934e83a81defba83ee5  /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.pdb
+870a2dcc4a07fe27e8f1ef01a25557958375f5162150e467a4870dcb984aaa85  src/RPF.System.Xaml/XamlXmlReaderSettings.cs
+d37a616d64e6d71253f59fb086faeb7ccbd692dd4fb6a9a0ebbb02edc1205b22  src/RPF.System.Xaml/XamlReaderSettings.cs
+84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll
+dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48  artifacts/reference-extension-oracle/System.Xaml.dll
