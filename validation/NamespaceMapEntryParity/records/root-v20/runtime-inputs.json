@@ -1,0 +1,38 @@
+[
+  {
+    "FullName": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/namespace-map-entry-root-v20/runner/PresentationFramework.dll",
+    "mvid": "e9d39723-00d6-4a9c-86d5-3e73cce5b689",
+    "originalSha256": "40e62df7b2ce84b593201ac6d1a66c42fbf43d0a76165133ef9d5f0189c74fc4"
+  },
+  {
+    "FullName": "NamespaceMapEntryParity.Genuine, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/namespace-map-entry-root-v20/runner/NamespaceMapEntryParity.Genuine.dll",
+    "mvid": "30fb584b-c163-4d37-b690-67e4a41f851b",
+    "originalSha256": "c86970293b32f87b5cb2316fb5a0896096499c9d36446202f92c199645cfa709"
+  },
+  {
+    "FullName": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/namespace-map-entry-root-v20/runner/PresentationCore.dll",
+    "mvid": "be56d772-34ac-4d24-aa30-47d6de0695a5",
+    "originalSha256": "506b7de812f906eb73e9fab6a28e529967b2995f552f38368bb1e7901285ac24"
+  },
+  {
+    "FullName": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/namespace-map-entry-root-v20/runner/RPF.WindowsBase.dll",
+    "mvid": "509177bf-cc9e-418e-aa7f-a8148391de57",
+    "originalSha256": "643fc327b42413717fc2298f8b8bf5ac42ea729d3ed05589889c3757ea7cbf05"
+  },
+  {
+    "FullName": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/namespace-map-entry-root-v20/runner/System.Xaml.dll",
+    "mvid": "97c12eb9-b624-4ede-b3e1-d298241ed7c4",
+    "originalSha256": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5"
+  },
+  {
+    "FullName": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/namespace-map-entry-root-v20/runner/RPF.Core.dll",
+    "mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d",
+    "originalSha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b"
+  }
+]
