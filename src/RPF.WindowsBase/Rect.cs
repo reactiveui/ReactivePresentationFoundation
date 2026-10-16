@@ -11,6 +11,7 @@ namespace System.Windows;
 [System.ComponentModel.TypeConverter(typeof(RectConverter))]
 [System.Windows.Markup.ValueSerializer(typeof(Converters.RectValueSerializer))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1066", Justification = "Matches the WPF IFormattable contract without adding interfaces.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1460", Justification = "Canonical WPF Rect declares no readonly method or accessor attributes.")]
 public struct Rect : IFormattable
 {
     /// <summary>The horizontal position.</summary>
@@ -78,12 +79,12 @@ public struct Rect : IFormattable
     public static Rect Empty => new() { _x = double.PositiveInfinity, _y = double.PositiveInfinity, _width = double.NegativeInfinity, _height = double.NegativeInfinity };
 
     /// <summary>Gets whether these bounds are empty.</summary>
-    public readonly bool IsEmpty => _width < 0;
+    public bool IsEmpty => _width < 0;
 
     /// <summary>Gets or sets the horizontal position.</summary>
     public double X
     {
-        readonly get => _x;
+        get => _x;
         set
         {
             CheckMutable();
@@ -94,7 +95,7 @@ public struct Rect : IFormattable
     /// <summary>Gets or sets the vertical position.</summary>
     public double Y
     {
-        readonly get => _y;
+        get => _y;
         set
         {
             CheckMutable();
@@ -105,7 +106,7 @@ public struct Rect : IFormattable
     /// <summary>Gets or sets the nonnegative width.</summary>
     public double Width
     {
-        readonly get => _width;
+        get => _width;
         set
         {
             CheckMutable();
@@ -117,7 +118,7 @@ public struct Rect : IFormattable
     /// <summary>Gets or sets the nonnegative height.</summary>
     public double Height
     {
-        readonly get => _height;
+        get => _height;
         set
         {
             CheckMutable();
@@ -129,7 +130,7 @@ public struct Rect : IFormattable
     /// <summary>Gets or sets the location.</summary>
     public Point Location
     {
-        readonly get => new(_x, _y);
+        get => new(_x, _y);
         set
         {
             CheckMutable();
@@ -141,7 +142,7 @@ public struct Rect : IFormattable
     /// <summary>Gets or sets the dimensions.</summary>
     public Size Size
     {
-        readonly get => IsEmpty ? Size.Empty : new(_width, _height);
+        get => IsEmpty ? Size.Empty : new(_width, _height);
         set
         {
             if (value.IsEmpty)
@@ -157,28 +158,28 @@ public struct Rect : IFormattable
     }
 
     /// <summary>Gets the left edge.</summary>
-    public readonly double Left => _x;
+    public double Left => _x;
 
     /// <summary>Gets the top edge.</summary>
-    public readonly double Top => _y;
+    public double Top => _y;
 
     /// <summary>Gets the right edge.</summary>
-    public readonly double Right => IsEmpty ? double.NegativeInfinity : _x + _width;
+    public double Right => IsEmpty ? double.NegativeInfinity : _x + _width;
 
     /// <summary>Gets the bottom edge.</summary>
-    public readonly double Bottom => IsEmpty ? double.NegativeInfinity : _y + _height;
+    public double Bottom => IsEmpty ? double.NegativeInfinity : _y + _height;
 
     /// <summary>Gets the top-left corner.</summary>
-    public readonly Point TopLeft => new(Left, Top);
+    public Point TopLeft => new(Left, Top);
 
     /// <summary>Gets the top-right corner.</summary>
-    public readonly Point TopRight => new(Right, Top);
+    public Point TopRight => new(Right, Top);
 
     /// <summary>Gets the bottom-left corner.</summary>
-    public readonly Point BottomLeft => new(Left, Bottom);
+    public Point BottomLeft => new(Left, Bottom);
 
     /// <summary>Gets the bottom-right corner.</summary>
-    public readonly Point BottomRight => new(Right, Bottom);
+    public Point BottomRight => new(Right, Bottom);
 
     /// <summary>Compares component values using numeric equality.</summary>
     /// <param name="rect1">The first bounds.</param>
@@ -290,23 +291,23 @@ public struct Rect : IFormattable
     /// <summary>Tests inclusive point containment.</summary>
     /// <param name="point">The point.</param>
     /// <returns>Whether the point lies within the bounds.</returns>
-    public readonly bool Contains(Point point) => Contains(point.X, point.Y);
+    public bool Contains(Point point) => Contains(point.X, point.Y);
 
     /// <summary>Tests inclusive coordinate containment.</summary>
     /// <param name="x">The horizontal coordinate.</param>
     /// <param name="y">The vertical coordinate.</param>
     /// <returns>Whether the coordinates lie within the bounds.</returns>
-    public readonly bool Contains(double x, double y) => !IsEmpty && x >= _x && x - _width <= _x && y >= _y && y - _height <= _y;
+    public bool Contains(double x, double y) => !IsEmpty && x >= _x && x - _width <= _x && y >= _y && y - _height <= _y;
 
     /// <summary>Tests inclusive bounds containment.</summary>
     /// <param name="rect">The bounds.</param>
     /// <returns>Whether all bounds lie within this rectangle.</returns>
-    public readonly bool Contains(Rect rect) => !IsEmpty && !rect.IsEmpty && rect.Left >= Left && rect.Top >= Top && rect.Right <= Right && rect.Bottom <= Bottom;
+    public bool Contains(Rect rect) => !IsEmpty && !rect.IsEmpty && rect.Left >= Left && rect.Top >= Top && rect.Right <= Right && rect.Bottom <= Bottom;
 
     /// <summary>Tests whether bounds overlap or touch.</summary>
     /// <param name="rect">The other bounds.</param>
     /// <returns>Whether an intersection exists.</returns>
-    public readonly bool IntersectsWith(Rect rect) => !IsEmpty && !rect.IsEmpty && rect.Left <= Right && rect.Right >= Left && rect.Top <= Bottom && rect.Bottom >= Top;
+    public bool IntersectsWith(Rect rect) => !IsEmpty && !rect.IsEmpty && rect.Left <= Right && rect.Right >= Left && rect.Top <= Bottom && rect.Bottom >= Top;
 
     /// <summary>Replaces these bounds with their intersection.</summary>
     /// <param name="rect">The other bounds.</param>
@@ -449,29 +450,31 @@ public struct Rect : IFormattable
     /// <param name="value">The other bounds.</param>
     /// <returns>Whether the values are equal.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "SST1473", Justification = "Value equality must preserve exact component and NaN semantics.")]
-    public readonly bool Equals(Rect value) => (IsEmpty && value.IsEmpty) || (_x.Equals(value._x) && _y.Equals(value._y) && _width.Equals(value._width) && _height.Equals(value._height));
+    public bool Equals(Rect value) => (IsEmpty && value.IsEmpty) || (_x.Equals(value._x) && _y.Equals(value._y) && _width.Equals(value._width) && _height.Equals(value._height));
 
     /// <inheritdoc/>
-    public override readonly bool Equals(object obj) => obj is Rect rect && Equals(rect);
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "WPF names this argument o.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "WPF names this argument o.")]
+    public override bool Equals(object o) => o is Rect rect && Equals(rect);
 
     /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "SST1482", Justification = "Mutable value types are copied into collections; hashes describe the copied components.")]
-    public override readonly int GetHashCode() => IsEmpty ? 0 : _x.GetHashCode() ^ _y.GetHashCode() ^ _width.GetHashCode() ^ _height.GetHashCode();
+    public override int GetHashCode() => IsEmpty ? 0 : _x.GetHashCode() ^ _y.GetHashCode() ^ _width.GetHashCode() ^ _height.GetHashCode();
 
     /// <inheritdoc/>
-    public override readonly string ToString() => ToString(CultureInfo.CurrentCulture);
+    public override string ToString() => ToString(CultureInfo.CurrentCulture);
 
     /// <summary>Formats bounds using a culture's list separator.</summary>
     /// <param name="provider">The formatting culture.</param>
     /// <returns>The formatted bounds.</returns>
-    public readonly string ToString(IFormatProvider provider) => ((IFormattable)this).ToString(null, provider);
+    public string ToString(IFormatProvider provider) => ((IFormattable)this).ToString(null, provider);
 
     /// <summary>Extracts components for compatibility with earlier RPF releases.</summary>
     /// <param name="x">The horizontal position.</param>
     /// <param name="y">The vertical position.</param>
     /// <param name="width">The width.</param>
     /// <param name="height">The height.</param>
-    public readonly void Deconstruct(out double x, out double y, out double width, out double height)
+    public void Deconstruct(out double x, out double y, out double width, out double height)
     {
         x = _x;
         y = _y;
@@ -511,7 +514,7 @@ public struct Rect : IFormattable
     }
 
     /// <inheritdoc/>
-    readonly string IFormattable.ToString(string format, IFormatProvider formatProvider)
+    string IFormattable.ToString(string format, IFormatProvider formatProvider)
     {
         if (IsEmpty)
         {
@@ -559,7 +562,7 @@ public struct Rect : IFormattable
     }
 
     /// <summary>Rejects modification of empty bounds.</summary>
-    private readonly void CheckMutable()
+    private void CheckMutable()
     {
         if (!IsEmpty)
         {

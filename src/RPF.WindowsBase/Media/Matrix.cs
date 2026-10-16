@@ -385,7 +385,9 @@ public struct Matrix : IFormattable
         && M22.Equals(value.M22) && OffsetX.Equals(value.OffsetX) && OffsetY.Equals(value.OffsetY);
 
     /// <inheritdoc/>
-    public override bool Equals(object obj) => obj is Matrix matrix && Equals(matrix);
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "WPF names this argument o.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "WPF names this argument o.")]
+    public override bool Equals(object o) => o is Matrix matrix && Equals(matrix);
 
     /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "SST1482", Justification = "A mutable value type is copied into keyed collections; its hash represents the copied coefficients.")]

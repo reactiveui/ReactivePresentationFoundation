@@ -78,16 +78,16 @@ public readonly struct RepeatBehavior : IFormattable
     public TimeSpan Duration => HasDuration ? _duration : throw new InvalidOperationException("The repeat behavior does not specify a duration.");
 
     /// <summary>Compares two repeat behaviors.</summary>
-    /// <param name="left">The left repeat behavior.</param>
-    /// <param name="right">The right repeat behavior.</param>
+    /// <param name="repeatBehavior1">The first repeat behavior.</param>
+    /// <param name="repeatBehavior2">The second repeat behavior.</param>
     /// <returns>The comparison result.</returns>
-    public static bool operator !=(RepeatBehavior left, RepeatBehavior right) => !left.Equals(right);
+    public static bool operator !=(RepeatBehavior repeatBehavior1, RepeatBehavior repeatBehavior2) => !repeatBehavior1.Equals(repeatBehavior2);
 
     /// <summary>Compares two repeat behaviors.</summary>
-    /// <param name="left">The left repeat behavior.</param>
-    /// <param name="right">The right repeat behavior.</param>
+    /// <param name="repeatBehavior1">The first repeat behavior.</param>
+    /// <param name="repeatBehavior2">The second repeat behavior.</param>
     /// <returns>The comparison result.</returns>
-    public static bool operator ==(RepeatBehavior left, RepeatBehavior right) => left.Equals(right);
+    public static bool operator ==(RepeatBehavior repeatBehavior1, RepeatBehavior repeatBehavior2) => repeatBehavior1.Equals(repeatBehavior2);
 
     /// <summary>Compares two repeat behaviors.</summary>
     /// <param name="repeatBehavior1">The first repeat behavior.</param>
@@ -96,12 +96,14 @@ public readonly struct RepeatBehavior : IFormattable
     public static bool Equals(RepeatBehavior repeatBehavior1, RepeatBehavior repeatBehavior2) => repeatBehavior1.Equals(repeatBehavior2);
 
     /// <summary>Compares repetition mode and value.</summary>
-    /// <param name="other">The other repetition.</param>
+    /// <param name="repeatBehavior">The other repetition.</param>
     /// <returns>Whether the values match.</returns>
-    public bool Equals(RepeatBehavior other) => _kind == other._kind && _count.CompareTo(other._count) == 0 && _duration == other._duration;
+    public bool Equals(RepeatBehavior repeatBehavior) => _kind == repeatBehavior._kind && _count.CompareTo(repeatBehavior._count) == 0 && _duration == repeatBehavior._duration;
 
     /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is RepeatBehavior other && Equals(other);
+    [SuppressMessage("Naming", "CA1725", Justification = "WPF names this argument value.")]
+    [SuppressMessage("StyleSharp", "SST1318", Justification = "Canonical WPF metadata names this argument value.")]
+    public override bool Equals(object? value) => value is RepeatBehavior other && Equals(other);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(_kind, _count, _duration);

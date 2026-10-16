@@ -1,0 +1,24 @@
+{
+  "rect-object-named": true,
+  "matrix-object-named": true,
+  "duration-typed-named": true,
+  "duration-object-named": true,
+  "repeat-typed-named": true,
+  "repeat-object-named": true,
+  "repeat-static-named": true,
+  "repeat-equality": true,
+  "repeat-inequality": true,
+  "rect-object-different-type": true,
+  "duration-object-different-value": true,
+  "repeat-object-different-value": true,
+  "op_Equality-parameters": [
+    "repeatBehavior1",
+    "repeatBehavior2"
+  ],
+  "op_Inequality-parameters": [
+    "repeatBehavior1",
+    "repeatBehavior2"
+  ],
+  "rect-public-readonly-methods": [],
+  "rect-readonly-type": false
+}

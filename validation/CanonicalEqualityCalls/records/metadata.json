@@ -1,0 +1,29 @@
+{
+  "expected": [
+    "Rect public readonly methods=0; readonly type=False",
+    "System.Windows.Duration.Equals(System.Object value)",
+    "System.Windows.Duration.Equals(System.Windows.Duration duration)",
+    "System.Windows.Media.Animation.RepeatBehavior.Equals(System.Object value)",
+    "System.Windows.Media.Animation.RepeatBehavior.Equals(System.Windows.Media.Animation.RepeatBehavior repeatBehavior)",
+    "System.Windows.Media.Animation.RepeatBehavior.op_Equality(System.Windows.Media.Animation.RepeatBehavior repeatBehavior1,System.Windows.Media.Animation.RepeatBehavior repeatBehavior2)",
+    "System.Windows.Media.Animation.RepeatBehavior.op_Inequality(System.Windows.Media.Animation.RepeatBehavior repeatBehavior1,System.Windows.Media.Animation.RepeatBehavior repeatBehavior2)",
+    "System.Windows.Media.Matrix.Equals(System.Object o)",
+    "System.Windows.Media.Matrix.Equals(System.Windows.Media.Matrix value)",
+    "System.Windows.Rect.Equals(System.Object o)",
+    "System.Windows.Rect.Equals(System.Windows.Rect value)"
+  ],
+  "actual": [
+    "Rect public readonly methods=0; readonly type=False",
+    "System.Windows.Duration.Equals(System.Object value)",
+    "System.Windows.Duration.Equals(System.Windows.Duration duration)",
+    "System.Windows.Media.Animation.RepeatBehavior.Equals(System.Object value)",
+    "System.Windows.Media.Animation.RepeatBehavior.Equals(System.Windows.Media.Animation.RepeatBehavior repeatBehavior)",
+    "System.Windows.Media.Animation.RepeatBehavior.op_Equality(System.Windows.Media.Animation.RepeatBehavior repeatBehavior1,System.Windows.Media.Animation.RepeatBehavior repeatBehavior2)",
+    "System.Windows.Media.Animation.RepeatBehavior.op_Inequality(System.Windows.Media.Animation.RepeatBehavior repeatBehavior1,System.Windows.Media.Animation.RepeatBehavior repeatBehavior2)",
+    "System.Windows.Media.Matrix.Equals(System.Object o)",
+    "System.Windows.Media.Matrix.Equals(System.Windows.Media.Matrix value)",
+    "System.Windows.Rect.Equals(System.Object o)",
+    "System.Windows.Rect.Equals(System.Windows.Rect value)"
+  ],
+  "match": true
+}

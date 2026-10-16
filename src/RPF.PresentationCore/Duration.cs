@@ -154,12 +154,14 @@ public readonly struct Duration
     public Duration Subtract(Duration duration) => this - duration;
 
     /// <summary>Tests the kind and finite time-span value.</summary>
-    /// <param name="other">The other duration.</param>
+    /// <param name="duration">The other duration.</param>
     /// <returns>Whether the duration values are equal.</returns>
-    public bool Equals(Duration other) => _kind == other._kind && _timeSpan == other._timeSpan;
+    public bool Equals(Duration duration) => _kind == duration._kind && _timeSpan == duration._timeSpan;
 
     /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is Duration duration && Equals(duration);
+    [SuppressMessage("Naming", "CA1725", Justification = "WPF names this argument value.")]
+    [SuppressMessage("StyleSharp", "SST1318", Justification = "Canonical WPF metadata names this argument value.")]
+    public override bool Equals(object? value) => value is Duration duration && Equals(duration);
 
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(_kind, _timeSpan);
