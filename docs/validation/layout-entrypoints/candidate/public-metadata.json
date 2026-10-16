@@ -1,0 +1,730 @@
+{
+  "scope": "Public reference declarations/XML and current RPF metadata only; no Microsoft implementation bodies",
+  "snapshots": [
+    {
+      "label": "reference",
+      "types": [
+        {
+          "name": "System.Windows.UIElement",
+          "assembly": "PresentationCore",
+          "flags": "Public, BeforeFieldInit",
+          "IsAbstract": false,
+          "IsSealed": false,
+          "baseType": "System.Windows.Media.Visual",
+          "custom": [
+            {
+              "type": "System.Windows.Markup.UidPropertyAttribute",
+              "args": [
+                "(String)Uid"
+              ],
+              "named": []
+            }
+          ],
+          "methods": [
+            {
+              "Name": "Arrange",
+              "flags": "Public, HideBySig",
+              "IsPublic": true,
+              "IsFamily": false,
+              "IsVirtual": false,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "nonvirtual",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalRect",
+                  "type": "System.Windows.Rect",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "ArrangeCore",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalRect",
+                  "type": "System.Windows.Rect",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "Measure",
+              "flags": "Public, HideBySig",
+              "IsPublic": true,
+              "IsFamily": false,
+              "IsVirtual": false,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "nonvirtual",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "MeasureCore",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "System.Windows.FrameworkElement",
+          "assembly": "PresentationFramework",
+          "flags": "Public, BeforeFieldInit",
+          "IsAbstract": false,
+          "IsSealed": false,
+          "baseType": "System.Windows.UIElement",
+          "custom": [
+            {
+              "type": "System.Windows.Markup.RuntimeNamePropertyAttribute",
+              "args": [
+                "(String)Name"
+              ],
+              "named": []
+            },
+            {
+              "type": "System.Windows.Markup.UsableDuringInitializationAttribute",
+              "args": [
+                "(Boolean)True"
+              ],
+              "named": []
+            },
+            {
+              "type": "System.Windows.Markup.XmlLangPropertyAttribute",
+              "args": [
+                "(String)Language"
+              ],
+              "named": []
+            },
+            {
+              "type": "System.Windows.StyleTypedPropertyAttribute",
+              "args": [],
+              "named": [
+                "Property = FocusVisualStyle",
+                "StyleTargetType = System.Windows.Controls.Control"
+              ]
+            }
+          ],
+          "methods": [
+            {
+              "Name": "ArrangeCore",
+              "flags": "Family, Final, Virtual, HideBySig",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": true,
+              "IsAbstract": false,
+              "slot": "reuse",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalRect",
+                  "type": "System.Windows.Rect",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "ArrangeOverride",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "MeasureCore",
+              "flags": "Family, Final, Virtual, HideBySig",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": true,
+              "IsAbstract": false,
+              "slot": "reuse",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "MeasureOverride",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "types": [
+        {
+          "name": "System.Windows.UIElement",
+          "assembly": "PresentationCore",
+          "flags": "Public, BeforeFieldInit",
+          "IsAbstract": false,
+          "IsSealed": false,
+          "baseType": "System.Windows.Media.Visual",
+          "custom": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "args": [
+                "(Byte)1"
+              ],
+              "named": []
+            },
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "args": [
+                "(Byte)0"
+              ],
+              "named": []
+            }
+          ],
+          "methods": [
+            {
+              "Name": "Arrange",
+              "flags": "Public, HideBySig",
+              "IsPublic": true,
+              "IsFamily": false,
+              "IsVirtual": false,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "nonvirtual",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalRect",
+                  "type": "System.Windows.Rect",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "ArrangeCore",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "Measure",
+              "flags": "Public, HideBySig",
+              "IsPublic": true,
+              "IsFamily": false,
+              "IsVirtual": false,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "nonvirtual",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "MeasureCore",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "System.Windows.FrameworkElement",
+          "assembly": "PresentationFramework",
+          "flags": "Public, BeforeFieldInit",
+          "IsAbstract": false,
+          "IsSealed": false,
+          "baseType": "System.Windows.UIElement",
+          "custom": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "args": [
+                "(Byte)1"
+              ],
+              "named": []
+            },
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "args": [
+                "(Byte)0"
+              ],
+              "named": []
+            }
+          ],
+          "methods": [
+            {
+              "Name": "ArrangeCore",
+              "flags": "Family, Virtual, HideBySig",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "reuse",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Void",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "ArrangeOverride",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "finalSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "MeasureCore",
+              "flags": "Family, Virtual, HideBySig",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "reuse",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            },
+            {
+              "Name": "MeasureOverride",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "IsPublic": false,
+              "IsFamily": true,
+              "IsVirtual": true,
+              "IsFinal": false,
+              "IsAbstract": false,
+              "slot": "new",
+              "custom": [],
+              "returns": {
+                "Name": null,
+                "type": "System.Windows.Size",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": true,
+                "read": "NotNull",
+                "write": "NotNull",
+                "custom": [],
+                "required": [],
+                "optional": []
+              },
+              "parameters": [
+                {
+                  "Name": "availableSize",
+                  "type": "System.Windows.Size",
+                  "flags": "None",
+                  "IsOptional": false,
+                  "HasDefaultValue": false,
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "custom": [],
+                  "required": [],
+                  "optional": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "xml": [
+    "\u003Cmember name=\u0022M:System.Windows.UIElement.Arrange(System.Windows.Rect)\u0022\u003E\n  \u003Csummary\u003EPositions child elements and determines a size for a \u003Csee cref=\u0022T:System.Windows.UIElement\u0022 /\u003E. Parent elements call this method from their \u003Csee cref=\u0022M:System.Windows.UIElement.ArrangeCore(System.Windows.Rect)\u0022 /\u003E implementation (or a WPF framework-level equivalent) to form a recursive layout update. This method constitutes the second pass of a layout update.\u003C/summary\u003E\n  \u003Cparam name=\u0022finalRect\u0022\u003EThe final size that the parent computes for the child element, provided as a \u003Csee cref=\u0022T:System.Windows.Rect\u0022 /\u003E instance.\u003C/param\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.UIElement.ArrangeCore(System.Windows.Rect)\u0022\u003E\n  \u003Csummary\u003EDefines the template for WPF core-level arrange layout definition.\u003C/summary\u003E\n  \u003Cparam name=\u0022finalRect\u0022\u003EThe final area within the parent that element should use to arrange itself and its child elements.\u003C/param\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.UIElement.Measure(System.Windows.Size)\u0022\u003E\n  \u003Csummary\u003EUpdates the \u003Csee cref=\u0022P:System.Windows.UIElement.DesiredSize\u0022 /\u003E of a \u003Csee cref=\u0022T:System.Windows.UIElement\u0022 /\u003E. Parent elements call this method from their own \u003Csee cref=\u0022M:System.Windows.UIElement.MeasureCore(System.Windows.Size)\u0022 /\u003E implementations to form a recursive layout update. Calling this method constitutes the first pass (the \u0022Measure\u0022 pass) of a layout update.\u003C/summary\u003E\n  \u003Cparam name=\u0022availableSize\u0022\u003EThe available space that a parent element can allocate a child element. A child element can request a larger space than what is available; the provided size might be accommodated if scrolling is possible in the content model for the current element.\u003C/param\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.UIElement.MeasureCore(System.Windows.Size)\u0022\u003E\n  \u003Csummary\u003EWhen overridden in a derived class, provides measurement logic for sizing this element properly, with consideration of the size of any child element content.\u003C/summary\u003E\n  \u003Cparam name=\u0022availableSize\u0022\u003EThe available size that the parent element can allocate for the child.\u003C/param\u003E\n  \u003Creturns\u003EThe desired size of this element in layout.\u003C/returns\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.FrameworkElement.ArrangeCore(System.Windows.Rect)\u0022\u003E\n  \u003Csummary\u003EImplements \u003Csee cref=\u0022M:System.Windows.UIElement.ArrangeCore(System.Windows.Rect)\u0022 /\u003E (defined as virtual in \u003Csee cref=\u0022T:System.Windows.UIElement\u0022 /\u003E) and seals the implementation.\u003C/summary\u003E\n  \u003Cparam name=\u0022finalRect\u0022\u003EThe final area within the parent that this element should use to arrange itself and its children.\u003C/param\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.FrameworkElement.ArrangeOverride(System.Windows.Size)\u0022\u003E\n  \u003Csummary\u003EWhen overridden in a derived class, positions child elements and determines a size for a \u003Csee cref=\u0022T:System.Windows.FrameworkElement\u0022 /\u003E derived class.\u003C/summary\u003E\n  \u003Cparam name=\u0022finalSize\u0022\u003EThe final area within the parent that this element should use to arrange itself and its children.\u003C/param\u003E\n  \u003Creturns\u003EThe actual size used.\u003C/returns\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.FrameworkElement.MeasureCore(System.Windows.Size)\u0022\u003E\n  \u003Csummary\u003EImplements basic measure-pass layout system behavior for \u003Csee cref=\u0022T:System.Windows.FrameworkElement\u0022 /\u003E.\u003C/summary\u003E\n  \u003Cparam name=\u0022availableSize\u0022\u003EThe available size that the parent element can give to the child elements.\u003C/param\u003E\n  \u003Creturns\u003EThe desired size of this element in layout.\u003C/returns\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.FrameworkElement.MeasureOverride(System.Windows.Size)\u0022\u003E\n  \u003Csummary\u003EWhen overridden in a derived class, measures the size in layout required for child elements and determines a size for the \u003Csee cref=\u0022T:System.Windows.FrameworkElement\u0022 /\u003E-derived class.\u003C/summary\u003E\n  \u003Cparam name=\u0022availableSize\u0022\u003EThe available size that this element can give to child elements. Infinity can be specified as a value to indicate that the element will size to whatever content is available.\u003C/param\u003E\n  \u003Creturns\u003EThe size that this element determines it needs during layout, based on its calculations of child element sizes.\u003C/returns\u003E\n\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherObject.VerifyAccess\u0022\u003E\n  \u003Csummary\u003EEnforces that the calling thread has access to this \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherObject\u0022 /\u003E.\u003C/summary\u003E\n  \u003Cexception cref=\u0022T:System.InvalidOperationException\u0022\u003Ethe calling thread does not have access to this \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherObject\u0022 /\u003E.\u003C/exception\u003E\n\u003C/member\u003E"
+  ]
+}

@@ -1,0 +1,9 @@
+cdd6b73f70058482c72cbf18e88258141c3ee7ea08e27dfc3e61adf127ff0924  src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.GlobalUsings.g.cs
+0e3f5ed4bdae9413e9db8e6c07ab190855f92870222fef57835739507dfa9e00  src/RPF.PresentationCore/obj/Release/net10.0/WpfEventApi.g.cs
+8fb415bfbe801db764a041a19732ae01e932b84193f3273c85d1655c09f16cc3  src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs
+c925414059ddb9dfa550544470d1e9bb9fb10d40a13835e6ee1edd0a5bb1d85f  src/RPF.PresentationFramework/obj/Release/net10.0/RPF.PresentationFramework.GlobalUsings.g.cs
+546ad5de70af2fcb3e57fc18d6a6dcca5dcefd19434b30d16f7c3e47041e04da  tests/RPF.Presentation.Tests/obj/Release/net10.0/RPF.Presentation.Tests.GlobalUsings.g.cs
+39c4175c9c495c0ed528d3e99f9b379d72ce7613a9920904c65d19c318c29e36  tests/RPF.Presentation.Tests/obj/Release/net10.0/MicrosoftTestingPlatformEntryPoint.cs
+a087fccf78242f0865df89b1c0aaa4d39d47cec96499bd7fedbe57e2657b8939  tests/RPF.Presentation.Tests/obj/Release/net10.0/SelfRegisteredExtensions.cs
+f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb  tests/RPF.Presentation.Tests/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+58ee437e597f2185d094fac4050c2c4af102e570eda1fc15016c027ecceb9b12  tests/RPF.Presentation.Tests/obj/Release/net10.0/RPF.Presentation.Tests.AssemblyInfo.cs

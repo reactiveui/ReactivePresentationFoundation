@@ -223,9 +223,10 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Performs the measure operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
-    public virtual void Measure(Size availableSize)
+    public void Measure(Size availableSize)
     {
         VerifyAccess();
+        OnMeasureStarting();
         OnLayoutStarting();
         if (_measuring || (IsMeasureValid && _previousAvailableSize.Equals(availableSize)))
         {
@@ -271,7 +272,7 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Performs the arrange operation.</summary>
     /// <param name = "finalRect">The finalRect value.</param>
-    public virtual void Arrange(Rect finalRect)
+    public void Arrange(Rect finalRect)
     {
         VerifyAccess();
         OnLayoutStarting();
@@ -504,6 +505,11 @@ public partial class UIElement : Media.Visual, IInputElement
         }
 
         parent.RaiseEvent(e);
+    }
+
+    /// <summary>Allows framework measurement preparation after owner access is verified.</summary>
+    internal virtual void OnMeasureStarting()
+    {
     }
 
     /// <summary>Allows the framework assembly to complete initialization before cached or collapsed layout.</summary>

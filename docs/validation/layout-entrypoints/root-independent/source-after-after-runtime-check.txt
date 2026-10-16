@@ -1,0 +1,8 @@
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/Shared/Calls.cs: OK
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/Genuine/Calls.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/SourceSdk/Calls.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/Directory.Build.props: OK
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/Directory.Build.targets: OK
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/Negative/Calls.cs: OK
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/NegativeSourceSdk/Calls.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/LayoutFoundation/NegativeGenuine/Calls.csproj: OK

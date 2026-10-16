@@ -292,18 +292,6 @@ public partial class FrameworkElement : UIElement
     /// <returns>The active expression.</returns>
     public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding) => SetDependencyBinding(property, binding, true);
 
-    /// <summary>Performs the measure operation.</summary>
-    /// <param name = "availableSize">The availableSize value.</param>
-    public override void Measure(Size availableSize)
-    {
-        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
-        {
-            RefreshResources();
-        }
-
-        base.Measure(availableSize);
-    }
-
     /// <summary>Performs the update layout operation.</summary>
     public virtual void UpdateLayout()
     {
@@ -366,6 +354,17 @@ public partial class FrameworkElement : UIElement
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Refreshes measurement resources before cached or collapsed layout.</summary>
+    internal override void OnMeasureStarting()
+    {
+        if (_resourcesResolved && _resourceVersion == ResourceDictionary.GetVersion())
+        {
+            return;
+        }
+
+        RefreshResources();
     }
 
     /// <summary>Performs the refresh bindings operation.</summary>
