@@ -20,7 +20,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     private readonly Dictionary<object, object> _values = [];
 
     /// <summary>Synchronizes local storage and publication of merged lookup snapshots.</summary>
-    private readonly object _gate = new();
+    private readonly ResourceDictionaryState _gate = new();
 
     /// <summary>Stores merged scopes and their immutable lookup snapshots.</summary>
     private readonly ResourceDictionaryCollection _mergedDictionaries;
@@ -29,7 +29,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     public ResourceDictionary()
     {
         _mergedDictionaries = new(_gate);
-        _mergedDictionaries.CollectionChanged += static (_, _) => NotifyChanged();
+        _mergedDictionaries.CollectionChanged += static (_, arguments) => PublishMutation(((ResourceDictionaryChangedEventArgs)arguments).Publish);
     }
 
     /// <summary>Notifies resource consumers of mutations.</summary>
@@ -44,22 +44,34 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         get => field;
         set
         {
+            bool publish;
             if (value is null)
             {
                 lock (_gate)
                 {
                     _values.Clear();
+                    publish = _gate.RecordMutation();
                 }
 
                 MergedDictionaries.Clear();
-                field = null;
-                NotifyChanged();
+                lock (_gate)
+                {
+                    field = null;
+                    publish |= _gate.RecordMutation();
+                }
+
+                PublishMutation(publish);
                 return;
             }
 
-            LoadSource(value);
-            field = value;
-            NotifyChanged();
+            publish = LoadSource(value);
+            lock (_gate)
+            {
+                field = value;
+                publish |= _gate.RecordMutation();
+            }
+
+            PublishMutation(publish);
         }
     }
 
@@ -120,12 +132,14 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         get => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"Resource '{key}' was not found.");
         set
         {
+            bool publish;
             lock (_gate)
             {
                 _values[key] = value;
+                publish = _gate.RecordMutation();
             }
 
-            NotifyChanged();
+            PublishMutation(publish);
         }
     }
 
@@ -146,12 +160,14 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     public void Add(object key, object value)
 #nullable restore annotations
     {
+        bool publish;
         lock (_gate)
         {
             _values.Add(key, value);
+            publish = _gate.RecordMutation();
         }
 
-        NotifyChanged();
+        PublishMutation(publish);
     }
 
     /// <summary>Adds a local entry.</summary>
@@ -161,12 +177,14 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <summary>Clears local entries.</summary>
     public void Clear()
     {
+        bool publish;
         lock (_gate)
         {
             _values.Clear();
+            publish = _gate.RecordMutation();
         }
 
-        NotifyChanged();
+        PublishMutation(publish);
     }
 
     /// <summary>Reports whether a resource resolves.</summary>
@@ -209,15 +227,17 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     bool ICollection<KeyValuePair<object, object>>.Remove(KeyValuePair<object, object> item)
     {
         bool removed;
+        var publish = false;
         lock (_gate)
         {
             removed = ((ICollection<KeyValuePair<object, object>>)_values).Remove(item);
+            if (removed)
+            {
+                publish = _gate.RecordMutation();
+            }
         }
 
-        if (removed)
-        {
-            NotifyChanged();
-        }
+        PublishMutation(publish);
 
         return removed;
     }
@@ -243,6 +263,18 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     internal static void NotifyChanged()
     {
         AdvanceVersion();
+        PublishMutation(true);
+    }
+
+    /// <summary>Delivers an accepted owner's notification outside its storage gate.</summary>
+    /// <param name="publish">Whether the accepted mutation permits immediate publication.</param>
+    internal static void PublishMutation(bool publish)
+    {
+        if (!publish)
+        {
+            return;
+        }
+
         Changed?.Invoke(null, EventArgs.Empty);
     }
 
@@ -292,7 +324,8 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 
     /// <summary>Loads an explicitly registered compiled source.</summary>
     /// <param name="source">The source URI.</param>
-    private void LoadSource(Uri source)
+    /// <returns>Whether an accepted raw edit permits immediate publication.</returns>
+    private bool LoadSource(Uri source)
     {
         if (!Sources.TryGetValue(source.OriginalString, out var factory))
         {
@@ -308,12 +341,15 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 
         var entries = loaded.GetEntriesSnapshot();
         var merged = loaded._mergedDictionaries.GetSnapshot();
+        bool publish;
         lock (_gate)
         {
             _values.Clear();
+            publish = _gate.RecordMutation();
             foreach (var item in entries)
             {
                 _values.Add(item.Key, item.Value);
+                publish |= _gate.RecordMutation();
             }
         }
 
@@ -322,6 +358,8 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
         {
             MergedDictionaries.Add(dictionary);
         }
+
+        return publish;
     }
 
     /// <summary>Resolves a resource or checks raw existence without executing value callbacks.</summary>

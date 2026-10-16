@@ -5,7 +5,7 @@ namespace System.Windows;
 
 /// <summary>Publishes immutable lookup snapshots while delivering collection notifications outside the shared dictionary lock.</summary>
 /// <param name="gate">The owning dictionary's state gate.</param>
-internal sealed class ResourceDictionaryCollection(object gate) : ObservableCollection<ResourceDictionary>
+internal sealed class ResourceDictionaryCollection(ResourceDictionaryState gate) : ObservableCollection<ResourceDictionary>
 {
     /// <summary>The shared Count notification.</summary>
     private static readonly PropertyChangedEventArgs CountChanged = new(nameof(Count));
@@ -23,55 +23,59 @@ internal sealed class ResourceDictionaryCollection(object gate) : ObservableColl
     /// <inheritdoc/>
     protected override void InsertItem(int index, ResourceDictionary item)
     {
+        bool publish;
         lock (gate)
         {
             CheckReentrancy();
             Items.Insert(index, item);
-            PublishSnapshot();
+            publish = PublishSnapshot();
         }
 
         OnPropertyChanged(CountChanged);
         OnPropertyChanged(IndexerChanged);
-        OnCollectionChanged(new(NotifyCollectionChangedAction.Add, item, index));
+        OnCollectionChanged(new ResourceDictionaryChangedEventArgs(NotifyCollectionChangedAction.Add, item, index, publish));
     }
 
     /// <inheritdoc/>
     protected override void SetItem(int index, ResourceDictionary item)
     {
         ResourceDictionary previous;
+        bool publish;
         lock (gate)
         {
             CheckReentrancy();
             previous = Items[index];
             Items[index] = item;
-            PublishSnapshot();
+            publish = PublishSnapshot();
         }
 
         OnPropertyChanged(IndexerChanged);
-        OnCollectionChanged(new(NotifyCollectionChangedAction.Replace, item, previous, index));
+        OnCollectionChanged(new ResourceDictionaryChangedEventArgs(item, previous, index, publish));
     }
 
     /// <inheritdoc/>
     protected override void RemoveItem(int index)
     {
         ResourceDictionary previous;
+        bool publish;
         lock (gate)
         {
             CheckReentrancy();
             previous = Items[index];
             Items.RemoveAt(index);
-            PublishSnapshot();
+            publish = PublishSnapshot();
         }
 
         OnPropertyChanged(CountChanged);
         OnPropertyChanged(IndexerChanged);
-        OnCollectionChanged(new(NotifyCollectionChangedAction.Remove, previous, index));
+        OnCollectionChanged(new ResourceDictionaryChangedEventArgs(NotifyCollectionChangedAction.Remove, previous, index, publish));
     }
 
     /// <inheritdoc/>
     protected override void MoveItem(int oldIndex, int newIndex)
     {
         ResourceDictionary item;
+        bool publish;
         lock (gate)
         {
             CheckReentrancy();
@@ -82,34 +86,36 @@ internal sealed class ResourceDictionaryCollection(object gate) : ObservableColl
             item = Items[oldIndex];
             Items.RemoveAt(oldIndex);
             Items.Insert(newIndex, item);
-            PublishSnapshot();
+            publish = PublishSnapshot();
         }
 
         OnPropertyChanged(IndexerChanged);
-        OnCollectionChanged(new(NotifyCollectionChangedAction.Move, item, newIndex, oldIndex));
+        OnCollectionChanged(new ResourceDictionaryChangedEventArgs(item, newIndex, oldIndex, publish));
     }
 
     /// <inheritdoc/>
     protected override void ClearItems()
     {
+        bool publish;
         lock (gate)
         {
             CheckReentrancy();
             Items.Clear();
-            PublishSnapshot();
+            publish = PublishSnapshot();
         }
 
         OnPropertyChanged(CountChanged);
         OnPropertyChanged(IndexerChanged);
-        OnCollectionChanged(new(NotifyCollectionChangedAction.Reset));
+        OnCollectionChanged(new ResourceDictionaryChangedEventArgs(publish));
     }
 
     /// <summary>Commits lookup storage and its generation before any notification may reenter or throw.</summary>
-    private void PublishSnapshot()
+    /// <returns>Whether this accepted mutation permits immediate global publication.</returns>
+    private bool PublishSnapshot()
     {
         var snapshot = new ResourceDictionary[Items.Count];
         Items.CopyTo(snapshot, 0);
         Volatile.Write(ref _snapshot, snapshot);
-        ResourceDictionary.AdvanceVersion();
+        return gate.RecordMutation();
     }
 }

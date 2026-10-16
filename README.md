@@ -30,6 +30,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Value serializers and application contexts](docs/guides/value-serializers.md)
 - [DateTime serialization](docs/guides/date-time-serialization.md)
 - [Constructor argument metadata](docs/constructor-arguments.md)
+- [Resource dictionary initialization](docs/resource-dictionary-initialization.md)
 - [Dependency-property invalidation](docs/dependency-property-invalidation.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
@@ -105,6 +106,8 @@ Portable Application also inherits the existing DispatcherObject and its creatin
 Portable Application resources support ambient scope assignment, atomic null clearing and cross-thread FindResource/TryFindResource lookup over synchronized local entries and merged snapshots. Dynamic expressions preserve later scope replacements and expression changes made inside effective-value callbacks; the next owner read or layout settles interrupted work without allocating snapshots on warm reads. The [resource guide](docs/application-resources.md) and [separate validation](docs/validation/application-resources/README.md) record the actual behavior and remaining System-resource fallback and IQueryAmbient gaps.
 
 The separate [merged-resource lookup optimization](docs/validation/resource-lookup-allocation/README.md) removes per-read managed allocation for up to eight active dictionary ancestors and reduces deeper-path allocation. Local lookup and construction allocations stay unchanged in the measured scenarios. The recorded depth-32 comparison is about 2.2% slower; the evidence preserves this tradeoff and does not claim a universal speed improvement.
+
+[`ResourceDictionary` initialization](docs/resource-dictionary-initialization.md) provides the canonical `ISupportInitialize` and dictionary-specific `INameScope` methods and class metadata. Accepted edits remain readable while owner notifications are coalesced; callback reentry, partial source failures, foreign completion and retained collection lifetime are tested. All 2,260 composed Linux tests pass, with unchanged measured constructor and collection-change allocations and zero-allocation warmed Begin/End calls without subscribers. URI context, nested source authority, XAML loader failure settlement and native Windows/macOS validation remain separate work.
 
 Binding construction rolls back partially registered source notifications, including an add accessor that stores its handler before throwing. Retirement attempts every path segment and preserves the first error; genuine lifetime and successful-path allocation checks are recorded in [binding construction and subscription ownership](docs/binding-constructor-ownership.md). This scoped repair does not change element-inventory totals. The [combined Header/resource/binding gate](docs/validation/resource-binding-combined-300c549/README.md) passes 1,045 presentation tests with zero failures/skips.
 

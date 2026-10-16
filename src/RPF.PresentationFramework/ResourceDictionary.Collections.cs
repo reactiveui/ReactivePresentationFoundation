@@ -58,15 +58,17 @@ public partial class ResourceDictionary
     private bool RemoveCore(object key)
     {
         bool removed;
+        var publish = false;
         lock (_gate)
         {
             removed = _values.Remove(key);
+            if (removed)
+            {
+                publish = _gate.RecordMutation();
+            }
         }
 
-        if (removed)
-        {
-            NotifyChanged();
-        }
+        PublishMutation(publish);
 
         return removed;
     }

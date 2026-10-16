@@ -1,0 +1,231 @@
+{
+  "passed": true,
+  "scope": "Every unrelated PF type and member, including symbolic IL/offsets/locals/exception regions, is identical. Four owned RD types and their nested compiler types are explicitly excluded from that unrelated-body check; changed bodies/state/args remain source-reviewed. Microsoft reference declarations only; no Microsoft bodies read. Assembly attributes/PDB/MVID are outside projection.",
+  "counts": {
+    "types": 339,
+    "methods": 3889,
+    "bodies": 3778,
+    "fields": 1512,
+    "properties": 717,
+    "events": 56
+  },
+  "ownerBefore": {
+    "Name": "System.Windows.ResourceDictionary",
+    "Flags": "Public, BeforeFieldInit",
+    "Base": "System.Object",
+    "Attrs": [
+      "System.Runtime.CompilerServices.NullableContextAttribute:0100010000",
+      "System.Runtime.CompilerServices.NullableAttribute:0100000000",
+      "System.Reflection.DefaultMemberAttribute:0100044974656d0000"
+    ],
+    "Interfaces": [
+      "System.Collections.IDictionary",
+      "System.Collections.ICollection",
+      "System.Collections.IEnumerable",
+      "System.Collections.Generic.IDictionary`2<System.Object,System.Object>",
+      "System.Collections.Generic.ICollection`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+      "System.Collections.Generic.IEnumerable`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>"
+    ],
+    "Generics": []
+  },
+  "ownerAfter": {
+    "Name": "System.Windows.ResourceDictionary",
+    "Flags": "Public, BeforeFieldInit",
+    "Base": "System.Object",
+    "Attrs": [
+      "System.Runtime.CompilerServices.NullableContextAttribute:0100010000",
+      "System.Runtime.CompilerServices.NullableAttribute:0100000000",
+      "System.Reflection.DefaultMemberAttribute:0100044974656d0000",
+      "System.Windows.LocalizabilityAttribute:0100100000000000",
+      "System.Windows.Markup.AmbientAttribute:01000000",
+      "System.Windows.Markup.UsableDuringInitializationAttribute:0100010000"
+    ],
+    "Interfaces": [
+      "System.Collections.IDictionary",
+      "System.Collections.ICollection",
+      "System.Collections.IEnumerable",
+      "System.Collections.Generic.IDictionary`2<System.Object,System.Object>",
+      "System.Collections.Generic.ICollection`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+      "System.Collections.Generic.IEnumerable`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+      "System.ComponentModel.ISupportInitialize",
+      "System.Windows.Markup.INameScope"
+    ],
+    "Generics": []
+  },
+  "ownedTypes": [
+    {
+      "name": "System.Windows.ResourceDictionary",
+      "shape": {
+        "Name": "System.Windows.ResourceDictionary",
+        "Flags": "Public, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableContextAttribute:0100010000",
+          "System.Runtime.CompilerServices.NullableAttribute:0100000000",
+          "System.Reflection.DefaultMemberAttribute:0100044974656d0000",
+          "System.Windows.LocalizabilityAttribute:0100100000000000",
+          "System.Windows.Markup.AmbientAttribute:01000000",
+          "System.Windows.Markup.UsableDuringInitializationAttribute:0100010000"
+        ],
+        "Interfaces": [
+          "System.Collections.IDictionary",
+          "System.Collections.ICollection",
+          "System.Collections.IEnumerable",
+          "System.Collections.Generic.IDictionary`2<System.Object,System.Object>",
+          "System.Collections.Generic.ICollection`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+          "System.Collections.Generic.IEnumerable`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+          "System.ComponentModel.ISupportInitialize",
+          "System.Windows.Markup.INameScope"
+        ],
+        "Generics": []
+      },
+      "fieldTypes": [
+        "System.Collections.Concurrent.ConcurrentDictionary`2<System.String,System.Func`1<System.Windows.ResourceDictionary>>",
+        "System.Collections.Generic.HashSet`1<System.String>",
+        "System.Int64",
+        "System.Collections.Generic.Dictionary`2<System.Object,System.Object>",
+        "System.Windows.ResourceDictionaryState",
+        "System.Windows.ResourceDictionaryCollection",
+        "System.EventHandler",
+        "System.Uri"
+      ]
+    },
+    {
+      "name": "System.Windows.ResourceDictionary/EntryEnumerator",
+      "shape": {
+        "Name": "System.Windows.ResourceDictionary/EntryEnumerator",
+        "Flags": "NestedPrivate, Sealed, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableAttribute:0100000000"
+        ],
+        "Interfaces": [
+          "System.Collections.IDictionaryEnumerator",
+          "System.Collections.IEnumerator"
+        ],
+        "Generics": []
+      },
+      "fieldTypes": [
+        "System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>[]",
+        "System.Int32"
+      ]
+    },
+    {
+      "name": "System.Windows.ResourceDictionary/<>c",
+      "shape": {
+        "Name": "System.Windows.ResourceDictionary/<>c",
+        "Flags": "NestedPrivate, Sealed, Serializable, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [
+          "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+        ],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fieldTypes": [
+        "System.Windows.ResourceDictionary/<>c",
+        "System.Collections.Specialized.NotifyCollectionChangedEventHandler"
+      ]
+    },
+    {
+      "name": "System.Windows.ResourceDictionaryChangedEventArgs",
+      "shape": {
+        "Name": "System.Windows.ResourceDictionaryChangedEventArgs",
+        "Flags": "Sealed, BeforeFieldInit",
+        "Base": "System.Collections.Specialized.NotifyCollectionChangedEventArgs",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableContextAttribute:0100010000",
+          "System.Runtime.CompilerServices.NullableAttribute:0100000000"
+        ],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fieldTypes": [
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "System.Windows.ResourceDictionaryCollection",
+      "shape": {
+        "Name": "System.Windows.ResourceDictionaryCollection",
+        "Flags": "Sealed, BeforeFieldInit",
+        "Base": "System.Collections.ObjectModel.ObservableCollection`1<System.Windows.ResourceDictionary>",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableContextAttribute:0100010000",
+          "System.Runtime.CompilerServices.NullableAttribute:01000200000000010000"
+        ],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fieldTypes": [
+        "System.Windows.ResourceDictionaryState",
+        "System.ComponentModel.PropertyChangedEventArgs",
+        "System.ComponentModel.PropertyChangedEventArgs",
+        "System.Windows.ResourceDictionary[]"
+      ]
+    },
+    {
+      "name": "System.Windows.ResourceDictionaryState",
+      "shape": {
+        "Name": "System.Windows.ResourceDictionaryState",
+        "Flags": "Sealed, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fieldTypes": [
+        "System.Boolean"
+      ]
+    }
+  ],
+  "canonicalAttrs": [
+    "System.Windows.LocalizabilityAttribute:0100100000000000",
+    "System.Windows.Markup.AmbientAttribute:01000000",
+    "System.Windows.Markup.UsableDuringInitializationAttribute:0100010000"
+  ],
+  "actualAttrs": [
+    "System.Windows.LocalizabilityAttribute:0100100000000000",
+    "System.Windows.Markup.AmbientAttribute:01000000",
+    "System.Windows.Markup.UsableDuringInitializationAttribute:0100010000"
+  ],
+  "selected": [
+    {
+      "name": "BeginInit",
+      "expectedFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualAttrs": []
+    },
+    {
+      "name": "EndInit",
+      "expectedFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualAttrs": []
+    },
+    {
+      "name": "FindName",
+      "expectedFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualAttrs": [
+        "System.Runtime.CompilerServices.NullableContextAttribute:0100000000"
+      ]
+    },
+    {
+      "name": "RegisterName",
+      "expectedFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualAttrs": [
+        "System.Runtime.CompilerServices.NullableContextAttribute:0100000000"
+      ]
+    },
+    {
+      "name": "UnregisterName",
+      "expectedFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "actualAttrs": [
+        "System.Runtime.CompilerServices.NullableContextAttribute:0100000000"
+      ]
+    }
+  ],
+  "differences": []
+}

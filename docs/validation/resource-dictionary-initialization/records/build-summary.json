@@ -1,0 +1,11 @@
+{
+ "parent":"ea0d50756b8cfb9b834ce2ed3c6621b6aff4a211",
+ "product":{"log":"PF-build003.txt","exit":0,"warnings":0,"errors":0,"seconds":27.23,"framework":"net10.0","actualCscInputs":456},
+ "actor":{"log":"PF-test-build004.txt","exit":0,"warnings":0,"errors":0,"seconds":55.06,"framework":"net10.0","actualCscInputs":486,"newFocusedCases":27},
+ "actualSdk":{"sameOriginalCaller":true,"before":{"exit":1,"warnings":0,"CS1061":4,"seconds":3.18},"after":{"exit":0,"warnings":0,"errors":0,"seconds":2.31}},
+ "costActor":{"genuinePublicReference":true,"beforeCandidateProduct":true,"exit":0,"warnings":0,"errors":0,"seconds":2.80},
+ "nativeCopy":{"product":[],"actor":[]},
+ "fixturePolicy":"Nullable and TreatWarningsAsErrors enabled; only diagnostic projects disable documentation/analyzers. Normal product and repository actors use strict repository analyzers.",
+ "bodyProjection":"339unrelatedtypes,3889methods,3778symbolicbodies,1512fields,717properties,56events unchanged. FourownedRDtypes and nested compiler types excluded explicitly. Canonical fiveheaders/threeclassattrs verified; only three emitted NullableContext(0) carriers differ. Assembly attributes/MVID/PDB/version transport outside projection.",
+ "history":"First unscoped product setup selected unseeded net8/net9 and was stopped; persisted0 is NOTPASS. Product002 five style errors fixed onlynewhelperguard/XML. Actor00121style errors fixed with unchangedpayloadassertions/guards; actor003 intentionalhash warnings fixed member-locally. First runtime134 pipepath corrected. First1706 used transitional runtime paths; old26fourfiles restored/exact and final1706 rerun on distinct after-runtime27. Historical receipts retained/hash-bound."
+}
