@@ -1,0 +1,10 @@
+{
+  "reviewer": "component_resource_key_v22 worker; root independent review pending",
+  "actor": "/workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/actor",
+  "tests": { "passed": 3, "failed": 0, "genuineOracleRows": 300 },
+  "metadataComparisonPassed": true,
+  "wholeNewFiles": { "coveredLines": 36, "totalLines": 36, "coveredBranches": 24, "totalBranches": 24 },
+  "coverage": "One unfiltered actual-DLL report; report SHA256 19fdee2c64bd71f573f30aeadde386d53988d40a36e83e1489f6d230b730518a",
+  "identity": "Independent C# prelaunch original/copy SHA and MVID pins, runtime path and MVID checks, every pinned DLL/PDB restored and manifest unchanged",
+  "historicalFailure": "../worker-v25 retains the first run, which failed before observation execution because the test dependency manifest omitted RPF.WindowsBase. Only FocusedTests.csproj was repaired by adding explicit actor references. Product sources remained frozen."
+}
