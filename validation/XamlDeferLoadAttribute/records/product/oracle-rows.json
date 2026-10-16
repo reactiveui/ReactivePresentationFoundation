@@ -1,0 +1,1086 @@
+[
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "",
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": " ",
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "missing.Type, missing.Assembly",
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.String",
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "bad\u0000name",
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": "",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "",
+    "LoaderTypeName": "",
+    "content": "",
+    "contentType": null,
+    "kind": "names",
+    "loader": "",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": " ",
+    "LoaderTypeName": "",
+    "content": " ",
+    "contentType": null,
+    "kind": "names",
+    "loader": "",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "missing.Type, missing.Assembly",
+    "LoaderTypeName": "",
+    "content": "missing.Type, missing.Assembly",
+    "contentType": null,
+    "kind": "names",
+    "loader": "",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String",
+    "LoaderTypeName": "",
+    "content": "System.String",
+    "contentType": null,
+    "kind": "names",
+    "loader": "",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": null,
+    "kind": "names",
+    "loader": "",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "bad\u0000name",
+    "LoaderTypeName": "",
+    "content": "bad\u0000name",
+    "contentType": null,
+    "kind": "names",
+    "loader": "",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": " ",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "",
+    "LoaderTypeName": " ",
+    "content": "",
+    "contentType": null,
+    "kind": "names",
+    "loader": " ",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": " ",
+    "LoaderTypeName": " ",
+    "content": " ",
+    "contentType": null,
+    "kind": "names",
+    "loader": " ",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "missing.Type, missing.Assembly",
+    "LoaderTypeName": " ",
+    "content": "missing.Type, missing.Assembly",
+    "contentType": null,
+    "kind": "names",
+    "loader": " ",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String",
+    "LoaderTypeName": " ",
+    "content": "System.String",
+    "contentType": null,
+    "kind": "names",
+    "loader": " ",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": " ",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": null,
+    "kind": "names",
+    "loader": " ",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "bad\u0000name",
+    "LoaderTypeName": " ",
+    "content": "bad\u0000name",
+    "contentType": null,
+    "kind": "names",
+    "loader": " ",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": "missing.Type, missing.Assembly",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "",
+    "LoaderTypeName": "missing.Type, missing.Assembly",
+    "content": "",
+    "contentType": null,
+    "kind": "names",
+    "loader": "missing.Type, missing.Assembly",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": " ",
+    "LoaderTypeName": "missing.Type, missing.Assembly",
+    "content": " ",
+    "contentType": null,
+    "kind": "names",
+    "loader": "missing.Type, missing.Assembly",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "missing.Type, missing.Assembly",
+    "LoaderTypeName": "missing.Type, missing.Assembly",
+    "content": "missing.Type, missing.Assembly",
+    "contentType": null,
+    "kind": "names",
+    "loader": "missing.Type, missing.Assembly",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String",
+    "LoaderTypeName": "missing.Type, missing.Assembly",
+    "content": "System.String",
+    "contentType": null,
+    "kind": "names",
+    "loader": "missing.Type, missing.Assembly",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "missing.Type, missing.Assembly",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": null,
+    "kind": "names",
+    "loader": "missing.Type, missing.Assembly",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "bad\u0000name",
+    "LoaderTypeName": "missing.Type, missing.Assembly",
+    "content": "bad\u0000name",
+    "contentType": null,
+    "kind": "names",
+    "loader": "missing.Type, missing.Assembly",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": "System.String",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "",
+    "LoaderTypeName": "System.String",
+    "content": "",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": " ",
+    "LoaderTypeName": "System.String",
+    "content": " ",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "missing.Type, missing.Assembly",
+    "LoaderTypeName": "System.String",
+    "content": "missing.Type, missing.Assembly",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String",
+    "LoaderTypeName": "System.String",
+    "content": "System.String",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "bad\u0000name",
+    "LoaderTypeName": "System.String",
+    "content": "bad\u0000name",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": " ",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": " ",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "missing.Type, missing.Assembly",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "missing.Type, missing.Assembly",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "bad\u0000name",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "bad\u0000name",
+    "contentType": null,
+    "kind": "names",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "names",
+    "loader": "bad\u0000name",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "",
+    "LoaderTypeName": "bad\u0000name",
+    "content": "",
+    "contentType": null,
+    "kind": "names",
+    "loader": "bad\u0000name",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": " ",
+    "LoaderTypeName": "bad\u0000name",
+    "content": " ",
+    "contentType": null,
+    "kind": "names",
+    "loader": "bad\u0000name",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "missing.Type, missing.Assembly",
+    "LoaderTypeName": "bad\u0000name",
+    "content": "missing.Type, missing.Assembly",
+    "contentType": null,
+    "kind": "names",
+    "loader": "bad\u0000name",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String",
+    "LoaderTypeName": "bad\u0000name",
+    "content": "System.String",
+    "contentType": null,
+    "kind": "names",
+    "loader": "bad\u0000name",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "bad\u0000name",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": null,
+    "kind": "names",
+    "loader": "bad\u0000name",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "bad\u0000name",
+    "LoaderTypeName": "bad\u0000name",
+    "content": "bad\u0000name",
+    "contentType": null,
+    "kind": "names",
+    "loader": "bad\u0000name",
+    "loaderType": null,
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'loaderType')",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": null,
+    "parameter": "loaderType"
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "Message": "Value cannot be null. (Parameter 'contentType')",
+    "content": null,
+    "error": "System.ArgumentNullException",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "parameter": "contentType"
+  },
+  {
+    "ContentTypeName": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Void, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.List`1, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32&, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Int32[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "ContentTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "LoaderTypeName": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "content": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "contentType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "kind": "types",
+    "loader": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "loaderType": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "repeat": true
+  },
+  {
+    "afterConstruction": 2,
+    "finalCalls": 2,
+    "firstContent": "tracked-2",
+    "firstLoader": "tracked-1",
+    "identity": true,
+    "kind": "tracking",
+    "secondContent": "tracked-2",
+    "secondLoader": "tracked-1"
+  }
+]

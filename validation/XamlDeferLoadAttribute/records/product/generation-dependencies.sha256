@@ -1,0 +1,4 @@
+0832137dfaa603a584fd16ba5be72f6d40c9ffb6771aee15c1133ae8fb9f3c42  tools/GenerateWpfEventApi.cs
+6424c2eb3a85f94b70b11e685924c5c678efef9ee01c82e5589d9a6f7165960e  schema/wpf-events.json
+2583f5c3ad5da4a14e4f03c3144173b79b664ca89ee52cd1aab305799bb8e785  src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs
+b4a1b5768322f4f6a923f0ee03f77b0ba8273f7131e1a35d27243f4254795186  src/RPF.System.Xaml/obj/project.assets.json
