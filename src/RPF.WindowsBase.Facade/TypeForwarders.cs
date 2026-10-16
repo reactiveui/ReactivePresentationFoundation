@@ -80,3 +80,4 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Int32Rect))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Int32RectConverter))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Converters.Int32RectValueSerializer))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.ItemPropertyInfo))]

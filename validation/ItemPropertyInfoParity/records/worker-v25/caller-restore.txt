@@ -1,0 +1,2 @@
+validation/ItemPropertyInfoParity/Genuine/bin/Release/net10.0/ItemPropertyInfoParity.Genuine.dll: OK
+validation/ItemPropertyInfoParity/Genuine/bin/Release/net10.0/ItemPropertyInfoParity.Genuine.pdb: OK

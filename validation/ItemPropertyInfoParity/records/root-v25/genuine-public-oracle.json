@@ -1,0 +1,79 @@
+[
+  {
+    "id": "values",
+    "name": "name",
+    "type": "System.String",
+    "descriptorType": "System.Object",
+    "nameIdentity": true,
+    "typeIdentity": true,
+    "descriptorIdentity": true,
+    "repeatStable": true,
+    "error": null
+  },
+  {
+    "id": "null-name",
+    "name": null,
+    "type": "System.Int32",
+    "descriptorType": "System.Object",
+    "nameIdentity": true,
+    "typeIdentity": true,
+    "descriptorIdentity": true,
+    "repeatStable": true,
+    "error": null
+  },
+  {
+    "id": "null-type",
+    "name": "name",
+    "type": null,
+    "descriptorType": "System.Object",
+    "nameIdentity": true,
+    "typeIdentity": true,
+    "descriptorIdentity": true,
+    "repeatStable": true,
+    "error": null
+  },
+  {
+    "id": "null-descriptor",
+    "name": "name",
+    "type": "System.Object",
+    "descriptorType": null,
+    "nameIdentity": true,
+    "typeIdentity": true,
+    "descriptorIdentity": true,
+    "repeatStable": true,
+    "error": null
+  },
+  {
+    "id": "all-null",
+    "name": null,
+    "type": null,
+    "descriptorType": null,
+    "nameIdentity": true,
+    "typeIdentity": true,
+    "descriptorIdentity": true,
+    "repeatStable": true,
+    "error": null
+  },
+  {
+    "id": "empty",
+    "name": "",
+    "type": "System.Collections.Generic.List\u00601",
+    "descriptorType": "System.String",
+    "nameIdentity": true,
+    "typeIdentity": true,
+    "descriptorIdentity": true,
+    "repeatStable": true,
+    "error": null
+  },
+  {
+    "id": "unicode",
+    "name": "h\u00E9llo\u0000\u4E16\u754C",
+    "type": "System.Int32[]",
+    "descriptorType": "System.Int32[]",
+    "nameIdentity": true,
+    "typeIdentity": true,
+    "descriptorIdentity": true,
+    "repeatStable": true,
+    "error": null
+  }
+]

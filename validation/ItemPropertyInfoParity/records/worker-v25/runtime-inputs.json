@@ -1,0 +1,44 @@
+[
+  {
+    "FullName": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/item-property-info-worker-v25/runner/RPF.WindowsBase.dll",
+    "mvid": "9bc78b44-6413-4432-a46d-13bed73b7d9d",
+    "originalSha256": "ddb7fe86aee83517aef895ee367a9e679cf706f5c4a149447cc5581837981ae3"
+  },
+  {
+    "FullName": "ItemPropertyInfoParity.Genuine, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/item-property-info-worker-v25/runner/ItemPropertyInfoParity.Genuine.dll",
+    "mvid": "0d3894d4-e64a-4bbc-9e1e-0506fa97565f",
+    "originalSha256": "5e2b52a20bcd9c7ec4286ae17e5126546958a101fba61d424eb5ac69be9656ea"
+  },
+  {
+    "FullName": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/item-property-info-worker-v25/runner/WindowsBase.dll",
+    "mvid": "2cb9fc00-6d1d-4393-b725-f594970c9e8b",
+    "originalSha256": "ed81c97efe1ddfaf78cce5d847113c34c6681d9cb587ffca4d393147e8a12681"
+  },
+  {
+    "FullName": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/item-property-info-worker-v25/runner/PresentationCore.dll",
+    "mvid": "be56d772-34ac-4d24-aa30-47d6de0695a5",
+    "originalSha256": "506b7de812f906eb73e9fab6a28e529967b2995f552f38368bb1e7901285ac24"
+  },
+  {
+    "FullName": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/item-property-info-worker-v25/runner/RPF.WindowsBase.dll",
+    "mvid": "9bc78b44-6413-4432-a46d-13bed73b7d9d",
+    "originalSha256": "ddb7fe86aee83517aef895ee367a9e679cf706f5c4a149447cc5581837981ae3"
+  },
+  {
+    "FullName": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/item-property-info-worker-v25/runner/System.Xaml.dll",
+    "mvid": "97c12eb9-b624-4ede-b3e1-d298241ed7c4",
+    "originalSha256": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5"
+  },
+  {
+    "FullName": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Location": "/workspace/ReactivePresentationFoundation/artifacts/item-property-info-worker-v25/runner/RPF.Core.dll",
+    "mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d",
+    "originalSha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b"
+  }
+]

@@ -1,0 +1,1 @@
+src/RPF.WindowsBase/ComponentModel/ItemPropertyInfo.cs: OK
