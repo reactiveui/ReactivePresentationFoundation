@@ -1,0 +1,68 @@
+{
+  "feature": "IXamlLineInfo and IXamlLineInfoConsumer canonical service contracts",
+  "publishedBefore": "362548f75f3f7aa693998b1060632c30986548a7",
+  "finalCompositionParent": "d46b462fd39ff2233d25c1b78e596a635d1b7417",
+  "canonical": {
+    "owner": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "interfaces": ["System.Xaml.IXamlLineInfo", "System.Xaml.IXamlLineInfoConsumer"],
+    "newMethodsIncludingAccessors": 5,
+    "newProperties": 4,
+    "newBodies": 0,
+    "newFields": 0,
+    "referenceNullablePositions": 0,
+    "rawContractEqual": true,
+    "attributeFilters": [],
+    "qualification": "Methods and properties are matched by name, independent of reference declaration-table order."
+  },
+  "samePhysicalCaller": {
+    "sourceSha256": "96a6d51a113888cb86c67daee1aae6563f715c574213075e9999542c380fb42e",
+    "genuineBuildExit": 0,
+    "genuineBuildWarnings": 0,
+    "sdkBeforeBuildExit": 1,
+    "sdkBeforeErrors": "5 CS0246 missing-interface errors",
+    "sdkAfterBuildExit": 0,
+    "sdkAfterBuildWarnings": 0,
+    "genuineDllSha256": "899b0f015215846305097572695a774477548856a963d27da0640bc8f1d238dd",
+    "sdkDllSha256": "1e5dc578a7b7c1ce04acdd2ebe1dcbe1e486811e1560edf4cab395ce4912e453",
+    "portableProject": "Only the published project default repository root is made relative. The physical operational project and caller remain unchanged after valid before proof."
+  },
+  "runtime": {
+    "beforeHealthyControl": "31, actual exit 0, correct private existing System.Xaml",
+    "beforeTransfer": "TypeLoadException for missing System.Xaml.IXamlLineInfo, actual exit 1",
+    "after": "Both genuine and SDK DLLs return 31 for all four entries: Control, TransferXml, Unavailable and OptOut; eight actual exits 0 with exact private candidate SX.",
+    "realInput": "Actual BCL XmlReader over multiline XML; child line 2/position 4 transferred to user consumer.",
+    "negativeControls": "Unavailable source coordinate getters throw if queried; none are queried. A consumer that opts out receives zero calls.",
+    "ownerScope": "The fixture uses System.Xaml and shared BCL only. Unused PF/WB families are not force-loaded."
+  },
+  "preexistingOwnAssemblyInvariance": {
+    "types": 21,
+    "methods": 70,
+    "bodies": 55,
+    "fields": 10,
+    "properties": 9,
+    "events": 0,
+    "differences": [],
+    "scope": "All preexisting own type/member metadata, symbolic IL, locals and exception regions unchanged. Exactly two added interfaces match raw public reference contracts without nullable normalization. Assembly attributes, MVID, PDB and version transport excluded. No Microsoft bodies read."
+  },
+  "finalRegression": {
+    "windowsBase": 412,
+    "presentation": 1750,
+    "skia": 169,
+    "total": 2331,
+    "failed": 0,
+    "skipped": 0,
+    "numericExits": [0, 0, 0],
+    "completeXmlParseExit": 0,
+    "qualification": "Current published-parent actors retained unchanged for an interface-only addition; no new tests that mirror declarations."
+  },
+  "provenance": {
+    "normalSxBuild": "Published 362548f7 code plus the two admitted interface files; normal props, analyzers, generator and normal ref/refint generation, actual 0 warnings/errors.",
+    "finalComposition": "Fresh locked pull of d46b462f; current selected SX code/generator/config continuity diff is empty. Other 15 products and current actors come from published FCE composition. No SX rebuild for unrelated PF changes.",
+    "packageReadme": "Frozen producer mirror retains the historical package-only README; it is not current user documentation.",
+    "initialFixture001": "Before the valid frozen pair, initial caller omitted using System.IO and genuine compilation failed with two StringReader CS0246 errors. The one using was added before product edits; original source and logs are preserved. Only valid fixture002 supports the missing-interface comparison."
+  },
+  "platform": "Actual .NET10.0.12 on Linux; no native Windows/macOS or complete WPF certification.",
+  "limits": "These are service contracts exercised by real user implementations. No framework XAML reader/writer producer is claimed.",
+  "performance": "No product executable body or state is added; no artificial allocation/CPU benchmark.",
+  "reports": "Raw TUnit/TRX reports remain ignored and are SHA-pinned; only complete XML summary and compact receipts are published."
+}

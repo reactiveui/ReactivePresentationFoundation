@@ -38,6 +38,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Current-changing event contracts](docs/current-changing-primitives.md)
 - [Compiled component connector contract](docs/component-connector-contracts.md)
 - [Content-element name services](docs/framework-content-element-name-services.md)
+- [XAML line information services](docs/xaml-line-info.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -280,6 +281,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 [XAML type and root-object services](docs/xaml-service-contracts.md) supply the canonical `IXamlTypeResolver` and `IRootObjectProvider` contracts. Unchanged WPF-reference and RPF SDK callers exchange resolver, root, target and URI services through a custom markup extension. All 2,272 composed Linux tests pass, with exact public metadata and unchanged existing System.Xaml bodies and fields. Framework-owned runtime XAML service production and `TypeExtension` remain separate work.
 
 The [compiled component connector contract](docs/component-connector-contracts.md) preserves WPF's nullable-oblivious target parameter, allowing unchanged nullable forwarding code to compile with warnings treated as errors. Genuine-reference and SDK callers and the existing BAML loader pass alongside 2,303 composed Linux tests. Executable bodies, storage and existing loader behavior are retained.
+
+[XAML line information services](docs/xaml-line-info.md) provide the canonical `IXamlLineInfo` and `IXamlLineInfoConsumer` interfaces. An unchanged C# example transfers actual XmlReader coordinates and tests unavailable/opt-out controls through genuine-reference and SDK callers. The composed Linux suite passes 2,331 tests; old System.Xaml bodies and fields remain unchanged. Framework reader/writer integration remains open.
 
 [XAML name scopes](docs/name-scopes.md) provide the canonical inheritable `NameScope` and its dictionary interfaces. Explicit scopes drive framework name services and live `ElementName` bindings with weak ownership and owner-thread notification delivery. The dashboard includes an isolated registration-swap lab; automatic loader/template scope creation remains separate work.
 
