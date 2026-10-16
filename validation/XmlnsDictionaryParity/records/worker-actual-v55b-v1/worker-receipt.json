@@ -1,0 +1,20 @@
+{
+  "recordKind": "Worker actual-DLL acceptance; independent root review pending",
+  "actor": "artifacts/pf-foundations-composed-v55b/actor",
+  "sourceSha256": "f7c988cb145652f4f8f6a4473e0e78d3c2be83cb1277dac85b9b2df489114f3d",
+  "canonicalCallerSha256": "86899f51d0183005e68a5d94a494c6a1c461cdd8794f72423c6841a2e5a8a495",
+  "publicOracleRows": 321,
+  "focusedTests": 6,
+  "lines": {
+    "covered": 131,
+    "total": 131,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 78,
+    "total": 78,
+    "percent": 100
+  },
+  "reportSha256": "665C976A898DC04B681CFBD28A910AF3E85258A47D37D1CBEE487A279C3B58B7",
+  "passed": true
+}

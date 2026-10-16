@@ -1,0 +1,1048 @@
+{
+  "file": "/workspace/ReactivePresentationFoundation/artifacts/xmlns-dictionary-source-v52/actor/PresentationFramework.dll",
+  "sha256": "ef96043009299bcb71eb0234c67699d6783116314259bb14e52a15ce99bf5f7f",
+  "rows": [
+    {
+      "type": "System.Windows.Markup.XmlnsDictionary",
+      "owner": "PresentationFramework",
+      "Attributes": 1048577,
+      "baseType": "System.Object",
+      "interfaces": [
+        "System.Collections.ICollection",
+        "System.Collections.IDictionary",
+        "System.Collections.IEnumerable",
+        "System.Xaml.IXamlNamespaceResolver"
+      ],
+      "attributes": [
+        {
+          "type": "System.Reflection.DefaultMemberAttribute",
+          "signature": "System.Void .ctor(System.String)",
+          "constructor": [
+            {
+              "type": "System.String",
+              "value": "Item"
+            }
+          ],
+          "named": []
+        }
+      ],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "parameters": [
+            {
+              "Name": "xmlnsDictionary",
+              "type": "System.Windows.Markup.XmlnsDictionary",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_Count",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Int32",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_IsFixedSize",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_IsReadOnly",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_IsSynchronized",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_Keys",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.ICollection",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_Sealed",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_SyncRoot",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Object",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_Values",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.ICollection",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_Item",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Object",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "set_Item",
+          "Attributes": 2534,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "get_Item",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "set_Item",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "value",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "Add",
+          "Attributes": 486,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "xmlNamespace",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "Add",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "xmlNamespace",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "Clear",
+          "Attributes": 486,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "Contains",
+          "Attributes": 486,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "key",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "CopyTo",
+          "Attributes": 486,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "array",
+              "type": "System.Array",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "index",
+              "type": "System.Int32",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "CopyTo",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "array",
+              "type": "System.Collections.DictionaryEntry[]",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "index",
+              "type": "System.Int32",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "DefaultNamespace",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "GetNamespace",
+          "Attributes": 486,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "GetNamespacePrefixes",
+          "Attributes": 486,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.Generic.IEnumerable\u00601[[System.Xaml.NamespaceDeclaration, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": [
+                {
+                  "read": "Unknown",
+                  "write": "Unknown",
+                  "element": null,
+                  "generic": []
+                }
+              ]
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "LookupNamespace",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "LookupPrefix",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "xmlNamespace",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "PopScope",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "PushScope",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "Remove",
+          "Attributes": 486,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "Remove",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "Seal",
+          "Attributes": 134,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "GetDictionaryEnumerator",
+          "Attributes": 132,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.IDictionaryEnumerator",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "GetEnumerator",
+          "Attributes": 132,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.IEnumerator",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [
+        {
+          "Name": "System.Collections.IDictionary.GetEnumerator",
+          "Attributes": 481,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.IDictionaryEnumerator",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "System.Collections.IEnumerable.GetEnumerator",
+          "Attributes": 481,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.IEnumerator",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "Count",
+          "type": "System.Int32",
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "IsFixedSize",
+          "type": "System.Boolean",
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "IsReadOnly",
+          "type": "System.Boolean",
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "IsSynchronized",
+          "type": "System.Boolean",
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Keys",
+          "type": "System.Collections.ICollection",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Sealed",
+          "type": "System.Boolean",
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "SyncRoot",
+          "type": "System.Object",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Values",
+          "type": "System.Collections.ICollection",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Item",
+          "type": "System.Object",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Item",
+          "type": "System.String",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "scope": "Public/protected metadata only; no method bodies read or Microsoft code execution."
+}
