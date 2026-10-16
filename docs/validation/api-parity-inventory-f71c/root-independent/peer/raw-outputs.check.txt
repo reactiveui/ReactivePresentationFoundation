@@ -1,0 +1,8 @@
+audit/assembly-metadata.json: OK
+audit/candidate-declarations.jsonl: OK
+audit/execution.json: OK
+audit/member-gaps.jsonl: OK
+audit/reference-declarations.jsonl: OK
+audit/summary.json: OK
+audit/type-comparisons.jsonl: OK
+worklist-candidate.json: OK

@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj (in 232 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(4,1): error CA1505: 'Program' has a maintainability index of '9'. Rewrite or refactor the code to increase its maintainability index (MI) above '9'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1505) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(10,108): error CA2201: Exception type System.Exception is not sufficiently specific (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2201) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(63,209): error CA2201: Exception type System.Exception is not sufficiently specific (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2201) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(65,206): error CA2201: Exception type System.Exception is not sufficiently specific (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2201) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(4,1): error CA1505: 'Program' has a maintainability index of '9'. Rewrite or refactor the code to increase its maintainability index (MI) above '9'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1505) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(10,108): error CA2201: Exception type System.Exception is not sufficiently specific (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2201) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(63,209): error CA2201: Exception type System.Exception is not sufficiently specific (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2201) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Program.cs(65,206): error CA2201: Exception type System.Exception is not sufficiently specific (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2201) [/workspace/ReactivePresentationFoundation/docs/validation/api-parity-inventory-f71c/tools/Status.csproj]
+    0 Warning(s)
+    4 Error(s)
+
+Time Elapsed 00:00:05.77

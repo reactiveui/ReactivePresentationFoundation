@@ -1,0 +1,1 @@
+All seven root replay JSON results match frozen originals byte-for-byte.

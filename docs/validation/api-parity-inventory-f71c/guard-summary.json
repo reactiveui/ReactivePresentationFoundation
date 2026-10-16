@@ -1,0 +1,84 @@
+{
+  "executionHead": "f71c0be1a44239d93fbe99750481f7545eb352dd",
+  "productFiles": 18,
+  "producerInputs": 542,
+  "currentTestSources": 303,
+  "additionalFixtureInputs": 2,
+  "referenceAssemblies": 22,
+  "candidateAssemblies": 6,
+  "pinnedReferenceSetIdentical": true,
+  "guards": [
+    {
+      "name": "producers",
+      "count": 541,
+      "allPass": true,
+      "receipt": {
+        "path": "/tmp/rpf-api-current-status-f71c/producers-final.txt",
+        "sha256": "252ee4991091f2acac6fe27de39055a39333012a53f2a6a1e1dfa1668781cedd",
+        "bytes": 28636
+      }
+    },
+    {
+      "name": "tests",
+      "count": 303,
+      "allPass": true,
+      "receipt": {
+        "path": "/tmp/rpf-api-current-status-f71c/tests-final.txt",
+        "sha256": "a2cd7b2a33d7d13cf1c7557dc58c470fae09bff3132b2b0a86c072312ccc19f8",
+        "bytes": 19215
+      }
+    },
+    {
+      "name": "attribute",
+      "count": 3,
+      "allPass": true,
+      "receipt": {
+        "path": "/tmp/rpf-api-current-status-f71c/attribute-final.txt",
+        "sha256": "57f13cb0063f0c08180c001a08317710c03b8e173a11cd779e105c9d2ab9749a",
+        "bytes": 193
+      }
+    },
+    {
+      "name": "products",
+      "count": 18,
+      "allPass": true,
+      "receipt": {
+        "path": "/tmp/rpf-api-current-status-f71c/products-final.txt",
+        "sha256": "77eb79d197b059d753cd65dfa3ec3b7e12438db7696ea102e86df1bcdab8a359",
+        "bytes": 408
+      }
+    },
+    {
+      "name": "tools",
+      "count": 8,
+      "allPass": true,
+      "receipt": {
+        "path": "/tmp/rpf-api-current-status-f71c/tools-final.txt",
+        "sha256": "7e610638d66e326b53657974b116daa534c5536197810b6375884975f83c9c2c",
+        "bytes": 594
+      }
+    }
+  ],
+  "inputs": {
+    "path": "/tmp/rpf-api-current-status-f71c/inputs-expanded.json",
+    "sha256": "14216d9f15bbe098680bce801252b345431dcb0a82137e4215d0d78332fdcdbe",
+    "bytes": 16258
+  },
+  "fullOutputs": {
+    "path": "/tmp/rpf-api-current-status-f71c/full-output-identities.sha256",
+    "sha256": "0483c12d8cd092592492c7651360d0cd543e72c6323545c9cd46235acfa43c4c",
+    "bytes": 744
+  },
+  "scannerExecution": {
+    "path": "/tmp/rpf-api-current-status-f71c/audit/execution.json",
+    "sha256": "b185f4e573cfe18cd472c6a0df9662ed5a943d9cf5de846c63d68654e91dba76",
+    "bytes": 370
+  },
+  "helper": {
+    "path": "/tmp/rpf-api-current-status-f71c/bin/Release/net10.0/Status.dll",
+    "sha256": "bd17f954f43ae30ed8ea1abf19897c746c236fae44f2b06c1169f5b0d2f3d4d2",
+    "bytes": 47104
+  },
+  "productBuilds": 0,
+  "behaviorCertification": false
+}

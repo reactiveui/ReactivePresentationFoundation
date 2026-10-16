@@ -2,11 +2,35 @@
 
 RPF's compatibility goal is an SDK substitution that preserves ordinary WPF application and library source. Existing WPF public and protected contracts take priority over optional RPF extensions. This plan orders the work from framework foundations to derived controls; it does not certify the existing implementation as complete.
 
-The [machine-readable queue](api-parity-worklist.json) contains **2,428 assembly-qualified public/protected types**, their prerequisites, inheritance depth, transitive dependent counts, and declared API debt. Every in-scope base class, directly implemented interface and containing type precedes its dependent. Agents can work concurrently on independent eligible slices; a prerequisite is closed only after operational implementation and review, not because its name already exists.
+The latest [dated machine-readable queue](api-parity-worklist-2026-10-16-f71c.json) contains **2,428 assembly-qualified public/protected types**, their prerequisites, inheritance depth, transitive dependent counts, and declared API debt. Every in-scope base class, directly implemented interface and containing type precedes its dependent. Agents can work concurrently on independent eligible slices; a prerequisite is closed only after operational implementation and review, not because its name already exists. The earlier [Events queue](api-parity-worklist.json) remains unchanged as historical evidence.
 
-## Reviewed planning snapshot
+## Latest reviewed snapshot: f71c0be1
 
-The current queue uses the six tested assembly families from the Dispatcher events closure, executed over `36674ea9` and published in `aee78ede`. The [inventory receipt](validation/api-parity-inventory-current/README.md) pins all 18 products, 538 producer inputs and the same 22 public reference assemblies. The JSON embeds exact input identities. Its comparison baseline was the `3c60d95` extensibility snapshot, with 373 present names. Subsequent delivery records remain separate: this metadata snapshot is not live functional completion.
+The [2026-10-16 inventory receipt](validation/api-parity-inventory-f71c/README.md) pins six candidate assembly families, eighteen managed product files and the same 22 public reference assemblies. The [root and peer checks](validation/api-parity-inventory-f71c/root-independent/README.md) verify its counts and ordering. The snapshot precedes the notification-parameter delivery recorded below. Later deliveries do not silently change these counts.
+
+| Measurement | Present or matching | Missing | Total |
+| --- | ---: | ---: | ---: |
+| Assembly-qualified type identities | 380 | 2,048 | 2,428 |
+| SDK-signature declaration rows | 5,227 | 31,873 | 37,100 |
+| Stricter scanner declaration rows | 4,928 | 32,172 | 37,100 |
+
+The two new identities since the Events snapshot are `DispatcherOperationCallback` and `MarkupExtensionReturnTypeAttribute`. All 380 present identities match their expected assembly owner or facade forward. Missing declared rows on present types total 4,136 in the SDK projection and 4,435 in the stricter projection. Rows include properties/events and accessor methods; inherited resolution, full custom attributes, recursive nullable contracts, rendering and runtime behavior require separate verification. These are inventory counts, not API or functional completion percentages.
+
+No scanned canonical-open class is incorrectly sealed. The reverse sealing discrepancy is `PasswordBox`, which is sealed in WPF and open in RPF. There are also 34 same-signature method-slot differences and 28 base/abstractness differences requiring review. Interface implementation carriers and declaration placement mean these are triage findings, not automatically confirmed defects. No type is certified complete solely from declaration presence.
+
+After the current animation, serializer and annotation sections, prioritize these remaining base contracts before derived controls:
+
+1. Complete `DependencyObject.InvalidateProperty` after its recorded animation and child-subproperty producer prerequisites. Finish eligible markup interfaces and framework name-service contracts while those prerequisites are being implemented.
+2. Restore Visual/physical-parent and UIElement/FrameworkElement layout contracts together with their extension hooks. `Measure`/`Arrange` must have the canonical nonvirtual entry points; `MeasureCore` and related derived slots need coherent dispatch. Preserve the user-owned browser integration boundary.
+3. Repair `IInputElement`, ContentElement routes and input-event argument inheritance before extending dependent handlers.
+4. Establish FrameworkTemplate before its derived templates; complete the prepared RelativeSource section against the published markup prerequisite. Establish ICollectionView before CollectionView/ItemCollection, and close UIElementCollection ownership separately.
+5. Repair the Animatable/ImageSource/BitmapSource and DrawingContext/ContainerVisual/DrawingVisual branches with real rendering and resource-lifetime checks.
+
+The dated queue verifies all 1,557 graph edges and retains absent prerequisites. Existing behavioral gaps and source/SDK caller failures determine bounded implementation sections within that order. Linux metadata inspection does not certify native Windows/macOS behavior or SDK-only conversion of an arbitrary application.
+
+## Historical Events planning snapshot
+
+The earlier queue uses the six tested assembly families from the Dispatcher events closure, executed over `36674ea9` and published in `aee78ede`. The [historical inventory receipt](validation/api-parity-inventory-current/README.md) pins all 18 products, 538 producer inputs and the same 22 public reference assemblies. That JSON embeds exact input identities. Its comparison baseline was the `3c60d95` extensibility snapshot, with 373 present names. Subsequent delivery records remain separate: this metadata snapshot is not live functional completion.
 
 | Inventory | Present type names | Absent types | Total |
 | --- | ---: | ---: | ---: |
@@ -60,7 +84,7 @@ These records distinguish delivered slices from remaining RPF gaps and dependenc
 
 ### Delivery records
 
-The JSON is the reviewed Events-era metadata snapshot. These records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.
+The undated JSON retains the reviewed Events-era metadata snapshot; the dated JSON captures `f71c0be1`. These records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.
 
 | Feature | Implemented scope | Remaining scope |
 | --- | --- | --- |

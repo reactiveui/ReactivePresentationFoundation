@@ -1,0 +1,342 @@
+[
+  {
+    "type": "System.Windows.FontStretch",
+    "assembly": "PresentationCore",
+    "signature": "method|Equals|False|System.Boolean|valuetype System.Windows.FontStretch|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.FontStyle",
+    "assembly": "PresentationCore",
+    "signature": "method|Equals|False|System.Boolean|valuetype System.Windows.FontStyle|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.FontWeight",
+    "assembly": "PresentationCore",
+    "signature": "method|Equals|False|System.Boolean|valuetype System.Windows.FontWeight|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.DrawingContext",
+    "assembly": "PresentationCore",
+    "signature": "method|Close|False|System.Void||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.DrawingContext",
+    "assembly": "PresentationCore",
+    "signature": "method|DrawImage|False|System.Void|class System.Windows.Media.ImageSource;valuetype System.Windows.Rect|0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.DrawingContext",
+    "assembly": "PresentationCore",
+    "signature": "method|DrawRectangle|False|System.Void|class System.Windows.Media.Brush;class System.Windows.Media.Pen;valuetype System.Windows.Rect|0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.DrawingContext",
+    "assembly": "PresentationCore",
+    "signature": "method|DrawRoundedRectangle|False|System.Void|class System.Windows.Media.Brush;class System.Windows.Media.Pen;valuetype System.Windows.Rect;System.Double;System.Double|0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.DrawingContext",
+    "assembly": "PresentationCore",
+    "signature": "method|DrawVideo|False|System.Void|class System.Windows.Media.MediaPlayer;valuetype System.Windows.Rect|0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.DrawingContext",
+    "assembly": "PresentationCore",
+    "signature": "method|DrawVideo|False|System.Void|class System.Windows.Media.MediaPlayer;valuetype System.Windows.Rect;class System.Windows.Media.Animation.AnimationClock|0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.DrawingContext",
+    "assembly": "PresentationCore",
+    "signature": "method|Pop|False|System.Void||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.ImageSource",
+    "assembly": "PresentationCore",
+    "signature": "method|get_Height|False|System.Double||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.ImageSource",
+    "assembly": "PresentationCore",
+    "signature": "method|get_Width|False|System.Double||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.Imaging.BitmapSource",
+    "assembly": "PresentationCore",
+    "signature": "method|get_DpiX|False|System.Double||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.Imaging.BitmapSource",
+    "assembly": "PresentationCore",
+    "signature": "method|get_DpiY|False|System.Double||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.Imaging.BitmapSource",
+    "assembly": "PresentationCore",
+    "signature": "method|get_PixelHeight|False|System.Int32||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Media.Imaging.BitmapSource",
+    "assembly": "PresentationCore",
+    "signature": "method|get_PixelWidth|False|System.Int32||0",
+    "referenceFlags": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.UIElement",
+    "assembly": "PresentationCore",
+    "signature": "method|add_MouseWheel|False|System.Void|class System.Windows.Input.MouseWheelEventHandler|0",
+    "referenceFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.UIElement",
+    "assembly": "PresentationCore",
+    "signature": "method|add_PreviewMouseWheel|False|System.Void|class System.Windows.Input.MouseWheelEventHandler|0",
+    "referenceFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.UIElement",
+    "assembly": "PresentationCore",
+    "signature": "method|remove_MouseWheel|False|System.Void|class System.Windows.Input.MouseWheelEventHandler|0",
+    "referenceFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.UIElement",
+    "assembly": "PresentationCore",
+    "signature": "method|remove_PreviewMouseWheel|False|System.Void|class System.Windows.Input.MouseWheelEventHandler|0",
+    "referenceFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.UIElement",
+    "assembly": "PresentationCore",
+    "signature": "method|Arrange|False|System.Void|valuetype System.Windows.Rect|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.UIElement",
+    "assembly": "PresentationCore",
+    "signature": "method|Measure|False|System.Void|valuetype System.Windows.Size|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Controls.ItemCollection",
+    "assembly": "PresentationFramework",
+    "signature": "method|Add|False|System.Int32|System.Object|0",
+    "referenceFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+    "candidateFlags": [
+      "Public, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Controls.TabItem",
+    "assembly": "PresentationFramework",
+    "signature": "method|OnContentTemplateChanged|False|System.Void|class System.Windows.DataTemplate;class System.Windows.DataTemplate|0",
+    "referenceFlags": "Family, Virtual, HideBySig",
+    "candidateFlags": [
+      "Family, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Controls.TabItem",
+    "assembly": "PresentationFramework",
+    "signature": "method|OnContentTemplateSelectorChanged|False|System.Void|class System.Windows.Controls.DataTemplateSelector;class System.Windows.Controls.DataTemplateSelector|0",
+    "referenceFlags": "Family, Virtual, HideBySig",
+    "candidateFlags": [
+      "Family, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Controls.TextBlock",
+    "assembly": "PresentationFramework",
+    "signature": "method|OnPropertyChanged|False|System.Void|valuetype System.Windows.DependencyPropertyChangedEventArgs|0",
+    "referenceFlags": "Family, Final, Virtual, HideBySig",
+    "candidateFlags": [
+      "Family, Virtual, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Controls.TextBlock",
+    "assembly": "PresentationFramework",
+    "signature": "method|OnRender|False|System.Void|class System.Windows.Media.DrawingContext|0",
+    "referenceFlags": "Family, Final, Virtual, HideBySig",
+    "candidateFlags": [
+      "Family, Virtual, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.FrameworkContentElement",
+    "assembly": "PresentationFramework",
+    "signature": "method|get_Name|False|System.String||0",
+    "referenceFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.FrameworkContentElement",
+    "assembly": "PresentationFramework",
+    "signature": "method|set_Name|False|System.Void|System.String|0",
+    "referenceFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+    "candidateFlags": [
+      "Public, HideBySig, SpecialName"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.FrameworkElement",
+    "assembly": "PresentationFramework",
+    "signature": "method|MeasureCore|False|valuetype System.Windows.Size|valuetype System.Windows.Size|0",
+    "referenceFlags": "Family, Final, Virtual, HideBySig",
+    "candidateFlags": [
+      "Family, Virtual, HideBySig"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Interop.HwndHost",
+    "assembly": "PresentationFramework",
+    "signature": "method|OnDpiChanged|False|System.Void|valuetype System.Windows.DpiScale;valuetype System.Windows.DpiScale|0",
+    "referenceFlags": "Family, Virtual, HideBySig",
+    "candidateFlags": [
+      "Family, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Point",
+    "assembly": "WindowsBase",
+    "signature": "method|Equals|False|System.Boolean|valuetype System.Windows.Point|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Rect",
+    "assembly": "WindowsBase",
+    "signature": "method|Equals|False|System.Boolean|valuetype System.Windows.Rect|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  },
+  {
+    "type": "System.Windows.Size",
+    "assembly": "WindowsBase",
+    "signature": "method|Equals|False|System.Boolean|valuetype System.Windows.Size|0",
+    "referenceFlags": "Public, HideBySig",
+    "candidateFlags": [
+      "Public, Final, Virtual, HideBySig, VtableLayoutMask"
+    ],
+    "excludedByTaskScope": false
+  }
+]

@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- This frozen diagnostic helper uses compiler checks independently of repository analyzer policy. -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+</Project>

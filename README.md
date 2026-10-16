@@ -14,6 +14,8 @@ RPF is a cross-platform reactive UI framework. Its compatibility goal is to run 
 
 **Development preview:** Windows builds retain Microsoft WPF. Portable builds use an independently authored C# runtime and XML XAML compiler, ReactiveUI.Primitives, SkiaSharp 4 and a Rust window bridge. Portable compatibility covers a defined subset; this is not full WPF parity. Preview packages are built locally and have not been published to NuGet.
 
+The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.md) at `f71c0be1` finds 380 of 2,428 pinned WPF type identities present, with 2,048 absent. It records 5,227 SDK-signature and 4,928 stricter declaration matches among 37,100 reference rows. These declaration counts include accessors and do not measure functional completion. The [inheritance-ordered work list](docs/api-parity-worklist.md) links the dated queue, remaining base contracts and separate implementation evidence.
+
 ## Guide contents
 
 - [Get started](#get-started)
