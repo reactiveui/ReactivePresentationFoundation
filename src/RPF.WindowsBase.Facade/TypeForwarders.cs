@@ -73,5 +73,6 @@
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.GroupDescription))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.ICollectionView))]
 [assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ServiceProviders))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Input.ModifierKeysConverter))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.KeyConverter))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.KeyValueSerializer))]
