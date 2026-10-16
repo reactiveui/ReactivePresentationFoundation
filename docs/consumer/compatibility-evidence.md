@@ -10,6 +10,8 @@ The entries below preserve the implementation receipts previously collected in t
 
 These upstream additions have separate evidence records. Their historical measurements belong to the linked source snapshots; the current product's local verification is recorded in the continuation checkpoint.
 
+The [current continuation checkpoint](../validation/parity-continuation-2026-10-16/README.md) records the new [dispatcher context](../dispatcher-synchronization-context.md), [FrameworkElement data-context event](../framework-element-data-context.md), and [IXamlNameResolver](../xaml-name-resolver.md) slices. It keeps current local verification separate from the historical counts below.
+
 - [ResourceDictionary initialization](../resource-dictionary-initialization.md): readable accepted edits during initialization, coalesced owner notifications and dictionary-specific name-scope methods. URI authority and full loader failure behavior remain separate work.
 - [FrameworkElement name services](../framework-element-name-contracts.md): nullable-oblivious WPF contracts for existing name lookup and registration methods.
 - [ContentControl and UserControl layout](../content-control-layout.md): inherited canonical measure/arrange overrides, including replacement and base-calling controls. [ItemsControl dispatch](../items-control-layout-dispatch.md) extends this to source-built item controls; complete item generation and virtualization remain separate work.

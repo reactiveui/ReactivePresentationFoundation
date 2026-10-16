@@ -367,6 +367,11 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Processes binding property synchronization.</summary>
     /// <param name="sender">The sender value.</param>
     /// <param name="args">The event arguments.</param>
+    private void ContextChanged(object? sender, DependencyPropertyChangedEventArgs args) => RequestChange();
+
+    /// <summary>Processes name scope and relative source notifications.</summary>
+    /// <param name="sender">The notification source.</param>
+    /// <param name="args">The event arguments.</param>
     private void ContextChanged(object? sender, EventArgs args) => RequestChange();
 
     /// <summary>Processes binding property synchronization.</summary>

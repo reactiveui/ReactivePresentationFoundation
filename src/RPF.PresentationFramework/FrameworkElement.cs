@@ -96,8 +96,34 @@ public partial class FrameworkElement : UIElement
     /// <summary>Prevents nested condition settling loops.</summary>
     private bool _settlingTriggers;
 
-    /// <summary>Notifies subscribers when the data context changed changes.</summary>
-    public event EventHandler? DataContextChanged;
+    /// <summary>Stores subscribers to actual effective data context changes.</summary>
+    private DependencyPropertyChangedEventHandler? _dataContextChanged;
+
+    /// <summary>Occurs when the effective data context changes.</summary>
+    [SuppressMessage("Design", "RCS1159", Justification = "WPF requires DependencyPropertyChangedEventHandler with struct event arguments.")]
+    [SuppressMessage("Design", "SST2304", Justification = "WPF requires DependencyPropertyChangedEventHandler with struct event arguments.")]
+#nullable disable annotations
+    public event DependencyPropertyChangedEventHandler DataContextChanged
+#nullable restore annotations
+    {
+        add
+        {
+            VerifyAccess();
+            if (value is null)
+            {
+                return;
+            }
+
+            InitializeInheritedObservationStorage(DataContextProperty);
+            _dataContextChanged += value;
+        }
+
+        remove
+        {
+            VerifyAccess();
+            _dataContextChanged -= value;
+        }
+    }
 
     /// <summary>Gets or sets explanatory content shown when the pointer rests over this element.</summary>
     public object? ToolTip { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
@@ -150,7 +176,7 @@ public partial class FrameworkElement : UIElement
                 return;
             }
 
-            NotifyDataContextChanged();
+            RefreshDataContextDependents();
         }
     }
 
@@ -540,7 +566,7 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
-        NotifyDataContextChanged();
+        RefreshDataContextDependents();
     }
 
     /// <summary>Performs the arrange operation.</summary>
@@ -660,17 +686,25 @@ public partial class FrameworkElement : UIElement
             }
         }
 
-        if (ReferenceEquals(e.Property, StyleProperty))
-        {
-            RefreshResources();
-        }
-
-        if (!ReferenceEquals(e.Property, DataContextProperty))
+        if (!ReferenceEquals(e.Property, StyleProperty))
         {
             return;
         }
 
-        NotifyDataContextChanged();
+        RefreshResources();
+    }
+
+    /// <summary>Publishes actual data context changes even when an earlier property callback failed.</summary>
+    /// <param name="args">The committed old and new effective values.</param>
+    protected override void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnEffectiveValueCommitted(args);
+        if (!ReferenceEquals(args.Property, DataContextProperty))
+        {
+            return;
+        }
+
+        NotifyDataContextChanged(args);
     }
 
     /// <summary>Performs the on visual parent changed operation.</summary>
@@ -842,18 +876,35 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Performs the notify data context changed operation.</summary>
-    private void NotifyDataContextChanged()
+    /// <param name="args">The committed old and new effective values.</param>
+    private void NotifyDataContextChanged(DependencyPropertyChangedEventArgs args)
     {
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
-            DataContextChanged?.Invoke(this, EventArgs.Empty);
+            _dataContextChanged?.Invoke(this, args);
         }
         catch (Exception exception)
         {
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
+        RefreshDataContextDependents(ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Refreshes source-dependent state even when an equal value only changes its origin.</summary>
+    private void RefreshDataContextDependents()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RefreshDataContextDependents(ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Completes independent context phases while preserving the first callback failure.</summary>
+    /// <param name="failure">The first callback failure.</param>
+    private void RefreshDataContextDependents(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
         RefreshContextTriggersPreservingFailure(ref failure);
         try
         {
@@ -863,8 +914,6 @@ public partial class FrameworkElement : UIElement
         {
             failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
-
-        failure?.Throw();
     }
 
     /// <summary>Runs the independent trigger phase even when an earlier context notification failed.</summary>

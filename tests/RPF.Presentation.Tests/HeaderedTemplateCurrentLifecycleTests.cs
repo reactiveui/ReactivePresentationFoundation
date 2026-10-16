@@ -222,7 +222,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         var expected = new InvalidOperationException("Original parent-context failure");
         var initialContext = control.DataContext;
         var parentContext = parent.DataContext;
-        EventHandler callback = (_, _) => throw expected;
+        DependencyPropertyChangedEventHandler callback = (_, _) => throw expected;
         control.DataContextChanged += callback;
         Exception? actual = null;
         try
@@ -258,7 +258,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         _ = control.ApplyTemplate();
         var initialContext = root.DataContext;
         object? detachedContext = OwnerContext;
-        EventHandler? callback = null;
+        DependencyPropertyChangedEventHandler? callback = null;
         callback = (_, _) =>
         {
             if (root.VisualParent is not null)

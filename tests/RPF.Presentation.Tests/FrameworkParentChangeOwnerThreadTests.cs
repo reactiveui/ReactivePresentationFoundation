@@ -189,7 +189,7 @@ public sealed class FrameworkParentChangeOwnerThreadTests
         /// <summary>Counts real data-context callbacks.</summary>
         /// <param name="sender">The real source.</param>
         /// <param name="args">The real event data.</param>
-        internal void OnDataContextChanged(object? sender, EventArgs args) => DataContextChanges++;
+        internal void OnDataContextChanged(object? sender, DependencyPropertyChangedEventArgs args) => DataContextChanges++;
 
         /// <summary>Counts real unloads and observes actual callback thread identity.</summary>
         /// <param name="sender">The real source.</param>

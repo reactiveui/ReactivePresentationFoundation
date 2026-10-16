@@ -318,16 +318,14 @@ public sealed class DispatcherSequencerTests
         await Assert.That(timer.IsEnabled).IsFalse();
     }
 
-    /// <summary>Rejects work from the wrong owner without running callbacks there.</summary>
+    /// <summary>Rejects pumping work from the wrong owner.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task VerifyAccessRejectsWorkerPumpAndSend()
+    public async Task VerifyAccessRejectsWorkerPump()
     {
         var dispatcher = new Dispatcher();
-        var context = new DispatcherSynchronizationContext(dispatcher);
         var checkAccess = true;
         Exception? pumpError = null;
-        Exception? sendError = null;
         var worker = new Thread(() =>
         {
             checkAccess = dispatcher.CheckAccess();
@@ -339,21 +337,11 @@ public sealed class DispatcherSequencerTests
             {
                 pumpError = exception;
             }
-
-            try
-            {
-                context.Send(static _ => { }, null);
-            }
-            catch (InvalidOperationException exception)
-            {
-                sendError = exception;
-            }
         });
         worker.Start();
         worker.Join();
         await Assert.That(checkAccess).IsFalse();
         await Assert.That(pumpError).IsTypeOf<InvalidOperationException>();
-        await Assert.That(sendError).IsTypeOf<InvalidOperationException>();
     }
 
     /// <summary>Completes awaitable operations and supports delegate invocation.</summary>

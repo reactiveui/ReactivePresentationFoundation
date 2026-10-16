@@ -517,7 +517,7 @@ public class Popup : FrameworkElement
     /// <summary>Keeps inherited context available across the independent presentation tree.</summary>
     /// <param name="sender">The context source.</param>
     /// <param name="args">The context notification.</param>
-    private void HandleDataContextChanged(object? sender, EventArgs args)
+    private void HandleDataContextChanged(object? sender, DependencyPropertyChangedEventArgs args)
     {
         if (_window is not { } window)
         {

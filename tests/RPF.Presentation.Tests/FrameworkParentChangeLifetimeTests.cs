@@ -247,7 +247,7 @@ public sealed class FrameworkParentChangeLifetimeTests
         /// <summary>Changes genuine membership during the callback, then throws the exact original failure.</summary>
         /// <param name="sender">The actual branch.</param>
         /// <param name="args">The real data-context notification.</param>
-        private void OnDataContextChanged(object? sender, EventArgs args)
+        private void OnDataContextChanged(object? sender, DependencyPropertyChangedEventArgs args)
         {
             if (_reparent && !_reentered)
             {
