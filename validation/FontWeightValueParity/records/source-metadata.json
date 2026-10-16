@@ -1,0 +1,1168 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "PresentationCore",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              ".DebuggingModes"
+            ]
+          },
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000c43687269732050756c6d616e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010007302e312e302e300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01003c302e312e302d707265766965772e302e3338372b373432623432646666653463383135636133336334616430393638636266313233343764333562310000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01001050726573656e746174696f6e436f72650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "interfaces": [
+        "System.IFormattable"
+      ],
+      "type": "System.Windows.FontWeight",
+      "assembly": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/validation/FontWeightValueParity/Source/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "023ca7fd9f91f05ec881ec659f49300a1b24eac61a4f96afeaeb548947ce3a0e",
+      "baseType": "System.ValueType",
+      "metadataFlags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+      "layout": {
+        "packingSize": 0,
+        "size": 0,
+        "isDefault": true
+      },
+      "attributes": [
+        {
+          "name": "System.ComponentModel.TypeConverterAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "System.Type"
+            ]
+          },
+          "blobHex": "01002253797374656d2e57696e646f77732e466f6e74576569676874436f6e7665727465720000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.LocalizabilityAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Void",
+            "parameters": [
+              "System.Windows.LocalizationCategory"
+            ]
+          },
+          "blobHex": "0100000000000000",
+          "usage": null
+        }
+      ],
+      "constants": [],
+      "publicFields": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "FromOpenTypeWeight",
+          "flags": "Public, Static, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "weightValue",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Compare",
+          "flags": "Public, Static, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "Int32",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_LessThan",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_LessThanOrEqual",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_GreaterThan",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_GreaterThanOrEqual",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_Equality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_Inequality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "flags": "None",
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ToOpenTypeWeight",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "obj",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Boolean",
+            "parameters": [
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "flags": "None",
+              "name": "obj",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "GetHashCode",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 32,
+            "genericParameters": 0,
+            "returnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "interfaces": [],
+      "type": "System.Windows.FontWeights",
+      "assembly": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/validation/FontWeightValueParity/Source/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "023ca7fd9f91f05ec881ec659f49300a1b24eac61a4f96afeaeb548947ce3a0e",
+      "baseType": "System.Object",
+      "metadataFlags": "Public, Abstract, Sealed, BeforeFieldInit",
+      "layout": {
+        "packingSize": 0,
+        "size": 0,
+        "isDefault": true
+      },
+      "attributes": [],
+      "constants": [],
+      "publicFields": [],
+      "properties": [
+        {
+          "name": "Thin",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Thin",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "ExtraLight",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_ExtraLight",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "UltraLight",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_UltraLight",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Light",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Light",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Normal",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Normal",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Regular",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Regular",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Medium",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Medium",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "DemiBold",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_DemiBold",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "SemiBold",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_SemiBold",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Bold",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Bold",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "ExtraBold",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_ExtraBold",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "UltraBold",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_UltraBold",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Black",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Black",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Heavy",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_Heavy",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "ExtraBlack",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_ExtraBlack",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "UltraBlack",
+          "flags": "None",
+          "signature": {
+            "header": 8,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "getter": {
+            "name": "get_UltraBlack",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "signature": {
+              "header": 0,
+              "genericParameters": 0,
+              "returnType": "System.Windows.FontWeight",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        }
+      ],
+      "methods": [
+        {
+          "name": "get_Thin",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_ExtraLight",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_UltraLight",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Light",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Normal",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Regular",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Medium",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_DemiBold",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_SemiBold",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Bold",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_ExtraBold",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_UltraBold",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Black",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Heavy",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_ExtraBlack",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_UltraBlack",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "signature": {
+            "header": 0,
+            "genericParameters": 0,
+            "returnType": "System.Windows.FontWeight",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    }
+  ]
+}

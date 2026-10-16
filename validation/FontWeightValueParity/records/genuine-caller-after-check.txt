@@ -1,0 +1,1 @@
+validation/FontWeightValueParity/GenuineCaller/bin/Release/net10.0/FontWeightValueParity.GenuineCaller.dll: OK
