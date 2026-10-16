@@ -11,6 +11,15 @@ namespace RPF.WindowsBase.Tests;
 /// <summary>Provides narrow client controls and protected-surface probes.</summary>
 public sealed partial class SortDescriptionFoundationTests
 {
+    /// <summary>The parameter retained by inherited collection bounds errors.</summary>
+    private const string IndexParameter = "index";
+
+    /// <summary>The parameter retained by nongeneric client type errors.</summary>
+    private const string ValueParameter = "value";
+
+    /// <summary>Each accepted indexed replacement publishes two observed notifications.</summary>
+    private const int ReplacementNotifications = 2;
+
     /// <summary>Asserts a contract without replacing the observed product behavior.</summary>
     /// <param name="condition">Whether the invariant holds.</param>
     /// <param name="message">The failure description.</param>
@@ -43,7 +52,7 @@ public sealed partial class SortDescriptionFoundationTests
         throw new InvalidOperationException("The expected exception was not thrown.");
     }
 
-    /// <summary>Observes inherited readonly-list validation without defining native precedence.</summary>
+    /// <summary>Retains the actual client failure or successful absent-removal outcome.</summary>
     /// <param name="action">The client operation.</param>
     /// <returns>The observed exception type and argument name.</returns>
     private static (Type? Type, string? Parameter) ObserveFailure(Action action)
@@ -94,6 +103,38 @@ public sealed partial class SortDescriptionFoundationTests
         static c => ((IList)c).Add(null),
         static c => ((IList)c)[0] = "wrong type"
     ];
+
+    /// <summary>Preserves all original client operations with corrected Empty mutation and validation expectations.</summary>
+    /// <returns>Exception type and parameter, or no error for absent removal.</returns>
+    private static (Type? Type, string? Parameter)[] EmptyClientFailures() =>
+    [
+        (typeof(NotSupportedException), null),
+        (typeof(NotSupportedException), null),
+        (typeof(NotSupportedException), null),
+        (null, null),
+        (typeof(ArgumentOutOfRangeException), IndexParameter),
+        (typeof(ArgumentOutOfRangeException), IndexParameter),
+        (typeof(ArgumentOutOfRangeException), IndexParameter),
+        (typeof(NotSupportedException), null),
+        (typeof(NotSupportedException), null),
+        (typeof(NotSupportedException), null),
+        (typeof(NotSupportedException), null),
+        (typeof(NotSupportedException), null),
+        (null, null),
+        (typeof(ArgumentException), ValueParameter),
+        (typeof(ArgumentNullException), ValueParameter),
+        (typeof(ArgumentException), ValueParameter)
+    ];
+
+    /// <summary>Preserves the original index checks and the distinct absent sides of paired events.</summary>
+    /// <param name="events">Insertion, replacement pair and subsequent removal notifications.</param>
+    private static void AssertCapturedIndices(List<NotifyCollectionChangedEventArgs> events)
+    {
+        Require(
+            events[0].NewStartingIndex == 0 && events[1].OldStartingIndex == 0 && events[1].NewStartingIndex == -1 &&
+            events[2].NewStartingIndex == 0 && events[2].OldStartingIndex == -1 && events[3].OldStartingIndex == 0,
+            "Insertion/replacement/removal preserve the real index.");
+    }
 
     /// <summary>Exercises only canonical protected extension points from an ordinary subclass.</summary>
     private sealed class TrackingCollection : SortDescriptionCollection

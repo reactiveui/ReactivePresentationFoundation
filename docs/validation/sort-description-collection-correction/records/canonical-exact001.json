@@ -1,0 +1,1324 @@
+{
+  "passed": true,
+  "failures": 0,
+  "checkCount": 4,
+  "input": {
+    "path": "/dev/shm/rpf-sort-description-correction-current3c08/candidate001/records/metadata001.json",
+    "sha256": "30fadc14b804a8de29f381e189ee6bed11fa5202635f7f84d6ccb798643d210f"
+  },
+  "checks": [
+    {
+      "name": "System.ComponentModel.SortDescription",
+      "passed": true,
+      "reference": {
+        "FullName": "System.ComponentModel.SortDescription",
+        "flags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+        "baseType": "System.ValueType",
+        "interfaces": [],
+        "attributes": [],
+        "constructors": [
+          {
+            "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "propertyName",
+                "type": "System.String",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "direction",
+                "type": "System.ComponentModel.ListSortDirection",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "methods": [
+          {
+            "Name": "Equals",
+            "flags": "Public, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "obj",
+                "type": "System.Object",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "GetHashCode",
+            "flags": "Public, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Int32",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "get_Direction",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.ComponentModel.ListSortDirection",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "get_IsSealed",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "get_PropertyName",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.String",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "Unknown/Unknown[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "op_Equality",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "sd1",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "sd2",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "op_Inequality",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "sd1",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "sd2",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "set_Direction",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.ComponentModel.ListSortDirection",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "set_PropertyName",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.String",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "properties": [
+          {
+            "Name": "Direction",
+            "type": "System.ComponentModel.ListSortDirection",
+            "flags": "None",
+            "nullable": "NotNull/NotNull[]",
+            "attributes": [],
+            "getter": "Public, HideBySig, SpecialName",
+            "setter": "Public, HideBySig, SpecialName",
+            "indexParameters": []
+          },
+          {
+            "Name": "IsSealed",
+            "type": "System.Boolean",
+            "flags": "None",
+            "nullable": "NotNull/Unknown[]",
+            "attributes": [],
+            "getter": "Public, HideBySig, SpecialName",
+            "setter": null,
+            "indexParameters": []
+          },
+          {
+            "Name": "PropertyName",
+            "type": "System.String",
+            "flags": "None",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": [],
+            "getter": "Public, HideBySig, SpecialName",
+            "setter": "Public, HideBySig, SpecialName",
+            "indexParameters": []
+          }
+        ],
+        "events": [],
+        "fields": [],
+        "explicitInterfaceMethods": [],
+        "explicitInterfaceEvents": []
+      },
+      "candidate": {
+        "FullName": "System.ComponentModel.SortDescription",
+        "flags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+        "baseType": "System.ValueType",
+        "interfaces": [],
+        "attributes": [],
+        "constructors": [
+          {
+            "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "propertyName",
+                "type": "System.String",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "direction",
+                "type": "System.ComponentModel.ListSortDirection",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "methods": [
+          {
+            "Name": "Equals",
+            "flags": "Public, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "obj",
+                "type": "System.Object",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "GetHashCode",
+            "flags": "Public, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Int32",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "get_Direction",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.ComponentModel.ListSortDirection",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "get_IsSealed",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "get_PropertyName",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.String",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "Unknown/Unknown[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "op_Equality",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "sd1",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "sd2",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "op_Inequality",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "sd1",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "sd2",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "set_Direction",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.ComponentModel.ListSortDirection",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "set_PropertyName",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.String",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "properties": [
+          {
+            "Name": "Direction",
+            "type": "System.ComponentModel.ListSortDirection",
+            "flags": "None",
+            "nullable": "NotNull/NotNull[]",
+            "attributes": [],
+            "getter": "Public, HideBySig, SpecialName",
+            "setter": "Public, HideBySig, SpecialName",
+            "indexParameters": []
+          },
+          {
+            "Name": "IsSealed",
+            "type": "System.Boolean",
+            "flags": "None",
+            "nullable": "NotNull/Unknown[]",
+            "attributes": [],
+            "getter": "Public, HideBySig, SpecialName",
+            "setter": null,
+            "indexParameters": []
+          },
+          {
+            "Name": "PropertyName",
+            "type": "System.String",
+            "flags": "None",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": [],
+            "getter": "Public, HideBySig, SpecialName",
+            "setter": "Public, HideBySig, SpecialName",
+            "indexParameters": []
+          }
+        ],
+        "events": [],
+        "fields": [],
+        "explicitInterfaceMethods": [],
+        "explicitInterfaceEvents": []
+      }
+    },
+    {
+      "name": "System.ComponentModel.SortDescription facade",
+      "passed": true,
+      "reference": null,
+      "candidate": null
+    },
+    {
+      "name": "System.ComponentModel.SortDescriptionCollection",
+      "passed": true,
+      "reference": {
+        "FullName": "System.ComponentModel.SortDescriptionCollection",
+        "flags": "Public, BeforeFieldInit",
+        "baseType": "System.Collections.ObjectModel.Collection\u00601[System.ComponentModel.SortDescription]",
+        "interfaces": [
+          "System.Collections.Generic.ICollection\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IEnumerable\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IList\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IReadOnlyCollection\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IReadOnlyList\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.ICollection",
+          "System.Collections.IEnumerable",
+          "System.Collections.IList",
+          "System.Collections.Specialized.INotifyCollectionChanged"
+        ],
+        "attributes": [],
+        "constructors": [
+          {
+            "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "parameters": []
+          }
+        ],
+        "methods": [
+          {
+            "Name": "ClearItems",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "InsertItem",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "index",
+                "type": "System.Int32",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "item",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "RemoveItem",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "index",
+                "type": "System.Int32",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "SetItem",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "index",
+                "type": "System.Int32",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "item",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "add_CollectionChanged",
+            "flags": "Family, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "remove_CollectionChanged",
+            "flags": "Family, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "properties": [],
+        "events": [
+          {
+            "Name": "CollectionChanged",
+            "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+            "flags": "None",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": [],
+            "add": "Family, HideBySig, SpecialName",
+            "remove": "Family, HideBySig, SpecialName"
+          }
+        ],
+        "fields": [
+          {
+            "Name": "Empty",
+            "type": "System.ComponentModel.SortDescriptionCollection",
+            "flags": "Public, Static, InitOnly",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ],
+        "explicitInterfaceMethods": [
+          {
+            "Name": "System.Collections.Specialized.INotifyCollectionChanged.add_CollectionChanged",
+            "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "System.Collections.Specialized.INotifyCollectionChanged.remove_CollectionChanged",
+            "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "explicitInterfaceEvents": [
+          {
+            "Name": "System.Collections.Specialized.INotifyCollectionChanged.CollectionChanged",
+            "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+            "flags": "None",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidate": {
+        "FullName": "System.ComponentModel.SortDescriptionCollection",
+        "flags": "Public, BeforeFieldInit",
+        "baseType": "System.Collections.ObjectModel.Collection\u00601[System.ComponentModel.SortDescription]",
+        "interfaces": [
+          "System.Collections.Generic.ICollection\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IEnumerable\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IList\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IReadOnlyCollection\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.Generic.IReadOnlyList\u00601[System.ComponentModel.SortDescription]",
+          "System.Collections.ICollection",
+          "System.Collections.IEnumerable",
+          "System.Collections.IList",
+          "System.Collections.Specialized.INotifyCollectionChanged"
+        ],
+        "attributes": [],
+        "constructors": [
+          {
+            "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "parameters": []
+          }
+        ],
+        "methods": [
+          {
+            "Name": "ClearItems",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": []
+          },
+          {
+            "Name": "InsertItem",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "index",
+                "type": "System.Int32",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "item",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "RemoveItem",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "index",
+                "type": "System.Int32",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "SetItem",
+            "flags": "Family, Virtual, HideBySig",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "index",
+                "type": "System.Int32",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              },
+              {
+                "Position": 1,
+                "Name": "item",
+                "type": "System.ComponentModel.SortDescription",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "NotNull/NotNull[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "add_CollectionChanged",
+            "flags": "Family, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "remove_CollectionChanged",
+            "flags": "Family, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "callingConvention": "Standard, HasThis",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "properties": [],
+        "events": [
+          {
+            "Name": "CollectionChanged",
+            "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+            "flags": "None",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": [],
+            "add": "Family, HideBySig, SpecialName",
+            "remove": "Family, HideBySig, SpecialName"
+          }
+        ],
+        "fields": [
+          {
+            "Name": "Empty",
+            "type": "System.ComponentModel.SortDescriptionCollection",
+            "flags": "Public, Static, InitOnly",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ],
+        "explicitInterfaceMethods": [
+          {
+            "Name": "System.Collections.Specialized.INotifyCollectionChanged.add_CollectionChanged",
+            "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          },
+          {
+            "Name": "System.Collections.Specialized.INotifyCollectionChanged.remove_CollectionChanged",
+            "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "returns": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": "NotNull/NotNull[]",
+              "attributes": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": "Unknown/Unknown[]",
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "explicitInterfaceEvents": [
+          {
+            "Name": "System.Collections.Specialized.INotifyCollectionChanged.CollectionChanged",
+            "type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+            "flags": "None",
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.ComponentModel.SortDescriptionCollection facade",
+      "passed": true,
+      "reference": null,
+      "candidate": null
+    }
+  ],
+  "qualification": "All typed attributes/raw nullable carriers, flags, defaults, signatures, public/protected/explicit-interface rows and effective NRT compared. Only declared implementation owner and member declaration ordering normalize; no semantic/nullable attribute exclusions. Reference PE layout Size1 remains a reference placeholder, not a native or implementation storage-size comparison."
+}

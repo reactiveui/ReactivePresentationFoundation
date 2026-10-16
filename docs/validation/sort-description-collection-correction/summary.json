@@ -1,0 +1,12 @@
+{
+  "executionParent": "3c08e34dc24ac538d03961ad1fc40647d71a89a3",
+  "candidate": true,
+  "normalBuilds": {"WB":{"warnings":0,"errors":0,"seconds":11.71},"facade":{"warnings":0,"errors":0,"seconds":3.19},"freshWBActor":{"warnings":0,"errors":0,"seconds":18.33},"actualSDK":{"warnings":0,"errors":0,"seconds":4.13}},
+  "tests":{"WB":439,"PF":1822,"Skia":173,"total":2434,"failed":0,"skipped":0,"actualProcessExits":[0,0,0],"originalSortRows":20,"currentSortSourceRows":27},
+  "rawCanonical":{"checks":4,"failures":0,"unknownPositions":12,"converterAbsenceScope":"pinned public reference only"},
+  "oldOwnWBContinuity":{"types":79,"methods":916,"bodies":871,"fields":277,"properties":178,"events":10,"onlyChangedBodies":["SortDescriptionCollection.SetItem","SortDescriptionCollection..cctor"],"addedPrivateTypes":1,"addedInstanceFields":0,"publicAPIChanges":0},
+  "actualHosts":{"before":23,"expectedBeforeSemanticFailures":8,"after":29,"afterMarker31Exit0":29,"evidenceChecks":121,"exactOfficialFullTraceComparisons":8,"priorTraceDifferences":6,"unchangedTraceControls":2},
+  "replacementAllocation":{"sameFrozenActor":true,"beforeUnsubscribed":0,"afterUnsubscribed":0,"beforeSubscribed":160,"afterSubscribed":208,"increase":48,"warmup":1000,"operations":20000,"callbacks":42000,"removals":21000,"additions":21000,"replacements":0,"positiveObject":24,"positive4096Array":4120},
+  "allOriginalPrimaryRetainedCostRowsEqual":true,
+  "qualification":"Official managed public-API observations on qualified Linux10.0.12/ReadyToRun-off; no native Windows/UI/CPU certification. Original wrong-policy and intermediate source/build/checker receipts preserved. GroupDescription and view engines remain separate."
+}

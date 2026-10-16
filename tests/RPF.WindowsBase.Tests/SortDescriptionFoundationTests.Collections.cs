@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
-using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -74,24 +73,24 @@ public sealed partial class SortDescriptionFoundationTests
         collection.RemoveAt(0);
         collection.Clear();
         Require(
-            counts.SequenceEqual([1, 1, 0, 0]),
+            counts.SequenceEqual([1, 1, 1, 0, 0]),
             "Each callback sees already accepted storage.");
         Require(
-            EventActions(events).SequenceEqual([NotifyCollectionChangedAction.Add, NotifyCollectionChangedAction.Replace, NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Reset]),
+            EventActions(events).SequenceEqual(
+                [NotifyCollectionChangedAction.Add, NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Add,
+                NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Reset]),
             "Every accepted operation has its specific action.");
         var added = (SortDescription)events[0].NewItems![0]!;
-        var replaced = (SortDescription)events[1].NewItems![0]!;
+        var replaced = (SortDescription)events[2].NewItems![0]!;
         var previous = (SortDescription)events[1].OldItems![0]!;
-        var removed = (SortDescription)events[2].OldItems![0]!;
+        var removed = (SortDescription)events[3].OldItems![0]!;
         Require(
             added.PropertyName == CriteriaName && previous == added && removed == replaced && replaced.PropertyName == ReplacementName,
             "Later replacement and clearing cannot rewrite captured payloads.");
         Require(
             added.IsSealed && previous.IsSealed && replaced.IsSealed && removed.IsSealed,
             "Event payload copies retain their accepted sealed state.");
-        Require(
-            events[0].NewStartingIndex == 0 && events[1].NewStartingIndex == 0 && events[1].OldStartingIndex == 0 && events[2].OldStartingIndex == 0,
-            "Insertion/replacement/removal preserve the real index.");
+        AssertCapturedIndices(events);
         _ = Expect<NotSupportedException>(() => events[0].NewItems!.Add(default(SortDescription)));
         return Task.CompletedTask;
     }
@@ -122,7 +121,7 @@ public sealed partial class SortDescriptionFoundationTests
             collection.Count == 2 && collection[0].PropertyName == ReplacementName && collection[1].PropertyName == ThirdName,
             "The outer publication cannot overwrite either newer accepted mutation.");
         Require(
-            actions.SequenceEqual([NotifyCollectionChangedAction.Add, NotifyCollectionChangedAction.Replace, NotifyCollectionChangedAction.Add]),
+            actions.SequenceEqual([NotifyCollectionChangedAction.Add, NotifyCollectionChangedAction.Remove, NotifyCollectionChangedAction.Add, NotifyCollectionChangedAction.Add]),
             "Nested events publish synchronously under the admitted policy.");
         Require(
             outer?.NewItems?[0] is SortDescription { PropertyName: CriteriaName, IsSealed: true },
@@ -138,13 +137,15 @@ public sealed partial class SortDescriptionFoundationTests
         var collection = new SortDescriptionCollection();
         var failure = new InvalidOperationException("original subscriber error");
         var laterCalls = 0;
+        var entered = false;
         ((INotifyCollectionChanged)collection).CollectionChanged += (_, e) =>
         {
-            if (e.Action != NotifyCollectionChangedAction.Add)
+            if (entered || e.Action != NotifyCollectionChangedAction.Add)
             {
                 return;
             }
 
+            entered = true;
             collection[0] = new(ReplacementName, ListSortDirection.Descending);
             throw failure;
         };
@@ -157,8 +158,8 @@ public sealed partial class SortDescriptionFoundationTests
             collection.Count == 1 && collection[0] is { PropertyName: ReplacementName, IsSealed: true },
             "The nested accepted replacement remains stored after the outer callback throws.");
         Require(
-            laterCalls == 1,
-            "The later subscriber sees the successful nested Replace and is skipped after the outer Add throws.");
+            entered && laterCalls == ReplacementNotifications,
+            "The later subscriber sees nested Remove and Add, then is skipped after the outer Add throws.");
         return Task.CompletedTask;
     }
 
@@ -208,7 +209,7 @@ public sealed partial class SortDescriptionFoundationTests
         return Task.CompletedTask;
     }
 
-    /// <summary>Empty advertises immutable capabilities across real collection clients.</summary>
+    /// <summary>Empty retains its distinct generic and nongeneric client capabilities.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
     public Task EmptyAndMutableClientCapabilitiesAgreeWithStorage()
@@ -218,8 +219,8 @@ public sealed partial class SortDescriptionFoundationTests
             ReferenceEquals(empty, SortDescriptionCollection.Empty) && empty.Count == 0,
             "The readonly field exposes one empty instance.");
         Require(
-            ((ICollection<SortDescription>)empty).IsReadOnly && ((IList)empty).IsReadOnly && ((IList)empty).IsFixedSize,
-            "Every relevant client reports Empty's immutable storage.");
+            !((ICollection<SortDescription>)empty).IsReadOnly && ((IList)empty).IsReadOnly && ((IList)empty).IsFixedSize,
+            "Empty reports generic mutable capability but nongeneric readonly and fixed-size capability.");
         var mutable = new SortDescriptionCollection();
         Require(
             !((ICollection<SortDescription>)mutable).IsReadOnly && !((IList)mutable).IsReadOnly && !((IList)mutable).IsFixedSize,
@@ -227,26 +228,27 @@ public sealed partial class SortDescriptionFoundationTests
         return Task.CompletedTask;
     }
 
-    /// <summary>Empty retains the admitted inherited BCL validation precedence without publishing.</summary>
+    /// <summary>Empty rejects supported mutations while retaining index/type validation and absent-removal behavior.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    [SuppressMessage("Style", "SST2100", Justification = "The BCL control must retain read-only array backing; an IList-targeted collection expression creates mutable backing.")]
-    public Task EmptyMutationAndValidationMatchReadonlyBclClients()
+    public Task EmptyMutationAndValidationRetainClientPrecedence()
     {
         var empty = SortDescriptionCollection.Empty;
-        var control = new Collection<SortDescription>(Array.Empty<SortDescription>());
+        var expected = EmptyClientFailures();
         var calls = 0;
         NotifyCollectionChangedEventHandler handler = (_, _) => calls++;
         ((INotifyCollectionChanged)empty).CollectionChanged += handler;
         try
         {
-            foreach (var action in ReadonlyClientActions())
+            var actions = ReadonlyClientActions();
+            Require(actions.Length == expected.Length, "Every original client operation retains a specific expected outcome.");
+            for (var index = 0; index < actions.Length; index++)
             {
+                var action = actions[index];
                 var actual = ObserveFailure(() => action(empty));
-                var expected = ObserveFailure(() => action(control));
                 Require(
-                    actual == expected && actual.Type is not null,
-                    "Every rejected operation preserves inherited BCL exception type/parameter precedence.");
+                    actual == expected[index],
+                    "Each client preserves its specific mutation, index, type or absent-removal outcome.");
             }
         }
         finally

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics.CodeAnalysis;
@@ -13,9 +14,8 @@ public class SortDescriptionCollection : Collection<SortDescription>, INotifyCol
 #nullable restore annotations
 {
     /// <summary>An empty, nonmodifiable collection of sort descriptions.</summary>
-    [SuppressMessage("Style", "SST2100", Justification = "Array.Empty supplies read-only backing storage; an IList-targeted collection expression would create mutable storage.")]
 #nullable disable annotations
-    public static readonly SortDescriptionCollection Empty = new(Array.Empty<SortDescription>());
+    public static readonly SortDescriptionCollection Empty = new EmptyCollection();
 #nullable restore annotations
 
     /// <summary>The subscribers shared by the protected and explicit interface events.</summary>
@@ -26,8 +26,8 @@ public class SortDescriptionCollection : Collection<SortDescription>, INotifyCol
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="SortDescriptionCollection"/> class with private read-only storage.</summary>
-    /// <param name="items">The empty read-only backing list.</param>
+    /// <summary>Initializes a new instance of the <see cref="SortDescriptionCollection"/> class with private storage.</summary>
+    /// <param name="items">The private backing list.</param>
     private SortDescriptionCollection(IList<SortDescription> items)
         : base(items)
     {
@@ -90,6 +90,30 @@ public class SortDescriptionCollection : Collection<SortDescription>, INotifyCol
         item.Seal();
         base.SetItem(index, item);
         var handler = _collectionChanged;
-        handler?.Invoke(this, new(NotifyCollectionChangedAction.Replace, item, previous, index));
+        handler?.Invoke(this, new(NotifyCollectionChangedAction.Remove, previous, index));
+        handler = _collectionChanged;
+        handler?.Invoke(this, new(NotifyCollectionChangedAction.Add, item, index));
+    }
+
+    /// <summary>Blocks mutation while retaining the inherited generic client capabilities and validation order.</summary>
+    private sealed class EmptyCollection : SortDescriptionCollection, IList
+    {
+        /// <summary>Initializes a new instance of the <see cref="EmptyCollection"/> class.</summary>
+        public EmptyCollection()
+            : base([])
+        {
+        }
+
+        /// <inheritdoc/>
+        bool IList.IsReadOnly => true;
+
+        /// <inheritdoc/>
+        bool IList.IsFixedSize => true;
+
+        /// <inheritdoc/>
+        protected override void InsertItem(int index, SortDescription item) => throw new NotSupportedException();
+
+        /// <inheritdoc/>
+        protected override void ClearItems() => throw new NotSupportedException();
     }
 }

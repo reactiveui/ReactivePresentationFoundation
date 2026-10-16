@@ -253,7 +253,7 @@ Portable Release publishing removes native `.pdb` files by default; managed appl
 
 [Namespace declarations and resolver services](docs/xaml-namespaces.md) provide the canonical open `NamespaceDeclaration` class and `IXamlNamespaceResolver` interface. Original WPF-reference and SDK callers pass, including real XML namespace scopes and derivation, with all 2,368 composed Linux tests passing. Constructor edge behavior was checked through public APIs of the signed official managed assembly; native Windows verification and automatic framework service production remain open.
 
-[Sort-description foundations](docs/sort-descriptions.md) provide the canonical `SortDescription` value and extensible `SortDescriptionCollection`, with stored-copy sealing, captured change notifications and read-only `Empty` behavior. Genuine-reference and SDK examples pass with all 2,368 composed Linux tests. Descriptor operations allocate zero warmed bytes; view engines that apply the criteria remain separate work.
+[Sort-description foundations](docs/sort-descriptions.md) provide the canonical value and extensible collection with stored-copy sealing. The [collection correction](docs/validation/sort-description-collection-correction/README.md) matches observed WPF replacement notifications (`Remove` then `Add`) and `Empty` client capabilities, including reentry and exception ordering. All 2,434 composed Linux tests pass. Unsubscribed replacement allocates zero warmed bytes; subscribed replacement increases from 160 to 208 bytes for the paired notifications. Collection-view engines remain separate work.
 
 ## Implemented UI features
 
