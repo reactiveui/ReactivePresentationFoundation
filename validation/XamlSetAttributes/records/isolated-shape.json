@@ -1,0 +1,334 @@
+[
+  {
+    "IsAbstract": false,
+    "IsSealed": true,
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "attributes": [
+      {
+        "arguments": [
+          {
+            "type": "System.AttributeTargets, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "value": 4
+          }
+        ],
+        "constructor": "System.Void .ctor(System.AttributeTargets)",
+        "namedArguments": [
+          {
+            "IsField": false,
+            "MemberName": "Inherited",
+            "value": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": true
+            }
+          },
+          {
+            "IsField": false,
+            "MemberName": "AllowMultiple",
+            "value": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": false
+            }
+          }
+        ],
+        "type": "System.AttributeUsageAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      }
+    ],
+    "baseType": "System.Attribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "constructors": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": ".ctor",
+        "attributes": [],
+        "declaringType": "System.Windows.Markup.XamlSetMarkupExtensionAttribute",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "xamlSetMarkupExtensionHandler",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        ],
+        "result": null
+      }
+    ],
+    "events": [],
+    "fields": [],
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "interfaces": [],
+    "methods": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": "get_XamlSetMarkupExtensionHandler",
+        "attributes": [],
+        "declaringType": "System.Windows.Markup.XamlSetMarkupExtensionAttribute",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementationFlags": "IL",
+        "parameters": [],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      }
+    ],
+    "name": "System.Windows.Markup.XamlSetMarkupExtensionAttribute",
+    "properties": [
+      {
+        "Name": "XamlSetMarkupExtensionHandler",
+        "attributes": [],
+        "flags": "None",
+        "getter": {
+          "IsAbstract": false,
+          "IsFinal": false,
+          "IsStatic": false,
+          "IsVirtual": false,
+          "Name": "get_XamlSetMarkupExtensionHandler",
+          "attributes": [],
+          "declaringType": "System.Windows.Markup.XamlSetMarkupExtensionAttribute",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "parameters": [],
+          "result": {
+            "HasDefaultValue": true,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": null,
+            "Position": -1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        },
+        "indices": [],
+        "nullable": {
+          "element": null,
+          "generic": [],
+          "read": "Unknown",
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "write": "Unknown"
+        },
+        "setter": null,
+        "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      }
+    ]
+  },
+  {
+    "IsAbstract": false,
+    "IsSealed": true,
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "attributes": [
+      {
+        "arguments": [
+          {
+            "type": "System.AttributeTargets, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "value": 4
+          }
+        ],
+        "constructor": "System.Void .ctor(System.AttributeTargets)",
+        "namedArguments": [
+          {
+            "IsField": false,
+            "MemberName": "Inherited",
+            "value": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": true
+            }
+          },
+          {
+            "IsField": false,
+            "MemberName": "AllowMultiple",
+            "value": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": false
+            }
+          }
+        ],
+        "type": "System.AttributeUsageAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      }
+    ],
+    "baseType": "System.Attribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "constructors": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": ".ctor",
+        "attributes": [],
+        "declaringType": "System.Windows.Markup.XamlSetTypeConverterAttribute",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "xamlSetTypeConverterHandler",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        ],
+        "result": null
+      }
+    ],
+    "events": [],
+    "fields": [],
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "interfaces": [],
+    "methods": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": "get_XamlSetTypeConverterHandler",
+        "attributes": [],
+        "declaringType": "System.Windows.Markup.XamlSetTypeConverterAttribute",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementationFlags": "IL",
+        "parameters": [],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      }
+    ],
+    "name": "System.Windows.Markup.XamlSetTypeConverterAttribute",
+    "properties": [
+      {
+        "Name": "XamlSetTypeConverterHandler",
+        "attributes": [],
+        "flags": "None",
+        "getter": {
+          "IsAbstract": false,
+          "IsFinal": false,
+          "IsStatic": false,
+          "IsVirtual": false,
+          "Name": "get_XamlSetTypeConverterHandler",
+          "attributes": [],
+          "declaringType": "System.Windows.Markup.XamlSetTypeConverterAttribute",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "parameters": [],
+          "result": {
+            "HasDefaultValue": true,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": null,
+            "Position": -1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        },
+        "indices": [],
+        "nullable": {
+          "element": null,
+          "generic": [],
+          "read": "Unknown",
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "write": "Unknown"
+        },
+        "setter": null,
+        "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      }
+    ]
+  }
+]

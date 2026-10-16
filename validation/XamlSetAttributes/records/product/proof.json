@@ -1,0 +1,12 @@
+{
+  "productBuild": "Root coordinated strict RPF.System.Xaml Release/net10.0 build; logs and frozen-source proof in artifacts/xaml-attributes-composed-v3",
+  "productDllSha256": "b6509d046a6b5a8c97a07905d230691cc5f19aa8a69b320791c58744d854fb20",
+  "productPdbSha256": "bd68bafceadb0b31cac06f44760fd8de220df9307785f51792f6efdf2098a9a0",
+  "callerSha256": "67ae0aea6c858e19ee38c250f087172e13c855fbd9c47cee0658a65e4775c1a1",
+  "metadata": "Exact public/protected declarations, AttributeUsage and effective NRT equal genuine 10.0.13 reference; metadata-comparison.diff is empty",
+  "runtime": "Unchanged genuine-reference-compiled caller executed both genuine managed10.0.12 oracle and actual product snapshot; runtime-comparison.diff is empty",
+  "snapshot": "Both released DLL/PDB hashes verified before copying; snapshot hashes checked unchanged after validation; focused test copies compared byte-for-byte with snapshot and hashes checked unchanged after coverage",
+  "focusedTests": { "passed": 2, "failed": 0 },
+  "changedCodeCoverage": { "coveredLines": 4, "totalLines": 4, "coveredBranches": 0, "totalBranches": 0, "minimumPercent": 98, "passed": true },
+  "scope": "Constructor/string getter storage and attribute metadata/inheritance only. No executable branches exist in these two product files. Full assembly line coverage is 1.1 percent; the whole changed-file gate is 100 percent. Genuine win-x64 managed IL ran on Linux with ReadyToRun disabled; no native WPF/parser/handler-dispatch claim."
+}

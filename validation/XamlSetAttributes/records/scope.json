@@ -1,0 +1,8 @@
+{
+  "declarationReference": "Microsoft.WindowsDesktop.App.Ref 10.0.13 net10.0/System.Xaml.dll; metadata-only inspection of the two selected types, all public/protected declarations, AttributeUsage, and effective nullability",
+  "runtimeOracle": "Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.12 System.Xaml.dll from the repository's pinned reference-extension-oracle extraction",
+  "runtimeMode": "Genuine managed IL executed on Linux with COMPlus_ReadyToRun=0; caller compiled against genuine 10.0.13 reference, not rebuilt between targets",
+  "observedBehavior": "Eight null/empty/whitespace/ordinary/qualified/embedded-NUL/Unicode/long string cases for both constructors/getters; exact string identity and repeated reads; AttributeUsage; inherited and overridden attribute names",
+  "coverage": "All executable lines of both new product files; 4/4 covered, no executable branches exist (0/0). ChangedCodeCoverage minimum 98 percent applies independently to lines and branches.",
+  "excludedClaims": "No native WPF, parsing, XAML writer handler dispatch, type conversion, markup extension invocation, or rendering claim. Attributes retain handler names only."
+}
