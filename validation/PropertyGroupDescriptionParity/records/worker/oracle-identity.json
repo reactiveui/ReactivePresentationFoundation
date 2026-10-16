@@ -1,0 +1,400 @@
+{
+  "scope": "Genuine public oracle; native-blocked path rows retained, all prebound DLL SHA/MVID/paths asserted against runtime loaded assemblies",
+  "pins": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Primitives.dll",
+      "sha256": "6dc84fc609ad226002c7ad55cd5653206f1455c77ecfc196b46a8a78996c6d9f",
+      "mvid": "f941e4b5-b626-46f4-9d14-90985f4c0e2a"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Controls.Ribbon.resources.dll",
+      "sha256": "c1ea9a10637fde8dfc07d0430d4e4b5fc130efb68a2db915ad67f7eb3028ae0f",
+      "mvid": "62b8878e-71a2-432f-a362-06016936ff69"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationClient.dll",
+      "sha256": "31091e7da6e893bd8cc116ebadee5ea1b9b4a3857341dd4ab1418829b5af1b9c",
+      "mvid": "a2593f81-28b2-4948-a76d-4510e3d23ec5"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Forms.dll",
+      "sha256": "28cbefb565c6b19998bff06ef568389c53bd2c00b2d437d1b1995f73d4aad7e4",
+      "mvid": "99d69f47-e808-4d7a-b755-dc6a58924958"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationTypes.resources.dll",
+      "sha256": "b19ef58843f735687e49770c2ddd25742d8e9ac40c5eb2cb9bf5ab855519841c",
+      "mvid": "cca3e1d7-c12d-417c-a5e3-bb801457a329"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.Aero2.dll",
+      "sha256": "3739daa957a94e83dae823a370bb2a0d44b896f94a042fd2a1e3e1bf5ba37995",
+      "mvid": "a558a85b-625e-42a0-8d40-a12e8c57ad7b"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationProvider.dll",
+      "sha256": "d96aad39d95191b6e210d8b5305c7252ff72e0e3393b3d19aabe7cdebf7fa33d",
+      "mvid": "fa636d4e-90d3-4166-8d8e-0fd731e931a6"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Presentation.dll",
+      "sha256": "478ee80691d2c8a475b75a2a311dc9620c1b67ac64df17c1239c81950afe9784",
+      "mvid": "c148a12b-0543-48cf-9572-4a3e8ec1eff8"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Xaml.resources.dll",
+      "sha256": "ab21b2d54459589bb8ac9c41931919b51b2def218644ae032740691af04ea45c",
+      "mvid": "142c1cd5-ed82-4f9b-9754-7f05b825908c"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Formats.Nrbf.dll",
+      "sha256": "12fff18b2eb13a748d49d74542e63540ecd7a66ffb46514a9c03968363a07720",
+      "mvid": "b3cd2b7c-bf0e-419b-ac77-5c59a8169679"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.Aero.dll",
+      "sha256": "6fb5b4dc53323f52b770a323ff782f7ea22f5eab31ef20f5a5a4e88a1f95ed84",
+      "mvid": "9c180b3f-4f40-46ae-a316-b234bb9023c2"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/WindowsFormsIntegration.dll",
+      "sha256": "f7f57b32db7f8ed5548c40a82293a6a34e06647243ba714653a65c5a6b1d2de9",
+      "mvid": "f78210b0-c39d-486c-9e53-81139d465d0f"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationCore.resources.dll",
+      "sha256": "ada6e14ed5109091b1bed6695ae1b4128aef2b22f10e6cdbb9663db18d46121c",
+      "mvid": "360d7059-557f-4eaa-9df8-05922d381892"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/Microsoft.VisualBasic.Forms.resources.dll",
+      "sha256": "58f4c081f6d9f5f593131102d6ed27ddb11d5313558cf6c635ca669fcd95f6d9",
+      "mvid": "730fb35b-4a11-4406-bbc5-b39dc091030b"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Security.Cryptography.Pkcs.dll",
+      "sha256": "b9e94f44acdf9d748cd79e7a5d02664a7f96c0dc098fa58ae3326bd3b874661e",
+      "mvid": "62cc5ce3-94fe-4b08-822f-d8a1e3d260e3"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.Classic.dll",
+      "sha256": "cf287bbfa5aee5da10ce6595ebaba9b1899906fb0bf932de4f6d47da30d209fe",
+      "mvid": "d3c3ebf1-b383-4402-a661-23a4a2b441a0"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationUI.dll",
+      "sha256": "9e98cd819315396fab6c1dcaf42a5caa0817d99f9b22c5febb4e4a976f80eccd",
+      "mvid": "d6b95def-fda8-41f1-9cd6-e68af62dd235"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Resources.Extensions.dll",
+      "sha256": "6a61ed68a8f54fa1db43004347674b266581ee109384559faaffcfbfa4a0553e",
+      "mvid": "80d40f79-7092-4e57-91dd-8bd57f5e2f2f"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework-SystemData.dll",
+      "sha256": "a210c3e380b897f8b967051324b601eda4815acd757ee60cbca367202710bffb",
+      "mvid": "d6a63c27-73a5-4d8b-a125-0cd6484fd09c"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationUI.resources.dll",
+      "sha256": "5988852ecdf2fe051db883dc2b7aa0cd1e1b448494ac4af2c7df32b3774753e3",
+      "mvid": "7a25522e-ca31-4545-92fe-1bf028f33c45"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.AeroLite.dll",
+      "sha256": "13a9318079a467b8daeae5dbe24a18271ca8c5834a29d1edab87142a1be24556",
+      "mvid": "93134109-fcd2-4ec1-99e3-cf1f4e2f37f7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.IO.Packaging.dll",
+      "sha256": "787feb238f47d039109c6ebdedb665efd4f443962636a5a12adf4a0cd0d440a6",
+      "mvid": "3da4dc38-4484-4bc5-98be-cf75320494e7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/DirectWriteForwarder.dll",
+      "sha256": "d12b14c20971eee7a7b2532fd8e9f0b2a6ea72137b35be7391a06d41c4600ca4",
+      "mvid": "9801004a-74da-481a-84fa-7fd2ae85a855"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Drawing.dll",
+      "sha256": "a451e50a64762b53be66ce684db7888e261405a9e63da72460c2772d73be2483",
+      "mvid": "ba5ff88f-3f79-455c-b647-e6003bacc056"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Diagnostics.PerformanceCounter.dll",
+      "sha256": "b2b1be898529665110d4f8a56088bb99e6667588a1e6796cfdbb2775289ef359",
+      "mvid": "5628a346-1a86-4a43-9914-d77003cdbd8a"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/Microsoft.Win32.SystemEvents.dll",
+      "sha256": "78eca75a0ddacdf6015f5414f9fee56a970f9f21b94b1c6a0e5dbb974ae8b48b",
+      "mvid": "0182a6bc-d0e2-4226-95df-ad3207789e15"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Security.Cryptography.ProtectedData.dll",
+      "sha256": "64b138ec078e4313c08fd3ea46e54e2e51fdcd84ece938fcb4685d08547f84d6",
+      "mvid": "1c48ee13-441e-4b1b-892c-592a6118a047"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationProvider.resources.dll",
+      "sha256": "a71ae88c299ea4422fb226f02c6fd182674278e4657fb8f8a7ec50a460033b4e",
+      "mvid": "683daebe-f04e-476c-b5e6-decf46d137db"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Security.Cryptography.Xml.dll",
+      "sha256": "d2d7c9bd3bb10b0f8ff7df689f83cb34f9574c5ad4887de85b768d3d826b07d5",
+      "mvid": "4e373a99-fcf3-463e-8144-a19cd40b9873"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Forms.Design.Editors.dll",
+      "sha256": "68cc0922bb12f17870f70fd559bd6e412da672a06fb0232b97bc12f5468c8966",
+      "mvid": "fa17fc6a-c7fb-4e5e-b742-94bc8d138535"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Forms.Design.dll",
+      "sha256": "4dc904431a32c5368b00708c6162f56c937ac2cdd7facfdec1d169b66ae8277d",
+      "mvid": "2a1fd639-9d3f-4123-ad12-973066d06cde"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/Microsoft.Win32.Registry.AccessControl.dll",
+      "sha256": "521c91df5d6274066f353a0276ca648c2f006a5458a85691b7502ee3c637d257",
+      "mvid": "cddad609-7aff-4954-8db3-1fad3d3b6da3"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Drawing.Common.dll",
+      "sha256": "2e4785b9ce61bb16c90b9be94894e61ae8672afdc137f1b0f4e64c1de8bd1639",
+      "mvid": "f68ed8b9-fbb2-4d20-a066-7e3040510a84"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationClient.resources.dll",
+      "sha256": "441d3468a4ca8abcc106378eb8240366875761cbda7c33ff823ca6908f040b4b",
+      "mvid": "c1136fe9-4cc3-47ec-bad9-0a83e0b997ce"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.resources.dll",
+      "sha256": "05a9549ff56f7887bd2bfadaf314245d62350ab76beec45eb873a53346c49d35",
+      "mvid": "9e58e33e-c943-4b65-8442-f6c398738d4c"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.Fluent.dll",
+      "sha256": "fc46d8f490efc3fef3b12f64097ceacb20466ced8d26270eaf8610b81d4cfc18",
+      "mvid": "1ec9af3e-dcc8-4388-bc59-758bb8df45d5"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Design.dll",
+      "sha256": "e1a59a96224708e66c0bbe8af5b44ffeecd42d2c2d1a430860033d358940a778",
+      "mvid": "2ffe7a27-0ab0-47c5-8c7a-353d5dcc00f7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationCore.dll",
+      "sha256": "a0ce98a232c65ed2b9f9af58b39359a6016066afd62e85ecfd745da202f0b01b",
+      "mvid": "4fccf047-3c3d-43a3-aa9e-e7c2f44ce373"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Diagnostics.EventLog.dll",
+      "sha256": "d79e654cf2b016e605d68911a70e52b9406d9d3fdbd416b8480400a4f3c90662",
+      "mvid": "6279c6ad-27bd-4054-b2cb-edc0fa1a566b"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/ReachFramework.resources.dll",
+      "sha256": "9d3675928aa4c4cc0c54648fad288b297cc1ab3db69226eae26fc505442b3aad",
+      "mvid": "2be231b4-12b6-421d-b036-cd9f035cf0dc"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Forms.resources.dll",
+      "sha256": "bcbbafc8314cc2bbb65d4853e19b699a9297e31d55d78cf499e485f560c01a47",
+      "mvid": "e0fc3855-9221-46ed-ac74-09c34f5774e1"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/Accessibility.dll",
+      "sha256": "8a445cfd0d566a0bfbebd30ba3cd1bab449c73f22f40dc4aba499bf96a2f0850",
+      "mvid": "8473acc9-49e6-485f-8e33-79bc190cfb36"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Extensions.dll",
+      "sha256": "265c3db543caa843d108d9cd4679908900ca5df9958e989462ae65ae18ed8b90",
+      "mvid": "bd5ec14f-f99c-42d0-b3e7-6e42439972e4"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Private.Windows.GdiPlus.dll",
+      "sha256": "59efe4aecd13b14d210af5d5c3c372b67fe39e862485f9d5a8d213096741e5f7",
+      "mvid": "01ec0c7c-2812-4bc1-8043-c17121a78bc1"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Input.Manipulations.resources.dll",
+      "sha256": "76c12f352b8b138caf1a2814e242b85f41a94f7e7a2b79636af31115715e8ff0",
+      "mvid": "12ab364f-892e-4b9d-be29-39383c1b4765"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Forms.Design.resources.dll",
+      "sha256": "0994e3c3f74912661445fff135c96cd46b4cc116a5f35f398cb10dee4a9ca219",
+      "mvid": "889d58b0-40b3-4c83-98f4-e22819742c8e"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Xaml.dll",
+      "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+      "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/WindowsBase.resources.dll",
+      "sha256": "ba902f85700491188588d21f790d33371e2c8281c951bbaeb579bc765b51fb6a",
+      "mvid": "35989102-60ae-4352-bead-134c3c2e7d2d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/WindowsBase.dll",
+      "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+      "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.Luna.dll",
+      "sha256": "e18b36a8146093b4eb7f107be391c712f24e20f9a540f74003f4fdfa188c0337",
+      "mvid": "1193405c-1a72-4e56-8711-8c65b2035e92"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationClientSideProviders.resources.dll",
+      "sha256": "c45a8d5816d3518faf9bea36f0611f0bebc7abefb8de2662ca107c828c9dfc80",
+      "mvid": "63decd10-a042-4f91-bdfa-f8c6e6e40651"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Private.Windows.Core.dll",
+      "sha256": "1af707e6489ebe4847651b2820c858b77fe2c08995831678b4c631aea23e9978",
+      "mvid": "9cbde4e9-6723-4b93-8a1a-691e9d7ad859"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.DirectoryServices.dll",
+      "sha256": "2ababf530412e5034079a2ddf70bece0889ba9c77fa0a4ac1a2d64e7105369ef",
+      "mvid": "f1187957-cb31-4a06-8894-fb43ad435b75"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Controls.Ribbon.dll",
+      "sha256": "892f63a39fbc2894bb92458b8541d96e0f53813991684b11d51263bfc60088fa",
+      "mvid": "1135ac34-5eb0-4c33-97c1-57488911806f"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework-SystemXmlLinq.dll",
+      "sha256": "2302db05ecc1fe43c3bdc34385203f691b46fcb72b679fc710840ccbc0c7b322",
+      "mvid": "6a7c57a7-d1a6-4d5a-b406-df97e2ea6a75"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Security.Permissions.dll",
+      "sha256": "61bc8e050d610a808bec07e3179f6a07d3bb195f87a5a70fce2f6cdf96a9dc02",
+      "mvid": "c74fa39c-0884-4a5c-9567-922ec82a5eef"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/WindowsFormsIntegration.resources.dll",
+      "sha256": "f07219bcad3aefece23b91ec3107c2845de9afcb805c7bd74710ebd33913e1db",
+      "mvid": "e5a45be3-e390-44a5-8d3b-913b0bcf8ec3"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/Microsoft.VisualBasic.Forms.dll",
+      "sha256": "ab4be826f49cbb92cbc1ba549ec52b85d42b40bcf2382e540ad75259bd2e01be",
+      "mvid": "d60959a3-5b09-41be-ab18-28906b760b09"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Printing.dll",
+      "sha256": "54cd222b1782fb7e78d45ed8ee099f0e41551d8037591d63f59472a3faf4e073",
+      "mvid": "6bdbb89c-1f59-4005-a6b1-cd62d65375c7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+      "sha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+      "mvid": "1448376b-42a6-4f5a-a823-636433cb698d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Configuration.ConfigurationManager.dll",
+      "sha256": "a5a7e65996c3b6900f3254d23fe263fee25dc1d7466c26eb8e6e4e2ce3d29512",
+      "mvid": "c4635a3c-b281-49ca-ba18-f3ca2a9bc5c0"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Forms.Primitives.dll",
+      "sha256": "3eca2d3db1960ee9b2a86fb40489a185f51be55e722584f667a631e6a7ef82e1",
+      "mvid": "9d4ef302-8097-474a-97c3-554c034bacca"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationClientSideProviders.dll",
+      "sha256": "6c07621fb93bc4dbd4277ee00009ed2b58c958bf206e2fe69dd91f4d5fb2e1ba",
+      "mvid": "203a01e0-5d99-4123-9c26-df79f410b640"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.Royale.dll",
+      "sha256": "967ad6d0e927071992089104ce064adc7f626dfb40ec719c5c617dd4cbc843aa",
+      "mvid": "65d83222-b032-4177-823f-dee1e9fcc757"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Input.Manipulations.dll",
+      "sha256": "f5382c746f519157a90306b0dac265bf6c00179c4f3117ff9b76c35556c574e7",
+      "mvid": "6d15e6db-4e7b-4013-9317-6d3f569d8802"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/ReachFramework.dll",
+      "sha256": "0e4c8abafd26d0fe4abea03423b8c9374a1ab043099f365fe71723ce5e1205d2",
+      "mvid": "99e0d2f2-4c9a-41ea-86b4-71f803523f9a"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Windows.Forms.Primitives.resources.dll",
+      "sha256": "1743d23e99baf949f5f2eefc49b7efd9c2b7c1790d877c980a556cc19a307144",
+      "mvid": "4e879ae7-fdf0-4a4f-b0bd-e83b392eea0d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/UIAutomationTypes.dll",
+      "sha256": "226184a3b5bfa558efc073ec00645e915c73f5f2850bf52e52a12b8ed2144ead",
+      "mvid": "88a193c9-3c06-4896-a4a2-11e8f392ae4a"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Drawing.Design.dll",
+      "sha256": "42c5a0055e328b59d9dcbf3d547e187c4c88921bfdb812f1a53c55f76041840b",
+      "mvid": "2003f424-a33b-41a8-8103-2096760d6b6b"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.CodeDom.dll",
+      "sha256": "cb14dde18ee24339133094e40c8b6853819b1a0995558e4e820596e95c9c972d",
+      "mvid": "ca63853b-99e9-4602-91c9-377bf16f24ee"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/Microsoft.VisualBasic.dll",
+      "sha256": "5d2b577ef50f89fa08d5e45b25092ef9e0d9dd0f0f45713a5c6a549f08cc1b64",
+      "mvid": "e218378d-2a5b-4f0a-9ba8-f54de062664e"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework-SystemCore.dll",
+      "sha256": "9786d5093a4bd639be043f44202c1c28d4cb452b8ff0d58f4abafc45a23f13b4",
+      "mvid": "b1a3bec9-5ea0-4eed-aa65-2c6513f65fff"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/System.Diagnostics.EventLog.Messages.dll",
+      "sha256": "8f3def30d41d85e2bd87b2d2e7542d49d625f0b4d96a6dc9b03e0f49bd59b8ef",
+      "mvid": "66249566-b649-4e8e-b3be-8f3daf9075ae"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework-SystemDrawing.dll",
+      "sha256": "ac43b0a5147aadf4d7d7af2778697d2fdb5c3142258e4ae7516c016a77358f32",
+      "mvid": "142fb720-07af-4dd8-a573-7652e13bc071"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework-SystemXml.dll",
+      "sha256": "077d445816dacc7ba0c50ae87985c58b73a8ff0132ace636006d70fbbe4e8281",
+      "mvid": "91f7e4c8-5d96-41ef-8bdf-b08cd52aba37"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/PropertyGroupDescriptionParity/Genuine/bin/Release/net10.0/PropertyGroupDescriptionParity.Genuine.dll",
+      "sha256": "ca90cae85f7c82a8ba195166fdc3be755916425b487ec69e89bf86b3fb2d558a",
+      "mvid": "92e2b666-9cd3-4097-a4e6-eaf7ed6df547"
+    }
+  ],
+  "loaded": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/PropertyGroupDescriptionParity/Genuine/bin/Release/net10.0/PropertyGroupDescriptionParity.Genuine.dll",
+      "mvid": "92e2b666-9cd3-4097-a4e6-eaf7ed6df547"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+      "mvid": "1448376b-42a6-4f5a-a823-636433cb698d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/WindowsBase.dll",
+      "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496"
+    }
+  ],
+  "count": 57
+}

@@ -1,0 +1,502 @@
+{
+  "file": "/workspace/ReactivePresentationFoundation/validation/PropertyGroupDescriptionParity/Preflight/bin/Release/net10.0/PropertyGroupDescriptionParity.SourcePreflight.dll",
+  "sha256": "4115ff72055f23b4c8cd0500099b71cf47c5ce50feb1dfd9e95551dfe6eef5b7",
+  "rows": [
+    {
+      "type": "System.Windows.Data.PropertyGroupDescription",
+      "owner": "PropertyGroupDescriptionParity.SourcePreflight",
+      "Attributes": 1048577,
+      "baseType": "System.ComponentModel.GroupDescription",
+      "interfaces": [
+        "System.ComponentModel.INotifyPropertyChanged"
+      ],
+      "attributes": [],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "parameters": [
+            {
+              "Name": "propertyName",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "parameters": [
+            {
+              "Name": "propertyName",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "converter",
+              "type": "System.Windows.Data.IValueConverter",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "parameters": [
+            {
+              "Name": "propertyName",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "converter",
+              "type": "System.Windows.Data.IValueConverter",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "stringComparison",
+              "type": "System.StringComparison",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_CompareNameAscending",
+          "Attributes": 2198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.IComparer",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_CompareNameDescending",
+          "Attributes": 2198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Collections.IComparer",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_PropertyName",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_PropertyName",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "get_Converter",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.Data.IValueConverter",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_Converter",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.Windows.Data.IValueConverter",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "get_StringComparison",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.StringComparison",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_StringComparison",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.StringComparison",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "GroupNameFromItem",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Object",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "item",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "level",
+              "type": "System.Int32",
+              "Attributes": 0,
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "culture",
+              "type": "System.Globalization.CultureInfo",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "NamesMatch",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "groupName",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "itemName",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "properties": [
+        {
+          "Name": "CompareNameAscending",
+          "type": "System.Collections.IComparer",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "CompareNameDescending",
+          "type": "System.Collections.IComparer",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "PropertyName",
+          "type": "System.String",
+          "attributes": [
+            {
+              "type": "System.ComponentModel.DefaultValueAttribute",
+              "signature": "System.Void .ctor(System.String)",
+              "constructor": [
+                {
+                  "type": "System.String",
+                  "value": null
+                }
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Converter",
+          "type": "System.Windows.Data.IValueConverter",
+          "attributes": [
+            {
+              "type": "System.ComponentModel.DefaultValueAttribute",
+              "signature": "System.Void .ctor(System.String)",
+              "constructor": [
+                {
+                  "type": "System.String",
+                  "value": null
+                }
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "StringComparison",
+          "type": "System.StringComparison",
+          "attributes": [
+            {
+              "type": "System.ComponentModel.DefaultValueAttribute",
+              "signature": "System.Void .ctor(System.Object)",
+              "constructor": [
+                {
+                  "type": "System.StringComparison",
+                  "value": 4
+                }
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "scope": "Public/protected metadata only; no method bodies read or Microsoft code execution."
+}

@@ -1,0 +1,35 @@
+{
+  "scope": "Separately labelled public MIT WPF v10.0.0 source guidance supplement. No Microsoft native runtime equivalence claimed for the sixteen genuine native-blocked rows.",
+  "license": {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT",
+    "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+    "file": "wpf-LICENSE.txt"
+  },
+  "files": [
+    {
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Data/PropertyGroupDescription.cs",
+      "sha256": "50f47852bf9a9d0b66dbea3ec1b0db292f477d7ef631ea4418afd38bfa5d93c1",
+      "file": "source-guidance/PropertyGroupDescription.cs.gz"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Data/PropertyPathWorker.cs",
+      "sha256": "a189b29457f2c2ff0f9d883c9cf9a72d70af6bb696cc7421d175d8222b1e7cdc",
+      "file": "source-guidance/PropertyPathWorker.cs.gz"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/SystemXmlHelper.cs",
+      "sha256": "8ced6272c63b23b20c82f3d913221537aa6cfbe4f493fd43e80b45c27e394b18",
+      "file": "source-guidance/SystemXmlHelper.cs.gz"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/Extensions/PresentationFramework-SystemXml/SystemXmlExtension.cs",
+      "sha256": "aded815cec863e366e75c3e0aa81af17babe15012314f128feae698a2ef2f4bc",
+      "file": "source-guidance/SystemXmlExtension.cs.gz"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/Shared/MS/Internal/CriticalExceptions.cs",
+      "sha256": "183d08c8e7a0ac97acdd9939977ffa05b0330bb64b82310c98aa937147d7790a",
+      "file": "source-guidance/CriticalExceptions.cs.gz"
+    }
+  ]
+}

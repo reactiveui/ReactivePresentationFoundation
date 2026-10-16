@@ -1,0 +1,64 @@
+{
+  "scope": "Worker acceptance only. Root independent review and rerun remain separate.",
+  "source": "src/RPF.PresentationFramework/Data/PropertyGroupDescription.cs",
+  "sourceSha256": "039db469facfbe27f805a0eb456fd39e86b41fa8ee96c17ca943be1f7de22d09",
+  "focusedTests": {
+    "passed": 3,
+    "total": 3
+  },
+  "canonicalMetadata": {
+    "declaredRows": 19,
+    "constructors": 4,
+    "methods": 10,
+    "properties": 5,
+    "fullContract": "PASS"
+  },
+  "genuine": {
+    "rows": 57,
+    "matched": 41,
+    "nativeBlockedRetained": 16
+  },
+  "sourceGuidance": {
+    "pathRows": 26,
+    "scopeFile": "path-scope.json",
+    "provenanceFile": "source-guidance-provenance.json"
+  },
+  "coverage": {
+    "reportSha256": "0A72EF0B6F75484689E2F0A2996A3E294972BCFF205E756BCEBAAF35EF8DE888",
+    "lines": {
+      "covered": 99,
+      "total": 99,
+      "percent": 100
+    },
+    "branches": {
+      "covered": 70,
+      "total": 70,
+      "percent": 100
+    },
+    "unfiltered": true,
+    "wholeNewFile": true,
+    "merged": false
+  },
+  "restoration": {
+    "passed": true,
+    "manifestUnchanged": true,
+    "sameFileSet": true,
+    "recursiveFiles": 145
+  },
+  "runtimeBindings": [
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/pf-foundations-composed-v42/actor/PresentationFramework.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/property-group-description-worker-v42b/runner/PresentationFramework.dll",
+      "sha256": "54762b53d91ddefd86d19b8c0cbb14cf941a6de1f94cf5d65a44d2e6deedefdf",
+      "mvid": "d4bc8986-2dcc-438a-832a-b0525a0a3205"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/property-group-description-worker-v42b/canonical-caller/PropertyGroupDescriptionParity.Genuine.dll",
+      "runtime": "/workspace/ReactivePresentationFoundation/artifacts/property-group-description-worker-v42b/runner/PropertyGroupDescriptionParity.Genuine.dll",
+      "sha256": "ca90cae85f7c82a8ba195166fdc3be755916425b487ec69e89bf86b3fb2d558a",
+      "mvid": "92e2b666-9cd3-4097-a4e6-eaf7ed6df547"
+    }
+  ],
+  "rootRerun": "bash validation/PropertyGroupDescriptionParity/run-focused.sh artifacts/pf-foundations-composed-v42/actor artifacts/property-group-description-root-v42 validation/PropertyGroupDescriptionParity/records/root-v42",
+  "preservedFailedAttempt": "actual-v42/focused-build.txt (fixture compile diagnostics, repaired without product edits)"
+}
