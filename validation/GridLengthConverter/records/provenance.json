@@ -1,0 +1,28 @@
+{
+  "scope": "Only public canonical metadata/XML and genuine managed public converter/constructor/TypeDescriptor calls; no implementation bodies, private field reads, or source substitutes for final product verification.",
+  "canonicalVersion": "10.0.13",
+  "managedRuntimeVersion": "10.0.12",
+  "readyToRunDisabled": true,
+  "canonical": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+    "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+  },
+  "genuineActor": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+    "sha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+    "mvid": "1448376b-42a6-4f5a-a823-636433cb698d"
+  },
+  "publicMatrixRows": 798,
+  "unchangedReferenceCaller": {
+    "actor": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+    "actorHash": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+    "actorMvid": "1448376b-42a6-4f5a-a823-636433cb698d",
+    "caller": "/workspace/ReactivePresentationFoundation/validation/GridLengthConverter/GenuineCaller/bin/Debug/net10.0/GridLengthReferenceCaller.dll",
+    "callerHash": "4c3a068e796ea2170901296cfa04561d8ba938edea70f06e712aea23c330438c",
+    "result": "240|1,5*|Auto|Void .ctor(Double, System.Windows.GridUnitType)"
+  },
+  "changedSourceScope": [
+    "src/RPF.PresentationFramework/GridLengthConverter.cs"
+  ],
+  "gridLengthIntegrationOwner": "validation/GridLengthValueParity"
+}

@@ -1,0 +1,596 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "GridLengthSource",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "blobHex": "0100070100000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "blobHex": "01000c43687269732050756c6d616e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "blobHex": "01000544656275670000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "blobHex": "010007302e312e302e300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "blobHex": "01003c302e312e302d707265766965772e302e3335302b393331616361663930653264663864383132626234643863313039303234396637356630623330610000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "blobHex": "010010477269644c656e677468536f757263650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "type": "System.Windows.GridLengthConverter",
+      "assembly": "GridLengthSource",
+      "path": "/workspace/ReactivePresentationFoundation/validation/GridLengthConverter/Source/bin/Debug/net10.0/GridLengthSource.dll",
+      "sha256": "6c731e467c732619dc4e21da8bf87811600640ed80290712bf882a51c9083945",
+      "baseType": "System.ComponentModel.TypeConverter",
+      "metadataFlags": "Public, BeforeFieldInit",
+      "attributes": [],
+      "constants": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20020212411245",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "typeDescriptorContext",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "sourceType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "CanConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20020212411245",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "typeDescriptorContext",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20031c124112511c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 3,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "typeDescriptorContext",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "cultureInfo",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "source",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20041c124112511c1245",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 4,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "typeDescriptorContext",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "cultureInfo",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "200001",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.GridLength",
+      "assembly": "GridLengthSource",
+      "path": "/workspace/ReactivePresentationFoundation/validation/GridLengthConverter/Source/bin/Debug/net10.0/GridLengthSource.dll",
+      "sha256": "6c731e467c732619dc4e21da8bf87811600640ed80290712bf882a51c9083945",
+      "baseType": "System.ValueType",
+      "metadataFlags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+      "attributes": [
+        {
+          "name": "System.ComponentModel.TypeConverterAttribute",
+          "blobHex": "01002253797374656d2e57696e646f77732e477269644c656e677468436f6e7665727465720000",
+          "usage": null
+        }
+      ],
+      "constants": [],
+      "properties": [
+        {
+          "name": "Auto",
+          "signature": "0800110c",
+          "attributes": [],
+          "getter": {
+            "name": "get_Auto",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "signature": "0000110c",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Value",
+          "signature": "28000d",
+          "attributes": [],
+          "getter": {
+            "name": "get_Value",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "20000d",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "GridUnitType",
+          "signature": "28001110",
+          "attributes": [],
+          "getter": {
+            "name": "get_GridUnitType",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "20001110",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "IsAbsolute",
+          "signature": "280002",
+          "attributes": [],
+          "getter": {
+            "name": "get_IsAbsolute",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "200002",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "IsAuto",
+          "signature": "280002",
+          "attributes": [],
+          "getter": {
+            "name": "get_IsAuto",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "200002",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "IsStar",
+          "signature": "280002",
+          "attributes": [],
+          "getter": {
+            "name": "get_IsStar",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "200002",
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        }
+      ],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "2001010d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Double"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "pixels",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "2002010d1110",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "Double",
+              "System.Windows.GridUnitType"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "type",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Auto",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "0000110c",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.GridLength",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Value",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "20000d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Double",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_GridUnitType",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "20001110",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.GridUnitType",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_IsAbsolute",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "200002",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_IsAuto",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "200002",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_IsStar",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "200002",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "op_Equality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "000202110c110c",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.GridLength",
+              "System.Windows.GridLength"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "gl1",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "gl2",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_Inequality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "000202110c110c",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.GridLength",
+              "System.Windows.GridLength"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "gl1",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "gl2",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "signature": "200102110c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.GridLength"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "gridLength",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "2001021c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "oCompare",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "GetHashCode",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200008",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20000e",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    }
+  ]
+}
