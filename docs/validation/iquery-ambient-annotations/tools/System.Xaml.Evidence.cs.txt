@@ -1,0 +1,53 @@
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+var before=Snapshot(Path.GetFullPath(args[0]));
+var after=Snapshot(Path.GetFullPath(args[1]));
+var original=JsonSerializer.SerializeToNode(before)!;var candidate=JsonSerializer.SerializeToNode(after)!;
+var rawChanges=new List<string>();
+Compare(original,candidate,"",rawChanges);
+var expected=new HashSet<string>(["/Types/System.Windows.Markup.IQueryAmbient/Attributes","/Types/System.Windows.Markup.IQueryAmbient/Methods/IsAmbientPropertyAvailable`0(System.String)/Parameters/0/Read","/Types/System.Windows.Markup.IQueryAmbient/Methods/IsAmbientPropertyAvailable`0(System.String)/Parameters/0/Write"]);
+Console.WriteLine(JsonSerializer.Serialize(new{scope="Every declared public/private System.Xaml type, callable/constructor/accessor, field/event/property, complete attribute payload, NRT positions and raw RPF executable IL/local/exception bytes. Assembly build identity recorded separately, not normalized into declaration equality.",before,after,rawChanges,onlyExpectedNullableChanges=rawChanges.Count==3&&rawChanges.All(expected.Contains)},new JsonSerializerOptions{WriteIndented=true}));
+return rawChanges.Count==3&&rawChanges.All(expected.Contains)?0:1;
+static object Snapshot(string directory)
+{
+ var context=new PrivateContext(directory);var assembly=context.LoadFromAssemblyPath(Path.Combine(directory,"System.Xaml.dll"));var nullable=new NullabilityInfoContext();
+ var types=new SortedDictionary<string,object>(StringComparer.Ordinal);
+ foreach(var type in assembly.GetTypes().OrderBy(t=>t.FullName,StringComparer.Ordinal))
+ {
+  var methods=new SortedDictionary<string,object>(StringComparer.Ordinal);
+  foreach(var method in type.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly).Cast<MethodBase>().Concat(type.GetConstructors(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly)))
+  {
+   var key=method.Name+"`"+(method.IsGenericMethod?method.GetGenericArguments().Length:0)+"("+string.Join(",",method.GetParameters().Select(p=>p.ParameterType.ToString()))+")";
+   methods.Add(key,new{Flags=method.Attributes.ToString(),ImplementationFlags=method.GetMethodImplementationFlags().ToString(),Attributes=Attrs(method.GetCustomAttributesData()),Returns=method is MethodInfo info?Position(info.ReturnParameter,nullable):null,Parameters=method.GetParameters().Select(p=>Position(p,nullable)).ToArray(),Generics=method.GetGenericArgumentsSafe().Select(g=>new{g.Name,Flags=g.GenericParameterAttributes.ToString(),Constraints=g.GetGenericParameterConstraints().Select(t=>t.ToString()).ToArray(),Attributes=Attrs(g.GetCustomAttributesData())}).ToArray(),Body=Body(method)});
+  }
+  types.Add(type.FullName!,new{Flags=type.Attributes.ToString(),BaseType=type.BaseType?.ToString(),Interfaces=type.GetInterfaces().Select(i=>i.ToString()).Order().ToArray(),Attributes=Attrs(type.GetCustomAttributesData()),Methods=methods,Fields=type.GetFields(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly).Select(f=>new{f.Name,Type=f.FieldType.ToString(),Flags=f.Attributes.ToString(),Attributes=Attrs(f.GetCustomAttributesData()),Read=nullable.Create(f).ReadState.ToString(),Write=nullable.Create(f).WriteState.ToString(),Required=f.GetRequiredCustomModifiers().Select(t=>t.ToString()).ToArray(),Optional=f.GetOptionalCustomModifiers().Select(t=>t.ToString()).ToArray()}).ToArray(),Properties=type.GetProperties(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly).Select(p=>new{p.Name,Type=p.PropertyType.ToString(),Flags=p.Attributes.ToString(),Attributes=Attrs(p.GetCustomAttributesData()),Read=nullable.Create(p).ReadState.ToString(),Write=nullable.Create(p).WriteState.ToString(),Parameters=p.GetIndexParameters().Select(p=>Position(p,nullable)).ToArray()}).ToArray(),Events=type.GetEvents(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly).Select(e=>new{e.Name,Type=e.EventHandlerType?.ToString(),Flags=e.Attributes.ToString(),Attributes=Attrs(e.GetCustomAttributesData())}).ToArray()});
+ }
+ return new{Types=types};
+}
+static object Position(ParameterInfo p,NullabilityInfoContext nullable)=>new{p.Name,Type=p.ParameterType.ToString(),Flags=p.Attributes.ToString(),p.IsOptional,p.HasDefaultValue,Default=p.HasDefaultValue?p.RawDefaultValue?.ToString():null,Attributes=Attrs(p.GetCustomAttributesData()),Read=nullable.Create(p).ReadState.ToString(),Write=nullable.Create(p).WriteState.ToString(),Required=p.GetRequiredCustomModifiers().Select(t=>t.ToString()).ToArray(),Optional=p.GetOptionalCustomModifiers().Select(t=>t.ToString()).ToArray()};
+static object? Body(MethodBase method)
+{
+ var body=method.GetMethodBody();if(body is null)return null;
+ return new{IL=Convert.ToHexStringLower(body.GetILAsByteArray()!),body.InitLocals,body.MaxStackSize,Locals=body.LocalVariables.Select(l=>new{Type=l.LocalType.ToString(),l.LocalIndex,l.IsPinned}).ToArray(),Exceptions=body.ExceptionHandlingClauses.Select(e=>new{Flags=e.Flags.ToString(),e.TryOffset,e.TryLength,e.HandlerOffset,e.HandlerLength,CatchType=e.Flags==ExceptionHandlingClauseOptions.Clause?e.CatchType?.ToString():null,FilterOffset=e.Flags==ExceptionHandlingClauseOptions.Filter?e.FilterOffset:0}).ToArray()};
+}
+static string[] Attrs(IList<CustomAttributeData> attributes)=>attributes.Select(a=>a.AttributeType.FullName+"("+string.Join(",",a.ConstructorArguments.Select(Value))+")["+string.Join(",",a.NamedArguments.Select(v=>v.MemberName+"="+Value(v.TypedValue)))+"]").ToArray();
+static string Value(CustomAttributeTypedArgument value)=>value.Value is IEnumerable<CustomAttributeTypedArgument> array?"["+string.Join(",",array.Select(Value))+"]":value.ArgumentType+":"+value.Value;
+static void Compare(JsonNode? before,JsonNode? after,string path,List<string> changes)
+{
+ if(JsonNode.DeepEquals(before,after))return;
+ if(path.EndsWith("/Attributes",StringComparison.Ordinal)){changes.Add(path);return;}
+ if(before is JsonObject oldObject&&after is JsonObject newObject){foreach(var name in oldObject.Select(p=>p.Key).Union(newObject.Select(p=>p.Key)))Compare(oldObject[name],newObject[name],path+"/"+name,changes);return;}
+ if(before is JsonArray oldArray&&after is JsonArray newArray&&oldArray.Count==newArray.Count){for(var i=0;i<oldArray.Count;i++)Compare(oldArray[i],newArray[i],path+"/"+i,changes);return;}
+ changes.Add(path);
+}
+internal sealed class PrivateContext(string directory):AssemblyLoadContext("iquery-metadata-only",true)
+{
+ protected override Assembly? Load(AssemblyName name){var path=Path.Combine(directory,name.Name+".dll");return File.Exists(path)?LoadFromAssemblyPath(path):null;}
+}
+internal static class Extensions
+{
+ internal static Type[] GetGenericArgumentsSafe(this MethodBase method)=>method.IsGenericMethod?method.GetGenericArguments():[];
+}

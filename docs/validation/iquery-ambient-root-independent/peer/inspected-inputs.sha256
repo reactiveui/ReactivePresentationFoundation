@@ -1,0 +1,5 @@
+050011922e67980f382ce984d20433f7c938e0ea7be34e352138c00699a4b84b  src/RPF.System.Xaml/Markup/IQueryAmbient.cs
+ab0b89a638bcd64887beb781791c662ee463d798cc5176c33eba55abbdddafd0  artifacts/iquery-ambient-annotations/interface.patch
+3048119fc6da97a0253c994abaa5d9f3ac03b3f49b56846f894a2b6c9a01903b  artifacts/iquery-ambient-annotations/final/contracts/full-PF-proof.json
+23e65debff867333b1ac5d47f4717758304987e810e633aa92b280e0003e5750  artifacts/iquery-ambient-annotations/final/contracts/exact-IQueryAmbient.json
+f2961410f76e6fd7cd316f1da406e8e1e157d0832be9ee868cfb2c1e1908e673  artifacts/iquery-ambient-annotations/final/contracts/exact-IQueryAmbient-comparison.json

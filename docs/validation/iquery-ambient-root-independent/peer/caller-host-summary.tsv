@@ -1,0 +1,4 @@
+before	Genuine	31	0	/tmp/rpf-api-workers/iquery-ambient-annotations/artifacts/iquery-ambient-annotations/final/bridge/fixtures/Genuine-Operations-before-host/observation.json
+before	SDK	31	0	/tmp/rpf-api-workers/iquery-ambient-annotations/artifacts/iquery-ambient-annotations/final/bridge/fixtures/SDK-Operations-before-host/observation.json
+after	Genuine	31	0	/tmp/rpf-api-workers/iquery-ambient-annotations/artifacts/iquery-ambient-annotations/final/bridge/fixtures/Genuine-Operations-after-host/observation.json
+after	SDK	31	0	/tmp/rpf-api-workers/iquery-ambient-annotations/artifacts/iquery-ambient-annotations/final/bridge/fixtures/SDK-Operations-after-host/observation.json

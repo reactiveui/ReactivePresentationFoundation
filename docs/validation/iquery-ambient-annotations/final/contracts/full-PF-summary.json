@@ -1,0 +1,9 @@
+{
+  "scope": "Every declared public/private PresentationFramework type, callable/constructor/accessor, field/event/property, complete attribute payload, NRT positions and raw RPF executable IL/local/exception bytes. Assembly build identity recorded separately, not normalized into declaration equality.",
+  "rawChanges": [],
+  "existingDeclarationsAndILUnchanged": true,
+  "typeCount": 336,
+  "methodCount": 3848,
+  "bodyCount": 3737,
+  "fieldCount": 1494
+}

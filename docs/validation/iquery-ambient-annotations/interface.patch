@@ -1,0 +1,17 @@
+diff --git a/src/RPF.System.Xaml/Markup/IQueryAmbient.cs b/src/RPF.System.Xaml/Markup/IQueryAmbient.cs
+index 8e982d15..419c9435 100644
+--- a/src/RPF.System.Xaml/Markup/IQueryAmbient.cs
++++ b/src/RPF.System.Xaml/Markup/IQueryAmbient.cs
+@@ -4,6 +4,7 @@
+ namespace System.Windows.Markup;
+ 
+ /// <summary>Queries whether a named property supplies ambient values in the current scope.</summary>
++#nullable disable annotations
+ public interface IQueryAmbient
+ {
+     /// <summary>Queries whether the named property supplies ambient values in the current scope.</summary>
+@@ -11,3 +12,4 @@ public interface IQueryAmbient
+     /// <returns>Whether that property is available as an ambient scope.</returns>
+     bool IsAmbientPropertyAvailable(string propertyName);
+ }
++#nullable restore annotations

@@ -263,6 +263,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 
 [Nullable WPF extension contracts](docs/nullable-wpf-contracts.md) allow existing factories, markup extensions, metadata overrides, visual overrides and service implementations to retain their source with nullable warnings treated as errors. Selected canonical declarations preserve WPF's nullable-oblivious metadata while runtime checks and implementation analysis remain active.
 
+[Ambient-service calls](docs/iquery-ambient-contract.md) preserve WPF's nullable-oblivious `IQueryAmbient` parameter, so existing nullable forwarding code compiles unchanged with warnings treated as errors. Method bodies, fields and resource-query behavior are unchanged; the composed Linux regression suite passes 2,099 tests. Broader ambient XAML services remain separate work.
+
 [DispatcherObject contracts](docs/dispatcher-object-contracts.md) preserve its abstract base, protected constructor and nonvirtual access methods, and align the Dispatcher getter's nullable and editor metadata with WPF. Ordinary derived WPF source and reference-compiled callers remain unchanged; construction, threading and instance storage are preserved.
 
 [Dependency-object call contracts](docs/dependency-object-call-contracts.md) preserve WPF's `dp:`, `key:` and `value:` named arguments through the existing framework specializations. Ordinary WPF source compiles unchanged; earlier RPF-specific `dependencyProperty:` calls should use the canonical `dp:` name when rebuilt.

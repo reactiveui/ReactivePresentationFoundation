@@ -1,0 +1,13 @@
+Forwarding-Genuine.exit	0
+Forwarding-SourceSdk-after.exit	0
+Forwarding-SourceSdk-before.exit	1
+Genuine-Operations-after-host.exit	0
+Genuine-Operations-before-host.exit	0
+Implementations-Genuine.exit	0
+Implementations-SourceSdk-after.exit	0
+Implementations-SourceSdk-before.exit	0
+Operations-Genuine.exit	0
+Operations-SourceSdk-after.exit	0
+Operations-SourceSdk-before.exit	0
+SDK-Operations-after-host.exit	0
+SDK-Operations-before-host.exit	0
