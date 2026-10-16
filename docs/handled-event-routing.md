@@ -36,8 +36,9 @@ that element's skipped hook; subsequent elements use the current value.
 
 ## Stable registrations during a raise
 
-The complete route and every element's handler list are captured before the
-first callback. Attaching or detaching elements, adding handlers or removing
+The complete route and every element's class and instance handler lists are
+captured before the first callback. Class registrations are snapshotted per
+element; concurrent publication is not globally atomic across the route. Attaching or detaching elements, adding handlers or removing
 handlers during delivery does not change that active snapshot. A subsequent
 raise, including a nested raise, captures the then-current tree and registrations.
 
@@ -61,8 +62,9 @@ three-parameter overload on `IInputElement`.
 The same unchanged caller compiled against the genuine reference assemblies
 executes against RPF and verifies handled observation and removal. This is
 candidate execution plus public metadata evidence, not an official WPF runtime
-behavior comparison. Native input/device behavior, mixed content routes and
-class-event registration are separate work.
+behavior comparison. Native input/device behavior and mixed content routes remain separate work.
+Class-event registration was outside this original evidence capture; current
+[class-handler APIs and delivery](class-event-handlers.md) have separate evidence.
 
 See the [validation record](../validation/HandledEventRouting/README.md) for the
 seven focused tests, final Release coverage and pinned build provenance.

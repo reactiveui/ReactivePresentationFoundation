@@ -63,8 +63,10 @@ preservation by `AddOwner`, and `ToString()` returning the name. The unchanged
 caller compiled against genuine reference assemblies executes against RPF,
 including handler registration, raising and removal. This is public-contract
 and candidate-execution evidence; official WPF runtime execution was unavailable
-on the Linux host. Class-handler APIs/dispatch and generated event registration
-remain future work.
+on the Linux host. Class-handler APIs/dispatch were outside this original
+registry capture; see the separately validated current
+[class-handler APIs and delivery](class-event-handlers.md). Generated event
+registration remains future work.
 
 See the [validation record](../validation/RoutedEventRegistry/README.md) for
 coverage, provenance and reproduction commands, and
