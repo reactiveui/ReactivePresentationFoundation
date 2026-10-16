@@ -4,7 +4,7 @@ This record documents the root validation of `System.Windows.Data.XmlNamespaceMa
 
 ## Result
 
-- The runnable genuine managed corpus contains 409 exact parity cases: 358 original cases and 51 additional inheritance cases. The complete 422-row corpus also retains 13 official `PresentationCore` native interface-dispatch failures as blocked outcomes; those are not counted as genuine equalities. Two actual override integration assertions exercise protected-hook equivalents.
+- The runnable genuine managed corpus contains 409 exact parity cases: 358 original cases and 51 additional inheritance cases. The complete 422-row corpus also retains 13 official `PresentationCore` native interface-dispatch failures as blocked outcomes; those are not counted as genuine equalities. Eleven blocked interface cases are checked against genuine protected-hook outcomes; two additional assertions check actual override dispatch.
 - Four focused tests passed. They cover the canonical public caller, inheritance behavior, selected metadata, and runtime identity. The genuine reference is the managed public oracle; the identity receipt confirms that the pinned oracle and canonical caller assemblies were the assemblies loaded at runtime.
 - The full public/protected metadata comparison passed with constructor-aware signatures, parameter names, flags and nullable metadata. Internal `IAddChildInternal` metadata and actual `PresentationCore` ownership were checked separately. The marker PE/PDB audit found zero methods and zero executable sequence points, so coverage is not applicable to that declaration-only marker.
 - The collection source passed its focused coverage gate: 50/50 executable lines and 26/26 branches (100%).
