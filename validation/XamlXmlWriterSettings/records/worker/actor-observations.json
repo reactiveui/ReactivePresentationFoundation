@@ -1,0 +1,135 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "callerSha256": "891471c3f1df3efc6d4fe20e34b27c824f4f783c894954673c4985965f5d17e3",
+  "rows": [
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "default",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "default-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "set",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "set-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": true,
+      "name": "set",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": true,
+      "name": "set-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": true,
+      "CloseOutput": false,
+      "name": "set",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": true,
+      "CloseOutput": false,
+      "name": "set-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": true,
+      "CloseOutput": true,
+      "name": "set",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": true,
+      "CloseOutput": true,
+      "name": "set-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "reset",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "fresh-after-mutating-other",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": true,
+      "CloseOutput": true,
+      "name": "derived",
+      "type": "Calls+DerivedSettings"
+    },
+    {
+      "AssumeValidInput": true,
+      "CloseOutput": true,
+      "name": "derived-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "distinct": true,
+      "marker": null,
+      "name": "copy-derived-state",
+      "sharedItems": false
+    },
+    {
+      "AssumeValidInput": true,
+      "CloseOutput": true,
+      "name": "copy-after-mutating-source",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "copy-after-mutating-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "AssumeValidInput": false,
+      "CloseOutput": false,
+      "name": "source-after-mutating-copy",
+      "type": "System.Xaml.XamlXmlWriterSettings"
+    },
+    {
+      "Marker": "derived",
+      "derivedBaseCopyType": "System.Xaml.XamlWriterSettings",
+      "name": "base-copy",
+      "nullType": "System.Xaml.XamlWriterSettings",
+      "type": "System.Xaml.XamlWriterSettings"
+    },
+    {
+      "assignable": true,
+      "baseType": "System.Xaml.XamlWriterSettings",
+      "distinct": true,
+      "name": "identity"
+    },
+    {
+      "error": "System.NullReferenceException",
+      "name": "null-property"
+    },
+    {
+      "error": "System.NullReferenceException",
+      "name": "null-copy"
+    }
+  ]
+}

@@ -1,0 +1,467 @@
+{
+  "scope": "Selected public reference metadata only; no Microsoft method bodies or target execution.",
+  "reference": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/xaml-xml-writer-settings-composed-v7/actor/System.Xaml.dll",
+    "sha256": "c50a40c88ca2c8f5a40caf2b5d703f4be4f7ac8e42eda9eca11da7012b6f56e5"
+  },
+  "contractSha256": "b40be9bf7b70cceb443532f6fe27c39fdc9b940b53508964ee88aa53502240a4",
+  "types": [
+    {
+      "name": "System.Xaml.XamlXmlWriterSettings",
+      "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "flags": "Public, BeforeFieldInit",
+      "IsAbstract": false,
+      "IsSealed": false,
+      "baseType": "System.Xaml.XamlWriterSettings, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "interfaces": [],
+      "attributes": [],
+      "fields": [],
+      "events": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "declaringType": "System.Xaml.XamlXmlWriterSettings",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": null,
+          "parameters": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_AssumeValidInput",
+          "declaringType": "System.Xaml.XamlXmlWriterSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "set_AssumeValidInput",
+          "declaringType": "System.Xaml.XamlXmlWriterSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "get_CloseOutput",
+          "declaringType": "System.Xaml.XamlXmlWriterSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "set_CloseOutput",
+          "declaringType": "System.Xaml.XamlXmlWriterSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "Copy",
+          "declaringType": "System.Xaml.XamlXmlWriterSettings",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Xaml.XamlXmlWriterSettings, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Xaml.XamlXmlWriterSettings, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "AssumeValidInput",
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_AssumeValidInput",
+            "declaringType": "System.Xaml.XamlXmlWriterSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": {
+            "Name": "set_AssumeValidInput",
+            "declaringType": "System.Xaml.XamlXmlWriterSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "IsByRef": false,
+                "IsIn": false,
+                "IsOut": false,
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "flags": "None",
+                "nullable": {
+                  "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": [],
+                "requiredModifiers": [],
+                "optionalModifiers": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "CloseOutput",
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_CloseOutput",
+            "declaringType": "System.Xaml.XamlXmlWriterSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": {
+            "Name": "set_CloseOutput",
+            "declaringType": "System.Xaml.XamlXmlWriterSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "IsByRef": false,
+                "IsIn": false,
+                "IsOut": false,
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "flags": "None",
+                "nullable": {
+                  "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": [],
+                "requiredModifiers": [],
+                "optionalModifiers": []
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

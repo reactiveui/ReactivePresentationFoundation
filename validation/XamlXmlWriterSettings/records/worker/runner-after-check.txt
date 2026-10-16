@@ -1,0 +1,2 @@
+/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterSettings/FocusedTests/bin/Release/net10.0/System.Xaml.dll: OK
+/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterSettings/FocusedTests/bin/Release/net10.0/System.Xaml.pdb: OK
