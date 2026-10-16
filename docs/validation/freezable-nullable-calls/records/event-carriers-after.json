@@ -1,0 +1,115 @@
+[
+  {
+    "guard": {
+      "path": "/tmp/rpf-api-workers/freezable-nullable-calls/artifacts/freezable-nullable-calls/products-after/RPF.WindowsBase.dll",
+      "sha256": "5f3638aefbb0bb5184dd371750a1cca5f27035e59562f3752fc4e6a408f00239"
+    },
+    "ownerNullableCarrierAttributes": [],
+    "events": [
+      {
+        "Name": "Changed",
+        "type": "System.EventHandler",
+        "attributes": "None",
+        "customAttributes": []
+      }
+    ],
+    "members": [
+      {
+        "name": "add_Changed",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "customAttributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      },
+      {
+        "name": "remove_Changed",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "customAttributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      }
+    ]
+  }
+]

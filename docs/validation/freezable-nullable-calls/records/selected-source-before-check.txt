@@ -1,0 +1,2 @@
+src/RPF.WindowsBase/Freezable.cs: OK
+src/RPF.WindowsBase/Freezable.GraphOperations.cs: OK

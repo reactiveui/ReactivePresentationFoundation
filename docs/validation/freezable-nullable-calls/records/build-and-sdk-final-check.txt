@@ -1,0 +1,8 @@
+Directory.Build.props: OK
+Directory.Build.targets: OK
+Directory.Packages.props: OK
+global.json: OK
+.editorconfig: OK
+build/WpfAssemblyIdentity.props: OK
+src/RPF.Sdk/Sdk/Sdk.props: OK
+src/RPF.Sdk/Sdk/Sdk.targets: OK

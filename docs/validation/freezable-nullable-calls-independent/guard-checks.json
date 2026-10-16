@@ -1,0 +1,192 @@
+[
+  {
+    "ledger": "artifacts/freezable-nullable-calls/actor-RPF.Presentation.Tests.sha256",
+    "entries": 40,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/actor-RPF.WindowsBase.Tests.sha256",
+    "entries": 35,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/build-and-sdk-inputs.sha256",
+    "entries": 8,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/frozen-callers.sha256",
+    "entries": 7,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/generated-source.sha256",
+    "entries": 3,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/new-files.sha256",
+    "entries": 95,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/original-declarations.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/presentation-test-source.sha256",
+    "entries": 208,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/producer-after.sha256",
+    "entries": 535,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/producer-before.sha256",
+    "entries": 535,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/products-after.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/products-before.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/reference-inputs.sha256",
+    "entries": 3,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/selected-source-after.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/selected-source.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/test-reports.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/tool-sources.sha256",
+    "entries": 10,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/unchanged-producer.sha256",
+    "entries": 534,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/freezable-nullable-calls/windowsbase-test-source.sha256",
+    "entries": 32,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/files.sha256",
+    "entries": 76,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/actor-RPF.Presentation.Tests.sha256",
+    "entries": 40,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/actor-RPF.WindowsBase.Tests.sha256",
+    "entries": 35,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/build-and-sdk-inputs.sha256",
+    "entries": 8,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/frozen-callers.sha256",
+    "entries": 7,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/generated-source.sha256",
+    "entries": 3,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/original-declarations.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/presentation-test-source.sha256",
+    "entries": 208,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/producer-after.sha256",
+    "entries": 535,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/producer-before.sha256",
+    "entries": 535,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/products-after.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/products-before.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/reference-inputs.sha256",
+    "entries": 3,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/selected-source-after.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/selected-source.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/test-reports.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/tool-sources.sha256",
+    "entries": 10,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/unchanged-producer.sha256",
+    "entries": 534,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/freezable-nullable-calls/records/windowsbase-test-source.sha256",
+    "entries": 32,
+    "failures": []
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "scope": "RPF implementation IL only; Freezable and every nested type (all methods and constructors), symbolic metadata operands, locals and exception regions; no Microsoft method bodies",
+  "beforeEntries": 121,
+  "afterEntries": 121,
+  "changed": [],
+  "added": [],
+  "unchanged": true
+}

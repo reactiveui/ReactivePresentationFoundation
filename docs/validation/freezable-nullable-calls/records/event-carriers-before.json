@@ -1,0 +1,130 @@
+[
+  {
+    "guard": {
+      "path": "/tmp/rpf-api-workers/freezable-nullable-calls/artifacts/freezable-nullable-calls/products-before/RPF.WindowsBase.dll",
+      "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867"
+    },
+    "ownerNullableCarrierAttributes": [
+      {
+        "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+        "arguments": [
+          "(Byte)1"
+        ],
+        "namedArguments": []
+      },
+      {
+        "type": "System.Runtime.CompilerServices.NullableAttribute",
+        "arguments": [
+          "(Byte)0"
+        ],
+        "namedArguments": []
+      }
+    ],
+    "events": [
+      {
+        "Name": "Changed",
+        "type": "System.EventHandler",
+        "attributes": "None",
+        "customAttributes": []
+      }
+    ],
+    "members": [
+      {
+        "name": "add_Changed",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "customAttributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      },
+      {
+        "name": "remove_Changed",
+        "attributes": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "customAttributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Void",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "attributes": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.EventHandler",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          }
+        ]
+      }
+    ]
+  }
+]

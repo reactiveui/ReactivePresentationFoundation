@@ -38,7 +38,9 @@ public abstract partial class Freezable : DependencyObject
     }
 
     /// <summary>Occurs when this object or one of its owned Freezable descendants changes.</summary>
+#nullable disable annotations
     public event EventHandler Changed
+#nullable restore annotations
     {
         add
         {
@@ -70,19 +72,31 @@ public abstract partial class Freezable : DependencyObject
 
     /// <summary>Creates a mutable deep copy of base local property values.</summary>
     /// <returns>A new mutable object with the same runtime type.</returns>
-    public Freezable Clone() => RunClone(CloneKind.Base);
+#nullable disable annotations
+    public Freezable Clone()
+#nullable restore annotations
+        => RunClone(CloneKind.Base);
 
     /// <summary>Creates a mutable deep copy of current effective property values.</summary>
     /// <returns>A new mutable object with the same runtime type.</returns>
-    public Freezable CloneCurrentValue() => RunClone(CloneKind.Current);
+#nullable disable annotations
+    public Freezable CloneCurrentValue()
+#nullable restore annotations
+        => RunClone(CloneKind.Current);
 
     /// <summary>Creates a frozen deep copy of base values, sharing frozen descendants.</summary>
     /// <returns>The frozen copy.</returns>
-    public Freezable GetAsFrozen() => RunClone(CloneKind.FrozenBase);
+#nullable disable annotations
+    public Freezable GetAsFrozen()
+#nullable restore annotations
+        => RunClone(CloneKind.FrozenBase);
 
     /// <summary>Creates a frozen deep copy of current values, sharing frozen descendants.</summary>
     /// <returns>The frozen copy.</returns>
-    public Freezable GetCurrentValueAsFrozen() => RunClone(CloneKind.FrozenCurrent);
+#nullable disable annotations
+    public Freezable GetCurrentValueAsFrozen()
+#nullable restore annotations
+        => RunClone(CloneKind.FrozenCurrent);
 
     /// <summary>Publishes an immutable snapshot for the entire reachable Freezable graph.</summary>
     /// <exception cref="InvalidOperationException">The graph cannot be frozen or is already being modified by a graph operation.</exception>
@@ -146,7 +160,9 @@ public abstract partial class Freezable : DependencyObject
     /// <param name="freezable">The child, or null.</param>
     /// <param name="isChecking">Whether only feasibility is checked.</param>
     /// <returns>Whether the operation succeeds.</returns>
-    protected internal static bool Freeze(Freezable? freezable, bool isChecking)
+#nullable disable annotations
+    protected internal static bool Freeze(Freezable freezable, bool isChecking)
+#nullable restore annotations
     {
         if (freezable?.IsFrozen != false)
         {
@@ -158,7 +174,9 @@ public abstract partial class Freezable : DependencyObject
 
     /// <summary>Creates an instance through the derived object's factory.</summary>
     /// <returns>A fresh mutable object with this runtime type.</returns>
+#nullable disable annotations
     protected Freezable CreateInstance()
+#nullable restore annotations
     {
         ReadPreamble();
         var instance = CreateInstanceCore();
@@ -179,19 +197,31 @@ public abstract partial class Freezable : DependencyObject
 
     /// <summary>Copies base values into this instance.</summary>
     /// <param name="sourceFreezable">The source object.</param>
-    protected virtual void CloneCore(Freezable sourceFreezable) => CopyProperties(sourceFreezable, CloneKind.Base);
+#nullable disable annotations
+    protected virtual void CloneCore(Freezable sourceFreezable)
+#nullable restore annotations
+        => CopyProperties(sourceFreezable, CloneKind.Base);
 
     /// <summary>Copies current effective values into this instance.</summary>
     /// <param name="sourceFreezable">The source object.</param>
-    protected virtual void CloneCurrentValueCore(Freezable sourceFreezable) => CopyProperties(sourceFreezable, CloneKind.Current);
+#nullable disable annotations
+    protected virtual void CloneCurrentValueCore(Freezable sourceFreezable)
+#nullable restore annotations
+        => CopyProperties(sourceFreezable, CloneKind.Current);
 
     /// <summary>Copies base values, reusing frozen descendants.</summary>
     /// <param name="sourceFreezable">The source object.</param>
-    protected virtual void GetAsFrozenCore(Freezable sourceFreezable) => CopyProperties(sourceFreezable, CloneKind.FrozenBase);
+#nullable disable annotations
+    protected virtual void GetAsFrozenCore(Freezable sourceFreezable)
+#nullable restore annotations
+        => CopyProperties(sourceFreezable, CloneKind.FrozenBase);
 
     /// <summary>Copies current values, reusing frozen descendants.</summary>
     /// <param name="sourceFreezable">The source object.</param>
-    protected virtual void GetCurrentValueAsFrozenCore(Freezable sourceFreezable) => CopyProperties(sourceFreezable, CloneKind.FrozenCurrent);
+#nullable disable annotations
+    protected virtual void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+#nullable restore annotations
+        => CopyProperties(sourceFreezable, CloneKind.FrozenCurrent);
 
     /// <summary>Checks or prepares the descendants for freezing.</summary>
     /// <param name="isChecking">Whether only feasibility is checked.</param>
@@ -206,14 +236,19 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Reconciles context pointers for a modified CLR child field.</summary>
     /// <param name="oldValue">The former child.</param>
     /// <param name="newValue">The current child.</param>
-    protected void OnFreezablePropertyChanged(DependencyObject? oldValue, DependencyObject? newValue) =>
+#nullable disable annotations
+    protected void OnFreezablePropertyChanged(DependencyObject oldValue, DependencyObject newValue)
+#nullable restore annotations
+        =>
         OnFreezablePropertyChanged(oldValue, newValue, null);
 
     /// <summary>Reconciles context pointers for a modified owned field.</summary>
     /// <param name="oldValue">The former child.</param>
     /// <param name="newValue">The current child.</param>
     /// <param name="property">The optional associated property identity.</param>
-    protected void OnFreezablePropertyChanged(DependencyObject? oldValue, DependencyObject? newValue, DependencyProperty? property)
+#nullable disable annotations
+    protected void OnFreezablePropertyChanged(DependencyObject oldValue, DependencyObject newValue, DependencyProperty property)
+#nullable restore annotations
     {
         WritePreamble();
         newValue?.VerifyAccess();

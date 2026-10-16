@@ -1,0 +1,336 @@
+[
+  {
+    "name": "System.Windows.Freezable",
+    "expectedMethods": 31,
+    "actualMethods": 31,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [],
+    "shapeDifferences": [],
+    "nullablePositions": 17,
+    "nullable": [
+      {
+        "position": "members:Clone()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:CloneCore(System.Windows.Freezable)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:CloneCurrentValue()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:CloneCurrentValueCore(System.Windows.Freezable)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:CreateInstance()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Freeze(System.Windows.Freezable,System.Boolean)/parameters/0",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:GetAsFrozen()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:GetAsFrozenCore(System.Windows.Freezable)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:GetCurrentValueAsFrozen()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:GetCurrentValueAsFrozenCore(System.Windows.Freezable)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OnFreezablePropertyChanged(System.Windows.DependencyObject,System.Windows.DependencyObject)/parameters/0",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OnFreezablePropertyChanged(System.Windows.DependencyObject,System.Windows.DependencyObject)/parameters/1",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OnFreezablePropertyChanged(System.Windows.DependencyObject,System.Windows.DependencyObject,System.Windows.DependencyProperty)/parameters/0",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OnFreezablePropertyChanged(System.Windows.DependencyObject,System.Windows.DependencyObject,System.Windows.DependencyProperty)/parameters/1",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OnFreezablePropertyChanged(System.Windows.DependencyObject,System.Windows.DependencyObject,System.Windows.DependencyProperty)/parameters/2",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:add_Changed(System.EventHandler)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:remove_Changed(System.EventHandler)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      }
+    ],
+    "rawAttributeDifferences": [
+      {
+        "position": "members:CreateInstanceCore()",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:Freeze(System.Windows.Freezable,System.Boolean)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:GetValue(System.Windows.DependencyProperty)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:OnFreezablePropertyChanged(System.Windows.DependencyObject,System.Windows.DependencyObject)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:OnFreezablePropertyChanged(System.Windows.DependencyObject,System.Windows.DependencyObject,System.Windows.DependencyProperty)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      }
+    ]
+  }
+]

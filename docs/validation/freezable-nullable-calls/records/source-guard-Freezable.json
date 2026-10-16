@@ -1,0 +1,11 @@
+{
+  "scope": "Existing RPF bodies and initializers plus all field declaration tokens; no Microsoft source bodies",
+  "beforeEntries": 48,
+  "afterEntries": 48,
+  "changed": [],
+  "added": [],
+  "beforeFields": 8,
+  "afterFields": 8,
+  "fieldsUnchanged": true,
+  "unchanged": true
+}

@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/freezable-nullable-root/presentation-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-freezable-nullable-root/presentation-runtime/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1512
+  failed: 0
+  succeeded: 1512
+  skipped: 0
+  duration: 7s 185ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/freezable-nullable-root/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx
+
