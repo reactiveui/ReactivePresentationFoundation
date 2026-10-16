@@ -1,0 +1,73 @@
+{
+  "scope": "Public reference declarations, attributes and signatures only; no target method body reads",
+  "input": "/tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/current/products-after/System.Xaml.dll",
+  "sha256": "1ac432ed3984a416685c4e2a98bfc8065c0d27cdbad07dc5aeab6067c6842ccb",
+  "snapshot": {
+    "type": "System.Windows.Markup.ConstructorArgumentAttribute",
+    "assembly": "System.Xaml",
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "baseType": "System.Attribute",
+    "interfaces": [],
+    "attributes": [
+      "System.AttributeUsageAttribute((System.AttributeTargets)128)[AllowMultiple = False,Inherited = False]"
+    ],
+    "constructors": [
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "parameters": [
+          {
+            "Name": "argumentName",
+            "type": "System.String",
+            "flags": "None",
+            "read": "Unknown",
+            "write": "Unknown",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "Name": "get_ArgumentName",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.String",
+          "flags": "None",
+          "read": "Unknown",
+          "write": "Unknown",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "attributes": []
+        },
+        "parameters": []
+      }
+    ],
+    "properties": [
+      {
+        "Name": "ArgumentName",
+        "type": "System.String",
+        "flags": "None",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": [],
+        "getter": "Public, HideBySig, SpecialName",
+        "setter": null
+      }
+    ]
+  },
+  "rawTypeAttributeBlobs": [
+    {
+      "constructorKind": "MemberReference",
+      "blobHex": "010080000000020054020d416c6c6f774d756c7469706c6500540209496e6865726974656400"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+artifacts/constructor-argument-attribute-plan/new-files.txt: OK
+artifacts/constructor-argument-attribute-plan/new-files.sha256: OK
+artifacts/constructor-argument-attribute-plan/curated.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/products.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/new-feature-source.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/published-selected-source.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/published-WB-tests.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/caller-source.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/fresh-WB-actor.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/tools.sha256: OK
+artifacts/constructor-argument-attribute-plan/current/fixtures-final/borrowed-host.sha256: OK
+/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-worker-final/runtime-final.sha256: OK
+/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-worker-xml/proof.json: OK

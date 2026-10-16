@@ -1,0 +1,2 @@
+error CS0579
+error CS0592

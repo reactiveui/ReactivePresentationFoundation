@@ -1,0 +1,2 @@
+src/RPF.System.Xaml/Markup/ConstructorArgumentAttribute.cs: OK
+tests/RPF.WindowsBase.Tests/ConstructorArgumentAttributeTests.cs: OK

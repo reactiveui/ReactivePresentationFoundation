@@ -29,6 +29,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [API inheritance and extensibility](docs/api-extensibility.md)
 - [Value serializers and application contexts](docs/guides/value-serializers.md)
 - [DateTime serialization](docs/guides/date-time-serialization.md)
+- [Constructor argument metadata](docs/constructor-arguments.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -263,6 +264,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 [Value serializers](docs/guides/value-serializers.md) provide the canonical extensible `ValueSerializer` base and `IValueSerializerContext`, with attribute/context discovery, declared converter adapters and string handling. Two C# examples, unchanged WPF-compiled callers and actual SDK callers pass alongside 2,067 local Linux regression tests. Named serializers, complete factory selection and automatic XAML integration remain separate work; native Windows/macOS behavior is unverified.
 
 [DateTime serialization](docs/guides/date-time-serialization.md) adds the inheritable `DateTimeValueSerializer`, its four overridable methods and factory discovery. The C# sample preserves full timestamp precision and Kind. All 2,110 composed Linux tests pass, including bounded thread and lifetime checks; genuine WPF-reference and actual SDK callers also pass in UTC and New York. Warm discovery and capability checks allocate 0 B in measured cases. Parsing follows the documented public BCL policy, including offset normalization and daylight-saving limits; native WPF lexical behavior and other named serializers remain unverified or incomplete.
+
+[Constructor argument metadata](docs/constructor-arguments.md) supplies WPF's sealed `ConstructorArgumentAttribute`, exact property-usage restrictions and nullable-oblivious constructor/getter. Reflection and TypeDescriptor consumers work with unchanged WPF-reference and actual SDK callers. All 2,116 composed Linux tests pass; warmed construction measures 24 B and the getter 0 B. Constructor-based XAML serialization remains separate work.
 
 [Nullable WPF extension contracts](docs/nullable-wpf-contracts.md) allow existing factories, markup extensions, metadata overrides, visual overrides and service implementations to retain their source with nullable warnings treated as errors. Selected canonical declarations preserve WPF's nullable-oblivious metadata while runtime checks and implementation analysis remain active.
 

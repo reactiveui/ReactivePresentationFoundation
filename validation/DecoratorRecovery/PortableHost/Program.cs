@@ -12,9 +12,15 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
-        if (args.Length != 4)
+        if (args.Length is not (4 or 5))
         {
-            throw new ArgumentException("Supply fixture, entry type, method and a new output directory.", nameof(args));
+            throw new ArgumentException("Supply fixture, entry type, method, a new output directory and an optional required assembly name.", nameof(args));
+        }
+
+        var requiredOwner = args.Length == 5 ? args[4] : "PresentationFramework";
+        if (requiredOwner is not ("PresentationFramework" or "PresentationCore" or "System.Xaml" or "WindowsBase" or "RPF.WindowsBase" or "RPF.Core"))
+        {
+            throw new ArgumentException("The required assembly must be a supported framework family.", nameof(args));
         }
 
         var fixture = Path.GetFullPath(args[0]);
@@ -28,6 +34,8 @@ internal static class Program
         var before = Hash(fixture);
         var expectedFramework = Path.Combine(Path.GetDirectoryName(fixture)!, "PresentationFramework.dll");
         var expectedFrameworkHash = Hash(expectedFramework);
+        var expectedRequiredOwner = Path.Combine(Path.GetDirectoryName(fixture)!, requiredOwner + ".dll");
+        var expectedRequiredOwnerHash = requiredOwner == "PresentationFramework" ? expectedFrameworkHash : Hash(expectedRequiredOwner);
         int? marker = null;
         object? failure = null;
         var observedActors = new List<ActorReceipt>();
@@ -48,7 +56,8 @@ internal static class Program
 
         var after = Hash(fixture);
         var actualPrivateFramework = observedActors.Any(actor => actor.Name == "PresentationFramework" && !actor.IsDefaultContext && actor.Path == expectedFramework && actor.Sha256 == expectedFrameworkHash);
-        var passed = failure is null && marker == 31 && before == after && observerFailures.Count == 0 && actualPrivateFramework;
+        var actualPrivateRequiredOwner = observedActors.Any(actor => actor.Name == requiredOwner && !actor.IsDefaultContext && actor.Path == expectedRequiredOwner && actor.Sha256 == expectedRequiredOwnerHash);
+        var passed = failure is null && marker == 31 && before == after && observerFailures.Count == 0 && actualPrivateRequiredOwner;
         var postRunActors = AssemblyLoadContext.All.SelectMany(context => context.Assemblies.Select(assembly => new { context, assembly }))
             .Where(actor => IsActor(actor.assembly.GetName().Name))
             .Select(actor => new
@@ -72,6 +81,10 @@ internal static class Program
             expectedFramework,
             expectedFrameworkHash,
             actualPrivateFramework,
+            requiredOwner,
+            expectedRequiredOwner,
+            expectedRequiredOwnerHash,
+            actualPrivateRequiredOwner,
             observedActorsDuringRun = observedActors,
             observerFailures,
             postRunActors,

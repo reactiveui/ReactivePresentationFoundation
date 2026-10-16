@@ -1,0 +1,12 @@
+011e37c74191f24e8aa740ecd1e6a69612561dc00d8a5175433ec754af9ba188  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/FINAL-READY.sha256
+0ce3f1bbd46da3bae50c10353dfaf6a7ac95232cf90d07122ea8fd0a7e197a77  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/new-files.sha256
+5a79beb701af1bb2964971328f34ff05061809bc33803e4ae67aaad4786950ff  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/curated.sha256
+5f02d7b2b77cb3b2f1f2a01cbd0f01b32fe73ccae63981172a76db42ebe52750  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/current/products.sha256
+5babb26f639cdab6fb171c41db7b60897c4347c96c9c5e90e504ee15dcc0dd4b  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/reference.json
+0cdd9bf7a9b03df91f8e2d48a28dc55974e572e6540b0e7ece9e5fb398290b63  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/current/candidate-metadata.json
+039551c6b63ba306ff5dfb59902d70f792f6a4dd44e3f33b284bb74675837541  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/current/fixtures-final/allocations.json
+794afa2e8841538e3082269a21513ae7536d5e5b4e15062cc896ab779fc870de  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/current/fixtures-final/Genuine-host/observation.json
+a255d05815e133d895bff74213aacd3638ea1a504c3a772c518a3c3eea8508e1  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/current/fixtures-final/SDK-host/observation.json
+cad2a6b261b7e035c6cb5139661ad1aad11af65ac8969274fe905be4e723bd21  /tmp/rpf-api-workers/constructor-argument-attribute-plan/artifacts/constructor-argument-attribute-plan/current/fixtures-final/borrowed-host.sha256
+c673cc5fb7aec76ba959f0ffdb8081d3c6eb83ad78dfc5797a9e490d54b34d45  /tmp/rpf-api-workers/constructor-argument-attribute-plan/tests/RPF.WindowsBase.Tests/ConstructorArgumentAttributeTests.cs
+12ffca3f589fcf8904df58b254cc5a0971ae024877a3634c8c8357f7614d535d  /tmp/rpf-api-workers/constructor-argument-attribute-plan/src/RPF.System.Xaml/Markup/ConstructorArgumentAttribute.cs
