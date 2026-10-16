@@ -1,0 +1,16 @@
+{
+  "scope": "Genuine pure managed public oracle; prebound DLL SHA/MVID/paths asserted against runtime loaded assemblies",
+  "pins": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+      "sha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+      "mvid": "1448376b-42a6-4f5a-a823-636433cb698d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/xml-namespace-mapping-root-v20/canonical-caller/XmlNamespaceMappingParity.Genuine.dll",
+      "sha256": "5aa1833cba1cfa5f075abdc6506fb135ed02b93f3f36aa89c6ec14859774da5c",
+      "mvid": "edcba3a7-f26f-4500-a9ed-912410f7c1a0"
+    }
+  ],
+  "count": 865
+}

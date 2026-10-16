@@ -1,0 +1,362 @@
+{
+  "file": "/workspace/ReactivePresentationFoundation/artifacts/pf-foundations-composed-v20/actor/PresentationFramework.dll",
+  "sha256": "40e62df7b2ce84b593201ac6d1a66c42fbf43d0a76165133ef9d5f0189c74fc4",
+  "rows": [
+    {
+      "type": "System.Windows.Data.XmlNamespaceMapping",
+      "owner": "PresentationFramework",
+      "Attributes": 1048577,
+      "baseType": "System.Object",
+      "interfaces": [
+        "System.ComponentModel.ISupportInitialize"
+      ],
+      "attributes": [],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "parameters": [
+            {
+              "Name": "prefix",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "uri",
+              "type": "System.Uri",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_Prefix",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_Prefix",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.String",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "get_Uri",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Uri",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_Uri",
+          "Attributes": 2182,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.Uri",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "op_Equality",
+          "Attributes": 2198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "mappingA",
+              "type": "System.Windows.Data.XmlNamespaceMapping",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "mappingB",
+              "type": "System.Windows.Data.XmlNamespaceMapping",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "op_Inequality",
+          "Attributes": 2198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "mappingA",
+              "type": "System.Windows.Data.XmlNamespaceMapping",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "mappingB",
+              "type": "System.Windows.Data.XmlNamespaceMapping",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "Equals",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "obj",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "GetHashCode",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Int32",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [
+        {
+          "Name": "System.ComponentModel.ISupportInitialize.BeginInit",
+          "Attributes": 481,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "System.ComponentModel.ISupportInitialize.EndInit",
+          "Attributes": 481,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "Prefix",
+          "type": "System.String",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Uri",
+          "type": "System.Uri",
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "scope": "Public/protected metadata only; no method bodies read or Microsoft code execution."
+}
