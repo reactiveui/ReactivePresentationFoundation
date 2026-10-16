@@ -1,0 +1,56 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/validation/ContentWrapperAttributeParity/records/actual-worker-v34-coverage.cobertura.xml",
+  "reportSha256": "8495B0CFC9849402B22D449FB82C95F4EC8995C1F43F8621D81EF8A297500301",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 5,
+    "total": 5,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 4,
+    "total": 4,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/ContentWrapperAttribute.cs",
+      "sourceSha256": "A52879AAA5D136F72C0B73F0715313364246FD93277F1871E21B94AB53DA40F8",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 16,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 19,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 22,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 27,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 31,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        }
+      ]
+    }
+  ]
+}
