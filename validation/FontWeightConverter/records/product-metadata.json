@@ -1,0 +1,470 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "PresentationCore",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816150726573656e746174696f6e4672616d65776f726b2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100815b5250462e4d656469612e54657374732c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "blobHex": "01000c43687269732050756c6d616e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "blobHex": "010007302e312e302e300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "blobHex": "01003c302e312e302d707265766965772e302e3337342b666362356535363730636663313664616139333031313764303663656566306537336561653833660000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "blobHex": "01001050726573656e746174696f6e436f72650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "type": "System.Windows.FontWeight",
+      "assembly": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/font-converters-composed-v6/actor/PresentationCore.dll",
+      "sha256": "f4ba3b31bec077c7eab1c296eb5a17b344902f6d39546a2cfe723023aad523b1",
+      "baseType": "System.ValueType",
+      "metadataFlags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+      "attributes": [
+        {
+          "name": "System.Runtime.CompilerServices.IsReadOnlyAttribute",
+          "blobHex": "01000000",
+          "usage": null
+        },
+        {
+          "name": "System.ComponentModel.TypeConverterAttribute",
+          "blobHex": "01002253797374656d2e57696e646f77732e466f6e74576569676874436f6e7665727465720000",
+          "usage": null
+        }
+      ],
+      "constants": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "FromOpenTypeWeight",
+          "flags": "Public, Static, HideBySig",
+          "signature": "00011180cc08",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "System.Windows.FontWeight",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "weightValue",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ToOpenTypeWeight",
+          "flags": "Public, HideBySig",
+          "signature": "200008",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20000e",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "blobHex": "0100010000",
+              "usage": null
+            }
+          ],
+          "parameters": []
+        },
+        {
+          "name": "op_Inequality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "0002021180cc1180cc",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "blobHex": "01000000",
+              "usage": null
+            }
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_Equality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "0002021180cc1180cc",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight",
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "blobHex": "01000000",
+              "usage": null
+            }
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "left",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "right",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "GetHashCode",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200008",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "blobHex": "01000000",
+              "usage": null
+            }
+          ],
+          "parameters": []
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "2001021c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "Object"
+            ]
+          },
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "blobHex": "01000000",
+              "usage": null
+            }
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "obj",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "signature": "2001021180cc",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.FontWeight"
+            ]
+          },
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "blobHex": "01000000",
+              "usage": null
+            }
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "other",
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.FontWeightConverter",
+      "assembly": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/font-converters-composed-v6/actor/PresentationCore.dll",
+      "sha256": "f4ba3b31bec077c7eab1c296eb5a17b344902f6d39546a2cfe723023aad523b1",
+      "baseType": "System.ComponentModel.TypeConverter",
+      "metadataFlags": "Public, Sealed, BeforeFieldInit",
+      "attributes": [],
+      "constants": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200202128161125d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "td",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "t",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "CanConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200202128161125d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20031c1281611281651c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 3,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "td",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "ci",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "value",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20041c1281611281651c125d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 4,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "culture",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "200001",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    }
+  ]
+}

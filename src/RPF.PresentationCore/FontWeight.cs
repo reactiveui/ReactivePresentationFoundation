@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Describes a font's OpenType weight.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.FontWeightConverter")]
 public readonly record struct FontWeight
 {
     /// <summary>Defines the normal OpenType weight.</summary>
