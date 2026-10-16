@@ -364,16 +364,12 @@ public sealed class DispatcherBaseResultTests
     [Test]
     public async Task SuccessfulLegacyResultRetainsPayloadUntilOperationRelease()
     {
-        var state = CreateSelfReturningLegacyOperation();
-        CollectOwners();
-        var retained = state.Owner.IsAlive;
-        var sameResult = IsSameRetainedResult(state.Operation!, state.Owner);
-        state.Operation = null;
+        var state = ObserveSelfReturningLegacyOperation();
         CollectOwners();
         var collected = !state.Owner.IsAlive;
         GC.KeepAlive(state.Dispatcher);
-        await Assert.That(retained).IsTrue();
-        await Assert.That(sameResult).IsTrue();
+        await Assert.That(state.Retained).IsTrue();
+        await Assert.That(state.SameResult).IsTrue();
         await Assert.That(collected).IsTrue();
     }
 
@@ -404,6 +400,18 @@ public sealed class DispatcherBaseResultTests
         var operation = dispatcher.BeginInvoke((Delegate)(Func<object>)owner.ReturnSelf);
         dispatcher.Pump();
         return (dispatcher, operation, new(owner));
+    }
+
+    /// <summary>Observes ownership before returning only weak payload identity and the dispatcher.</summary>
+    /// <returns>The live dispatcher, weak payload, and ownership observations.</returns>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (Dispatcher Dispatcher, WeakReference Owner, bool Retained, bool SameResult) ObserveSelfReturningLegacyOperation()
+    {
+        var state = CreateSelfReturningLegacyOperation();
+        CollectOwners();
+        var retained = state.Owner.IsAlive;
+        var sameResult = IsSameRetainedResult(state.Operation!, state.Owner);
+        return (state.Dispatcher, state.Owner, retained, sameResult);
     }
 
     /// <summary>Checks retained identity outside the collection test's local roots.</summary>
