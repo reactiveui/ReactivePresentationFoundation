@@ -28,6 +28,8 @@ The Windows baseline source-copy omission was addressed by `950fe152458fea57c496
 
 The five Servo failures remain open. The popup test did not trace whether evaluation had completed before closure became observable. The initial-hover diagnostics establish target geometry when inspected, not hit-test readiness when the initial move was sent. Read-only source inspection establishes neither a production defect nor a fixture cause. There is no provisioned real Servo engine in this workspace and the original host traces are absent. Do not weaken assertions, add retries, change runtime ordering or infer framework-version causality from these records. Preserve the five failures while obtaining a real-engine ordering trace. See the [retained investigation](../validation/DashboardBuildReports/records/20261016-v15/servo-readonly-investigation.json).
 
+The pending-close test now has a bounded failure-only public-state trace. Its fields, preservation limits and next-report handling are described in [Servo popup diagnostics](servo-popup-diagnostics.md). The trace source compiled locally, but no native Servo test ran, so it is not yet new runtime evidence.
+
 ## Next report check
 
 The requested cadence is roughly three hours between external build starts. The next expected build start is about **2026-10-16 20:34 UTC**; report publication follows completion and may be substantially later. The retained triage's 20:35 UTC check is an initial branch inspection, not a promise that a report exists then. No background polling or automation is installed by this documentation.

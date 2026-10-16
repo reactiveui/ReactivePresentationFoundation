@@ -182,24 +182,54 @@ public sealed partial class ServoPopupEngineTests
     [Test]
     public async Task WindowCloseCompletesPendingChildEvaluation()
     {
-        var pending = await ServoEngineThread.InvokeAsync(static () => WithFixture(static parent =>
+        var trace = new PendingClosureTrace();
+        try
         {
-            parent.AllowNewWindows = true;
-            _ = Evaluate(parent, OpenPopupScript);
-            using var child = TakePopup(parent);
-            WaitForChild(parent, child);
-            var evaluation = child.EvaluateJavaScriptAsync("6 * 7");
-            _ = Evaluate(parent, "popup.close(); true");
-            PumpUntil([parent, child], () => child.IsClosed);
-            if (!evaluation.IsCompleted)
+            var pending = await ServoEngineThread.InvokeAsync(() => WithFixture(parent =>
             {
-                throw new InvalidOperationException("Native closure left the managed evaluation pending.");
-            }
+                parent.AllowNewWindows = true;
+                _ = Evaluate(parent, OpenPopupScript);
+                using var child = TakePopup(parent);
+                WaitForChild(parent, child);
+                trace.Attach(parent, child);
+                using var subscription = child.ClosedStates.Subscribe(trace);
+                trace.Capture("before-enqueue");
+                var evaluation = child.EvaluateJavaScriptAsync("6 * 7");
+                trace.SetEvaluation(evaluation);
+                try
+                {
+                    trace.Capture("before-parent-synchronous-close-evaluation");
+                    try
+                    {
+                        _ = Evaluate(parent, "popup.close(); true");
+                    }
+                    finally
+                    {
+                        trace.Capture("after-parent-synchronous-close-evaluation");
+                    }
 
-            return (Evaluation: evaluation, Closed: child.IsClosed);
-        }));
-        await Assert.That(pending.Closed).IsTrue();
-        await Assert.That(async () => await pending.Evaluation).Throws<ObjectDisposedException>();
+                    PumpPendingChildUntilClosed(parent, child, trace);
+                    if (!evaluation.IsCompleted)
+                    {
+                        throw new InvalidOperationException("Native closure left the managed evaluation pending.");
+                    }
+
+                    return (Evaluation: evaluation, Closed: child.IsClosed);
+                }
+                finally
+                {
+                    trace.Capture("before-child-disposal-and-fixture-cleanup");
+                }
+            }));
+            trace.CaptureTask("after-fixture-cleanup-before-assertions");
+            await Assert.That(pending.Closed).IsTrue();
+            await Assert.That(async () => await pending.Evaluation).Throws<ObjectDisposedException>();
+        }
+        catch (Exception error)
+        {
+            await trace.WriteFailureAsync(error);
+            throw;
+        }
     }
 
     /// <summary>Verifies an adopted child continues scripting and rendering after its parent is disposed.</summary>
