@@ -57,3 +57,6 @@ synchronous failure escapes its native dispatcher loop also requires native
 verification; RPF forwards that failure to the waiting caller after invoking
 owner-thread exception handlers. These remaining contracts prevent a full context
 or dispatcher parity claim.
+
+[Explicit dispatcher frames](dispatcher-frames.md) are delivered separately; their
+managed loop does not provide native handle-wait or COM pumping integration.

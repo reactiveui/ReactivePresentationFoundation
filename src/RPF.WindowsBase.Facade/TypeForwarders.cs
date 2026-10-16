@@ -17,6 +17,7 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.DependencyPropertyChangedEventArgs))]
 [assembly: TypeForwardedTo(typeof(System.Windows.DependencyPropertyChangedEventHandler))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.Dispatcher))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherFrame))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherObject))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherEventArgs))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherUnhandledExceptionEventArgs))]

@@ -187,6 +187,32 @@ public sealed partial class Dispatcher
         }
     }
 
+    /// <summary>Queues a delegate at the requested priority.</summary>
+    /// <param name="priority">The queue priority.</param>
+    /// <param name="method">The callback.</param>
+    /// <returns>The queued operation.</returns>
+#nullable disable annotations
+    [Browsable(false)]
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public DispatcherOperation BeginInvoke(DispatcherPriority priority, Delegate method)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(method);
+        ValidatePriority(priority, nameof(priority));
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                throw new InvalidOperationException(ShutdownMessage);
+            }
+
+            var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(), priority);
+            var sequence = _sequence++;
+            _queue.Enqueue(operation, (-(int)priority, sequence));
+            return operation;
+        }
+    }
+
     /// <summary>Queues a callback at normal priority.</summary>
     /// <param name="callback">The callback.</param>
     /// <returns>The queued operation.</returns>
