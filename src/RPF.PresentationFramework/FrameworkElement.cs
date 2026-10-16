@@ -575,7 +575,7 @@ public partial class FrameworkElement : UIElement
     {
         if (HasSizeConstraints())
         {
-            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(in finalRect));
+            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
             return;
         }
 
@@ -586,7 +586,7 @@ public partial class FrameworkElement : UIElement
         var desiredHeight = _unclippedDesiredSize.Height;
         if (desiredWidth > width || desiredHeight > height)
         {
-            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(in finalRect));
+            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
             return;
         }
 

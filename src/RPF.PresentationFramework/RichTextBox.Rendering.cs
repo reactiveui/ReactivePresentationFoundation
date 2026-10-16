@@ -196,7 +196,7 @@ public partial class RichTextBox
     /// <param name = "drawingContext">The drawing context.</param>
     /// <param name = "glyph">The text cluster.</param>
     /// <param name = "rectangle">The cluster bounds.</param>
-    private static void DrawDecorations(DrawingContext drawingContext, RichGlyph glyph, in Rect rectangle)
+    private static void DrawDecorations(DrawingContext drawingContext, RichGlyph glyph, Rect rectangle)
     {
         if (glyph.Text.Length == 0)
         {

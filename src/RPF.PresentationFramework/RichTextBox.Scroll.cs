@@ -46,7 +46,7 @@ public partial class RichTextBox
     /// <param name="rectangle">The rectangle.</param>
     /// <param name="point">The point.</param>
     /// <returns>Whether the point is contained.</returns>
-    private static bool ContainsScrollPoint(in Rect rectangle, Point point) =>
+    private static bool ContainsScrollPoint(Rect rectangle, Point point) =>
         point.X >= rectangle.X && point.X < rectangle.Right && point.Y >= rectangle.Y && point.Y < rectangle.Bottom;
 
     /// <summary>Resolves one axis visibility.</summary>

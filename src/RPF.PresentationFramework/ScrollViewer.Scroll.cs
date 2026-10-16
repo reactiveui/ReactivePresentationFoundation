@@ -218,7 +218,7 @@ public partial class ScrollViewer
     /// <param name="rectangle">The scrollbar rectangle.</param>
     /// <param name="point">The pointer position.</param>
     /// <returns>Whether the point is inside the rectangle.</returns>
-    private static bool ContainsScrollPoint(in Rect rectangle, Point point) =>
+    private static bool ContainsScrollPoint(Rect rectangle, Point point) =>
         point.X >= rectangle.X && point.X < rectangle.Right && point.Y >= rectangle.Y && point.Y < rectangle.Bottom;
 
     /// <summary>Resolves the visible scrollbar containing a pointer.</summary>

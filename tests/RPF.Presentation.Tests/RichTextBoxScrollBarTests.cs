@@ -404,7 +404,7 @@ public sealed class RichTextBoxScrollBarTests
     /// <param name="drawing">The recorded commands.</param>
     /// <param name="clip">The text clip.</param>
     /// <returns>The vertical gutter rectangles.</returns>
-    private static List<Rect> VerticalGutterRectangles(DrawingContext drawing, in Rect clip)
+    private static List<Rect> VerticalGutterRectangles(DrawingContext drawing, Rect clip)
     {
         List<Rect> rectangles = [];
         foreach (var command in drawing.Commands)
@@ -423,7 +423,7 @@ public sealed class RichTextBoxScrollBarTests
     /// <param name="drawing">The recorded commands.</param>
     /// <param name="clip">The text clip.</param>
     /// <returns>The horizontal gutter rectangles.</returns>
-    private static List<Rect> HorizontalGutterRectangles(DrawingContext drawing, in Rect clip)
+    private static List<Rect> HorizontalGutterRectangles(DrawingContext drawing, Rect clip)
     {
         List<Rect> rectangles = [];
         foreach (var command in drawing.Commands)

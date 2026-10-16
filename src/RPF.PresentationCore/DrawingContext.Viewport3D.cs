@@ -12,7 +12,7 @@ public partial class DrawingContext
     /// <param name="viewport">The actor-owned viewport whose scene source is retained.</param>
     /// <param name="rectangle">The viewport composition rectangle in current drawing coordinates.</param>
     /// <param name="opacity">The opacity applied to the composed viewport surface.</param>
-    internal void DrawViewport(Viewport3DVisual viewport, in Rect rectangle, double opacity)
+    internal void DrawViewport(Viewport3DVisual viewport, Rect rectangle, double opacity)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
         ArgumentNullException.ThrowIfNull(viewport);

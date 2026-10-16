@@ -204,7 +204,7 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <summary>Arranges retained content dimensions and clips overflow to the visible layout space.</summary>
     /// <param name="finalRect">The allocated layout rectangle.</param>
     /// <returns>The resolved element bounds.</returns>
-    private Rect ResolveConstrainedArrangeRect(in Rect finalRect)
+    private Rect ResolveConstrainedArrangeRect(Rect finalRect)
     {
         var margin = Margin;
         var slotWidth = Math.Max(0, finalRect.Width - margin.Left - margin.Right);

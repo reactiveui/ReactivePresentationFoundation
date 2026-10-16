@@ -100,7 +100,7 @@ internal static class SceneHitTester
         }
 
         view.Invert();
-        return TryUnproject(view, in rectangle, point, out ray);
+        return TryUnproject(view, rectangle, point, out ray);
     }
 
     /// <summary>Validates and normalizes the root-space ray direction.</summary>
@@ -260,7 +260,7 @@ internal static class SceneHitTester
     /// <param name="point">The point to unproject.</param>
     /// <param name="ray">The unprojected ray, when valid.</param>
     /// <returns>Whether the endpoints define a valid ray.</returns>
-    private static bool TryUnproject(Matrix3D inverse, in Rect rectangle, Point point, out RayHitTestParameters ray)
+    private static bool TryUnproject(Matrix3D inverse, Rect rectangle, Point point, out RayHitTestParameters ray)
     {
         ray = null!;
         var x = ((DeviceCoordinateScale * (point.X - rectangle.X)) / rectangle.Width) - 1;

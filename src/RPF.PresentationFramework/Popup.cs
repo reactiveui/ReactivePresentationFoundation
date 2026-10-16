@@ -206,7 +206,7 @@ public class Popup : FrameworkElement
     /// <param name="rectangle">The target-relative rectangle.</param>
     /// <param name="origin">The owner's logical screen origin.</param>
     /// <returns>The corresponding screen rectangle.</returns>
-    private static Rect GetScreenRectangle(UIElement target, in Rect rectangle, Point origin)
+    private static Rect GetScreenRectangle(UIElement target, Rect rectangle, Point origin)
     {
         var x = origin.X + rectangle.X;
         var y = origin.Y + rectangle.Y;

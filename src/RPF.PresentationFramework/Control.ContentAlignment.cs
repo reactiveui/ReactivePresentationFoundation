@@ -83,15 +83,15 @@ public partial class Control
     /// <summary>Arranges default content without changing the child's own alignment values.</summary>
     /// <param name="content">The current content visual.</param>
     /// <param name="contentBounds">The allocated content rectangle before padding.</param>
-    internal void ArrangeDefaultContent(UIElement? content, in Rect contentBounds) =>
-        ArrangeContentSlot(content, in contentBounds, HorizontalContentAlignment, VerticalContentAlignment);
+    internal void ArrangeDefaultContent(UIElement? content, Rect contentBounds) =>
+        ArrangeContentSlot(content, contentBounds, HorizontalContentAlignment, VerticalContentAlignment);
 
     /// <summary>Arranges a content slot using the default presenter's selected axis policies.</summary>
     /// <param name="content">The child to arrange within the slot.</param>
     /// <param name="contentBounds">The space allocated before applying the control's padding.</param>
     /// <param name="horizontal">The selected content column policy.</param>
     /// <param name="vertical">The selected content row policy.</param>
-    internal void ArrangeContentSlot(UIElement? content, in Rect contentBounds, HorizontalAlignment horizontal, VerticalAlignment vertical)
+    internal void ArrangeContentSlot(UIElement? content, Rect contentBounds, HorizontalAlignment horizontal, VerticalAlignment vertical)
     {
         if (content is null)
         {

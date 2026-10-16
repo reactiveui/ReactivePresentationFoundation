@@ -14,7 +14,7 @@ internal static class PopupPlacement
     /// <param name="horizontal">The horizontal displacement.</param>
     /// <param name="vertical">The vertical displacement.</param>
     /// <returns>The bounded screen rectangle.</returns>
-    internal static Rect Calculate(PlacementMode mode, in Rect target, Size desired, in Rect area, double horizontal, double vertical)
+    internal static Rect Calculate(PlacementMode mode, Rect target, Size desired, Rect area, double horizontal, double vertical)
     {
         ValidateGeometry(target, desired, area, new(horizontal, vertical));
         var size = new Size(Math.Clamp(desired.Width, 1, area.Width), Math.Clamp(desired.Height, 1, area.Height));
@@ -33,7 +33,7 @@ internal static class PopupPlacement
     /// <param name="offset">The displacements supplied to the callback.</param>
     /// <param name="callback">The custom placement provider.</param>
     /// <returns>The bounded preferred candidate.</returns>
-    internal static Rect CalculateCustom(in Rect target, Size desired, in Rect area, Point offset, CustomPopupPlacementCallback callback)
+    internal static Rect CalculateCustom(Rect target, Size desired, Rect area, Point offset, CustomPopupPlacementCallback callback)
     {
         var size = Calculate(PlacementMode.Absolute, target, desired, area, offset.X, offset.Y);
         var placements = callback(new(size.Width, size.Height), new(target.Width, target.Height), offset);
@@ -78,7 +78,7 @@ internal static class PopupPlacement
     /// <param name="desired">The measured dimensions.</param>
     /// <param name="area">The usable screen area.</param>
     /// <param name="offset">The requested displacement.</param>
-    private static void ValidateGeometry(in Rect target, Size desired, in Rect area, Point offset)
+    private static void ValidateGeometry(Rect target, Size desired, Rect area, Point offset)
     {
         if (IsFinite(area) && area.Width >= 1 && area.Height >= 1 && IsFinite(target) && IsFiniteSize(desired)
             && double.IsFinite(offset.X) && double.IsFinite(offset.Y))
@@ -101,7 +101,7 @@ internal static class PopupPlacement
     /// <param name="area">The usable screen area.</param>
     /// <param name="offset">The requested displacement.</param>
     /// <returns>The selected anchor.</returns>
-    private static Point GetAnchor(PlacementMode mode, in Rect target, Size size, in Rect area, Point offset)
+    private static Point GetAnchor(PlacementMode mode, Rect target, Size size, Rect area, Point offset)
     {
         const double CenterDivisor = 2;
         return mode switch
@@ -138,7 +138,7 @@ internal static class PopupPlacement
     /// <summary>Checks all dimensions and edges before performing screen arithmetic.</summary>
     /// <param name="rectangle">The rectangle.</param>
     /// <returns>Whether its dimensions and edges are finite.</returns>
-    private static bool IsFinite(in Rect rectangle) => double.IsFinite(rectangle.X) && double.IsFinite(rectangle.Y)
+    private static bool IsFinite(Rect rectangle) => double.IsFinite(rectangle.X) && double.IsFinite(rectangle.Y)
         && double.IsFinite(rectangle.Width) && double.IsFinite(rectangle.Height)
         && double.IsFinite(rectangle.Right) && double.IsFinite(rectangle.Bottom) && rectangle.Width >= 0 && rectangle.Height >= 0;
 }

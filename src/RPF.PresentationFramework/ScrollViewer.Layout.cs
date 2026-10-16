@@ -140,7 +140,7 @@ public partial class ScrollViewer
     /// <param name="viewport">The resolved viewport rectangle.</param>
     /// <param name="horizontal">Whether the horizontal gutter is visible.</param>
     /// <param name="vertical">Whether the vertical gutter is visible.</param>
-    private void PublishViewport(in Rect viewport, bool horizontal, bool vertical)
+    private void PublishViewport(Rect viewport, bool horizontal, bool vertical)
     {
         _viewportBounds = viewport;
         SetValue(ExtentWidthPropertyKey, _presentation.DesiredSize.Width);
