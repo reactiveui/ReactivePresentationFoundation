@@ -1,0 +1,16 @@
+{
+  "canonical": "Microsoft.WindowsDesktop.App.Ref 10.0.13 PresentationFramework; full public/protected metadata including every attribute constructor signature/blob, flags, interfaces, parameter names and nullable metadata. Public/protected fields only; no private Microsoft metadata or method bodies.",
+  "genuine": "Official unmodified Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.12 PresentationFramework.dll in artifacts/resource-reference-exception/oracle; COMPlus_ReadyToRun=0. Successful 1235-row public caller observation retained in initial-genuine.json before implementation.",
+  "hashMethod": "Every raw key/component hash and all equality/hash-equality relations are retained. Genuine and candidate execute the unchanged canonical-reference caller in separate AssemblyLoadContexts in one process, so System.String shares the process hash seed. No hash omission or normalization.",
+  "publicSourceGuidance": {
+    "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Markup/Localizer/BamlLocalizableResourceKey.cs",
+    "sha256": "6595f7935efba39d70cbd586e3b2a23e538255895a5de44392d758e9c5865cf1",
+    "licenseUrl": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT",
+    "license": "MIT",
+    "limitation": "Source retrieved after initial genuine public probes, before the final successful serialization rerun; supplemental guidance only. Runtime parity evidence is independently authored public oracle observations, not source inference. No private Microsoft implementation reflection or body inspection."
+  },
+  "failures": "initial-probe-failure.log retains the two caller harness failures and corrections; source-analyzer-initial-failure.log retains canonical parameter-name analyzer failures, corrected using conditional SuppressMessage attributes absent Release metadata.",
+  "coverageRequirement": "Whole newly added product file, one actual product DLL/PDB, single unfiltered unmerged Cobertura report; >=98% lines and branches. SourceModule evidence is supplementary and cannot establish actual-DLL coverage.",
+  "callerFreeze": "Git/source-control queries and SourceLink disabled in canonical caller project before successful final build and hash freeze. Frozen caller C# 302e09b0d5f2b5b487dc0df311d0631675cc9601e7dd67b0640f482e35041f22; DLL 1c4c89c9badd392f9e4aa8d3211fdcf819cc9939195d6af7aac697dace2dba79.",
+  "sourceFreeze": "8e1ebdc2d57caf44af711ec158a91a17c8d4fe4b7123d1443910c0e5871b7227"
+}
