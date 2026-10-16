@@ -49,11 +49,14 @@ public sealed partial class ServoBrowserSession
             {
                 ThrowIfFailed(NativeMethods.Pump(_handle));
                 DrainDialogs();
-                if (TryReadSynchronousScript(request, out var value))
+                var completed = TryReadSynchronousScript(request, out var value);
+                UpdatePopupClosure();
+                if (completed)
                 {
                     return value;
                 }
 
+                ObjectDisposedException.ThrowIf(IsClosed, this);
                 Thread.Sleep(1);
             }
 
