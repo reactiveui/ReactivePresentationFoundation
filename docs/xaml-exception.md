@@ -90,3 +90,6 @@ Six focused tests pass with no skips. Whole-file source coverage is 37 of 37
 lines and 4 of 4 branches (100%), with no exclusions or partial source ranges.
 The retained records and reproduction steps are in the
 [XamlException validation README](../validation/XamlException/README.md).
+
+For the derived parsing exception and its narrower constructor surface, see
+[XamlParseException](xaml-parse-exception.md).
