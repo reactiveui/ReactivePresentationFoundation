@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "sourceParent": "1522b5eed54415cf35307d02bd29925cbfe2c1ff",
+  "finalPublishedParent": "ec4df656406b31147687ed788b457dd7ad948299",
+  "productPaths": 2,
+  "newContractTestRows": 4,
+  "canonical": {"owner":"WindowsBase","methods":29,"properties":14,"events":2,"constructors":0,"fields":0,"referenceNrt":"Unknown recursively","eventAccessorCompilerGeneratedAttributes":4,"rawTypedAttributesExact":true,"forwardedOwner":"RPF.WindowsBase"},
+  "oldWindowsBase": {"types":81,"methods":937,"symbolicBodies":891,"declaredFieldsStaticAndInstance":281,"properties":183,"events":12,"allUnchanged":true,"mappingsOrAttributeExclusions":0},
+  "strictBuilds": {"WindowsBase":{"exit":0,"warnings":0,"errors":0,"seconds":5.90},"facade":{"exit":0,"warnings":0,"errors":0,"seconds":3.58},"sharedFreshWindowsBaseActor":{"exit":0,"warnings":0,"errors":0,"seconds":27.74},"actualSdkCaller":{"exit":0,"warnings":0,"errors":0,"seconds":2.51}},
+  "before": {"genuineCompileExit":0,"genuineWarnings":0,"actualSdkCompileExit":1,"actualSdkWarnings":0,"actualSdkErrors":{"CS0246":33,"CS0538":25,"CS0540":2},"privateHealthy":2,"privateMissingInterfaceTypeLoad":3,"privateFrameworkOwnerRows":8},
+  "after": {"originalGenuineEntries":5,"freshActualSdkEntries":5,"allMarkers":31,"allNumericExits":0,"privateFrameworkOwnerRows":15},
+  "incompleteImplementer": {"genuineExit":1,"actualSdkExit":1,"warnings":0,"eachErrors":{"CS0535":27},"diagnosticMemberMultisetsEqual":true},
+  "combinedCandidateRegression": {"WindowsBase":598,"PresentationFramework":1873,"Skia":175,"total":2646,"allPassed":true,"allOtherCountersZero":true,"allNumericExits":0,"qualification":"Includes five UNPUBLISHED NullExtension candidate rows and candidate SX005. This is not an ICV-only tracked-main count. ICV publishes first; Null binds the same composition afterward."},
+  "cscInputCounts": {"beforeReader":188,"beforeGenuine":226,"beforeActualSdk":192,"WindowsBase":263,"facade":209,"sharedFreshWindowsBaseActor":336,"afterActualSdk":187,"negativeGenuine":221,"negativeActualSdk":187},
+  "referenceQualification":"WB/facade products compiled at1522; WB producer/config/generator-json/selected templates unchanged atec4df. Unrelated ValueSerializer template changed and its published SX retained. Shared actor compiled Null004 refd329; final runtime uses Null00551f and normalref56b, class-attribute-order-only difference. Old actual compiler inputs remain immutable. No helper/Array WB candidate imported.",
+  "setupHistory":"WB001 three canonical/order analyzer errors; sharedactor00174 fixture-style errors; actor002 one empty-class-brace style error; all snapshots retained. Five freshSDK host bootstrap134 entries came from mistaken net10.0-windows output path; portable SDK actually outputs net10.0. Corrected regular staging and five002runs pass. Partial summary001 counted only five genuine observations and is not the authoritative ten-call gate. Relative-ledger wrong-CWD postchecks corrected002; no data corruption.",
+  "scope":"Bodyless interface/legitimate facade only. No view engine, ItemCollection migration, default views, callback/thread/lifetime/allocation engine claims, Microsoft implementation inspection or native Windows/macOS validation."
+}

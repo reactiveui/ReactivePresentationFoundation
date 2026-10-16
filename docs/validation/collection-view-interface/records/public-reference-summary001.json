@@ -1,0 +1,235 @@
+{
+  "type": {
+    "name": "System.ComponentModel.ICollectionView",
+    "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+    "IsAbstract": true,
+    "IsSealed": false,
+    "baseType": null,
+    "interfaces": [
+      "System.Collections.IEnumerable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "System.Collections.Specialized.INotifyCollectionChanged, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+    ],
+    "attributes": []
+  },
+  "counts": {
+    "constructors": 0,
+    "methods": 29,
+    "properties": 14,
+    "events": 2,
+    "fields": 0
+  },
+  "methodAttributes": [
+    {
+      "Name": "add_CurrentChanged",
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor()",
+          "arguments": [],
+          "namedArguments": []
+        }
+      ]
+    },
+    {
+      "Name": "remove_CurrentChanged",
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor()",
+          "arguments": [],
+          "namedArguments": []
+        }
+      ]
+    },
+    {
+      "Name": "add_CurrentChanging",
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor()",
+          "arguments": [],
+          "namedArguments": []
+        }
+      ]
+    },
+    {
+      "Name": "remove_CurrentChanging",
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor()",
+          "arguments": [],
+          "namedArguments": []
+        }
+      ]
+    }
+  ],
+  "nonemptyPropertyAttributes": [],
+  "nonemptyEventAttributes": [],
+  "nonemptyPositionAttributes": [],
+  "optionalOrDefaultParameters": [],
+  "methodUnknownPrimaryViews": 16,
+  "methodUnknownRecursiveNodes": 20,
+  "propertyUnknownRecursiveNodes": 10,
+  "eventUnknownRecursiveNodes": 2,
+  "callableFlags": [
+    {
+      "Name": "get_CanFilter",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_CanGroup",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_CanSort",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_Culture",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "set_Culture",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_CurrentItem",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_CurrentPosition",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_Filter",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "set_Filter",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_GroupDescriptions",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_Groups",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_IsCurrentAfterLast",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_IsCurrentBeforeFirst",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_IsEmpty",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_SortDescriptions",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "get_SourceCollection",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "add_CurrentChanged",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "remove_CurrentChanged",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "add_CurrentChanging",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "remove_CurrentChanging",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "Contains",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "DeferRefresh",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "MoveCurrentTo",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "MoveCurrentToFirst",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "MoveCurrentToLast",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "MoveCurrentToNext",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "MoveCurrentToPosition",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "MoveCurrentToPrevious",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    },
+    {
+      "Name": "Refresh",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "implementationFlags": "IL"
+    }
+  ],
+  "inheritedContracts": [
+    {
+      "name": "System.Collections.IEnumerable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "methodCount": 1,
+      "eventCount": 0
+    },
+    {
+      "name": "System.Collections.Specialized.INotifyCollectionChanged, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "methodCount": 2,
+      "eventCount": 1
+    }
+  ]
+}
