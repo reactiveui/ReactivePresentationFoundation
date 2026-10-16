@@ -7,7 +7,7 @@ using System.Windows.Markup;
 namespace System.Windows.Media.Converters;
 
 #nullable disable annotations
-/// <summary>Converts matrixs to and from invariant serialization text.</summary>
+/// <summary>Converts matrices to and from invariant serialization text.</summary>
 public class MatrixValueSerializer : ValueSerializer
 {
     /// <inheritdoc/>
@@ -18,7 +18,7 @@ public class MatrixValueSerializer : ValueSerializer
 
     /// <inheritdoc/>
     public override object ConvertFromString(string value, IValueSerializerContext context) =>
-        value is not null ? Matrix.Parse(value, CultureInfo.InvariantCulture) : throw GetConvertFromException(value);
+        value is not null ? Matrix.Parse(value) : throw GetConvertFromException(value);
 
     /// <inheritdoc/>
     public override string ConvertToString(object value, IValueSerializerContext context) =>

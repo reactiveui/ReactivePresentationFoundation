@@ -211,7 +211,26 @@ public struct Matrix : IFormattable
     /// <summary>Parses invariant coefficients or the Identity token.</summary>
     /// <param name="source">The text.</param>
     /// <returns>The transformation.</returns>
-    public static Matrix Parse(string source) => Parse(source, CultureInfo.InvariantCulture);
+    public static Matrix Parse(string source)
+    {
+        var provider = CultureInfo.InvariantCulture;
+        var position = 0;
+        var first = Vector.ReadToken(source, ref position, ',');
+        if (first.SequenceEqual("Identity"))
+        {
+            Vector.RequireEnd(source, position);
+            return Identity;
+        }
+
+        var m11 = double.Parse(first, provider);
+        var m12 = double.Parse(Vector.ReadToken(source, ref position, ','), provider);
+        var m21 = double.Parse(Vector.ReadToken(source, ref position, ','), provider);
+        var m22 = double.Parse(Vector.ReadToken(source, ref position, ','), provider);
+        var offsetX = double.Parse(Vector.ReadToken(source, ref position, ','), provider);
+        var offsetY = double.Parse(Vector.ReadToken(source, ref position, ','), provider);
+        Vector.RequireEnd(source, position);
+        return new(m11, m12, m21, m22, offsetX, offsetY);
+    }
 
     /// <summary>Appends a transformation.</summary>
     /// <param name="matrix">The following transformation.</param>
@@ -401,37 +420,6 @@ public struct Matrix : IFormattable
     /// <returns>The coefficients, or Identity.</returns>
     public string ToString(IFormatProvider provider) => ((IFormattable)this).ToString(null, provider);
 
-    /// <summary>Parses coefficients for text conversion.</summary>
-    /// <param name="source">The text.</param>
-    /// <param name="provider">The numeric culture.</param>
-    /// <returns>The transformation.</returns>
-    internal static Matrix Parse(string source, IFormatProvider provider)
-    {
-        var remaining = source.AsSpan().Trim();
-        if (remaining.SequenceEqual("Identity"))
-        {
-            return Identity;
-        }
-
-        var separator = NumberFormatInfo.GetInstance(provider).NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
-        Span<double> values = stackalloc double[6];
-        for (var index = 0; index < values.Length; index++)
-        {
-            values[index] = ReadNumber(ref remaining, separator, provider);
-            if (index < values.Length - 1 && !remaining.IsEmpty && remaining[0] == separator)
-            {
-                remaining = remaining[1..].TrimStart();
-            }
-        }
-
-        if (!remaining.IsEmpty)
-        {
-            throw new InvalidOperationException("Unexpected matrix content.");
-        }
-
-        return new(values[0], values[1], values[2], values[3], values[4], values[5]);
-    }
-
     /// <inheritdoc/>
     string IFormattable.ToString(string format, IFormatProvider formatProvider)
     {
@@ -441,8 +429,8 @@ public struct Matrix : IFormattable
         }
 
         var separator = NumberFormatInfo.GetInstance(formatProvider).NumberDecimalSeparator.StartsWith(',') ? ';' : ',';
-        var template = string.Concat("{0:", format, "}{6}{1:", format, "}{6}{2:", format, "}{6}{3:", format, "}{6}{4:", format, "}{6}{5:", format, "}");
-        return string.Format(formatProvider, template, M11, M12, M21, M22, OffsetX, OffsetY, separator);
+        var template = string.Concat("{0:", format, "}{1}{2:", format, "}{1}{3:", format, "}{1}{4:", format, "}{1}{5:", format, "}{1}{6:", format, "}");
+        return string.Format(formatProvider, template, M11, separator, M12, M21, M22, OffsetX, OffsetY);
     }
 
     /// <summary>Creates a rotation around the origin.</summary>
@@ -484,29 +472,6 @@ public struct Matrix : IFormattable
     /// <returns>The skew transformation.</returns>
     private static Matrix CreateSkew(double skewX, double skewY) =>
         new(1, Math.Tan((skewY % FullTurnDegrees) * (Math.PI / HalfTurnDegrees)), Math.Tan((skewX % FullTurnDegrees) * (Math.PI / HalfTurnDegrees)), 1, 0, 0);
-
-    /// <summary>Consumes one numeric coefficient.</summary>
-    /// <param name="remaining">The unconsumed text.</param>
-    /// <param name="separator">The list separator.</param>
-    /// <param name="provider">The numeric culture.</param>
-    /// <returns>The numeric coefficient.</returns>
-    private static double ReadNumber(ref ReadOnlySpan<char> remaining, char separator, IFormatProvider provider)
-    {
-        var end = 0;
-        while (end < remaining.Length && remaining[end] != separator && !char.IsWhiteSpace(remaining[end]))
-        {
-            end++;
-        }
-
-        if (end == 0)
-        {
-            throw new InvalidOperationException("A matrix requires six numbers.");
-        }
-
-        var value = double.Parse(remaining[..end], NumberStyles.Float, provider);
-        remaining = remaining[end..].TrimStart();
-        return value;
-    }
 
     /// <summary>Materializes the default identity before component mutation.</summary>
     private void Initialize()
