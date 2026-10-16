@@ -1,0 +1,12 @@
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/PresentationCore.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/PresentationFramework.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/RPF.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/RPF.WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/RPF.Wpf.Compatibility.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/ReactiveUI.Disposables.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/ReactiveUI.Primitives.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/ReactiveUI.Primitives.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/System.Xaml.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/UsableInitialization.Genuine.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/UsableInitialization.SourceSdk.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/WindowsBase.dll: OK

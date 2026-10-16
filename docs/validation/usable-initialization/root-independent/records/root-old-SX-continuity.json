@@ -1,0 +1,41 @@
+{
+  "scope": "All existing RPF System.Xaml public/private metadata, raw custom-attribute blobs, fields, and symbolic executable IL/locals/exception regions. No Microsoft bodies read. Member operands normalize metadata token renumbering by their full symbol signatures.",
+  "before": "/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/before-runtime/System.Xaml.dll",
+  "beforeSha": "54fa8129b6e0e178cf8f75b7f9ebaab93096742efb1e2c193ccd9c45b3908cff",
+  "after": "/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-root/current4daba/after-runtime/System.Xaml.dll",
+  "afterSha": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+  "beforeTypes": 18,
+  "afterTypes": 19,
+  "existingMethods": 66,
+  "existingBodies": 53,
+  "existingFields": 9,
+  "changes": [],
+  "additions": [
+    "System.Windows.Markup.UsableDuringInitializationAttribute"
+  ],
+  "rawTokenOperandChanges": [
+    "System.Void System.Windows.Markup.DateTimeValueSerializer::.ctor()",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.ComponentModel.PropertyDescriptor)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.ComponentModel.PropertyDescriptor,System.Windows.Markup.IValueSerializerContext)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.Type)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.Type,System.Windows.Markup.IValueSerializerContext)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::DiscoverTypeSerializer(System.Type)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::DiscoverPropertySerializer(System.ComponentModel.PropertyDescriptor)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::DiscoverConverterSerializer(System.Type,System.ComponentModel.AttributeCollection)",
+    "System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer System.Windows.Markup.ValueSerializerRuntime::AdaptConverter(System.ComponentModel.TypeConverter)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::ConstructSerializer(System.Windows.Markup.ValueSerializerAttribute,System.String)",
+    "System.String System.Windows.Markup.ValueSerializerRuntime/StringValueSerializer::ConvertToString(System.Object,System.Windows.Markup.IValueSerializerContext)",
+    "System.Void System.Windows.Markup.ValueSerializerRuntime/StringValueSerializer::.ctor()",
+    "System.Void System.Windows.Markup.ValueSerializerRuntime/StringValueSerializer::.cctor()",
+    "System.Void System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::.ctor(System.ComponentModel.TypeConverter)",
+    "System.Boolean System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::CanConvertFromString(System.String,System.Windows.Markup.IValueSerializerContext)",
+    "System.Boolean System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::CanConvertToString(System.Object,System.Windows.Markup.IValueSerializerContext)",
+    "System.Object System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::ConvertFromString(System.String,System.Windows.Markup.IValueSerializerContext)",
+    "System.String System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::ConvertToString(System.Object,System.Windows.Markup.IValueSerializerContext)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.ComponentModel.PropertyDescriptor)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.ComponentModel.PropertyDescriptor,System.Windows.Markup.IValueSerializerContext)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.Type)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.Type,System.Windows.Markup.IValueSerializerContext)"
+  ],
+  "passed": true
+}

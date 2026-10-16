@@ -1,0 +1,15 @@
+  Compilation request RPF.WindowsBase.Tests (net10.0), PathToTool=/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc
+  CompilerServer: tool - using command line tool by design '/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc' - RPF.WindowsBase.Tests (net10.0)
+/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-current/mirror/tests/RPF.WindowsBase.Tests/UsableDuringInitializationAttributeTests.cs(152,19): error SST1436: Add members to 'BaseHost' or remove it; an empty type is rarely intentional (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1436.md) [/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-current/mirror/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj]
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-current/mirror/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" (default targets) -- FAILED.
+
+Build FAILED.
+
+"/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-current/mirror/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" (default target) (1) ->
+(CoreCompile target) -> 
+  /workspace/ReactivePresentationFoundation/artifacts/usable-initialization-current/mirror/tests/RPF.WindowsBase.Tests/UsableDuringInitializationAttributeTests.cs(152,19): error SST1436: Add members to 'BaseHost' or remove it; an empty type is rarely intentional (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1436.md) [/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-current/mirror/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj]
+
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:16.01

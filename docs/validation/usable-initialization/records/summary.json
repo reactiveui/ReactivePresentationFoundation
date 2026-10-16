@@ -1,0 +1,325 @@
+{
+  "epoch": "4daba534ce610bc3895ca373bf32e2b94ba7e697 + one standalone attribute",
+  "productSX": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+  "scope": "Canonical attribute prerequisite only; no ResourceDictionary or XAML schema integration",
+  "suiteTotal": 2223,
+  "suites": {
+    "scope": "Complete XML parse, numeric test counters, actual persisted exit and every UnitTestResult outcome",
+    "rows": [
+      {
+        "path": "/dev/shm/rpf-usable-initialization-results/WB-results001/RPF.WindowsBase.Tests_net10.0_x64.trx",
+        "expected": 387,
+        "exit": "0",
+        "results": 387,
+        "counters": {
+          "total": "387",
+          "executed": "387",
+          "passed": "387",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "passed": true
+      },
+      {
+        "path": "/dev/shm/rpf-usable-initialization-results/PF-results002/RPF.Presentation.Tests_net10.0_x64.trx",
+        "expected": 1672,
+        "exit": "0",
+        "results": 1672,
+        "counters": {
+          "total": "1672",
+          "executed": "1672",
+          "passed": "1672",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "passed": true
+      },
+      {
+        "path": "/dev/shm/rpf-usable-initialization-results/Skia-results002/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+        "expected": 164,
+        "exit": "0",
+        "results": 164,
+        "counters": {
+          "total": "164",
+          "executed": "164",
+          "passed": "164",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "exactMetadata": true,
+  "oldRpfContinuity": {
+    "scope": "All existing RPF System.Xaml public/private metadata, raw custom-attribute blobs, fields, and symbolic executable IL/locals/exception regions. No Microsoft bodies read. Member operands normalize metadata token renumbering by their full symbol signatures.",
+    "before": "/tmp/rpf-api-workers/templated-parent-admission/artifacts/templated-parent-final/products-after/System.Xaml.dll",
+    "beforeSha": "54fa8129b6e0e178cf8f75b7f9ebaab93096742efb1e2c193ccd9c45b3908cff",
+    "after": "/workspace/ReactivePresentationFoundation/artifacts/usable-initialization-current/products/System.Xaml.dll",
+    "afterSha": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+    "beforeTypes": 18,
+    "afterTypes": 19,
+    "existingMethods": 66,
+    "existingBodies": 53,
+    "existingFields": 9,
+    "changes": [],
+    "additions": [
+      "System.Windows.Markup.UsableDuringInitializationAttribute"
+    ],
+    "rawTokenOperandChanges": [
+      "System.Void System.Windows.Markup.DateTimeValueSerializer::.ctor()",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.ComponentModel.PropertyDescriptor)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.ComponentModel.PropertyDescriptor,System.Windows.Markup.IValueSerializerContext)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.Type)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.Type,System.Windows.Markup.IValueSerializerContext)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::DiscoverTypeSerializer(System.Type)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::DiscoverPropertySerializer(System.ComponentModel.PropertyDescriptor)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::DiscoverConverterSerializer(System.Type,System.ComponentModel.AttributeCollection)",
+      "System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer System.Windows.Markup.ValueSerializerRuntime::AdaptConverter(System.ComponentModel.TypeConverter)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::ConstructSerializer(System.Windows.Markup.ValueSerializerAttribute,System.String)",
+      "System.String System.Windows.Markup.ValueSerializerRuntime/StringValueSerializer::ConvertToString(System.Object,System.Windows.Markup.IValueSerializerContext)",
+      "System.Void System.Windows.Markup.ValueSerializerRuntime/StringValueSerializer::.ctor()",
+      "System.Void System.Windows.Markup.ValueSerializerRuntime/StringValueSerializer::.cctor()",
+      "System.Void System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::.ctor(System.ComponentModel.TypeConverter)",
+      "System.Boolean System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::CanConvertFromString(System.String,System.Windows.Markup.IValueSerializerContext)",
+      "System.Boolean System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::CanConvertToString(System.Object,System.Windows.Markup.IValueSerializerContext)",
+      "System.Object System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::ConvertFromString(System.String,System.Windows.Markup.IValueSerializerContext)",
+      "System.String System.Windows.Markup.ValueSerializerRuntime/TypeConverterValueSerializer::ConvertToString(System.Object,System.Windows.Markup.IValueSerializerContext)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.ComponentModel.PropertyDescriptor)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.ComponentModel.PropertyDescriptor,System.Windows.Markup.IValueSerializerContext)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.Type)",
+      "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializer::GetSerializerFor(System.Type,System.Windows.Markup.IValueSerializerContext)"
+    ],
+    "passed": true
+  },
+  "allocations": [
+    {
+      "scope": "Same physical actor before/after retained API",
+      "claim": "Managed allocations only; no native WPF performance comparison or CPU ranking",
+      "iterations": 10000,
+      "warmup": 128,
+      "runtime": "10.0.12",
+      "owner": "/dev/shm/rpf-usable-metrics-before/System.Xaml.dll",
+      "ownerSha256": "54fa8129b6e0e178cf8f75b7f9ebaab93096742efb1e2c193ccd9c45b3908cff",
+      "cases": [
+        {
+          "name": "RetainedConstructorArgument",
+          "allocatedBytes": 240000,
+          "bytesPerOperation": 24,
+          "elapsedTicks": 1205614
+        },
+        {
+          "name": "RetainedArgumentNameGetter",
+          "allocatedBytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 85258
+        },
+        {
+          "name": "Positive4096",
+          "allocatedBytes": 41200000,
+          "bytesPerOperation": 4120,
+          "elapsedTicks": 17714133
+        }
+      ]
+    },
+    {
+      "scope": "Post-only new attribute API",
+      "claim": "Managed allocations only; no native WPF performance comparison or CPU ranking",
+      "iterations": 10000,
+      "warmup": 128,
+      "runtime": "10.0.12",
+      "owner": "/dev/shm/rpf-usable-metrics-after/System.Xaml.dll",
+      "ownerSha256": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+      "cases": [
+        {
+          "name": "ConstructorTrue",
+          "allocatedBytes": 240000,
+          "bytesPerOperation": 24,
+          "elapsedTicks": 938659
+        },
+        {
+          "name": "ConstructorFalse",
+          "allocatedBytes": 240000,
+          "bytesPerOperation": 24,
+          "elapsedTicks": 299588
+        },
+        {
+          "name": "UsableGetter",
+          "allocatedBytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 64188
+        },
+        {
+          "name": "UsageReflection",
+          "allocatedBytes": 6000000,
+          "bytesPerOperation": 600,
+          "elapsedTicks": 23562352
+        },
+        {
+          "name": "Positive4096",
+          "allocatedBytes": 41200000,
+          "bytesPerOperation": 4120,
+          "elapsedTicks": 16913706
+        }
+      ]
+    },
+    {
+      "scope": "Same physical actor before/after retained API",
+      "claim": "Managed allocations only; no native WPF performance comparison or CPU ranking",
+      "iterations": 10000,
+      "warmup": 128,
+      "runtime": "10.0.12",
+      "owner": "/dev/shm/rpf-usable-metrics-after/System.Xaml.dll",
+      "ownerSha256": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+      "cases": [
+        {
+          "name": "RetainedConstructorArgument",
+          "allocatedBytes": 240000,
+          "bytesPerOperation": 24,
+          "elapsedTicks": 1015605
+        },
+        {
+          "name": "RetainedArgumentNameGetter",
+          "allocatedBytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 84905
+        },
+        {
+          "name": "Positive4096",
+          "allocatedBytes": 41200000,
+          "bytesPerOperation": 4120,
+          "elapsedTicks": 17044278
+        }
+      ]
+    }
+  ],
+  "privateMeasurementOwners": [
+    {
+      "method": "RetainedApi",
+      "marker": 31,
+      "error": null,
+      "actualPrivateRequiredOwner": true,
+      "expectedRequiredOwnerHash": "54fa8129b6e0e178cf8f75b7f9ebaab93096742efb1e2c193ccd9c45b3908cff",
+      "fixtureSha256Before": "b0d8029875c7f6d6221c4af43fc15ea7bdc49ebf12671aa3d0c0f9a37a688254",
+      "fixtureSha256After": "b0d8029875c7f6d6221c4af43fc15ea7bdc49ebf12671aa3d0c0f9a37a688254",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "System.Xaml",
+          "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "Path": "/dev/shm/rpf-usable-metrics-before/System.Xaml.dll",
+          "Sha256": "54fa8129b6e0e178cf8f75b7f9ebaab93096742efb1e2c193ccd9c45b3908cff",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    },
+    {
+      "method": "NewApi",
+      "marker": 31,
+      "error": null,
+      "actualPrivateRequiredOwner": true,
+      "expectedRequiredOwnerHash": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+      "fixtureSha256Before": "b0d8029875c7f6d6221c4af43fc15ea7bdc49ebf12671aa3d0c0f9a37a688254",
+      "fixtureSha256After": "b0d8029875c7f6d6221c4af43fc15ea7bdc49ebf12671aa3d0c0f9a37a688254",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "System.Xaml",
+          "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "Path": "/dev/shm/rpf-usable-metrics-after/System.Xaml.dll",
+          "Sha256": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    },
+    {
+      "method": "RetainedApi",
+      "marker": 31,
+      "error": null,
+      "actualPrivateRequiredOwner": true,
+      "expectedRequiredOwnerHash": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+      "fixtureSha256Before": "b0d8029875c7f6d6221c4af43fc15ea7bdc49ebf12671aa3d0c0f9a37a688254",
+      "fixtureSha256After": "b0d8029875c7f6d6221c4af43fc15ea7bdc49ebf12671aa3d0c0f9a37a688254",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "System.Xaml",
+          "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "Path": "/dev/shm/rpf-usable-metrics-after/System.Xaml.dll",
+          "Sha256": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    }
+  ],
+  "cscInputCounts": {
+    "SystemXaml": 220,
+    "WindowsBaseTests": 293
+  },
+  "nativeCopyItems": 0,
+  "qualifications": [
+    "Initial PF/Skia001 symlinked main assemblies resolved old appbase and are not current-composition tests; corrected002 regular actors are authoritative.",
+    "Measure001 failed dependency staging134; valid post-only default-context002 retained; final003 same private actor supplies retained before/after and new after rows.",
+    "Full metadata adapter preserves all typed args/attrs/NRT; incidental older adapter physical length for symlinked PF records entry bytes rather than target bytes. Supplemental resolved18 lengths are authoritative.",
+    "Two WB setup builds failed only new helper style analyzers; original sources/failures retained. Final003 preserves all assertions and passes.",
+    "All raw tests ran on available Linux .NET10.0.12. Native Windows/macOS parity and runtime schema consumption remain unverified."
+  ]
+}

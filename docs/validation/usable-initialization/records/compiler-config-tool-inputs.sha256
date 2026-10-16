@@ -1,0 +1,15 @@
+676f4e67aeada00e665bd58f13012a785d1531091a4639f02dc4eddb010a8ffd  mirror/.editorconfig
+1305d708bb28c2e7880ce87d4cad0600ca5eebe5accc05b84c69d223eaa95a55  mirror/Directory.Build.props
+69dfdf4910d58b03ef13620b58e61cc0c3cff833196fca78202d26fa9a70a158  mirror/Directory.Build.targets
+da6fa38be6be09ee4a8e21c0a24fd85c7ee4445c48bfc2b91479a3a2542f7e46  mirror/Directory.Packages.props
+a6017040c845ec307c5123b8d0b25c90c51777e55b7fc925905ab826b134a590  mirror/global.json
+f70a8c0d928ed1b56b8f2fa901efa0d66069188c87a9bfa51c975d41a1feafee  mirror/src/RPF.System.Xaml/RPF.System.Xaml.csproj
+65069d4f7638adc933694d86a833987c49c0e0194a5cee7304544c0a2582c52f  mirror/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj
+69923b735fd2d8fce1f0c8a1e99662a5de04a4e44cff077f80c8dd8c5b59f901  records/NoNative.targets
+d1919b379d937c2c9177eff7feab88739e8e96cab57ae33c9e01e73d4716a587  records/extract-csc-inputs.sh
+eb4b5567b127f3a99070f945cb08c150a1d571d5f137a8d605037f573bd69946  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc
+35e65edc893c6902260fbfebff39eb3c2d6b34f3e80d364b2cf9b2f180fa588a  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc.dll
+44f9e45c77ae9457dbd48dee2165c73aa7cf3069cfa9c740fc128b4d2b08a3b0  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc.deps.json
+5659a21913580d64aa97019942e60253936743bda442dbe9b2c4b93db373fb9d  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc.runtimeconfig.json
+a52ff748fb3b03f810a4d8ad690a3aa7200807d4a13d59caf13e106acb32d75d  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll
+57193027448f60046d5b9445ae89c66a1ec948a0e3b2f69d6b9e5d62cfb969c9  /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/Microsoft.CodeAnalysis.dll
