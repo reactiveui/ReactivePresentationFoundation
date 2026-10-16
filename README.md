@@ -47,6 +47,8 @@ The pinned [API inventory](docs/validation/api-parity-inventory-f71c/README.md) 
 
 ## Consumer guide map
 
+The optional [Linux D-Bus transport](docs/linux-dbus.md) supports session, system, and explicit-address connections for applications and headless libraries through `RPFEnableLinuxDbus=true`. See the [SDK options](docs/consumer/sdk-and-packages.md) and [console sample](samples/LinuxDbusProbe/README.md). This transport is a foundation for future AT-SPI2 integration; it does not expose an accessibility tree.
+
 Recent upstream contracts include [HeaderedContentControl layout](docs/guides/headered-content-layout-dispatch.md), [explicit-source nonvisual OneWay binding](docs/nonvisual-oneway-binding.md), [group descriptions](docs/group-descriptions.md), and the [collection-view interface](docs/collection-view-interface.md). Markup additions cover [TypeExtension](docs/type-extension.md), [StaticExtension](docs/static-extension.md), [NullExtension](docs/null-extension.md), and [ValueSerializer base contracts](docs/guides/value-serializer-base-contracts.md). The [runtime attribute audit](docs/validation/public-runtime-attributes/README.md) records further compatibility prerequisites. Each linked guide scopes its validation and remaining limits.
 
 This README is the canonical entry point. The [complete guide index](docs/consumer/README.md) links task-focused instructions and the existing detailed contracts, validation receipts and samples.

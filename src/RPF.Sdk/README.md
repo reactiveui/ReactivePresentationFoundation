@@ -10,6 +10,8 @@ Resolve `RPF.Sdk` at the exact version supplied by your release artifact or loca
 
 Configure SDK resolution as described in the consumer guide; do not add the SDK as an ordinary runtime PackageReference.
 
+Linux D-Bus is an optional managed transport. Set `RPFBackend=Portable` and `RPFEnableLinuxDbus=true` to reference `RPF.Linux.DBus` at the matching RPF version. The default is off; opting in opens no connection. Package selection supports ridless and Linux cross-published builds independently of the build host. The APIs require Linux at runtime. The native `WindowsWpf` backend rejects this option with `RPF0007`.
+
 ## Requirements and limits
 
 Windows defaults to Microsoft WPF and its desktop tooling. `RPFBackend=Portable` selects portable execution on Windows; `RPFBackend=WindowsWpf` selects native WPF explicitly. Portable builds use the bundled .NET 10 compiler host and a defined compatibility subset. Publish one supported desktop RID and validate external controls and native dependencies.
@@ -19,6 +21,7 @@ Windows defaults to Microsoft WPF and its desktop tooling. `RPFBackend=Portable`
 - [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
 - [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
 - [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
+- [Linux D-Bus transport and sample](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/linux-dbus.md)
 
 The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
 

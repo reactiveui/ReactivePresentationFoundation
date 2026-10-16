@@ -55,7 +55,7 @@ internal static class InspectPackages
             "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", NativePackageInspector.NativePackageId,
-            "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", SdkPackageId,
+            "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", SdkPackageId,
         ];
 
         /// <summary>Validates package identities, metadata, framework assets, and payloads.</summary>

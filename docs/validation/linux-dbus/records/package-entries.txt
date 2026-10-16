@@ -1,0 +1,20 @@
+Archive:  /dev/shm/rpf-linux-dbus-implementation/feed/RPF.Linux.DBus.0.1.0-dbus.1.nupkg
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      477  2026-10-16 12:19   _rels/.rels
+     1315  2026-10-16 12:19   RPF.Linux.DBus.nuspec
+   255920  2026-10-16 12:10   LICENSE
+     2729  2026-10-16 12:16   README.md
+     4306  2026-10-16 12:10   rpf-icon.png
+    18432  2026-10-16 12:19   lib/net10.0/RPF.Linux.DBus.dll
+    14536  2026-10-16 12:19   lib/net10.0/RPF.Linux.DBus.xml
+    14336  2026-10-16 12:19   lib/net11.0/RPF.Linux.DBus.dll
+    14536  2026-10-16 12:19   lib/net11.0/RPF.Linux.DBus.xml
+    18432  2026-10-16 12:19   lib/net8.0/RPF.Linux.DBus.dll
+    14536  2026-10-16 12:19   lib/net8.0/RPF.Linux.DBus.xml
+    18432  2026-10-16 12:19   lib/net9.0/RPF.Linux.DBus.dll
+    14536  2026-10-16 12:19   lib/net9.0/RPF.Linux.DBus.xml
+      712  2026-10-16 12:19   [Content_Types].xml
+      622  2026-10-16 12:19   package/services/metadata/core-properties/nuget.psmdcp
+---------                     -------
+   393857                     15 files

@@ -1,0 +1,9 @@
+final-package001/runtime/RPF.Linux.DBus.dll: OK
+final-package001/runtime/RPF.Linux.DBus.pdb: OK
+final-package001/runtime/RPF.Linux.DBus.xml: OK
+final-package001/runtime/Rpf.DBus.IndependentFunctional: OK
+final-package001/runtime/Rpf.DBus.IndependentFunctional.deps.json: OK
+final-package001/runtime/Rpf.DBus.IndependentFunctional.dll: OK
+final-package001/runtime/Rpf.DBus.IndependentFunctional.pdb: OK
+final-package001/runtime/Rpf.DBus.IndependentFunctional.runtimeconfig.json: OK
+final-package001/runtime/Tmds.DBus.Protocol.dll: OK

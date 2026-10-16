@@ -1,0 +1,10 @@
+0d47703ef781964d75fadd774118f382a707c381d3b41819024d91f8c423bb36  /dev/shm/rpf-linux-dbus-implementation/feed/RPF.Linux.DBus.0.1.0-dbus.1.nupkg
+a44b91c2a7f6710238088b25096d428d1b049c20d3c7d0f4346f06e9391a2994  /dev/shm/rpf-linux-dbus-implementation/nuget.config
+b0b0a8bf1a6e91fbf970cb6ebf4e8eabae294d3780bc73a53e38a1fbbf1479d3  /dev/shm/rpf-linux-dbus-sdk-integration/consumer/Consumer.csproj
+2817292418cd2ec8e1e72ca38b29711771c4a510f0ebaba47dee31308bb5663c  /dev/shm/rpf-linux-dbus-sdk-integration/consumer/Directory.Build.props
+17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea  /dev/shm/rpf-linux-dbus-sdk-integration/consumer/Directory.Build.targets
+895e7461a225b9c74ae97ec0d028a52dac7606df8973bc4c27dda637fece7dfc  /dev/shm/rpf-linux-dbus-sdk-integration/consumer/Directory.Packages.props
+0db8f2a89bd85f426bbb475882379ad91050e2171bfc90565f132017d44f87fd  /dev/shm/rpf-linux-dbus-sdk-integration/consumer/README.md
+ddd458b86a7a39b2381c6c2530fa91d8820c81060fc54e8963dbbdcd4a67cc65  /dev/shm/rpf-linux-dbus-sdk-integration/repository/samples/LinuxDbusProbe/Program.cs
+baff4bfc6eea43652fcab3abf302e704236613a17e46366f3a0d32772775239d  /dev/shm/rpf-linux-dbus-sdk-integration/repository/src/RPF.Sdk/Sdk/Sdk.props
+fe685f76d8664200dafaab0dd310a0cc494cf8ab60c8ec5b515d0ccabc8910e7  /dev/shm/rpf-linux-dbus-sdk-integration/repository/src/RPF.Sdk/Sdk/Sdk.targets

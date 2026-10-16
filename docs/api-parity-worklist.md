@@ -28,6 +28,8 @@ After the current animation, serializer and annotation sections, prioritize thes
 
 The dated queue verifies all 1,557 graph edges and retains absent prerequisites. Existing behavioral gaps and source/SDK caller failures determine bounded implementation sections within that order. Linux metadata inspection does not certify native Windows/macOS behavior or SDK-only conversion of an arbitrary application.
 
+The separately delivered [Linux D-Bus transport](linux-dbus.md) supplies the optional platform foundation for modern AT-SPI2. Accessibility still needs the canonical automation identifier/provider assembly prerequisites, operational AutomationPeer and derived peer contracts, GUI-owner dispatch, an exported AT-SPI2 tree/actions/events and real screen-reader verification. This extended transport does not add canonical WPF coverage or change the dated inventory counts.
+
 The separate [four-assembly runtime attribute audit](validation/public-runtime-attributes/README.md) supplements reference declarations. It verifies runtime converter/forwarding metadata for TypeExtension and StaticExtension and identifies DependencyProperty's serializer prerequisite. Existing ValueSerializer and IValueSerializerContext declarations, and the BCL-owned ValueSerializerAttribute, already exist; verify and repair their base behavior before dependent serializer work. Internal type names in attributes provide dependency evidence, not an implementation algorithm. The audit's 1,207 raw metadata differences are not missing API counts and do not alter the dated queue.
 
 ## Historical Events planning snapshot
