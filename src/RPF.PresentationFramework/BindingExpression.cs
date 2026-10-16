@@ -74,12 +74,13 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <param name="binding">The retained definition.</param>
     /// <param name="source">The captured nonnull explicit source.</param>
     /// <param name="path">The captured source path.</param>
-    internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding, object source, string path)
+    /// <param name="mode">The admitted mode captured before application callbacks.</param>
+    internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding, object source, string path, BindingMode mode)
         : base(target, property, binding)
     {
-        _mode = BindingMode.OneTime;
+        _mode = mode;
         _trigger = UpdateSourceTrigger.Explicit;
-        _source = new(target, binding, SourceChanged, source, path);
+        _source = new(target, binding, SourceChanged, source, path, mode == BindingMode.OneWay);
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
@@ -124,12 +125,21 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <summary>Gets processes binding property synchronization.</summary>
     private bool WritesSource => _mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
 
+    /// <summary>Gets whether raw local ownership uses guarded live-source transfers.</summary>
+    private bool ObservesRawSource => UsesRawLocalStorage && _mode == BindingMode.OneWay;
+
     /// <summary>Refreshes the binding after a context change.</summary>
     public void Refresh()
     {
         Target.VerifyAccess();
         if (IsDetached)
         {
+            return;
+        }
+
+        if (ObservesRawSource)
+        {
+            TransferTargetValue(true);
             return;
         }
 
@@ -494,7 +504,7 @@ public sealed class BindingExpression : BindingExpressionBase
             return;
         }
 
-        TransferTargetValue();
+        TransferTargetValue(UsesRawLocalStorage);
     }
 
     /// <summary>Retires a captured target value when application conversion selects a newer source.</summary>

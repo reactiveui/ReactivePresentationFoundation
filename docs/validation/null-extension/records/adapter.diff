@@ -1,0 +1,30 @@
+--- /dev/shm/rpf-null-extension-implementation/replay-source002/files/Entry.cs	2026-10-16 11:45:04.564104935 +0000
++++ /dev/shm/rpf-null-extension-implementation/replay-source003/files/Entry.cs	2026-10-16 11:45:41.999393885 +0000
+@@ -9,7 +9,7 @@
+ 
+ namespace NullMarkupAdmission.Replay;
+ 
+-// The frozen public-reference Matrix actor remains unchanged. One case per fresh host process.
++// The NEW narrowed public-reference Null actor is explicitly distinct from the original coupled actor. One case per fresh host process.
+ public static class Entry
+ {
+     private static readonly string[] Cases = [ "identity", "provide-null", "provider-count", "provider-throws", "repeated", "virtual-slot", "descriptor-default", "descriptor-wrong", "descriptor-destination-null", "from-string", "to-string" ];
+@@ -34,7 +34,7 @@
+         {
+             var name = Required("RPF_NULL_CASE");
+             if (!Cases.Contains(name, StringComparer.Ordinal)) throw new InvalidDataException("Unreviewed null replay case.");
+-            observation = ArrayNullAdmission.Oracle.Run("null", name, path, sha);
++            observation = NullMarkupNarrow.Oracle.Run("null", name, path, sha);
+             json = JsonSerializer.Serialize(observation);
+         }
+ 
+@@ -63,7 +63,8 @@
+                 if (property.Name == "type" && property.Value.ValueKind == JsonValueKind.String
+                     && property.Value.GetString()!.Split(',')[0] is "System.DllNotFoundException" or "System.EntryPointNotFoundException"
+                         or "System.BadImageFormatException" or "System.IO.FileLoadException" or "System.IO.FileNotFoundException"
+-                        or "System.TypeLoadException" or "System.TypeInitializationException") return true;
++                        or "System.TypeLoadException" or "System.TypeInitializationException" or "System.Reflection.ReflectionTypeLoadException"
++                        or "System.PlatformNotSupportedException" or "System.Runtime.InteropServices.MarshalDirectiveException") return true;
+                 if (Blocked(property.Value)) return true;
+             }
+         }

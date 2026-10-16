@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "name": "captured-error-diagnostic-only",
+      "shouldMatch": true,
+      "actualMatch": true,
+      "passed": true
+    },
+    {
+      "name": "real-result-changed",
+      "shouldMatch": false,
+      "actualMatch": false,
+      "passed": true
+    },
+    {
+      "name": "parameter-changed",
+      "shouldMatch": false,
+      "actualMatch": false,
+      "passed": true
+    },
+    {
+      "name": "reentry-trace-changed",
+      "shouldMatch": false,
+      "actualMatch": false,
+      "passed": true
+    },
+    {
+      "name": "member-state-changed",
+      "shouldMatch": false,
+      "actualMatch": false,
+      "passed": true
+    },
+    {
+      "name": "application-Message-changed",
+      "shouldMatch": false,
+      "actualMatch": false,
+      "passed": true
+    },
+    {
+      "name": "exception-cause-changed",
+      "shouldMatch": false,
+      "actualMatch": false,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "Canonical and implementation declaring owners",
+      "passed": true
+    },
+    {
+      "name": "Exact raw declaration/NRT/attribute family: constructors",
+      "passed": true
+    },
+    {
+      "name": "Exact raw declaration/NRT/attribute family: methods",
+      "passed": true
+    },
+    {
+      "name": "Exact raw declaration/NRT/attribute family: properties",
+      "passed": true
+    },
+    {
+      "name": "Exact raw declaration/NRT/attribute family: events",
+      "passed": true
+    },
+    {
+      "name": "Exact raw declaration/NRT/attribute family: fields",
+      "passed": true
+    },
+    {
+      "name": "Exact raw declaration/NRT/attribute family: explicitInterfaceMethods",
+      "passed": true
+    },
+    {
+      "name": "Exact raw declaration/NRT/attribute family: explicitInterfaceEvents",
+      "passed": true
+    },
+    {
+      "name": "Exact whole canonical snapshot apart from required assembly owner",
+      "passed": true
+    },
+    {
+      "name": "Facade resolves to actual implementation",
+      "passed": true
+    },
+    {
+      "name": "Whole old implementation metadata and symbolic IL continuity",
+      "passed": true
+    },
+    {
+      "name": "Exactly four private instance fields without static owner roots",
+      "passed": true
+    },
+    {
+      "name": "Two explicit public-interface event mappings",
+      "passed": true
+    },
+    {
+      "name": "Exact explicit event MethodImpl: System.ComponentModel.INotifyPropertyChanged.add_PropertyChanged",
+      "passed": true
+    },
+    {
+      "name": "Exact explicit event MethodImpl: System.ComponentModel.INotifyPropertyChanged.remove_PropertyChanged",
+      "passed": true
+    }
+  ],
+  "failed": []
+}

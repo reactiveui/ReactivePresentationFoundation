@@ -1,0 +1,109 @@
+diff -ru before/GroupDescriptionFoundationTests.Collections.cs after/GroupDescriptionFoundationTests.Collections.cs
+--- before/GroupDescriptionFoundationTests.Collections.cs	2026-10-16 11:02:04.587475255 +0000
++++ after/GroupDescriptionFoundationTests.Collections.cs	2026-10-16 11:04:46.321613849 +0000
+@@ -108,7 +108,9 @@
+         var comparer = new ForbiddenComparer();
+         probe.Published.Clear();
+         probe.CustomSort = comparer;
+-        Require(probe.Published.SequenceEqual([SortsProperty, ComparerProperty]) && !probe.ShouldSerializeSortDescriptions(), "Reset is visible before comparer publication without forcing a new getter.");
++        Require(
++            probe.Published.SequenceEqual([SortsProperty, ComparerProperty]) && !probe.ShouldSerializeSortDescriptions(),
++            "Reset is visible before comparer publication without forcing a new getter.");
+         Require(old is { Count: 1 } && old[0] is { PropertyName: "Old", IsSealed: true }, "Reset leaves accepted values in the escaped old list.");
+         var current = probe.SortDescriptions;
+         Require(
+@@ -151,11 +153,11 @@
+         ((INotifyPropertyChanged)probe).PropertyChanged += (_, e) =>
+         {
+             Require(e.PropertyName == SortsProperty && sorts.Count == 1 && sorts[0].PropertyName == "Replacement", "Both owner callbacks see the complete replacement.");
+-            trace.Add("owner");
++            trace.Add(OwnerNotification);
+         };
+         ((INotifyCollectionChanged)sorts).CollectionChanged += (_, e) => trace.Add(e.Action.ToString());
+         sorts[0] = new("Replacement", ListSortDirection.Descending);
+-        Require(trace.SequenceEqual(["owner", "Remove", "owner", "Add"]), "The owner forwards both accepted replacement halves before external subscribers.");
++        Require(trace.SequenceEqual([OwnerNotification, "Remove", OwnerNotification, "Add"]), "The owner forwards both accepted replacement halves before external subscribers.");
+         Require(probe.Published.SequenceEqual([SortsProperty, SortsProperty]) && sorts[0].IsSealed, "Neither paired callback invents comparer changes or unseals accepted storage.");
+         return Task.CompletedTask;
+     }
+diff -ru before/GroupDescriptionFoundationTests.Getter.cs after/GroupDescriptionFoundationTests.Getter.cs
+--- before/GroupDescriptionFoundationTests.Getter.cs	2026-10-16 11:02:18.887312559 +0000
++++ after/GroupDescriptionFoundationTests.Getter.cs	2026-10-16 11:04:47.533599906 +0000
+@@ -100,7 +100,7 @@
+         Require(entered && ReferenceEquals(caught, expected) && returned is null, "The actual first-getter callback throws the original sentinel before the assignment can return.");
+         Require(!probe.ShouldSerializeSortDescriptions() && probe.CustomSort is null, "The accepted empty association is not serializable and installs no comparer.");
+         var next = probe.SortDescriptions;
+-        Require(next is not null && next.Count == 0 && ReferenceEquals(next, probe.SortDescriptions), "Both retries return the already accepted empty association.");
++        Require(next?.Count == 0 && ReferenceEquals(next, probe.SortDescriptions), "Both retries return the already accepted empty association.");
+         Require(probe.Published.SequenceEqual([SortsProperty]), "The accepted initialization is not notified again after its original callback failed.");
+         return Task.CompletedTask;
+     }
+diff -ru before/GroupDescriptionFoundationTests.Helpers.cs after/GroupDescriptionFoundationTests.Helpers.cs
+--- before/GroupDescriptionFoundationTests.Helpers.cs	2026-10-16 11:02:18.287319402 +0000
++++ after/GroupDescriptionFoundationTests.Helpers.cs	2026-10-16 11:04:48.229591900 +0000
+@@ -62,6 +62,25 @@
+     /// <summary>Exercises the canonical overridable methods and event routes.</summary>
+     private sealed class Probe : GroupDescription
+     {
++        /// <inheritdoc/>
++#nullable disable annotations
++        protected override event PropertyChangedEventHandler PropertyChanged
++#nullable restore annotations
++        {
++            add
++            {
++                AddCalls++;
++                base.PropertyChanged += value;
++            }
++
++            remove
++            {
++                RemoveCalls++;
++                base.PropertyChanged -= value;
++                AfterRemove?.Invoke();
++            }
++        }
++
+         /// <summary>Gets the names published through the actual virtual notification hook.</summary>
+         public List<string?> Published { get; } = [];
+ 
+@@ -85,25 +104,6 @@
+ 
+         /// <inheritdoc/>
+ #nullable disable annotations
+-        protected override event PropertyChangedEventHandler PropertyChanged
+-#nullable restore annotations
+-        {
+-            add
+-            {
+-                AddCalls++;
+-                base.PropertyChanged += value;
+-            }
+-
+-            remove
+-            {
+-                RemoveCalls++;
+-                base.PropertyChanged -= value;
+-                AfterRemove?.Invoke();
+-            }
+-        }
+-
+-        /// <inheritdoc/>
+-#nullable disable annotations
+         public override object GroupNameFromItem(object item, int level, CultureInfo culture)
+ #nullable restore annotations
+         {
+diff -ru before/GroupDescriptionFoundationTests.Threading.cs after/GroupDescriptionFoundationTests.Threading.cs
+--- before/GroupDescriptionFoundationTests.Threading.cs	2026-10-16 11:01:47.179672597 +0000
++++ after/GroupDescriptionFoundationTests.Threading.cs	2026-10-16 11:04:46.937606762 +0000
+@@ -24,7 +24,9 @@
+         Require(
+             firstJoined && secondJoined && firstState.Failure is null && secondState.Failure is null,
+             "Both real background workers complete within their bounds without product affinity errors.");
+-        Require(firstState.Id != secondState.Id && firstState.Id != Environment.CurrentManagedThreadId && secondState.Id != Environment.CurrentManagedThreadId, "Distinct physical threads exercised independent instances.");
++        Require(
++            firstState.Id != secondState.Id && firstState.Id != Environment.CurrentManagedThreadId && secondState.Id != Environment.CurrentManagedThreadId,
++            "Distinct physical threads exercised independent instances.");
+         Require(firstState.Valid && secondState.Valid, "Each owner retains only its own accepted name/criteria and synchronous event thread.");
+         return Task.CompletedTask;
+     }

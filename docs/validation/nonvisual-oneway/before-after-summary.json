@@ -1,0 +1,41 @@
+{
+  "before": {
+    "passed": true,
+    "canonicalPositiveCalls": 6,
+    "canonicalExpectedUnsupported": 4,
+    "countDiagnostics": 5,
+    "immutableCostModes": 8,
+    "actualPrivateOwnerRows": 128
+  },
+  "afterHistorical9f": {
+    "passed": true,
+    "successfulCanonicalCalls": 15,
+    "unchangedBeforeDiagnosticSuccesses": 3,
+    "unchangedBeforeNegativePredicatesNowFailAsExpected": 2,
+    "immutableCostModes": 8,
+    "actualPrivateOwnerRows": 153,
+    "hostCalls": 28,
+    "fullTests": 2574,
+    "focusedSubset": 36,
+    "frozenSourceSubset": 3
+  },
+  "scope": "Actual private-host calls; count negative executable remains unchanged and intentionally rejects its former rejection policy after support",
+  "finalComposition": "Static14a1b945 published; selected PF/test/SDK/schema/tool/config continuity empty; same PF003 composed with published StaticSX and WB551 actor",
+  "final": {
+    "passed": true,
+    "publishedParent": "14a1b9459271f4a9be4258bc97e55450d8116540",
+    "fullTests": 2599,
+    "WB": 551,
+    "PF": 1873,
+    "Skia": 175,
+    "newProspectiveRowsNowDiscoveredAndPassed": 36,
+    "netAdditionalRows": 35,
+    "freshSdkCalls": 5,
+    "freshSdkPrivateOwnerRows": 25,
+    "positiveMetadataExit": 0,
+    "negativeMetadataExit": 1,
+    "negativeChangedBytes": 1,
+    "negativeAll3904BodiesEqual": true,
+    "noProductOrTestChangeAfterPF003": true
+  }
+}

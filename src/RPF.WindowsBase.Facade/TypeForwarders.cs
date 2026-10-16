@@ -52,3 +52,5 @@
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.CurrentChangingEventHandler))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.SortDescription))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.SortDescriptionCollection))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.GroupDescription))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.ICollectionView))]

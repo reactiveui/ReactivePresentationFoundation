@@ -1,0 +1,15 @@
+{
+  "passed": false,
+  "bodyContinuityPassed": true,
+  "differences": [
+    "queued thunk has exactly one private readonly weak receiver field"
+  ],
+  "counts": {
+    "types": 345,
+    "methods": 4001,
+    "bodies": 3890,
+    "fields": 1532,
+    "properties": 739,
+    "events": 57
+  }
+}

@@ -1,0 +1,42 @@
+diff --git a/schema/value-serializer.cs.template b/schema/value-serializer.cs.template
+index 6af78d36..37c53fa4 100644
+--- a/schema/value-serializer.cs.template
++++ b/schema/value-serializer.cs.template
+@@ -52,14 +52,14 @@ namespace System.Windows.Markup
+         /// <param name="context">Optional conversion services.</param>
+         /// <returns>The converted value.</returns>
+         public virtual object ConvertFromString(string value, IValueSerializerContext context) =>
+-            throw new global::System.NotSupportedException("This serializer does not support conversion from text.");
++            throw GetConvertFromException(value);
+ 
+         /// <summary>Converts a value to serialization text through a derived implementation.</summary>
+         /// <param name="value">The value to convert.</param>
+         /// <param name="context">Optional conversion services.</param>
+         /// <returns>The serialization text.</returns>
+         public virtual string ConvertToString(object value, IValueSerializerContext context) =>
+-            throw new global::System.NotSupportedException("This serializer does not support conversion to text.");
++            throw GetConvertToException(value, typeof(string));
+ 
+         /// <summary>Reports additional CLR type references needed to interpret a serialized value.</summary>
+         /// <param name="value">The value being serialized.</param>
+@@ -71,14 +71,17 @@ namespace System.Windows.Markup
+         /// <param name="value">The unsupported value.</param>
+         /// <returns>An exception that the derived serializer may throw.</returns>
+         protected global::System.Exception GetConvertFromException(object value) =>
+-            new global::System.InvalidOperationException($"A value of type '{value?.GetType().FullName ?? "null"}' cannot be converted from text.");
++            new global::System.NotSupportedException($"'{GetType().Name}' ValueSerializer cannot convert from '{value?.GetType().FullName ?? "(null)"}'.");
+ 
+         /// <summary>Creates an error for a derived serializer's unsupported output.</summary>
+         /// <param name="value">The unsupported value.</param>
+         /// <param name="destinationType">The requested destination type.</param>
+         /// <returns>An exception that the derived serializer may throw.</returns>
+-        protected global::System.Exception GetConvertToException(object value, global::System.Type destinationType) =>
+-            new global::System.InvalidOperationException($"A value of type '{value?.GetType().FullName ?? "null"}' cannot be converted to the requested type.");
++        protected global::System.Exception GetConvertToException(object value, global::System.Type destinationType)
++        {
++            global::System.ArgumentNullException.ThrowIfNull(destinationType);
++            return new global::System.NotSupportedException($"'{GetType().Name}' ValueSerializer cannot convert '{value?.GetType().FullName ?? "(null)"}' to '{destinationType.FullName}'.");
++        }
+     }
+ }
+ #nullable restore annotations

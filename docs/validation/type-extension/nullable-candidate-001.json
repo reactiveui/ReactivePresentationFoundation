@@ -1,0 +1,106 @@
+[
+  {
+    "method": ".ctor",
+    "position": 0,
+    "nullable": {
+      "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  },
+  {
+    "method": ".ctor",
+    "position": 0,
+    "nullable": {
+      "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  },
+  {
+    "method": "ProvideValue",
+    "position": -1,
+    "nullable": {
+      "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  },
+  {
+    "method": "ProvideValue",
+    "position": 0,
+    "nullable": {
+      "type": "System.IServiceProvider, System.ComponentModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.IServiceProvider, System.ComponentModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  },
+  {
+    "method": "get_Type",
+    "position": -1,
+    "nullable": {
+      "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  },
+  {
+    "method": "get_TypeName",
+    "position": -1,
+    "nullable": {
+      "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  },
+  {
+    "method": "set_Type",
+    "position": 0,
+    "nullable": {
+      "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  },
+  {
+    "method": "set_TypeName",
+    "position": 0,
+    "nullable": {
+      "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "read": "Unknown",
+      "write": "Unknown",
+      "element": null,
+      "generic": []
+    },
+    "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "attributes": []
+  }
+]

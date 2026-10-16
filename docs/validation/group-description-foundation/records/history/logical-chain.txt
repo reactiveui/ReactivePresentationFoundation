@@ -1,0 +1,6 @@
+/dev/shm/rpf-group-description-current9f/candidate001/suite-runtime/SourceSdk.dll -> /dev/shm/rpf-type-extension-current-sort/final/runtime/SourceSdk.dll
+/dev/shm/rpf-type-extension-current-sort/final/runtime/SourceSdk.dll -> /dev/shm/rpf-headered-content-final-binding/final-sort/runtime/SourceSdk.dll
+/dev/shm/rpf-headered-content-final-binding/final-sort/runtime/SourceSdk.dll -> /dev/shm/rpf-sort-description-correction-current3c08/candidate001/suite-runtime/SourceSdk.dll
+/dev/shm/rpf-sort-description-correction-current3c08/candidate001/suite-runtime/SourceSdk.dll -> /dev/shm/rpf-nonvisual-binding-source/artifacts/current-c146/runtime-tests001/SourceSdk.dll
+/dev/shm/rpf-nonvisual-binding-source/artifacts/current-c146/runtime-tests001/SourceSdk.dll -> /dev/shm/rpf-xaml-indexing-reader-admission/final3074/runtime/./SourceSdk.dll
+/dev/shm/rpf-xaml-indexing-reader-admission/final3074/runtime/./SourceSdk.dll

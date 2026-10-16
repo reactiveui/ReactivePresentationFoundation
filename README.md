@@ -47,6 +47,8 @@ The pinned [API inventory](docs/validation/api-parity-inventory-f71c/README.md) 
 
 ## Consumer guide map
 
+Recent upstream contracts include [HeaderedContentControl layout](docs/guides/headered-content-layout-dispatch.md), [explicit-source nonvisual OneWay binding](docs/nonvisual-oneway-binding.md), [group descriptions](docs/group-descriptions.md), and the [collection-view interface](docs/collection-view-interface.md). Markup additions cover [TypeExtension](docs/type-extension.md), [StaticExtension](docs/static-extension.md), [NullExtension](docs/null-extension.md), and [ValueSerializer base contracts](docs/guides/value-serializer-base-contracts.md). The [runtime attribute audit](docs/validation/public-runtime-attributes/README.md) records further compatibility prerequisites. Each linked guide scopes its validation and remaining limits.
+
 This README is the canonical entry point. The [complete guide index](docs/consumer/README.md) links task-focused instructions and the existing detailed contracts, validation receipts and samples.
 
 | Task | Guide |

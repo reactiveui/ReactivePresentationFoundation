@@ -1,0 +1,34 @@
+6021:    <member name="M:System.Windows.Controls.Control.ArrangeOverride(System.Windows.Size)">
+6022-      <summary>Called to arrange and size the content of a <see cref="T:System.Windows.Controls.Control" /> object.</summary>
+6023-      <param name="arrangeBounds">The computed size that is used to arrange the content.</param>
+6024-      <returns>The size of the control.</returns>
+6025-    </member>
+6026:    <member name="M:System.Windows.Controls.Control.MeasureOverride(System.Windows.Size)">
+6027-      <summary>Called to remeasure a control.</summary>
+6028-      <param name="constraint">The maximum size that the method can return.</param>
+6029-      <returns>The size of the control, up to the maximum specified by <paramref name="constraint" />.</returns>
+6030-    </member>
+--
+9126:    <member name="T:System.Windows.Controls.Expander">
+9127-      <summary>Represents the control that displays a header that has a collapsible window that displays content.</summary>
+9128-    </member>
+9129-    <member name="E:System.Windows.Controls.Expander.Collapsed">
+9130-      <summary>Occurs when the content window of an <see cref="T:System.Windows.Controls.Expander" /> control closes and only the <see cref="P:System.Windows.Controls.HeaderedContentControl.Header" /> is visible.</summary>
+--
+10678:    <member name="T:System.Windows.Controls.GroupBox">
+10679-      <summary>Represents a control that creates a container that has a border and a header for user interface (UI) content.</summary>
+10680-    </member>
+10681-    <member name="M:System.Windows.Controls.GroupBox.#ctor">
+10682-      <summary>Initializes a new instance of the <see cref="T:System.Windows.Controls.GroupBox" /> class.</summary>
+--
+10822:    <member name="T:System.Windows.Controls.HeaderedContentControl">
+10823-      <summary>Provides the base implementation for all controls that contain single content and have a header.</summary>
+10824-    </member>
+10825-    <member name="F:System.Windows.Controls.HeaderedContentControl.HasHeaderProperty">
+10826-      <summary>Identifies the <see cref="P:System.Windows.Controls.HeaderedContentControl.HasHeader" /> dependency property.</summary>
+--
+18635:    <member name="T:System.Windows.Controls.TabItem">
+18636-      <summary>Represents a selectable item inside a <see cref="T:System.Windows.Controls.TabControl" />.</summary>
+18637-    </member>
+18638-    <member name="F:System.Windows.Controls.TabItem.IsSelectedProperty">
+18639-      <summary>Identifies the <see cref="P:System.Windows.Controls.TabItem.IsSelected" /> dependency property.</summary>

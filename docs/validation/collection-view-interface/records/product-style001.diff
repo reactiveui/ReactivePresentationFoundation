@@ -1,0 +1,38 @@
+--- style001/before/ICollectionView.cs	2026-10-16 11:46:47.004257414 +0000
++++ style001/after/ICollectionView.cs	2026-10-16 11:46:47.988591797 +0000
+@@ -4,6 +4,7 @@
+ using System.Collections;
+ using System.Collections.ObjectModel;
+ using System.Collections.Specialized;
++using System.Diagnostics.CodeAnalysis;
+ using System.Globalization;
+ 
+ namespace System.ComponentModel;
+@@ -12,6 +13,14 @@
+ #nullable disable annotations
+ public interface ICollectionView : IEnumerable, INotifyCollectionChanged
+ {
++    /// <summary>Occurs after the current item changes.</summary>
++    event EventHandler CurrentChanged;
++
++    /// <summary>Occurs before the current item changes and permits cancellation.</summary>
++    [SuppressMessage("Style", "SST2304", Justification = "Preserves the canonical CurrentChangingEventHandler contract.")]
++    [SuppressMessage("Style", "RCS1159", Justification = "Preserves the canonical CurrentChangingEventHandler contract.")]
++    event CurrentChangingEventHandler CurrentChanging;
++
+     /// <summary>Gets or sets the culture used by view operations.</summary>
+     CultureInfo Culture { get; set; }
+ 
+@@ -54,12 +63,6 @@
+     /// <summary>Gets whether the current item is before the beginning of the view.</summary>
+     bool IsCurrentBeforeFirst { get; }
+ 
+-    /// <summary>Occurs after the current item changes.</summary>
+-    event EventHandler CurrentChanged;
+-
+-    /// <summary>Occurs before the current item changes and permits cancellation.</summary>
+-    event CurrentChangingEventHandler CurrentChanging;
+-
+     /// <summary>Determines whether an item belongs in the view.</summary>
+     /// <param name="item">The item to inspect.</param>
+     /// <returns>Whether the item belongs in the view.</returns>

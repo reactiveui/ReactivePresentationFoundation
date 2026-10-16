@@ -1,0 +1,367 @@
+diff -ru before/GroupDescriptionFoundationTests.Callbacks.cs after/GroupDescriptionFoundationTests.Callbacks.cs
+--- before/GroupDescriptionFoundationTests.Callbacks.cs	2026-10-16 10:39:22.132730614 +0000
++++ after/GroupDescriptionFoundationTests.Callbacks.cs	2026-10-16 11:02:03.371489049 +0000
+@@ -2,6 +2,7 @@
+ // Chris Pulman and contributors licenses this file to you under the MIT license.
+ // See the LICENSE file in the project root for full license information.
+ using System.ComponentModel;
++using System.Diagnostics.CodeAnalysis;
+ 
+ namespace RPF.WindowsBase.Tests;
+ 
+@@ -78,9 +79,13 @@
+         probe.Published.Clear();
+         probe.CustomSort = new ForbiddenComparer();
+         Require(entered && probe.CustomSort is null && probe.ShouldSerializeSortDescriptions(), "Nested criteria were actually accepted and cleared the nested comparer.");
+-        Require(probe.Published.SequenceEqual([SortsProperty, ComparerProperty, ComparerProperty, SortsProperty, ComparerProperty, SortsProperty]), "The exact entered nested notification order is preserved.");
++        Require(
++            probe.Published.SequenceEqual([SortsProperty, ComparerProperty, ComparerProperty, SortsProperty, ComparerProperty, SortsProperty]),
++            "The exact entered nested notification order is preserved.");
+         var current = probe.SortDescriptions;
+-        Require(!ReferenceEquals(old, current) && current[0] is { PropertyName: "Nested", IsSealed: true } && old[0].PropertyName == "Old", "Both current winner and detached original values survive outer continuation.");
++        Require(
++            !ReferenceEquals(old, current) && current[0] is { PropertyName: "Nested", IsSealed: true } && old[0].PropertyName == "Old",
++            "Both current winner and detached original values survive outer continuation.");
+         return Task.CompletedTask;
+     }
+ 
+@@ -94,7 +99,11 @@
+         var expected = new InvalidOperationException("names owner");
+         var entered = false;
+         var later = 0;
+-        ((INotifyPropertyChanged)probe).PropertyChanged += (_, _) => { entered = true; throw expected; };
++        ((INotifyPropertyChanged)probe).PropertyChanged += (_, _) =>
++        {
++            entered = true;
++            throw expected;
++        };
+         ((INotifyPropertyChanged)probe).PropertyChanged += (_, _) => later++;
+         names.CollectionChanged += (_, _) => later++;
+         var payload = new object();
+@@ -107,6 +116,7 @@
+     /// <summary>Explicit removal reaches an overridable accessor whose nested accepted state remains authoritative.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
++    [SuppressMessage("Maintainability", "CA1508", Justification = "The virtual removal accessor reenters the event path before the captured count is asserted.")]
+     public Task VirtualRemoveAccessorReentryDoesNotRestoreRemovedSubscriber()
+     {
+         var probe = new Probe();
+@@ -136,18 +146,24 @@
+         PropertyChangedEventHandler handler = (_, e) =>
+         {
+             Require(ReferenceEquals(probe.CustomSort, comparer) && !probe.ShouldSerializeSortDescriptions(), "Accepted comparer and reset state precede both notifications.");
+-            if (e.PropertyName == target)
++            if (e.PropertyName != target)
+             {
+-                entered = true;
+-                throw expected;
++                return;
+             }
++
++            entered = true;
++            throw expected;
+         };
+         ((INotifyPropertyChanged)probe).PropertyChanged += handler;
+         probe.Published.Clear();
+         var caught = Expect<InvalidOperationException>(() => probe.CustomSort = comparer);
+         ((INotifyPropertyChanged)probe).PropertyChanged -= handler;
+-        Require(entered && ReferenceEquals(caught, expected) && probe.Published.SequenceEqual(expectedNames), "The intended owner boundary entered, preserving exact original error and notification prefix.");
++        Require(
++            entered && ReferenceEquals(caught, expected) && probe.Published.SequenceEqual(expectedNames),
++            "The intended owner boundary entered, preserving exact original error and notification prefix.");
+         var current = probe.SortDescriptions;
+-        Require(!ReferenceEquals(old, current) && current.Count == 0 && old[0] is { PropertyName: "Old", IsSealed: true }, "The failed callback does not restore the detached association or clear its old values.");
++        Require(
++            !ReferenceEquals(old, current) && current.Count == 0 && old[0] is { PropertyName: "Old", IsSealed: true },
++            "The failed callback does not restore the detached association or clear its old values.");
+     }
+ }
+diff -ru before/GroupDescriptionFoundationTests.Collections.cs after/GroupDescriptionFoundationTests.Collections.cs
+--- before/GroupDescriptionFoundationTests.Collections.cs	2026-10-16 10:39:22.131025862 +0000
++++ after/GroupDescriptionFoundationTests.Collections.cs	2026-10-16 11:02:04.587475255 +0000
+@@ -9,6 +9,12 @@
+ /// <summary>Checks active versus detached collections and accepted comparer transitions.</summary>
+ public sealed partial class GroupDescriptionFoundationTests
+ {
++    /// <summary>The owner notification entry in the observed order.</summary>
++    private const string OwnerNotification = "owner";
++
++    /// <summary>The collection notification entry in the observed order.</summary>
++    private const string CollectionNotification = "collection";
++
+     /// <summary>Each instance owns its collection identities and only the first sort getter publishes.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
+@@ -36,17 +42,21 @@
+         ((INotifyPropertyChanged)probe).PropertyChanged += (_, e) =>
+         {
+             Require(e.PropertyName == NamesProperty, "Names changes do not notify unrelated properties.");
+-            order.Add("owner");
++            order.Add(OwnerNotification);
+             counts.Add(names.Count);
+         };
+-        names.CollectionChanged += (_, _) => order.Add("collection");
++        names.CollectionChanged += (_, _) => order.Add(CollectionNotification);
+         var payload = new object();
+         names.Add(payload);
+         Require(ReferenceEquals(names[0], payload) && probe.ShouldSerializeGroupNames(), "The exact accepted name is serializable.");
+-        names[0] = new object();
++        names[0] = new();
+         names.RemoveAt(0);
+         names.Clear();
+-        Require(order.SequenceEqual(["owner", "collection", "owner", "collection", "owner", "collection", "owner", "collection"]), "Every actual names event follows its owner notification.");
++        Require(
++            order.SequenceEqual([
++                OwnerNotification, CollectionNotification, OwnerNotification, CollectionNotification,
++                OwnerNotification, CollectionNotification, OwnerNotification, CollectionNotification]),
++            "Every actual names event follows its owner notification.");
+         Require(counts.SequenceEqual([1, 1, 0, 0]) && !probe.ShouldSerializeGroupNames(), "Replacement, removal and empty clear expose already accepted counts.");
+         return Task.CompletedTask;
+     }
+@@ -101,11 +111,15 @@
+         Require(probe.Published.SequenceEqual([SortsProperty, ComparerProperty]) && !probe.ShouldSerializeSortDescriptions(), "Reset is visible before comparer publication without forcing a new getter.");
+         Require(old is { Count: 1 } && old[0] is { PropertyName: "Old", IsSealed: true }, "Reset leaves accepted values in the escaped old list.");
+         var current = probe.SortDescriptions;
+-        Require(!ReferenceEquals(old, current) && current.Count == 0 && ReferenceEquals(probe.CustomSort, comparer), "The next getter accepts a distinct empty current list without clearing the comparer.");
++        Require(
++            !ReferenceEquals(old, current) && current.Count == 0 && ReferenceEquals(probe.CustomSort, comparer),
++            "The next getter accepts a distinct empty current list without clearing the comparer.");
+         probe.Published.Clear();
+         old.Add(new("Detached", ListSortDirection.Descending));
+         old.Clear();
+-        Require(probe.Published.Count == 0 && !probe.ShouldSerializeSortDescriptions() && ReferenceEquals(probe.CustomSort, comparer), "Detached mutations do not publish or alter current state.");
++        Require(
++            probe.Published.Count == 0 && !probe.ShouldSerializeSortDescriptions() && ReferenceEquals(probe.CustomSort, comparer),
++            "Detached mutations do not publish or alter current state.");
+         return Task.CompletedTask;
+     }
+ 
+diff -ru before/GroupDescriptionFoundationTests.Getter.cs after/GroupDescriptionFoundationTests.Getter.cs
+--- before/GroupDescriptionFoundationTests.Getter.cs	2026-10-16 10:53:23.225597865 +0000
++++ after/GroupDescriptionFoundationTests.Getter.cs	2026-10-16 11:02:18.887312559 +0000
+@@ -2,6 +2,7 @@
+ // Chris Pulman and contributors licenses this file to you under the MIT license.
+ // See the LICENSE file in the project root for full license information.
+ using System.ComponentModel;
++using System.Diagnostics.CodeAnalysis;
+ 
+ namespace RPF.WindowsBase.Tests;
+ 
+@@ -11,6 +12,7 @@
+     /// <summary>A callback reset makes the outer getter return its current null field rather than a stale captured list.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
++    [SuppressMessage("Maintainability", "CA1508", Justification = "The first getter's virtual callback assigns the captured association before these assertions.")]
+     public Task FirstSortGetterResetReturnsNullWithoutRestoringDetachedAssociation()
+     {
+         var probe = new Probe();
+@@ -19,7 +21,7 @@
+         SortDescriptionCollection? during = null;
+         PropertyChangedEventHandler handler = (_, e) =>
+         {
+-            if (entered || e.PropertyName != SortsProperty)
++            if (entered || e?.PropertyName != SortsProperty)
+             {
+                 return;
+             }
+@@ -44,6 +46,7 @@
+     /// <summary>Nested reads see the already accepted association and do not recursively publish initialization.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
++    [SuppressMessage("Maintainability", "CA1508", Justification = "The virtual initialization callback assigns both captured nested results before comparison.")]
+     public Task FirstSortGetterNestedReadsReturnSameAcceptedAssociation()
+     {
+         var probe = new Probe();
+@@ -52,7 +55,7 @@
+         SortDescriptionCollection? repeated = null;
+         PropertyChangedEventHandler handler = (_, e) =>
+         {
+-            if (entered || e.PropertyName != SortsProperty)
++            if (entered || e?.PropertyName != SortsProperty)
+             {
+                 return;
+             }
+@@ -64,7 +67,9 @@
+         ((INotifyPropertyChanged)probe).PropertyChanged += handler;
+         var returned = probe.SortDescriptions;
+         ((INotifyPropertyChanged)probe).PropertyChanged -= handler;
+-        Require(entered && nested is not null && ReferenceEquals(nested, repeated) && ReferenceEquals(nested, returned), "Both bounded nested reads and the outer getter return the same nonnull accepted association.");
++        Require(
++            entered && nested is not null && ReferenceEquals(nested, repeated) && ReferenceEquals(nested, returned),
++            "Both bounded nested reads and the outer getter return the same nonnull accepted association.");
+         Require(ReferenceEquals(returned, probe.SortDescriptions) && returned.Count == 0, "The following read retains that exact empty association.");
+         Require(probe.Published.SequenceEqual([SortsProperty]), "Nested and repeated reads do not publish another creation notification.");
+         return Task.CompletedTask;
+@@ -80,7 +85,7 @@
+         var entered = false;
+         PropertyChangedEventHandler handler = (_, e) =>
+         {
+-            if (entered || e.PropertyName != SortsProperty)
++            if (entered || e?.PropertyName != SortsProperty)
+             {
+                 return;
+             }
+diff -ru before/GroupDescriptionFoundationTests.Helpers.cs after/GroupDescriptionFoundationTests.Helpers.cs
+--- before/GroupDescriptionFoundationTests.Helpers.cs	2026-10-16 10:44:18.840065404 +0000
++++ after/GroupDescriptionFoundationTests.Helpers.cs	2026-10-16 11:02:18.287319402 +0000
+@@ -3,6 +3,7 @@
+ // See the LICENSE file in the project root for full license information.
+ using System.Collections;
+ using System.ComponentModel;
++using System.Diagnostics.CodeAnalysis;
+ using System.Globalization;
+ using System.Runtime.CompilerServices;
+ 
+@@ -84,17 +85,6 @@
+ 
+         /// <inheritdoc/>
+ #nullable disable annotations
+-        public override object GroupNameFromItem(object item, int level, CultureInfo culture)
+-#nullable restore annotations
+-        {
+-            Item = item;
+-            Level = level;
+-            Culture = culture;
+-            return item;
+-        }
+-
+-        /// <inheritdoc/>
+-#nullable disable annotations
+         protected override event PropertyChangedEventHandler PropertyChanged
+ #nullable restore annotations
+         {
+@@ -112,6 +102,17 @@
+             }
+         }
+ 
++        /// <inheritdoc/>
++#nullable disable annotations
++        public override object GroupNameFromItem(object item, int level, CultureInfo culture)
++#nullable restore annotations
++        {
++            Item = item;
++            Level = level;
++            Culture = culture;
++            return item;
++        }
++
+         /// <summary>Calls the canonical virtual notification route with the original argument, including null.</summary>
+         /// <param name="e">The actual caller argument.</param>
+         public void Raise(PropertyChangedEventArgs? e) => OnPropertyChanged(e);
+@@ -166,6 +167,7 @@
+         public int Calls { get; private set; }
+ 
+         /// <inheritdoc/>
++        [SuppressMessage("Design", "SST1485", Justification = "The asymmetric user equality deliberately throws its held error to verify original exception identity.")]
+         public override bool Equals(object? obj)
+         {
+             Calls++;
+@@ -199,6 +201,7 @@
+         }
+ 
+         /// <inheritdoc/>
++        [SuppressMessage("Design", "SST1485", Justification = "The adversarial comparer throws if base storage unexpectedly invokes user equality.")]
+         public override bool Equals(object? obj)
+         {
+             Calls++;
+diff -ru before/GroupDescriptionFoundationTests.Lifetime.cs after/GroupDescriptionFoundationTests.Lifetime.cs
+--- before/GroupDescriptionFoundationTests.Lifetime.cs	2026-10-16 10:40:49.784244558 +0000
++++ after/GroupDescriptionFoundationTests.Lifetime.cs	2026-10-16 11:01:47.779665751 +0000
+@@ -162,12 +162,12 @@
+     /// <summary>Checks weak observations without retaining any target.</summary>
+     /// <param name="graph">The actual graph.</param>
+     /// <returns>Whether all targets released.</returns>
+-    private static bool AllReleased(WeakGraph graph) => graph.Values.All(value => !value.IsAlive);
++    private static bool AllReleased(WeakGraph graph) => Array.TrueForAll(graph.Values, static value => !value.IsAlive);
+ 
+     /// <summary>Checks that the matching intentionally held graph is a real positive control.</summary>
+     /// <param name="graph">The actual graph.</param>
+     /// <returns>Whether all targets remain live.</returns>
+-    private static bool AllAlive(WeakGraph graph) => graph.Values.All(value => value.IsAlive);
++    private static bool AllAlive(WeakGraph graph) => Array.TrueForAll(graph.Values, static value => value.IsAlive);
+ 
+     /// <summary>Separates unreachable cycles from intentionally held active roots.</summary>
+     [SuppressMessage("Performance", "PSH1021", Justification = "Forced GC verifies released graphs against held positive roots while the creating physical thread remains idle.")]
+diff -ru before/GroupDescriptionFoundationTests.Threading.cs after/GroupDescriptionFoundationTests.Threading.cs
+--- before/GroupDescriptionFoundationTests.Threading.cs	2026-10-16 10:40:49.785887427 +0000
++++ after/GroupDescriptionFoundationTests.Threading.cs	2026-10-16 11:01:47.179672597 +0000
+@@ -21,7 +21,9 @@
+         second.Start();
+         var firstJoined = first.Join(TimeSpan.FromSeconds(WorkerSeconds));
+         var secondJoined = second.Join(TimeSpan.FromSeconds(WorkerSeconds));
+-        Require(firstJoined && secondJoined && firstState.Failure is null && secondState.Failure is null, "Both real background workers complete within their bounds without product affinity errors.");
++        Require(
++            firstJoined && secondJoined && firstState.Failure is null && secondState.Failure is null,
++            "Both real background workers complete within their bounds without product affinity errors.");
+         Require(firstState.Id != secondState.Id && firstState.Id != Environment.CurrentManagedThreadId && secondState.Id != Environment.CurrentManagedThreadId, "Distinct physical threads exercised independent instances.");
+         Require(firstState.Valid && secondState.Valid, "Each owner retains only its own accepted name/criteria and synchronous event thread.");
+         return Task.CompletedTask;
+@@ -38,7 +40,7 @@
+         {
+             try
+             {
+-                description = new Probe();
++                description = new();
+                 description.GroupNames.Add("Worker");
+                 description.SortDescriptions.Add(new("Worker", ListSortDirection.Ascending));
+             }
+diff -ru before/GroupDescriptionFoundationTests.cs after/GroupDescriptionFoundationTests.cs
+--- before/GroupDescriptionFoundationTests.cs	2026-10-16 10:37:40.032742161 +0000
++++ after/GroupDescriptionFoundationTests.cs	2026-10-16 11:01:45.979686334 +0000
+@@ -2,6 +2,7 @@
+ // Chris Pulman and contributors licenses this file to you under the MIT license.
+ // See the LICENSE file in the project root for full license information.
+ using System.ComponentModel;
++using System.Diagnostics.CodeAnalysis;
+ using System.Globalization;
+ 
+ namespace RPF.WindowsBase.Tests;
+@@ -39,6 +40,7 @@
+     /// <summary>Explicit and protected event clients share the overridable accessors and original arguments.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
++    [SuppressMessage("Maintainability", "CA1508", Justification = "The virtual event callback updates the captured observations before these assertions.")]
+     public Task InterfaceEventUsesVirtualProtectedAccessorsAndOriginalArguments()
+     {
+         var probe = new Probe();
+@@ -46,7 +48,12 @@
+         var calls = 0;
+         object? sender = null;
+         PropertyChangedEventArgs? received = null;
+-        PropertyChangedEventHandler handler = (s, e) => { calls++; sender = s; received = e; };
++        PropertyChangedEventHandler handler = (s, e) =>
++        {
++            calls++;
++            sender = s;
++            received = e;
++        };
+         route.PropertyChanged += handler;
+         var args = new PropertyChangedEventArgs("Original");
+         probe.Raise(args);
+@@ -68,7 +75,7 @@
+         probe.Subscribe(handler);
+         probe.Raise(null);
+         probe.Unsubscribe(handler);
+-        Require(receivedNull && probe.Published.SequenceEqual(new string?[] { null }), "The exact null argument passes both derived and base notification routes.");
++        Require(receivedNull && probe.Published.Count == 1 && probe.Published[0] is null, "The exact null argument passes both derived and base notification routes.");
+         return Task.CompletedTask;
+     }
+ 
+@@ -107,7 +114,7 @@
+     {
+         var probe = new MatchProbe();
+         GroupDescription description = probe;
+-        Require(description.NamesMatch(new object(), new object()) && probe.Calls == 1, "Base-typed calls dispatch through the derived matching implementation.");
++        Require(description.NamesMatch(new(), new()) && probe.Calls == 1, "Base-typed calls dispatch through the derived matching implementation.");
+         return Task.CompletedTask;
+     }
+ 
+@@ -119,7 +126,7 @@
+         var probe = new Probe();
+         var comparer = new ForbiddenComparer();
+         var left = new EqualityName(true, null, () => probe.CustomSort = comparer);
+-        Require(probe.NamesMatch(left, new object()), "The actual user equality result is returned.");
++        Require(probe.NamesMatch(left, new()), "The actual user equality result is returned.");
+         Require(ReferenceEquals(probe.CustomSort, comparer) && comparer.Calls == 0, "Matching does not overwrite accepted reentrant state or invoke comparer callbacks.");
+         return Task.CompletedTask;
+     }

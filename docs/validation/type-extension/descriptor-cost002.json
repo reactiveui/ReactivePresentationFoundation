@@ -1,0 +1,57 @@
+{
+  "marker": 31,
+  "runtime": ".NET 10.0.12",
+  "thread": 1,
+  "owner": {
+    "path": "/dev/shm/rpf-type-extension-current-binding/candidate/runtime/System.Xaml.dll",
+    "sha256": "5ad01d43ce924cd723400316353dad0f72daa39cd1d61081eb503d9d4e2b10ac"
+  },
+  "converter": "System.Windows.Markup.TypeExtensionConverter, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "reflectionContext": null,
+  "reflectionScopeIsOwner": true,
+  "ownerIsDefault": false,
+  "warmup": 2048,
+  "iterations": 16384,
+  "GetServiceCalls": 1,
+  "ResolveCalls": 1,
+  "descriptorInvoked": false,
+  "rows": [
+    {
+      "mode": "positive-object",
+      "allocatedBytes": 393216,
+      "bytesPerOperation": 24,
+      "elapsedTicks": 1373083
+    },
+    {
+      "mode": "cached-converter-discovery",
+      "allocatedBytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 2650352
+    },
+    {
+      "mode": "descriptor-direct",
+      "allocatedBytes": 2228224,
+      "bytesPerOperation": 136,
+      "elapsedTicks": 2969313
+    },
+    {
+      "mode": "descriptor-named",
+      "allocatedBytes": 2228224,
+      "bytesPerOperation": 136,
+      "elapsedTicks": 2963987
+    },
+    {
+      "mode": "descriptor-resolved",
+      "allocatedBytes": 2228224,
+      "bytesPerOperation": 136,
+      "elapsedTicks": 2609419
+    },
+    {
+      "mode": "fallback-string",
+      "allocatedBytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 528294
+    }
+  ],
+  "limits": "Synchronous per-thread managed allocations; diagnostic CPU only. BCL TypeDescriptor owns its discovery cache. No native/performance ranking claim."
+}

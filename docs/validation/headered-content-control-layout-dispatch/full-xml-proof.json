@@ -1,0 +1,186 @@
+{
+  "passed": true,
+  "total": 2452,
+  "runs": [
+    {
+      "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/results-WB/RPF.WindowsBase.Tests_net10.0_x64.trx",
+      "sha256": "1804ae16d3a569839b49961ee8bb69d04d46b70f447fc498938da64f91e1189b",
+      "exitPath": "/dev/shm/rpf-headered-content-final-binding/final-sort/records/WB-run001.exit",
+      "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actualExit": 0,
+      "actualResults": 439,
+      "counters": [
+        {
+          "total": 439,
+          "executed": 439,
+          "passed": 439,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        }
+      ],
+      "newRows": []
+    },
+    {
+      "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/results-PF/RPF.Presentation.Tests_net10.0_x64.trx",
+      "sha256": "ea1a184ab34554e47fd9b33ccc887bee3e6f5ee15754af01f3c696375185d568",
+      "exitPath": "/dev/shm/rpf-headered-content-final-binding/final-sort/records/PF-run001.exit",
+      "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actualExit": 0,
+      "actualResults": 1838,
+      "counters": [
+        {
+          "total": 1838,
+          "executed": 1838,
+          "passed": 1838,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        }
+      ],
+      "newRows": [
+        {
+          "name": "LegacyCoreForwardingRemainsOperational",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "ReplacementKeepsSingleOuterMarginAndReturnedSizeAlignment",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "ForeignThreadCannotEnterCanonicalHeaderedContentCallbacks",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "ReleasedOwnerAndGeneratedContentCollectWithHeldPositiveControl",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "ContentFactoryReplacementPreservesCurrentOwnershipAndFirstError(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "CollapsedOwnerDefersCanonicalAndChildWork",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "CanonicalEntryCanClearTemplateBeforeBase",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "NoBaseOverridesReplaceDefaultPresentation(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "ExplicitTemplateKeepsCanonicalChoiceAndCache(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "ExplicitTemplateKeepsCanonicalChoiceAndCache(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "BaseForwardingPreservesComposedGeometryAndCache(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "HeaderMeasurementTemplateReentryConvergesOnSeparatePass",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "ContentFactoryReplacementPreservesCurrentOwnershipAndFirstError(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "BaseForwardingPreservesComposedGeometryAndCache(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "NoBaseOverridesReplaceDefaultPresentation(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        },
+        {
+          "name": "CanonicalEntryUsesCurrentHeaderAndContent",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.HeaderedContentLayoutDispatchTests"
+        }
+      ]
+    },
+    {
+      "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/results-Skia/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+      "sha256": "1af1f0d7e76313ece5c717fbd00e6016d75799dbb6d4b126a3e8ab6a6d858952",
+      "exitPath": "/dev/shm/rpf-headered-content-final-binding/final-sort/records/Skia-run001.exit",
+      "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actualExit": 0,
+      "actualResults": 175,
+      "counters": [
+        {
+          "total": 175,
+          "executed": 175,
+          "passed": 175,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        }
+      ],
+      "newRows": [
+        {
+          "name": "CanonicalHeaderLayoutPaintsAndResizesTheActualTarget(False)",
+          "outcome": "Passed",
+          "className": "RPF.Wpf.Skia.Tests.HeaderedContentLayoutDispatchRenderingTests"
+        },
+        {
+          "name": "CanonicalHeaderLayoutPaintsAndResizesTheActualTarget(True)",
+          "outcome": "Passed",
+          "className": "RPF.Wpf.Skia.Tests.HeaderedContentLayoutDispatchRenderingTests"
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

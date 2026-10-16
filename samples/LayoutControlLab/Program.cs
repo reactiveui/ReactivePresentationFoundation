@@ -49,13 +49,14 @@ internal static class Program
     /// <summary>Exports replacement and base-forwarding content and item scenes before and after resizing.</summary>
     /// <param name="output">The PNG destination.</param>
     /// <param name="observations">All actual geometry, callbacks, pixels and hit identities.</param>
-    /// <returns>Whether all eight real scenes produce their expected content.</returns>
+    /// <returns>Whether all ten real scenes produce their expected content.</returns>
     private static bool CaptureContents(string output, out object observations)
     {
         IContentLayoutProbe[] scenes =
         [
             new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true),
             new ItemsLayoutProbe(), new ItemsLayoutProbe(true), new HeaderedLayoutProbe(), new HeaderedLayoutProbe(true),
+            new HeaderedContentLayoutProbe(), new HeaderedContentLayoutProbe(true),
         ];
         var actual = new List<object>();
         var passed = true;
@@ -110,15 +111,16 @@ internal static class Program
     /// <returns>Whether header work matches the application's base choice.</returns>
     private static bool HeaderMatches(IContentLayoutProbe scene, SKBitmap bitmap)
     {
-        if (scene is not HeaderedLayoutProbe { Header: FrameworkElement header } owner)
+        var header = CurrentHeader(scene.Element);
+        if (header is null)
         {
             return true;
         }
 
         var pixel = bitmap.GetPixel(G.TemplateInsideX, G.BackgroundSample);
-        return owner.ForwardToBase
+        return scene.ForwardToBase
             ? pixel == SKColors.Green && header.RenderSize == new Size(scene.Extent.Width, HeaderedLayoutProbe.HeaderHeight) &&
-                ReferenceEquals(VisualHitTester.HitTest(owner, new(G.TemplateInsideX, G.BackgroundSample)), header)
+                ReferenceEquals(VisualHitTester.HitTest(scene.Element, new(G.TemplateInsideX, G.BackgroundSample)), header)
             : pixel == SKColors.White && header.RenderSize == default;
     }
 
@@ -126,20 +128,30 @@ internal static class Program
     /// <param name="scene">The real scene mode.</param>
     /// <returns>The pixel and pointer sample position.</returns>
     private static Point ContentSamplePoint(IContentLayoutProbe scene) => scene.ForwardToBase
-        ? new(G.TemplateInsideX, G.BackgroundSample + (scene is HeaderedLayoutProbe ? HeaderedLayoutProbe.HeaderHeight : 0))
+        ? new(G.TemplateInsideX, G.BackgroundSample + (scene is HeaderedLayoutProbe or HeaderedContentLayoutProbe ? HeaderedLayoutProbe.HeaderHeight : 0))
         : new(G.RedInsideX, G.RedSampleY);
 
     /// <summary>Records the current header's actual rendered extent.</summary>
     /// <param name="target">The real scene control.</param>
     /// <returns>The extent, or null in scenes without the headered probe.</returns>
-    private static Size? HeaderRenderedSize(Control target) => target is HeaderedLayoutProbe { Header: FrameworkElement header } ? header.RenderSize : null;
+    private static Size? HeaderRenderedSize(Control target) => CurrentHeader(target)?.RenderSize;
+
+    /// <summary>Reads the retained header from either actual headered scene.</summary>
+    /// <param name="target">The real scene control.</param>
+    /// <returns>The header or null in scenes without a header.</returns>
+    private static FrameworkElement? CurrentHeader(Control target) => target switch
+    {
+        HeaderedLayoutProbe { Header: FrameworkElement header } => header,
+        HeaderedContentLayoutProbe { Header: FrameworkElement header } => header,
+        _ => null,
+    };
 
     /// <summary>Records the same independently chosen header raster sample.</summary>
     /// <param name="target">The real scene control.</param>
     /// <param name="bitmap">The actual raster.</param>
     /// <returns>The pixel text, or null outside headered scenes.</returns>
     private static string? HeaderPixel(Control target, SKBitmap bitmap) =>
-        target is HeaderedLayoutProbe ? bitmap.GetPixel(G.TemplateInsideX, G.BackgroundSample).ToString() : null;
+        CurrentHeader(target) is not null ? bitmap.GetPixel(G.TemplateInsideX, G.BackgroundSample).ToString() : null;
 
     /// <summary>Computes the same independent returned-size alignment for the selected scene.</summary>
     /// <param name="scene">The actual content scene.</param>

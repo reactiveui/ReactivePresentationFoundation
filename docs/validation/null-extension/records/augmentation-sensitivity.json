@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "name": "exact-known-runtime-attribute",
+      "passed": true
+    },
+    {
+      "name": "wrong-owner-rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong-identity-rejected",
+      "passed": true
+    },
+    {
+      "name": "extra-named-argument-rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong-constructor-signature-rejected",
+      "passed": true
+    }
+  ]
+}

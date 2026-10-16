@@ -1,0 +1,6 @@
+/reference:/dev/shm/rpf-static-extension-implementation/current9f/products/PresentationCore.dll
+/reference:/dev/shm/rpf-static-extension-implementation/current9f/products/PresentationFramework.dll
+/reference:/dev/shm/rpf-static-extension-implementation/current9f/products/RPF.Core.dll
+/reference:/dev/shm/rpf-static-extension-implementation/current9f/products/RPF.WindowsBase.dll
+/reference:/dev/shm/rpf-static-extension-implementation/current9f/products/System.Xaml.dll
+/reference:/dev/shm/rpf-static-extension-implementation/current9f/products/WindowsBase.dll

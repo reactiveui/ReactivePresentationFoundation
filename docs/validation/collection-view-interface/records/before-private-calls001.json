@@ -1,0 +1,168 @@
+{
+  "passed": true,
+  "scope": "Two healthy private controls and three expected missing-interface TypeLoadException entries; no native WPF execution.",
+  "healthy": 2,
+  "missingInterface": 3,
+  "privateFrameworkOwnerRows": 8,
+  "entries": [
+    {
+      "method": "Control",
+      "passed": true,
+      "marker": 31,
+      "errorType": null,
+      "errorMessage": null,
+      "actualPrivateRequiredOwner": true,
+      "fixtureSha256Before": "7edb7ad99c587d161ed969d48735cf597413dc85f4d34dc3db3bcddaa339d6d4",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "WindowsBase",
+          "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/WindowsBase.dll",
+          "Sha256": "af78a595d63532241ebdb9d4cd7610e3b08b08cde57b3d2757c92ed0bce71f81",
+          "ContextName": null,
+          "IsDefaultContext": false
+        },
+        {
+          "Name": "RPF.WindowsBase",
+          "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/RPF.WindowsBase.dll",
+          "Sha256": "963a8ea7fb678190d10b3e9c46ffb3dbdee7089c6d929f940057b71b5591468b",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    },
+    {
+      "method": "Prerequisite",
+      "passed": true,
+      "marker": 31,
+      "errorType": null,
+      "errorMessage": null,
+      "actualPrivateRequiredOwner": true,
+      "fixtureSha256Before": "7edb7ad99c587d161ed969d48735cf597413dc85f4d34dc3db3bcddaa339d6d4",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "WindowsBase",
+          "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/WindowsBase.dll",
+          "Sha256": "af78a595d63532241ebdb9d4cd7610e3b08b08cde57b3d2757c92ed0bce71f81",
+          "ContextName": null,
+          "IsDefaultContext": false
+        },
+        {
+          "Name": "RPF.WindowsBase",
+          "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/RPF.WindowsBase.dll",
+          "Sha256": "963a8ea7fb678190d10b3e9c46ffb3dbdee7089c6d929f940057b71b5591468b",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    },
+    {
+      "method": "Properties",
+      "passed": false,
+      "marker": null,
+      "errorType": "System.TypeLoadException",
+      "errorMessage": "Could not load type 'System.ComponentModel.ICollectionView' from assembly 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+      "actualPrivateRequiredOwner": false,
+      "fixtureSha256Before": "7edb7ad99c587d161ed969d48735cf597413dc85f4d34dc3db3bcddaa339d6d4",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "WindowsBase",
+          "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/WindowsBase.dll",
+          "Sha256": "af78a595d63532241ebdb9d4cd7610e3b08b08cde57b3d2757c92ed0bce71f81",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    },
+    {
+      "method": "MethodsAndEvents",
+      "passed": false,
+      "marker": null,
+      "errorType": "System.TypeLoadException",
+      "errorMessage": "Could not load type 'System.ComponentModel.ICollectionView' from assembly 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+      "actualPrivateRequiredOwner": false,
+      "fixtureSha256Before": "7edb7ad99c587d161ed969d48735cf597413dc85f4d34dc3db3bcddaa339d6d4",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "WindowsBase",
+          "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/WindowsBase.dll",
+          "Sha256": "af78a595d63532241ebdb9d4cd7610e3b08b08cde57b3d2757c92ed0bce71f81",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    },
+    {
+      "method": "NullableCalls",
+      "passed": false,
+      "marker": null,
+      "errorType": "System.TypeLoadException",
+      "errorMessage": "Could not load type 'System.ComponentModel.ICollectionView' from assembly 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+      "actualPrivateRequiredOwner": true,
+      "fixtureSha256Before": "7edb7ad99c587d161ed969d48735cf597413dc85f4d34dc3db3bcddaa339d6d4",
+      "observedActorsDuringRun": [
+        {
+          "Name": "RPF.Wpf.Compatibility",
+          "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+          "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+          "ContextName": "Default",
+          "IsDefaultContext": true
+        },
+        {
+          "Name": "WindowsBase",
+          "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/WindowsBase.dll",
+          "Sha256": "af78a595d63532241ebdb9d4cd7610e3b08b08cde57b3d2757c92ed0bce71f81",
+          "ContextName": null,
+          "IsDefaultContext": false
+        },
+        {
+          "Name": "RPF.WindowsBase",
+          "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/dev/shm/rpf-icollectionview-admission-current/execution001/runtime/RPF.WindowsBase.dll",
+          "Sha256": "963a8ea7fb678190d10b3e9c46ffb3dbdee7089c6d929f940057b71b5591468b",
+          "ContextName": null,
+          "IsDefaultContext": false
+        }
+      ]
+    }
+  ]
+}

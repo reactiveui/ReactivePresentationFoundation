@@ -1,0 +1,8 @@
+b1ac80b59725295147a116679f7f9d3b53a6b5d57ed8a8cef625b3cf8d2481ab  /dev/shm/rpf-type-extension-current-binding/records/audit-source001.sha256
+575e20b8ed7921cf306e994c3f1e37ec20f0bf250ecfeecbe1cb444a75ccd0bd  /dev/shm/rpf-type-extension-current-binding/records/runtime-descriptor-source001.sha256
+54429e7514bec3aeadd9a7e3309cc527542d82786737296715c9923a89e6d90a  /dev/shm/rpf-type-extension-current-binding/Audit/Program.cs
+e679edb58a1a4e275e0c044a7c155d6874d2080147f777f4c7475c6a61028d94  /dev/shm/rpf-type-extension-current-binding/Audit/Audit.csproj
+d3c4898af784e808b5d5d9f4f782e26256a0f8a7847d6ca88700b8f2aeefe4be  /dev/shm/rpf-type-extension-current-binding/Audit/bin/Release/net10.0/Audit.dll
+8e7b2c05e927e1f7abbbffadbc7b17cb91239a7988bb30dbc0ab52e40639e271  /dev/shm/rpf-type-extension-implementation/Metadata/Program.cs
+114e4df13c0d7cfdb40be58aad80dc90c7ad0df328df8bec1c41c6ac4b7484cb  /dev/shm/rpf-type-extension-implementation/Metadata/Metadata.csproj
+7fec3d790dd033ee75ea949d4831ea320c10d2c75d1b9dae3819048f59a98b78  /dev/shm/rpf-type-extension-implementation/Metadata/bin/Release/net10.0/Metadata.dll

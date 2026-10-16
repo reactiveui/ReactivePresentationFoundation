@@ -1,0 +1,12 @@
+artifacts/final-static/runtime/RPF.WindowsBase.Tests.dll: OK
+artifacts/final-static/runtime/RPF.WindowsBase.Tests.pdb: OK
+artifacts/final-static/runtime/RPF.WindowsBase.Tests.deps.json: OK
+artifacts/final-static/runtime/RPF.WindowsBase.Tests.runtimeconfig.json: OK
+artifacts/final-static/runtime/RPF.Presentation.Tests.dll: OK
+artifacts/final-static/runtime/RPF.Presentation.Tests.pdb: OK
+artifacts/final-static/runtime/RPF.Presentation.Tests.deps.json: OK
+artifacts/final-static/runtime/RPF.Presentation.Tests.runtimeconfig.json: OK
+artifacts/final-static/runtime/RPF.Wpf.Skia.Tests.dll: OK
+artifacts/final-static/runtime/RPF.Wpf.Skia.Tests.pdb: OK
+artifacts/final-static/runtime/RPF.Wpf.Skia.Tests.deps.json: OK
+artifacts/final-static/runtime/RPF.Wpf.Skia.Tests.runtimeconfig.json: OK

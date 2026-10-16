@@ -33,6 +33,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Stores the source path segments.</summary>
     private readonly string[] _segments;
 
+    /// <summary>Retains the admitted nonvisual live-source policy independently of mutable definitions.</summary>
+    private readonly bool _observeNonvisualSource;
+
     /// <summary>Stores the owner value.</summary>
     private object? _owner;
 
@@ -69,10 +72,12 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="changed">The change callback.</param>
     /// <param name="source">The source captured before application callbacks.</param>
     /// <param name="path">The path captured before application callbacks.</param>
-    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object source, string path)
+    /// <param name="observeSource">Whether the admitted mode requires live source notifications.</param>
+    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object source, string path, bool observeSource)
         : this(target, binding, changed, path)
     {
         Root = source;
+        _observeNonvisualSource = observeSource;
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
@@ -320,6 +325,11 @@ internal sealed partial class BindingValueObserver : IDisposable
     {
         if (_target is not FrameworkElement)
         {
+            if (_observeNonvisualSource)
+            {
+                ObserveNonvisualSource(source, name, index, relativeRevision);
+            }
+
             return;
         }
 
@@ -377,6 +387,12 @@ internal sealed partial class BindingValueObserver : IDisposable
     {
         if (_disposed)
         {
+            return;
+        }
+
+        if (_observeNonvisualSource)
+        {
+            _changed();
             return;
         }
 

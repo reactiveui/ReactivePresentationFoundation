@@ -1,0 +1,23 @@
+--- artifacts/current9f/body-raw/tool002-before/Program.cs	2026-10-16 11:09:14.899447294 +0000
++++ validation/NonvisualOneWayBindings/Continuity/Program.cs	2026-10-16 11:09:14.902105382 +0000
+@@ -12,7 +12,7 @@
+  ["System.Windows.Data.BindingValueObserver"] = [".ctor","Observe","PublishChange"],
+  ["System.Windows.Data.BindingOperations"] = ["SetBinding"],
+ };
+-private static readonly HashSet<string> Owners = [..ChangedBodies.Keys,"System.Windows.Expression"];
++private static readonly HashSet<string> Owners = [..ChangedBodies.Keys];
+ private static int Main(string[] args)
+ {
+ if(args.Length!=3 || args.Take(2).Any(p=>p.Contains("microsoft.windowsdesktop.app.ref",StringComparison.Ordinal))) throw new ArgumentException("Supply two OWN implementation DLLs and a NEW output JSON.");
+@@ -78,8 +78,10 @@
+ }
+ if(newTypes.ContainsKey("System.Windows.DependencyObject"))Check(!newTypes["System.Windows.DependencyObject"].Fields.ExceptBy(oldTypes["System.Windows.DependencyObject"].Fields.Select(f=>f.Name),f=>f.Name).Any(),"no DependencyObject fields");
+ if(File.Exists(args[2]))throw new IOException("Output must be new.");
++var queued=newTypes[allowedTypes[1]];
++Check(queued.Fields.Count==1 && queued.Fields[0].Name=="_receiver" && queued.Fields[0].FieldType.FullName=="System.WeakReference`1<System.Windows.Data.BindingValueObserver/NonvisualSourceSubscription>" && queued.Fields[0].IsPrivate && queued.Fields[0].IsInitOnly && !queued.Fields[0].IsStatic,"queued thunk has exactly one private readonly weak receiver field");
+ var unexpectedBodies=differences.Where(d=>d.EndsWith(":IL",StringComparison.Ordinal)||d.EndsWith(":missing",StringComparison.Ordinal)||d=="complete type inventory").ToArray();
+-File.WriteAllText(args[2],JsonSerializer.Serialize(new{passed=differences.Count==0,bodyContinuityPassed=unexpectedBodies.Length==0,unexpectedBodies,before=Hash(args[0]),after=Hash(args[1]),scope="All existing own type/member/field/property/event raw metadata and symbolic IL including offsets, locals and exception regions. Only the exact source-owned seven method/constructor bodies may differ; two internal constructors append the recorded mode/bool only. ONE private readonly observer bool and two reviewed relay types are admitted. Exact existing observer closure37_0-to38_0 full-family pairing only, proven independently from raw snapshots; no nullable attribute stripping or broad ordinal erasure. Assembly attrs/PDB/MVID outside projection; no Microsoft implementation bodies.",counts,differences,expectedBodyChanges,rawChanges,added,addedTypes=newTypes.Keys.Except(oldTypes.Keys).ToArray(),missingTypes=oldTypes.Keys.Except(newTypes.Keys).ToArray(),ownedBefore=oldTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump),ownedAfter=newTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump)},new JsonSerializerOptions{WriteIndented=true})+"\n");
++File.WriteAllText(args[2],JsonSerializer.Serialize(new{passed=differences.Count==0,bodyContinuityPassed=unexpectedBodies.Length==0,unexpectedBodies,before=Hash(args[0]),after=Hash(args[1]),scope="All existing own type/member/field/property/event raw metadata and symbolic IL including offsets, locals and exception regions. Only the exact source-owned seven method/constructor bodies may differ; two internal constructors append the recorded mode/bool only. ONE private readonly observer bool and two reviewed relay types are admitted. Exact existing observer closure37_0-to38_0 full-family pairing only, proven independently from raw snapshots; no nullable attribute stripping or broad ordinal erasure. Assembly attrs/PDB/MVID outside projection; no Microsoft implementation bodies.",counts,differences,expectedBodyChanges,rawChanges,added,addedTypes=newTypes.Keys.Except(oldTypes.Keys).ToArray(),missingTypes=oldTypes.Keys.Except(newTypes.Keys).ToArray(),newTypeDetails=allowedTypes.Select(name=>TypeDump(newTypes[name])),ownedBefore=oldTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump),ownedAfter=newTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump)},new JsonSerializerOptions{WriteIndented=true})+"\n");
+ return unexpectedBodies.Length==0?0:1;
+ }
+ static bool ExpectedSignatureChange(MethodDefinition before,MethodDefinition after)
