@@ -1,0 +1,7 @@
+WindowsBase product: WB-build004.exit=0; 0 warnings/errors; 10.17s; c35 source epoch retained through9f3.
+WindowsBase current9f3 actor: WB-actor-current9f3-build.exit=0; 0 warnings/errors;14.86s; SX54fa/refcce4.
+Presentation actor: PF-actor-build003.exit=0;0 warnings/errors;44.53s;c35 source epoch unchanged through9f3.
+Current9f3 SX owner build:0 warnings/errors;7.48s; retained15+newSXtrio.
+All product/test builds use normal repository analyzers, -m:1 -nr:false UseSharedCompilation=false and warnings-as-errors.
+The no-copy actor flags avoid native materialization. No product or actor analyzer was suppressed.
+The retained standalone observation tools disable NET analyzers locally; their source is part of the delivery.

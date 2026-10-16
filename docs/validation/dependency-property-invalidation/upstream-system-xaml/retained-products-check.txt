@@ -1,0 +1,15 @@
+PresentationCore.dll	EXACT
+PresentationCore.pdb	EXACT
+PresentationCore.xml	EXACT
+PresentationFramework.dll	EXACT
+PresentationFramework.pdb	EXACT
+PresentationFramework.xml	EXACT
+RPF.Core.dll	EXACT
+RPF.Core.pdb	EXACT
+RPF.Core.xml	EXACT
+RPF.WindowsBase.dll	EXACT
+RPF.WindowsBase.pdb	EXACT
+RPF.WindowsBase.xml	EXACT
+WindowsBase.dll	EXACT
+WindowsBase.pdb	EXACT
+WindowsBase.xml	EXACT

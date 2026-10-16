@@ -1,0 +1,104 @@
+{
+  "scope": "Public/protected declarations and effective NRT only, public references only; no Microsoft implementation bodies",
+  "previousChanges": [],
+  "canonicalDifferences": [
+    {
+      "name": "System.Windows.Markup.AmbientAttribute",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.ConstructorArgumentAttribute",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.ContentPropertyAttribute",
+      "present": true,
+      "equal": false
+    },
+    {
+      "name": "System.Windows.Markup.DateTimeValueSerializer",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.IComponentConnector",
+      "present": true,
+      "equal": false
+    },
+    {
+      "name": "System.Windows.Markup.INameScope",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.INameScopeDictionary",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.IProvideValueTarget",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.IQueryAmbient",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.IUriContext",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.IValueSerializerContext",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.MarkupExtension",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.MarkupExtensionReturnTypeAttribute",
+      "present": true,
+      "equal": true
+    },
+    {
+      "name": "System.Windows.Markup.ValueSerializer",
+      "present": true,
+      "equal": true
+    }
+  ],
+  "beforePublicTypes": 14,
+  "afterPublicTypes": 14,
+  "targeted": [
+    {
+      "name": "System.Windows.Markup.ConstructorArgumentAttribute",
+      "callables": 2,
+      "flags": "Public, Sealed, BeforeFieldInit",
+      "baseType": "System.Attribute"
+    },
+    {
+      "name": "System.Windows.Markup.DateTimeValueSerializer",
+      "callables": 5,
+      "flags": "Public, BeforeFieldInit",
+      "baseType": "System.Windows.Markup.ValueSerializer"
+    },
+    {
+      "name": "System.Windows.Markup.IValueSerializerContext",
+      "callables": 2,
+      "flags": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+      "baseType": null
+    },
+    {
+      "name": "System.Windows.Markup.ValueSerializer",
+      "callables": 12,
+      "flags": "Public, Abstract, BeforeFieldInit",
+      "baseType": "System.Object"
+    }
+  ]
+}

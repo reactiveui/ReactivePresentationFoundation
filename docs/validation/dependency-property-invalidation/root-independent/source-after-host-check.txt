@@ -1,0 +1,5 @@
+validation/DependencyInvalidation/Directory.Build.props: OK
+validation/DependencyInvalidation/Directory.Build.targets: OK
+validation/DependencyInvalidation/Shared/Caller.cs: OK
+validation/DependencyInvalidation/SourceSdk/SourceSdk.csproj: OK
+validation/DependencyInvalidation/Genuine/Genuine.csproj: OK

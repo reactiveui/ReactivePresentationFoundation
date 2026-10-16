@@ -1,0 +1,295 @@
+{
+  "scope": "Identical frozen control actor before/after; new invalidation post-only; CPU timing diagnostic, no faster claim.",
+  "checks": [
+    {
+      "name": "before/1/construction actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/1/construction actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 construction unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/1/get-value actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/1/get-value actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 get-value unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/1/coerce actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/1/coerce actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 coerce unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/1/current actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/1/current actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 current unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/1/allocation-control actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/1/allocation-control actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 allocation-control unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/1/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/1/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 depth-64 unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "post-only/1/invalidate actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 post-only invalidate",
+      "passed": true
+    },
+    {
+      "name": "post-only/1/depth-16 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 post-only depth-16",
+      "passed": true
+    },
+    {
+      "name": "post-only/1/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "1 post-only depth-64",
+      "passed": true
+    },
+    {
+      "name": "before/2/construction actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/2/construction actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 construction unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/2/get-value actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/2/get-value actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 get-value unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/2/coerce actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/2/coerce actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 coerce unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/2/current actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/2/current actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 current unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/2/allocation-control actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/2/allocation-control actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 allocation-control unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/2/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/2/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 depth-64 unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "post-only/2/invalidate actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 post-only invalidate",
+      "passed": true
+    },
+    {
+      "name": "post-only/2/depth-16 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 post-only depth-16",
+      "passed": true
+    },
+    {
+      "name": "post-only/2/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "2 post-only depth-64",
+      "passed": true
+    },
+    {
+      "name": "before/3/construction actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/3/construction actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 construction unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/3/get-value actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/3/get-value actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 get-value unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/3/coerce actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/3/coerce actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 coerce unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/3/current actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/3/current actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 current unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/3/allocation-control actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/3/allocation-control actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 allocation-control unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "before/3/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "after/3/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 depth-64 unchanged allocation",
+      "passed": true
+    },
+    {
+      "name": "post-only/3/invalidate actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 post-only invalidate",
+      "passed": true
+    },
+    {
+      "name": "post-only/3/depth-16 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 post-only depth-16",
+      "passed": true
+    },
+    {
+      "name": "post-only/3/depth-64 actual execution/layout",
+      "passed": true
+    },
+    {
+      "name": "3 post-only depth-64",
+      "passed": true
+    }
+  ],
+  "failures": 0,
+  "passed": true
+}

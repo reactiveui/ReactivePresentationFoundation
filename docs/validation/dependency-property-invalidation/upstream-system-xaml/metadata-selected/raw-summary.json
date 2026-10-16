@@ -1,0 +1,6 @@
+{
+  "beforeAfterEqual": true,
+  "currentCanonicalEqual": true,
+  "count": 14,
+  "qualification": "Rows sorted by canonical name/parameter identities; signature blob token IDs excluded here, semantic decoded types checked separately in public-metadata.json"
+}

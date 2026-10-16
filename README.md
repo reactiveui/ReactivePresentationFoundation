@@ -30,6 +30,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Value serializers and application contexts](docs/guides/value-serializers.md)
 - [DateTime serialization](docs/guides/date-time-serialization.md)
 - [Constructor argument metadata](docs/constructor-arguments.md)
+- [Dependency-property invalidation](docs/dependency-property-invalidation.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -266,6 +267,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 [DateTime serialization](docs/guides/date-time-serialization.md) adds the inheritable `DateTimeValueSerializer`, its four overridable methods and factory discovery. The C# sample preserves full timestamp precision and Kind. All 2,110 composed Linux tests pass, including bounded thread and lifetime checks; genuine WPF-reference and actual SDK callers also pass in UTC and New York. Warm discovery and capability checks allocate 0 B in measured cases. Parsing follows the documented public BCL policy, including offset normalization and daylight-saving limits; native WPF lexical behavior and other named serializers remain unverified or incomplete.
 
 [Constructor argument metadata](docs/constructor-arguments.md) supplies WPF's sealed `ConstructorArgumentAttribute`, exact property-usage restrictions and nullable-oblivious constructor/getter. Reflection and TypeDescriptor consumers work with unchanged WPF-reference and actual SDK callers. All 2,116 composed Linux tests pass; warmed construction measures 24 B and the getter 0 B. Constructor-based XAML serialization remains separate work.
+
+[Dependency-property invalidation](docs/dependency-property-invalidation.md) adds canonical nonvirtual `InvalidateProperty(dp)`, preserving accepted raw values, binding/resource ownership, current values, animation and guarded callback publication. Read-only properties can request effective refresh without gaining write authorization. All 2,146 current Linux tests pass, including thread, lifetime and reentry cases. The method reuses the existing refresh path and allocates 48 B per warmed call in measured cases; ordinary construction/read costs remain 120/0 B. Native Windows/macOS behavior comparison remains pending.
 
 [Nullable WPF extension contracts](docs/nullable-wpf-contracts.md) allow existing factories, markup extensions, metadata overrides, visual overrides and service implementations to retain their source with nullable warnings treated as errors. Selected canonical declarations preserve WPF's nullable-oblivious metadata while runtime checks and implementation analysis remain active.
 

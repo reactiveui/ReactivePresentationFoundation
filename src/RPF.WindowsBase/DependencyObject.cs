@@ -203,6 +203,13 @@ public partial class DependencyObject : DispatcherObject
         RefreshEffectiveValue(dp);
     }
 
+    /// <summary>Re-evaluates the effective value for the specified dependency property.</summary>
+    /// <param name="dp">The property identity to invalidate.</param>
+#nullable disable annotations
+    public void InvalidateProperty(DependencyProperty dp)
+#nullable restore annotations
+        => CoerceValue(dp);
+
     /// <summary>Performs the observe changes operation.</summary>
     /// <param name="property">The property identity.</param>
     /// <returns>The property changes.</returns>

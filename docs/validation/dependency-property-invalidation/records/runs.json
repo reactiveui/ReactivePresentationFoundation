@@ -1,0 +1,235 @@
+{
+  "scope": "Current upstream 9f3e4c3d composition; expected missing API before, genuine/SDK pass after; no native WPF execution.",
+  "checks": [
+    {
+      "name": "Control actual outcome",
+      "passed": true
+    },
+    {
+      "name": "Control caller unchanged",
+      "passed": true
+    },
+    {
+      "name": "Control private owner context",
+      "passed": true
+    },
+    {
+      "name": "Control RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "Control RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "Control WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "Control PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "Control PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "Control System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue actual outcome",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue caller unchanged",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue private owner context",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "Control actual outcome",
+      "passed": true
+    },
+    {
+      "name": "Control caller unchanged",
+      "passed": true
+    },
+    {
+      "name": "Control private owner context",
+      "passed": true
+    },
+    {
+      "name": "Control RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "Control RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "Control WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "Control PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "Control PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "Control System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue actual outcome",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue caller unchanged",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue private owner context",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "InvalidateEffectiveValue System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control actual outcome",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control caller unchanged",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control private owner context",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "sdk-Control System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue actual outcome",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue caller unchanged",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue private owner context",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "sdk-InvalidateEffectiveValue System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "whole API and exact qualified carrier",
+      "passed": true
+    },
+    {
+      "name": "windowsbase.trx exact complete regression",
+      "passed": true
+    },
+    {
+      "name": "new live-idle lifetime actually passed",
+      "passed": true
+    },
+    {
+      "name": "presentation.trx exact complete regression",
+      "passed": true
+    },
+    {
+      "name": "skia.trx exact complete regression",
+      "passed": true
+    }
+  ],
+  "failures": 0,
+  "passed": true
+}

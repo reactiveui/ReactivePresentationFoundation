@@ -1,0 +1,6 @@
+/tmp/rpf-api-workers/freezable-child-publication/artifacts/invalidate-property/current9f3/delivery-manifest.sha256: OK
+/tmp/rpf-api-workers/freezable-child-publication/validation/DependencyInvalidation/Contracts/Program.cs: OK
+/tmp/rpf-api-workers/freezable-child-publication/validation/DependencyInvalidation/Evidence/Program.cs: OK
+/tmp/rpf-api-workers/freezable-child-publication/validation/DependencyInvalidation/Measure/PublicCalls.cs: OK
+/tmp/rpf-api-workers/dependency-refresh-authority-final/validation/DependencyRefreshAuthority/Measure/PublicCalls.cs: OK
+/workspace/ReactivePresentationFoundation/artifacts/invalidate-property-root/current9f3/root-verification.json: OK

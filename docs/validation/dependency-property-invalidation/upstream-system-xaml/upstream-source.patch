@@ -1,0 +1,235 @@
+diff --git a/schema/value-serializer.cs.template b/schema/value-serializer.cs.template
+new file mode 100644
+index 00000000..6af78d36
+--- /dev/null
++++ b/schema/value-serializer.cs.template
+@@ -0,0 +1,84 @@
++// First-party WPF serializer declarations. Discovery and adapters are implemented in ValueSerializerRuntime.
++#nullable disable annotations
++namespace System.Windows.Markup
++{
++    /// <summary>Defines extensible conversion between CLR values and serialization text.</summary>
++    public abstract class ValueSerializer
++    {
++        /// <summary>Initializes a new instance of the ValueSerializer class.</summary>
++        protected ValueSerializer()
++        {
++        }
++
++        /// <summary>Finds the serializer declared for a property or its value type.</summary>
++        /// <param name="descriptor">The property being serialized.</param>
++        /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
++        public static ValueSerializer GetSerializerFor(global::System.ComponentModel.PropertyDescriptor descriptor) =>
++            ValueSerializerRuntime.GetSerializerFor(descriptor);
++
++        /// <summary>Finds a property serializer using a context override before ordinary discovery.</summary>
++        /// <param name="descriptor">The property being serialized.</param>
++        /// <param name="context">Optional serializer selection services.</param>
++        /// <returns>The selected serializer, or null when no serializer applies.</returns>
++        public static ValueSerializer GetSerializerFor(global::System.ComponentModel.PropertyDescriptor descriptor, IValueSerializerContext context) =>
++            ValueSerializerRuntime.GetSerializerFor(descriptor, context);
++
++        /// <summary>Finds the serializer declared for a value type.</summary>
++        /// <param name="type">The value type being serialized.</param>
++        /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
++        public static ValueSerializer GetSerializerFor(global::System.Type type) => ValueSerializerRuntime.GetSerializerFor(type);
++
++        /// <summary>Finds a type serializer using a context override before ordinary discovery.</summary>
++        /// <param name="type">The value type being serialized.</param>
++        /// <param name="context">Optional serializer selection services.</param>
++        /// <returns>The selected serializer, or null when no serializer applies.</returns>
++        public static ValueSerializer GetSerializerFor(global::System.Type type, IValueSerializerContext context) =>
++            ValueSerializerRuntime.GetSerializerFor(type, context);
++
++        /// <summary>Determines whether this serializer can convert the supplied text.</summary>
++        /// <param name="value">The text to inspect.</param>
++        /// <param name="context">Optional conversion services.</param>
++        /// <returns>False unless a derived serializer supports the conversion.</returns>
++        public virtual bool CanConvertFromString(string value, IValueSerializerContext context) => false;
++
++        /// <summary>Determines whether this serializer can convert the supplied value to text.</summary>
++        /// <param name="value">The value to inspect.</param>
++        /// <param name="context">Optional conversion services.</param>
++        /// <returns>False unless a derived serializer supports the conversion.</returns>
++        public virtual bool CanConvertToString(object value, IValueSerializerContext context) => false;
++
++        /// <summary>Converts serialization text to a value through a derived implementation.</summary>
++        /// <param name="value">The serialization text.</param>
++        /// <param name="context">Optional conversion services.</param>
++        /// <returns>The converted value.</returns>
++        public virtual object ConvertFromString(string value, IValueSerializerContext context) =>
++            throw new global::System.NotSupportedException("This serializer does not support conversion from text.");
++
++        /// <summary>Converts a value to serialization text through a derived implementation.</summary>
++        /// <param name="value">The value to convert.</param>
++        /// <param name="context">Optional conversion services.</param>
++        /// <returns>The serialization text.</returns>
++        public virtual string ConvertToString(object value, IValueSerializerContext context) =>
++            throw new global::System.NotSupportedException("This serializer does not support conversion to text.");
++
++        /// <summary>Reports additional CLR type references needed to interpret a serialized value.</summary>
++        /// <param name="value">The value being serialized.</param>
++        /// <param name="context">Optional conversion services.</param>
++        /// <returns>An empty sequence unless a derived serializer supplies references.</returns>
++        public virtual global::System.Collections.Generic.IEnumerable<global::System.Type> TypeReferences(object value, IValueSerializerContext context) => [];
++
++        /// <summary>Creates an error for a derived serializer's unsupported input.</summary>
++        /// <param name="value">The unsupported value.</param>
++        /// <returns>An exception that the derived serializer may throw.</returns>
++        protected global::System.Exception GetConvertFromException(object value) =>
++            new global::System.InvalidOperationException($"A value of type '{value?.GetType().FullName ?? "null"}' cannot be converted from text.");
++
++        /// <summary>Creates an error for a derived serializer's unsupported output.</summary>
++        /// <param name="value">The unsupported value.</param>
++        /// <param name="destinationType">The requested destination type.</param>
++        /// <returns>An exception that the derived serializer may throw.</returns>
++        protected global::System.Exception GetConvertToException(object value, global::System.Type destinationType) =>
++            new global::System.InvalidOperationException($"A value of type '{value?.GetType().FullName ?? "null"}' cannot be converted to the requested type.");
++    }
++}
++#nullable restore annotations
+diff --git a/schema/wpf-events.json b/schema/wpf-events.json
+index d3a284eb..501f5479 100644
+--- a/schema/wpf-events.json
++++ b/schema/wpf-events.json
+@@ -1,6 +1,7 @@
+ {
+   "templates": [
+     { "project": "RPF.System.Xaml", "path": "markup-extension-return-type.cs.template" },
++    { "project": "RPF.System.Xaml", "path": "value-serializer.cs.template" },
+     { "project": "RPF.PresentationFramework", "path": "selector.cs.template" },
+     { "project": "RPF.PresentationCore", "path": "named-colors.cs.template" },
+     { "project": "RPF.PresentationFramework", "path": "selection-events.cs.template" },
+diff --git a/src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs b/src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs
+index f870499d..742be526 100644
+--- a/src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs
++++ b/src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs
+@@ -7,7 +7,7 @@ using System.Globalization;
+ namespace System.Windows.Markup;
+ 
+ /// <summary>Adapts supported conversion without sharing user-owned serializer state.</summary>
+-public abstract partial class ValueSerializer
++internal static partial class ValueSerializerRuntime
+ {
+     /// <summary>Preserves string identity and null without consulting object formatting.</summary>
+     private sealed class StringValueSerializer : ValueSerializer
+diff --git a/src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs b/src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs
+index ebcedd60..58a8cd02 100644
+--- a/src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs
++++ b/src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs
+@@ -8,7 +8,7 @@ using System.Runtime.ExceptionServices;
+ namespace System.Windows.Markup;
+ 
+ /// <summary>Discovers current serializer metadata without adding a global RPF cache.</summary>
+-public abstract partial class ValueSerializer
++internal static partial class ValueSerializerRuntime
+ {
+     /// <summary>Finds current type metadata on every lookup so providers can change it.</summary>
+     /// <param name="type">The requested value type.</param>
+diff --git a/src/RPF.System.Xaml/Markup/ValueSerializer.cs b/src/RPF.System.Xaml/Markup/ValueSerializer.cs
+index e3200c39..cd8d89e1 100644
+--- a/src/RPF.System.Xaml/Markup/ValueSerializer.cs
++++ b/src/RPF.System.Xaml/Markup/ValueSerializer.cs
+@@ -2,24 +2,16 @@
+ // Chris Pulman and contributors licenses this file to you under the MIT license.
+ // See the LICENSE file in the project root for full license information.
+ using System.ComponentModel;
+-using System.Diagnostics.CodeAnalysis;
+ 
+ namespace System.Windows.Markup;
+ 
+-/// <summary>Defines extensible conversion between CLR values and serialization text.</summary>
+-[SuppressMessage("StyleSharp", "SST1496", Justification = "The WPF API requires an abstract serializer base with virtual, nonabstract conversion members.")]
+-public abstract partial class ValueSerializer
++/// <summary>Selects serializers for the canonical WPF API using current descriptor metadata.</summary>
++internal static partial class ValueSerializerRuntime
+ {
+-    /// <summary>Initializes a new instance of the <see cref="ValueSerializer"/> class.</summary>
+-    protected ValueSerializer()
+-    {
+-    }
+-
+-#nullable disable annotations
+     /// <summary>Finds the serializer declared for a property or its value type.</summary>
+     /// <param name="descriptor">The property being serialized.</param>
+     /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
+-    public static ValueSerializer GetSerializerFor(PropertyDescriptor descriptor)
++    internal static ValueSerializer? GetSerializerFor(PropertyDescriptor descriptor)
+     {
+         ArgumentNullException.ThrowIfNull(descriptor);
+         return DiscoverPropertySerializer(descriptor);
+@@ -29,7 +21,7 @@ public abstract partial class ValueSerializer
+     /// <param name="descriptor">The property being serialized.</param>
+     /// <param name="context">Optional serializer selection services.</param>
+     /// <returns>The selected serializer, or null when no serializer applies.</returns>
+-    public static ValueSerializer GetSerializerFor(PropertyDescriptor descriptor, IValueSerializerContext context)
++    internal static ValueSerializer? GetSerializerFor(PropertyDescriptor descriptor, IValueSerializerContext? context)
+     {
+         ArgumentNullException.ThrowIfNull(descriptor);
+         return context?.GetValueSerializerFor(descriptor) ?? DiscoverPropertySerializer(descriptor);
+@@ -38,7 +30,7 @@ public abstract partial class ValueSerializer
+     /// <summary>Finds the serializer declared for a value type.</summary>
+     /// <param name="type">The value type being serialized.</param>
+     /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
+-    public static ValueSerializer GetSerializerFor(Type type)
++    internal static ValueSerializer? GetSerializerFor(Type type)
+     {
+         ArgumentNullException.ThrowIfNull(type);
+         return DiscoverTypeSerializer(type);
+@@ -48,55 +40,9 @@ public abstract partial class ValueSerializer
+     /// <param name="type">The value type being serialized.</param>
+     /// <param name="context">Optional serializer selection services.</param>
+     /// <returns>The selected serializer, or null when no serializer applies.</returns>
+-    public static ValueSerializer GetSerializerFor(Type type, IValueSerializerContext context)
++    internal static ValueSerializer? GetSerializerFor(Type type, IValueSerializerContext? context)
+     {
+         ArgumentNullException.ThrowIfNull(type);
+         return context?.GetValueSerializerFor(type) ?? DiscoverTypeSerializer(type);
+     }
+-
+-    /// <summary>Determines whether this serializer can convert the supplied text.</summary>
+-    /// <param name="value">The text to inspect.</param>
+-    /// <param name="context">Optional conversion services.</param>
+-    /// <returns>False unless a derived serializer supports the conversion.</returns>
+-    public virtual bool CanConvertFromString(string value, IValueSerializerContext context) => false;
+-
+-    /// <summary>Determines whether this serializer can convert the supplied value to text.</summary>
+-    /// <param name="value">The value to inspect.</param>
+-    /// <param name="context">Optional conversion services.</param>
+-    /// <returns>False unless a derived serializer supports the conversion.</returns>
+-    public virtual bool CanConvertToString(object value, IValueSerializerContext context) => false;
+-
+-    /// <summary>Converts serialization text to a value through a derived implementation.</summary>
+-    /// <param name="value">The serialization text.</param>
+-    /// <param name="context">Optional conversion services.</param>
+-    /// <returns>The converted value.</returns>
+-    public virtual object ConvertFromString(string value, IValueSerializerContext context) =>
+-        throw new NotSupportedException("This serializer does not support conversion from text.");
+-
+-    /// <summary>Converts a value to serialization text through a derived implementation.</summary>
+-    /// <param name="value">The value to convert.</param>
+-    /// <param name="context">Optional conversion services.</param>
+-    /// <returns>The serialization text.</returns>
+-    public virtual string ConvertToString(object value, IValueSerializerContext context) =>
+-        throw new NotSupportedException("This serializer does not support conversion to text.");
+-
+-    /// <summary>Reports additional CLR type references needed to interpret a serialized value.</summary>
+-    /// <param name="value">The value being serialized.</param>
+-    /// <param name="context">Optional conversion services.</param>
+-    /// <returns>An empty sequence unless a derived serializer supplies references.</returns>
+-    public virtual IEnumerable<Type> TypeReferences(object value, IValueSerializerContext context) => [];
+-
+-    /// <summary>Creates an error for a derived serializer's unsupported input.</summary>
+-    /// <param name="value">The unsupported value.</param>
+-    /// <returns>An exception that the derived serializer may throw.</returns>
+-    protected Exception GetConvertFromException(object value) =>
+-        new InvalidOperationException($"A value of type '{value?.GetType().FullName ?? "null"}' cannot be converted from text.");
+-
+-    /// <summary>Creates an error for a derived serializer's unsupported output.</summary>
+-    /// <param name="value">The unsupported value.</param>
+-    /// <param name="destinationType">The requested destination type.</param>
+-    /// <returns>An exception that the derived serializer may throw.</returns>
+-    protected Exception GetConvertToException(object value, Type destinationType) =>
+-        new InvalidOperationException($"A value of type '{value?.GetType().FullName ?? "null"}' cannot be converted to the requested type.");
+-#nullable restore annotations
+ }

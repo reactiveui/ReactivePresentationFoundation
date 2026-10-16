@@ -1,0 +1,1022 @@
+[
+  {
+    "name": "System.Windows.Markup.ConstructorArgumentAttribute",
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "baseType": "System.Attribute",
+    "interfaces": [],
+    "attributes": [
+      {
+        "type": "System.AttributeUsageAttribute",
+        "arguments": [
+          "(System.AttributeTargets)128"
+        ],
+        "named": [
+          "AllowMultiple = False",
+          "Inherited = False"
+        ]
+      }
+    ],
+    "methods": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": null,
+        "parameters": [
+          {
+            "Name": "argumentName",
+            "type": "System.String",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "get_ArgumentName",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.String",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": []
+      }
+    ],
+    "properties": [
+      {
+        "Name": "ArgumentName",
+        "type": "System.String",
+        "flags": "None",
+        "getter": "Public, HideBySig, SpecialName",
+        "setter": null,
+        "nrt": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "attributes": []
+      }
+    ],
+    "events": [],
+    "fields": []
+  },
+  {
+    "name": "System.Windows.Markup.DateTimeValueSerializer",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.Windows.Markup.ValueSerializer",
+    "interfaces": [],
+    "attributes": [],
+    "methods": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": null,
+        "parameters": []
+      },
+      {
+        "Name": "CanConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.String",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "CanConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "ConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Object",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.String",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "ConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.String",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      }
+    ],
+    "properties": [],
+    "events": [],
+    "fields": []
+  },
+  {
+    "name": "System.Windows.Markup.IValueSerializerContext",
+    "flags": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+    "baseType": null,
+    "interfaces": [
+      "System.ComponentModel.ITypeDescriptorContext",
+      "System.IServiceProvider"
+    ],
+    "attributes": [],
+    "methods": [
+      {
+        "Name": "GetValueSerializerFor",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Windows.Markup.ValueSerializer",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "descriptor",
+            "type": "System.ComponentModel.PropertyDescriptor",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "GetValueSerializerFor",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Windows.Markup.ValueSerializer",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "type",
+            "type": "System.Type",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      }
+    ],
+    "properties": [],
+    "events": [],
+    "fields": []
+  },
+  {
+    "name": "System.Windows.Markup.ValueSerializer",
+    "flags": "Public, Abstract, BeforeFieldInit",
+    "baseType": "System.Object",
+    "interfaces": [],
+    "attributes": [],
+    "methods": [
+      {
+        "Name": ".ctor",
+        "flags": "Family, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": null,
+        "parameters": []
+      },
+      {
+        "Name": "CanConvertFromString",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.String",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "CanConvertToString",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "ConvertFromString",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Object",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.String",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "ConvertToString",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.String",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "GetConvertFromException",
+        "flags": "Family, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Exception",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "GetConvertToException",
+        "flags": "Family, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Exception",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "destinationType",
+            "type": "System.Type",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "GetSerializerFor",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Windows.Markup.ValueSerializer",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "descriptor",
+            "type": "System.ComponentModel.PropertyDescriptor",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "GetSerializerFor",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Windows.Markup.ValueSerializer",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "descriptor",
+            "type": "System.ComponentModel.PropertyDescriptor",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "GetSerializerFor",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Windows.Markup.ValueSerializer",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "type",
+            "type": "System.Type",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "GetSerializerFor",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Windows.Markup.ValueSerializer",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "type",
+            "type": "System.Type",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      },
+      {
+        "Name": "TypeReferences",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "IL",
+        "attributes": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Collections.Generic.IEnumerable`1[[System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]",
+          "flags": "None",
+          "HasDefaultValue": true,
+          "value": "",
+          "nrt": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": [
+              {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              }
+            ]
+          },
+          "attributes": [],
+          "required": [],
+          "optional": []
+        },
+        "parameters": [
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          },
+          {
+            "Name": "context",
+            "type": "System.Windows.Markup.IValueSerializerContext",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "value": null,
+            "nrt": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "required": [],
+            "optional": []
+          }
+        ]
+      }
+    ],
+    "properties": [],
+    "events": [],
+    "fields": []
+  }
+]
