@@ -1,0 +1,97 @@
+{
+  "method": "ReflectionObservation",
+  "measure": "-",
+  "fixtureBefore": {
+    "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/RuntimeNullability.dll",
+    "bytes": 15360,
+    "sha256": "09d2314e60a0e9d50e260ffab6a99a33662d1e730a78bdfbfc88233c0e5e5af4"
+  },
+  "fixtureAfter": {
+    "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/RuntimeNullability.dll",
+    "bytes": 15360,
+    "sha256": "09d2314e60a0e9d50e260ffab6a99a33662d1e730a78bdfbfc88233c0e5e5af4"
+  },
+  "result": {
+    "implementation": {
+      "Location": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/PresentationFramework.dll",
+      "sha256": "2015bea81d84d5e33366cd4076f37c9f94b837e9202e68d03e87a366c3fc916a",
+      "context": "rd-admission",
+      "isDefault": false
+    },
+    "typeAttributes": [
+      "[System.Runtime.CompilerServices.NullableContextAttribute((Byte)1)]",
+      "[System.Runtime.CompilerServices.NullableAttribute((Byte)0)]",
+      "[System.Reflection.DefaultMemberAttribute(\u0022Item\u0022)]"
+    ],
+    "property": {
+      "runtimeMemberType": "System.Reflection.RuntimePropertyInfo",
+      "state": "NotNull",
+      "attributes": []
+    },
+    "indexParameters": [
+      {
+        "Name": "key",
+        "member": "System.Object Item [System.Object]",
+        "memberRuntimeType": "System.Reflection.RuntimePropertyInfo",
+        "readState": "NotNull",
+        "writeState": "NotNull",
+        "rawAttributes": []
+      }
+    ],
+    "getter": {
+      "attributes": [],
+      "parameters": [
+        {
+          "Name": "key",
+          "member": "System.Object get_Item(System.Object)",
+          "memberRuntimeType": "System.Reflection.RuntimeMethodInfo",
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "rawAttributes": []
+        }
+      ],
+      "returns": {
+        "Name": null,
+        "member": "System.Object get_Item(System.Object)",
+        "memberRuntimeType": "System.Reflection.RuntimeMethodInfo",
+        "readState": "NotNull",
+        "writeState": "NotNull",
+        "rawAttributes": []
+      }
+    },
+    "setter": {
+      "attributes": [],
+      "parameters": [
+        {
+          "Name": "key",
+          "member": "Void set_Item(System.Object, System.Object)",
+          "memberRuntimeType": "System.Reflection.RuntimeMethodInfo",
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "rawAttributes": []
+        },
+        {
+          "Name": "value",
+          "member": "Void set_Item(System.Object, System.Object)",
+          "memberRuntimeType": "System.Reflection.RuntimeMethodInfo",
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "rawAttributes": []
+        }
+      ]
+    }
+  },
+  "error": null,
+  "actualPrivateFramework": true,
+  "loaded": [
+    {
+      "name": "PresentationFramework",
+      "file": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/PresentationFramework.dll",
+        "bytes": 569344,
+        "sha256": "2015bea81d84d5e33366cd4076f37c9f94b837e9202e68d03e87a366c3fc916a"
+      },
+      "privateContext": true
+    }
+  ]
+}

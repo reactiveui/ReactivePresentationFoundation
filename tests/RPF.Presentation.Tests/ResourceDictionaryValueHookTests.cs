@@ -44,7 +44,7 @@ public sealed class ResourceDictionaryValueHookTests
         await Assert.That(second).IsEqualTo(SecondValue);
         await Assert.That(dictionary.LastRaw).IsEqualTo("raw");
         await Assert.That(dictionary.Calls).IsEqualTo(TwoRequests);
-        using var values = dictionary.Values.GetEnumerator();
+        using var values = ((IDictionary<object, object>)dictionary).Values.GetEnumerator();
         _ = values.MoveNext();
         await Assert.That(values.Current).IsEqualTo("raw");
     }
@@ -62,7 +62,7 @@ public sealed class ResourceDictionaryValueHookTests
         var exists = root.ContainsKey("key");
         var missing = root.TryGetValue("missing", out _);
         var snapshot = new KeyValuePair<object, object>[1];
-        last.CopyTo(snapshot, 0);
+        ((ICollection<KeyValuePair<object, object>>)last).CopyTo(snapshot, 0);
         var value = root["key"];
         await Assert.That(exists).IsTrue();
         await Assert.That(missing).IsFalse();

@@ -1,0 +1,32 @@
+--- artifacts/source-review/source001-archive/tests/RPF.Presentation.Tests/ResourceDictionaryEntryContractsTests.Interfaces.cs	2026-10-16 04:13:42.179849026 +0000
++++ tests/RPF.Presentation.Tests/ResourceDictionaryEntryContractsTests.Interfaces.cs	2026-10-16 04:12:47.564477064 +0000
+@@ -9,6 +9,9 @@
+ /// <summary>Exercises collection dispatch across the canonical and generic views.</summary>
+ public sealed partial class ResourceDictionaryEntryContractsTests
+ {
++    /// <summary>The resource value used after capturing an earlier snapshot.</summary>
++    private const string ReplacementValue = "replacement";
++
+     /// <summary>Read-only flags describe the shared mutable storage through both interfaces.</summary>
+     /// <returns>The asynchronous assertions.</returns>
+     [Test]
+@@ -21,8 +24,8 @@
+         await Assert.That(canonical.IsReadOnly || canonical.IsFixedSize || generic.IsReadOnly).IsFalse();
+         canonical.Add(EntryKey, StoredValue);
+         await Assert.That(generic[EntryKey]).IsEqualTo(StoredValue);
+-        generic[EntryKey] = "replacement";
+-        await Assert.That(canonical[EntryKey]).IsEqualTo("replacement");
++        generic[EntryKey] = ReplacementValue;
++        await Assert.That(canonical[EntryKey]).IsEqualTo(ReplacementValue);
+         await Assert.That(generic.Remove(EntryKey)).IsTrue();
+         await Assert.That(canonical.Contains(EntryKey)).IsFalse();
+         canonical.Add(EntryKey, null);
+@@ -38,7 +41,7 @@
+         var dictionary = new HookDictionary { [EntryKey] = StoredValue };
+         using var generic = ((IEnumerable<KeyValuePair<object, object>>)dictionary).GetEnumerator();
+         var canonical = ((IEnumerable)dictionary).GetEnumerator();
+-        dictionary[EntryKey] = "replacement";
++        dictionary[EntryKey] = ReplacementValue;
+         dictionary.Remove(EntryKey);
+         await Assert.That(generic.MoveNext()).IsTrue();
+         await Assert.That(canonical.MoveNext()).IsTrue();

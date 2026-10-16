@@ -1,0 +1,1310 @@
+{
+  "scope": "Twelve selected public canonical callables, six properties; no full ResourceDictionary completion claim. Raw compiler carriers retained; effective comparison excludes only named nullable compiler attributes, not semantic attributes.",
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+    "bytes": 535848,
+    "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+  },
+  "candidate": {
+    "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/after-products/PresentationFramework.dll",
+    "bytes": 572928,
+    "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+  },
+  "methodRows": 12,
+  "methodRawExact": 3,
+  "methodEffectiveSemanticExact": 12,
+  "propertyRows": 6,
+  "propertyExact": 5,
+  "rows": [
+    {
+      "key": "System.Boolean Contains(System.Object)",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Boolean get_IsFixedSize()",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": true,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Boolean get_IsReadOnly()",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": true,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Collections.ICollection get_Keys()",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Collections.ICollection get_Values()",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Collections.IDictionaryEnumerator GetEnumerator()",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Int32 get_Count()",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": true,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Object get_Item(System.Object)",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Void Add(System.Object,System.Object)",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Void CopyTo(System.Collections.DictionaryEntry[],System.Int32)",
+      "referenceRaw": {
+        "flags": "Public, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "array",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]element=NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "arrayIndex",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "array",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]element=NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "arrayIndex",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "array",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]element=NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "arrayIndex",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "array",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]element=NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "arrayIndex",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Void Remove(System.Object)",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    },
+    {
+      "key": "System.Void set_Item(System.Object,System.Object)",
+      "referenceRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateRaw": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableContextAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:0}],\u0022namedArguments\u0022:[]}"
+        ],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "referenceEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "candidateEffective": {
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Position": -1,
+            "Name": null,
+            "flags": "None",
+            "HasDefaultValue": true,
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 0,
+            "Name": "key",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "value",
+            "flags": "None",
+            "HasDefaultValue": false,
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      "rawExact": false,
+      "effectiveAndSemanticExact": true
+    }
+  ],
+  "properties": [
+    {
+      "Name": "Count",
+      "reference": {
+        "type": "System.Int32",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "NotNull/Unknown[]",
+        "indexParameters": []
+      },
+      "candidate": {
+        "type": "System.Int32",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "NotNull/Unknown[]",
+        "indexParameters": []
+      },
+      "exact": true
+    },
+    {
+      "Name": "IsFixedSize",
+      "reference": {
+        "type": "System.Boolean",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "NotNull/Unknown[]",
+        "indexParameters": []
+      },
+      "candidate": {
+        "type": "System.Boolean",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "NotNull/Unknown[]",
+        "indexParameters": []
+      },
+      "exact": true
+    },
+    {
+      "Name": "IsReadOnly",
+      "reference": {
+        "type": "System.Boolean",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "NotNull/Unknown[]",
+        "indexParameters": []
+      },
+      "candidate": {
+        "type": "System.Boolean",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "NotNull/Unknown[]",
+        "indexParameters": []
+      },
+      "exact": true
+    },
+    {
+      "Name": "Item",
+      "reference": {
+        "type": "System.Object",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "Unknown/Unknown[]",
+        "indexParameters": [
+          {
+            "Name": "key",
+            "type": "System.Object",
+            "flags": "None",
+            "nullable": "Unknown/Unknown[]"
+          }
+        ]
+      },
+      "candidate": {
+        "type": "System.Object",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "Unknown/Unknown[]",
+        "indexParameters": [
+          {
+            "Name": "key",
+            "type": "System.Object",
+            "flags": "None",
+            "nullable": "NotNull/NotNull[]"
+          }
+        ]
+      },
+      "exact": false
+    },
+    {
+      "Name": "Keys",
+      "reference": {
+        "type": "System.Collections.ICollection",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "Unknown/Unknown[]",
+        "indexParameters": []
+      },
+      "candidate": {
+        "type": "System.Collections.ICollection",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "Unknown/Unknown[]",
+        "indexParameters": []
+      },
+      "exact": true
+    },
+    {
+      "Name": "Values",
+      "reference": {
+        "type": "System.Collections.ICollection",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "Unknown/Unknown[]",
+        "indexParameters": []
+      },
+      "candidate": {
+        "type": "System.Collections.ICollection",
+        "flags": "None",
+        "attributes": [],
+        "nullable": "Unknown/Unknown[]",
+        "indexParameters": []
+      },
+      "exact": true
+    }
+  ],
+  "declaredFields": [
+    {
+      "Name": "_gate",
+      "type": "System.Object",
+      "flags": "Private, InitOnly",
+      "nullable": "NotNull/NotNull[]",
+      "rawAttributes": []
+    },
+    {
+      "Name": "_loadingSources",
+      "type": "System.Collections.Generic.HashSet\u00601[System.String]",
+      "flags": "Private, Static",
+      "nullable": "Nullable/Nullable[NotNull/NotNull[]]",
+      "rawAttributes": [
+        "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte[]\u0022,\u0022value\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:2},{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:1}]}],\u0022namedArguments\u0022:[]}",
+        "{\u0022type\u0022:\u0022System.ThreadStaticAttribute\u0022,\u0022arguments\u0022:[],\u0022namedArguments\u0022:[]}"
+      ]
+    },
+    {
+      "Name": "_mergedDictionaries",
+      "type": "System.Windows.ResourceDictionaryCollection",
+      "flags": "Private, InitOnly",
+      "nullable": "NotNull/NotNull[]",
+      "rawAttributes": []
+    },
+    {
+      "Name": "_values",
+      "type": "System.Collections.Generic.Dictionary\u00602[System.Object,System.Object]",
+      "flags": "Private, InitOnly",
+      "nullable": "NotNull/NotNull[NotNull/NotNull[],NotNull/NotNull[]]",
+      "rawAttributes": []
+    },
+    {
+      "Name": "_version",
+      "type": "System.Int64",
+      "flags": "Private, Static",
+      "nullable": "NotNull/NotNull[]",
+      "rawAttributes": []
+    },
+    {
+      "Name": "\u003CSource\u003Ek__BackingField",
+      "type": "System.Uri",
+      "flags": "Private",
+      "nullable": "Nullable/Nullable[]",
+      "rawAttributes": [
+        "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.CompilerGeneratedAttribute\u0022,\u0022arguments\u0022:[],\u0022namedArguments\u0022:[]}",
+        "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:2}],\u0022namedArguments\u0022:[]}"
+      ]
+    },
+    {
+      "Name": "Changed",
+      "type": "System.EventHandler",
+      "flags": "Private, Static",
+      "nullable": "Nullable/Nullable[]",
+      "rawAttributes": [
+        "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.CompilerGeneratedAttribute\u0022,\u0022arguments\u0022:[],\u0022namedArguments\u0022:[]}",
+        "{\u0022type\u0022:\u0022System.Runtime.CompilerServices.NullableAttribute\u0022,\u0022arguments\u0022:[{\u0022type\u0022:\u0022System.Byte\u0022,\u0022value\u0022:2}],\u0022namedArguments\u0022:[]}"
+      ]
+    },
+    {
+      "Name": "Sources",
+      "type": "System.Collections.Concurrent.ConcurrentDictionary\u00602[System.String,System.Func\u00601[System.Windows.ResourceDictionary]]",
+      "flags": "Private, Static, InitOnly",
+      "nullable": "NotNull/NotNull[NotNull/NotNull[],NotNull/NotNull[NotNull/NotNull[]]]",
+      "rawAttributes": []
+    }
+  ],
+  "canonicalCollectionInterfacesPresent": {
+    "System.Collections.IDictionary": true,
+    "System.Collections.ICollection": true,
+    "System.Collections.IEnumerable": true
+  },
+  "allCandidateInterfaces": [
+    "System.Collections.Generic.ICollection\u00601[System.Collections.Generic.KeyValuePair\u00602[System.Object,System.Object]]",
+    "System.Collections.Generic.IDictionary\u00602[System.Object,System.Object]",
+    "System.Collections.Generic.IEnumerable\u00601[System.Collections.Generic.KeyValuePair\u00602[System.Object,System.Object]]",
+    "System.Collections.ICollection",
+    "System.Collections.IDictionary",
+    "System.Collections.IEnumerable"
+  ]
+}

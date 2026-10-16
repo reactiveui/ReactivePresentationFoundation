@@ -100,7 +100,7 @@ public sealed class ResourceDictionaryLookupPathTests
         visits = 0;
         var hit = root.ContainsKey(key);
         var hitVisits = visits;
-        _ = shared.Remove(key);
+        shared.Remove(key);
         shared.MergedDictionaries.Add(root);
         visits = 0;
         await Assert.That(() => root.ContainsKey(key)).Throws<InvalidOperationException>();

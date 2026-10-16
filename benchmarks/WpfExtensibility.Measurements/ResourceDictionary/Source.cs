@@ -73,7 +73,7 @@ internal static class Program
                 break;
             case "key-add-remove":
                 dictionary.Remove(key);
-                operation = () => { dictionary.Add(key, first); coherent &= dictionary.Count == 1 && ReferenceEquals(dictionary[key], first); coherent &= dictionary.Remove(key) && dictionary.Count == 0; _sink = dictionary; };
+                operation = () => { dictionary.Add(key, first); coherent &= dictionary.Count == 1 && ReferenceEquals(dictionary[key], first); coherent &= ((IDictionary<object, object>)dictionary).Remove(key) && dictionary.Count == 0; _sink = dictionary; };
                 break;
             case "allocation-gc-positive-control":
                 operation = static () => _sink = new byte[65536];

@@ -62,7 +62,7 @@ public sealed class StyleApplicationIdentityTests
         element.Resources["identity-refresh"] = new();
         var refreshed = element.Width;
         var height = element.Height;
-        _ = element.Resources.Remove(typeof(Border));
+        element.Resources.Remove(typeof(Border));
         var retired = double.IsNaN(element.Width);
         await Assert.That(initial).IsEqualTo(DerivedValue);
         await Assert.That(refreshed).IsEqualTo(DerivedValue);

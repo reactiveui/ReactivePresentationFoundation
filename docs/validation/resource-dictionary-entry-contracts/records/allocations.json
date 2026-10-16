@@ -1,0 +1,449 @@
+{
+  "scope": "Same frozen genuine actor04dc3ccd,4096iterationsafter128warmups; elapsedticksdiagnosticonly. Newcanonicalsignaturesunavailablebefore.",
+  "observations": [
+    {
+      "method": "Measure",
+      "measure": "allocation-control",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "allocation-control",
+        "iterations": 4096,
+        "bytes": 16875520,
+        "bytesPerOperation": 4120,
+        "elapsedTicks": 7947960,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "construction",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "construction",
+        "iterations": 4096,
+        "bytes": 1048576,
+        "bytesPerOperation": 256,
+        "elapsedTicks": 651546,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "contains",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "contains",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 173811,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "copy",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "copy",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 113992,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "enumeration",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "enumeration",
+        "iterations": 4096,
+        "bytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 296904,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "keys",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "keys",
+        "iterations": 4096,
+        "bytes": 131072,
+        "bytesPerOperation": 32,
+        "elapsedTicks": 167110,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "lookup",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "lookup",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 153880,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "remove",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "remove",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 301975,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "values",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "values",
+        "iterations": 4096,
+        "bytes": 131072,
+        "bytesPerOperation": 32,
+        "elapsedTicks": 235262,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+            "bytes": 572928,
+            "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "allocation-control",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "allocation-control",
+        "iterations": 4096,
+        "bytes": 16875520,
+        "bytesPerOperation": 4120,
+        "elapsedTicks": 8925995,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/PresentationFramework.dll",
+            "bytes": 569344,
+            "sha256": "2015bea81d84d5e33366cd4076f37c9f94b837e9202e68d03e87a366c3fc916a"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "construction",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "construction",
+        "iterations": 4096,
+        "bytes": 1048576,
+        "bytesPerOperation": 256,
+        "elapsedTicks": 704442,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/PresentationFramework.dll",
+            "bytes": 569344,
+            "sha256": "2015bea81d84d5e33366cd4076f37c9f94b837e9202e68d03e87a366c3fc916a"
+          },
+          "privateContext": true
+        }
+      ]
+    },
+    {
+      "method": "Measure",
+      "measure": "lookup",
+      "fixtureBefore": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "fixtureAfter": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/Genuine.dll",
+        "bytes": 12288,
+        "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+      },
+      "result": {
+        "name": "lookup",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 156157,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      },
+      "error": null,
+      "actualPrivateFramework": true,
+      "loaded": [
+        {
+          "name": "PresentationFramework",
+          "file": {
+            "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/before-callers/PresentationFramework.dll",
+            "bytes": 569344,
+            "sha256": "2015bea81d84d5e33366cd4076f37c9f94b837e9202e68d03e87a366c3fc916a"
+          },
+          "privateContext": true
+        }
+      ]
+    }
+  ]
+}

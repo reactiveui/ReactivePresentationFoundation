@@ -180,7 +180,7 @@ public sealed class ApplicationResourceTests
             var moved = element.Width;
             replacement[WidthKey] = ThirdWidth;
             var local = element.Width;
-            _ = replacement.Remove(WidthKey);
+            replacement.Remove(WidthKey);
             var removed = element.Width;
             application.Resources = null!;
             var cleared = double.IsNaN(element.Width);

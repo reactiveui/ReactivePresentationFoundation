@@ -1,0 +1,17 @@
+CoreCompile:
+  Setting DOTNET_ROOT to '/workspace/toolchains/dotnet'
+  Compilation request RPF.Presentation.Tests (net10.0), PathToTool=/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc
+  CompilerServer: tool - using command line tool by design '/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc' - RPF.Presentation.Tests (net10.0)
+/tmp/rpf-resource-dictionary-contracts-admission/tests/RPF.Presentation.Tests/ResourceDictionaryEntryContractsTests.Interfaces.cs(24,29): error SST1486: The literal "replacement" appears 3 times in this file; give it a name once (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1486.md) [/tmp/rpf-resource-dictionary-contracts-admission/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj::TargetFramework=net10.0]
+Done Building Project "/tmp/rpf-resource-dictionary-contracts-admission/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj" (default targets) -- FAILED.
+
+Build FAILED.
+
+"/tmp/rpf-resource-dictionary-contracts-admission/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj" (default target) (1) ->
+(CoreCompile target) -> 
+  /tmp/rpf-resource-dictionary-contracts-admission/tests/RPF.Presentation.Tests/ResourceDictionaryEntryContractsTests.Interfaces.cs(24,29): error SST1486: The literal "replacement" appears 3 times in this file; give it a name once (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1486.md) [/tmp/rpf-resource-dictionary-contracts-admission/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj::TargetFramework=net10.0]
+
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:35.35

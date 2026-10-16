@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Stores local resources and resolves merged dictionaries in reverse order.</summary>
-public class ResourceDictionary : IDictionary<object, object>
+public partial class ResourceDictionary : IDictionary, IDictionary<object, object>
 {
     /// <summary>Stores compiled dictionary factories.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Func<ResourceDictionary>> Sources = new(StringComparer.Ordinal);
@@ -64,7 +64,9 @@ public class ResourceDictionary : IDictionary<object, object>
     }
 
     /// <summary>Gets local keys.</summary>
-    public ICollection<object> Keys
+#nullable disable annotations
+    public ICollection Keys
+#nullable restore annotations
     {
         get
         {
@@ -78,7 +80,9 @@ public class ResourceDictionary : IDictionary<object, object>
     }
 
     /// <summary>Gets local values.</summary>
-    public ICollection<object> Values
+#nullable disable annotations
+    public ICollection Values
+#nullable restore annotations
     {
         get
         {
@@ -109,7 +113,9 @@ public class ResourceDictionary : IDictionary<object, object>
     /// <summary>Gets a resolved resource or sets a local entry.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The resolved resource.</returns>
+#nullable disable annotations
     public object this[object key]
+#nullable restore annotations
     {
         get => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"Resource '{key}' was not found.");
         set
@@ -136,7 +142,9 @@ public class ResourceDictionary : IDictionary<object, object>
     /// <summary>Adds a local entry.</summary>
     /// <param name="key">The resource key.</param>
     /// <param name="value">The resource value.</param>
+#nullable disable annotations
     public void Add(object key, object value)
+#nullable restore annotations
     {
         lock (_gate)
         {
@@ -148,7 +156,7 @@ public class ResourceDictionary : IDictionary<object, object>
 
     /// <summary>Adds a local entry.</summary>
     /// <param name="item">The resource entry.</param>
-    public void Add(KeyValuePair<object, object> item) => Add(item.Key, item.Value);
+    void ICollection<KeyValuePair<object, object>>.Add(KeyValuePair<object, object> item) => Add(item.Key, item.Value);
 
     /// <summary>Clears local entries.</summary>
     public void Clear()
@@ -169,7 +177,7 @@ public class ResourceDictionary : IDictionary<object, object>
     /// <summary>Reports whether a matching local entry exists.</summary>
     /// <param name="item">The resource entry.</param>
     /// <returns>Whether the entry exists.</returns>
-    public bool Contains(KeyValuePair<object, object> item)
+    bool ICollection<KeyValuePair<object, object>>.Contains(KeyValuePair<object, object> item)
     {
         lock (_gate)
         {
@@ -180,7 +188,7 @@ public class ResourceDictionary : IDictionary<object, object>
     /// <summary>Copies local entries.</summary>
     /// <param name="array">The destination array.</param>
     /// <param name="arrayIndex">The destination offset.</param>
-    public void CopyTo(KeyValuePair<object, object>[] array, int arrayIndex)
+    void ICollection<KeyValuePair<object, object>>.CopyTo(KeyValuePair<object, object>[] array, int arrayIndex)
     {
         lock (_gate)
         {
@@ -190,27 +198,15 @@ public class ResourceDictionary : IDictionary<object, object>
 
     /// <summary>Removes a local entry.</summary>
     /// <param name="key">The resource key.</param>
-    /// <returns>Whether an entry was removed.</returns>
-    public bool Remove(object key)
-    {
-        bool removed;
-        lock (_gate)
-        {
-            removed = _values.Remove(key);
-        }
-
-        if (removed)
-        {
-            NotifyChanged();
-        }
-
-        return removed;
-    }
+#nullable disable annotations
+    public void Remove(object key)
+#nullable restore annotations
+        => _ = RemoveCore(key);
 
     /// <summary>Removes a matching local entry.</summary>
     /// <param name="item">The resource entry.</param>
     /// <returns>Whether an entry was removed.</returns>
-    public bool Remove(KeyValuePair<object, object> item)
+    bool ICollection<KeyValuePair<object, object>>.Remove(KeyValuePair<object, object> item)
     {
         bool removed;
         lock (_gate)
@@ -234,7 +230,10 @@ public class ResourceDictionary : IDictionary<object, object>
 
     /// <summary>Enumerates local entries.</summary>
     /// <returns>The entry enumerator.</returns>
-    public IEnumerator<KeyValuePair<object, object>> GetEnumerator() => ((IEnumerable<KeyValuePair<object, object>>)GetEntriesSnapshot()).GetEnumerator();
+#nullable disable annotations
+    public IDictionaryEnumerator GetEnumerator()
+#nullable restore annotations
+        => new EntryEnumerator(GetEntriesSnapshot());
 
     /// <summary>Enumerates local entries.</summary>
     /// <returns>The entry enumerator.</returns>

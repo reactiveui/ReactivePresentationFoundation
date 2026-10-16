@@ -1,0 +1,9 @@
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/Shared/PublicCalls.cs: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/NullableShared/NullableCalls.cs: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/SourceSdk/SourceSdk.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/NullableSourceSdk/NullableSourceSdk.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/Genuine/Genuine.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/NullableGenuine/NullableGenuine.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/Directory.Build.props: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/Directory.Build.targets: OK
+/workspace/ReactivePresentationFoundation/validation/ResourceDictionaryEntries/Directory.Packages.props: OK

@@ -1,0 +1,11 @@
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/Genuine.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/PresentationCore.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/PresentationFramework.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/RPF.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/RPF.WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/RPF.Wpf.Compatibility.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/ReactiveUI.Disposables.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/ReactiveUI.Primitives.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/ReactiveUI.Primitives.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/System.Xaml.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/resource-dictionary-root/currente1cd/after-runtime/WindowsBase.dll: OK

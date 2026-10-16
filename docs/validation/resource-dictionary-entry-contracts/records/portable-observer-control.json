@@ -1,0 +1,28 @@
+{
+  "method": "BaseLookup",
+  "measurement": "-",
+  "fixtureBefore": {
+    "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+    "bytes": 12288,
+    "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+  },
+  "fixtureAfter": {
+    "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/Genuine.dll",
+    "bytes": 12288,
+    "sha256": "04dc3ccd1dbf3ced627f8f554c11f6ea40ea67dc3899af922198458b19aca6e5"
+  },
+  "result": 31,
+  "error": null,
+  "actualPrivateFramework": true,
+  "loaded": [
+    {
+      "name": "PresentationFramework",
+      "file": {
+        "path": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/runtime/PresentationFramework.dll",
+        "bytes": 572928,
+        "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40"
+      },
+      "privateContext": true
+    }
+  ]
+}
