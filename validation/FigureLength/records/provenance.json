@@ -1,0 +1,11 @@
+{
+  "scope": "Canonical public declarations and genuine managed public calls only; no private fields, implementation bodies, upstream source, or native substitutions.",
+  "canonicalReferenceVersion": "10.0.13",
+  "genuineManagedRuntimeVersion": "10.0.12",
+  "readyToRunDisabled": true,
+  "genuineManagedOracle": "artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+  "publicRows": 930,
+  "consumer": "The same frozen binary, compiled only against canonical 10.0.13 PresentationFramework reference, executes the genuine 10.0.12 implementation and candidate unchanged.",
+  "layout": "The canonical reference's empty FigureLength stub has ClassLayout Size=1. Genuine implementation and candidate use default sequential layout with Pack=0 and metadata Size=0; public Marshal.SizeOf is 16 in both. Declaration comparison preserves sequential flags and verifies runtime layout separately.",
+  "limitations": "Managed 10.0.12 observations do not establish 10.0.13 runtime behavior or native WPF integration. No native initializer blocked these probes. FigureUnitType has no executable sequence points and is validated through literal metadata, public flags and constructor/converter behavior."
+}
