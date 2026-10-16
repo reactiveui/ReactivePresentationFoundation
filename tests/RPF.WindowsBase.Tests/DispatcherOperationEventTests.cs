@@ -231,28 +231,13 @@ public sealed class DispatcherOperationEventTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "PSH1313",
-        Justification = "Synchronous cancellation on the actual caller is the terminal delivery contract under test; CancelAsync changes its thread and ordering.")]
     public async Task TokenCancellationPreservesTokenAndNoLateReplay(bool preCanceled)
     {
-        var dispatcher = new Dispatcher();
-        using var cancellation = new CancellationTokenSource();
-        if (preCanceled)
-        {
-            cancellation.Cancel();
-        }
-
-        var operation = dispatcher.InvokeAsync(static () => { }, DispatcherPriority.Normal, cancellation.Token);
-        var calls = 0;
-        operation.Aborted += (_, _) => calls++;
-        cancellation.Cancel();
-        dispatcher.Pump();
+        var (operationTask, token, calls) = RunTokenCancellationScenario(preCanceled);
         CancellationToken observed = default;
         try
         {
-            await operation.Task;
+            await operationTask;
         }
         catch (OperationCanceledException exception)
         {
@@ -260,7 +245,7 @@ public sealed class DispatcherOperationEventTests
         }
 
         await Assert.That(calls).IsEqualTo(preCanceled ? 0 : 1);
-        await Assert.That(observed).IsEqualTo(cancellation.Token);
+        await Assert.That(observed).IsEqualTo(token);
     }
 
     /// <summary>Multicast ordering, duplicate removal and reentrant mutation apply to a fixed eligible snapshot.</summary>
@@ -294,5 +279,25 @@ public sealed class DispatcherOperationEventTests
         await Assert.That(actual).IsEqualTo("first,second");
         await Assert.That(lateCalls).IsEqualTo(0);
         await Assert.That(nestedRan).IsTrue();
+    }
+
+    /// <summary>Runs token cancellation and dispatcher delivery synchronously on the calling thread.</summary>
+    /// <param name="preCanceled">Whether cancellation completes before subscription.</param>
+    /// <returns>The canceled operation task, original token value, and final abort-handler call count.</returns>
+    private static (Task Operation, CancellationToken Token, int Calls) RunTokenCancellationScenario(bool preCanceled)
+    {
+        var dispatcher = new Dispatcher();
+        using var cancellation = new CancellationTokenSource();
+        if (preCanceled)
+        {
+            cancellation.Cancel();
+        }
+
+        var operation = dispatcher.InvokeAsync(static () => { }, DispatcherPriority.Normal, cancellation.Token);
+        var calls = 0;
+        operation.Aborted += (_, _) => calls++;
+        cancellation.Cancel();
+        dispatcher.Pump();
+        return (operation.Task, cancellation.Token, calls);
     }
 }
