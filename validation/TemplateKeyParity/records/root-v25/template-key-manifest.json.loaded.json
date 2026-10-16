@@ -1,0 +1,17 @@
+[
+  {
+    "name": "PresentationFramework",
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/template-key-root-v25/PresentationFramework.dll",
+    "mvid": "c13b3592-44a1-4458-bae1-408b38c3fa70"
+  },
+  {
+    "name": "TemplateKeyParity.Genuine",
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/template-key-root-v25/TemplateKeyParity.Genuine.dll",
+    "mvid": "67233b7f-7e86-4fe3-a21c-c284ffec3343"
+  },
+  {
+    "name": "System.Xaml",
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/template-key-root-v25/System.Xaml.dll",
+    "mvid": "97c12eb9-b624-4ede-b3e1-d298241ed7c4"
+  }
+]

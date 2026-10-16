@@ -1,0 +1,26 @@
+{
+  "scope": "TemplateKey only; TemplateKeyConverter behavior is a separate section",
+  "state": "Worker actual-DLL coverage and identity checks passed; independent root rerun pending",
+  "canonicalReference": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+  "genuineRuntime": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/PresentationFramework.dll",
+  "genuineRuntimeFileVersion": "10.0.1226.42308",
+  "genuineRuntimeMvid": "1448376b-42a6-4f5a-a823-636433cb698d",
+  "genuineRuntimeSha256": "2446f9a76b605f910a3c90fe4134f7b9c96b13f4b742b646363e7c5a43d69609",
+  "genuineRows": 64,
+  "callerMvid": "67233b7f-7e86-4fe3-a21c-c284ffec3343",
+  "analyzerPreflight": "Full repository props/targets Release Rebuild passed zero warnings and errors; isolated CS0436 suppressed for duplicate TemplateKey defined against canonical PF dependencies",
+  "metadataPreflight": "Complete contract including nested protected enum values and explicit interface implementation flags matches canonical reference; preparatory source-linked assembly only",
+  "historicalFailures": [
+    "Initial Oracle formatted result as System.String[]; fixed to JSON serialization",
+    "expanded-genuine-build.log has C# quoting failure; associated expanded-genuine.log used stale caller and is excluded from accepted observations",
+    "full-analyzer-preflight-initial.log contains diagnostic failures; repaired log contains SST1464; final full-analyzer-preflight.log passes"
+  ],
+  "workerCommand": "bash validation/TemplateKeyParity/run-actual.sh ACTOR_DIR artifacts/template-key-worker-v22 validation/TemplateKeyParity/records/worker-v22/template-key",
+  "rootCommand": "bash validation/TemplateKeyParity/run-actual.sh ACTOR_DIR artifacts/template-key-root-v22 validation/TemplateKeyParity/records/root-v22/template-key",
+  "acceptanceGate": "One unfiltered actual-DLL Cobertura; whole src/RPF.PresentationFramework/TemplateKey.cs; >=98% executable lines and branches",
+  "identityHarness": "Launcher/Program.cs independently verifies SHA256 original/copy DLL/PDB including canonical caller; records source/runtime absolute paths and DLL MVIDs before child launch; runtime contracts assert loaded path/MVID; after child it verifies all DLL/PDB originals and runner copies restored plus manifest unchanged",
+  "fixtureLifecycle": "Exact originally probed DLL/PDB compressed before project hardening; frozen-fixtures.sha256 pins compressed files. run-actual.sh restores them and validates frozen-caller.sha256 without rebuilding Genuine. Historical pre-hardening project hash retained separately.",
+  "runtimeIdentityScope": "After canonical typed calls, checks every loaded assembly matching a prelaunch actor binding plus loaded PresentationFramework/PresentationCore/WindowsBase/System.Xaml. Requires pinned paths and MVIDs and writes .loaded.json evidence. Does not force unused native modules.",
+  "directLauncherGuard": "Rejects actor==runner and canonicalCaller==runner before file enumeration; both negative checks passed.",
+  "producerDiagnosticRepair": "Root strict PF producer build failed only SST1116 at TemplateKey.cs 11,82,84. Shortened those three interface names, added matching ComponentModel global using to isolated preflight. Full analyzer/docs Release Rebuild passes; complete metadata still matches. Root producer failure retained at artifacts/managed-foundations-composed-v25/RPF.PresentationFramework-build.log. Caller and 64 oracle rows unchanged."
+}

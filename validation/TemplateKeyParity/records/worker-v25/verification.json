@@ -1,0 +1,55 @@
+{
+  "role": "worker; independent root rerun still required",
+  "actor": "/workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/actor",
+  "command": "bash validation/TemplateKeyParity/run-actual.sh /workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/actor artifacts/template-key-worker-v25 validation/TemplateKeyParity/records/worker-v25/template-key",
+  "tests": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "genuineRows": 64,
+  "metadata": {
+    "passed": true,
+    "scope": "Complete public/protected declared signatures, constructor-aware custom attributes, flags, parameter names, effective NRT, interfaces, complete public/protected nested types and enum constants, explicit interface method flags"
+  },
+  "coverage": {
+    "scope": "Whole TemplateKey.cs in one unfiltered actual-DLL report",
+    "sourceSha256": "0E5FA4244D0D89D02B1FA08EF5DF73AA1BE65F64AB595C407CAC12834D49FBB2",
+    "reportSha256": "294F32FC4B02CAFA668CBE9FA9073D2836F2C2D46E609465AE1208BFE9D87864",
+    "lines": {
+      "covered": 29,
+      "total": 29,
+      "percent": 100
+    },
+    "branches": {
+      "covered": 26,
+      "total": 26,
+      "percent": 100
+    },
+    "passed": true
+  },
+  "identity": {
+    "prelaunchBindings": 14,
+    "pinnedOriginalAndRunnerFiles": 52,
+    "loaded": [
+      {
+        "name": "PresentationFramework",
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/template-key-worker-v25/PresentationFramework.dll",
+        "mvid": "c13b3592-44a1-4458-bae1-408b38c3fa70"
+      },
+      {
+        "name": "TemplateKeyParity.Genuine",
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/template-key-worker-v25/TemplateKeyParity.Genuine.dll",
+        "mvid": "67233b7f-7e86-4fe3-a21c-c284ffec3343"
+      },
+      {
+        "name": "System.Xaml",
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/template-key-worker-v25/System.Xaml.dll",
+        "mvid": "97c12eb9-b624-4ede-b3e1-d298241ed7c4"
+      }
+    ],
+    "restored": true,
+    "manifestUnchanged": true,
+    "exitCode": 0
+  }
+}
