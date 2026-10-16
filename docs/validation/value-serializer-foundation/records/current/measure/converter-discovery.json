@@ -1,0 +1,1 @@
+{"method":"Measure","contextualReflection":true,"fixtureContext":"serializer-measurement","result":{"name":"converter-discovery","coldBytes":8072,"coldTicks":4607093,"iterations":4096,"bytes":98304,"bytesPerOperation":24,"elapsedTicks":1101011,"frequency":1000000000,"sameThread":true,"sinkAlive":true}}

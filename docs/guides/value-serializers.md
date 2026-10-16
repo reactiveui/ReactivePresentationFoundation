@@ -1,0 +1,38 @@
+# Value serializers
+
+RPF supplies the WPF `System.Windows.Markup.ValueSerializer` base class and `IValueSerializerContext` in `System.Xaml`. Existing subclasses can override the five virtual conversion and type-reference methods. The protected error helpers, four discovery overloads, parameter names, and nullable-oblivious reference contracts follow the pinned WPF public declarations.
+
+Use a serializer when a CLR value needs stable serialization text. `[ValueSerializer(typeof(MySerializer))]` selects a public parameterless serializer constructor. An assembly-qualified string attribute is also supported. Each attributed lookup creates a new serializer; RPF does not globally cache a serializer, context, or plugin type.
+
+Run the C# examples from the repository root:
+
+```sh
+dotnet run --project samples/ValueSerializer.Direct
+dotnet run --project samples/ValueSerializer.Context
+```
+
+The first example roundtrips a distance using invariant text. The second supplies application-owned services and a serializer through a real property/type context. Both example sources also compile against the genuine WPF reference API.
+
+## Discovery
+
+Discovery checks the supplied context first. A non-null serializer result is returned unchanged; a null result falls back to metadata. Null identity arguments (`type` or `descriptor`) throw before calling a context.
+
+For a property, selection is: property serializer attribute, value-type serializer attribute, property converter declaration, then value-type conversion support. A deliberately null serializer attribute suppresses fallback. A nonempty unresolved serializer name throws a loader error. Invalid serializer classes throw `ArgumentException`; an exception from a user serializer constructor escapes with its original identity.
+
+A declared `TypeConverterAttribute` qualifies only when its converter reports both string conversion directions. Discovery performs capability checks without converting a value. The adapter forwards the actual context and uses invariant culture for conversion. RPF uses current `TypeDescriptor` metadata on each discovery, so provider changes and provider exceptions remain observable. There is no RPF lock around application callbacks.
+
+## Explicit cleanroom policies
+
+Some public documentation does not determine every factory edge case, and native Windows observations are not yet available for these cases:
+
+- Intrinsic BCL converters without an actual declared `TypeConverterAttribute` (including `int`, `bool`, and `double`) do not qualify automatically. Their factory result is null under this initial policy.
+- The string serializer preserves string identity and null. It accepts null/string output values and rejects other objects without calling `ToString`.
+- Unsupported base `ConvertFromString`/`ConvertToString` calls throw `NotSupportedException`. The protected exception helpers return `InvalidOperationException`, following the documented helper behavior.
+
+These policies are covered by paired source/binary fixtures and are identified as native-unverified in the validation records. They are not a claim of complete WPF factory behavior. Date/time and other named WPF serializers, schema services, XAML readers/writers, and automatic loader integration remain separate parity work.
+
+Serializer instances belong to their callers. Custom serializers, converters, contexts, and providers retain their own synchronization obligations. The built-in stateless string serializer can be shared; custom attributed serializers are constructed afresh. A caller holding a serializer can intentionally keep its application plugin loaded.
+
+Collectible plugin unloading is not verified as compatible. On the tested .NET runtime, a BCL-only control using `TypeDescriptor.GetAttributes` or `TypeDescriptor.GetConverter` observes collectible application types still alive after twelve forced GC cycles on a live idle thread; `TypeDescriptor.Refresh` produces the same observation. RPF preserves provider-based discovery rather than bypassing it with reflection. Released RPF serializer/adapter instances are tested separately from this BCL type retention.
+
+See the [validation record](../validation/value-serializer-foundation/README.md) for public-reference provenance, executable checks, allocation observations, and remaining work.

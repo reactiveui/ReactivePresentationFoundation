@@ -1,0 +1,210 @@
+[
+  {
+    "name": "reference",
+    "returns": [
+      {
+        "name": "CanConvertFromString",
+        "types": [
+          "System.String",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "CanConvertToString",
+        "types": [
+          "System.Object",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "ConvertFromString",
+        "types": [
+          "System.String",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "ConvertToString",
+        "types": [
+          "System.Object",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetConvertFromException",
+        "types": [
+          "System.Object"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetConvertToException",
+        "types": [
+          "System.Object",
+          "System.Type"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.ComponentModel.PropertyDescriptor"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.ComponentModel.PropertyDescriptor",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.Type"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.Type",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "TypeReferences",
+        "types": [
+          "System.Object",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetValueSerializerFor",
+        "types": [
+          "System.ComponentModel.PropertyDescriptor"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetValueSerializerFor",
+        "types": [
+          "System.Type"
+        ],
+        "HasDefaultValue": true
+      }
+    ]
+  },
+  {
+    "name": "candidate",
+    "returns": [
+      {
+        "name": "CanConvertFromString",
+        "types": [
+          "System.String",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "CanConvertToString",
+        "types": [
+          "System.Object",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "ConvertFromString",
+        "types": [
+          "System.String",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "ConvertToString",
+        "types": [
+          "System.Object",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetConvertFromException",
+        "types": [
+          "System.Object"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetConvertToException",
+        "types": [
+          "System.Object",
+          "System.Type"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.ComponentModel.PropertyDescriptor"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.ComponentModel.PropertyDescriptor",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.Type"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetSerializerFor",
+        "types": [
+          "System.Type",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "TypeReferences",
+        "types": [
+          "System.Object",
+          "System.Windows.Markup.IValueSerializerContext"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetValueSerializerFor",
+        "types": [
+          "System.ComponentModel.PropertyDescriptor"
+        ],
+        "HasDefaultValue": true
+      },
+      {
+        "name": "GetValueSerializerFor",
+        "types": [
+          "System.Type"
+        ],
+        "HasDefaultValue": true
+      }
+    ]
+  }
+]

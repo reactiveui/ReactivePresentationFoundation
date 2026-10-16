@@ -1,0 +1,2 @@
+validation/ValueSerialization/Proof/Program.cs: FAILED
+validation/ValueSerialization/Proof/bin/Release/net10.0/Proof.dll: FAILED

@@ -1,0 +1,1 @@
+{"method":"Measure","contextualReflection":true,"fixtureContext":"serializer-measurement","result":{"name":"property-discovery","coldBytes":7520,"coldTicks":4408633,"iterations":4096,"bytes":98304,"bytesPerOperation":24,"elapsedTicks":411604,"frequency":1000000000,"sameThread":true,"sinkAlive":true}}

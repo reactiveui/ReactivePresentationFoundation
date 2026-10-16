@@ -1,0 +1,537 @@
+ValueSerializer.ConvertFromString(String, IValueSerializerContext) Method (System.Windows.Markup) | Microsoft Learn (https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.convertfromstring?view=windowsdesktop-10.0)
+【turn423287view0】 [wordlim: 200] Crawled: 3 months ago; Content type: text/html; Source: open({"ref_id":"https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.convertfromstring?view=windowsdesktop-10.0","lineno":null}); Total lines: 146
+L0: 
+L1: 【0† Skip to main content 】 【1† Skip to in-page navigation 】 Skip to Ask Learn chat experience
+L2: 
+L3: This browser is no longer supported.
+L4: 
+L5: Upgrade to Microsoft Edge to take advantage of the latest features, security updates, and technical support.
+L6: 
+L7: 【2† Download Microsoft Edge †go.microsoft.com】 【3† More info about Internet Explorer and Microsoft Edge 】
+L8: 
+L9: Table of contents  Exit editor mode
+L10: 
+L11:   Ask Learn Ask Learn
+L12: 
+L13: Language
+L14: 
+L15:   * csharp
+L16:   * vb
+L17:   * fsharp
+L18:   * cpp
+L19:   Reading mode Table of contents  Read in English  Add Add to plan Edit
+L20: 
+L21: * * *
+L22: 
+L23: Copy Markdown Print
+L24: 
+L25: * * *
+L26: 
+L27: Note
+L28: 
+L29: Access to this page requires authorization. You can try signing in or changing directories.
+L30: 
+L31: Access to this page requires authorization. You can try changing directories.
+L32: # Value Serializer.Convert From String(String, IValueSerializerContext) Method
+L33: 
+L34: ##
+L35: ## Definition
+L36: 
+L37: Namespace:
+L38:      【4†System.Windows.Markup】
+L39: 
+L40: Assembly:
+L41:     WindowsBase.dll
+L42: 
+L43: Assembly:
+L44:     System.Xaml.dll
+L45: 
+L46: Important
+L47: 
+L48: Some information relates to prerelease product that may be substantially modified before it’s released. Microsoft makes no warranties, express or implied, with respect to the information provided here.
+L49: 
+L50: When overridden in a derived class, converts a 【5†String】 to an instance of the type that the implementation of 【6†ValueSerializer】 supports.
+L51:     public:
+L52:      virtual System::Object ^ ConvertFromString(System::String ^ value, System::Windows::Markup::IValueSerializerContext ^ context);
+L53: 
+L54:     public virtual object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context);
+L55: 
+L56:     abstract member ConvertFromString : string * System.Windows.Markup.IValueSerializerContext -> obj
+L57:     override this.ConvertFromString : string * System.Windows.Markup.IValueSerializerContext -> obj
+L58:     Public Overridable Function ConvertFromString (value As String, context As IValueSerializerContext) As Object
+L59: #### Parameters
+L60: 
+L61: value
+L62:      【5†String】
+L63: 
+L64: The string to convert.
+L65: 
+L66: context
+L67:      【7†IValueSerializerContext】
+L68: 
+L69: Context information that is used for conversion.
+L70: 
+L71: #### Returns
+L72: 
+L73: 【8†Object】
+L74: 
+L75: A new instance of the type that the implementation of 【6†ValueSerializer】 supports based on the supplied `value`.
+L76: 
+L77: #### Exceptions
+L78: 
+L79: 【9†NotSupportedException】
+L80: 
+L81: `value` cannot be converted.
+L82: 
+L83: ## Remarks
+L84: 
+L85: The base implementation always throws an exception.
+L86: ## Notes to Inheritors
+L87: 
+L88: Avoid throwing exceptions from implementations. See 【6†ValueSerializer】.
+L89: 
+L90: ## Applies to
+L91: 
+L92: Collaborate with us on GitHub
+L93: 
+L94: The source for this content can be found on GitHub, where you can also create and review issues and pull requests. For more information, see 【10†our contributor guide】.
+L95: 
+L96: 【21†Image】 【22†Image】
+L97: 
+L98: .NET
+L99: 
+L100: Open a documentation issue 【11† Provide product feedback †aka.ms】
+L101: 
+L102: * * *
+L103: ## Feedback
+L104: 
+L105: Was this page helpful?
+L106: 
+L107: Yes   No   No
+L108: 
+L109:  Need help with this topic?
+L110: 
+L111:  Want to try using Ask Learn to clarify or guide you through this topic?
+L112: 
+L113: Ask Learn Ask Learn
+L114: 
+L115: Suggest a fix?
+L116: ### In this article
+L117: 
+L118: Was this page helpful?
+L119: 
+L120:  Need help with this topic?
+L121: 
+L122:  Want to try using Ask Learn to clarify or guide you through this topic?
+L123: 
+L124: Ask Learn Ask Learn
+L125: 
+L126: Suggest a fix?
+L127: 
+L128: en-us
+L129: 
+L130: 【12† Your Privacy Choices†aka.ms】
+L131: 
+L132: Theme
+L133: 
+L134:   * Light
+L135:   * Dark
+L136:   * High contrast
+L137:   *   * 【13†AI Disclaimer】
+L138:   * 【14†Previous Versions】
+L139:   * 【15†Blog†techcommunity.microsoft.com】
+L140:   * 【16†Contribute】
+L141:   * 【17†Privacy†go.microsoft.com】
+L142:   * 【18†Consumer Health Privacy†go.microsoft.com】
+L143:   * 【19†Terms of Use】
+L144:   * 【20†Trademarks†www.microsoft.com】
+L145:   * © Microsoft 2026
+
+--------------------------------------------------------------------------------
+ValueSerializer.ConvertToString(Object, IValueSerializerContext) Method (System.Windows.Markup) | Microsoft Learn (https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.converttostring?view=windowsdesktop-10.0)
+【turn423287view1】 [wordlim: 200] Crawled: 2 months ago; Content type: text/html; Source: open({"ref_id":"https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.converttostring?view=windowsdesktop-10.0","lineno":null}); Total lines: 128
+L0: 【0†Skip to main content】 【1†Skip to in-page navigation】 【2†Skip to Ask Learn chat experience】
+L1: 
+L2: This browser is no longer supported.
+L3: 
+L4: Upgrade to Microsoft Edge to take advantage of the latest features, security updates, and technical support.
+L5: 
+L6: 【3†Download Microsoft Edge†go.microsoft.com】 【4†More info about Internet Explorer and Microsoft Edge】
+L7: 
+L8: Table of contents Exit editor mode
+L9: 
+L10: Ask Learn Ask Learn
+L11: 
+L12: Language
+L13: 
+L14:   * [Button: csharp ]
+L15:   * [Button: vb ]
+L16:   * [Button: fsharp ]
+L17:   * [Button: cpp ]
+L18: Reading mode Table of contents 【2†Read in English】 Add Add to Plans Edit
+L19: 
+L20: * * *
+L21: 
+L22: Copy Markdown Print
+L23: 
+L24: * * *
+L25: 
+L26: Note
+L27: 
+L28: Access to this page requires authorization. You can try 【2†signing in】 or changing directories.
+L29: 
+L30: Access to this page requires authorization. You can try changing directories.
+L31: # ValueSerializer.ConvertToString(Object, IValueSerializerContext) Method
+L32: 
+L33: ##
+L34: ## Definition
+L35: 
+L36: Namespace:
+L37:     【5†System.Windows.Markup】
+L38: 
+L39: Assembly:
+L40:     WindowsBase.dll
+L41: 
+L42: Assembly:
+L43:     System.Xaml.dll
+L44: 
+L45: Important
+L46: 
+L47: Some information relates to prerelease product that may be substantially modified before it’s released. Microsoft makes no warranties, express or implied, with respect to the information provided here.
+L48: When overridden in a derived class, converts the specified object to a 【6†String】.
+L49: 
+L50:     `public:
+L51:      virtual System::String ^ ConvertToString(System::Object ^ value, System::Windows::Markup::IValueSerializerContext ^ context);`
+L52: 
+L53:     `public virtual string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context);`
+L54: 
+L55:     `abstract member ConvertToString : obj * System.Windows.Markup.IValueSerializerContext -> string
+L56:     override this.ConvertToString : obj * System.Windows.Markup.IValueSerializerContext -> string`
+L57: 
+L58:     `Public Overridable Function ConvertToString (value As Object, context As IValueSerializerContext) As String`
+L59: #### Parameters
+L60: 
+L61: value
+L62:     【7†Object】
+L63: 
+L64: The object to convert into a string.
+L65: 
+L66: context
+L67:     【8†IValueSerializerContext】
+L68: 
+L69: Context information that is used for conversion.
+L70: 
+L71: #### Returns
+L72: 
+L73: 【6†String】
+L74: 
+L75: A string representation of the specified object.
+L76: 
+L77: #### Exceptions
+L78: 
+L79: 【9†NotSupportedException】
+L80: 
+L81: `value` cannot be converted.
+L82: 
+L83: ## Remarks
+L84: 
+L85: The base implementation always throws an exception.
+L86: 
+L87: ## Notes to Inheritors
+L88: 
+L89: Avoid throwing exceptions from implementations. See 【10†ValueSerializer】.
+L90: ## Applies to
+L91: 
+L92: Collaborate with us on GitHub
+L93: 
+L94: The source for this content can be found on GitHub, where you can also create and review issues and pull requests. For more information, see 【11†our contributor guide】.
+L95: 
+L96: 【12†Image】 【12†Image】
+L97: 
+L98: .NET
+L99: 
+L100: 【2†Open a documentation issue】 【13†Provide product feedback†aka.ms】
+L101: 
+L102: * * *
+L103: 
+L104: ## Feedback
+L105: 
+L106: Was this page helpful?
+L107: 
+L108: Yes No No
+L109: 
+L110: Need help with this topic?
+L111: 
+L112: Want to try using Ask Learn to clarify or guide you through this topic?
+L113: 
+L114: Ask Learn Ask Learn
+L115: 
+L116: Suggest a fix?
+L117: ### In this article
+L118: 
+L119: Was this page helpful?
+L120: 
+L121: Need help with this topic?
+L122: 
+L123: Want to try using Ask Learn to clarify or guide you through this topic?
+L124: 
+L125: Ask Learn Ask Learn
+L126: 
+L127: Suggest a fix?
+
+--------------------------------------------------------------------------------
+ValueSerializer.GetConvertFromException(Object) Method (System.Windows.Markup) | Microsoft Learn (https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.getconvertfromexception?view=windowsdesktop-10.0)
+【turn423287view2】 [wordlim: 200] Crawled: today; Content type: text/html; Source: open({"ref_id":"https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.getconvertfromexception?view=windowsdesktop-10.0","lineno":null}); Total lines: 111
+L0: 【0†Skip to main content】 【1†Skip to in-page navigation】 【2†Skip to Ask Learn chat experience】
+L1: 
+L2: This browser is no longer supported.
+L3: 
+L4: Upgrade to Microsoft Edge to take advantage of the latest features, security updates, and technical support.
+L5: 
+L6: 【3†Download Microsoft Edge†go.microsoft.com】 【4†More info about Internet Explorer and Microsoft Edge】
+L7: 
+L8: Table of contents Exit editor mode
+L9: 
+L10: Ask Learn Ask Learn Language
+L11: 
+L12:   * [Button: csharp ]
+L13:   * [Button: vb ]
+L14:   * [Button: fsharp ]
+L15:   * [Button: cpp ]
+L16: Reading mode Table of contents 【2†Read in English】 Add Add to Plans Edit
+L17: 
+L18: * * *
+L19: 
+L20: Copy Markdown Print
+L21: 
+L22: * * *
+L23: 
+L24: Note
+L25: 
+L26: Access to this page requires authorization. You can try 【2†signing in】 or changing directories.
+L27: 
+L28: Access to this page requires authorization. You can try changing directories.
+L29: # ValueSerializer.GetConvertFromException(Object) Method
+L30: 
+L31: ##
+L32: ## Definition
+L33: 
+L34: Namespace:
+L35:     【5†System.Windows.Markup】
+L36: 
+L37: Assembly:
+L38:     WindowsBase.dll
+L39: 
+L40: Assembly:
+L41:     System.Xaml.dll
+L42: 
+L43: Important
+L44: 
+L45: Some information relates to prerelease product that may be substantially modified before it’s released. Microsoft makes no warranties, express or implied, with respect to the information provided here.
+L46: Returns an exception to throw when a conversion cannot be performed.
+L47: 
+L48:     `protected:
+L49:      Exception ^ GetConvertFromException(System::Object ^ value);`
+L50: 
+L51:     `protected Exception GetConvertFromException(object value);`
+L52: 
+L53:     `member this.GetConvertFromException : obj -> Exception`
+L54: 
+L55:     `Protected Function GetConvertFromException (value As Object) As Exception`
+L56: #### Parameters
+L57: 
+L58: value
+L59:     【6†Object】
+L60: 
+L61: The object that could not be converted.
+L62: 
+L63: #### Returns
+L64: 
+L65: 【7†Exception】
+L66: 
+L67: An 【7†Exception】 object for the exception to throw when a `ConvertFrom` conversion cannot be performed.
+L68: ## Remarks
+L69: 
+L70: The actual `throw` keyword is not invoked by this method, therefore the typical usage is `throw GetConvertFromException` (with parameters provided).
+L71: 
+L72: The specific exception returned is 【8†InvalidOperationException】, with `value` passed in the exception message. The pattern for usage is the same as for exception utilities in 【9†TypeConverter】.
+L73: ## Applies to
+L74: 
+L75: Collaborate with us on GitHub
+L76: 
+L77: The source for this content can be found on GitHub, where you can also create and review issues and pull requests. For more information, see 【10†our contributor guide】.
+L78: 
+L79: 【11†Image】 【11†Image】
+L80: 
+L81: .NET
+L82: 
+L83: 【2†Open a documentation issue】 【12†Provide product feedback†aka.ms】
+L84: 
+L85: * * *
+L86: 
+L87: ## Feedback
+L88: 
+L89: Was this page helpful?
+L90: 
+L91: Yes No No
+L92: 
+L93: Need help with this topic?
+L94: 
+L95: Want to try using Ask Learn to clarify or guide you through this topic?
+L96: 
+L97: Ask Learn Ask Learn
+L98: 
+L99: Suggest a fix?
+L100: ### In this article
+L101: 
+L102: Was this page helpful?
+L103: 
+L104: Need help with this topic?
+L105: 
+L106: Want to try using Ask Learn to clarify or guide you through this topic?
+L107: 
+L108: Ask Learn Ask Learn
+L109: 
+L110: Suggest a fix?
+
+--------------------------------------------------------------------------------
+ValueSerializer.GetConvertToException(Object, Type) Method (System.Windows.Markup) | Microsoft Learn (https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.getconverttoexception?view=windowsdesktop-10.0)
+【turn423287view3】 [wordlim: 200] Crawled: 3 months ago; Content type: text/html; Source: open({"ref_id":"https://learn.microsoft.com/en-us/dotnet/api/system.windows.markup.valueserializer.getconverttoexception?view=windowsdesktop-10.0","lineno":null}); Total lines: 137
+L0: 
+L1: 【0† Skip to main content 】 【1† Skip to in-page navigation 】 Skip to Ask Learn chat experience
+L2: 
+L3: This browser is no longer supported.
+L4: 
+L5: Upgrade to Microsoft Edge to take advantage of the latest features, security updates, and technical support.
+L6: 
+L7: 【2† Download Microsoft Edge †go.microsoft.com】 【3† More info about Internet Explorer and Microsoft Edge 】
+L8: 
+L9: Table of contents  Exit editor mode
+L10: 
+L11:   Ask Learn Ask Learn
+L12: 
+L13: Language
+L14: 
+L15:   * csharp
+L16:   * vb
+L17:   * fsharp
+L18:   * cpp
+L19:   Reading mode Table of contents  Read in English  Add Add to plan Edit
+L20: 
+L21: * * *
+L22: 
+L23: Copy Markdown Print
+L24: 
+L25: * * *
+L26: 
+L27: Note
+L28: 
+L29: Access to this page requires authorization. You can try signing in or changing directories.
+L30: 
+L31: Access to this page requires authorization. You can try changing directories.
+L32: # Value Serializer.Get Convert ToException(Object, Type) Method
+L33: 
+L34: ##
+L35: ## Definition
+L36: 
+L37: Namespace:
+L38:      【4†System.Windows.Markup】
+L39: 
+L40: Assembly:
+L41:     WindowsBase.dll
+L42: 
+L43: Assembly:
+L44:     System.Xaml.dll
+L45: 
+L46: Important
+L47: 
+L48: Some information relates to prerelease product that may be substantially modified before it’s released. Microsoft makes no warranties, express or implied, with respect to the information provided here.
+L49: 
+L50: Returns an exception to throw when a conversion cannot be performed.
+L51: 
+L52:     protected:
+L53:      Exception ^ GetConvertToException(System::Object ^ value, Type ^ destinationType);
+L54:     protected Exception GetConvertToException(object value, Type destinationType);
+L55: 
+L56:     member this.GetConvertToException : obj * Type -> Exception
+L57: 
+L58:     Protected Function GetConvertToException (value As Object, destinationType As Type) As Exception
+L59: #### Parameters
+L60: 
+L61: value
+L62:      【5†Object】
+L63: 
+L64: The object that could not be converted.
+L65: 
+L66: destinationType
+L67:      【6†Type】
+L68: 
+L69: A type that represents the type the conversion was trying to convert to.
+L70: 
+L71: #### Returns
+L72: 
+L73: 【7†Exception】
+L74: 
+L75: An 【7†Exception】 object for the exception to throw when a `ConvertTo` conversion cannot be performed.
+L76: ## Remarks
+L77: 
+L78: The actual `throw` keyword is not invoked by this method, therefore the typical usage is `throw GetConvertToException` (with `value` parameter provided).
+L79: 
+L80: The specific exception returned is 【8†InvalidOperationException】, with `value` passed in the exception message. The pattern for usage is the same as for exception utilities in 【9†TypeConverter】.
+L81: ## Applies to
+L82: 
+L83: Collaborate with us on GitHub
+L84: 
+L85: The source for this content can be found on GitHub, where you can also create and review issues and pull requests. For more information, see 【10†our contributor guide】.
+L86: 
+L87: 【21†Image】 【22†Image】
+L88: 
+L89: .NET
+L90: 
+L91: Open a documentation issue 【11† Provide product feedback †aka.ms】
+L92: 
+L93: * * *
+L94: ## Feedback
+L95: 
+L96: Was this page helpful?
+L97: 
+L98: Yes   No   No
+L99: 
+L100:  Need help with this topic?
+L101: 
+L102:  Want to try using Ask Learn to clarify or guide you through this topic?
+L103: 
+L104: Ask Learn Ask Learn
+L105: 
+L106: Suggest a fix?
+L107: ### In this article
+L108: 
+L109: Was this page helpful?
+L110: 
+L111:  Need help with this topic?
+L112: 
+L113:  Want to try using Ask Learn to clarify or guide you through this topic?
+L114: 
+L115: Ask Learn Ask Learn
+L116: 
+L117: Suggest a fix?
+L118: 
+L119: en-us
+L120: 
+L121: 【12† Your Privacy Choices†aka.ms】
+L122: 
+L123: Theme
+L124: 
+L125:   * Light
+L126:   * Dark
+L127:   * High contrast
+L128:   *   * 【13†AI Disclaimer】
+L129:   * 【14†Previous Versions】
+L130:   * 【15†Blog†techcommunity.microsoft.com】
+L131:   * 【16†Contribute】
+L132:   * 【17†Privacy†go.microsoft.com】
+L133:   * 【18†Consumer Health Privacy†go.microsoft.com】
+L134:   * 【19†Terms of Use】
+L135:   * 【20†Trademarks†www.microsoft.com】
+L136:   * © Microsoft 2026
+

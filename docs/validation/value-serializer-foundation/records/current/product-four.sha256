@@ -1,0 +1,4 @@
+f9601072472b65dbeab0caff92bc8632b94b89689c234cf072a4ab6a82d2023d  src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs
+bc58724a712a397d8667ee4ebd9692da63595625c7ec4666192fb7414ee0e006  src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs
+7e91848a6ce1d2440b3b522829f54050efc7cfe8e65fb2844dc7e5093d0303bf  src/RPF.System.Xaml/Markup/ValueSerializer.cs
+4f34dcfb1bebc981af208eb06c8f287079dbbe136997cb40c7d25b2f9523e301  src/RPF.System.Xaml/Markup/IValueSerializerContext.cs

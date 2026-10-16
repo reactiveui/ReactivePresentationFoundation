@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-api-workers/value-serializer-foundation/validation/ValueSerialization/Lifetime/Lifetime.csproj]
+/tmp/rpf-api-workers/value-serializer-foundation/validation/ValueSerialization/Lifetime/Program.cs(104,17): error CA2219: Do not raise an exception from within a finally clause (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2219) [/tmp/rpf-api-workers/value-serializer-foundation/validation/ValueSerialization/Lifetime/Lifetime.csproj]
+
+Build FAILED.
+
+/tmp/rpf-api-workers/value-serializer-foundation/validation/ValueSerialization/Lifetime/Program.cs(104,17): error CA2219: Do not raise an exception from within a finally clause (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2219) [/tmp/rpf-api-workers/value-serializer-foundation/validation/ValueSerialization/Lifetime/Lifetime.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:03.30
