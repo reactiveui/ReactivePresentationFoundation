@@ -1,0 +1,239 @@
+{
+  "file": "/workspace/ReactivePresentationFoundation/artifacts/xaml-foundations-composed-v34/actor/System.Xaml.dll",
+  "sha256": "b4f143707ebef4cd42cb60854528fdd2c756b6492c4fb5fc580707c3b69b0043",
+  "rows": [
+    {
+      "type": "System.Windows.Markup.NameReferenceConverter",
+      "owner": "System.Xaml",
+      "Attributes": 1048577,
+      "baseType": "System.ComponentModel.TypeConverter",
+      "interfaces": [],
+      "attributes": [],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "CanConvertFrom",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "sourceType",
+              "type": "System.Type",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "CanConvertTo",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Boolean",
+            "Attributes": 0,
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "destinationType",
+              "type": "System.Type",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "ConvertFrom",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Object",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "culture",
+              "type": "System.Globalization.CultureInfo",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "ConvertTo",
+          "Attributes": 198,
+          "implementation": 0,
+          "returns": {
+            "Name": null,
+            "type": "System.Object",
+            "Attributes": 0,
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "culture",
+              "type": "System.Globalization.CultureInfo",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "destinationType",
+              "type": "System.Type",
+              "Attributes": 0,
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "properties": [],
+      "fields": []
+    }
+  ],
+  "scope": "Public/protected metadata only; no method bodies read or Microsoft code execution."
+}
