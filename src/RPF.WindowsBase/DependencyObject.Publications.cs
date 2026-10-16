@@ -120,13 +120,13 @@ public partial class DependencyObject
         {
             if (publication.Phase?.IsCurrent(this, property) == false)
             {
-                CommitExpressionBase(property, value, template, publication.Source, publication.Phase);
+                CommitExpressionBase(property, value, expression, template, publication.Source, publication.Phase);
             }
 
             return false;
         }
 
-        CommitExpressionBase(property, value, template, publication.Source, publication.Phase);
+        CommitExpressionBase(property, value, expression, template, publication.Source, publication.Phase);
         return true;
     }
 
@@ -278,7 +278,7 @@ public partial class DependencyObject
         {
             if (authority.Expression is not null && CanPublishValue(property, authority) && ReferenceEquals(value, DependencyProperty.UnsetValue))
             {
-                CommitExpressionBase(property, expressionBase, template, authority.Source, authority.Phase);
+                CommitExpressionBase(property, expressionBase, authority.Expression, template, authority.Source, authority.Phase);
             }
 
             return;

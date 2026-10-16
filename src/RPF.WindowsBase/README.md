@@ -16,6 +16,7 @@ The assembly is `RPF.WindowsBase.dll`. It supplies a defined WPF-shaped subset; 
 
 ## Consumer documentation
 
+- [Nonvisual binding and raw local expression behavior](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/nonvisual-one-time-bindings.md)
 - [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
 - [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
 - [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)

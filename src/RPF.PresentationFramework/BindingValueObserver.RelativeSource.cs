@@ -30,7 +30,7 @@ internal sealed partial class BindingValueObserver
 
     /// <summary>Captures relative invalidation authority without adding ordinary observer fields.</summary>
     /// <returns>The tree-dependent revision, or null for other source modes.</returns>
-    private ulong? CaptureRelativeSourceRevision() => _binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData
+    private ulong? CaptureRelativeSourceRevision() => _target is FrameworkElement && _binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData
         ? (_relativeContext ??= new(this)).Revision
         : null;
 
@@ -51,8 +51,8 @@ internal sealed partial class BindingValueObserver
             return relative?.Mode switch
             {
                 RelativeSourceMode.Self => _target,
-                RelativeSourceMode.TemplatedParent => _target.TemplatedParent,
-                _ => _target.DataContext,
+                RelativeSourceMode.TemplatedParent => ContextTarget.TemplatedParent,
+                _ => ContextTarget.DataContext,
             };
         }
 

@@ -1,0 +1,29 @@
+{
+  "passed": false,
+  "counts": {
+    "types": 79,
+    "methods": 893,
+    "bodies": 848,
+    "fields": 277,
+    "properties": 175,
+    "events": 10
+  },
+  "differences": [
+    "System.Void System.Windows.DependencyObject::CommitExpressionBase(System.Windows.DependencyProperty,System.Object,System.Boolean,System.Windows.DependencyObject/CurrentValueSourceStamp&,System.Windows.DependencyObject/ValuePublicationPhase):shape"
+  ],
+  "expectedBodyChanges": [
+    "System.Boolean System.Windows.DependencyObject::HasLocalExpression(System.Windows.DependencyProperty)",
+    "System.Void System.Windows.DependencyObject::InvalidateExpressionValueRequest(System.Windows.DependencyProperty,System.Windows.ExpressionValuePriority,System.Boolean)",
+    "System.Boolean System.Windows.DependencyObject::CanPublishValue(System.Windows.DependencyProperty,System.Windows.DependencyObject/ValuePublication&)",
+    "System.Boolean System.Windows.DependencyObject::ValidateExpressionValue(System.Windows.DependencyProperty,System.Object,System.Windows.Expression,System.UInt64)",
+    "System.Void System.Windows.DependencyObject::SetLocalValue(System.Windows.DependencyProperty,System.Object)",
+    "System.Void System.Windows.DependencyObject::ClearLocalValue(System.Windows.DependencyProperty)",
+    "System.Object System.Windows.DependencyObject::ResolveValue(System.Windows.DependencyProperty)",
+    "System.Void System.Windows.DependencyObject::PublishEqualEffectiveValue(System.Windows.DependencyPropertyChangedEventArgs,System.Windows.DependencyObject/ValuePublication&,System.Object,System.Boolean)",
+    "System.Void System.Windows.DependencyObject::CommitAndNotifyEffectiveValue(System.Windows.DependencyPropertyChangedEventArgs,System.Windows.DependencyObject/ValuePublication&,System.Object,System.Boolean,System.Object,System.Boolean&)",
+    "System.Boolean System.Windows.DependencyObject::TryGetTemplateHigherValue(System.Windows.DependencyProperty,System.Object&)",
+    "System.Void System.Windows.DependencyObject::CommitExpressionBase(System.Windows.DependencyProperty,System.Object,System.Boolean,System.Windows.DependencyObject/CurrentValueSourceStamp&,System.Windows.DependencyObject/ValuePublicationPhase)",
+    "System.Boolean System.Windows.DependencyObject::FinishExpressionPublication(System.Windows.DependencyProperty,System.Object,System.Windows.Expression,System.Boolean,System.Windows.DependencyObject/ValuePublication&)",
+    "System.Void System.Windows.DependencyObject::UpdateEffectiveValue(System.Windows.DependencyProperty,System.Object,System.Object,System.Windows.DependencyObject/ValuePublication&,System.Object,System.Boolean)"
+  ]
+}

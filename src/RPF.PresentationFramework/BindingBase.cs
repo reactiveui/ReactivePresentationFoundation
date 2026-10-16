@@ -46,7 +46,7 @@ public abstract class BindingBase : Markup.MarkupExtension
     /// <param name="property">The dependency property, or null for a CLR target.</param>
     /// <param name="target">The target supplying applicable dependency-property metadata.</param>
     /// <returns>The final target value, or a sentinel that prevents transfer.</returns>
-    internal object? ResolveTargetValue(object? value, Type targetType, Globalization.CultureInfo? culture, DependencyProperty? property, FrameworkElement target)
+    internal object? ResolveTargetValue(object? value, Type targetType, Globalization.CultureInfo? culture, DependencyProperty? property, DependencyObject target)
     {
         if (ReferenceEquals(value, Binding.DoNothing))
         {
@@ -77,7 +77,7 @@ public abstract class BindingBase : Markup.MarkupExtension
     /// <param name="property">The target dependency property, when present.</param>
     /// <param name="target">The metadata owner.</param>
     /// <returns>The explicit fallback or applicable default.</returns>
-    private object? GetFallbackValue(DependencyProperty? property, FrameworkElement target)
+    private object? GetFallbackValue(DependencyProperty? property, DependencyObject target)
     {
         if (!ReferenceEquals(FallbackValue, DependencyProperty.UnsetValue))
         {

@@ -15,7 +15,22 @@ public static class BindingOperations
     {
         ArgumentNullException.ThrowIfNull(dp);
         ArgumentNullException.ThrowIfNull(binding);
-        return GetTarget(target).SetBinding(dp, binding);
+        var owner = GetTarget(target);
+        if (owner is FrameworkElement element)
+        {
+            return element.SetBinding(dp, binding);
+        }
+
+        if (owner is Freezable || binding is not Binding single || single.Mode != BindingMode.OneTime ||
+            single.Source is not { } source || !string.IsNullOrEmpty(single.ElementName) || single.RelativeSource is not null)
+        {
+            throw new NotSupportedException("Nonvisual binding targets currently support a nonnull explicit Source and OneTime mode only.");
+        }
+
+        var path = single.Path?.Path ?? string.Empty;
+        var expression = new BindingExpression(owner, dp, single, source, path);
+        owner.AttachLocalExpression(dp, expression);
+        return expression;
     }
 
     /// <summary>Attaches a binding using the named-property RPF extension.</summary>
@@ -33,12 +48,23 @@ public static class BindingOperations
     /// <param name="target">The target object.</param>
     /// <param name="dp">The target property.</param>
     /// <returns>The installed expression, if present.</returns>
-    public static BindingExpression? GetBindingExpression(DependencyObject target, DependencyProperty dp) => GetTarget(target).GetBindingExpression(dp);
+    public static BindingExpression? GetBindingExpression(DependencyObject target, DependencyProperty dp) =>
+        GetTarget(target) is FrameworkElement element ? element.GetBindingExpression(dp) : target.GetLocalExpression(dp) as BindingExpression;
 
     /// <summary>Detaches an expression from a dependency-property target.</summary>
     /// <param name="target">The target object.</param>
     /// <param name="dp">The target property.</param>
-    public static void ClearBinding(DependencyObject target, DependencyProperty dp) => GetTarget(target).ClearBinding(dp);
+    public static void ClearBinding(DependencyObject target, DependencyProperty dp)
+    {
+        if (GetTarget(target) is FrameworkElement element)
+        {
+            element.ClearBinding(dp);
+        }
+        else
+        {
+            target.ClearLocalExpression(dp);
+        }
+    }
 
     /// <summary>Gets the installed expression through its common contract.</summary>
     /// <param name="target">The target object.</param>
@@ -55,10 +81,10 @@ public static class BindingOperations
     /// <summary>Resolves the source-context owner supported by this binding engine.</summary>
     /// <param name="target">The target object.</param>
     /// <returns>The target element.</returns>
-    private static FrameworkElement GetTarget(DependencyObject target)
+    private static DependencyObject GetTarget(DependencyObject target)
     {
         ArgumentNullException.ThrowIfNull(target);
         target.VerifyAccess();
-        return target as FrameworkElement ?? throw new NotSupportedException("Binding targets must currently be FrameworkElement instances.");
+        return target;
     }
 }

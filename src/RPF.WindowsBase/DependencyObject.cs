@@ -308,7 +308,7 @@ public partial class DependencyObject : DispatcherObject
     /// <summary>Reports an expression that owns a local origin even when it has no current value.</summary>
     /// <param name="property">The dependency property identity.</param>
     /// <returns>Whether a current local expression owns the property.</returns>
-    internal virtual bool HasLocalExpression(DependencyProperty property) => false;
+    internal virtual bool HasLocalExpression(DependencyProperty property) => ReadLocalExpression(property) is not null;
 
     /// <summary>Invalidates an expression request only when an accepted target mutation affects its origin.</summary>
     /// <param name="property">The changed property.</param>
@@ -316,6 +316,13 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="changesBaseValue">Whether the request changes a precedence layer.</param>
     internal virtual void InvalidateExpressionValueRequest(DependencyProperty property, ExpressionValuePriority priority, bool changesBaseValue = true)
     {
+        // Raw replacement retires its captured owner only at the accepted write.
+        if (changesBaseValue || ReadLocalExpression(property) is not { } expression)
+        {
+            return;
+        }
+
+        expression.InvalidateEffectiveValueRequest();
     }
 
     /// <summary>Copies explicit assignments independently of coercion and lower layers.</summary>
@@ -912,6 +919,7 @@ public partial class DependencyObject : DispatcherObject
     /// <returns>Whether every applicable publication authority remains current.</returns>
     private bool CanPublishValue(DependencyProperty property, in ValuePublication publication) =>
         CanPublishExpression(publication.Expression, publication.Request) &&
+        (publication.Expression is not { UsesRawLocalStorage: true } local || IsLocalExpression(property, local)) &&
         (publication.CurrentValue is null || IsCurrentValueRequest(property, publication.CurrentValue)) &&
         (!publication.GuardParentContext || publication.Context == ReadInheritedValueContext(property)) &&
         !IsSealed && publication.Phase?.IsCurrent(this, property) != false;
@@ -932,7 +940,7 @@ public partial class DependencyObject : DispatcherObject
             throw new ArgumentException("The expression belongs to another target.", nameof(expression));
         }
 
-        if (!expression.IsValueRequestCurrent(request))
+        if (!expression.IsValueRequestCurrent(request) || (expression.UsesRawLocalStorage && !IsLocalExpression(property, expression)))
         {
             return false;
         }
@@ -984,55 +992,6 @@ public partial class DependencyObject : DispatcherObject
     {
         VerifyPropertyStoreAccess();
         return _properties ??= new();
-    }
-
-    /// <summary>Validates and assigns an authorized local value.</summary>
-    /// <param name="dependencyProperty">The property identity.</param>
-    /// <param name="value">The requested value.</param>
-    private void SetLocalValue(DependencyProperty dependencyProperty, object? value)
-    {
-        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
-        {
-            throw new ArgumentException(InvalidValueMessage, nameof(value));
-        }
-
-        VerifyMutationAccess();
-        var source = CaptureCurrentValueSource();
-        ValidateChildAccess(value);
-        ValidateRequestedValue(dependencyProperty, value);
-        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
-        InvalidateInheritedValueRequest(dependencyProperty);
-        InitializeStorage(dependencyProperty);
-        var previous = ReadPublicationPreviousValue(dependencyProperty, GetValue(dependencyProperty));
-        if (IsSealed)
-        {
-            return;
-        }
-
-        (_localValues ??= [])[dependencyProperty] = value;
-        RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
-        RebaseCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
-        InvalidateOlderValuePublications(dependencyProperty);
-        UpdateEffectiveValue(dependencyProperty, value, previous);
-    }
-
-    /// <summary>Clears an authorized local assignment.</summary>
-    /// <param name="dependencyProperty">The property identity.</param>
-    private void ClearLocalValue(DependencyProperty dependencyProperty)
-    {
-        VerifyMutationAccess();
-        var source = CaptureCurrentValueSource();
-        var removed = _localValues?.Remove(dependencyProperty) == true;
-        if (!removed && ReadCurrentValueModifier(dependencyProperty) is null)
-        {
-            return;
-        }
-
-        RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
-        InvalidateOlderValuePublications(dependencyProperty);
-        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
-        InvalidateInheritedValueRequest(dependencyProperty);
-        RefreshEffectiveValue(dependencyProperty);
     }
 
     /// <summary>Validates and assigns one precedence layer.</summary>
@@ -1206,7 +1165,7 @@ public partial class DependencyObject : DispatcherObject
     /// <returns>The effective value.</returns>
     private object? ResolveValue(DependencyProperty property)
     {
-        return TryGetLayerValue(_localValues, property, out var value) ||
+        return TryGetLocalBaseValue(property, out var value) ||
             TryGetLayerValue(_parentTemplateTriggerValues, property, out value) ||
             TryGetLayerValue(_templateValues, property, out value) ||
             TryGetLayerValue(_styleTriggerValues, property, out value) ||
@@ -1282,7 +1241,7 @@ public partial class DependencyObject : DispatcherObject
                 {
                     if (publication.Expression is not null)
                     {
-                        CommitExpressionBase(change.Property, expressionBase, template, publication.Source, publication.Phase);
+                        CommitExpressionBase(change.Property, expressionBase, publication.Expression, template, publication.Source, publication.Phase);
                     }
 
                     if (publicationScope is not null)
@@ -1360,7 +1319,7 @@ public partial class DependencyObject : DispatcherObject
 
         if (publication.Expression is not null)
         {
-            CommitExpressionBase(change.Property, expressionBase, template, publication.Source, publication.Phase);
+            CommitExpressionBase(change.Property, expressionBase, publication.Expression, template, publication.Source, publication.Phase);
         }
 
         if (publicationScope is not null)
@@ -1429,7 +1388,7 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="value">The higher-priority value.</param>
     /// <returns>Whether a higher-priority layer currently contributes.</returns>
     private bool TryGetTemplateHigherValue(DependencyProperty property, out object? value) =>
-        TryGetLayerValue(_localValues, property, out value) || TryGetLayerValue(_parentTemplateTriggerValues, property, out value);
+        TryGetLocalBaseValue(property, out value) || TryGetLayerValue(_parentTemplateTriggerValues, property, out value);
 
     /// <summary>Resolves the current higher-priority mask over a pending template value.</summary>
     /// <param name="property">The target identity.</param>
@@ -1442,10 +1401,11 @@ public partial class DependencyObject : DispatcherObject
     /// <summary>Commits a still-authoritative raw expression value immediately before its effective write.</summary>
     /// <param name="property">The target identity.</param>
     /// <param name="value">The validated expression value.</param>
+    /// <param name="expression">The original owner of this publication.</param>
     /// <param name="template">Whether the expression occupies the template layer.</param>
     /// <param name="source">The authority captured before source initialization and publication.</param>
     /// <param name="phase">The owning effective attempt when raw acceptance is staged with that attempt.</param>
-    private void CommitExpressionBase(DependencyProperty property, object? value, bool template, in CurrentValueSourceStamp source, ValuePublicationPhase? phase = null)
+    private void CommitExpressionBase(DependencyProperty property, object? value, Expression expression, bool template, in CurrentValueSourceStamp source, ValuePublicationPhase? phase = null)
     {
         if (IsSealed)
         {
@@ -1453,12 +1413,21 @@ public partial class DependencyObject : DispatcherObject
         }
 
         VerifyPropertyStoreAccess();
+        if (expression.UsesRawLocalStorage && !IsLocalExpression(property, expression))
+        {
+            return;
+        }
+
         InvalidateInheritedValueRequest(property);
         var selectedOrigin = ReadCurrentValueOrigin(property);
         var selectedModifier = ReadCurrentValueModifier(property);
         if (template)
         {
             (_templateValues ??= [])[property] = value;
+        }
+        else if (expression.UsesRawLocalStorage)
+        {
+            expression.AcceptLocalBase(value);
         }
         else
         {

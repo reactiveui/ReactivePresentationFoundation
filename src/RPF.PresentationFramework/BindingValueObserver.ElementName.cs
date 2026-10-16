@@ -13,6 +13,11 @@ internal sealed partial class BindingValueObserver
     /// <returns>The source object, or null while a named source is unavailable.</returns>
     private object? ResolveSource()
     {
+        if (_target is not FrameworkElement)
+        {
+            return Root;
+        }
+
         if (_binding.Source is { } source)
         {
             ClearNameSubscriptions();
@@ -28,8 +33,8 @@ internal sealed partial class BindingValueObserver
 
         ClearRelativeSubscriptions();
         RefreshNameScopes();
-        var owner = _target.RawTemplatedParent;
-        for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
+        var owner = ContextTarget.RawTemplatedParent;
+        for (Visual? visual = ContextTarget; visual is not null; visual = visual.VisualParent)
         {
             if (visual is not FrameworkElement scope)
             {
@@ -60,7 +65,7 @@ internal sealed partial class BindingValueObserver
     {
         var index = 0;
         var unchanged = _nameScopes is not null;
-        for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = ContextTarget; visual is not null; visual = visual.VisualParent)
         {
             if (visual is FrameworkElement element)
             {
@@ -76,7 +81,7 @@ internal sealed partial class BindingValueObserver
 
         ClearNameSubscriptions();
         _nameScopes ??= [];
-        for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
+        for (Visual? visual = ContextTarget; visual is not null; visual = visual.VisualParent)
         {
             if (visual is FrameworkElement element)
             {

@@ -1,0 +1,835 @@
+{
+  "before": [
+    {
+      "shape": {
+        "Name": "System.Void System.Windows.Data.BindingExpression::.ctor(System.Windows.FrameworkElement,System.Reflection.PropertyInfo,System.Windows.DependencyProperty,System.Windows.Data.Binding,System.Boolean)",
+        "Flags": "Private, HideBySig, SpecialName, RTSpecialName",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "target",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.FrameworkElement",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "property",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Reflection.PropertyInfo",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": [
+              "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+            ]
+          },
+          {
+            "Name": "dependencyProperty",
+            "Index": 2,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyProperty",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": [
+              "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+            ]
+          },
+          {
+            "Name": "binding",
+            "Index": 3,
+            "RowPresent": true,
+            "Type": "System.Windows.Data.Binding",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "template",
+            "Index": 4,
+            "RowPresent": true,
+            "Type": "System.Boolean",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "body": {
+        "InitLocals": true,
+        "MaxStackSize": 5,
+        "Locals": [
+          {
+            "Index": 0,
+            "Type": "System.Windows.FrameworkPropertyMetadata"
+          },
+          {
+            "Index": 1,
+            "Type": "System.Windows.Data.BindingMode"
+          }
+        ],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 2,
+            "Op": "Ldarg_3",
+            "Operand": null
+          },
+          {
+            "Offset": 3,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 5,
+            "Op": "Call",
+            "Operand": "System.Void System.Windows.Data.BindingExpressionBase::.ctor(System.Windows.FrameworkElement,System.Windows.DependencyProperty,System.Windows.Data.BindingBase)"
+          },
+          {
+            "Offset": 10,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 11,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:4:System.Boolean"
+          },
+          {
+            "Offset": 13,
+            "Op": "Stfld",
+            "Operand": "System.Boolean System.Windows.Data.BindingExpression::_template"
+          },
+          {
+            "Offset": 18,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 19,
+            "Op": "Ldarg_2",
+            "Operand": null
+          },
+          {
+            "Offset": 20,
+            "Op": "Stfld",
+            "Operand": "System.Reflection.PropertyInfo System.Windows.Data.BindingExpression::_property"
+          },
+          {
+            "Offset": 25,
+            "Op": "Ldarg_3",
+            "Operand": null
+          },
+          {
+            "Offset": 26,
+            "Op": "Brtrue_S",
+            "Operand": "offset:31"
+          },
+          {
+            "Offset": 28,
+            "Op": "Ldnull",
+            "Operand": null
+          },
+          {
+            "Offset": 29,
+            "Op": "Br_S",
+            "Operand": "offset:43"
+          },
+          {
+            "Offset": 31,
+            "Op": "Ldarg_3",
+            "Operand": null
+          },
+          {
+            "Offset": 32,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 33,
+            "Op": "Callvirt",
+            "Operand": "System.Type System.Object::GetType()"
+          },
+          {
+            "Offset": 38,
+            "Op": "Call",
+            "Operand": "System.Windows.PropertyMetadata System.Windows.DependencyProperty::GetMetadata(System.Type)"
+          },
+          {
+            "Offset": 43,
+            "Op": "Isinst",
+            "Operand": "System.Windows.FrameworkPropertyMetadata"
+          },
+          {
+            "Offset": 48,
+            "Op": "Stloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 49,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 50,
+            "Op": "Brfalse_S",
+            "Operand": "offset:60"
+          },
+          {
+            "Offset": 52,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 53,
+            "Op": "Call",
+            "Operand": "System.Boolean System.Windows.FrameworkPropertyMetadata::get_BindsTwoWayByDefault()"
+          },
+          {
+            "Offset": 58,
+            "Op": "Brtrue_S",
+            "Operand": "offset:63"
+          },
+          {
+            "Offset": 60,
+            "Op": "Ldc_I4_1",
+            "Operand": null
+          },
+          {
+            "Offset": 61,
+            "Op": "Br_S",
+            "Operand": "offset:64"
+          },
+          {
+            "Offset": 63,
+            "Op": "Ldc_I4_0",
+            "Operand": null
+          },
+          {
+            "Offset": 64,
+            "Op": "Stloc_1",
+            "Operand": null
+          },
+          {
+            "Offset": 65,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 66,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 68,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.BindingMode System.Windows.Data.Binding::get_Mode()"
+          },
+          {
+            "Offset": 73,
+            "Op": "Ldc_I4_4",
+            "Operand": null
+          },
+          {
+            "Offset": 74,
+            "Op": "Beq_S",
+            "Operand": "offset:85"
+          },
+          {
+            "Offset": 76,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 78,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.BindingMode System.Windows.Data.Binding::get_Mode()"
+          },
+          {
+            "Offset": 83,
+            "Op": "Br_S",
+            "Operand": "offset:86"
+          },
+          {
+            "Offset": 85,
+            "Op": "Ldloc_1",
+            "Operand": null
+          },
+          {
+            "Offset": 86,
+            "Op": "Stfld",
+            "Operand": "System.Windows.Data.BindingMode System.Windows.Data.BindingExpression::_mode"
+          },
+          {
+            "Offset": 91,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 92,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 94,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.Data.Binding::get_UpdateSourceTrigger()"
+          },
+          {
+            "Offset": 99,
+            "Op": "Brfalse_S",
+            "Operand": "offset:110"
+          },
+          {
+            "Offset": 101,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 103,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.Data.Binding::get_UpdateSourceTrigger()"
+          },
+          {
+            "Offset": 108,
+            "Op": "Br_S",
+            "Operand": "offset:122"
+          },
+          {
+            "Offset": 110,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 111,
+            "Op": "Brtrue_S",
+            "Operand": "offset:116"
+          },
+          {
+            "Offset": 113,
+            "Op": "Ldc_I4_1",
+            "Operand": null
+          },
+          {
+            "Offset": 114,
+            "Op": "Br_S",
+            "Operand": "offset:122"
+          },
+          {
+            "Offset": 116,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 117,
+            "Op": "Call",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.FrameworkPropertyMetadata::get_DefaultUpdateSourceTrigger()"
+          },
+          {
+            "Offset": 122,
+            "Op": "Stfld",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.Data.BindingExpression::_trigger"
+          },
+          {
+            "Offset": 127,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 128,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 129,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 131,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 132,
+            "Op": "Ldftn",
+            "Operand": "System.Void System.Windows.Data.BindingExpression::SourceChanged()"
+          },
+          {
+            "Offset": 138,
+            "Op": "Newobj",
+            "Operand": "System.Void System.Action::.ctor(System.Object,System.IntPtr)"
+          },
+          {
+            "Offset": 143,
+            "Op": "Newobj",
+            "Operand": "System.Void System.Windows.Data.BindingValueObserver::.ctor(System.Windows.FrameworkElement,System.Windows.Data.Binding,System.Action)"
+          },
+          {
+            "Offset": 148,
+            "Op": "Stfld",
+            "Operand": "System.Windows.Data.BindingValueObserver System.Windows.Data.BindingExpression::_source"
+          },
+          {
+            "Offset": 153,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      },
+      "overrides": []
+    }
+  ],
+  "after": [
+    {
+      "shape": {
+        "Name": "System.Void System.Windows.Data.BindingExpression::.ctor(System.Windows.FrameworkElement,System.Reflection.PropertyInfo,System.Windows.DependencyProperty,System.Windows.Data.Binding,System.Boolean)",
+        "Flags": "Private, HideBySig, SpecialName, RTSpecialName",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [
+          "System.Runtime.CompilerServices.NullableContextAttribute:0100010000"
+        ],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "target",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.FrameworkElement",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "property",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Reflection.PropertyInfo",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": [
+              "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+            ]
+          },
+          {
+            "Name": "dependencyProperty",
+            "Index": 2,
+            "RowPresent": true,
+            "Type": "System.Windows.DependencyProperty",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": [
+              "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+            ]
+          },
+          {
+            "Name": "binding",
+            "Index": 3,
+            "RowPresent": true,
+            "Type": "System.Windows.Data.Binding",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "template",
+            "Index": 4,
+            "RowPresent": true,
+            "Type": "System.Boolean",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "body": {
+        "InitLocals": true,
+        "MaxStackSize": 5,
+        "Locals": [
+          {
+            "Index": 0,
+            "Type": "System.Windows.FrameworkPropertyMetadata"
+          },
+          {
+            "Index": 1,
+            "Type": "System.Windows.Data.BindingMode"
+          }
+        ],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 2,
+            "Op": "Ldarg_3",
+            "Operand": null
+          },
+          {
+            "Offset": 3,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 5,
+            "Op": "Call",
+            "Operand": "System.Void System.Windows.Data.BindingExpressionBase::.ctor(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.BindingBase)"
+          },
+          {
+            "Offset": 10,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 11,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:4:System.Boolean"
+          },
+          {
+            "Offset": 13,
+            "Op": "Stfld",
+            "Operand": "System.Boolean System.Windows.Data.BindingExpression::_template"
+          },
+          {
+            "Offset": 18,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 19,
+            "Op": "Ldarg_2",
+            "Operand": null
+          },
+          {
+            "Offset": 20,
+            "Op": "Stfld",
+            "Operand": "System.Reflection.PropertyInfo System.Windows.Data.BindingExpression::_property"
+          },
+          {
+            "Offset": 25,
+            "Op": "Ldarg_3",
+            "Operand": null
+          },
+          {
+            "Offset": 26,
+            "Op": "Brtrue_S",
+            "Operand": "offset:31"
+          },
+          {
+            "Offset": 28,
+            "Op": "Ldnull",
+            "Operand": null
+          },
+          {
+            "Offset": 29,
+            "Op": "Br_S",
+            "Operand": "offset:43"
+          },
+          {
+            "Offset": 31,
+            "Op": "Ldarg_3",
+            "Operand": null
+          },
+          {
+            "Offset": 32,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 33,
+            "Op": "Callvirt",
+            "Operand": "System.Type System.Object::GetType()"
+          },
+          {
+            "Offset": 38,
+            "Op": "Call",
+            "Operand": "System.Windows.PropertyMetadata System.Windows.DependencyProperty::GetMetadata(System.Type)"
+          },
+          {
+            "Offset": 43,
+            "Op": "Isinst",
+            "Operand": "System.Windows.FrameworkPropertyMetadata"
+          },
+          {
+            "Offset": 48,
+            "Op": "Stloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 49,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 50,
+            "Op": "Brfalse_S",
+            "Operand": "offset:60"
+          },
+          {
+            "Offset": 52,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 53,
+            "Op": "Call",
+            "Operand": "System.Boolean System.Windows.FrameworkPropertyMetadata::get_BindsTwoWayByDefault()"
+          },
+          {
+            "Offset": 58,
+            "Op": "Brtrue_S",
+            "Operand": "offset:63"
+          },
+          {
+            "Offset": 60,
+            "Op": "Ldc_I4_1",
+            "Operand": null
+          },
+          {
+            "Offset": 61,
+            "Op": "Br_S",
+            "Operand": "offset:64"
+          },
+          {
+            "Offset": 63,
+            "Op": "Ldc_I4_0",
+            "Operand": null
+          },
+          {
+            "Offset": 64,
+            "Op": "Stloc_1",
+            "Operand": null
+          },
+          {
+            "Offset": 65,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 66,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 68,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.BindingMode System.Windows.Data.Binding::get_Mode()"
+          },
+          {
+            "Offset": 73,
+            "Op": "Ldc_I4_4",
+            "Operand": null
+          },
+          {
+            "Offset": 74,
+            "Op": "Beq_S",
+            "Operand": "offset:85"
+          },
+          {
+            "Offset": 76,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 78,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.BindingMode System.Windows.Data.Binding::get_Mode()"
+          },
+          {
+            "Offset": 83,
+            "Op": "Br_S",
+            "Operand": "offset:86"
+          },
+          {
+            "Offset": 85,
+            "Op": "Ldloc_1",
+            "Operand": null
+          },
+          {
+            "Offset": 86,
+            "Op": "Stfld",
+            "Operand": "System.Windows.Data.BindingMode System.Windows.Data.BindingExpression::_mode"
+          },
+          {
+            "Offset": 91,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 92,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 94,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.Data.Binding::get_UpdateSourceTrigger()"
+          },
+          {
+            "Offset": 99,
+            "Op": "Brfalse_S",
+            "Operand": "offset:110"
+          },
+          {
+            "Offset": 101,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 103,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.Data.Binding::get_UpdateSourceTrigger()"
+          },
+          {
+            "Offset": 108,
+            "Op": "Br_S",
+            "Operand": "offset:122"
+          },
+          {
+            "Offset": 110,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 111,
+            "Op": "Brtrue_S",
+            "Operand": "offset:116"
+          },
+          {
+            "Offset": 113,
+            "Op": "Ldc_I4_1",
+            "Operand": null
+          },
+          {
+            "Offset": 114,
+            "Op": "Br_S",
+            "Operand": "offset:122"
+          },
+          {
+            "Offset": 116,
+            "Op": "Ldloc_0",
+            "Operand": null
+          },
+          {
+            "Offset": 117,
+            "Op": "Call",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.FrameworkPropertyMetadata::get_DefaultUpdateSourceTrigger()"
+          },
+          {
+            "Offset": 122,
+            "Op": "Stfld",
+            "Operand": "System.Windows.Data.UpdateSourceTrigger System.Windows.Data.BindingExpression::_trigger"
+          },
+          {
+            "Offset": 127,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 128,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 129,
+            "Op": "Ldarg_S",
+            "Operand": "parameter:3:System.Windows.Data.Binding"
+          },
+          {
+            "Offset": 131,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 132,
+            "Op": "Ldftn",
+            "Operand": "System.Void System.Windows.Data.BindingExpression::SourceChanged()"
+          },
+          {
+            "Offset": 138,
+            "Op": "Newobj",
+            "Operand": "System.Void System.Action::.ctor(System.Object,System.IntPtr)"
+          },
+          {
+            "Offset": 143,
+            "Op": "Newobj",
+            "Operand": "System.Void System.Windows.Data.BindingValueObserver::.ctor(System.Windows.FrameworkElement,System.Windows.Data.Binding,System.Action)"
+          },
+          {
+            "Offset": 148,
+            "Op": "Stfld",
+            "Operand": "System.Windows.Data.BindingValueObserver System.Windows.Data.BindingExpression::_source"
+          },
+          {
+            "Offset": 153,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      },
+      "overrides": []
+    }
+  ],
+  "bodyEqualWithExactCtorCalleePair": true
+}

@@ -7,7 +7,7 @@ namespace System.Windows.Data;
 internal sealed partial class BindingValueObserver : IDisposable
 {
     /// <summary>Stores the target value.</summary>
-    private readonly FrameworkElement _target;
+    private readonly DependencyObject _target;
 
     /// <summary>Stores the binding value.</summary>
     private readonly Binding _binding;
@@ -47,15 +47,8 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="binding">The binding definition.</param>
     /// <param name="changed">The change callback.</param>
     internal BindingValueObserver(FrameworkElement target, Binding binding, Action changed)
+        : this(target, binding, changed, binding.Path.Path)
     {
-        _target = target;
-        _binding = binding;
-        _changed = changed;
-        _segments = binding.Path.Path is "" or "." ? [] : binding.Path.Path.Split('.');
-        _owners = new object?[_segments.Length];
-        _pathProperties = new Reflection.PropertyInfo?[_segments.Length];
-        _notificationSubscriptions = new IDisposable?[_segments.Length];
-        _dependencySubscriptions = new IDisposable?[_segments.Length];
         target.DataContextChanged += ContextChanged;
         try
         {
@@ -70,6 +63,35 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
     }
 
+    /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
+    /// <param name="target">The admitted nonvisual owner.</param>
+    /// <param name="binding">The retained definition.</param>
+    /// <param name="changed">The change callback.</param>
+    /// <param name="source">The source captured before application callbacks.</param>
+    /// <param name="path">The path captured before application callbacks.</param>
+    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object source, string path)
+        : this(target, binding, changed, path)
+    {
+        Root = source;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
+    /// <param name="target">The owner.</param>
+    /// <param name="binding">The retained definition.</param>
+    /// <param name="changed">The change callback.</param>
+    /// <param name="path">The immutable path snapshot.</param>
+    private BindingValueObserver(DependencyObject target, Binding binding, Action changed, string path)
+    {
+        _target = target;
+        _binding = binding;
+        _changed = changed;
+        _segments = path is "" or "." ? [] : path.Split('.');
+        _owners = new object?[_segments.Length];
+        _pathProperties = new Reflection.PropertyInfo?[_segments.Length];
+        _notificationSubscriptions = new IDisposable?[_segments.Length];
+        _dependencySubscriptions = new IDisposable?[_segments.Length];
+    }
+
     /// <summary>Gets the resolved source value.</summary>
     internal object? Value { get; private set; }
 
@@ -78,6 +100,9 @@ internal sealed partial class BindingValueObserver : IDisposable
 
     /// <summary>Gets the resolved property type.</summary>
     internal Type ValueType => _leaf?.PropertyType ?? typeof(object);
+
+    /// <summary>Gets the typed owner only for existing visual-context source routes.</summary>
+    private FrameworkElement ContextTarget => (FrameworkElement)_target;
 
     /// <inheritdoc/>
     public void Dispose()
@@ -173,7 +198,11 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         _disposed = true;
-        _target.DataContextChanged -= ContextChanged;
+        if (_target is FrameworkElement element)
+        {
+            element.DataContextChanged -= ContextChanged;
+        }
+
         _owner = null;
         _leaf = null;
         Value = null;
@@ -289,6 +318,11 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="relativeRevision">The optional captured relative-context authority.</param>
     private void Observe(object source, string name, int index, ulong? relativeRevision)
     {
+        if (_target is not FrameworkElement)
+        {
+            return;
+        }
+
         if (source is INotifyPropertyChanged notifications)
         {
             PropertyChangedEventHandler handler = (_, args) =>

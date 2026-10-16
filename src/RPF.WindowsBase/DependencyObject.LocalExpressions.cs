@@ -1,0 +1,383 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Stores actual library-owned expressions in the existing raw local dictionary.</summary>
+public partial class DependencyObject
+{
+    /// <summary>Reads an installed local expression without resolving its source.</summary>
+    /// <param name="property">The queried identity.</param>
+    /// <returns>The actual owned expression, if present.</returns>
+    internal Expression? GetLocalExpression(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        return ReadLocalExpression(property);
+    }
+
+    /// <summary>Installs a pending identity before its source can invoke application code.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="expression">The callback-free candidate.</param>
+    internal void AttachLocalExpression(DependencyProperty property, Expression expression)
+    {
+        VerifyAccess();
+        if (!expression.UsesRawLocalStorage || !ReferenceEquals(expression.ExpressionTarget, this) || !expression.OwnsLocalProperty(property))
+        {
+            throw new ArgumentException("The expression was constructed for another local target or property.", nameof(expression));
+        }
+
+        using var phase = BeginValuePublication(property, LocalExpressionPublication);
+        var source = CaptureCurrentValueSource();
+        try
+        {
+            if (!TryPrepareLocalExpression(property, expression, phase))
+            {
+                ReleaseLocalExpression(expression);
+                return;
+            }
+
+            var previous = ReadLocalExpression(property);
+            (_localValues ??= [])[property] = expression;
+            RetireCurrentValueSource(property, ExpressionValuePriority.Local, source);
+            RebaseCurrentValueSource(property, ExpressionValuePriority.Local, source);
+            InvalidateOlderValuePublications(property, phase);
+            ReleaseLocalExpression(previous);
+            if (phase.IsCurrent(this, property) && IsLocalExpression(property, expression))
+            {
+                expression.InitializeLocalSource();
+            }
+        }
+        catch (Exception error)
+        {
+            var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
+            using var cleanup = BeginValuePublication(property);
+            var removed = CollapseLocalExpression(property, expression, source, cleanup);
+            TryReleaseLocalExpression(expression, ref failure);
+            if (removed && cleanup.IsCurrent(this, property))
+            {
+                TryRefreshLocalExpression(property, cleanup, ref failure);
+            }
+
+            original.Throw();
+        }
+    }
+
+    /// <summary>Clears only a real binding origin, leaving ordinary local assignments intact.</summary>
+    /// <param name="property">The receiving identity.</param>
+    internal void ClearLocalExpression(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        if (ReadLocalExpression(property) is not { } expression)
+        {
+            return;
+        }
+
+        using var phase = BeginValuePublication(property);
+        var source = CaptureCurrentValueSource();
+        VerifyMutationAccess();
+        if (!phase.IsCurrent(this, property) || !IsLocalExpression(property, expression))
+        {
+            return;
+        }
+
+        _ = _localValues!.Remove(property);
+        RetireCurrentValueSource(property, ExpressionValuePriority.Local, source);
+        RebaseCurrentValueSource(property, ExpressionValuePriority.Local, source);
+        InvalidateOlderValuePublications(property, phase);
+        InvalidateInheritedValueRequest(property);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        TryReleaseLocalExpression(expression, ref failure);
+        if (phase.IsCurrent(this, property))
+        {
+            TryRefreshLocalExpression(property, phase, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Retires the public disposal extension without restoring a retired prior expression.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="expression">The expected current expression.</param>
+    internal void DisposeLocalExpression(DependencyProperty property, Expression expression)
+    {
+        VerifyAccess();
+        using var phase = BeginValuePublication(property);
+        var source = CaptureCurrentValueSource();
+        VerifyMutationAccess();
+        if (!phase.IsCurrent(this, property))
+        {
+            return;
+        }
+
+        var removed = CollapseLocalExpression(property, expression, source, phase);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        TryReleaseLocalExpression(expression, ref failure);
+        if (removed && phase.IsCurrent(this, property))
+        {
+            TryRefreshLocalExpression(property, phase, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Claims retirement before any resource release can reenter.</summary>
+    /// <param name="expression">The captured old owner, if any.</param>
+    private static void ReleaseLocalExpression(Expression? expression)
+    {
+        if (expression?.DetachExpression() != true)
+        {
+            return;
+        }
+
+        expression.ReleaseOwnedResources();
+    }
+
+    /// <summary>Finishes a captured release while preserving an earlier failure.</summary>
+    /// <param name="expression">The captured owner.</param>
+    /// <param name="failure">The original or first cleanup error.</param>
+    private static void TryReleaseLocalExpression(Expression? expression, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            ReleaseLocalExpression(expression);
+        }
+        catch (Exception error)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+        }
+    }
+
+    /// <summary>Prepares the provisional raw winner under the original admission authority.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="expression">The inert candidate.</param>
+    /// <param name="phase">The exact admission phase.</param>
+    /// <returns>Whether every application callout preserved this attempt.</returns>
+    private bool TryPrepareLocalExpression(DependencyProperty property, Expression expression, ValuePublicationPhase phase)
+    {
+        VerifyMutationAccess();
+        if (!phase.IsCurrent(this, property))
+        {
+            return false;
+        }
+
+        expression.ValidateLocalTarget();
+        if (!phase.IsCurrent(this, property))
+        {
+            return false;
+        }
+
+        InitializeStorage(property, phase: phase);
+        if (!phase.IsCurrent(this, property))
+        {
+            return false;
+        }
+
+        _ = ReadPublicationPreviousValue(property, GetValue(property));
+        if (!phase.IsCurrent(this, property))
+        {
+            return false;
+        }
+
+        var provisional = ResolveValue(property);
+        if (!phase.IsCurrent(this, property))
+        {
+            return false;
+        }
+
+        expression.PrepareLocalBase(ApplyCurrentValue(property, provisional));
+        return true;
+    }
+
+    /// <summary>Checks raw identity, owner, property and lifetime without application callbacks.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="expression">The expected owner.</param>
+    /// <returns>Whether the raw slot still belongs to this expression.</returns>
+    private bool IsLocalExpression(DependencyProperty property, Expression expression) =>
+        ReferenceEquals(ReadLocalExpression(property), expression);
+
+    /// <summary>Recognizes only an installed library-owned generic expression.</summary>
+    /// <param name="property">The raw property identity.</param>
+    /// <returns>The current expression, if present.</returns>
+    private Expression? ReadLocalExpression(DependencyProperty property) =>
+        _localValues?.GetValueOrDefault(property) is Expression expression && IsLocalExpressionValue(property, expression)
+            ? expression
+            : null;
+
+    /// <summary>Checks a value already read from the raw slot without looking it up again.</summary>
+    /// <param name="property">The slot identity.</param>
+    /// <param name="expression">The slot value.</param>
+    /// <returns>Whether its library-owned identity matches this slot.</returns>
+    private bool IsLocalExpressionValue(DependencyProperty property, Expression expression) =>
+        expression.UsesRawLocalStorage && !expression.IsDetached && ReferenceEquals(expression.ExpressionTarget, this) &&
+        expression.OwnsLocalProperty(property);
+
+    /// <summary>Projects the local uncoerced winner while raw APIs keep the expression identity.</summary>
+    /// <param name="property">The requested identity.</param>
+    /// <param name="value">The selected scalar base.</param>
+    /// <returns>Whether a local source is present.</returns>
+    private bool TryGetLocalBaseValue(DependencyProperty property, out object? value)
+    {
+        if (!TryGetLayerValue(_localValues, property, out value))
+        {
+            return false;
+        }
+
+        if (value is not Expression expression || !IsLocalExpressionValue(property, expression))
+        {
+            return true;
+        }
+
+        value = expression.LocalBaseValue;
+        return true;
+    }
+
+    /// <summary>Accepts only a markup value which is already the exact installed owner.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="value">The proposed local assignment.</param>
+    /// <returns>Whether no second assignment is necessary.</returns>
+    private bool TryAcceptLocalExpression(DependencyProperty property, object? value)
+    {
+        if (value is not Expression expression || !expression.UsesRawLocalStorage)
+        {
+            return false;
+        }
+
+        if (IsLocalExpression(property, expression))
+        {
+            return true;
+        }
+
+        throw new ArgumentException("The expression is not the current binding for this target and property.", nameof(value));
+    }
+
+    /// <summary>Preserves only a base that really crossed an accepted transfer boundary.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="expression">The expected owner.</param>
+    /// <param name="source">The captured modifier authority.</param>
+    /// <param name="phase">The cleanup's own phase.</param>
+    /// <returns>Whether a pending raw origin was removed and needs effective refresh.</returns>
+    private bool CollapseLocalExpression(DependencyProperty property, Expression expression, in CurrentValueSourceStamp source, ValuePublicationPhase phase)
+    {
+        if (!IsLocalExpression(property, expression))
+        {
+            return false;
+        }
+
+        if (expression.HasAcceptedLocalBase)
+        {
+            _localValues![property] = expression.LocalBaseValue;
+            InvalidateOlderValuePublications(property, phase);
+            return false;
+        }
+
+        _ = _localValues!.Remove(property);
+        RetireCurrentValueSource(property, ExpressionValuePriority.Local, source);
+        RebaseCurrentValueSource(property, ExpressionValuePriority.Local, source);
+        InvalidateOlderValuePublications(property, phase);
+        return true;
+    }
+
+    /// <summary>Refreshes a removed pending origin without replacing the original failure.</summary>
+    /// <param name="property">The receiving identity.</param>
+    /// <param name="phase">The exact cleanup authority.</param>
+    /// <param name="failure">The original or first cleanup error.</param>
+    private void TryRefreshLocalExpression(DependencyProperty property, ValuePublicationPhase phase, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            RefreshEffectiveValue(property, phase);
+        }
+        catch (Exception error)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+        }
+    }
+
+    /// <summary>Validates and assigns an authorized local value.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The requested value.</param>
+    private void SetLocalValue(DependencyProperty dependencyProperty, object? value)
+    {
+        if (TryAcceptLocalExpression(dependencyProperty, value))
+        {
+            VerifyMutationAccess();
+            return;
+        }
+
+        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
+        }
+
+        VerifyMutationAccess();
+        var source = CaptureCurrentValueSource();
+        ValidateChildAccess(value);
+        ValidateRequestedValue(dependencyProperty, value);
+        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
+        InvalidateInheritedValueRequest(dependencyProperty);
+        InitializeStorage(dependencyProperty);
+        var previous = ReadPublicationPreviousValue(dependencyProperty, GetValue(dependencyProperty));
+        if (IsSealed)
+        {
+            return;
+        }
+
+        var retired = ReadLocalExpression(dependencyProperty);
+        using var localPhase = retired is null ? null : BeginValuePublication(dependencyProperty);
+        (_localValues ??= [])[dependencyProperty] = value;
+        RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
+        RebaseCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
+        InvalidateOlderValuePublications(dependencyProperty, localPhase);
+        if (retired is null)
+        {
+            UpdateEffectiveValue(dependencyProperty, value, previous);
+            return;
+        }
+
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        TryReleaseLocalExpression(retired, ref failure);
+        try
+        {
+            UpdateEffectiveValue(dependencyProperty, value, previous, new(Phase: localPhase));
+        }
+        catch (Exception error)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Clears an authorized local assignment.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    private void ClearLocalValue(DependencyProperty dependencyProperty)
+    {
+        VerifyMutationAccess();
+        var source = CaptureCurrentValueSource();
+        var retired = ReadLocalExpression(dependencyProperty);
+        using var localPhase = retired is null ? null : BeginValuePublication(dependencyProperty);
+        var removed = _localValues?.Remove(dependencyProperty) == true;
+        if (!removed && ReadCurrentValueModifier(dependencyProperty) is null)
+        {
+            return;
+        }
+
+        RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
+        InvalidateOlderValuePublications(dependencyProperty, localPhase);
+        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
+        InvalidateInheritedValueRequest(dependencyProperty);
+        if (retired is null)
+        {
+            RefreshEffectiveValue(dependencyProperty);
+            return;
+        }
+
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        TryReleaseLocalExpression(retired, ref failure);
+        TryRefreshLocalExpression(dependencyProperty, localPhase!, ref failure);
+        failure?.Throw();
+    }
+}

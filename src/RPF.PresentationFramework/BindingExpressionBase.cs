@@ -10,7 +10,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <param name="target">The target element.</param>
     /// <param name="property">The target dependency property, or null for the CLR-property extension.</param>
     /// <param name="binding">The retained binding definition.</param>
-    internal BindingExpressionBase(FrameworkElement target, DependencyProperty? property, BindingBase binding)
+    internal BindingExpressionBase(DependencyObject target, DependencyProperty? property, BindingBase binding)
         : base(target)
     {
         TargetProperty = property;

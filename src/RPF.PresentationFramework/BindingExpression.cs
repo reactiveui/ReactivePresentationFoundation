@@ -42,6 +42,12 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <summary>Stores whether an initial transfer has completed.</summary>
     private bool _initialized;
 
+    /// <summary>Stores the provisional or accepted uncoerced generic local winner.</summary>
+    private object? _localBaseValue;
+
+    /// <summary>Distinguishes a real binding transfer from a provisional prior raw winner.</summary>
+    private bool _hasAcceptedLocalBase;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
     /// <param name="target">The binding target.</param>
     /// <param name="property">The target dependency property.</param>
@@ -60,6 +66,20 @@ public sealed class BindingExpression : BindingExpressionBase
     internal BindingExpression(FrameworkElement target, Reflection.PropertyInfo property, Binding binding, bool template)
         : this(target, property, null, binding, template)
     {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
+    /// <param name="target">The nonvisual target.</param>
+    /// <param name="property">The writable target identity.</param>
+    /// <param name="binding">The retained definition.</param>
+    /// <param name="source">The captured nonnull explicit source.</param>
+    /// <param name="path">The captured source path.</param>
+    internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding, object source, string path)
+        : base(target, property, binding)
+    {
+        _mode = BindingMode.OneTime;
+        _trigger = UpdateSourceTrigger.Explicit;
+        _source = new(target, binding, SourceChanged, source, path);
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
@@ -86,6 +106,15 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <summary>Gets the currently resolved root source object.</summary>
     public object? DataItem => _source.Root;
 
+    /// <inheritdoc/>
+    internal override bool UsesRawLocalStorage => Target is not FrameworkElement;
+
+    /// <inheritdoc/>
+    internal override object? LocalBaseValue => _localBaseValue;
+
+    /// <inheritdoc/>
+    internal override bool HasAcceptedLocalBase => _hasAcceptedLocalBase;
+
     /// <summary>Gets whether the expression supplies a template value.</summary>
     internal bool IsTemplate => _template;
 
@@ -98,7 +127,7 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <summary>Refreshes the binding after a context change.</summary>
     public void Refresh()
     {
-        TargetElement.VerifyAccess();
+        Target.VerifyAccess();
         if (IsDetached)
         {
             return;
@@ -153,7 +182,7 @@ public sealed class BindingExpression : BindingExpressionBase
         _updating = true;
         try
         {
-            var value = TargetProperty is { } dependencyProperty ? TargetElement.GetValue(dependencyProperty) : GetClrProperty().GetValue(TargetElement);
+            var value = TargetProperty is { } dependencyProperty ? Target.GetValue(dependencyProperty) : GetClrProperty().GetValue(TargetElement);
             if (ParentBinding.Converter is { } converter)
             {
                 value = converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
@@ -169,6 +198,40 @@ public sealed class BindingExpression : BindingExpressionBase
             _updating = false;
         }
     }
+
+    /// <inheritdoc/>
+    internal override bool OwnsLocalProperty(DependencyProperty property) => ReferenceEquals(TargetProperty, property);
+
+    /// <inheritdoc/>
+    internal override void PrepareLocalBase(object? value)
+    {
+        _localBaseValue = value;
+        _hasAcceptedLocalBase = false;
+    }
+
+    /// <inheritdoc/>
+    internal override void AcceptLocalBase(object? value)
+    {
+        _localBaseValue = value;
+        _hasAcceptedLocalBase = true;
+    }
+
+    /// <inheritdoc/>
+    internal override void ValidateLocalTarget()
+    {
+        if (TargetProperty is { } property && !property.ReadOnly && property.GetMetadata(Target.GetType()) is not FrameworkPropertyMetadata { IsDataBindingAllowed: false })
+        {
+            return;
+        }
+
+        throw new ArgumentException("The target dependency property does not permit data binding.", "dp");
+    }
+
+    /// <inheritdoc/>
+    internal override void InitializeLocalSource() => Refresh();
+
+    /// <inheritdoc/>
+    internal override void ReleaseOwnedResources() => ReleaseBindingResources();
 
     /// <inheritdoc/>
     internal override bool ReceiveSourceChange(BindingValueObserver observer)
@@ -190,23 +253,14 @@ public sealed class BindingExpression : BindingExpressionBase
             return;
         }
 
-        base.Dispose(disposing);
-        _sourceTransferPending = false;
-        var targetSubscription = _targetSubscription;
-        _targetSubscription = null;
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        ReleaseSubscription(_source, ref failure);
-        ReleaseSubscription(targetSubscription, ref failure);
-        try
+        if (UsesRawLocalStorage && TargetProperty is { } property)
         {
-            TargetElement.LostFocus -= TargetLostFocus;
-        }
-        catch (Exception exception)
-        {
-            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            Target.DisposeLocalExpression(property, this);
+            return;
         }
 
-        failure?.Throw();
+        base.Dispose(disposing);
+        ReleaseBindingResources();
     }
 
     /// <summary>Attempts one owned release while preserving the first cleanup exception.</summary>
@@ -224,11 +278,42 @@ public sealed class BindingExpression : BindingExpressionBase
         }
     }
 
+    /// <summary>Releases the already claimed expression resources while preserving the first error.</summary>
+    private void ReleaseBindingResources()
+    {
+        _sourceTransferPending = false;
+        _localBaseValue = null;
+        var targetSubscription = _targetSubscription;
+        _targetSubscription = null;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        ReleaseSubscription(_source, ref failure);
+        ReleaseSubscription(targetSubscription, ref failure);
+        try
+        {
+            if (Target is FrameworkElement element)
+            {
+                element.LostFocus -= TargetLostFocus;
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Acquires each target resource once even when initialization reenters this expression.</summary>
     /// <param name="request">The captured initialization request.</param>
     /// <returns>Whether the expression still owns its target resources.</returns>
     private bool InitializeTargetObservers(ulong request)
     {
+        if (UsesRawLocalStorage)
+        {
+            _initialized = true;
+            return IsValueRequestCurrent(request);
+        }
+
         if (WritesSource && TargetProperty is { } property && _targetSubscription is null && !TryAcquireTargetSubscription(property, request))
         {
             return false;
@@ -256,7 +341,7 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <returns>Whether the expression remains attached.</returns>
     private bool TryAcquireTargetSubscription(DependencyProperty property, ulong request)
     {
-        var changes = TargetElement.ObserveExpressionChanges(property, this, request);
+        var changes = Target.ObserveExpressionChanges(property, this, request);
         if (changes is null || IsDetached)
         {
             return false;
@@ -283,7 +368,7 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <param name="parentRequest">The optional request already captured by context refresh.</param>
     private void TransferTargetValue(bool refreshSource = false, ulong? parentRequest = null)
     {
-        TargetElement.VerifyAccess();
+        Target.VerifyAccess();
         if (IsDetached || _updating || _mode == BindingMode.OneWayToSource)
         {
             return;
@@ -348,7 +433,7 @@ public sealed class BindingExpression : BindingExpressionBase
             TargetProperty?.PropertyType ?? GetClrProperty().PropertyType,
             ParentBinding.ConverterCulture,
             TargetProperty,
-            TargetElement);
+            Target);
         if (!IsValueRequestCurrent(request) || ReferenceEquals(value, Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
         {
             return;
@@ -369,7 +454,7 @@ public sealed class BindingExpression : BindingExpressionBase
             return;
         }
 
-        TargetElement.SetExpressionValue(property, value, this, request, _template);
+        Target.SetExpressionValue(property, value, this, request, _template);
     }
 
     /// <summary>Gets the CLR metadata for a target without a dependency property.</summary>

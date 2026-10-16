@@ -1,0 +1,81 @@
+{
+  "scope": "Complete XML parse, numeric test counters, actual persisted exit and every UnitTestResult outcome",
+  "rows": [
+    {
+      "path": "/dev/shm/rpf-nonvisual-binding-source/artifacts/current-c146/runs/PF-full001/RPF.Presentation.Tests_net10.0_x64.trx",
+      "expected": 1822,
+      "exit": "0",
+      "results": 1822,
+      "counters": {
+        "total": "1822",
+        "executed": "1822",
+        "passed": "1822",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    },
+    {
+      "path": "/dev/shm/rpf-nonvisual-binding-source/artifacts/current-c146/runs/WB-full001/RPF.WindowsBase.Tests_net10.0_x64.trx",
+      "expected": 432,
+      "exit": "0",
+      "results": 432,
+      "counters": {
+        "total": "432",
+        "executed": "432",
+        "passed": "432",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    },
+    {
+      "path": "/dev/shm/rpf-nonvisual-binding-source/artifacts/current-c146/runs/Skia-full001/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+      "expected": 173,
+      "exit": "0",
+      "results": 173,
+      "counters": {
+        "total": "173",
+        "executed": "173",
+        "passed": "173",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}

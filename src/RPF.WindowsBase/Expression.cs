@@ -22,6 +22,37 @@ public class Expression
     /// <summary>Gets whether the expression has retired its owned subscriptions.</summary>
     internal bool IsDetached { get; private set; }
 
+    /// <summary>Gets whether this library-owned expression uses the raw local slot protocol.</summary>
+    internal virtual bool UsesRawLocalStorage => false;
+
+    /// <summary>Gets the provisional or accepted uncoerced local winner.</summary>
+    internal virtual object? LocalBaseValue => null;
+
+    /// <summary>Gets whether a real source transfer reached its raw acceptance boundary.</summary>
+    internal virtual bool HasAcceptedLocalBase => false;
+
+    /// <summary>Checks the immutable property identity without application callbacks.</summary>
+    /// <param name="property">The proposed local identity.</param>
+    /// <returns>Whether this expression was constructed for that identity.</returns>
+    internal virtual bool OwnsLocalProperty(DependencyProperty property) => false;
+
+    /// <summary>Records a provisional raw winner before the pending slot is published.</summary>
+    /// <param name="value">The uncoerced winner captured under admission authority.</param>
+    internal virtual void PrepareLocalBase(object? value) { }
+
+    /// <summary>Records a validated source base at the callback-free raw boundary.</summary>
+    /// <param name="value">The newly accepted uncoerced value.</param>
+    internal virtual void AcceptLocalBase(object? value) { }
+
+    /// <summary>Validates library-specific target metadata within the admission phase.</summary>
+    internal virtual void ValidateLocalTarget() { }
+
+    /// <summary>Starts application source work only after this expression owns its local slot.</summary>
+    internal virtual void InitializeLocalSource() { }
+
+    /// <summary>Releases expression-owned resources after its detached lifetime has been claimed.</summary>
+    internal virtual void ReleaseOwnedResources() { }
+
     /// <summary>Begins a newer owned value request.</summary>
     /// <returns>The version checked after application callbacks.</returns>
     internal ulong BeginValueRequest()

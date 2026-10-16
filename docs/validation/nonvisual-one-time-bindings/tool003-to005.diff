@@ -1,0 +1,42 @@
+--- artifacts/current-c146/body-audit/map-proposal002/tool003-before.cs	2026-10-16 10:02:05.333514471 +0000
++++ validation/NonvisualOneTimeBindings/BodyAudit/Program.cs	2026-10-16 10:03:13.649113459 +0000
+@@ -11,7 +11,7 @@
+  ["System.Windows.DependencyObject"] = ["HasLocalExpression","InvalidateExpressionValueRequest","CanPublishValue","ValidateExpressionValue","SetLocalValue","ClearLocalValue","ResolveValue","TryGetTemplateHigherValue","CommitExpressionBase","PublishEqualEffectiveValue","CommitAndNotifyEffectiveValue","FinishExpressionPublication","UpdateEffectiveValue"],
+  ["System.Windows.Data.BindingExpressionBase"] = [".ctor"],
+  ["System.Windows.Data.BindingBase"] = ["ResolveTargetValue","GetFallbackValue"],
+- ["System.Windows.Data.BindingExpression"] = ["Refresh","UpdateSource","Dispose","InitializeTargetObservers","TryAcquireTargetSubscription","TransferTargetValue","TransferCurrentTargetValue"],
++ ["System.Windows.Data.BindingExpression"] = ["Refresh","UpdateSource","Dispose","InitializeTargetObservers","TryAcquireTargetSubscription","TransferTargetValue","TransferCurrentTargetValue","PublishTargetValue"],
+  ["System.Windows.Data.BindingValueObserver"] = [".ctor","DisposeCore","Observe","ResolveSource","RefreshNameScopes","ResolveRelativeSource","CaptureRelativeSourceRevision"],
+  ["System.Windows.Data.BindingOperations"] = ["SetBinding","GetBindingExpression","ClearBinding","GetTarget"],
+ };
+@@ -58,7 +58,7 @@
+  var matched=new HashSet<MethodDefinition>();
+  foreach(var method in old.Methods)
+  {
+-  var match=current.Methods.SingleOrDefault(m=>m.FullName==method.FullName);
++  var match=current.Methods.SingleOrDefault(m=>Normalize(m.FullName)==Normalize(method.FullName));
+   var signatureChange=false;
+   if(match is null && Owners.Contains(pair.Key))
+   {
+@@ -80,8 +80,9 @@
+ }
+ if(newTypes.ContainsKey("System.Windows.DependencyObject"))Check(!newTypes["System.Windows.DependencyObject"].Fields.ExceptBy(oldTypes["System.Windows.DependencyObject"].Fields.Select(f=>f.Name),f=>f.Name).Any(),"no DependencyObject fields");
+ if(File.Exists(args[2]))throw new IOException("Output must be new.");
+-File.WriteAllText(args[2],JsonSerializer.Serialize(new{passed=differences.Count==0,before=Hash(args[0]),after=Hash(args[1]),scope="All pre-existing own type/member/field/property/event metadata and symbolic IL including offsets/locals/exception regions. Explicit existing source-owned method-body allowlist; intentional internal/private signature deltas and one observer target-field type delta recorded raw. No Microsoft bodies; assembly attrs/PDB/MVID outside projection. New members limited to admitted owners, no public/protected expansion; source guards and peer bind exact new declarations. No compiler-family ordinal normalization configured.",counts,differences,expectedBodyChanges,rawChanges,added,addedTypes=newTypes.Keys.Except(oldTypes.Keys).ToArray(),missingTypes=oldTypes.Keys.Except(newTypes.Keys).ToArray(),ownedBefore=oldTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump),ownedAfter=newTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump)},new JsonSerializerOptions{WriteIndented=true})+"\n");
+-return differences.Count==0?0:1;
++var unexpectedBodies=differences.Where(d=>d.EndsWith(":IL",StringComparison.Ordinal)||d.EndsWith(":missing",StringComparison.Ordinal)||d=="complete type inventory").ToArray();
++File.WriteAllText(args[2],JsonSerializer.Serialize(new{passed=differences.Count==0,bodyContinuityPassed=unexpectedBodies.Length==0,unexpectedBodies,before=Hash(args[0]),after=Hash(args[1]),scope="All pre-existing own type/member/field/property/event metadata and symbolic IL including offsets/locals/exception regions. Explicit existing source-owned method-body allowlist; intentional internal/private signature deltas and observer target-field type delta recorded raw. Exact approved observer33_0-to37_0 family and BindingExpressionBase constructor callee pairs only; raw compiler carriers remain differences, qualified separately. No Microsoft bodies; assembly attrs/PDB/MVID outside projection. New members limited to admitted owners; source guards and peer bind exact new declarations. bodyContinuityPassed does not assert raw metadata equivalence.",counts,differences,expectedBodyChanges,rawChanges,added,addedTypes=newTypes.Keys.Except(oldTypes.Keys).ToArray(),missingTypes=oldTypes.Keys.Except(newTypes.Keys).ToArray(),ownedBefore=oldTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump),ownedAfter=newTypes.Values.Where(t=>Owners.Contains(t.FullName) || t.FullName.StartsWith("System.Windows.Data.BindingValueObserver/<>c__DisplayClass",StringComparison.Ordinal)).Select(TypeDump)},new JsonSerializerOptions{WriteIndented=true})+"\n");
++return unexpectedBodies.Length==0?0:1;
+ }
+ static bool ExpectedSignatureChange(MethodDefinition before,MethodDefinition after)
+ {
+@@ -121,6 +122,8 @@
+ static object Parameter(ParameterDefinition p) => new { p.Name, p.Index, RowPresent = p.MetadataToken.RID != 0, Type = p.ParameterType.FullName, ValueType = p.ParameterType.IsValueType, Flags = p.Attributes.ToString(), p.HasConstant, Constant = p.HasConstant ? Convert.ToString(p.Constant, CultureInfo.InvariantCulture) : null, Attrs = Attrs(p.CustomAttributes) };
+ static object MethodShape(MethodDefinition m) => new { Name = Normalize(m.FullName), Flags = m.Attributes.ToString(), CallingConvention = m.CallingConvention.ToString(), m.HasThis, m.ExplicitThis, Impl = m.ImplAttributes.ToString(), Attrs = Attrs(m.CustomAttributes), Returns = m.ReturnType.FullName, ReturnValueType = m.ReturnType.IsValueType, ReturnFlags = m.MethodReturnType.Attributes.ToString(), ReturnRowPresent = m.MethodReturnType.MetadataToken.RID != 0, ReturnHasConstant = m.MethodReturnType.HasConstant, ReturnAttrs = Attrs(m.MethodReturnType.CustomAttributes), ReturnConstant = m.MethodReturnType.HasConstant ? Convert.ToString(m.MethodReturnType.Constant, CultureInfo.InvariantCulture) : null, Parameters = m.Parameters.Select(Parameter), Generics = m.GenericParameters.Select(Generic) };
+ static object Body(MethodBody b) => new { b.InitLocals, b.MaxStackSize, Locals = b.Variables.Select(v => new { v.Index, Type = Normalize(v.VariableType.FullName) }), Instructions = b.Instructions.Select(i => new { i.Offset, Op = i.OpCode.Code.ToString(), Operand = Symbol(i.Operand) }), Exceptions = b.ExceptionHandlers.Select(e => new { Type = e.HandlerType.ToString(), Catch = e.CatchType?.FullName, TryStart = e.TryStart?.Offset, TryEnd = e.TryEnd?.Offset, HandlerStart = e.HandlerStart?.Offset, HandlerEnd = e.HandlerEnd?.Offset, FilterStart = e.FilterStart?.Offset }) };
+-static string Normalize(string value) => value.Replace("System.Windows.FrameworkElement System.Windows.Data.BindingValueObserver::_target", "System.Windows.DependencyObject System.Windows.Data.BindingValueObserver::_target", StringComparison.Ordinal);
++static string Normalize(string value) => value.Replace("System.Windows.FrameworkElement System.Windows.Data.BindingValueObserver::_target", "System.Windows.DependencyObject System.Windows.Data.BindingValueObserver::_target", StringComparison.Ordinal)
++ .Replace("System.Windows.Data.BindingValueObserver/<>c__DisplayClass33_0", "System.Windows.Data.BindingValueObserver/<>c__DisplayClass37_0", StringComparison.Ordinal)
++ .Replace("System.Void System.Windows.Data.BindingExpressionBase::.ctor(System.Windows.FrameworkElement,System.Windows.DependencyProperty,System.Windows.Data.BindingBase)", "System.Void System.Windows.Data.BindingExpressionBase::.ctor(System.Windows.DependencyObject,System.Windows.DependencyProperty,System.Windows.Data.BindingBase)", StringComparison.Ordinal);
+ static string? Symbol(object? value) => value switch { null => null, Instruction i => "offset:" + i.Offset, Instruction[] a => "offsets:" + string.Join(',', a.Select(i => i.Offset)), VariableDefinition v => "local:" + v.Index + ":" + Normalize(v.VariableType.FullName), ParameterDefinition p => "parameter:" + p.Index + ":" + p.ParameterType.FullName, MemberReference m => Normalize(m.FullName), CallSite c => c.ToString(), _ => Convert.ToString(value, CultureInfo.InvariantCulture) };
+ }
