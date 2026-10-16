@@ -1,0 +1,9 @@
+# Current-cf test-source refresh
+
+The original 140 product/caller/audit epoch and complete 2,697-test run remain immutable. Upstream main advanced to cf021ddcd595d6b44025d02186424f0ab7317613 with two test-only lifetime-control corrections: DispatcherBaseResultTests moves observation/release into a returned NoInlining frame, and FrameworkContentElementNameServiceTests does the same for its held-owner positive control. Root reviewed the changes and confirmed unchanged assertions and product/configuration sources.
+
+New independent checkouts compiled fresh normal actors against the exact same six product families, PC4e and serializer-context SX6df. The fresh PF actor passes strict build with 0 warnings/errors in 74.09 seconds; all 508 actual Csc input files are retained and postchecked. Both native-copy flags are false and NativeCopyLocalItems is empty. The context worker's fresh WB actor passes strict build with 0 warnings/errors in 47.85 seconds. No product, SDK caller, metadata reader or body audit needed rebuilding.
+
+Current-source regression is 641 freshly executed WB outcomes +1,881 freshly executed PF outcomes +175 retained Skia outcomes =2,697, all Passed, no skips, numeric exits 0. The complete XML parser checks every outcome and all counters. WB/PF ran in independently frozen stages; a new reconciled runtime holds both fresh actors, retained unchanged Skia, and the identical 18 product bytes. Skia source/configuration/actor/product continuity is unchanged from the 140 run; no redundant Skia execution was claimed.
+
+This remains a joint candidate before publication: six enum rows and context three WB rows are present. After context publication the enum section records a fresh source binding without recompiling unchanged product/test inputs merely for the commit label. Neither product performance nor native accessibility behavior is inferred.

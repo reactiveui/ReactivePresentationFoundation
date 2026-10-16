@@ -1,0 +1,35 @@
+diff --git a/tests/RPF.Presentation.Tests/FrameworkContentElementNameServiceTests.Lifetime.cs b/tests/RPF.Presentation.Tests/FrameworkContentElementNameServiceTests.Lifetime.cs
+index 7bb95528..8173aacb 100644
+--- a/tests/RPF.Presentation.Tests/FrameworkContentElementNameServiceTests.Lifetime.cs
++++ b/tests/RPF.Presentation.Tests/FrameworkContentElementNameServiceTests.Lifetime.cs
+@@ -23,9 +23,7 @@ public sealed partial class FrameworkContentElementNameServiceTests
+     {
+         var retention = CreateRetention(parented);
+         CollectReleasedFrames();
+-        var held = retention.WeakOwner.IsAlive;
+-        GC.KeepAlive(retention.Owner);
+-        ReleaseOwner(retention);
++        var held = ObserveAndReleaseOwner(retention);
+         CollectReleasedFrames();
+         var released = !retention.WeakOwner.IsAlive;
+         GC.KeepAlive(retention.Scope);
+@@ -71,10 +69,17 @@ public sealed partial class FrameworkContentElementNameServiceTests
+         };
+     }
+ 
+-    /// <summary>Returns the explicit release frame before collecting the owner.</summary>
++    /// <summary>Observes the held owner and returns the release frame before collecting it.</summary>
+     /// <param name="retention">The held-owner positive-control fixture.</param>
++    /// <returns>Whether the owner remained alive before release.</returns>
+     [MethodImpl(MethodImplOptions.NoInlining)]
+-    private static void ReleaseOwner(OwnerRetention retention) => retention.Owner = null;
++    private static bool ObserveAndReleaseOwner(OwnerRetention retention)
++    {
++        var held = retention.WeakOwner.IsAlive;
++        GC.KeepAlive(retention.Owner);
++        retention.Owner = null;
++        return held;
++    }
+ 
+     /// <summary>Collects after setup/release frames have returned without imposing product lifecycle hooks.</summary>
+     [MethodImpl(MethodImplOptions.NoInlining)]

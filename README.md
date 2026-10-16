@@ -59,6 +59,8 @@ This README is the canonical entry point. The [complete guide index](docs/consum
 
 [ValueSerializer context selection](docs/guides/value-serializer-context-authority.md) now precedes null-identity validation, preserving the application's selected instance and original callback exceptions. The public API is unchanged; 26 focused cases and a shared Linux regression of 2,697 cases pass. Converter adaptation remains separate work.
 
+The [automation enum foundation](docs/automation-enums.md) adds six canonical WPF enums with all 97 values. Exact declaration checks and unchanged-source WPF/SDK callers pass, alongside the shared 2,697-case Linux regression. Automation peers, providers and an AT-SPI2 accessibility tree remain pending.
+
 | Task | Guide |
 | --- | --- |
 | Start an app or switch an existing WPF app/library SDK | [Getting started and migration](docs/consumer/getting-started.md) |

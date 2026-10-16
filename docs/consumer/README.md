@@ -21,6 +21,8 @@ Start with the workflow you need. These guides separate application setup from t
 
 For custom APIs, start with [inheritance and extensibility](../api-extensibility.md), [value serializers](../guides/value-serializers.md), [DateTime serialization](../guides/date-time-serialization.md), [constructor metadata](../constructor-arguments.md), [dependency-property invalidation](../dependency-property-invalidation.md) and the [inheritance-ordered API work list](../api-parity-worklist.md).
 
+Linux integrations can use the optional [D-Bus transport](../linux-dbus.md). The [automation enums](../automation-enums.md) provide canonical WPF declaration prerequisites; an operational AT-SPI2 accessibility bridge remains in development.
+
 The [desktop validation record](../desktop-validation.md), [control ledger](../control-compatibility.md), [supporting API inventory](../wpf-supporting-api-inventory/README.md) and [API snapshot](../validation/api-parity-inventory-f71c/README.md) answer different questions. A declaration match, fixture pass or packaged RID does not establish complete WPF behavior.
 
 Use the supplied [brand assets](../../assets/branding/README.md) for headers and icons; retain their margins and choose the light/dark or monochrome variant for its surface.
