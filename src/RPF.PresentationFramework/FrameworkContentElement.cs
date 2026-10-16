@@ -26,9 +26,6 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Gets or sets the explicit content style.</summary>
     public Style? Style { get => GetValue(StyleProperty) as Style; set => SetValue(StyleProperty, value); }
 
-    /// <summary>Gets or sets the content name.</summary>
-    public string Name { get; set; } = string.Empty;
-
     /// <summary>Gets the owning content element.</summary>
     public DependencyObject? Parent
     {

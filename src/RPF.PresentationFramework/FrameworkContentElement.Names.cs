@@ -6,6 +6,22 @@ namespace System.Windows;
 /// <summary>Resolves explicit name scopes through the existing content and visual ownership graph.</summary>
 public partial class FrameworkContentElement
 {
+    /// <summary>Identifies the content name without changing explicit namescope registrations.</summary>
+#nullable disable annotations
+    public static readonly DependencyProperty NameProperty = FrameworkElement.NameProperty.AddOwner(typeof(FrameworkContentElement));
+#nullable restore annotations
+
+    /// <summary>Gets or sets the content name through the shared name dependency property.</summary>
+    [MergableProperty(false)]
+    [Localizability(LocalizationCategory.NeverLocalize)]
+#nullable disable annotations
+    public string Name
+#nullable restore annotations
+    {
+        get => (string)GetValue(NameProperty);
+        set => SetValue(NameProperty, value);
+    }
+
     /// <summary>Finds a registered object in the nearest explicit name scope.</summary>
     /// <param name="name">The name forwarded to the selected scope.</param>
     /// <returns>The registered object, or null when no scope or registration is available.</returns>

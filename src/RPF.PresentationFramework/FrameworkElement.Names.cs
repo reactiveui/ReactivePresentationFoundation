@@ -11,7 +11,15 @@ public partial class FrameworkElement
         nameof(Name),
         typeof(string),
         typeof(FrameworkElement),
-        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.None, static (owner, _) => ((FrameworkElement)owner).NotifyNamesChanged()) { IsAnimationProhibited = true },
+        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.None, static (owner, _) =>
+        {
+            if (owner is not FrameworkElement element)
+            {
+                return;
+            }
+
+            element.NotifyNamesChanged();
+        }) { IsAnimationProhibited = true },
         IsValidElementName);
 
     /// <summary>Observes only explicit attachments without adding ordinary element instance storage.</summary>
