@@ -1,0 +1,191 @@
+{
+  "passed": true,
+  "reference": [
+    {
+      "Name": "RegisterClassHandler",
+      "flags": "Public, Static, HideBySig",
+      "returnType": "System.Void",
+      "nullability": {
+        "readState": "NotNull",
+        "writeState": "NotNull"
+      },
+      "parameters": [
+        {
+          "Name": "classType",
+          "type": "System.Type",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "RegisterClassHandler",
+      "flags": "Public, Static, HideBySig",
+      "returnType": "System.Void",
+      "nullability": {
+        "readState": "NotNull",
+        "writeState": "NotNull"
+      },
+      "parameters": [
+        {
+          "Name": "classType",
+          "type": "System.Type",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "handledEventsToo",
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull"
+          }
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "Name": "RegisterClassHandler",
+      "flags": "Public, Static, HideBySig",
+      "returnType": "System.Void",
+      "nullability": {
+        "readState": "NotNull",
+        "writeState": "NotNull"
+      },
+      "parameters": [
+        {
+          "Name": "classType",
+          "type": "System.Type",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "RegisterClassHandler",
+      "flags": "Public, Static, HideBySig",
+      "returnType": "System.Void",
+      "nullability": {
+        "readState": "NotNull",
+        "writeState": "NotNull"
+      },
+      "parameters": [
+        {
+          "Name": "classType",
+          "type": "System.Type",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "Unknown",
+            "writeState": "Unknown"
+          }
+        },
+        {
+          "Name": "handledEventsToo",
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "nullability": {
+            "readState": "NotNull",
+            "writeState": "NotNull"
+          }
+        }
+      ]
+    }
+  ]
+}

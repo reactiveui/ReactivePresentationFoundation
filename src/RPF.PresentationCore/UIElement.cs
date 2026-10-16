@@ -511,13 +511,14 @@ public partial class UIElement : Media.Visual, IInputElement
         {
             UpdateInputModifiers(e);
             e.Source ??= this;
-            var route = new List<(UIElement Element, RoutedHandlerRegistration[] Handlers)>();
+            var route = new List<(UIElement Element, EventManager.ClassHandlerRegistration[] ClassHandlers, RoutedHandlerRegistration[] Handlers)>();
             for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
             {
                 var handlers = e.RoutedEvent is not null && current._handlers.TryGetValue(e.RoutedEvent, out var registrations)
                     ? registrations.ToArray()
                     : [];
-                route.Add((current, handlers));
+                var classHandlers = e.RoutedEvent is null ? [] : EventManager.GetClassHandlers(current.GetType(), e.RoutedEvent);
+                route.Add((current, classHandlers, handlers));
                 if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct)
                 {
                     break;
@@ -529,9 +530,9 @@ public partial class UIElement : Media.Visual, IInputElement
                 route.Reverse();
             }
 
-            foreach (var (element, handlers) in route)
+            foreach (var (element, classHandlers, handlers) in route)
             {
-                element.InvokeRoutedHandlers(e, handlers);
+                element.InvokeRoutedHandlers(e, classHandlers, handlers);
             }
         }
         finally
@@ -539,6 +540,11 @@ public partial class UIElement : Media.Visual, IInputElement
             e.EndRoute();
         }
     }
+
+    /// <summary>Uses the existing delegate signature policy for class registrations.</summary>
+    /// <param name="type">The registered delegate type.</param>
+    /// <returns>The typed invocation adapter.</returns>
+    internal static Action<Delegate, object, RoutedEventArgs> CreateClassHandlerInvoker(Type type) => CreateDelegateInvoker(type);
 
     /// <summary>Allows framework measurement preparation after owner access is verified.</summary>
     internal virtual void OnMeasureStarting()
@@ -906,12 +912,21 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Invokes input hooks and registered handlers for one route element.</summary>
     /// <param name="e">The routed event.</param>
+    /// <param name="classHandlers">The class registrations captured before routing began.</param>
     /// <param name="handlers">The registrations captured before routing began.</param>
-    private void InvokeRoutedHandlers(RoutedEventArgs e, RoutedHandlerRegistration[] handlers)
+    private void InvokeRoutedHandlers(RoutedEventArgs e, EventManager.ClassHandlerRegistration[] classHandlers, RoutedHandlerRegistration[] handlers)
     {
         if (!e.Handled)
         {
             InvokeInputHook(e);
+        }
+
+        foreach (var registration in classHandlers)
+        {
+            if (!e.Handled || registration.HandledEventsToo)
+            {
+                e.InvokeHandler(registration.Handler, this, registration.Adapter);
+            }
         }
 
         foreach (var registration in handlers)

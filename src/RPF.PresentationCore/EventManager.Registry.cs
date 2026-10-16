@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace System.Windows;
 
 /// <summary>Registers routed event identifiers and their owner types.</summary>
-public static class EventManager
+public static partial class EventManager
 {
     /// <summary>Serializes registry publication and snapshot queries.</summary>
     private static readonly MediaFrameLock RegistryLock = new();

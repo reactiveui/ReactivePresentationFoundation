@@ -1,0 +1,21 @@
+{
+  "baseline": "85945b62a9f95dd021f43f1edc8f203212ab6b95",
+  "productBuild": "source /workspace/setup/activate.sh; export DOTNET_PROCESSOR_COUNT=2; dotnet build src/RPF.PresentationCore/RPF.PresentationCore.csproj -c Release -f net10.0 -p:BuildProjectReferences=false -p:UseSharedCompilation=false -m:1 --no-restore --disable-build-servers -v:minimal",
+  "focusedBuild": "dotnet build validation/ClassEventHandlers/FocusedTests/FocusedTests.csproj -c Release -m:1 --no-restore --disable-build-servers -v:minimal",
+  "collector": "dotnet run --project validation/ClassEventHandlers/FocusedTests/FocusedTests.csproj -c Release --no-build --no-restore -- --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml --results-directory /workspace/ReactivePresentationFoundation/artifacts/class-event-handlers",
+  "gate": "dotnet run --project validation/ChangedCodeCoverage --no-build --no-restore -- --source-root /workspace/ReactivePresentationFoundation --report /workspace/ReactivePresentationFoundation/artifacts/class-event-handlers/coverage.cobertura.xml --receipt validation/ClassEventHandlers/records/changed-coverage.json --manifest validation/ClassEventHandlers/records/changed-lines.json",
+  "canonical": "Microsoft.WindowsDesktop.App.Ref 10.0.13 public metadata/XML; both overload signatures, names, flags, defaults, and effective read/write nullability compare exactly.",
+  "native": "Official PresentationCore native execution unavailable on this Linux host. No official runtime differential or WPF exception/ordering/static-constructor behavior claim.",
+  "candidatePolicies": [
+    "UIElement and ContentElement subclasses may register; only actual UIElement routes dispatch today. No UIElement3D type/route implemented.",
+    "Input hook remains first as prior RPF policy; class callbacks then derived-before-base, then existing instance callbacks. This is not verified native WPF hook ordering.",
+    "Each multicast entry independently tests Handled; duplicates retained; registration order within exact type/event.",
+    "Route captures class and instance arrays before first handler; publication during routing is visible to subsequent routes, including nested routes.",
+    "Registered event handlers must exactly match HandlerType or be universal RoutedEventHandler. Synthetic events lack HandlerType and preserve existing adapter signature policy.",
+    "All adapters reuse existing UIElement custom delegate signature compiler; exact object sender, void result, RoutedEventArgs-derived second argument. Original invocation entries reach protected virtual InvokeEventHandler; no DynamicInvoke exception wrapping.",
+    "One registry lock serializes publication and each type-hierarchy snapshot; no user delegate invoked while holding it. No forced class static constructors; no unregister API.",
+    "ContentElement registration is retained in the actual catalog; ContentElement has no public RaiseEvent/delivery implementation, so registration does not imply content routing support."
+  ],
+  "coverage": "Single unfiltered product-DLL collector run, exact full new-file plus all added/modified old-file ranges from baseline. No source modules used.",
+  "genuine": "Genuine caller is compiled once against pinned official reference assemblies only; hash-pinned source and binary reused unchanged when executing against candidate. This verifies caller compatibility, not official runtime behavior."
+}

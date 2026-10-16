@@ -1,0 +1,58 @@
+[
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/PresentationCore.dll",
+    "producerSha256": "143CB8E156D25765C0B50CACF10B4F6AB83502FF58C36806BD5EFE0B4596ADBF",
+    "executedSha256": "143CB8E156D25765C0B50CACF10B4F6AB83502FF58C36806BD5EFE0B4596ADBF",
+    "matches": true
+  },
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.pdb",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/PresentationCore.pdb",
+    "producerSha256": "6C93C61501AD5FE2CB5E93D40B5765B067F24B54D745F678408F0D5D02667F24",
+    "executedSha256": "6C93C61501AD5FE2CB5E93D40B5765B067F24B54D745F678408F0D5D02667F24",
+    "matches": true
+  },
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "producerSha256": "74D90262AC391A5B3174D09163AD19D8F0A3353DF9751E7AF85775AA81B92561",
+    "executedSha256": "74D90262AC391A5B3174D09163AD19D8F0A3353DF9751E7AF85775AA81B92561",
+    "matches": true
+  },
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.pdb",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/RPF.WindowsBase.pdb",
+    "producerSha256": "8774B07184308A96649AF3CF66EB76ED229B152143F66C3FC99DA69CDB4FD2B2",
+    "executedSha256": "8774B07184308A96649AF3CF66EB76ED229B152143F66C3FC99DA69CDB4FD2B2",
+    "matches": true
+  },
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/System.Xaml.dll",
+    "producerSha256": "758743FD416657E20FF85B4D92BF166B20D2AADC9C7978FF3C0C7A9B00D13753",
+    "executedSha256": "758743FD416657E20FF85B4D92BF166B20D2AADC9C7978FF3C0C7A9B00D13753",
+    "matches": true
+  },
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.pdb",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/System.Xaml.pdb",
+    "producerSha256": "0551498D9C819B8834920394B88ACF55A6253A7FE22EC5109DB0FD8199E4FB7D",
+    "executedSha256": "0551498D9C819B8834920394B88ACF55A6253A7FE22EC5109DB0FD8199E4FB7D",
+    "matches": true
+  },
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/RPF.Core.dll",
+    "producerSha256": "EF882DCE4759EF38504DDFBF6B26769633504FCCD85589073C903C13D1AA630B",
+    "executedSha256": "EF882DCE4759EF38504DDFBF6B26769633504FCCD85589073C903C13D1AA630B",
+    "matches": true
+  },
+  {
+    "producer": "/workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.pdb",
+    "executed": "/workspace/ReactivePresentationFoundation/validation/ClassEventHandlers/FocusedTests/bin/Release/net10.0/RPF.Core.pdb",
+    "producerSha256": "68B09D104930B594A99DBB21342D98AF1935D52D5CFA0DF9BBAFE234E4039016",
+    "executedSha256": "68B09D104930B594A99DBB21342D98AF1935D52D5CFA0DF9BBAFE234E4039016",
+    "matches": true
+  }
+]

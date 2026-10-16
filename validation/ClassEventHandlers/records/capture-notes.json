@@ -1,0 +1,11 @@
+{
+  "status": "Frozen first class-handler product build and focused proof before root's later composed rebuild.",
+  "result": "Five focused tests passed; exact changed-code coverage 35/35 executable lines and 32/32 branches, 100% each; public metadata and effective nullability match canonical 10.0.13.",
+  "productSha256": "143CB8E156D25765C0B50CACF10B4F6AB83502FF58C36806BD5EFE0B4596ADBF",
+  "genuineSha256": "4CCD7402A75BCDdda101983895997DEFEFADB3439E8E95FC524EBE59E5581B07",
+  "stableBuildInputs": "pc-sources-before/after, pf-sources-before/after, and dependencies-before/after have identical contents; corresponding stability logs are empty successful diffs.",
+  "scope": "Only EventManager.ClassHandlers.cs (whole file), every added/modified old-file line in EventManager.Registry.cs and UIElement.cs, from baseline 864ba813493ab5092d9a4a128f576edf87aa421a. Subsequent root merge adds unrelated source and dependencies; this capture does not represent that later composed build.",
+  "report": "coverage.cobertura.xml.gz is the losslessly compressed single final collector report; compare its decompressed SHA256 to changed-coverage.json. No collector exclusions or merged reports.",
+  "utilityEvolution": "After this capture, Metadata/Program.cs gained only an optional --records PATH output selection and a stable original baseline lookup so root can capture a later composed build without overwriting these records. Metadata.capture.cs.txt retains the exact capture-time source; its SHA256 matches the Metadata/Program.cs entry in input-sha256.txt. metadata-utility-final.sha256 pins the later utility/source; metadata-build.txt records its successful standalone build.",
+  "limits": "Native official PresentationCore execution unavailable. Input hook precedence, class/delegate validation and snapshot details are explicit candidate policies. ContentElement registrations are stored but content delivery is not implemented. Genuine reference compilation verifies unchanged caller execution against candidate only. No source modules, full suites, examples, docs or commits."
+}
