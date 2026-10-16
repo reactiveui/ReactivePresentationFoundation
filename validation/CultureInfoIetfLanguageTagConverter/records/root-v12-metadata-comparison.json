@@ -1,0 +1,11 @@
+{
+  "scope": "Canonical 10.0.13 public/protected members, flags, parameter names, declaration NRT attributes and constructor-aware TypeConverterAttribute identity; no body reads",
+  "rows": [
+    {
+      "type": "System.Windows.CultureInfoIetfLanguageTagConverter",
+      "matched": true,
+      "methods": 5,
+      "attributes": 0
+    }
+  ]
+}
