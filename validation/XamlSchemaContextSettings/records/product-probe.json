@@ -1,0 +1,215 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "sha256": "7881c66874c80064d23e9684a234528f1db6e3d532f50d7e6614fa5888a06d42",
+  "properties": [
+    "FullyQualifyAssemblyNamesInClrNamespaces",
+    "SupportMarkupExtensionsWithDuplicateArity"
+  ],
+  "rows": [
+    {
+      "name": "default",
+      "state": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "null-copy",
+      "state": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "copy",
+      "derived": false,
+      "mask": 0,
+      "before": [
+        false,
+        false
+      ],
+      "inheritedCopyState": [
+        false,
+        false
+      ],
+      "afterSourceChange": [
+        false,
+        false
+      ],
+      "sourceAfterCopyChange": [
+        true,
+        true
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "copy",
+      "derived": false,
+      "mask": 1,
+      "before": [
+        true,
+        false
+      ],
+      "inheritedCopyState": [
+        true,
+        false
+      ],
+      "afterSourceChange": [
+        true,
+        false
+      ],
+      "sourceAfterCopyChange": [
+        false,
+        true
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "copy",
+      "derived": false,
+      "mask": 2,
+      "before": [
+        false,
+        true
+      ],
+      "inheritedCopyState": [
+        false,
+        true
+      ],
+      "afterSourceChange": [
+        false,
+        true
+      ],
+      "sourceAfterCopyChange": [
+        true,
+        false
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "copy",
+      "derived": false,
+      "mask": 3,
+      "before": [
+        true,
+        true
+      ],
+      "inheritedCopyState": [
+        true,
+        true
+      ],
+      "afterSourceChange": [
+        true,
+        true
+      ],
+      "sourceAfterCopyChange": [
+        false,
+        false
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "copy",
+      "derived": true,
+      "mask": 0,
+      "before": [
+        false,
+        false
+      ],
+      "inheritedCopyState": [
+        false,
+        false
+      ],
+      "afterSourceChange": [
+        false,
+        false
+      ],
+      "sourceAfterCopyChange": [
+        true,
+        true
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "copy",
+      "derived": true,
+      "mask": 1,
+      "before": [
+        true,
+        false
+      ],
+      "inheritedCopyState": [
+        true,
+        false
+      ],
+      "afterSourceChange": [
+        true,
+        false
+      ],
+      "sourceAfterCopyChange": [
+        false,
+        true
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "copy",
+      "derived": true,
+      "mask": 2,
+      "before": [
+        false,
+        true
+      ],
+      "inheritedCopyState": [
+        false,
+        true
+      ],
+      "afterSourceChange": [
+        false,
+        true
+      ],
+      "sourceAfterCopyChange": [
+        true,
+        false
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "copy",
+      "derived": true,
+      "mask": 3,
+      "before": [
+        true,
+        true
+      ],
+      "inheritedCopyState": [
+        true,
+        true
+      ],
+      "afterSourceChange": [
+        true,
+        true
+      ],
+      "sourceAfterCopyChange": [
+        false,
+        false
+      ],
+      "distinct": true,
+      "exactCopyType": true
+    },
+    {
+      "name": "derived-null-copy",
+      "state": [
+        false,
+        false
+      ]
+    }
+  ]
+}

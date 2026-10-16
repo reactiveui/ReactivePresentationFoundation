@@ -1,0 +1,469 @@
+{
+  "scope": "Selected public reference metadata only; no Microsoft method bodies or target execution.",
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+    "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f"
+  },
+  "contractSha256": "ad0c880dfb006b549af4e60f5f1c3fa005a067d1e21cfa91722e811b0543a56c",
+  "types": [
+    {
+      "name": "System.Xaml.XamlSchemaContextSettings",
+      "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "flags": "Public, BeforeFieldInit",
+      "IsAbstract": false,
+      "IsSealed": false,
+      "baseType": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "interfaces": [],
+      "attributes": [],
+      "fields": [],
+      "events": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "declaringType": "System.Xaml.XamlSchemaContextSettings",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": null,
+          "parameters": []
+        },
+        {
+          "Name": ".ctor",
+          "declaringType": "System.Xaml.XamlSchemaContextSettings",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "settings",
+              "type": "System.Xaml.XamlSchemaContextSettings, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Xaml.XamlSchemaContextSettings, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_FullyQualifyAssemblyNamesInClrNamespaces",
+          "declaringType": "System.Xaml.XamlSchemaContextSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "set_FullyQualifyAssemblyNamesInClrNamespaces",
+          "declaringType": "System.Xaml.XamlSchemaContextSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "get_SupportMarkupExtensionsWithDuplicateArity",
+          "declaringType": "System.Xaml.XamlSchemaContextSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "set_SupportMarkupExtensionsWithDuplicateArity",
+          "declaringType": "System.Xaml.XamlSchemaContextSettings",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "Name": "FullyQualifyAssemblyNamesInClrNamespaces",
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_FullyQualifyAssemblyNamesInClrNamespaces",
+            "declaringType": "System.Xaml.XamlSchemaContextSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": {
+            "Name": "set_FullyQualifyAssemblyNamesInClrNamespaces",
+            "declaringType": "System.Xaml.XamlSchemaContextSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "IsByRef": false,
+                "IsIn": false,
+                "IsOut": false,
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "flags": "None",
+                "nullable": {
+                  "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": [],
+                "requiredModifiers": [],
+                "optionalModifiers": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "SupportMarkupExtensionsWithDuplicateArity",
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_SupportMarkupExtensionsWithDuplicateArity",
+            "declaringType": "System.Xaml.XamlSchemaContextSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": {
+            "Name": "set_SupportMarkupExtensionsWithDuplicateArity",
+            "declaringType": "System.Xaml.XamlSchemaContextSettings",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "IsStatic": false,
+            "IsVirtual": false,
+            "IsFinal": false,
+            "IsAbstract": false,
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "IsByRef": false,
+                "IsIn": false,
+                "IsOut": false,
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "flags": "None",
+                "nullable": {
+                  "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": [],
+                "requiredModifiers": [],
+                "optionalModifiers": []
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
