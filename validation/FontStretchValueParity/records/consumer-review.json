@@ -1,0 +1,8 @@
+{
+  "scope": ["src/**/*.cs", "native/**/*.rs", "native/**/*.h"],
+  "searchRecord": "consumer-search.txt",
+  "managedStorage": "Typeface.Stretch, dependency-property values and RichLayoutKey use the value directly. Explicit Equals and operators preserve equal-width semantics, while canonical GetHashCode changes Normal from record-generated zero to OpenType width 5. Dependent hash collections remain valid because equal values retain equal hashes.",
+  "skiaBoundary": "SkiaFontProvider and FontFaceKey pass ToOpenTypeStretch() integer widths; all valid widths remain 1 through 9 and default remains 5. No Skia change is required.",
+  "nativeBoundary": "No FontStretch/font_stretch/usWidthClass signature or storage found in Rust or P/Invoke. The managed struct retains one Int32 offset storage with sequential layout; focused tests verify size and all stored offsets through the unchanged canonical reference caller.",
+  "outsideEdits": false
+}
