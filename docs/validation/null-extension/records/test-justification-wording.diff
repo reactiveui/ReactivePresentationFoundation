@@ -1,0 +1,11 @@
+--- /dev/shm/rpf-null-extension-implementation/source003/files/tests/RPF.WindowsBase.Tests/NullExtensionTests.Lifetime.cs	2026-10-16 11:54:27.452028717 +0000
++++ tests/RPF.WindowsBase.Tests/NullExtensionTests.Lifetime.cs	2026-10-16 11:54:45.150135526 +0000
+@@ -16,7 +16,7 @@
+     /// <summary>Providers and their payloads are released without collecting the retained extension or held controls.</summary>
+     /// <returns>The completed assertions.</returns>
+     [Test]
+-    [SuppressMessage("Performance", "PSH1021", Justification = "Finite lifetime regression requires actual collection of weak controls and verifies strong positive roots while the physical owner stays alive.")]
++    [SuppressMessage("Performance", "PSH1021", Justification = "Finite GC lifetime test verifies weak controls and strong positive roots while the physical owner remains alive.")]
+     public Task LiveIdleOwnerDoesNotRetainServices()
+     {
+         var state = new LifetimeState();
