@@ -37,6 +37,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Extending content-control layout](docs/content-control-layout.md)
 - [Current-changing event contracts](docs/current-changing-primitives.md)
 - [Compiled component connector contract](docs/component-connector-contracts.md)
+- [Content-element name services](docs/framework-content-element-name-services.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -120,7 +121,9 @@ Portable `FrameworkElement.SetBinding` now exposes the WPF `BindingBase`/`Bindin
 
 Portable `FrameworkElement` supports real logical parents, derived logical membership, inherited DataContext/resources and existing text formatting across distinct logical and visual owners. The [logical ownership guide](docs/framework-logical-ownership.md) and [validation record](docs/validation/framework-logical-ownership/README.md) preserve unchanged WPF-reference binaries, callback/reentry and lifetime checks, 1,306 composed presentation tests and the remaining collection and event-ABI gaps. A matched private-snapshot comparison removes the measured 960-byte allocation from a warmed one-child DataContext write pair; broader performance costs and limits remain documented.
 
-The three existing [FrameworkElement name-service APIs](docs/framework-element-name-contracts.md) now preserve WPF's nullable-oblivious contracts, allowing unchanged nullable forwarding code to compile with warnings treated as errors. Runtime validation and lookup behavior remain unchanged; all 2,233 composed Linux tests pass. FrameworkContentElement name APIs and broader namescope compatibility remain separate work.
+The three existing [FrameworkElement name-service APIs](docs/framework-element-name-contracts.md) preserve WPF's nullable-oblivious contracts, allowing unchanged nullable forwarding code to compile with warnings treated as errors. That declaration-only delivery passed 2,233 composed Linux tests with unchanged runtime behavior.
+
+[`FrameworkContentElement` name services](docs/framework-content-element-name-services.md) add canonical `FindName`, `RegisterName` and `UnregisterName` over explicit scopes on the current content/visual parent route. Callback-driven traversal is bounded, and lookup adds no fields or registration table. Unchanged genuine-reference and SDK callers pass alongside 2,331 composed Linux tests; warmed lookup/mutation pairs allocate zero bytes. Broader nonvisual binding, loader registration and native Windows/macOS validation remain pending.
 
 [`Decorator` and custom XAML content](docs/decorator-content.md) add the canonical single-child base and `Border` inheritance, virtual child assignments, logical/visual ownership and WPF layout overrides. The [shared example](samples/DecoratorContent) exercises custom controls and ordered `IAddChild` content; the dashboard catalog checks inherited bindings through nested decorators. See the guide for supported behavior and platform validation limits.
 

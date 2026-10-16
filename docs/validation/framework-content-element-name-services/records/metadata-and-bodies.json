@@ -1,0 +1,574 @@
+{
+  "passed": true,
+  "before": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+  "after": "ee5994ebfc5aa5101710d35a72c204abf1e6ec32c5eadff366dec2f93b93e944",
+  "reference": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "scope": "Every pre-existing PF type/member shape, field/property/event and symbolic IL body (including offsets/locals/exception regions) is compared. Only six additional FCE methods are admitted: three canonical public methods and three private helpers. No body of the Microsoft public reference is read. Assembly attributes/PDB/MVID are outside projection; no compiler-symbol normalization is configured.",
+  "counts": {
+    "types": 345,
+    "methods": 3975,
+    "bodies": 3864,
+    "fields": 1530,
+    "properties": 735,
+    "events": 57
+  },
+  "differences": [],
+  "selected": [
+    {
+      "name": "FindName",
+      "expected": {
+        "Name": "System.Object System.Windows.FrameworkContentElement::FindName(System.String)",
+        "Flags": "Public, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Object",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "name",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "actual": {
+        "Name": "System.Object System.Windows.FrameworkContentElement::FindName(System.String)",
+        "Flags": "Public, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Object",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "name",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      }
+    },
+    {
+      "name": "RegisterName",
+      "expected": {
+        "Name": "System.Void System.Windows.FrameworkContentElement::RegisterName(System.String,System.Object)",
+        "Flags": "Public, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "name",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "scopedElement",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Object",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "actual": {
+        "Name": "System.Void System.Windows.FrameworkContentElement::RegisterName(System.String,System.Object)",
+        "Flags": "Public, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "name",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          },
+          {
+            "Name": "scopedElement",
+            "Index": 1,
+            "RowPresent": true,
+            "Type": "System.Object",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      }
+    },
+    {
+      "name": "UnregisterName",
+      "expected": {
+        "Name": "System.Void System.Windows.FrameworkContentElement::UnregisterName(System.String)",
+        "Flags": "Public, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "name",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "actual": {
+        "Name": "System.Void System.Windows.FrameworkContentElement::UnregisterName(System.String)",
+        "Flags": "Public, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Void",
+        "ReturnValueType": false,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "name",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.String",
+            "ValueType": false,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      }
+    }
+  ],
+  "ownerBefore": {
+    "Name": "System.Windows.FrameworkContentElement",
+    "Flags": "Public, BeforeFieldInit",
+    "Base": "System.Windows.ContentElement",
+    "Attrs": [],
+    "Interfaces": [
+      "System.Windows.Media.IParentContext"
+    ],
+    "Generics": []
+  },
+  "ownerAfter": {
+    "Name": "System.Windows.FrameworkContentElement",
+    "Flags": "Public, BeforeFieldInit",
+    "Base": "System.Windows.ContentElement",
+    "Attrs": [],
+    "Interfaces": [
+      "System.Windows.Media.IParentContext"
+    ],
+    "Generics": []
+  },
+  "ownerFieldsBefore": [
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.FrameworkContentElement::DataContextProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.FrameworkContentElement::StyleProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100010000"
+      ]
+    },
+    {
+      "Name": "System.Windows.FrameworkContentElement/ContentContextState System.Windows.FrameworkContentElement::_contentContext",
+      "Type": "System.Windows.FrameworkContentElement/ContentContextState",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.Int32 System.Windows.FrameworkContentElement::_parentNotificationDepth",
+      "Type": "System.Int32",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.UInt64 System.Windows.FrameworkContentElement::_logicalParentVersion",
+      "Type": "System.UInt64",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.String System.Windows.FrameworkContentElement::\u003CName\u003Ek__BackingField",
+      "Type": "System.String",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100010000",
+        "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+      ]
+    },
+    {
+      "Name": "System.Windows.DependencyObject System.Windows.FrameworkContentElement::\u003CParent\u003Ek__BackingField",
+      "Type": "System.Windows.DependencyObject",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000",
+        "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+      ]
+    }
+  ],
+  "ownerFieldsAfter": [
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.FrameworkContentElement::DataContextProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.FrameworkContentElement::StyleProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100010000"
+      ]
+    },
+    {
+      "Name": "System.Windows.FrameworkContentElement/ContentContextState System.Windows.FrameworkContentElement::_contentContext",
+      "Type": "System.Windows.FrameworkContentElement/ContentContextState",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.Int32 System.Windows.FrameworkContentElement::_parentNotificationDepth",
+      "Type": "System.Int32",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.UInt64 System.Windows.FrameworkContentElement::_logicalParentVersion",
+      "Type": "System.UInt64",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.String System.Windows.FrameworkContentElement::\u003CName\u003Ek__BackingField",
+      "Type": "System.String",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100010000",
+        "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+      ]
+    },
+    {
+      "Name": "System.Windows.DependencyObject System.Windows.FrameworkContentElement::\u003CParent\u003Ek__BackingField",
+      "Type": "System.Windows.DependencyObject",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000",
+        "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+      ]
+    }
+  ],
+  "added": [
+    {
+      "Name": "System.Object System.Windows.FrameworkContentElement::FindName(System.String)",
+      "Flags": "Public, HideBySig",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Object",
+      "ReturnValueType": false,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "name",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.String",
+          "ValueType": false,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    },
+    {
+      "Name": "System.Void System.Windows.FrameworkContentElement::RegisterName(System.String,System.Object)",
+      "Flags": "Public, HideBySig",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Void",
+      "ReturnValueType": false,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "name",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.String",
+          "ValueType": false,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        },
+        {
+          "Name": "scopedElement",
+          "Index": 1,
+          "RowPresent": true,
+          "Type": "System.Object",
+          "ValueType": false,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    },
+    {
+      "Name": "System.Void System.Windows.FrameworkContentElement::UnregisterName(System.String)",
+      "Flags": "Public, HideBySig",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Void",
+      "ReturnValueType": false,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "name",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.String",
+          "ValueType": false,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    },
+    {
+      "Name": "System.Windows.DependencyObject System.Windows.FrameworkContentElement::GetContentNameScopeParent(System.Windows.DependencyObject)",
+      "Flags": "Private, Static, HideBySig",
+      "CallingConvention": "Default",
+      "HasThis": false,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableContextAttribute:0100010000"
+      ],
+      "Returns": "System.Windows.DependencyObject",
+      "ReturnValueType": false,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": true,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "current",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.Windows.DependencyObject",
+          "ValueType": false,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    },
+    {
+      "Name": "System.Windows.Markup.INameScope System.Windows.FrameworkContentElement::ResolveContentNameScope()",
+      "Flags": "Private, HideBySig",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableContextAttribute:0100020000"
+      ],
+      "Returns": "System.Windows.Markup.INameScope",
+      "ReturnValueType": false,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [],
+      "Generics": []
+    },
+    {
+      "Name": "System.Int32 System.Windows.FrameworkContentElement::CountContentNameScopeAncestors()",
+      "Flags": "Private, HideBySig",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Int32",
+      "ReturnValueType": true,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [],
+      "Generics": []
+    }
+  ]
+}

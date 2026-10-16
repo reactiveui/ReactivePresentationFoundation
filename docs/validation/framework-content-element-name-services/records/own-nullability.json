@@ -1,0 +1,235 @@
+{
+  "scope": "Selected public reference metadata only; no Microsoft method bodies or target execution.",
+  "reference": {
+    "path": "/dev/shm/rpf-fce-name-services/artifacts/fce-name-services/current-A/runtime-after/PresentationFramework.dll",
+    "sha256": "ee5994ebfc5aa5101710d35a72c204abf1e6ec32c5eadff366dec2f93b93e944"
+  },
+  "types": [
+    {
+      "name": "System.Windows.FrameworkContentElement",
+      "assembly": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "flags": "Public, BeforeFieldInit",
+      "IsAbstract": false,
+      "IsSealed": false,
+      "baseType": "System.Windows.ContentElement, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "interfaces": [
+        "System.Windows.Media.IParentContext, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      ],
+      "attributes": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "callingConvention": "Standard, HasThis",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": null,
+          "parameters": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "FindName",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "callingConvention": "Standard, HasThis",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "name",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "RegisterName",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "callingConvention": "Standard, HasThis",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "name",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "scopedElement",
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "UnregisterName",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "callingConvention": "Standard, HasThis",
+          "IsStatic": false,
+          "IsVirtual": false,
+          "IsFinal": false,
+          "IsAbstract": false,
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "name",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "IsByRef": false,
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "flags": "None",
+              "nullable": {
+                "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

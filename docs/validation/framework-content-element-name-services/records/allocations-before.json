@@ -1,0 +1,15 @@
+{
+  "constructor": 160,
+  "firstLookup": null,
+  "selfLookup": null,
+  "inheritedLookup": null,
+  "missingLookup": null,
+  "mutationPair": null,
+  "positive": 280,
+  "found": true,
+  "scope": "Same genuine-reference actor;1000warmups/10000operations, no scope-change subscribers, allocation-only, before missing methods are null",
+  "actualPresentationFramework": "/dev/shm/rpf-fce-name-services/artifacts/fce-name-services/current-A/runtime-before-api/PresentationFramework.dll",
+  "privatePresentationFramework": true,
+  "actualCoreLibrary": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+  "runtimeVersion": "10.0.12"
+}
