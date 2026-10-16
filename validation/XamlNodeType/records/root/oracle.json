@@ -1,0 +1,234 @@
+{
+  "type": "System.Xaml.XamlNodeType",
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "underlying": "System.Byte",
+  "names": [
+    "None",
+    "StartObject",
+    "GetObject",
+    "EndObject",
+    "StartMember",
+    "EndMember",
+    "Value",
+    "NamespaceDeclaration"
+  ],
+  "attributes": [],
+  "byteValuesChecked": 256,
+  "exhaustiveSha256": "7670e4f476c06c2a1ed3096637e6e0f75c16ff7e84a9f8177545e58c49abba3f",
+  "samples": [
+    {
+      "number": 0,
+      "g": "None",
+      "d": "0",
+      "x": "00",
+      "f": "None",
+      "hash": 0,
+      "compare": -4
+    },
+    {
+      "number": 1,
+      "g": "StartObject",
+      "d": "1",
+      "x": "01",
+      "f": "StartObject",
+      "hash": 1,
+      "compare": -3
+    },
+    {
+      "number": 2,
+      "g": "GetObject",
+      "d": "2",
+      "x": "02",
+      "f": "GetObject",
+      "hash": 2,
+      "compare": -2
+    },
+    {
+      "number": 3,
+      "g": "EndObject",
+      "d": "3",
+      "x": "03",
+      "f": "EndObject",
+      "hash": 3,
+      "compare": -1
+    },
+    {
+      "number": 4,
+      "g": "StartMember",
+      "d": "4",
+      "x": "04",
+      "f": "StartMember",
+      "hash": 4,
+      "compare": 0
+    },
+    {
+      "number": 5,
+      "g": "EndMember",
+      "d": "5",
+      "x": "05",
+      "f": "EndMember",
+      "hash": 5,
+      "compare": 1
+    },
+    {
+      "number": 6,
+      "g": "Value",
+      "d": "6",
+      "x": "06",
+      "f": "Value",
+      "hash": 6,
+      "compare": 2
+    },
+    {
+      "number": 7,
+      "g": "NamespaceDeclaration",
+      "d": "7",
+      "x": "07",
+      "f": "NamespaceDeclaration",
+      "hash": 7,
+      "compare": 3
+    },
+    {
+      "number": 8,
+      "g": "8",
+      "d": "8",
+      "x": "08",
+      "f": "8",
+      "hash": 8,
+      "compare": 4
+    },
+    {
+      "number": 9,
+      "g": "9",
+      "d": "9",
+      "x": "09",
+      "f": "9",
+      "hash": 9,
+      "compare": 5
+    },
+    {
+      "number": 255,
+      "g": "255",
+      "d": "255",
+      "x": "FF",
+      "f": "255",
+      "hash": 255,
+      "compare": 251
+    }
+  ],
+  "parse": [
+    {
+      "input": null,
+      "sensitive": "System.ArgumentNullException",
+      "insensitive": "System.ArgumentNullException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    },
+    {
+      "input": "",
+      "sensitive": "System.ArgumentException",
+      "insensitive": "System.ArgumentException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    },
+    {
+      "input": " ",
+      "sensitive": "System.ArgumentException",
+      "insensitive": "System.ArgumentException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    },
+    {
+      "input": "None",
+      "sensitive": "0",
+      "insensitive": "0",
+      "trySensitive": "True:0",
+      "tryInsensitive": "True:0"
+    },
+    {
+      "input": "none",
+      "sensitive": "System.ArgumentException",
+      "insensitive": "0",
+      "trySensitive": "False:0",
+      "tryInsensitive": "True:0"
+    },
+    {
+      "input": " StartObject ",
+      "sensitive": "1",
+      "insensitive": "1",
+      "trySensitive": "True:1",
+      "tryInsensitive": "True:1"
+    },
+    {
+      "input": "NamespaceDeclaration",
+      "sensitive": "7",
+      "insensitive": "7",
+      "trySensitive": "True:7",
+      "tryInsensitive": "True:7"
+    },
+    {
+      "input": "255",
+      "sensitive": "255",
+      "insensitive": "255",
+      "trySensitive": "True:255",
+      "tryInsensitive": "True:255"
+    },
+    {
+      "input": "256",
+      "sensitive": "System.OverflowException",
+      "insensitive": "System.OverflowException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    },
+    {
+      "input": "-1",
+      "sensitive": "System.OverflowException",
+      "insensitive": "System.OverflowException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    },
+    {
+      "input": "\u002B7",
+      "sensitive": "7",
+      "insensitive": "7",
+      "trySensitive": "True:7",
+      "tryInsensitive": "True:7"
+    },
+    {
+      "input": "Value, StartObject",
+      "sensitive": "7",
+      "insensitive": "7",
+      "trySensitive": "True:7",
+      "tryInsensitive": "True:7"
+    },
+    {
+      "input": "StartObject, GetObject",
+      "sensitive": "3",
+      "insensitive": "3",
+      "trySensitive": "True:3",
+      "tryInsensitive": "True:3"
+    },
+    {
+      "input": "unknown",
+      "sensitive": "System.ArgumentException",
+      "insensitive": "System.ArgumentException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    },
+    {
+      "input": "1.0",
+      "sensitive": "System.ArgumentException",
+      "insensitive": "System.ArgumentException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    },
+    {
+      "input": "0x01",
+      "sensitive": "System.ArgumentException",
+      "insensitive": "System.ArgumentException",
+      "trySensitive": "False:0",
+      "tryInsensitive": "False:0"
+    }
+  ],
+  "assertions": "passed"
+}

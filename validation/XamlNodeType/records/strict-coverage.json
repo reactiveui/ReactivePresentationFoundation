@@ -1,0 +1,9 @@
+{
+  "status": "not-applicable",
+  "declaredMethods": 0,
+  "sourceDocuments": 1,
+  "executableSourcePoints": 0,
+  "percentage": null,
+  "reason": "Declaration-only enum has no declared executable methods and no non-hidden portable-PDB sequence points for its source.",
+  "parserFunctionalityClaim": false
+}
