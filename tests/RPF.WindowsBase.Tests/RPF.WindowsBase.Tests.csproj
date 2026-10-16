@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><GenerateWpfApi>true</GenerateWpfApi></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <PackageReference Include="TUnit" />

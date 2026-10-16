@@ -14,31 +14,36 @@ public sealed partial class CurrentChangingEventArgsTests
     private const int CollectionAttempts = 8;
 
     /// <summary>An unsubscribed handler and its captured event are released while the publisher stays alive.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task RemovedSubscriberReleasesItsArguments()
+    public async Task RemovedSubscriberReleasesItsArguments()
     {
+        List<(bool Condition, string Message)> observations = [];
         var removedPublisher = new EventSource();
         var retainedPublisher = new EventSource();
-        var removed = CreateSubscription(removedPublisher, remove: true);
-        var retained = CreateSubscription(retainedPublisher, remove: false);
+        var removed = CreateSubscription(removedPublisher, remove: true, observations);
+        var retained = CreateSubscription(retainedPublisher, remove: false, observations);
         for (var attempt = 0; attempt < CollectionAttempts && (removed.Subscriber.IsAlive || removed.Arguments.IsAlive); attempt++)
         {
             CollectReleasedArguments();
         }
 
-        Require(!removed.Subscriber.IsAlive && !removed.Arguments.IsAlive, "Removing the handler releases its target and last argument while the source remains alive.");
-        Require(retained.Subscriber.IsAlive && retained.Arguments.IsAlive, "A real attached subscription is a strong-retention positive control.");
+        observations.Add((!removed.Subscriber.IsAlive && !removed.Arguments.IsAlive, "Removing the handler releases its target and last argument while the source remains alive."));
+        observations.Add((retained.Subscriber.IsAlive && retained.Arguments.IsAlive, "A real attached subscription is a strong-retention positive control."));
         GC.KeepAlive(removedPublisher);
         GC.KeepAlive(retainedPublisher);
-        return Task.CompletedTask;
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>Directly constructed arguments have no hidden product root.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task ReleasedArgumentsHaveNoGlobalRoot()
+    public async Task ReleasedArgumentsHaveNoGlobalRoot()
     {
+        List<(bool Condition, string Message)> observations = [];
         var released = CreateReleasedArguments();
         var held = new CurrentChangingEventArgs();
         var retained = new WeakReference(held);
@@ -47,24 +52,28 @@ public sealed partial class CurrentChangingEventArgsTests
             CollectReleasedArguments();
         }
 
-        Require(!released.IsAlive, "An otherwise unreachable event is collectible.");
-        Require(retained.IsAlive && held.IsCancelable, "The deliberately retained event remains available.");
+        observations.Add((!released.IsAlive, "An otherwise unreachable event is collectible."));
+        observations.Add((retained.IsAlive && held.IsCancelable, "The deliberately retained event remains available."));
         GC.KeepAlive(held);
-        return Task.CompletedTask;
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>Creates the only strong subscriber and event roots through an actual event.</summary>
     /// <param name="publisher">The retained publisher.</param>
     /// <param name="remove">Whether to remove the created handler.</param>
+    /// <param name="observations">The synchronous subscription observations.</param>
     /// <returns>Weak observations of the subscriber and its last event.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static (WeakReference Subscriber, WeakReference Arguments) CreateSubscription(EventSource publisher, bool remove)
+    private static (WeakReference Subscriber, WeakReference Arguments) CreateSubscription(EventSource publisher, bool remove, List<(bool Condition, string Message)> observations)
     {
         var subscriber = new Subscriber();
         var arguments = new CurrentChangingEventArgs();
         publisher.CurrentChanging += subscriber.OnCurrentChanging;
         publisher.Publish(arguments);
-        Require(subscriber.LastWasCancelable, "The real handler accepted and retained the event.");
+        observations.Add((subscriber.LastWasCancelable, "The real handler accepted and retained the event."));
         if (remove)
         {
             publisher.CurrentChanging -= subscriber.OnCurrentChanging;

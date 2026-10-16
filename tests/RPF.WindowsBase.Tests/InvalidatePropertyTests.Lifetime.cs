@@ -11,7 +11,7 @@ public sealed partial class InvalidatePropertyTests
     /// <summary>Success, no-op, nested and exceptional refreshes release completed targets and payloads.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task CompletedInvalidationsReleaseOwnersOnLiveThread()
+    public async Task CompletedInvalidationsReleaseOwnersOnLiveThread()
     {
         using var ready = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
@@ -35,29 +35,67 @@ public sealed partial class InvalidatePropertyTests
             GC.KeepAlive(state.Root);
         }) { IsBackground = true };
         worker.Start();
+        bool reachedIdle;
+        bool completed;
+        bool alive;
+        bool positiveRetained;
+        bool positiveReleased;
+        bool joined;
+        var released = new List<bool>();
         try
         {
-            Check(ready.Wait(TimeSpan.FromSeconds(TimeoutSeconds)), "The invalidation worker must reach its idle boundary.");
-            Check(state.Failure is null && state.Completed is not null, "Every real invalidation exit must finish before collection.");
+            reachedIdle = ready.Wait(TimeSpan.FromSeconds(TimeoutSeconds));
+            completed = state.Failure is null && state.Completed is not null;
             CollectCompletedInvalidations();
-            Check(worker.IsAlive, "Collection must occur while the publication thread remains alive.");
-            foreach (var reference in state.Completed!)
+            alive = worker.IsAlive;
+            if (state.Completed is { } references)
             {
-                Check(!IsRetained(reference), "Completed explicit refresh must release its owner and independent payload.");
+                foreach (var reference in references)
+                {
+                    released.Add(!IsRetained(reference));
+                }
             }
 
-            Check(state.Positive is not null && IsRetained(state.Positive), "An explicit positive owner root must remain alive.");
+            positiveRetained = state.Positive is not null && IsRetained(state.Positive);
             state.Root = null;
             CollectCompletedInvalidations();
-            Check(state.Positive is not null && !IsRetained(state.Positive), "Removing the positive root must permit collection on the same live thread.");
+            positiveReleased = state.Positive is not null && !IsRetained(state.Positive);
         }
         finally
         {
             release.Set();
-            Check(worker.Join(TimeSpan.FromSeconds(TimeoutSeconds)), "The background observation worker must exit within the bound.");
+            joined = worker.Join(TimeSpan.FromSeconds(TimeoutSeconds));
         }
 
-        return Task.CompletedTask;
+        await AssertInvalidationLifetime(state, released, (reachedIdle, completed, alive, positiveRetained, positiveReleased, joined));
+    }
+
+    /// <summary>Checks observations after the synchronous lifetime scenario and worker join.</summary>
+    /// <param name="state">The completed exit controls.</param>
+    /// <param name="released">The captured weak observations.</param>
+    /// <param name="observed">The captured lifetime and worker conditions.</param>
+    /// <returns>The completed assertions.</returns>
+    private static async Task AssertInvalidationLifetime(
+        LifetimeState state,
+        List<bool> released,
+        (bool Ready, bool Completed, bool Alive, bool Retained, bool Released, bool Joined) observed)
+    {
+        await Assert.That(observed.Ready).IsTrue().Because("The invalidation worker must reach its idle boundary.");
+        await Assert.That(observed.Completed).IsTrue().Because("Every real invalidation exit must finish before collection.");
+        foreach (var exitControl in state.ExitControls)
+        {
+            await Assert.That(exitControl).IsTrue().Because("The exceptional lifetime control must actually throw.");
+        }
+
+        await Assert.That(observed.Alive).IsTrue().Because("Collection must occur while the publication thread remains alive.");
+        foreach (var observation in released)
+        {
+            await Assert.That(observation).IsTrue().Because("Completed explicit refresh must release its owner and independent payload.");
+        }
+
+        await Assert.That(observed.Retained).IsTrue().Because("An explicit positive owner root must remain alive.");
+        await Assert.That(observed.Released).IsTrue().Because("Removing the positive root must permit collection on the same live thread.");
+        await Assert.That(observed.Joined).IsTrue().Because("The background observation worker must exit within the bound.");
     }
 
     /// <summary>Moves setup temporaries outside the idle worker stack frame.</summary>
@@ -66,11 +104,13 @@ public sealed partial class InvalidatePropertyTests
     private static void PrepareLifetime(LifetimeState state)
     {
         var references = new List<WeakReference<object>>();
+        var exitControls = new List<bool>();
         foreach (var path in new[] { "success", "noop", "nested", "throw" })
         {
-            CreateCompletedInvalidation(path, references);
+            exitControls.Add(CreateCompletedInvalidation(path, references));
         }
 
+        state.ExitControls = exitControls.ToArray();
         state.Completed = references.ToArray();
         state.Root = new Owner();
         state.Positive = new(state.Root);
@@ -79,8 +119,9 @@ public sealed partial class InvalidatePropertyTests
     /// <summary>Completes one actual public entry without retaining its target in the observing thread.</summary>
     /// <param name="path">The requested exit.</param>
     /// <param name="references">Only weak observations leave the allocation frame.</param>
+    /// <returns>Whether the exceptional exit matches its control.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void CreateCompletedInvalidation(string path, List<WeakReference<object>> references)
+    private static bool CreateCompletedInvalidation(string path, List<WeakReference<object>> references)
     {
         var owner = new Owner();
         var payload = new object();
@@ -98,9 +139,10 @@ public sealed partial class InvalidatePropertyTests
             _ => static value => value,
         };
         var failure = Capture(() => owner.InvalidateProperty(Owner.ValueProperty));
-        Check((failure is InvalidOperationException) == (path == "throw"), "The exceptional lifetime control must actually throw.");
+        var exitControl = (failure is InvalidOperationException) == (path == "throw");
         references.Add(new(owner));
         references.Add(new(payload));
+        return exitControl;
     }
 
     /// <summary>Collects outside all allocation and successful weak-target-read stack frames.</summary>
@@ -122,6 +164,9 @@ public sealed partial class InvalidatePropertyTests
     /// <summary>Shares only weak completed observations and one explicit positive root.</summary>
     private sealed class LifetimeState
     {
+        /// <summary>Gets or sets synchronous exceptional-exit observations.</summary>
+        internal bool[] ExitControls { get; set; } = [];
+
         /// <summary>Gets or sets the completed weak observations.</summary>
         internal WeakReference<object>[]? Completed { get; set; }
 

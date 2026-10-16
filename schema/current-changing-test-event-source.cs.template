@@ -1,0 +1,17 @@
+// Exact canonical typed-event fixture used by current-item cancellation tests.
+namespace RPF.WindowsBase.Tests
+{
+    public sealed partial class CurrentChangingEventArgsTests
+    {
+        /// <summary>A real test publisher uses the canonical event delegate.</summary>
+        private sealed class EventSource
+        {
+            /// <summary>Publishes a prospective current change.</summary>
+            public event System.ComponentModel.CurrentChangingEventHandler? CurrentChanging;
+
+            /// <summary>Invokes the real delegate with this publisher and the supplied event.</summary>
+            /// <param name="args">The event passed to each handler.</param>
+            public void Publish(System.ComponentModel.CurrentChangingEventArgs args) => CurrentChanging?.Invoke(this, args);
+        }
+    }
+}

@@ -1,0 +1,67 @@
+# Get started and migrate WPF source
+
+[Consumer documentation](../../README.md) · [Guide index](README.md)
+
+## Get started
+
+Use the .NET SDK selected by [global.json](../../global.json): **11.0.100-rc.2.26504.105**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. Rust stable is required to build the repository's native assets; consumers of complete packages do not need Rust. Windows MSVC native builds need the Visual Studio C++ linker and Windows SDK. Linux native window builds need X11/Wayland development libraries.
+
+From this repository, build host native assets and a local package set:
+
+```text
+dotnet run tools/Build.cs -- native
+dotnet run tools/BuildServoAdapter.cs
+dotnet run tools/Build.cs -- pack --allow-partial-native
+dotnet run --project samples/WpfSdkSwitch -c Release
+```
+
+Partial packages are for local development on the available architectures and require at least one current-source core/window pair and Servo adapter. Complete distribution packages require all twelve core/window libraries and all six Servo adapters. The separately licensed Servo engine remains an external deployment choice. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
+
+For an application outside this repository:
+
+1. Obtain a complete RPF package set or build local packages above.
+2. Add its directory to your application's `NuGet.Config`. Keep nuget.org available for dependencies.
+3. Resolve `RPF.Sdk` at the **actual version in your package set**, either with `Project Sdk="RPF.Sdk/ACTUAL_PACKAGE_VERSION"` or a `global.json` `msbuild-sdks` entry.
+4. Restore and build using a suitable SDK for the application's TFM, with the .NET 10 compiler runtime installed. Do not copy the literal version placeholder below.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="RPFLocal" value="D:/packages/rpf" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+</configuration>
+```
+
+```json
+{
+  "sdk": { "version": "11.0.100-rc.2.26504.105", "rollForward": "latestPatch", "allowPrerelease": true },
+  "msbuild-sdks": { "RPF.Sdk": "ACTUAL_PACKAGE_VERSION" }
+}
+```
+
+MinVer derives the package version from full Git history and `v`-prefixed tags, with a `0.1` minimum and `preview.0` prerelease identifiers. The SDK embeds the same version in its RPF runtime references. Use matching SDK and runtime packages; a development checkout does not imply a fixed published version.
+
+## Migrate an application or control library
+
+With SDK resolution configured, replace `Microsoft.NET.Sdk` with `RPF.Sdk`. Preserve the existing XAML, code-behind, `UseWPF`, target framework and project references for the first migration check:
+
+```xml
+<Project Sdk="RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+</Project>
+```
+
+[WpfSdkSwitch](../../samples/WpfSdkSwitch), [ControlGallery](../../samples/ControlGallery) and [TaskBoard](../../samples/TaskBoard) include `.csproj.before` files recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
+
+For a reusable library, change its SDK too, retain `UseWPF=true`, and use `OutputType=Library` or omit `OutputType`. [CompatibilityControls](../../samples/CompatibilityControls) demonstrates a separately compiled UserControl and theme dictionary referenced by [CompatibilityApp](../../samples/CompatibilityApp). The SDK adds the portable presentation and reactive packages to libraries; applications additionally receive rendering, window hosting and binary compatibility packages. A control library does not need its own native window assets.
+
+Inventory Windows-specific packages, interop and unsupported controls before portable deployment. An SDK swap cannot translate arbitrary Windows dependencies. Prefer rebuilding available library source through RPF. For precompiled WPF assemblies, the portable launcher uses an isolated assembly load context, presentation identity replacements and a WindowsBase forwarding facade. The BAML loader handles supported existing compiled resources and component connections. Unchanged dependency-property controls and genuine BAML fixtures are checked in tests; arbitrary third-party assemblies and the complete BAML protocol are not covered. See [binary compatibility and assembly identity details](../architecture-and-compatibility.md#reusable-control-libraries-and-replacements).
+
+

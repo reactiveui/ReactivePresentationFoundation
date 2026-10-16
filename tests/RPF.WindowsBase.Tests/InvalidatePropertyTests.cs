@@ -12,66 +12,75 @@ public sealed partial class InvalidatePropertyTests
     /// <summary>An explicit refresh preserves a local source while recalculating its effective constraint.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task LocalSourceSurvivesEffectiveRefresh()
+    public async Task LocalSourceSurvivesEffectiveRefresh()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Raw);
         owner.Ceiling = Constraint;
         owner.InvalidateProperty(dp: Owner.ValueProperty);
-        Check(Equals(owner.GetValue(Owner.ValueProperty), Constraint), "Invalidation must recalculate the effective constraint.");
-        Check(Equals(owner.ReadLocalValue(Owner.ValueProperty), Raw), "Invalidation must preserve the real raw local value.");
+        var observation1 = Equals(owner.GetValue(Owner.ValueProperty), Constraint);
+        var observation2 = Equals(owner.ReadLocalValue(Owner.ValueProperty), Raw);
         owner.Ceiling = Raw;
         owner.InvalidateProperty(Owner.ValueProperty);
-        Check(Equals(owner.GetValue(Owner.ValueProperty), Raw), "A later refresh must still see the preserved source.");
-        return Task.CompletedTask;
+        var observation3 = Equals(owner.GetValue(Owner.ValueProperty), Raw);
+
+        await Assert.That(observation1).IsTrue().Because("Invalidation must recalculate the effective constraint.");
+        await Assert.That(observation2).IsTrue().Because("Invalidation must preserve the real raw local value.");
+        await Assert.That(observation3).IsTrue().Because("A later refresh must still see the preserved source.");
     }
 
     /// <summary>A read-only identifier permits refresh without granting raw-write authorization.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task ReadOnlyPropertyRefreshPreservesAuthorizedRawSource()
+    public async Task ReadOnlyPropertyRefreshPreservesAuthorizedRawSource()
     {
         var owner = new Owner();
         owner.AssignReadOnly(Raw);
         owner.Ceiling = Constraint;
         owner.InvalidateProperty(Owner.ReadOnlyProperty);
-        Check(Equals(owner.GetValue(Owner.ReadOnlyProperty), Constraint), "A read-only DP must support effective reevaluation.");
-        Check(Equals(owner.ReadLocalValue(Owner.ReadOnlyProperty), Raw), "The authorized raw source must survive.");
-        Check(Capture(() => owner.SetValue(Owner.ReadOnlyProperty, Nested)) is InvalidOperationException, "Invalidation must not grant raw assignment authorization.");
-        return Task.CompletedTask;
+        var observation1 = Equals(owner.GetValue(Owner.ReadOnlyProperty), Constraint);
+        var observation2 = Equals(owner.ReadLocalValue(Owner.ReadOnlyProperty), Raw);
+        var observation3 = Capture(() => owner.SetValue(Owner.ReadOnlyProperty, Nested)) is InvalidOperationException;
+
+        await Assert.That(observation1).IsTrue().Because("A read-only DP must support effective reevaluation.");
+        await Assert.That(observation2).IsTrue().Because("The authorized raw source must survive.");
+        await Assert.That(observation3).IsTrue().Because("Invalidation must not grant raw assignment authorization.");
     }
 
     /// <summary>Explicit refresh of an unstored default creates no local assignment.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task UnstoredDefaultIsResolvedWithoutFabricatingLocalValue()
+    public async Task UnstoredDefaultIsResolvedWithoutFabricatingLocalValue()
     {
         var owner = new Owner { Ceiling = DefaultCeiling };
         owner.InvalidateProperty(Owner.ValueProperty);
-        Check(Equals(owner.GetValue(Owner.ValueProperty), DefaultCeiling), "The current metadata default must pass through coercion.");
-        Check(ReferenceEquals(owner.ReadLocalValue(Owner.ValueProperty), DependencyProperty.UnsetValue), "An explicit refresh is not a raw local assignment.");
+        var observation1 = Equals(owner.GetValue(Owner.ValueProperty), DefaultCeiling);
+        var observation2 = ReferenceEquals(owner.ReadLocalValue(Owner.ValueProperty), DependencyProperty.UnsetValue);
         owner.InvalidateProperty(Owner.PayloadProperty);
-        Check(
-            owner.GetValue(Owner.PayloadProperty) is null && ReferenceEquals(owner.ReadLocalValue(Owner.PayloadProperty), DependencyProperty.UnsetValue),
-            "A null default must retain its absent local origin.");
-        return Task.CompletedTask;
+        var observation3 = owner.GetValue(Owner.PayloadProperty) is null && ReferenceEquals(owner.ReadLocalValue(Owner.PayloadProperty), DependencyProperty.UnsetValue);
+
+        await Assert.That(observation1).IsTrue().Because("The current metadata default must pass through coercion.");
+        await Assert.That(observation2).IsTrue().Because("An explicit refresh is not a raw local assignment.");
+        await Assert.That(observation3).IsTrue().Because("A null default must retain its absent local origin.");
     }
 
     /// <summary>Current modifiers remain accepted below coercion because refresh replaces no raw source.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task CurrentModifierSurvivesRepeatedRefresh()
+    public async Task CurrentModifierSurvivesRepeatedRefresh()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Raw);
         owner.SetCurrentValue(Owner.ValueProperty, Current);
         owner.Ceiling = Constraint;
         owner.InvalidateProperty(Owner.ValueProperty);
-        Check(Equals(owner.GetValue(Owner.ValueProperty), Constraint), "Coercion must constrain the accepted current modifier.");
+        var observation1 = Equals(owner.GetValue(Owner.ValueProperty), Constraint);
         owner.Ceiling = Raw;
         owner.InvalidateProperty(Owner.ValueProperty);
-        Check(Equals(owner.GetValue(Owner.ValueProperty), Current) && Equals(owner.ReadLocalValue(Owner.ValueProperty), Raw), "A refresh must neither retire current nor replace its raw source.");
-        return Task.CompletedTask;
+        var observation2 = Equals(owner.GetValue(Owner.ValueProperty), Current) && Equals(owner.ReadLocalValue(Owner.ValueProperty), Raw);
+
+        await Assert.That(observation1).IsTrue().Because("Coercion must constrain the accepted current modifier.");
+        await Assert.That(observation2).IsTrue().Because("A refresh must neither retire current nor replace its raw source.");
     }
 
     /// <summary>Only actual same-property accepted work obsoletes an enclosing ordinary refresh.</summary>
@@ -85,25 +94,32 @@ public sealed partial class InvalidatePropertyTests
     [Arguments("rejected")]
     [Arguments("other-owner")]
     [Arguments("other-property")]
-    public Task NestedAcceptanceUsesExistingAuthority(string path)
+    public async Task NestedAcceptanceUsesExistingAuthority(string path)
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Raw);
+        var nestedRejected = true;
         owner.Coercing = _ =>
         {
-            ApplyNested(owner, path);
+            nestedRejected = ApplyNested(owner, path);
             return Outer;
         };
         owner.InvalidateProperty(Owner.ValueProperty);
         var expected = path switch { "set" => Nested, "current" => Current, "invalidate" or "coerce" => Raw, _ => Outer };
-        Check(Equals(owner.GetValue(Owner.ValueProperty), expected), "The ordinary refresh must retain the existing accepted-source authority policy.");
-        return Task.CompletedTask;
+        var observation1 = Equals(owner.GetValue(Owner.ValueProperty), expected);
+
+        if (path == "rejected")
+        {
+            await Assert.That(nestedRejected).IsTrue().Because("The nested invalid source must actually reject.");
+        }
+
+        await Assert.That(observation1).IsTrue().Because("The ordinary refresh must retain the existing accepted-source authority policy.");
     }
 
     /// <summary>A callback exception escapes unchanged without an implicit refresh retry.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task OriginalCoercionFailureIsNotRetried()
+    public async Task OriginalCoercionFailureIsNotRetried()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Raw);
@@ -114,38 +130,43 @@ public sealed partial class InvalidatePropertyTests
             calls++;
             throw failure;
         };
-        Check(ReferenceEquals(Capture(() => owner.InvalidateProperty(Owner.ValueProperty)), failure), "The original callback exception must escape.");
-        Check(calls == 1 && Equals(owner.GetValue(Owner.ValueProperty), Raw), "A failed explicit refresh must not retry or overwrite accepted storage.");
-        return Task.CompletedTask;
+        var observation1 = ReferenceEquals(Capture(() => owner.InvalidateProperty(Owner.ValueProperty)), failure);
+        var observation2 = calls == 1 && Equals(owner.GetValue(Owner.ValueProperty), Raw);
+
+        await Assert.That(observation1).IsTrue().Because("The original callback exception must escape.");
+        await Assert.That(observation2).IsTrue().Because("A failed explicit refresh must not retry or overwrite accepted storage.");
     }
 
     /// <summary>Null input is rejected with the canonical public parameter identity.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task NullIdentifierUsesCanonicalParameter()
+    public async Task NullIdentifierUsesCanonicalParameter()
     {
         var owner = new Owner();
-        Check(Capture(() => owner.InvalidateProperty(null!)) is ArgumentNullException { ParamName: "dp" }, "Null must fail as the public dp argument.");
-        return Task.CompletedTask;
+        var observation1 = Capture(() => owner.InvalidateProperty(null!)) is ArgumentNullException { ParamName: "dp" };
+
+        await Assert.That(observation1).IsTrue().Because("Null must fail as the public dp argument.");
     }
 
     /// <summary>Frozen values cannot be recomputed through the new mutable operation.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task FrozenOwnerRejectsRefresh()
+    public async Task FrozenOwnerRejectsRefresh()
     {
         var child = new Child();
         child.SetValue(Child.ValueProperty, Raw);
         child.Freeze();
-        Check(Capture(() => child.InvalidateProperty(Child.ValueProperty)) is InvalidOperationException, "A frozen Freezable must reject mutation through invalidation.");
-        Check(Equals(child.GetValue(Child.ValueProperty), Raw), "The immutable value must remain unchanged.");
-        return Task.CompletedTask;
+        var observation1 = Capture(() => child.InvalidateProperty(Child.ValueProperty)) is InvalidOperationException;
+        var observation2 = Equals(child.GetValue(Child.ValueProperty), Raw);
+
+        await Assert.That(observation1).IsTrue().Because("A frozen Freezable must reject mutation through invalidation.");
+        await Assert.That(observation2).IsTrue().Because("The immutable value must remain unchanged.");
     }
 
     /// <summary>Mutable refresh remains confined to the creating thread.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task ForeignThreadRejectsBeforeCallingCoercer()
+    public async Task ForeignThreadRejectsBeforeCallingCoercer()
     {
         var owner = new Owner();
         owner.SetValue(Owner.ValueProperty, Raw);
@@ -158,8 +179,10 @@ public sealed partial class InvalidatePropertyTests
         Exception? failure = null;
         var worker = new Thread(() => failure = Capture(() => owner.InvalidateProperty(Owner.ValueProperty))) { IsBackground = true };
         worker.Start();
-        Check(worker.Join(TimeSpan.FromSeconds(TimeoutSeconds)), "The foreign-thread probe must finish within its bounded lifetime.");
-        Check(failure is InvalidOperationException && !called && Equals(owner.GetValue(Owner.ValueProperty), Raw), "Foreign refresh must fail before callback/storage side effects.");
-        return Task.CompletedTask;
+        var observation1 = worker.Join(TimeSpan.FromSeconds(TimeoutSeconds));
+        var observation2 = failure is InvalidOperationException && !called && Equals(owner.GetValue(Owner.ValueProperty), Raw);
+
+        await Assert.That(observation1).IsTrue().Because("The foreign-thread probe must finish within its bounded lifetime.");
+        await Assert.That(observation2).IsTrue().Because("Foreign refresh must fail before callback/storage side effects.");
     }
 }

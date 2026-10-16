@@ -1,0 +1,73 @@
+# Backends, operating systems and .NET targets
+
+[Consumer documentation](../../README.md) · [Guide index](README.md)
+
+## Choose the backend and operating system
+
+The **backend** chooses the UI implementation. The **TFM** chooses the managed API target. A **runtime identifier (RID)** chooses the OS and architecture for native assets and deployment. A Windows-looking source TFM can be normalized to `net10.0` by the portable SDK; it does not force a Windows deployment.
+
+The current [SDK selection rules](../../src/RPF.Sdk/Sdk/Sdk.targets) are:
+
+| Project/build situation | Automatic backend |
+| --- | --- |
+| Windows TFM, no RID, building on Windows | `WindowsWpf` |
+| Windows TFM and `win-*` RID | `WindowsWpf` |
+| Windows TFM and Linux/macOS RID | `Portable` |
+| Windows TFM, no RID, building on Linux/macOS | `Portable` |
+| Plain `net10.0` TFM | `Portable` |
+| Windows host, Windows TFM, `UseWPF=true`, design-time build | `WindowsWpf`, including when Portable was requested |
+
+Set `-p:RPFBackend=Portable` to use RPF on Windows or `-p:RPFBackend=WindowsWpf` to explicitly choose native WPF. Native WPF requires a Windows TFM and runs on Windows. Selecting it does not make it executable on Linux/macOS. Backend names are case-sensitive in the SDK validation.
+
+| Deployment target | RID | Usual UI backend |
+| --- | --- | --- |
+| Windows x64 / Arm64 | `win-x64` / `win-arm64` | Microsoft WPF; Portable is optional |
+| Linux x64 / Arm64 | `linux-x64` / `linux-arm64` | Portable |
+| macOS Intel / Apple Silicon | `osx-x64` / `osx-arm64` | Portable |
+
+These are the six packaged native asset targets. Runtime tests on hosted runners validate those runner architectures; asset packaging alone does not establish execution on every architecture. Publish for one RID per distribution and test that distribution on its target OS. Native compilation for another RID also requires its toolchain; passing a RID is not a universal cross-compiler.
+
+Visual Studio on Windows retains the Microsoft WPF designer for Windows-targeted projects. Visual Studio 2026 was checked with the window and reusable UserControl fixtures. Open `samples/RPF.Samples.slnx` after packaging. Linux/macOS developers can build and run with VS Code, Rider or another editor. Build once to generate XAML members for subsequent code completion. The repository supplies [Rider and VS Code portable preview plugins](designers-and-mobile.md). Their rendering covers the portable subset; preview updates are separate from application hot reload, which is not established here.
+
+## Target frameworks and multiple TFMs
+
+Runtime packages include `net8.0`, `net9.0`, `net10.0` and `net11.0` assets. `RPF.Reactive` additionally includes the matching Windows TFMs for Microsoft WPF applications. The XAML compiler and SDK build-time tools remain `net10.0`: the compiler host requirement and application runtime TFM are separate choices. .NET 11 uses the pinned release-candidate SDK until a stable release is adopted. The reactive dependency graph does not provide a .NET Standard target; these packages require .NET 8 or newer.
+
+Precompiled third-party assemblies retain their original minimum .NET runtime. RPF cannot make an unchanged .NET 10 binary run on .NET 8; rebuild available source for the lower target. Binary fixture tests preserve their original .NET 10 assemblies and run on .NET 10 and 11.
+
+For portable WPF compatibility, `UseWPF=true` remains the opt-in in the source project. The SDK records it, disables the Microsoft WPF compiler, strips the `-windows` suffix (including its OS version), clears Windows platform properties and removes Windows Desktop framework references. Thus `net10.0-windows` becomes an effective `net10.0` build when Portable is selected.
+
+MSBuild `TargetFrameworks` is available, but **do not treat `net10.0;net10.0-windows` as two distinct portable builds**. Both normalize to `net10.0`; the default generated-XAML directory also uses that effective TFM. Avoid normalized duplicates and shared output directories. To select the managed target for each backend, use mutually exclusive conditions:
+
+```xml
+<Project Sdk="RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework />
+    <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+  </PropertyGroup>
+</Project>
+```
+
+```text
+dotnet build MyApp.csproj -c Release -p:RPFBackend=WindowsWpf
+dotnet build MyApp.csproj -c Release -p:RPFBackend=Portable
+```
+
+For a Windows build and a portable build from a genuinely multi-targeted project, select one original TFM per command:
+
+```xml
+<PropertyGroup>
+  <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>
+  <UseWPF>true</UseWPF>
+</PropertyGroup>
+```
+
+```text
+dotnet build MyApp.csproj -c Release -f net10.0-windows -p:RPFBackend=WindowsWpf
+dotnet build MyApp.csproj -c Release -f net10.0 -p:RPFBackend=Portable
+```
+
+An unqualified all-TFM portable build can normalize both entries to the same target; use the explicit commands above. Do not run builds with the same effective TFM concurrently against shared `obj`/generated files. If your solution already sets `TargetFramework` in `Directory.Build.props`, remove or condition that single-TFM setting when introducing `TargetFrameworks`. Conditional source/items are evaluated during the SDK's normalization, so validate conditions that depend on the original Windows suffix. For six OS distributions of the same .NET 10 app, publish six RIDs rather than inventing six TFMs.

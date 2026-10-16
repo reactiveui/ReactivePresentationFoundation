@@ -1,6 +1,8 @@
 # RPF plugins
 
 - **VS Code**: [RPF.VSCode](RPF.VSCode) — XAML editor + live preview for WPF and RPF projects, reusing the same designer host as Rider.
+
+CI packages both plugins with canonical RPF icons and the release version. Rider uses a native ZIP signature; VS Code includes detached Certum author provenance sidecars, which do not grant Microsoft Marketplace trust. See [release signatures and verification](Signing/README.md).
 - **Rider**: described below.
 
 ## RPF XAML Designer for JetBrains Rider
@@ -33,7 +35,7 @@ A Visual Studio style split code/design editor for RPF XAML that runs on **Windo
 
 ### Requirements
 
-- Rider 2025.2 or newer (built against 2026.2), .NET 10 runtime or newer on the machine.
+- Rider 2025.2 or newer (built against 2026.2), with the .NET 10 runtime on the machine. A later runtime alone does not satisfy the bundled host's .NET 10 requirement. The minimum IDE version is a metadata target; verify the plugin on the Rider version you deploy.
 - The plugin bundles the host, so no RPF packages need installing for the designer itself.
 
 ### Build

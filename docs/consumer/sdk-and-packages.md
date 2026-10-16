@@ -1,0 +1,54 @@
+# SDK options and package selection
+
+[Consumer documentation](../../README.md) · [Guide index](README.md)
+
+## SDK options and package replacements
+
+These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) and [Sdk.targets](../../src/RPF.Sdk/Sdk/Sdk.targets). Set properties in the project or pass `-p:Name=Value`.
+
+| Option | Default / accepted values | Purpose |
+| --- | --- | --- |
+| `UseWPF` | Preserve the application's `true` setting | Enables WPF compatibility, XAML generation and automatic UI package references |
+| `RPFBackend` | Automatic; `WindowsWpf` or `Portable` | Selects backend; Windows WPF design-time selection can override the effective backend |
+| `RPFVersion` | Version embedded by the packed SDK | Runtime dependency version override; normally leave it aligned with the SDK package |
+| `RPFIncludeNativeGeometry` | Not enabled; `true` opts in | Adds `RPF.Native` to portable executable projects; the window bridge remains part of the default graph |
+| `RPFEnableWebBrowser` | `true`; `false` opts out for portable executables | Adds the lazy default `RPF.Browser.Servo` provider; external engine deployment remains separate |
+| `RPFEnableMedia` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Media.Rust` provider |
+| `RPFEnableViewport3D` | `true` for portable executables; `false` opts out | Adds the lazy default `RPF.Viewport.Rust` provider |
+| `RPFOptionalNativeAssetsRoot` | Unset | Explicit reviewed media/viewport engine root with direct RID subdirectories |
+| `RPFOptionalNativeNoticesRoot` | Required with an optional engine root | Configuration-specific notices and provenance copied under `licenses/optional-native` |
+| `RPFOptionalNativeDependency` item | None | Explicit additional native dependencies for the selected payload |
+| `RPFIncludeNativeDebugSymbols` | Not enabled; `true` retains them | Keeps native PDBs during portable Release publish |
+| `RPFCompilerPath` | SDK `tools/net10.0/RPF.Xaml.Compiler.dll` | Advanced replacement compiler path; missing compiler is `RPF0005` |
+| `RPFGeneratedDirectory` | `$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)` | Advanced generated C# directory override; isolate concurrent builds |
+| `TargetFramework` / `TargetFrameworks` | Application-defined .NET 8–11 target(s) | Managed targets; Windows suffix is stripped on portable WPF builds |
+| `RuntimeIdentifier` | Unset for host builds | Selects deployment OS/architecture and contributes to automatic backend selection |
+| `RuntimeIdentifiers` | Standard optional restore list | Lists possible RIDs for restore; plural does not select a backend or publish every RID |
+| `ManagePackageVersionsCentrally` | Standard MSBuild/NuGet setting | Automatic RPF references use `VersionOverride` under central package management |
+| `RPFWindowsPackageReference` item | None | Additional PackageReferences for the native backend |
+| `RPFPortablePackageReference` item | None | Additional PackageReferences for the portable backend |
+| `RPF_FONT_PATH` environment variable | Discovered installed font | Portable font file selection; not an MSBuild property |
+
+`RPFEffectiveBackend`, `RPFPortableWpf`, `RPFOriginalTargetFramework`, `RPFWindowsTarget` and `RPFGeneratedFullPath` are computed implementation properties, not independent backend switches. `EnableWindowsTargeting=true` is set by SDK props so Windows-targeted project evaluation can occur on other hosts.
+
+Backend-specific compatible packages can be selected while keeping application source unchanged:
+
+```xml
+<ItemGroup>
+  <RPFWindowsPackageReference Include="Vendor.WindowsControls" Version="1.0.0" />
+  <RPFPortablePackageReference Include="Vendor.PortableControls" Version="1.0.0" />
+</ItemGroup>
+```
+
+The vendor names are illustrative, not packages provided by RPF. Supply real compatible replacements and ensure their APIs match your application. These items add selected references; they do not remove an unconditional `PackageReference`. Remove or condition the original Windows-only reference. Item metadata is preserved, including `VersionOverride` for central package management.
+
+| Project/backend | Packages automatically added when `UseWPF=true` |
+| --- | --- |
+| Native Windows app/library | `RPF.Reactive` alongside Microsoft WPF |
+| Portable app/library | `RPF.PresentationFramework`, `RPF.Reactive`, `RPF.System.Xaml`, `RPF.WindowsBase.Facade` |
+| Portable `Exe` / `WinExe`, additionally | `RPF.Wpf.Skia`, `RPF.Platform.Rust`, `RPF.Wpf.Compatibility`, `RPF.Baml`; `RPF.Browser.Servo`, `RPF.Media.Rust` and `RPF.Viewport.Rust` unless opted out; `RPF.Native` only when opted in |
+
+Portable executable defaults use atomic registration, preserve caller-owned providers, and retire only their own instances through the actual generated application lifecycle. Strict managed validation passed 4,350 tests across 18 project/framework pairs. Local inspection also passed all seventeen .NET 10 package contracts at the explicit expected MinVer version `0.1.0-preview.0.127`; optional media/viewport packages remain managed-only. This is separate from the full four-TFM/six-RID release gate. Selected Linux native generated-entry-point fixtures passed rendering, constructor-failure cleanup and close-callback-failure cleanup with real window/media/viewport providers. See [desktop SDK provider setup](../desktop-media-viewport-sdk.md) and its [validation record](../validation/media-viewport-sdk/README.md) for source identities, independent held-frame retirement and the Cancel-status limitation. These checks do not establish full WPF parity, a new native payload publication, Windows/macOS execution, physical audio, hardware performance or all decoder/audio worker retirement.
+
+
+Rendering and platform services use composition; WPF-shaped public types retain the inheritance needed for API compatibility. [Architecture](../architecture-and-compatibility.md#composition) lists the responsibilities of each package. Without `UseWPF=true`, the SDK does not automatically supply the WPF compatibility graph; reference the desired core/headless packages explicitly, as [ReactiveFrame.csproj](../../samples/ReactiveFrame/ReactiveFrame.csproj) does.

@@ -37,8 +37,9 @@ public sealed partial class ContentLayoutDispatchTests
         var geometry = owner.DesiredSize == CustomSize && owner.RenderSize == CustomSize;
         Layout(owner);
         var cached = hooks.Measures == counts.Measures && hooks.Arranges == counts.Arranges;
+        var settled = geometry && cached && owner.IsMeasureValid && owner.IsArrangeValid;
         await Assert.That(counts).IsEqualTo((1, 1));
-        await Assert.That(geometry && cached && owner.IsMeasureValid && owner.IsArrangeValid).IsTrue();
+        await Assert.That(settled).IsTrue();
     }
 
     /// <summary>Calling the Control-owned base hook reaches direct content once and retains cache/ownership.</summary>
@@ -136,8 +137,9 @@ public sealed partial class ContentLayoutDispatchTests
         var counts = (owner.Hooks.Measures, owner.Hooks.Arranges, winner.Measures, winner.Arranges);
         var expectedChildCalls = forward ? 1 : 0;
         var final = owner.DesiredSize == expectedSize && IsCurrentUndetached(owner, winner) && HasValidLayout(owner);
+        var settled = first && final && owner.Hooks.FactoryCalls == 0;
         await Assert.That(counts).IsEqualTo((RecoveryMeasures, 1, expectedChildCalls, expectedChildCalls));
-        await Assert.That(first && final && owner.Hooks.FactoryCalls == 0).IsTrue();
+        await Assert.That(settled).IsTrue();
     }
 
     /// <summary>Template replacement inside the override runs only the current template factory.</summary>
@@ -161,8 +163,9 @@ public sealed partial class ContentLayoutDispatchTests
         Layout(owner);
         var current = ReferenceEquals(owner.AppliedRoot, winner) && ReferenceEquals(winner.VisualParent, owner) && obsolete.VisualParent is null;
         var counts = (obsoleteCalls, owner.Hooks.FactoryCalls, owner.Hooks.Measures, owner.Hooks.Arranges);
+        var settled = current && owner.IsMeasureValid && owner.IsArrangeValid;
         await Assert.That(counts).IsEqualTo((0, 1, RecoveryMeasures, 1));
-        await Assert.That(current && owner.IsMeasureValid && owner.IsArrangeValid).IsTrue();
+        await Assert.That(settled).IsTrue();
     }
 
     /// <summary>A deliberate notification override does not acquire an invisible layout cleanup prefix.</summary>
@@ -181,8 +184,9 @@ public sealed partial class ContentLayoutDispatchTests
         Layout(owner);
         var retained = attachedAtEntry && Owns(owner, child) && child.Detaches == 0 && child.Measures == 0 && child.Arranges == 0;
         var counts = (owner.Hooks.Measures, owner.Hooks.Arranges, owner.Hooks.FactoryCalls);
+        var settled = retained && owner.DesiredSize == CustomSize && owner.RenderSize == CustomSize;
         await Assert.That(counts).IsEqualTo((1, 1, 0));
-        await Assert.That(retained && owner.DesiredSize == CustomSize && owner.RenderSize == CustomSize).IsTrue();
+        await Assert.That(settled).IsTrue();
     }
 
     /// <summary>A superseded cleanup request preserves accepted nested content and returns content units exactly once.</summary>

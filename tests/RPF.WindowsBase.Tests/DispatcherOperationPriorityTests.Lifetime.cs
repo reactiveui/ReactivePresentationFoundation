@@ -7,10 +7,11 @@ namespace RPF.WindowsBase.Tests;
 public sealed partial class DispatcherOperationPriorityTests
 {
     /// <summary>Retired owners collect while a diagnostically witnessed cleared rental remains rooted on net8.</summary>
-    /// <returns>The assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task RetiredReprioritizedOwnersCollectWhileTheirThreadRemainsAlive()
     {
+        List<(bool Condition, string Message)> observations = [];
         var ready = new ManualResetEventSlim();
         var release = new ManualResetEventSlim();
         PriorityLifeState? state = null;
@@ -38,19 +39,22 @@ public sealed partial class DispatcherOperationPriorityTests
         var joined = false;
         try
         {
-            await Assert.That(ready.Wait(TimeSpan.FromSeconds(TimeoutSeconds))).IsTrue();
-            await Assert.That(failure).IsNull();
-            await Assert.That(state).IsNotNull();
-            CollectPriorityOwners();
-            await Assert.That(PriorityOwnersAlive(state!)).IsEqualTo((true, true));
-            state!.Positive = null;
-            for (var index = 0; index < CollectionAttempts && PriorityOwnersAlive(state) != (false, false); index++)
+            observations.Add((ready.Wait(TimeSpan.FromSeconds(TimeoutSeconds)), "ready.Wait(TimeSpan.FromSeconds(TimeoutSeconds)) IsTrue "));
+            observations.Add((failure is null, "failure IsNull "));
+            observations.Add((state is not null, "state IsNotNull "));
+            if (state is not null)
             {
                 CollectPriorityOwners();
-            }
+                observations.Add((PriorityOwnersAlive(state) == (true, true), "PriorityOwnersAlive(state) IsEqualTo (true, true)"));
+                state.Positive = null;
+                for (var index = 0; index < CollectionAttempts && PriorityOwnersAlive(state) != (false, false); index++)
+                {
+                    CollectPriorityOwners();
+                }
 
-            await Assert.That(worker.IsAlive).IsTrue();
-            await Assert.That(PriorityOwnersAlive(state)).IsEqualTo((false, false));
+                observations.Add((worker.IsAlive, "worker.IsAlive IsTrue "));
+                observations.Add((PriorityOwnersAlive(state) == (false, false), "PriorityOwnersAlive(state) IsEqualTo (false, false)"));
+            }
         }
         finally
         {
@@ -63,8 +67,20 @@ public sealed partial class DispatcherOperationPriorityTests
             }
         }
 
-        await Assert.That(joined).IsTrue();
-        await Assert.That(failure).IsNull();
+        observations.Add((joined, "joined IsTrue "));
+        observations.Add((failure is null, "failure IsNull "));
+        await AssertPriorityLifetimeObservations(observations);
+    }
+
+    /// <summary>Checks the completed synchronous lifetime observations.</summary>
+    /// <param name="observations">The captured conditions and their original messages.</param>
+    /// <returns>The completed assertions.</returns>
+    private static async Task AssertPriorityLifetimeObservations(List<(bool Condition, string Message)> observations)
+    {
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>Returns only weak observations, an explicit positive root and optional rental.</summary>

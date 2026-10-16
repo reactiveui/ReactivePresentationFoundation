@@ -7,10 +7,11 @@ namespace RPF.WindowsBase.Tests;
 public sealed partial class DispatcherOperationPriorityTests
 {
     /// <summary>Foreign token cancellation competes with real heap changes without callback resurrection.</summary>
-    /// <returns>The assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task ForeignCancellationAndRepeatedSettersHaveOneTerminalWinner()
     {
+        List<(bool Condition, string Message)> observations = [];
         for (var attempt = 0; attempt < RaceCount; attempt++)
         {
             var dispatcher = new Dispatcher();
@@ -42,33 +43,43 @@ public sealed partial class DispatcherOperationPriorityTests
                 operation.Priority = index % PriorityCycle == 0 ? DispatcherPriority.Send : DispatcherPriority.Inactive;
             }
 
-            await Assert.That(worker.Join(TimeSpan.FromSeconds(TimeoutSeconds))).IsTrue();
-            await Assert.That(failure).IsNull();
+            observations.Add((worker.Join(TimeSpan.FromSeconds(TimeoutSeconds)), "worker.Join(TimeSpan.FromSeconds(TimeoutSeconds)) IsTrue "));
+            observations.Add((failure is null, "failure IsNull "));
             var terminalPriority = operation.Priority;
             operation.Priority = DispatcherPriority.Normal;
             dispatcher.Pump();
-            await Assert.That(operation.Status).IsEqualTo(DispatcherOperationStatus.Aborted);
-            await Assert.That(operation.Priority).IsEqualTo(terminalPriority);
-            await Assert.That(operation.Task.IsCanceled).IsTrue();
-            await Assert.That(calls).IsEqualTo(0);
-            await Assert.That(Ready(dispatcher).Count).IsEqualTo(0);
+            observations.Add((operation.Status == DispatcherOperationStatus.Aborted, "operation.Status IsEqualTo DispatcherOperationStatus.Aborted"));
+            observations.Add((operation.Priority == terminalPriority, "operation.Priority IsEqualTo terminalPriority"));
+            observations.Add((operation.Task.IsCanceled, "operation.Task.IsCanceled IsTrue "));
+            observations.Add((calls == 0, "calls IsEqualTo 0"));
+            observations.Add((Ready(dispatcher).Count == 0, "Ready(dispatcher).Count IsEqualTo 0"));
+        }
+
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
         }
     }
 
     /// <summary>Aborted subscribers run after the new claim gate and may post from another thread.</summary>
-    /// <returns>The assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task AbortedSubscriberDoesNotInheritTheNewClaimGate()
     {
+        List<(bool Condition, string Message)> observations = [];
         var dispatcher = new Dispatcher();
         var operation = dispatcher.InvokeAsync(static () => { }, DispatcherPriority.Inactive);
         var accessible = false;
         operation.Aborted += (_, _) => accessible = CanPostFromWorker(dispatcher);
         var aborted = operation.Abort();
         dispatcher.Pump();
-        await Assert.That(aborted).IsTrue();
-        await Assert.That(accessible).IsTrue();
-        await Assert.That(operation.Status).IsEqualTo(DispatcherOperationStatus.Aborted);
+        observations.Add((aborted, "aborted IsTrue "));
+        observations.Add((accessible, "accessible IsTrue "));
+        observations.Add((operation.Status == DispatcherOperationStatus.Aborted, "operation.Status IsEqualTo DispatcherOperationStatus.Aborted"));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>Uses a bounded foreign post to detect an unexpectedly held queue gate.</summary>

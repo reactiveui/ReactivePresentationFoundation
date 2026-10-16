@@ -2,7 +2,7 @@
 
 A XAML editor with a **live rendered preview**, outline, toolbox and property inspector for **WPF** and **Reactive Presentation Foundation (RPF)** projects. Runs on **Windows, Linux and macOS** (x64 and arm64).
 
-It reuses [RPF.Designer.Host](../RPF.Designer.Host), the same engine as the [Rider plugin](../RPF.Rider): the document is compiled with the real `RPF.Xaml.Compiler`, instantiated and rendered with `RPF.Wpf.Skia`. Because RPF is WPF-compatible, ordinary WPF XAML renders through the same pipeline; the badge in the toolbar shows whether the nearest project is **RPF** (`RPF.Sdk` / `RPF.*` packages) or **WPF** (`UseWPF`). The preview is RPF's portable Skia rendering, not Microsoft WPF, so fonts and some control glyphs differ slightly from Visual Studio's designer.
+It reuses [RPF.Designer.Host](https://github.com/ChrisPulman/ReactivePresentationFoundation/tree/main/Plugins/RPF.Designer.Host), the same engine as the [Rider plugin](https://github.com/ChrisPulman/ReactivePresentationFoundation/tree/main/Plugins/RPF.Rider): the document is compiled with the real `RPF.Xaml.Compiler`, instantiated and rendered with `RPF.Wpf.Skia`. Supported WPF XAML renders through the same pipeline; the badge in the toolbar shows whether the nearest project is **RPF** (`RPF.Sdk` / `RPF.*` packages) or **WPF** (`UseWPF`). The preview is RPF's portable Skia rendering, so fonts and some control glyphs differ from Visual Studio's designer.
 
 ## Use
 
@@ -18,7 +18,7 @@ Open a `.xaml` file, then run **RPF: Open XAML Preview to the Side** (editor tit
 ## Requirements
 
 - VS Code 1.90 or newer.
-- A **.NET 10 (or newer) runtime** on the machine (`dotnet` on `PATH`, `DOTNET_ROOT`, or `rpf.designer.dotnetPath`).
+- The **.NET 10 runtime** on the machine (`dotnet` on `PATH`, `DOTNET_ROOT`, or `rpf.designer.dotnetPath`). A later runtime alone does not satisfy the bundled host's .NET 10 requirement.
 
 ## Settings
 
@@ -36,7 +36,7 @@ Open a `.xaml` file, then run **RPF: Open XAML Preview to the Side** (editor tit
 
 ```text
 cd Plugins/RPF.VSCode
-npm install
+npm ci
 npm run host        # dotnet publish of RPF.Designer.Host into ./host (needs the repo's .NET SDK)
 npm run compile
 npm test            # scanner/edit unit tests + a real render through the host (skipped without dotnet)

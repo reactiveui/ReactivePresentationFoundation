@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 
 namespace RPF.WindowsBase.Tests;
 
@@ -22,10 +21,11 @@ public sealed partial class CurrentChangingEventArgsTests
     private static readonly int[] ExpectedFailureOrder = [FirstHandler, SecondHandler];
 
     /// <summary>The typed delegate passes the original sender and mutable event to a consumer.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task DelegatePreservesSenderAndEventIdentity()
+    public async Task DelegatePreservesSenderAndEventIdentity()
     {
+        List<(bool Condition, string Message)> observations = [];
         var publisher = new EventSource();
         var value = new CurrentChangingEventArgs();
         var observed = false;
@@ -35,30 +35,37 @@ public sealed partial class CurrentChangingEventArgsTests
             e.Cancel = true;
         };
         publisher.Publish(value);
-        Require(observed && value.Cancel, "The handler receives and changes the original event instance.");
-        return Task.CompletedTask;
+        observations.Add((observed && value.Cancel, "The handler receives and changes the original event instance."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>The canonical oblivious delegate signature accepts null boundary values.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    [SuppressMessage("Style", "SST2228", Justification = "The canonical typed delegate invocation, including null boundary values, is the contract under test.")]
-    public Task DelegateAcceptsNullSenderAndArguments()
+    public async Task DelegateAcceptsNullSenderAndArguments()
     {
+        List<(bool Condition, string Message)> observations = [];
         object? sender = null;
         CurrentChangingEventArgs? args = null;
         var observed = false;
         CurrentChangingEventHandler handler = (actualSender, e) => observed = actualSender is null && e is null;
-        handler(sender: sender, e: args);
-        Require(observed, "The delegate forwards null values without an invented guard.");
-        return Task.CompletedTask;
+        InvokeCanonicalHandler(handler, sender, args);
+        observations.Add((observed, "The delegate forwards null values without an invented guard."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>Multicast dispatch retains prior cancellation and propagates the original failure.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task MulticastStopsAtOriginalFailure()
+    public async Task MulticastStopsAtOriginalFailure()
     {
+        List<(bool Condition, string Message)> observations = [];
         var value = new CurrentChangingEventArgs();
         var publisher = new EventSource();
         var original = new InvalidOperationException("handler failure");
@@ -84,21 +91,17 @@ public sealed partial class CurrentChangingEventArgsTests
             observed = error;
         }
 
-        Require(ReferenceEquals(observed, original), "Normal event publication must preserve the original handler exception.");
-        Require(order.SequenceEqual(ExpectedFailureOrder) && value.Cancel, "Later handlers do not run, and prior cancellation remains accepted.");
-        return Task.CompletedTask;
+        observations.Add((ReferenceEquals(observed, original), "Normal event publication must preserve the original handler exception."));
+        observations.Add((order.SequenceEqual(ExpectedFailureOrder) && value.Cancel, "Later handlers do not run, and prior cancellation remains accepted."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
-    /// <summary>A real test publisher uses the canonical event delegate.</summary>
-    private sealed class EventSource
-    {
-        /// <summary>Publishes a prospective current change.</summary>
-        [SuppressMessage("Style", "SST2304", Justification = "This publisher exercises the canonical WPF CurrentChangingEventHandler contract.")]
-        [SuppressMessage("Design", "RCS1159", Justification = "This publisher exercises the canonical WPF CurrentChangingEventHandler contract.")]
-        public event CurrentChangingEventHandler? CurrentChanging;
-
-        /// <summary>Invokes the real delegate with this publisher and the supplied event.</summary>
-        /// <param name="args">The event passed to each handler.</param>
-        public void Publish(CurrentChangingEventArgs args) => CurrentChanging?.Invoke(this, args);
-    }
+    /// <summary>Invokes the exact delegate contract across a typed consumer boundary.</summary>
+    /// <param name="handler">The canonical event delegate.</param>
+    /// <param name="sender">The sender, including a null boundary value.</param>
+    /// <param name="args">The event, including a null boundary value.</param>
+    private static void InvokeCanonicalHandler(CurrentChangingEventHandler handler, object? sender, CurrentChangingEventArgs? args) => handler(sender, args);
 }

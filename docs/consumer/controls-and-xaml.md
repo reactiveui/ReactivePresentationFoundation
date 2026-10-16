@@ -1,0 +1,69 @@
+# Controls, XAML, bindings, resources and templates
+
+[Consumer documentation](../../README.md) · [Guide index](README.md)
+
+## Implemented UI features
+
+The table describes the portable preview. Native Windows builds retain Microsoft WPF's implementation.
+
+| Area | Implemented behavior and examples | Limits/source |
+| --- | --- | --- |
+| Application and XAML | `App.xaml`, `x:Class`, `x:Name`, `InitializeComponent`, `StartupUri`, event hookups, CLR namespace types, generated resource factories | [Compiler](../../src/RPF.Xaml.Compiler/Compiler.cs); portable compilation uses evaluated `Page`/`ApplicationDefinition` items, preserving removals, updates and linked resource paths; see [XAML inputs](../sdk-xaml-inputs.md) |
+| Controls and containers | `Window`, layout panels, `Decorator`, `Border`, text and button controls, content controls, `ItemsControl`, range controls, headered controls, `ComboBox`, `ScrollViewer`, `RichTextBox`, `Image` and `Separator` | Exact [compiler type subset](../../src/RPF.Xaml.Compiler/XamlTypes.cs); ItemsControl is a nonselecting base and does not virtualize; the guarded ProgressBar feature overlay on base commit `f56d8fde` provides partial indeterminate feedback for default horizontal and vertical tracks while preserving `Value`; see the [ProgressBar guide and scoped evidence](../progressbar.md) |
+| Layout and drawing | Measure/arrange, margins, padding, alignment, nested offsets, ordered panel child insertion/replacement, solid colors/brushes, rectangles, text, opacity and reactive `ClipToBounds` | [PresentationFramework](../../src/RPF.PresentationFramework), [Skia renderer](../../src/RPF.Wpf.Skia); invalid child replacements preserve the existing visual; full WPF layout/rendering parity is incomplete |
+| Resources | Element/ancestor/application lookup, merged dictionaries, relative/component dictionary URIs, StaticResource and DynamicResource replacement | [Resource compiler](../../src/RPF.Xaml.Compiler/ResourceEmitter.cs), [CompatibilityControls themes](../../samples/CompatibilityControls/Themes) |
+| Styles | Explicit and implicit styles, WPF-shaped setter collections, automatic sealing, property/data triggers and multi-condition variants | [Setter guide](../style-setters.md); local values outrank template/style layers, not the full WPF precedence model |
+| Templates | ControlTemplate, DataTemplate, TemplateBinding, ContentPresenter, named template trigger targets | [ControlGallery](../../samples/ControlGallery/MainWindow.xaml); no arbitrary markup-extension support |
+| Binding | BindingBase/BindingExpressionBase hierarchy, markup services, DataContext, INPC updates, nested paths, source-object binding, TwoWay, OneWay, OneTime, OneWayToSource, Default; source updates, converters and bounded C# fallback/null/format policies | [Binding](../../src/RPF.PresentationFramework/Binding.cs), [current contract limits](../validation/setbinding-current/README.md), [markup parser](../../src/RPF.Xaml.Compiler/BindingMarkupParser.cs); supported markup options listed below |
+| Collections | Observable item updates, item templates, nested ItemsControl and reusable UserControls | [TaskBoard](../../samples/TaskBoard); filtering is performed by application collections, not WPF CollectionView filtering |
+| Lifetime and layout | Loaded/Unloaded events, multiwindow shutdown policies and ownership, Visibility, content Padding and read-only dependency properties | [OperationsDashboard](../../samples/OperationsDashboard); native ownership/activation and general tunneling routes remain incomplete |
+| Framework initialization | [`ISupportInitialize`, `Initialized`, retained attachment/layout completion and scoped ambient resources](../framework-initialization.md) | Partial portable contract; [guarded managed validation](../validation/framework-initialization/README.md) records 4,902 passing cases, with separately scoped [allocation observations](../framework-initialization-final-allocation.md) and [native clock/CPU raster checks](../validation/framework-initialization/final-native-media/README.md). |
+| Headers and selection | Header templates/selectors/formatting, directional expansion and named radio groups | [Control catalog](../control-compatibility.md); anonymous radio grouping currently uses the visual parent |
+| Lists and tabs | `ListBox`/`ListBoxItem` single, multiple and extended selection; `TabControl`/`TabItem` selected-content presentation, four header placements and keyboard/pointer navigation | [Live dashboard catalog](../../samples/OperationsDashboard) with selection, live item updates, tab content and separator probes; eager containers, no list virtualization/automatic scrolling or tab multirow overflow; [scoped contracts](../control-compatibility.md) |
+| Input | Routed click/checkbox events, pointer hit testing, key events, committed Unicode text, focus traversal, TextBox selection/insertion/deletion | [Input host](../../src/RPF.Platform.Rust/WindowInputDispatcher.cs); incomplete clipboard, undo, wrapping, IME and text-layout parity |
+| Reactive integration | Effective-property streams, portable routed-event streams, core property storage, dispatcher sequencers | [RPF.Reactive](../../src/RPF.Reactive), [RPF.Core](../../src/RPF.Core); preserve UI thread ownership |
+| Headless rendering | Render PNG frames from composable frame rectangles without a window | [ReactiveFrame](../../samples/ReactiveFrame), [rendering notes](../rendering-options.md) |
+| Existing WPF binaries | Isolated loading, compatible identities/type forwarding, supported BAML hydration and connections | [Compatibility architecture](../architecture-and-compatibility.md); fixture coverage, not arbitrary assembly parity |
+
+The XAML compiler also recognizes `Application`, `ResourceDictionary`, `Style`, `Setter` and `DataTemplate`, with specialized handling for trigger/property elements. The larger [WPF control inventory](../wpf-control-compatibility.json) records the upstream surface; listed names alone do not mean the portable engine implements them.
+
+
+
+### Bindings, resources and templates in practice
+
+Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
+
+```xml
+<TextBox Text="{Binding Draft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+<TextBlock Text="{Binding Draft}" />
+```
+
+The portable Binding markup parser accepts `Path` (or a positional path), `Mode`, `UpdateSourceTrigger`, `RelativeSource`, `Converter` and `ConverterParameter`. `UpdateSourceTrigger` supports `Default`, `PropertyChanged`, `LostFocus` and `Explicit`. Relative sources support `Self`, `TemplatedParent`, `PreviousData` and `FindAncestor`, including `AncestorType={x:Type Border}` and `AncestorLevel`; see the [relative-source guide](../relative-source.md). Converters must use `{StaticResource Key}`, and converter parameters are string literals. The C# Binding object additionally exposes `Source`, `ConverterCulture` and the common base `FallbackValue`, `TargetNullValue` and `StringFormat` options; their presence does not imply matching markup options. Unsupported options produce diagnostics.
+
+Use a merged dictionary for shared themes and a component URI for library resources:
+
+```xml
+<ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/CompatibilityControls;component/Themes/Colors.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>
+```
+
+The [gallery XAML](../../samples/ControlGallery/MainWindow.xaml) provides complete implicit/explicit styles, focus triggers, TemplateBinding and a named template target. The [task board](../../samples/TaskBoard) adds converter resources and nested item templates. Prefer these complete source examples when migrating a feature, then verify your application's behavior on each backend.
+
+### Control and event options
+
+StackPanel supports horizontal or vertical orientation. Border supports padding, thickness, solid brushes and uniform corner radii; nonuniform corner radii throw rather than silently matching WPF. TextBox exposes `Text`, `IsReadOnly`, `AcceptsReturn`, `AcceptsTab`, `MaxLength`, `CharacterCasing`, caret/selection offsets and selected text. [CharacterCasing](../textbox-character-casing.md) applies Normal, Lower or Upper to committed user input while preserving programmatic text. CheckBox supports checked, unchecked and indeterminate state. Common supported scalar attributes include width/height, margin, alignment, font size, opacity and enabled state; these are a subset of the WPF property surface.
+
+The portable attribute compiler recognizes event hookups for `Click`, `KeyDown`, `KeyUp`, `TextInput`, `TextChanged`, `LostFocus`, `GotFocus`, `Checked`, `Unchecked` and `Indeterminate`. Event declarations preserve WPF names and delegate contracts where implemented; that does not mean every native WPF event has portable input behavior. See [attribute/event support](../../src/RPF.Xaml.Compiler/AttributeEmitter.cs) and the individual [control implementations](../../src/RPF.PresentationFramework).
+
+### Text and fonts
+
+Portable rendering uses CPU Skia frames with bounded, grapheme-aware font fallback shared by measurement and drawing. On Ubuntu, install `fonts-dejavu-core` and `fonts-dejavu-extra` for regular, bold, italic and bold-italic text, plus the Noto fallback fonts described in [text and documents](text-and-documents.md). Set the matching `RPF_FONT_*_PATH` variables when supplying font files directly. Characters absent from the installed fonts can still display missing-glyph boxes. Complete Unicode coverage and WPF text-metric parity remain further work.
+
+## Runtime binding and compiled XAML
+
+Portable XAML is compiled into generated C# initialization code. A `{Binding ...}` expression still creates a runtime binding with source subscriptions and property transfer; this does not provide typed compiled bindings. `x:Bind`/`x:DataType` compiled binding syntax is not supplied. Use supported ordinary bindings and converters, or implement explicit typed application code where needed.
+
+For shared themes, retain WPF resource keys and component URIs; for custom controls, see [Control layout overrides](../control-layout-dispatch.md), [Decorator content](../decorator-content.md), [logical content ownership](../content-logical-ownership.md), [style setters](../style-setters.md), [template parents](../templated-parent.md) and [resource hooks](../resource-dictionary-value-hooks.md). [Scoped compatibility evidence](compatibility-evidence.md) maps the remaining property, markup, event and lifetime contracts without implying full WPF parity.

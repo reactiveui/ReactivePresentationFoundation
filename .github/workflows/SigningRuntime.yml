@@ -9,6 +9,9 @@ on:
       - .github/workflows/SigningRuntime.yml
       - .github/workflows/BuildDeploy.yml
       - tools/Release.cs
+      - tools/PluginRelease*.cs
+      - Plugins/Signing/**
+      - Plugins/RPF.VSCode/package-lock.json
   pull_request:
     paths:
       - .github/actions/setup-signing-runtime/**
@@ -16,6 +19,9 @@ on:
       - .github/workflows/SigningRuntime.yml
       - .github/workflows/BuildDeploy.yml
       - tools/Release.cs
+      - tools/PluginRelease*.cs
+      - Plugins/Signing/**
+      - Plugins/RPF.VSCode/package-lock.json
 
 permissions:
   contents: read
@@ -34,6 +40,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y osslsigncode
       - name: Build release helper without credentials
         run: dotnet build tools/Release.cs
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install locked VSCE manifest generator
+        working-directory: Plugins/RPF.VSCode
+        run: npm ci
+      - uses: actions/setup-java@v6.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check IDE signatures and tamper rejection with an ephemeral certificate
+        run: dotnet run tools/PluginRelease.cs -- self-test artifacts/plugin-signing-fixture 0.1.0
 
   signing-runtime:
     runs-on: ubuntu-24.04

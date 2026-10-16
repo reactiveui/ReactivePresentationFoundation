@@ -82,17 +82,54 @@ public sealed partial class DispatcherOperationPriorityTests
         internal void Advance(long ticks) => Interlocked.Add(ref _ticks, ticks);
     }
 
-    /// <summary>Rejects any accidental use of application equality or hashing.</summary>
+    /// <summary>Records application equality and hashing while preserving reference identity.</summary>
     /// <param name="dispatcher">The actual owner.</param>
-    private sealed class HostileOperation(Dispatcher dispatcher)
+    private sealed class EqualityTrackingOperation(Dispatcher dispatcher)
         : DispatcherOperation(dispatcher, static () => { }, DispatcherPriority.Normal, false)
     {
-        /// <inheritdoc/>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1485", Justification = "A hostile equality callback proves queue matching uses reference identity.")]
-        public override bool Equals(object? obj) => throw new InvalidOperationException("Application equality was invoked.");
+        /// <summary>Records diagnostics independently from the immutable hash identity.</summary>
+        private readonly EqualityObservations _observations = new();
+
+        /// <summary>Gets the number of application equality calls.</summary>
+        internal int EqualityCalls => _observations.EqualityCalls;
+
+        /// <summary>Gets the number of application hashing calls.</summary>
+        internal int HashCalls => _observations.HashCalls;
 
         /// <inheritdoc/>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleSharp", "SST1485", Justification = "A hostile hash callback proves queue matching never uses application hashing.")]
-        public override int GetHashCode() => throw new InvalidOperationException("Application hashing was invoked.");
+        public override bool Equals(object? obj)
+        {
+            _observations.RecordEquality();
+            return ReferenceEquals(this, obj);
+        }
+
+        /// <inheritdoc/>
+        public override int GetHashCode()
+        {
+            _observations.RecordHash();
+            return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+        }
+    }
+
+    /// <summary>Observes callbacks without contributing to the operation's equality or hash.</summary>
+    private sealed class EqualityObservations
+    {
+        /// <summary>Counts equality calls.</summary>
+        private int _equalityCalls;
+
+        /// <summary>Counts hash calls.</summary>
+        private int _hashCalls;
+
+        /// <summary>Gets the equality call count.</summary>
+        internal int EqualityCalls => Volatile.Read(ref _equalityCalls);
+
+        /// <summary>Gets the hash call count.</summary>
+        internal int HashCalls => Volatile.Read(ref _hashCalls);
+
+        /// <summary>Records an equality call.</summary>
+        internal void RecordEquality() => _ = Interlocked.Increment(ref _equalityCalls);
+
+        /// <summary>Records a hash call.</summary>
+        internal void RecordHash() => _ = Interlocked.Increment(ref _hashCalls);
     }
 }

@@ -1,10 +1,6 @@
-// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
-// Chris Pulman and contributors licenses this file to you under the MIT license.
-// See the LICENSE file in the project root for full license information.
-using System.Diagnostics.CodeAnalysis;
-
-namespace System.ComponentModel;
-
+// First-party current-item cancellation declarations.
+namespace System.ComponentModel
+{
 /// <summary>Provides the cancellation state for an impending current-item change.</summary>
 public class CurrentChangingEventArgs : EventArgs
 {
@@ -26,7 +22,6 @@ public class CurrentChangingEventArgs : EventArgs
 
     /// <summary>Gets or sets whether the current-item change should be canceled.</summary>
     /// <exception cref="InvalidOperationException">Cancellation is requested for a noncancelable change.</exception>
-    [SuppressMessage("Style", "SST2200", Justification = "Preserves the canonical manual accessors and two-field storage without synthesized accessor attributes.")]
     public bool Cancel
     {
         get => _cancel;
@@ -43,4 +38,12 @@ public class CurrentChangingEventArgs : EventArgs
 
     /// <summary>Gets whether this current-item change can be canceled.</summary>
     public bool IsCancelable => _isCancelable;
+}
+
+/// <summary>Handles an impending current-item change.</summary>
+/// <param name="sender">The object publishing the change.</param>
+/// <param name="e">The cancellation state for the change.</param>
+#nullable disable annotations
+public delegate void CurrentChangingEventHandler(object sender, CurrentChangingEventArgs e);
+#nullable restore annotations
 }

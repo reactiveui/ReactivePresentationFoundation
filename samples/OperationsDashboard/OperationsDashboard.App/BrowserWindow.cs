@@ -4,6 +4,12 @@ namespace OperationsDashboard.App;
 public sealed class BrowserWindow : Window
 {
     private readonly List<BrowserPane> _panes = [];
+#if RPF_PORTABLE_PROBE
+    private readonly Dictionary<BrowserPane, Window> _popupWindows = [];
+    private readonly Dictionary<BrowserPane, TabItem> _popupTabs = [];
+    private readonly System.Windows.Threading.DispatcherTimer _popupTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private int _popupNumber;
+#endif
 
     /// <summary>Initializes the browser demonstration.</summary>
     public BrowserWindow()
@@ -41,6 +47,18 @@ public sealed class BrowserWindow : Window
         Grid.SetRow(BrowserTabs, 2);
         layout.Children.Add(BrowserTabs);
         Content = layout;
+#if RPF_PORTABLE_PROBE
+        _popupTimer.Tick += PollBrowserPopups;
+        Loaded += (_, _) => _popupTimer.Start();
+        Closed += (_, _) =>
+        {
+            _popupTimer.Stop();
+            foreach (var popup in _popupWindows.Values.ToArray()) popup.Close();
+            _popupWindows.Clear();
+            foreach (var pane in _popupTabs.Keys) pane.Browser.Dispose();
+            _popupTabs.Clear();
+        };
+#endif
     }
 
     /// <summary>Gets the left independent pane.</summary>
@@ -52,7 +70,7 @@ public sealed class BrowserWindow : Window
     /// <summary>Gets the retained browser tabs.</summary>
     public TabControl BrowserTabs { get; }
 
-    /// <summary>Gets all five independent browser panes.</summary>
+    /// <summary>Gets the independent browser panes and adopted child views.</summary>
     public IReadOnlyList<BrowserPane> BrowserPanes => _panes;
 
     private BrowserPane AddPane(string name, string title)
@@ -61,6 +79,48 @@ public sealed class BrowserWindow : Window
         _panes.Add(pane);
         return pane;
     }
+
+#if RPF_PORTABLE_PROBE
+    private void PollBrowserPopups(object? sender, EventArgs args)
+    {
+        foreach (var pane in _panes.ToArray())
+        {
+            if (!pane.PopupPolicyEnabled) continue;
+            if (RPF.Presentation.WebBrowserPopupExtensions.GetBrowserClosedState(pane.Browser))
+            {
+                if (_popupWindows.Remove(pane, out var window)) window.Close();
+                if (_popupTabs.Remove(pane, out var tab))
+                {
+                    BrowserTabs.Items.Remove(tab);
+                    pane.Browser.Dispose();
+                }
+                _panes.Remove(pane);
+                continue;
+            }
+
+            if (RPF.Presentation.WebBrowserPopupExtensions.TryTakeBrowserPopup(pane.Browser, 900, 600, out var child))
+            {
+                var number = (++_popupNumber).ToString(CultureInfo.InvariantCulture);
+                var popupPane = new BrowserPane("PopupBrowser" + number, "Adopted popup " + number, child);
+                _panes.Add(popupPane);
+                if (pane.PopupsInTab)
+                {
+                    var tab = new TabItem { Header = "Popup " + number, Content = popupPane.View };
+                    _popupTabs.Add(popupPane, tab);
+                    BrowserTabs.Items.Add(tab);
+                    BrowserTabs.SelectedIndex = BrowserTabs.Items.Count - 1;
+                }
+                else
+                {
+                    var window = new Window { Title = "Browser popup " + number, Width = 960, Height = 720, Owner = this, Content = popupPane.View };
+                    _popupWindows.Add(popupPane, window);
+                    window.Closed += (_, _) => { _popupWindows.Remove(popupPane); _panes.Remove(popupPane); };
+                    window.Show();
+                }
+            }
+        }
+    }
+#endif
 }
 
 /// <summary>Composes browser navigation controls with one independently owned document.</summary>
@@ -71,15 +131,44 @@ public sealed class BrowserPane
     private const string Fixture = """
         <!doctype html><html><head><meta charset="utf-8"><title>Local browser fixture</title>
         <style>body{font:18px sans-serif;background:#e6f2ff;color:#14243c;padding:100px 24px 24px}button,input{font:inherit;padding:10px}#counter{font-size:36px}</style>
-        <script>var counter=0;function incrementCounter(){counter++;document.getElementById('counter').textContent=counter;return counter;}function readCounter(){return counter;}window.addEventListener('load',function(){document.getElementById('event').textContent='Window load event received';});</script>
-        </head><body><h2>Independent local document</h2><p id="event">Waiting for window load</p><p>DOM counter: <span id="counter">0</span></p><button onclick="incrementCounter()">Increment in page</button><p><input placeholder="Type here to test browser input"></p><p>Use the C# counter button, then switch tabs and return. Each document keeps its own counter.</p></body></html>
+        <script>
+        var counter=0;
+        function incrementCounter(){counter++;document.getElementById('counter').textContent=counter;return counter;}
+        function readCounter(){return counter;}
+        function openLocalPopup(){
+            var child=window.open('about:blank','_blank');
+            if(!child)return false;
+            child.document.open();
+            child.document.write('<!doctype html><html><head><title>Adopted local popup</title><style>body{font:18px sans-serif;background:#e6f2ff;color:#14243c;padding:160px 24px 24px}</style></head><body><h2>Actual adopted child document</h2><p>DOM counter: <span id="counter">0</span></p><button onclick="incrementCounter()">Increment child</button><button onclick="window.close()">Close child</button></body></html>');
+            child.document.close();
+            child.eval("var counter=0;function incrementCounter(){counter++;document.getElementById('counter').textContent=counter;return counter;}");
+            return true;
+        }
+        window.addEventListener('load',function(){document.getElementById('event').textContent='Window load event received';});
+        </script>
+        </head><body><h2>Independent local document</h2><p id="event">Waiting for window load</p><p>DOM counter: <span id="counter">0</span></p><button onclick="incrementCounter()">Increment in page</button><button onclick="window.open('about:blank','_blank')">Open blank popup</button><a href="https://example.com" target="_blank">Open link popup</a><button onclick="window.close()">Close child view</button><p><input placeholder="Type here to test browser input"></p><p>Use the C# counter button, then switch tabs and return. Each document keeps its own counter.</p></body></html>
         """;
     private bool _started;
 
     /// <summary>Initializes the pane and its local document.</summary>
     public BrowserPane(string name, string title)
+        : this(name, title, null)
     {
-        Browser = new WebBrowser { Name = name };
+    }
+
+    /// <summary>Composes an adopted browser without replacing its document.</summary>
+    public BrowserPane(string name, string title, WebBrowser? adoptedBrowser)
+    {
+        Browser = adoptedBrowser ?? new WebBrowser();
+        Browser.Name = name;
+        _started = adoptedBrowser is not null;
+#if RPF_PORTABLE_PROBE
+        if (adoptedBrowser is not null)
+        {
+            RPF.Presentation.WebBrowserPopupExtensions.SetBrowserNewWindowPolicy(Browser, true);
+            PopupPolicyEnabled = true;
+        }
+#endif
         Address = new TextBox { Name = name + "Address", Text = "about:blank", Foreground = Brushes.Black, Background = Brushes.White, MinWidth = 180, Margin = new Thickness(4) };
         Status = new TextBlock { Name = name + "Status", Text = "Local fixture waiting for view", Foreground = Brushes.Black, TextWrapping = TextWrapping.NoWrap, Height = 22, ClipToBounds = true, Margin = new Thickness(4) };
         View = new Grid { Margin = new Thickness(4), Background = Brushes.White };
@@ -102,6 +191,12 @@ public sealed class BrowserPane
         actions.Children.Add(CreateButton("Reload", Browser.Refresh));
         actions.Children.Add(CreateButton("Local fixture", LoadLocalFixture));
         actions.Children.Add(CreateButton("C# counter", IncrementCounter));
+#if RPF_PORTABLE_PROBE
+        actions.Children.Add(CreateButton("Popups → window", () => EnablePopups(false)));
+        actions.Children.Add(CreateButton("Popups → tab", () => EnablePopups(true)));
+        actions.Children.Add(CreateButton("C# popup", OpenLocalPopup));
+        actions.Children.Add(CreateButton("Close child", () => Browser.InvokeScript("eval", "window.close()")));
+#endif
         actions.Children.Add(CreateButton("Water / waves", () => Navigate("https://thorium.rocks/media/webgl-water/")));
         actions.Children.Add(CreateButton("Laser / sound", () => Navigate("https://thorium.rocks/media/lasr/lasr.html")));
         Grid.SetRow(actions, 1);
@@ -144,6 +239,34 @@ public sealed class BrowserPane
 
     /// <summary>Gets the navigation and script status.</summary>
     public TextBlock Status { get; }
+
+#if RPF_PORTABLE_PROBE
+    /// <summary>Gets whether this view hosts new children in retained tabs.</summary>
+    public bool PopupsInTab { get; private set; }
+
+    /// <summary>Gets whether this pane accepts engine popup requests.</summary>
+    public bool PopupPolicyEnabled { get; private set; }
+
+    private void EnablePopups(bool useTab)
+    {
+        RPF.Presentation.WebBrowserPopupExtensions.SetBrowserNewWindowPolicy(Browser, true);
+        PopupPolicyEnabled = true;
+        PopupsInTab = useTab;
+        Status.Text = useTab ? "Popups will open in retained tabs" : "Popups will open in independent windows";
+    }
+
+    private void OpenLocalPopup()
+    {
+        if (!PopupPolicyEnabled)
+        {
+            Status.Text = "Choose popup windows or tabs before opening a child.";
+            return;
+        }
+
+        var opened = Browser.InvokeScript("openLocalPopup");
+        Status.Text = "C# InvokeScript · child created = " + Convert.ToString(opened, CultureInfo.InvariantCulture);
+    }
+#endif
 
     /// <summary>Loads a deterministic local HTML document.</summary>
     public void LoadLocalFixture()

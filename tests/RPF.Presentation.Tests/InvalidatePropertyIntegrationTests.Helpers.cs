@@ -30,19 +30,6 @@ public sealed partial class InvalidatePropertyIntegrationTests
     /// <summary>The existing animation's constant output.</summary>
     private const double AnimatedOpacity = .8;
 
-    /// <summary>Checks an operational source-preservation requirement.</summary>
-    /// <param name="condition">Whether it holds.</param>
-    /// <param name="message">The failure description.</param>
-    private static void Check(bool condition, string message)
-    {
-        if (condition)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException(message);
-    }
-
     /// <summary>Exposes a canonical binding property without inventing an external provider refresh policy.</summary>
     private sealed class Source
     {

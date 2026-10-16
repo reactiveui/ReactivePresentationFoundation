@@ -9,49 +9,62 @@ namespace RPF.WindowsBase.Tests;
 public sealed partial class CurrentChangingEventArgsTests
 {
     /// <summary>A default event permits cancellation and starts uncanceled.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task DefaultConstructorPermitsCancellation()
+    public async Task DefaultConstructorPermitsCancellation()
     {
+        List<(bool Condition, string Message)> observations = [];
         var value = new CurrentChangingEventArgs();
-        Require(value.IsCancelable && !value.Cancel, "Default events are cancelable and initially uncanceled.");
+        observations.Add((value.IsCancelable && !value.Cancel, "Default events are cancelable and initially uncanceled."));
         value.Cancel = true;
-        Require(value.Cancel, "A default event accepts cancellation.");
-        return Task.CompletedTask;
+        observations.Add((value.Cancel, "A default event accepts cancellation."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>The explicit constructor preserves either requested capability.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task ExplicitConstructorRetainsCapability()
+    public async Task ExplicitConstructorRetainsCapability()
     {
+        List<(bool Condition, string Message)> observations = [];
         var enabled = new CurrentChangingEventArgs(isCancelable: true);
         var disabled = new CurrentChangingEventArgs(isCancelable: false);
-        Require(enabled.IsCancelable && !disabled.IsCancelable, "The named constructor argument determines cancellation capability.");
-        Require(!enabled.Cancel && !disabled.Cancel, "Both constructor variants start uncanceled.");
-        return Task.CompletedTask;
+        observations.Add((enabled.IsCancelable && !disabled.IsCancelable, "The named constructor argument determines cancellation capability."));
+        observations.Add((!enabled.Cancel && !disabled.Cancel, "Both constructor variants start uncanceled."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>A cancelable event retains changes in either direction without altering capability.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task CancellationCanBeClearedAndRequestedAgain()
+    public async Task CancellationCanBeClearedAndRequestedAgain()
     {
+        List<(bool Condition, string Message)> observations = [];
         var value = new CurrentChangingEventArgs(true);
         value.Cancel = true;
-        Require(value.Cancel && value.IsCancelable, "The first cancellation is retained.");
+        observations.Add((value.Cancel && value.IsCancelable, "The first cancellation is retained."));
         value.Cancel = false;
-        Require(!value.Cancel && value.IsCancelable, "Clearing cancellation preserves the capability.");
+        observations.Add((!value.Cancel && value.IsCancelable, "Clearing cancellation preserves the capability."));
         value.Cancel = true;
-        Require(value.Cancel && value.IsCancelable, "The same event can be canceled again.");
-        return Task.CompletedTask;
+        observations.Add((value.Cancel && value.IsCancelable, "The same event can be canceled again."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>A rejected cancellation cannot modify the event state.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task NonCancelableCancellationThrowsBeforeMutation()
+    public async Task NonCancelableCancellationThrowsBeforeMutation()
     {
+        List<(bool Condition, string Message)> observations = [];
         var value = new CurrentChangingEventArgs(false);
         var rejected = false;
         try
@@ -63,46 +76,44 @@ public sealed partial class CurrentChangingEventArgsTests
             rejected = true;
         }
 
-        Require(rejected, "Requesting cancellation on a noncancelable event must throw.");
-        Require(!value.Cancel && !value.IsCancelable, "Rejected cancellation leaves both states intact.");
-        return Task.CompletedTask;
+        observations.Add((rejected, "Requesting cancellation on a noncancelable event must throw."));
+        observations.Add((!value.Cancel && !value.IsCancelable, "Rejected cancellation leaves both states intact."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>The explicit portable policy accepts a false write on a noncancelable event.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task NonCancelableFalseWriteRetainsPortablePolicy()
+    public async Task NonCancelableFalseWriteRetainsPortablePolicy()
     {
+        List<(bool Condition, string Message)> observations = [];
         var value = new CurrentChangingEventArgs(false);
         value.Cancel = false;
-        Require(!value.Cancel && !value.IsCancelable, "Writing false is not a cancellation request under the documented RPF policy.");
-        return Task.CompletedTask;
+        observations.Add((!value.Cancel && !value.IsCancelable, "Writing false is not a cancellation request under the documented RPF policy."));
+        foreach (var assertion in observations)
+        {
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
+        }
     }
 
     /// <summary>Applications can derive from either canonical public constructor.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task ApplicationDerivedArgumentsRetainBaseBehavior()
+    public async Task ApplicationDerivedArgumentsRetainBaseBehavior()
     {
+        List<(bool Condition, string Message)> observations = [];
         var ordinary = new DerivedArguments();
         var explicitValue = new DerivedArguments(false);
         ordinary.Cancel = true;
-        Require(ordinary.Cancel && ordinary.IsCancelable, "A derived default event retains base cancellation behavior.");
-        Require(!explicitValue.Cancel && !explicitValue.IsCancelable, "A derived bool constructor retains the requested capability.");
-        return Task.CompletedTask;
-    }
-
-    /// <summary>Asserts an event contract invariant.</summary>
-    /// <param name="condition">Whether the invariant holds.</param>
-    /// <param name="message">The failure description.</param>
-    private static void Require(bool condition, string message)
-    {
-        if (condition)
+        observations.Add((ordinary.Cancel && ordinary.IsCancelable, "A derived default event retains base cancellation behavior."));
+        observations.Add((!explicitValue.Cancel && !explicitValue.IsCancelable, "A derived bool constructor retains the requested capability."));
+        foreach (var assertion in observations)
         {
-            return;
+            await Assert.That(assertion.Condition).IsTrue().Because(assertion.Message);
         }
-
-        throw new InvalidOperationException(message);
     }
 
     /// <summary>Uses the canonical extension surface as an ordinary application would.</summary>

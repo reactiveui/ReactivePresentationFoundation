@@ -1,0 +1,26 @@
+# RPF consumer guides
+
+[Canonical README and feature status](../../README.md)
+
+Start with the workflow you need. These guides separate application setup from the dated implementation and validation evidence.
+
+| Guide | Contents |
+| --- | --- |
+| [Get started and migrate](getting-started.md) | Prerequisites, local/artifact package feeds, exact SDK versions, SDK-only app/control-library migration and binary limits |
+| [Platforms and targeting](platforms-and-targeting.md) | Native Windows/Portable rules, target OS, six desktop RIDs, .NET 8–11 and safe multi-TFM examples |
+| [Build and publish](build-and-publish.md) | Running, per-RID publishing, framework-dependent/self-contained output and symbols |
+| [SDK and packages](sdk-and-packages.md) | Public SDK options, automatic dependency graph, central versions and vendor replacements |
+| [Controls and XAML](controls-and-xaml.md) | Layout, controls, events, runtime bindings, collections, resources, styles and templates |
+| [Reactive programming](reactive-programming.md) | Composition-based property storage, observables, UI thread ownership, ISequencer, dispatcher exceptions and leaf animation |
+| [Text and documents](text-and-documents.md) | Font setup, TextBox/PasswordBox, FlowDocument/RichTextBox, formatting, clipboard and serialization |
+| [Browser, media and 3D](browser-media-and-3d.md) | Optional provider defaults, engine payloads, licensing, playback/clocks, Vulkan scenes and exact platform limits |
+| [Designers and mobile](designers-and-mobile.md) | Visual Studio, VS Code, Rider, generated members, portable preview plugins, designer limits, application hot reload boundaries and experimental Android/iOS status |
+| [Troubleshooting](troubleshooting.md) | Diagnostics, unsupported features, font/assembly failures and measurement boundaries |
+| [Repository and releases](repository-and-releases.md) | Native/pack/inspect/test tooling, examples, six-RID requirements, signed artifacts and opt-in publication |
+| [Scoped compatibility evidence](compatibility-evidence.md) | Preserved contract summaries and links to raw receipts; historical counts are attributed to their own source snapshot |
+
+For custom APIs, start with [inheritance and extensibility](../api-extensibility.md), [value serializers](../guides/value-serializers.md), [DateTime serialization](../guides/date-time-serialization.md), [constructor metadata](../constructor-arguments.md), [dependency-property invalidation](../dependency-property-invalidation.md) and the [inheritance-ordered API work list](../api-parity-worklist.md).
+
+The [desktop validation record](../desktop-validation.md), [control ledger](../control-compatibility.md), [supporting API inventory](../wpf-supporting-api-inventory/README.md) and [API snapshot](../validation/api-parity-inventory-f71c/README.md) answer different questions. A declaration match, fixture pass or packaged RID does not establish complete WPF behavior.
+
+Use the supplied [brand assets](../../assets/branding/README.md) for headers and icons; retain their margins and choose the light/dark or monochrome variant for its surface.

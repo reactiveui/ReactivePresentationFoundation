@@ -1,5 +1,9 @@
 {
   "templates": [
+    { "project": "RPF.WindowsBase", "path": "sort-descriptions.cs.template" },
+    { "project": "RPF.WindowsBase.Tests", "path": "current-changing-test-event-source.cs.template" },
+    { "project": "RPF.WindowsBase", "path": "current-changing.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "control-layout.cs.template" },
     { "project": "RPF.System.Xaml", "path": "markup-extension-return-type.cs.template" },
     { "project": "RPF.System.Xaml", "path": "value-serializer.cs.template" },
     { "project": "RPF.PresentationFramework", "path": "selector.cs.template" },

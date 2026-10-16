@@ -35,20 +35,26 @@ public sealed partial class InvalidatePropertyTests
     /// <summary>Performs one real nested public operation independently of the enclosing candidate.</summary>
     /// <param name="owner">The actual target.</param>
     /// <param name="path">The requested operation.</param>
-    private static void ApplyNested(Owner owner, string path)
+    /// <returns>Whether a rejected source fails, or the other operation completes.</returns>
+    private static bool ApplyNested(Owner owner, string path)
     {
+        if (path == "rejected")
+        {
+            return Capture(() => owner.SetValue(Owner.ValueProperty, -1)) is ArgumentException;
+        }
+
         Action action = path switch
         {
             "set" => () => owner.SetValue(Owner.ValueProperty, Nested),
             "current" => () => owner.SetCurrentValue(Owner.ValueProperty, Current),
             "invalidate" => () => owner.InvalidateProperty(Owner.ValueProperty),
             "coerce" => () => owner.CoerceValue(Owner.ValueProperty),
-            "rejected" => () => Check(Capture(() => owner.SetValue(Owner.ValueProperty, -1)) is ArgumentException, "The nested invalid source must actually reject."),
             "other-owner" => static () => new Owner().SetValue(Owner.ValueProperty, Nested),
             "other-property" => () => owner.SetValue(Owner.PayloadProperty, new()),
             _ => throw new InvalidOperationException("Unknown scenario."),
         };
         action();
+        return true;
     }
 
     /// <summary>Captures the exact synchronous failure.</summary>
@@ -65,19 +71,6 @@ public sealed partial class InvalidatePropertyTests
         {
             return exception;
         }
-    }
-
-    /// <summary>Checks an operational requirement.</summary>
-    /// <param name="condition">Whether it holds.</param>
-    /// <param name="message">The failure description.</param>
-    private static void Check(bool condition, string message)
-    {
-        if (condition)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException(message);
     }
 
     /// <summary>Owns coerced normal/read-only properties without custom publication machinery.</summary>

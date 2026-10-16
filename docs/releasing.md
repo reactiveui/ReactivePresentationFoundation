@@ -88,6 +88,49 @@ leaf certificate hash before publishing. Third-party dependencies retain their
 existing signatures. Linux and macOS native libraries are protected by the NuGet
 author signature and do not receive Windows Authenticode signatures.
 
+## IDE plugin archives and author verification
+
+After the package verification/signing gates, the workflow builds the VS Code and
+Rider plugins from the same pinned source SHA at the planned release version.
+The [plugin release helper](../tools/PluginRelease.cs) validates their package
+identities, version metadata, bundled host and canonical branding before signing.
+The compiler is bundled tooling, not a nineteenth NuGet release identity.
+
+The plugin job uses the existing Certum secret names and PKCS11 module supplied
+by `setup-ssign`. It publishes a separate `signed-plugins` artifact:
+
+| Output | Verification |
+| --- | --- |
+| `rpf-xaml-designer-VERSION.vsix` | VS Code package with a regenerated VSCE content manifest |
+| VSIX `.manifest` and `.p7s` | Detached CMS author signature binds the manifest to the configured Certum certificate; verification regenerates and compares the manifest |
+| `rpf-rider-VERSION.zip` | Native JetBrains plugin ZIP signature, verified with the expected author certificate |
+| `author.crt` | Author certificate used with the configured SHA256 certificate fingerprint |
+
+A Certum author signature is independent of **VS Code Marketplace verification**.
+Marketplace trust is service-issued; an ordinary Certum certificate cannot confer
+it. The detached CMS signature provides independently verifiable author
+provenance for the VSIX and is not a claim that VS Code will display a
+Marketplace-verified badge for an install-from-file extension.
+
+The release job downloads both immutable artifacts and reverifies them before
+creating the optional tagged GitHub release. It attaches the plugin archives and
+verification files in addition to the signed NuGet packages. Both gates must
+succeed; merely building an archive does not establish that it was signed or
+that a plugin passed native UI tests on every OS/architecture. The workflow
+configuration is not evidence of a successful live Certum execution.
+
+Install the VSIX using VS Code's **Extensions: Install from VSIX** action; install
+the Rider ZIP using **Settings | Plugins | Install from Disk**. See the
+[consumer designer guide](consumer/designers-and-mobile.md) and
+[plugin guides](../Plugins/README.md) for prerequisites, capabilities and limits.
+Marketplace publication is not enabled by this workflow.
+
+Credential-free checks use `dotnet run tools/PluginRelease.cs -- self-test DIRECTORY VERSION`.
+They exercise local format signing/verification and tamper rejection with a test
+certificate; they do not authenticate to Certum, establish production author
+trust or publish an extension. Build/verify source commands and dependencies are
+defined by the helper and workflow.
+
 ## Credential-free runtime verification
 
 `SigningRuntime` builds the release helper and validates the pinned ssign/jsign
@@ -97,7 +140,7 @@ legacy desktop signing dependencies. The release workflow uses ssign directly,
 so that container is a compatibility check rather than a release dependency.
 Changes to either setup action trigger this workflow. Manually dispatching
 `SigningRuntime` is safe without release secrets; manually dispatching
-`BuildDeploy` signs and uploads verified packages as GitHub Actions artifacts.
+`BuildDeploy` signs and uploads verified NuGet packages and IDE plugin archives as separate GitHub Actions artifacts.
 NuGet publication requires the explicit `publishNuget` option; tag and GitHub
 release creation requires `createGitHubRelease`.
 

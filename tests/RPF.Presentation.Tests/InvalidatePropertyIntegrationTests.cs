@@ -11,13 +11,13 @@ public sealed partial class InvalidatePropertyIntegrationTests
 {
     /// <summary>Refresh does not force external binding transfer or replace the installed mode.</summary>
     /// <param name="mode">The installed public binding mode.</param>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     [Arguments(BindingMode.OneWay)]
     [Arguments(BindingMode.TwoWay)]
     [Arguments(BindingMode.OneTime)]
     [Arguments(BindingMode.OneWayToSource)]
-    public Task BindingRefreshPreservesModeIdentityAndExternalTransferPolicy(BindingMode mode)
+    public async Task BindingRefreshPreservesModeIdentityAndExternalTransferPolicy(BindingMode mode)
     {
         var source = new Source { Value = Raw };
         var target = new Element();
@@ -28,19 +28,22 @@ public sealed partial class InvalidatePropertyIntegrationTests
         source.AssignSilently(Nested);
         target.InvalidateProperty(Element.ValueProperty);
         target.InvalidateProperty(Element.ValueProperty);
-        Check(ReferenceEquals(target.GetBindingExpression(Element.ValueProperty), expression), "Explicit refresh must retain the installed expression identity.");
-        Check(Equals(target.GetValue(Element.ValueProperty), expected), "Unnotified external state must not become an implicit forced binding transfer.");
-        Check(source.Reads == reads && source.Writes == writes, "Refresh must preserve the installed binding mode's existing transfer policy.");
-        return Task.CompletedTask;
+        var observed1 = ReferenceEquals(target.GetBindingExpression(Element.ValueProperty), expression);
+        var observed2 = Equals(target.GetValue(Element.ValueProperty), expected);
+        var observed3 = source.Reads == reads && source.Writes == writes;
+
+        await Assert.That(observed1).IsTrue().Because("Explicit refresh must retain the installed expression identity.");
+        await Assert.That(observed2).IsTrue().Because("Unnotified external state must not become an implicit forced binding transfer.");
+        await Assert.That(observed3).IsTrue().Because("Refresh must preserve the installed binding mode's existing transfer policy.");
     }
 
     /// <summary>A pending expression retains later legitimate raw admission after nested effective invalidation.</summary>
     /// <param name="template">Whether the expression owns the template layer.</param>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public Task InvalidationInsidePendingExpressionPreservesLateRawAdmission(bool template)
+    public async Task InvalidationInsidePendingExpressionPreservesLateRawAdmission(bool template)
     {
         var source = new Source { Value = Raw };
         var target = new Element();
@@ -53,17 +56,20 @@ public sealed partial class InvalidatePropertyIntegrationTests
             return Outer;
         };
         expression.UpdateTarget();
-        Check(ReferenceEquals(target.GetBindingExpression(Element.ValueProperty), expression), "A nested effective refresh must preserve the pending expression's raw ownership.");
+        var observed1 = ReferenceEquals(target.GetBindingExpression(Element.ValueProperty), expression);
         target.InvalidateProperty(Element.ValueProperty);
-        Check(Equals(target.GetValue(Element.ValueProperty), Nested), "A later explicit refresh must expose the still-owned accepted expression base.");
-        Check(template || Equals(target.ReadLocalValue(Element.ValueProperty), Nested), "The owned local expression must retain its actual raw source.");
-        return Task.CompletedTask;
+        var observed2 = Equals(target.GetValue(Element.ValueProperty), Nested);
+        var observed3 = template || Equals(target.ReadLocalValue(Element.ValueProperty), Nested);
+
+        await Assert.That(observed1).IsTrue().Because("A nested effective refresh must preserve the pending expression's raw ownership.");
+        await Assert.That(observed2).IsTrue().Because("A later explicit refresh must expose the still-owned accepted expression base.");
+        await Assert.That(observed3).IsTrue().Because("The owned local expression must retain its actual raw source.");
     }
 
     /// <summary>Dynamic resource subscriptions continue producing values after explicit property refresh.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task DynamicResourceProducerSurvivesRefresh()
+    public async Task DynamicResourceProducerSurvivesRefresh()
     {
         const string Key = "invalidate-live-resource";
         var target = new TextBlock();
@@ -72,33 +78,38 @@ public sealed partial class InvalidatePropertyIntegrationTests
         target.InvalidateProperty(TextBlock.TextProperty);
         target.Resources[Key] = "second";
         target.InvalidateProperty(TextBlock.TextProperty);
-        Check(target.Text == "second", "Refresh must retain the accepted resource origin and its live producer.");
+        var observed1 = target.Text == "second";
         target.Resources[Key] = "third";
-        Check(target.Text == "third", "A later real resource change must still reach the target.");
-        return Task.CompletedTask;
+        var observed2 = target.Text == "third";
+
+        await Assert.That(observed1).IsTrue().Because("Refresh must retain the accepted resource origin and its live producer.");
+        await Assert.That(observed2).IsTrue().Because("A later real resource change must still reach the target.");
     }
 
     /// <summary>Style sources are reevaluated without fabricating local assignments.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task StyleOriginSurvivesCoercionRefresh()
+    public async Task StyleOriginSurvivesCoercionRefresh()
     {
         var style = new Style(typeof(Element));
         style.Setters.Add(new Setter(Element.ValueProperty, Raw));
         var target = new Element { Style = style, Ceiling = Constraint };
         target.InvalidateProperty(Element.ValueProperty);
-        Check(Equals(target.GetValue(Element.ValueProperty), Constraint), "The current style raw value must participate in effective reevaluation.");
-        Check(ReferenceEquals(target.ReadLocalValue(Element.ValueProperty), DependencyProperty.UnsetValue), "A style refresh must not acquire a local source.");
+        var observed1 = Equals(target.GetValue(Element.ValueProperty), Constraint);
+        var observed2 = ReferenceEquals(target.ReadLocalValue(Element.ValueProperty), DependencyProperty.UnsetValue);
         target.Ceiling = Nested;
         target.InvalidateProperty(Element.ValueProperty);
-        Check(Equals(target.GetValue(Element.ValueProperty), Raw), "A later refresh must still see the style source.");
-        return Task.CompletedTask;
+        var observed3 = Equals(target.GetValue(Element.ValueProperty), Raw);
+
+        await Assert.That(observed1).IsTrue().Because("The current style raw value must participate in effective reevaluation.");
+        await Assert.That(observed2).IsTrue().Because("A style refresh must not acquire a local source.");
+        await Assert.That(observed3).IsTrue().Because("A later refresh must still see the style source.");
     }
 
     /// <summary>Inherited source ownership remains attached to the current parent after a no-change refresh.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task InheritedContextProducerSurvivesRefresh()
+    public async Task InheritedContextProducerSurvivesRefresh()
     {
         var initial = new object();
         var replacement = new object();
@@ -106,30 +117,34 @@ public sealed partial class InvalidatePropertyIntegrationTests
         var child = new TextBlock();
         _ = parent.Children.Add(child);
         child.InvalidateProperty(FrameworkElement.DataContextProperty);
-        Check(ReferenceEquals(child.DataContext, initial), "Refresh must preserve the selected inherited context.");
+        var observed1 = ReferenceEquals(child.DataContext, initial);
         parent.DataContext = replacement;
-        Check(ReferenceEquals(child.DataContext, replacement), "Parent inheritance must remain live after refresh.");
-        Check(ReferenceEquals(child.ReadLocalValue(FrameworkElement.DataContextProperty), DependencyProperty.UnsetValue), "Inherited refresh must not fabricate a local context.");
-        return Task.CompletedTask;
+        var observed2 = ReferenceEquals(child.DataContext, replacement);
+        var observed3 = ReferenceEquals(child.ReadLocalValue(FrameworkElement.DataContextProperty), DependencyProperty.UnsetValue);
+
+        await Assert.That(observed1).IsTrue().Because("Refresh must preserve the selected inherited context.");
+        await Assert.That(observed2).IsTrue().Because("Parent inheritance must remain live after refresh.");
+        await Assert.That(observed3).IsTrue().Because("Inherited refresh must not fabricate a local context.");
     }
 
     /// <summary>Animation stays above current and removing it reveals the same accepted current base.</summary>
-    /// <returns>The completed assertions.</returns>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public Task ExistingAnimationOverlayAndCurrentBaseSurviveRefresh()
+    public async Task ExistingAnimationOverlayAndCurrentBaseSurviveRefresh()
     {
         var brush = new SolidColorBrush(Colors.Red);
         brush.SetValue(Brush.OpacityProperty, RawOpacity);
         brush.SetCurrentValue(Brush.OpacityProperty, CurrentOpacity);
         brush.BeginAnimation(Brush.OpacityProperty, new DoubleAnimation(AnimatedOpacity, AnimatedOpacity, TimeSpan.FromMinutes(1)));
         brush.InvalidateProperty(Brush.OpacityProperty);
-        Check(Equals(brush.GetValue(Brush.OpacityProperty), AnimatedOpacity), "Explicit refresh must use the existing animation overlay.");
-        Check(Equals(brush.GetAnimationBaseValue(Brush.OpacityProperty), CurrentOpacity), "The accepted current base must remain below animation.");
+        var observed1 = Equals(brush.GetValue(Brush.OpacityProperty), AnimatedOpacity);
+        var observed2 = Equals(brush.GetAnimationBaseValue(Brush.OpacityProperty), CurrentOpacity);
         brush.BeginAnimation(Brush.OpacityProperty, null);
         brush.InvalidateProperty(Brush.OpacityProperty);
-        Check(
-            Equals(brush.GetValue(Brush.OpacityProperty), CurrentOpacity) && Equals(brush.ReadLocalValue(Brush.OpacityProperty), RawOpacity),
-            "Removing animation must reveal current without replacing the raw local source.");
-        return Task.CompletedTask;
+        var observed3 = Equals(brush.GetValue(Brush.OpacityProperty), CurrentOpacity) && Equals(brush.ReadLocalValue(Brush.OpacityProperty), RawOpacity);
+
+        await Assert.That(observed1).IsTrue().Because("Explicit refresh must use the existing animation overlay.");
+        await Assert.That(observed2).IsTrue().Because("The accepted current base must remain below animation.");
+        await Assert.That(observed3).IsTrue().Because("Removing animation must reveal current without replacing the raw local source.");
     }
 }

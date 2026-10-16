@@ -1,6 +1,6 @@
 // Publishes Plugins/RPF.Designer.Host (framework-dependent) into ./host, keeping only desktop Skia natives.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,7 +9,16 @@ const project = resolve(root, '..', 'RPF.Designer.Host', 'RPF.Designer.Host.cspr
 const out = join(root, 'host');
 rmSync(out, { recursive: true, force: true });
 
-const result = spawnSync('dotnet', ['publish', project, '-c', 'Release', '-o', out, '-p:DebugType=None', '-p:DebugSymbols=false', '-p:GenerateDocumentationFile=false', '-p:TreatWarningsAsErrors=false', '-p:RunAnalyzers=false', '-p:EnforceCodeStyleInBuild=false'], {
+// Release CI publishes and validates one shared host before either IDE packages it.
+if (process.env.RPF_DESIGNER_HOST_SOURCE) {
+  const source = resolve(process.env.RPF_DESIGNER_HOST_SOURCE);
+  if (!existsSync(join(source, 'RPF.Designer.Host.dll'))) throw new Error('Prepublished designer host is missing');
+  cpSync(source, out, { recursive: true });
+  console.log(`Using prepublished host from ${source}`);
+  process.exit(0);
+}
+
+const result = spawnSync('dotnet', ['publish', project, '-c', 'Release', '-o', out, '-p:DebugType=None', '-p:DebugSymbols=false', '-p:GenerateDocumentationFile=false'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });

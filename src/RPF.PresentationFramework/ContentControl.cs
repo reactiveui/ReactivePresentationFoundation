@@ -224,17 +224,6 @@ public partial class ContentControl : Control, Markup.IAddChild
         return finalSize;
     }
 
-    /// <summary>Retains the legacy measurement bridge while dispatching canonical inherited overrides.</summary>
-    /// <param name="availableSize">The available content space.</param>
-    /// <returns>The desired content size.</returns>
-    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while dispatching canonical inherited Control overrides through FrameworkElement.")]
-    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
-
-    /// <summary>Retains the legacy arrangement bridge while dispatching canonical inherited overrides.</summary>
-    /// <param name="finalSize">The allocated content size.</param>
-    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while dispatching canonical inherited Control overrides through FrameworkElement.")]
-    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
-
     /// <summary>Invalidates content when its data or template changes.</summary>
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

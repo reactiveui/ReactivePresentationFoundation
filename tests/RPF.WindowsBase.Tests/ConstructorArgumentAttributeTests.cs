@@ -30,65 +30,73 @@ public sealed class ConstructorArgumentAttributeTests
     /// <summary>Metadata retains the exact supplied string, including the approved nullable edge cases.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task SuppliedNameRemainsUnmodified()
+    public async Task SuppliedNameRemainsUnmodified()
     {
         var supplied = new string('m', PayloadLength);
-        Require(ReferenceEquals(new ConstructorArgumentAttribute(supplied).ArgumentName, supplied), "The supplied object is retained.");
-        Require(new ConstructorArgumentAttribute(null).ArgumentName is null, "The approved nullable policy preserves null.");
-        Require(ReferenceEquals(new ConstructorArgumentAttribute(string.Empty).ArgumentName, string.Empty), "An empty argument name is not normalized.");
-        Require(new ConstructorArgumentAttribute(" \t").ArgumentName == " \t", "Whitespace is not normalized.");
-        return Task.CompletedTask;
+        await Assert.That(ReferenceEquals(new ConstructorArgumentAttribute(supplied).ArgumentName, supplied)).IsTrue()
+            .Because("The supplied object is retained.");
+        await Assert.That(new ConstructorArgumentAttribute(null).ArgumentName is null).IsTrue()
+            .Because("The approved nullable policy preserves null.");
+        await Assert.That(ReferenceEquals(new ConstructorArgumentAttribute(string.Empty).ArgumentName, string.Empty)).IsTrue()
+            .Because("An empty argument name is not normalized.");
+        await Assert.That(new ConstructorArgumentAttribute(" \t").ArgumentName == " \t").IsTrue()
+            .Because("Whitespace is not normalized.");
     }
 
     /// <summary>A real constructor can be matched with a property using its reflected metadata.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task ReflectionConnectsPropertyAndConstructorParameter()
+    public async Task ReflectionConnectsPropertyAndConstructorParameter()
     {
         var property = typeof(ConstructionHost).GetProperty(nameof(ConstructionHost.Mode)) ?? throw new InvalidOperationException("Missing example property.");
         var metadata = property.GetCustomAttribute<ConstructorArgumentAttribute>() ?? throw new InvalidOperationException("Missing constructor argument metadata.");
         var constructor = typeof(ConstructionHost).GetConstructor([typeof(int)]) ?? throw new InvalidOperationException("Missing example constructor.");
-        Require(constructor.GetParameters()[0].Name == metadata.ArgumentName, "Metadata names the actual constructor parameter.");
+        await Assert.That(constructor.GetParameters()[0].Name == metadata.ArgumentName).IsTrue()
+            .Because("Metadata names the actual constructor parameter.");
         var original = new ConstructionHost(SampleMode);
         var recreated = (ConstructionHost)constructor.Invoke([property.GetValue(original)]);
-        Require(recreated.Mode == original.Mode, "A reflection consumer can use the metadata to recreate the example value.");
-        return Task.CompletedTask;
+        await Assert.That(recreated.Mode == original.Mode).IsTrue()
+            .Because("A reflection consumer can use the metadata to recreate the example value.");
     }
 
     /// <summary>Component-model discovery resolves ordinary, inherited and explicitly replaced metadata.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task TypeDescriptorReadsInheritedAndReplacedProperties()
+    public async Task TypeDescriptorReadsInheritedAndReplacedProperties()
     {
-        Require(DescriptorName(new BaseHost(SampleMode)) == "mode", "The ordinary descriptor exposes the declared metadata.");
-        Require(DescriptorName(new InheritedHost(SampleMode)) == "mode", "An unchanged inherited property retains its own metadata.");
-        Require(DescriptorName(new ReplacedHost(SampleMode)) == "replacement", "A redecorated override supplies its own metadata.");
-        return Task.CompletedTask;
+        await Assert.That(DescriptorName(new BaseHost(SampleMode)) == "mode").IsTrue()
+            .Because("The ordinary descriptor exposes the declared metadata.");
+        await Assert.That(DescriptorName(new InheritedHost(SampleMode)) == "mode").IsTrue()
+            .Because("An unchanged inherited property retains its own metadata.");
+        await Assert.That(DescriptorName(new ReplacedHost(SampleMode)) == "replacement").IsTrue()
+            .Because("A redecorated override supplies its own metadata.");
     }
 
     /// <summary>Static attribute reflection does not transfer metadata onto an undecorated override.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task AttributeInheritanceStopsAtUndecoratedOverride()
+    public async Task AttributeInheritanceStopsAtUndecoratedOverride()
     {
         var target = new UndecoratedHost(SampleMode);
         var property = target.GetType().GetProperty(nameof(BaseHost.Mode)) ?? throw new InvalidOperationException("Missing override.");
-        Require(property.GetValue(target) is SampleMode, "The undecorated override still exposes its actual constructor value.");
-        Require(Attribute.GetCustomAttribute(property, typeof(ConstructorArgumentAttribute), inherit: true) is null, "Inherited=false is honored for an overriding declaration.");
+        await Assert.That(property.GetValue(target) is SampleMode).IsTrue()
+            .Because("The undecorated override still exposes its actual constructor value.");
+        await Assert.That(Attribute.GetCustomAttribute(property, typeof(ConstructorArgumentAttribute), inherit: true) is null).IsTrue()
+            .Because("Inherited=false is honored for an overriding declaration.");
         var replaced = typeof(ReplacedHost).GetProperty(nameof(BaseHost.Mode)) ?? throw new InvalidOperationException("Missing replacement override.");
-        Require(
-            Attribute.GetCustomAttribute(replaced, typeof(ConstructorArgumentAttribute), inherit: true) is ConstructorArgumentAttribute { ArgumentName: "replacement" },
-            "A local replacement remains available.");
-        return Task.CompletedTask;
+        await Assert.That(
+            Attribute.GetCustomAttribute(replaced, typeof(ConstructorArgumentAttribute), inherit: true) is ConstructorArgumentAttribute { ArgumentName: "replacement" })
+            .IsTrue().Because("A local replacement remains available.");
     }
 
     /// <summary>One immutable metadata instance can be read on another physical thread.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task SharedMetadataHasNoDispatcherOwnership()
+    public async Task SharedMetadataHasNoDispatcherOwnership()
     {
         var name = new string('t', PayloadLength);
         var metadata = new ConstructorArgumentAttribute(name);
+        var reads = new bool[GetterReads];
         Exception? failure = null;
         var thread = new Thread(() =>
         {
@@ -96,7 +104,7 @@ public sealed class ConstructorArgumentAttributeTests
             {
                 for (var index = 0; index < GetterReads; index++)
                 {
-                    Require(ReferenceEquals(metadata.ArgumentName, name), "A foreign thread reads the same immutable payload.");
+                    reads[index] = ReferenceEquals(metadata.ArgumentName, name);
                 }
             }
             catch (Exception error)
@@ -105,15 +113,17 @@ public sealed class ConstructorArgumentAttributeTests
             }
         }) { IsBackground = true };
         thread.Start();
-        Require(thread.Join(TimeSpan.FromSeconds(JoinSeconds)), "The background reader must finish within the deadline.");
-        Require(failure is null, "Foreign reads must not require a dispatcher.");
-        return Task.CompletedTask;
+        await Assert.That(thread.Join(TimeSpan.FromSeconds(JoinSeconds))).IsTrue()
+            .Because("The background reader must finish within the deadline.");
+        await Assert.That(Array.TrueForAll(reads, static read => read)).IsTrue()
+            .Because("A foreign thread reads the same immutable payload.");
+        await Assert.That(failure is null).IsTrue().Because("Foreign reads must not require a dispatcher.");
     }
 
     /// <summary>No global metadata cache keeps otherwise unused instances or their names alive.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public Task MetadataAndPayloadCanBeCollected()
+    public async Task MetadataAndPayloadCanBeCollected()
     {
         var references = ReleasedPair();
         var heldPayload = new string('h', PayloadLength);
@@ -125,11 +135,12 @@ public sealed class ConstructorArgumentAttributeTests
             CollectReleasedPair();
         }
 
-        Require(!references.Metadata.IsAlive && !references.Payload.IsAlive, "Neither released metadata nor its name is rooted by product state.");
-        Require(heldMetadataReference.IsAlive && heldPayloadReference.IsAlive, "Held metadata and its name remain visible as a positive control.");
+        await Assert.That(!references.Metadata.IsAlive && !references.Payload.IsAlive).IsTrue()
+            .Because("Neither released metadata nor its name is rooted by product state.");
+        await Assert.That(heldMetadataReference.IsAlive && heldPayloadReference.IsAlive).IsTrue()
+            .Because("Held metadata and its name remain visible as a positive control.");
         GC.KeepAlive(heldMetadata);
         GC.KeepAlive(heldPayload);
-        return Task.CompletedTask;
     }
 
     /// <summary>Obtains the name through a real property descriptor.</summary>
@@ -162,19 +173,6 @@ public sealed class ConstructorArgumentAttributeTests
         GC.Collect();
     }
 
-    /// <summary>Asserts a behavioral invariant.</summary>
-    /// <param name="condition">Whether the invariant holds.</param>
-    /// <param name="message">The failure message.</param>
-    private static void Require(bool condition, string message)
-    {
-        if (condition)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException(message);
-    }
-
     /// <summary>Demonstrates meaningful reconstruction from a constructor argument.</summary>
     /// <param name="mode">The represented constructor value.</param>
     private sealed class ConstructionHost(int mode)
@@ -202,11 +200,7 @@ public sealed class ConstructorArgumentAttributeTests
     private sealed class UndecoratedHost(int mode) : BaseHost(mode)
     {
         /// <summary>Gets the overriding value.</summary>
-        [SuppressMessage(
-            "Style",
-            "SST1181",
-            Justification = "This distinct undecorated override verifies Inherited=false; inheriting the original property tests a different declaration.")]
-        public override int Mode => base.Mode;
+        public override int Mode { get; } = mode;
     }
 
     /// <summary>Replaces metadata on an overriding property.</summary>

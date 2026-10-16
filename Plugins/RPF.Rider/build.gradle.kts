@@ -36,7 +36,7 @@ dependencies {
             // Headless tests cannot run on Rider itself (it needs a backend solution); IntelliJ IDEA shares the platform.
             intellijIdea(providers.gradleProperty("riderVersion"))
         } else {
-            rider(providers.gradleProperty("riderVersion"))
+            rider(providers.gradleProperty("riderVersion"), configure = { useInstaller = false })
         }
         testFramework(TestFrameworkType.Platform)
     }
@@ -56,7 +56,7 @@ intellijPlatform {
 }
 
 // Publishes the cross-platform .NET designer host (framework-dependent, ships SkiaSharp natives for Windows, Linux and macOS).
-val publishDesignerHost by tasks.registering(Exec::class) {
+val publishDesignerHost = tasks.register<Exec>("publishDesignerHost") {
     val outDir = hostOutput.get().asFile
     group = "build"
     description = "Publishes RPF.Designer.Host with the .NET SDK."
@@ -94,6 +94,8 @@ tasks {
     prepareSandbox {
         dependsOn(publishDesignerHost)
         from(hostOutput) { into("${rootProject.name}/host") }
+        from(layout.projectDirectory.file("README.md")) { into(rootProject.name) }
+        from(layout.projectDirectory.file("../../LICENSE")) { into(rootProject.name) }
     }
     withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
