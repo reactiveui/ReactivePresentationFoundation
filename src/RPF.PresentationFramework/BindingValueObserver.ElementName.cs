@@ -28,7 +28,7 @@ internal sealed partial class BindingValueObserver
 
         ClearRelativeSubscriptions();
         RefreshNameScopes();
-        var owner = _target.TemplatedParent;
+        var owner = _target.RawTemplatedParent;
         for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
         {
             if (visual is not FrameworkElement scope)
@@ -36,7 +36,7 @@ internal sealed partial class BindingValueObserver
                 continue;
             }
 
-            if (!ReferenceEquals(scope.TemplatedParent, owner))
+            if (!ReferenceEquals(scope.RawTemplatedParent, owner))
             {
                 break;
             }

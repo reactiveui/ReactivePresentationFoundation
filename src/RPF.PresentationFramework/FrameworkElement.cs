@@ -154,8 +154,16 @@ public partial class FrameworkElement : UIElement
         }
     }
 
-    /// <summary>Gets the templated parent.</summary>
-    public Control? TemplatedParent { get; internal set; }
+    /// <summary>Gets the element whose control template created this element, or null when no template owner exists.</summary>
+#nullable disable annotations
+    public DependencyObject TemplatedParent
+#nullable restore annotations
+    {
+        get => RawTemplatedParent;
+    }
+
+    /// <summary>Gets or sets the actual control origin used by template ownership services.</summary>
+    internal Control? RawTemplatedParent { get; set; }
 
     /// <summary>Registers a name in this element's scope.</summary>
     /// <param name="name">The name.</param>

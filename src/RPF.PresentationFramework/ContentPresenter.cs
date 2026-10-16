@@ -88,5 +88,5 @@ public class ContentPresenter : ContentControl
     /// <param name="version">The captured copy revision.</param>
     /// <returns>Whether this copy still owns its continuation.</returns>
     private bool IsCurrentOwner(Control owner, ulong version) =>
-        version == _templateOwnerVersion && ReferenceEquals(TemplatedParent, owner);
+        version == _templateOwnerVersion && ReferenceEquals(RawTemplatedParent, owner);
 }

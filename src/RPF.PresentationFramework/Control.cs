@@ -356,12 +356,12 @@ public partial class Control : FrameworkElement
 
         foreach (var element in owned)
         {
-            if (!ReferenceEquals(element.TemplatedParent, this) || IsInCurrentTemplate(element))
+            if (!ReferenceEquals(element.RawTemplatedParent, this) || IsInCurrentTemplate(element))
             {
                 continue;
             }
 
-            element.TemplatedParent = null;
+            element.RawTemplatedParent = null;
             try
             {
                 element.RefreshBindings();
@@ -380,7 +380,7 @@ public partial class Control : FrameworkElement
     /// <param name="owned">The captured owner assignments.</param>
     private void CollectOwnedTemplateElements(FrameworkElement element, List<FrameworkElement> owned)
     {
-        if (!ReferenceEquals(element.TemplatedParent, this))
+        if (!ReferenceEquals(element.RawTemplatedParent, this))
         {
             return;
         }
@@ -422,7 +422,7 @@ public partial class Control : FrameworkElement
             return false;
         }
 
-        element.TemplatedParent = this;
+        element.RawTemplatedParent = this;
         element.RefreshBindings();
         if (version != _templateChangeVersion)
         {
@@ -442,7 +442,7 @@ public partial class Control : FrameworkElement
         foreach (var visual in element.VisualChildren)
         {
             if (visual is FrameworkElement child &&
-                (child.TemplatedParent is null || ReferenceEquals(child.TemplatedParent, this)) && !AssignOwner(child, version))
+                (child.RawTemplatedParent is null || ReferenceEquals(child.RawTemplatedParent, this)) && !AssignOwner(child, version))
             {
                 return false;
             }

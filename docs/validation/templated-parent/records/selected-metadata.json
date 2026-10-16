@@ -1,0 +1,227 @@
+{
+  "scope": "Public reference declaration metadata only; no implementation bodies read",
+  "snapshots": [
+    {
+      "input": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "types": [
+        {
+          "name": "System.Windows.FrameworkElement",
+          "flags": "Public, BeforeFieldInit",
+          "baseType": "System.Windows.UIElement",
+          "attributes": [
+            {
+              "name": "System.Windows.Markup.RuntimeNamePropertyAttribute",
+              "arguments": [
+                "(String)Name"
+              ],
+              "named": []
+            },
+            {
+              "name": "System.Windows.Markup.UsableDuringInitializationAttribute",
+              "arguments": [
+                "(Boolean)True"
+              ],
+              "named": []
+            },
+            {
+              "name": "System.Windows.Markup.XmlLangPropertyAttribute",
+              "arguments": [
+                "(String)Language"
+              ],
+              "named": []
+            },
+            {
+              "name": "System.Windows.StyleTypedPropertyAttribute",
+              "arguments": [],
+              "named": [
+                "Property = FocusVisualStyle",
+                "StyleTargetType = System.Windows.Controls.Control"
+              ]
+            }
+          ],
+          "declaredProperty": {
+            "Name": "TemplatedParent",
+            "type": "System.Windows.DependencyObject",
+            "flags": "None",
+            "read": "Unknown",
+            "write": "Unknown",
+            "attributes": [],
+            "getter": {
+              "Name": "get_TemplatedParent",
+              "flags": "Public, HideBySig, SpecialName",
+              "implementation": "IL",
+              "returns": "System.Windows.DependencyObject",
+              "read": "Unknown",
+              "attributes": [],
+              "returnAttributes": [],
+              "parameters": []
+            },
+            "setter": null
+          },
+          "inheritedOwner": "System.Windows.FrameworkElement"
+        }
+      ]
+    },
+    {
+      "input": "/tmp/rpf-resource-dictionary-contracts-admission/artifacts/implementation-current/after-products/PresentationFramework.dll",
+      "sha256": "b32c8729dc0104874422124903c1e649bdde33ad286e5ee22f60598f116c6b40",
+      "types": [
+        {
+          "name": "System.Windows.FrameworkElement",
+          "flags": "Public, BeforeFieldInit",
+          "baseType": "System.Windows.UIElement",
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                "(Byte)1"
+              ],
+              "named": []
+            },
+            {
+              "name": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)0"
+              ],
+              "named": []
+            }
+          ],
+          "declaredProperty": {
+            "Name": "TemplatedParent",
+            "type": "System.Windows.Controls.Control",
+            "flags": "None",
+            "read": "Nullable",
+            "write": "Nullable",
+            "attributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableAttribute",
+                "arguments": [
+                  "(Byte)2"
+                ],
+                "named": []
+              }
+            ],
+            "getter": {
+              "Name": "get_TemplatedParent",
+              "flags": "Public, HideBySig, SpecialName",
+              "implementation": "IL",
+              "returns": "System.Windows.Controls.Control",
+              "read": "Nullable",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "arguments": [
+                    "(Byte)2"
+                  ],
+                  "named": []
+                },
+                {
+                  "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                  "arguments": [],
+                  "named": []
+                }
+              ],
+              "returnAttributes": [],
+              "parameters": []
+            },
+            "setter": {
+              "Name": "set_TemplatedParent",
+              "flags": "Assembly, HideBySig, SpecialName",
+              "implementation": "IL",
+              "returns": "System.Void",
+              "read": "NotNull",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "arguments": [
+                    "(Byte)2"
+                  ],
+                  "named": []
+                },
+                {
+                  "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                  "arguments": [],
+                  "named": []
+                }
+              ],
+              "returnAttributes": [],
+              "parameters": [
+                {
+                  "Name": "value",
+                  "type": "System.Windows.Controls.Control",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            }
+          },
+          "inheritedOwner": "System.Windows.FrameworkElement"
+        }
+      ]
+    },
+    {
+      "input": "/tmp/rpf-api-workers/templated-parent-admission/artifacts/templated-parent-final/products-after/PresentationFramework.dll",
+      "sha256": "02863fa6ce8e43b2cde3fa206fe44f34abd12dabce00adf6190a4728ea3f7b9d",
+      "types": [
+        {
+          "name": "System.Windows.FrameworkElement",
+          "flags": "Public, BeforeFieldInit",
+          "baseType": "System.Windows.UIElement",
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                "(Byte)1"
+              ],
+              "named": []
+            },
+            {
+              "name": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)0"
+              ],
+              "named": []
+            }
+          ],
+          "declaredProperty": {
+            "Name": "TemplatedParent",
+            "type": "System.Windows.DependencyObject",
+            "flags": "None",
+            "read": "Unknown",
+            "write": "Unknown",
+            "attributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableAttribute",
+                "arguments": [
+                  "(Byte)0"
+                ],
+                "named": []
+              }
+            ],
+            "getter": {
+              "Name": "get_TemplatedParent",
+              "flags": "Public, HideBySig, SpecialName",
+              "implementation": "IL",
+              "returns": "System.Windows.DependencyObject",
+              "read": "Unknown",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "arguments": [
+                    "(Byte)0"
+                  ],
+                  "named": []
+                }
+              ],
+              "returnAttributes": [],
+              "parameters": []
+            },
+            "setter": null
+          },
+          "inheritedOwner": "System.Windows.FrameworkElement"
+        }
+      ]
+    }
+  ]
+}

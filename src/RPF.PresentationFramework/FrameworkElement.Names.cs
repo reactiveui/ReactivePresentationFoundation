@@ -71,7 +71,7 @@ public partial class FrameworkElement
 
         foreach (var visual in VisualChildren)
         {
-            if (visual is FrameworkElement child && NameScope.GetNameScope(child) is null && ReferenceEquals(child.TemplatedParent, templateOwner)
+            if (visual is FrameworkElement child && NameScope.GetNameScope(child) is null && ReferenceEquals(child.RawTemplatedParent, templateOwner)
                 && child.FindBindingName(name, templateOwner) is { } source)
             {
                 return source;

@@ -1,0 +1,9 @@
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/Directory.Build.props: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/Directory.Build.targets: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/Genuine/Genuine.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/Operational/Operational.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/Operational/Program.cs: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/README.md: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/Shared/Calls.cs: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/Shared/Probe.cs: OK
+/workspace/ReactivePresentationFoundation/validation/TemplatedParent/SourceSdk/SourceSdk.csproj: OK

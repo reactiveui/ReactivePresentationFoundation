@@ -1,0 +1,13 @@
+438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a  src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a  src/RPF.Core/obj/Release/net10.0/ref/RPF.Core.dll
+438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a  src/RPF.Core/obj/Release/net10.0/refint/RPF.Core.dll
+cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7  src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+5f02cd4c39511e4bd225e92c51d65b919e065ac8ea74558ab55ef984a1153d62  src/RPF.PresentationCore/obj/Release/net10.0/ref/PresentationCore.dll
+5f02cd4c39511e4bd225e92c51d65b919e065ac8ea74558ab55ef984a1153d62  src/RPF.PresentationCore/obj/Release/net10.0/refint/PresentationCore.dll
+54fa8129b6e0e178cf8f75b7f9ebaab93096742efb1e2c193ccd9c45b3908cff  src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+cce4fcddfec4c0f7e76b21f0c576906e6515952a909d92376aaf9384d61f4a5c  src/RPF.System.Xaml/obj/Release/net10.0/ref/System.Xaml.dll
+cce4fcddfec4c0f7e76b21f0c576906e6515952a909d92376aaf9384d61f4a5c  src/RPF.System.Xaml/obj/Release/net10.0/refint/System.Xaml.dll
+24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868  src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll
+116f390db4dec1462c95f564069974e2514aab58ae9f9c0bc894ad656fd451a9  src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+35af9f2b22ec233b932b3d872e24e287ac351fd0853618a079d7acd238822f72  src/RPF.WindowsBase/obj/Release/net10.0/ref/RPF.WindowsBase.dll
+35af9f2b22ec233b932b3d872e24e287ac351fd0853618a079d7acd238822f72  src/RPF.WindowsBase/obj/Release/net10.0/refint/RPF.WindowsBase.dll
