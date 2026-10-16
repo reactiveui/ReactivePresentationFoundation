@@ -1,0 +1,60 @@
+{
+  "scope": "BCL TimeSpanConverter public calls only; no genuine WPF runtime observation",
+  "delegatedCases": [
+    {
+      "text": "",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": " ",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "forever",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "FOREVER",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "2X",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "x",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "no",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "2.5",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "xx",
+      "result": null,
+      "exception": "System.FormatException"
+    },
+    {
+      "text": "1",
+      "result": "1.00:00:00",
+      "exception": null
+    },
+    {
+      "text": null,
+      "result": null,
+      "exception": "System.NotSupportedException"
+    }
+  ]
+}

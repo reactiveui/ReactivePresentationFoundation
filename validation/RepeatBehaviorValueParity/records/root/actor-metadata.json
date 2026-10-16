@@ -1,0 +1,771 @@
+{
+  "scope": "Metadata only: public declarations, attribute constructor signatures, NRT, interface implementation and value layout; no target assembly load or method body reads",
+  "scopes": [
+    {
+      "assembly": "PresentationCore",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "constructorParameters": [
+            "Int32"
+          ],
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "constructorParameters": [],
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "constructorParameters": [
+            ".DebuggingModes"
+          ],
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "0100816150726573656e746174696f6e4672616d65776f726b2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "0100815b5250462e4d656469612e54657374732c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "01000c43687269732050756c6d616e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "010007302e312e302e300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "01003c302e312e302d707265766965772e302e3339322b306635626535653334613363623232633765633138373161393861396234616163633933616335320000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "constructorParameters": [
+            "String"
+          ],
+          "blobHex": "01001050726573656e746174696f6e436f72650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorParameters": [
+            "String",
+            "String"
+          ],
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "constructorParameters": [
+            "Int32"
+          ],
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "type": "System.Windows.Media.Animation.RepeatBehavior",
+      "assembly": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/duration-repeat-composed-v9/actor/PresentationCore.dll",
+      "sha256": "db3f037a4b3bacfd8918bed6be29177d3a8321982fc669241a133ca2008f1232",
+      "baseType": "System.ValueType",
+      "metadataFlags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+      "layout": {
+        "Size": 0,
+        "PackingSize": 0
+      },
+      "interfaces": [
+        "System.IFormattable"
+      ],
+      "fields": [
+        {
+          "name": "_iterationCount",
+          "flags": "Private, InitOnly",
+          "signature": "Double"
+        },
+        {
+          "name": "_repeatDuration",
+          "flags": "Private, InitOnly",
+          "signature": "System.TimeSpan"
+        },
+        {
+          "name": "_type",
+          "flags": "Private, InitOnly",
+          "signature": ".RepeatBehaviorType"
+        }
+      ],
+      "explicitMethods": [
+        {
+          "name": "System.IFormattable.ToString",
+          "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "String",
+            "parameters": [
+              "String",
+              "System.IFormatProvider"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "format",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "formatProvider",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "attributes": [
+        {
+          "name": "System.Runtime.CompilerServices.IsReadOnlyAttribute",
+          "constructorParameters": [],
+          "blobHex": "01000000",
+          "usage": null
+        },
+        {
+          "name": "System.ComponentModel.TypeConverterAttribute",
+          "constructorParameters": [
+            "System.Type"
+          ],
+          "blobHex": "01003653797374656d2e57696e646f77732e4d656469612e416e696d6174696f6e2e5265706561744265686176696f72436f6e7665727465720000",
+          "usage": null
+        }
+      ],
+      "constants": [],
+      "properties": [
+        {
+          "name": "Forever",
+          "signature": "08001183f0",
+          "attributes": [],
+          "getter": {
+            "name": "get_Forever",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "signature": "00001183f0",
+            "decodedSignature": {
+              "header": 0,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "System.Windows.Media.Animation.RepeatBehavior",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "HasCount",
+          "signature": "280002",
+          "attributes": [],
+          "getter": {
+            "name": "get_HasCount",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "200002",
+            "decodedSignature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "Boolean",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "HasDuration",
+          "signature": "280002",
+          "attributes": [],
+          "getter": {
+            "name": "get_HasDuration",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "200002",
+            "decodedSignature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "Boolean",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Count",
+          "signature": "28000d",
+          "attributes": [],
+          "getter": {
+            "name": "get_Count",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "20000d",
+            "decodedSignature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "Double",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "name": "Duration",
+          "signature": "28001180a9",
+          "attributes": [],
+          "getter": {
+            "name": "get_Duration",
+            "flags": "Public, HideBySig, SpecialName",
+            "signature": "20001180a9",
+            "decodedSignature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "ReturnType": "System.TimeSpan",
+              "parameters": []
+            },
+            "attributes": [],
+            "parameters": []
+          },
+          "setter": null
+        }
+      ],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "2001010d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Double"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "count",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "2001011180a9",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.TimeSpan"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "duration",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_Forever",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "00001183f0",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.Windows.Media.Animation.RepeatBehavior",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_HasCount",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "200002",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_HasDuration",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "200002",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Boolean",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Count",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "20000d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Double",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Duration",
+          "flags": "Public, HideBySig, SpecialName",
+          "signature": "20001180a9",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "System.TimeSpan",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "op_Inequality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "0002021183f01183f0",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.Media.Animation.RepeatBehavior",
+              "System.Windows.Media.Animation.RepeatBehavior"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "repeatBehavior1",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "repeatBehavior2",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "op_Equality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "signature": "0002021183f01183f0",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.Media.Animation.RepeatBehavior",
+              "System.Windows.Media.Animation.RepeatBehavior"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "repeatBehavior1",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "repeatBehavior2",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Static, HideBySig",
+          "signature": "0002021183f01183f0",
+          "decodedSignature": {
+            "header": 0,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.Media.Animation.RepeatBehavior",
+              "System.Windows.Media.Animation.RepeatBehavior"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "repeatBehavior1",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "repeatBehavior2",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, HideBySig",
+          "signature": "2001021183f0",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.Windows.Media.Animation.RepeatBehavior"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "repeatBehavior",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Equals",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "2001021c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "GetHashCode",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200008",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Int32",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20000e",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "String",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "ToString",
+          "flags": "Public, HideBySig",
+          "signature": "20010e128171",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "String",
+            "parameters": [
+              "System.IFormatProvider"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "formatProvider",
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Media.Animation.RepeatBehaviorConverter",
+      "assembly": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/duration-repeat-composed-v9/actor/PresentationCore.dll",
+      "sha256": "db3f037a4b3bacfd8918bed6be29177d3a8321982fc669241a133ca2008f1232",
+      "baseType": "System.ComponentModel.TypeConverter",
+      "metadataFlags": "Public, Sealed, BeforeFieldInit",
+      "layout": {
+        "Size": 0,
+        "PackingSize": 0
+      },
+      "interfaces": [],
+      "fields": [],
+      "explicitMethods": [],
+      "attributes": [],
+      "constants": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": "CanConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200202128161125d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "td",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "t",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "CanConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "200202128161125d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20031c1281611281651c",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 3,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "td",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "cultureInfo",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "value",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": "20041c1281611281651c125d",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 4,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "cultureInfo",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": "200001",
+          "decodedSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        }
+      ]
+    }
+  ]
+}

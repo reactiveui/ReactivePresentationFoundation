@@ -1,0 +1,35 @@
+{
+  "scope": "BCL DoubleConverter public calls only; no genuine WPF runtime observation",
+  "numericCases": [
+    {
+      "text": "",
+      "result": null,
+      "exception": "System.ArgumentException"
+    },
+    {
+      "text": "invalid",
+      "result": null,
+      "exception": "System.ArgumentException"
+    },
+    {
+      "text": "NaN",
+      "result": "NaN",
+      "exception": null
+    },
+    {
+      "text": "Infinity",
+      "result": "Infinity",
+      "exception": null
+    },
+    {
+      "text": "-0",
+      "result": "-0",
+      "exception": null
+    },
+    {
+      "text": "2.5 ",
+      "result": "2.5",
+      "exception": null
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "ownership": "One RepeatBehavior definition in PresentationCore/Animation and one new RepeatBehaviorConverter in the same canonical namespace/assembly. Repository-wide duplicate search found none.",
+  "consumers": [
+    {
+      "path": "src/RPF.PresentationCore/Animation/Timeline.cs",
+      "sha256": "0f177a69d1e24e3cf995dc54fc18ee69e5af80a9c22fc62d1fb4ba419870c472",
+      "review": "Dependency property default new RepeatBehavior(1) remains count mode. Setter stores boxed public value; layout change remains internal to value storage. Timeline copies/frozen copies preserve the boxed value. No caller changes required."
+    },
+    {
+      "path": "src/RPF.PresentationCore/Animation/Clock.cs",
+      "sha256": "f98f8cde57797b3f347348fab934f4ebfcda2d21f725e017c928d4c29e0441b9",
+      "review": "ResolveActiveTicks uses public HasDuration/Duration, then HasCount/Count; all valid-state semantics remain compatible. Finite count zero produces zero active ticks; durations use elapsed ticks; Forever remains infinite. Clock never accesses storage or uses old randomized hash. No caller changes required."
+    },
+    {
+      "path": "src/RPF.PresentationCore/MediaTimeline.cs",
+      "sha256": "bbdadac9b84e032da2e35b360678c76e0c8b1f5bb3b015b964de8b7e6318ee5c",
+      "review": "Three-argument public constructor forwards RepeatBehavior to Timeline; no private layout, formatting or hashing assumptions."
+    },
+    {
+      "path": "src/RPF.Baml/BamlKnownTypes.cs",
+      "sha256": "75e00584b08413c76979d23a0c3ae184bbf093b17757f5b48e05688c73c554cc",
+      "review": "Known-type names already include RepeatBehavior and RepeatBehaviorConverter. The new converter now supplies the canonical type in PresentationCore; no table edit required."
+    }
+  ],
+  "canonicalTypedCaller": {
+    "path": "validation/RepeatBehaviorValueParity/Genuine/Calls.cs",
+    "sourceSha256": "e1ff0f092affa31b5df2ca0e26d7a33c3e77d3e31aeffaaea79eaae8697e216d",
+    "dllSha256": "315c3b5f4deb7a7e1687341ebc89a49110144d8af431f6a0c045c081014fd94d",
+    "compileAgainst": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+    "substitution": "Same unchanged canonical-compiled DLL executes against released actual actor through RunGuarded.sh; no rebuild against actor."
+  },
+  "defensiveStorageCoverage": "Unsafe.BitCast generates invalid tags only to cover retained source defensive branches; these cases cannot be constructed by public API and make no genuine runtime claim."
+}
