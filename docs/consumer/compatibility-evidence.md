@@ -8,9 +8,14 @@ The entries below preserve the implementation receipts previously collected in t
 
 ### Additional contract slices integrated on 16 October 2026
 
-These upstream additions have separate evidence records. Their historical measurements belong to the linked source snapshots; the current product's local verification is recorded in the continuation checkpoint.
+These upstream additions have separate evidence records. Their measurements belong to the linked source snapshots; later deliveries retain their own operational receipts.
 
-The [current continuation checkpoint](../validation/parity-continuation-2026-10-16/README.md) records the new [dispatcher context](../dispatcher-synchronization-context.md), [FrameworkElement data-context event](../framework-element-data-context.md), and [IXamlNameResolver](../xaml-name-resolver.md) slices. It keeps current local verification separate from the historical counts below.
+The [earlier continuation checkpoint](../validation/parity-continuation-2026-10-16/README.md) records the [dispatcher context](../dispatcher-synchronization-context.md), [FrameworkElement data-context event](../framework-element-data-context.md), and [IXamlNameResolver](../xaml-name-resolver.md) slices. The [latest continuation checkpoint](../validation/api-parity-continuation-2026-10-16/README.md) records the later foundations below and composed verification. The [current declaration baseline](../api-parity-baseline-2026-10-16-current.md) records refreshed API measurements separately from operational receipts and the historical counts below.
+
+- [Dispatcher frames](../dispatcher-frames.md): nested managed queue processing, cooperative exit, foreign continuation changes and the priority-first legacy delegate overload. Nine isolated tests and an unchanged WPF-reference caller pass; native message and COM pumping remain separate work.
+- [Point](../point-contracts.md), [Vector](../vector-contracts.md), [Size](../size-contracts.md), [Rect](../rect-contracts.md), and [Matrix](../matrix-contracts.md): mutable value contracts, affine transformations, converters and XAML serializers checked through scoped official managed public-API comparisons. These observations do not establish native rendering parity.
+- [Reference](../reference-extension.md): resolved objects and opaque fixup tokens through an application-supplied name resolver, including callback and error behavior. Automatic loader-owned forward-reference settlement remains separate work.
+- [FrameworkContentElement.Name](../framework-content-element-name.md): canonical dependency-property identity, style/local precedence, supported bindings and dispatcher access. Explicit namescope registration remains a separate operation.
 
 - [ResourceDictionary initialization](../resource-dictionary-initialization.md): readable accepted edits during initialization, coalesced owner notifications and dictionary-specific name-scope methods. URI authority and full loader failure behavior remain separate work.
 - [FrameworkElement name services](../framework-element-name-contracts.md): nullable-oblivious WPF contracts for existing name lookup and registration methods.

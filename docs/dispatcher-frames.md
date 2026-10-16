@@ -70,6 +70,12 @@ success marker `31`. Execution receipts are retained under
 `artifacts/dispatcher-frames-2026-10-16`; these are managed queue and caller
 compatibility checks, not a native WPF dispatcher comparison.
 
+The composed WindowsBase candidate's Release `net10.0` build also passed with no
+warnings or errors, and its full suite passed **708 tests** with none skipped.
+That receipt describes the combined working tree, including separate markup and
+geometry slices, with its executed products pinned by actor hashes. The nine
+frame tests remain separately reproducible through the isolated module.
+
 This is a managed queue implementation. Native Windows message dispatch, COM
 message pumping, automatic synchronization-context installation, dispatcher
 processing-disable scopes, hooks, and native
