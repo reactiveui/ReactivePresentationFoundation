@@ -1,0 +1,151 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.PresentationCore/UIElement.cs",
+      "ranges": [
+        {
+          "start": 62,
+          "end": 62
+        },
+        {
+          "start": 335,
+          "end": 335
+        },
+        {
+          "start": 341,
+          "end": 349
+        },
+        {
+          "start": 351,
+          "end": 352
+        },
+        {
+          "start": 356,
+          "end": 356
+        },
+        {
+          "start": 360,
+          "end": 360
+        },
+        {
+          "start": 364,
+          "end": 364
+        },
+        {
+          "start": 368,
+          "end": 368
+        },
+        {
+          "start": 372,
+          "end": 372
+        },
+        {
+          "start": 376,
+          "end": 376
+        },
+        {
+          "start": 393,
+          "end": 394
+        },
+        {
+          "start": 396,
+          "end": 415
+        },
+        {
+          "start": 511,
+          "end": 512
+        },
+        {
+          "start": 514,
+          "end": 521
+        },
+        {
+          "start": 526,
+          "end": 526
+        },
+        {
+          "start": 529,
+          "end": 529
+        },
+        {
+          "start": 531,
+          "end": 531
+        },
+        {
+          "start": 552,
+          "end": 552
+        },
+        {
+          "start": 855,
+          "end": 862
+        },
+        {
+          "start": 864,
+          "end": 871
+        },
+        {
+          "start": 873,
+          "end": 876
+        },
+        {
+          "start": 878,
+          "end": 890
+        },
+        {
+          "start": 892,
+          "end": 892
+        },
+        {
+          "start": 894,
+          "end": 894
+        },
+        {
+          "start": 900,
+          "end": 901
+        },
+        {
+          "start": 903,
+          "end": 903
+        },
+        {
+          "start": 905,
+          "end": 905
+        },
+        {
+          "start": 908,
+          "end": 908
+        },
+        {
+          "start": 910,
+          "end": 910
+        },
+        {
+          "start": 912,
+          "end": 912
+        },
+        {
+          "start": 1022,
+          "end": 1026
+        }
+      ]
+    },
+    {
+      "path": "src/RPF.PresentationCore/DrawingContext.Viewport3D.cs",
+      "ranges": [
+        {
+          "start": 15,
+          "end": 15
+        }
+      ]
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media3D/SceneHitTester.cs",
+      "ranges": [
+        {
+          "start": 263,
+          "end": 263
+        }
+      ]
+    }
+  ]
+}

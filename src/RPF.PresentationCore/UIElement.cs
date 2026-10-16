@@ -59,7 +59,7 @@ public partial class UIElement : Media.Visual, IInputElement
     private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
 
     /// <summary>Stores the handlers.</summary>
-    private readonly Dictionary<RoutedEvent, EventHandler<RoutedEventArgs>> _handlers = [];
+    private readonly Dictionary<RoutedEvent, List<RoutedHandlerRegistration>> _handlers = [];
 
     /// <summary>Stores typed delegate identities and their registration adapters.</summary>
     private readonly Dictionary<RoutedEvent, List<TypedHandlerRegistration>> _typedHandlers = [];
@@ -332,42 +332,48 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name = "routedEvent">The routedEvent value.</param>
     /// <param name = "handler">The handler value.</param>
     public void AddHandler(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler)
-    {
-        VerifyAccess();
-        ArgumentNullException.ThrowIfNull(routedEvent);
-        ArgumentNullException.ThrowIfNull(handler);
-        _handlers[routedEvent] = _handlers.GetValueOrDefault(routedEvent) + handler;
-    }
+        => AddHandlerRegistration(routedEvent, handler, false);
 
     /// <summary>Registers a WPF-compatible routed-event delegate.</summary>
     /// <param name="routedEvent">The routed event.</param>
     /// <param name="handler">The delegate to register.</param>
     public void AddHandler(RoutedEvent routedEvent, Delegate handler)
+        => AddHandler(routedEvent, handler, false);
+
+    /// <summary>Registers a routed-event delegate, optionally including handled events.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    /// <param name="handledEventsToo">Whether to invoke the handler when the event is handled.</param>
+#nullable disable annotations
+    public void AddHandler(RoutedEvent routedEvent, Delegate handler, bool handledEventsToo)
+#nullable restore annotations
     {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
         ArgumentNullException.ThrowIfNull(handler);
         if (handler is EventHandler<RoutedEventArgs> compatibility)
         {
-            AddHandler(routedEvent, compatibility);
+            AddHandlerRegistration(routedEvent, compatibility, handledEventsToo);
         }
         else if (handler is RoutedEventHandler routed)
         {
-            AddTypedHandler(routedEvent, routed, static (callback, sender, e) => callback(sender, e));
+            AddTypedHandler(routedEvent, routed, static (callback, sender, e) => callback(sender, e), handledEventsToo);
         }
         else if (handler is Input.MouseWheelEventHandler wheel)
         {
-            AddTypedHandler(routedEvent, wheel, static (callback, sender, e) => callback(sender, (Input.MouseWheelEventArgs)e));
+            AddTypedHandler(routedEvent, wheel, static (callback, sender, e) => callback(sender, (Input.MouseWheelEventArgs)e), handledEventsToo);
         }
         else if (handler is Input.KeyEventHandler key)
         {
-            AddTypedHandler(routedEvent, key, static (callback, sender, e) => callback(sender, (Input.KeyEventArgs)e));
+            AddTypedHandler(routedEvent, key, static (callback, sender, e) => callback(sender, (Input.KeyEventArgs)e), handledEventsToo);
         }
         else if (handler is Input.TextCompositionEventHandler text)
         {
-            AddTypedHandler(routedEvent, text, static (callback, sender, e) => callback(sender, (Input.TextCompositionEventArgs)e));
+            AddTypedHandler(routedEvent, text, static (callback, sender, e) => callback(sender, (Input.TextCompositionEventArgs)e), handledEventsToo);
         }
         else
         {
-            AddTypedHandler(routedEvent, handler, DelegateInvokers.GetOrAdd(handler.GetType(), CreateDelegateInvoker));
+            AddTypedHandler(routedEvent, handler, DelegateInvokers.GetOrAdd(handler.GetType(), CreateDelegateInvoker), handledEventsToo);
         }
     }
 
@@ -384,14 +390,29 @@ public partial class UIElement : Media.Visual, IInputElement
             return;
         }
 
-        var remaining = (EventHandler<RoutedEventArgs>?)Delegate.Remove(handlers, handler);
-        if (remaining is null)
+        var entries = handler.GetInvocationList();
+        for (var start = handlers.Count - entries.Length; start >= 0; start--)
         {
-            _ = _handlers.Remove(routedEvent);
-        }
-        else
-        {
-            _handlers[routedEvent] = remaining;
+            var match = true;
+            for (var offset = 0; offset < entries.Length; offset++)
+            {
+                if ((Delegate)handlers[start + offset].Handler != entries[offset])
+                {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (match)
+            {
+                handlers.RemoveRange(start, entries.Length);
+                if (handlers.Count == 0)
+                {
+                    _ = _handlers.Remove(routedEvent);
+                }
+
+                return;
+            }
         }
     }
 
@@ -487,24 +508,28 @@ public partial class UIElement : Media.Visual, IInputElement
         ArgumentNullException.ThrowIfNull(e);
         UpdateInputModifiers(e);
         e.Source ??= this;
-        if (e.Handled)
+        var route = new List<(UIElement Element, RoutedHandlerRegistration[] Handlers)>();
+        for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
         {
-            return;
+            var handlers = e.RoutedEvent is not null && current._handlers.TryGetValue(e.RoutedEvent, out var registrations)
+                ? registrations.ToArray()
+                : [];
+            route.Add((current, handlers));
+            if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct)
+            {
+                break;
+            }
         }
 
         if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
         {
-            RaiseTunnelEvent(e);
-            return;
+            route.Reverse();
         }
 
-        InvokeRoutedHandlers(e);
-        if (e.Handled || e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct || VisualParent is not UIElement parent)
+        foreach (var (element, handlers) in route)
         {
-            return;
+            element.InvokeRoutedHandlers(e, handlers);
         }
-
-        parent.RaiseEvent(e);
     }
 
     /// <summary>Allows framework measurement preparation after owner access is verified.</summary>
@@ -524,22 +549,7 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="invoke">The typed invocation callback.</param>
     protected void AddTypedHandler<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke)
         where TDelegate : Delegate
-    {
-        VerifyAccess();
-        ArgumentNullException.ThrowIfNull(routedEvent);
-        ArgumentNullException.ThrowIfNull(handler);
-        ArgumentNullException.ThrowIfNull(invoke);
-        ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_typedHandlers, routedEvent, out _);
-        registrations ??= [];
-
-        foreach (var entry in handler.GetInvocationList())
-        {
-            var typed = (TDelegate)entry;
-            EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(typed, sender ?? this, e);
-            registrations.Add(new(entry, adapter));
-            AddHandler(routedEvent, adapter);
-        }
-    }
+        => AddTypedHandler(routedEvent, handler, invoke, false);
 
     /// <summary>Removes the last matching invocation sequence of a typed delegate.</summary>
     /// <param name="routedEvent">The routed event.</param>
@@ -842,39 +852,64 @@ public partial class UIElement : Media.Visual, IInputElement
         failure?.Throw();
     }
 
-    /// <summary>Visits the tunneling route from the root toward this element.</summary>
-    /// <param name="e">The routed event.</param>
-    private void RaiseTunnelEvent(RoutedEventArgs e)
+    /// <summary>Registers typed callbacks with their handled-event eligibility.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    /// <param name="invoke">The typed invocation callback.</param>
+    /// <param name="handledEventsToo">Whether handled events are included.</param>
+    private void AddTypedHandler<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke, bool handledEventsToo)
+        where TDelegate : Delegate
     {
-        var route = new Stack<UIElement>();
-        for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
-        {
-            route.Push(current);
-        }
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        ArgumentNullException.ThrowIfNull(invoke);
+        ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_typedHandlers, routedEvent, out _);
+        registrations ??= [];
 
-        while (route.TryPop(out var element) && !e.Handled)
+        foreach (var entry in handler.GetInvocationList())
         {
-            element.InvokeRoutedHandlers(e);
+            var typed = (TDelegate)entry;
+            EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(typed, sender!, e);
+            registrations.Add(new(entry, adapter));
+            AddHandlerRegistration(routedEvent, adapter, handledEventsToo);
+        }
+    }
+
+    /// <summary>Snapshots each invocation independently so handled eligibility can change between callbacks.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The callbacks to register.</param>
+    /// <param name="handledEventsToo">Whether handled events are included.</param>
+    private void AddHandlerRegistration(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler, bool handledEventsToo)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_handlers, routedEvent, out _);
+        registrations ??= [];
+
+        foreach (var entry in handler.GetInvocationList())
+        {
+            registrations.Add(new((EventHandler<RoutedEventArgs>)entry, handledEventsToo));
         }
     }
 
     /// <summary>Invokes input hooks and registered handlers for one route element.</summary>
     /// <param name="e">The routed event.</param>
-    private void InvokeRoutedHandlers(RoutedEventArgs e)
+    /// <param name="handlers">The registrations captured before routing began.</param>
+    private void InvokeRoutedHandlers(RoutedEventArgs e, RoutedHandlerRegistration[] handlers)
     {
-        InvokeInputHook(e);
-        if (e.Handled || e.RoutedEvent is null || !_handlers.TryGetValue(e.RoutedEvent, out var handlers))
+        if (!e.Handled)
         {
-            return;
+            InvokeInputHook(e);
         }
 
-        foreach (var entry in handlers.GetInvocationList())
+        foreach (var registration in handlers)
         {
-            var handler = (EventHandler<RoutedEventArgs>)entry;
-            handler(this, e);
-            if (e.Handled)
+            if (!e.Handled || registration.HandledEventsToo)
             {
-                break;
+                registration.Handler(this, e);
             }
         }
     }
@@ -984,4 +1019,9 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="Handler">The original invocation.</param>
     /// <param name="Adapter">The registered invocation adapter.</param>
     private sealed record TypedHandlerRegistration(Delegate Handler, EventHandler<RoutedEventArgs> Adapter);
+
+    /// <summary>Stores one callback and its handled-event eligibility.</summary>
+    /// <param name="Handler">The callback.</param>
+    /// <param name="HandledEventsToo">Whether handled events are included.</param>
+    private sealed record RoutedHandlerRegistration(EventHandler<RoutedEventArgs> Handler, bool HandledEventsToo);
 }

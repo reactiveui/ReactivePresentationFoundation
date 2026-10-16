@@ -1,0 +1,31 @@
+{
+  "scope": "Public declaration metadata only; no target method bodies inspected or executed.",
+  "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+  "sha256": "BEA140C070282B1B9C42F8637218B88EC27B0ED1DE2DD72FB80F138612F8EFA5",
+  "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "declaringType": "System.Windows.UIElement",
+  "Name": "AddHandler",
+  "flags": "Public, HideBySig",
+  "returnType": "System.Void",
+  "parameters": [
+    {
+      "Name": "routedEvent",
+      "type": "System.Windows.RoutedEvent",
+      "flags": "None",
+      "HasDefaultValue": false
+    },
+    {
+      "Name": "handler",
+      "type": "System.Delegate",
+      "flags": "None",
+      "HasDefaultValue": false
+    },
+    {
+      "Name": "handledEventsToo",
+      "type": "System.Boolean",
+      "flags": "None",
+      "HasDefaultValue": false
+    }
+  ],
+  "interfaceHasOverload": false
+}

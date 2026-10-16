@@ -260,6 +260,7 @@ internal static class SceneHitTester
     /// <param name="point">The point to unproject.</param>
     /// <param name="ray">The unprojected ray, when valid.</param>
     /// <returns>Whether the endpoints define a valid ray.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1007", Justification = "Canonical Rect by readonly reference would copy defensively for each mutable accessor call.")]
     private static bool TryUnproject(Matrix3D inverse, Rect rectangle, Point point, out RayHitTestParameters ray)
     {
         ray = null!;

@@ -12,6 +12,7 @@ public partial class DrawingContext
     /// <param name="viewport">The actor-owned viewport whose scene source is retained.</param>
     /// <param name="rectangle">The viewport composition rectangle in current drawing coordinates.</param>
     /// <param name="opacity">The opacity applied to the composed viewport surface.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1007", Justification = "Retained drawing commands take bounds by value; canonical Rect has mutable accessor metadata.")]
     internal void DrawViewport(Viewport3DVisual viewport, Rect rectangle, double opacity)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);

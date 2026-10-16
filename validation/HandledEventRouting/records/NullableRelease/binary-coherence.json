@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "products": [
+    {
+      "ownPath": "src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+      "productCopyPath": "src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+      "executedPath": "validation/HandledEventRouting/FocusedTests/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "2D29DD7C9C3326AF505818C63806FA14A0604F3C173DD99648190B7A0B8780F9"
+    },
+    {
+      "ownPath": "src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.pdb",
+      "productCopyPath": "src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.pdb",
+      "executedPath": "validation/HandledEventRouting/FocusedTests/bin/Release/net10.0/PresentationCore.pdb",
+      "sha256": "A96B9AB44913D7AE3D6D1BDCE13DE98F8DDB63534BE2F7E45B62B551CAF07C01"
+    },
+    {
+      "ownPath": "src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "productCopyPath": "src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "executedPath": "validation/HandledEventRouting/FocusedTests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "74D90262AC391A5B3174D09163AD19D8F0A3353DF9751E7AF85775AA81B92561"
+    },
+    {
+      "ownPath": "src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "productCopyPath": "src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "executedPath": "validation/HandledEventRouting/FocusedTests/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "7881C66874C80064D23E9684A234528F1DB6E3D532F50D7E6614FA5888A06D42"
+    },
+    {
+      "ownPath": "src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "productCopyPath": "src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.dll",
+      "executedPath": "validation/HandledEventRouting/FocusedTests/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "EF882DCE4759EF38504DDFBF6B26769633504FCCD85589073C903C13D1AA630B"
+    }
+  ],
+  "genuineCallerSha256": "16A9E364D29C1866B6AC1C01EEC4BBD6E547CB8EB16E5C084EC788604C8CF9EA"
+}

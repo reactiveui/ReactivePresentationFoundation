@@ -1,0 +1,2 @@
+Recorded public metadata, exact changed-line scope, and binary/source hashes.
+Public signature and effective nullability parity: PASS

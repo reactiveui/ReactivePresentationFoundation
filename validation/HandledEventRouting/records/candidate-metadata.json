@@ -1,0 +1,31 @@
+{
+  "scope": "Public declaration metadata only; no target method bodies inspected or executed.",
+  "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Debug/net10.0/PresentationCore.dll",
+  "sha256": "4A45465B94C492F0B62FE09210BC0A7309077F2F075784B2CDB8FBB29E6D71FE",
+  "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "declaringType": "System.Windows.UIElement",
+  "Name": "AddHandler",
+  "flags": "Public, HideBySig",
+  "returnType": "System.Void",
+  "parameters": [
+    {
+      "Name": "routedEvent",
+      "type": "System.Windows.RoutedEvent",
+      "flags": "None",
+      "HasDefaultValue": false
+    },
+    {
+      "Name": "handler",
+      "type": "System.Delegate",
+      "flags": "None",
+      "HasDefaultValue": false
+    },
+    {
+      "Name": "handledEventsToo",
+      "type": "System.Boolean",
+      "flags": "None",
+      "HasDefaultValue": false
+    }
+  ],
+  "interfaceHasOverload": false
+}

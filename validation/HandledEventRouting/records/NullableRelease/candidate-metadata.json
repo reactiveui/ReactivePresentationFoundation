@@ -1,0 +1,57 @@
+{
+  "scope": "Public declaration metadata and effective parameter/return nullability only; metadata-only loading; no target method bodies or private fields inspected or executed.",
+  "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+  "sha256": "2D29DD7C9C3326AF505818C63806FA14A0604F3C173DD99648190B7A0B8780F9",
+  "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "declaration": {
+    "declaringType": "System.Windows.UIElement",
+    "Name": "AddHandler",
+    "flags": "Public, HideBySig",
+    "returnType": "System.Void",
+    "returnNullability": {
+      "readState": "NotNull",
+      "writeState": "NotNull",
+      "genericTypeArguments": [],
+      "elementType": null
+    },
+    "parameters": [
+      {
+        "Name": "routedEvent",
+        "type": "System.Windows.RoutedEvent",
+        "flags": "None",
+        "HasDefaultValue": false,
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": [],
+          "elementType": null
+        }
+      },
+      {
+        "Name": "handler",
+        "type": "System.Delegate",
+        "flags": "None",
+        "HasDefaultValue": false,
+        "nullability": {
+          "readState": "Unknown",
+          "writeState": "Unknown",
+          "genericTypeArguments": [],
+          "elementType": null
+        }
+      },
+      {
+        "Name": "handledEventsToo",
+        "type": "System.Boolean",
+        "flags": "None",
+        "HasDefaultValue": false,
+        "nullability": {
+          "readState": "NotNull",
+          "writeState": "NotNull",
+          "genericTypeArguments": [],
+          "elementType": null
+        }
+      }
+    ],
+    "interfaceHasOverload": false
+  }
+}
