@@ -22,16 +22,18 @@ public partial class UIElement : Media.Visual, IInputElement
         new(1.0, static (owner, _) => ((UIElement)owner).InvalidateVisual()));
 
     /// <summary>Identifies bubbling wheel input.</summary>
-    public static readonly RoutedEvent MouseWheelEvent = new(nameof(MouseWheel));
+#nullable disable annotations
+    public static readonly RoutedEvent MouseWheelEvent = Input.Mouse.MouseWheelEvent.AddOwner(typeof(UIElement));
 
     /// <summary>Identifies tunneling wheel input.</summary>
-    public static readonly RoutedEvent PreviewMouseWheelEvent = new(nameof(PreviewMouseWheel), RoutingStrategy.Tunnel);
+    public static readonly RoutedEvent PreviewMouseWheelEvent = Input.Mouse.PreviewMouseWheelEvent.AddOwner(typeof(UIElement));
 
     /// <summary>Identifies a keyboard press.</summary>
-    public static readonly RoutedEvent KeyDownEvent = new(nameof(KeyDown));
+    public static readonly RoutedEvent KeyDownEvent = Input.Keyboard.KeyDownEvent.AddOwner(typeof(UIElement));
 
     /// <summary>Identifies a keyboard release.</summary>
-    public static readonly RoutedEvent KeyUpEvent = new(nameof(KeyUp));
+    public static readonly RoutedEvent KeyUpEvent = Input.Keyboard.KeyUpEvent.AddOwner(typeof(UIElement));
+#nullable restore annotations
 
     /// <summary>Identifies committed Unicode text.</summary>
     public static readonly RoutedEvent TextInputEvent = new(nameof(TextInput));

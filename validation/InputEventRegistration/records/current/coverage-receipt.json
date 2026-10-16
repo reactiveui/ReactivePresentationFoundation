@@ -1,0 +1,110 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/validation/InputEventRegistration/records/current/coverage.cobertura.xml",
+  "reportSha256": "EF145048234D824FCDA3C7C86059149499978DFF6A20B45500270EB248BADCDF",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 8,
+    "total": 8,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Keyboard.cs",
+      "sourceSha256": "08322FD3651298AED4A60F3E5328EA62B649C01121D37ED5483ED31588215C79",
+      "ranges": [
+        {
+          "start": 9,
+          "end": 16
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 11,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 14,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Mouse.cs",
+      "sourceSha256": "6851CCE9DB905E693114B7A9DDD1B4E0C25083C12CD86DBD08A6E4E29F2E5246",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 11,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 14,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/UIElement.cs",
+      "sourceSha256": "45A89D1B6BB7775B1258D11A515BBFCBAC0E374D5ABA7D87154E7CF9EC6C5281",
+      "ranges": [
+        {
+          "start": 25,
+          "end": 26
+        },
+        {
+          "start": 29,
+          "end": 29
+        },
+        {
+          "start": 32,
+          "end": 32
+        },
+        {
+          "start": 35,
+          "end": 36
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 26,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 29,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 32,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 35,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

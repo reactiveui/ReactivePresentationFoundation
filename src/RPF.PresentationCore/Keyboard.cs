@@ -6,6 +6,14 @@ namespace System.Windows.Input;
 /// <summary>Tracks keyboard focus on the current UI thread.</summary>
 public static class Keyboard
 {
+    /// <summary>Identifies the attached keyboard press event.</summary>
+#nullable disable annotations
+    public static readonly RoutedEvent KeyDownEvent = EventManager.RegisterRoutedEvent("KeyDown", RoutingStrategy.Bubble, typeof(KeyEventHandler), typeof(Keyboard));
+
+    /// <summary>Identifies the attached keyboard release event.</summary>
+    public static readonly RoutedEvent KeyUpEvent = EventManager.RegisterRoutedEvent("KeyUp", RoutingStrategy.Bubble, typeof(KeyEventHandler), typeof(Keyboard));
+#nullable restore annotations
+
     /// <summary>Stores the focused element for each UI thread.</summary>
     [ThreadStatic]
     private static UIElement? _focusedElement;
