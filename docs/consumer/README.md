@@ -23,6 +23,15 @@ For custom APIs, start with [inheritance and extensibility](../api-extensibility
 
 For dispatcher and markup foundations, see [synchronization contexts](../dispatcher-synchronization-context.md), [explicit frames](../dispatcher-frames.md), [data-context event payloads](../framework-element-data-context.md), [XAML name resolution](../xaml-name-resolver.md), [Reference](../reference-extension.md), and [FrameworkContentElement.Name](../framework-content-element-name.md).
 
+For specific dispatcher, markup, resource and event contracts:
+
+- Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), and [thread lookup](../dispatcher-thread-lookup.md).
+- XAML errors and XML content: [XamlException](../xaml-exception.md), [XamlParseException](../xaml-parse-exception.md), and [XData](../xdata.md).
+- XAML settings: [reader settings](../xaml-reader-settings.md), [object-reader settings](../xaml-object-reader-settings.md), [XML-reader settings](../xaml-xml-reader-settings.md), and [schema-context settings](../xaml-schema-context-settings.md).
+- Resources and routed events: [resource lookup annotations](../resource-lookup-annotations.md), [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), and [event arguments](../routed-event-arguments.md).
+
+Each linked guide defines its own contract and validation limits; these navigation links do not revise the frozen historical snapshots below.
+
 Geometry guides cover [Point](../point-contracts.md), [Vector](../vector-contracts.md), [Size](../size-contracts.md), [Rect](../rect-contracts.md), and [Matrix](../matrix-contracts.md), including their converters and XAML serializers. The [current declaration baseline](../api-parity-baseline-2026-10-16-current.md) records refreshed API measurements; the [latest continuation checkpoint](../validation/api-parity-continuation-2026-10-16/README.md) summarizes composed verification. Each guide retains its scoped operational evidence.
 
 The [desktop validation record](../desktop-validation.md), [control ledger](../control-compatibility.md), [supporting API inventory](../wpf-supporting-api-inventory/README.md), [historical API snapshot](../validation/api-parity-inventory-f71c/README.md), and [earlier continuation checkpoint](../validation/parity-continuation-2026-10-16/README.md) answer different questions. A declaration match, fixture pass or packaged RID does not establish complete WPF behavior.
