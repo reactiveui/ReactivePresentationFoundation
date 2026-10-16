@@ -1,0 +1,106 @@
+{
+  "snapshot": "/workspace/ReactivePresentationFoundation/artifacts/expression-converter-composed-v6/actor",
+  "pins": {
+    "source": "182b6e73de58996b414c6ad31010388f2b4342f03dc399dd526cf868624ff6c6",
+    "product": "6c7286693247b764c9991244921a9eab9927bf1262948e54717c9a0928976b49",
+    "pdb": "a55fe6c7f502370e61b90a9ee5471c1c27be82675f305a06a79c61f924377a98",
+    "caller": "aec5fae07c7c13ed3f953ebe831ee0c873728060cd4f723ec82db1eca028524e",
+    "mvid": "dadc5be3-5009-41a1-906f-1611b26c2ddb",
+    "oracle": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+    "facade": "031cd29e408b5f0dbcfba038a6d36be87a87af9fbf2d769a2a7cd76fd3ab9a65"
+  },
+  "invocations": [
+    {
+      "name": "metadata",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/Metadata/bin/Release/net10.0/MetadataReader.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/expression-converter-composed-v6/actor/RPF.WindowsBase.dll"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "caller-metadata",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/Metadata/bin/Release/net10.0/MetadataReader.dll",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/Genuine/bin/Release/net10.0/ExpressionConverter.Genuine.dll"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "oracle",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/Probe/bin/Release/net10.0/Probe.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/Genuine/bin/Release/net10.0/ExpressionConverter.Genuine.dll",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/records/oracle.json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "actual",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/Probe/bin/Release/net10.0/Probe.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/expression-converter-composed-v6/actor",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/Genuine/bin/Release/net10.0/ExpressionConverter.Genuine.dll",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/records/product-observations.json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "focused-build",
+      "arguments": [
+        "build",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/FocusedTests/FocusedTests.csproj",
+        "-c",
+        "Release",
+        "-p:CandidateDir=/workspace/ReactivePresentationFoundation/artifacts/expression-converter-composed-v6/actor",
+        "-p:UseSharedCompilation=false",
+        "-v:q"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "focused-coverage",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/FocusedTests/bin/Release/net10.0/FocusedTests.dll",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "coverage.cobertura.xml",
+        "--results-directory",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/records/coverage"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "focused-plain",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/FocusedTests/bin/Release/net10.0/FocusedTests.dll",
+        "--results-directory",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/records/plain"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "coverage-gate",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ChangedCodeCoverage/bin/Release/net11.0/ChangedCodeCoverage.dll",
+        "--source-root",
+        "/workspace/ReactivePresentationFoundation",
+        "--report",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/records/coverage/coverage.cobertura.xml",
+        "--receipt",
+        "/workspace/ReactivePresentationFoundation/validation/ExpressionConverter/records/product-coverage-receipt.json",
+        "--file",
+        "src/RPF.WindowsBase/ExpressionConverter.cs"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "observedRows": 83,
+  "unchangedCanonicalCaller": true,
+  "publicMetadataMatches": true,
+  "collectorRestoredPristineRuntime": true,
+  "scope": "Entire actual ExpressionConverter.cs; no source embedding, exclusions, report merging or Microsoft body inspection. No branch sequence points exist in the converter: branch denominator is N/A."
+}

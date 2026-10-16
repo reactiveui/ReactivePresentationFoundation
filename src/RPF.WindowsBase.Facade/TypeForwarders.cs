@@ -6,6 +6,7 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.DependencyObject))]
 [assembly: TypeForwardedTo(typeof(System.Windows.DependencyObjectType))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Expression))]
+[assembly: TypeForwardedTo(typeof(System.Windows.ExpressionConverter))]
 [assembly: TypeForwardedTo(typeof(System.Windows.IWeakEventListener))]
 [assembly: TypeForwardedTo(typeof(System.Windows.LocalValueEntry))]
 [assembly: TypeForwardedTo(typeof(System.Windows.LocalValueEnumerator))]

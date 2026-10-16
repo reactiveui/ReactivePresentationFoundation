@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Retains an expression's target identity and owner-thread attachment lifetime.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.ExpressionConverter")]
 public class Expression
 {
     /// <summary>Identifies the latest owner-thread value request without allocating request tokens.</summary>
