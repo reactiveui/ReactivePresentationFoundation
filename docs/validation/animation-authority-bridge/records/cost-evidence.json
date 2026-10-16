@@ -1,0 +1,584 @@
+{
+  "success": true,
+  "timingScope": "Five interleaved batches, frozen same actor, tiering disabled; shared machine with other build/test work. CPU observations are diagnostic ranges, not a speedup claim. Raw probe Owner includes its extra callback auto-property; Animatable and Clock field counts are declared instance fields.",
+  "rows": [
+    {
+      "mode": "construction",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 464,
+          "nanosecondsPerOperation": [
+            1369.87744140625,
+            264.1904296875,
+            255.37207031249997,
+            238.22900390625,
+            259.8056640625
+          ],
+          "min": 238.22900390625,
+          "median": 259.8056640625,
+          "max": 1369.87744140625
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 464,
+          "nanosecondsPerOperation": [
+            229.16748046875,
+            226.02685546875,
+            257.81689453125,
+            262.41748046875,
+            295.32568359375
+          ],
+          "min": 226.02685546875,
+          "median": 257.81689453125,
+          "max": 295.32568359375
+        }
+      ]
+    },
+    {
+      "mode": "clock-construction",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 14470.046875,
+          "nanosecondsPerOperation": [
+            189353.48974609375,
+            32153.61962890625,
+            40150.77392578125,
+            30793.509277343746,
+            103332.412109375
+          ],
+          "min": 30793.509277343746,
+          "median": 40150.77392578125,
+          "max": 189353.48974609375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 14470.046875,
+          "nanosecondsPerOperation": [
+            42026.5166015625,
+            33319.55029296875,
+            32768.64794921875,
+            30190.2783203125,
+            153993.48291015625
+          ],
+          "min": 30190.2783203125,
+          "median": 33319.55029296875,
+          "max": 153993.48291015625
+        }
+      ]
+    },
+    {
+      "mode": "default-read",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            119.65722656249999,
+            115.2373046875,
+            2117.3603515625,
+            131.16748046875,
+            121.88085937500001
+          ],
+          "min": 115.2373046875,
+          "median": 121.88085937500001,
+          "max": 2117.3603515625
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            123.59033203125,
+            121.9287109375,
+            129.34130859375,
+            132.0615234375,
+            175.24853515625
+          ],
+          "min": 121.9287109375,
+          "median": 129.34130859375,
+          "max": 175.24853515625
+        }
+      ]
+    },
+    {
+      "mode": "cached-read",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            62.07421875,
+            62.92431640624999,
+            66.79248046875,
+            62.42822265625001,
+            74.50732421875
+          ],
+          "min": 62.07421875,
+          "median": 62.92431640624999,
+          "max": 74.50732421875
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            68.48046875,
+            87.35205078125,
+            111.87744140625,
+            67.08447265625,
+            76.91796875
+          ],
+          "min": 67.08447265625,
+          "median": 76.91796875,
+          "max": 111.87744140625
+        }
+      ]
+    },
+    {
+      "mode": "tick",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            266.6533203125,
+            232.7763671875,
+            274.48388671875,
+            244.724609375,
+            246.85937499999997
+          ],
+          "min": 232.7763671875,
+          "median": 246.85937499999997,
+          "max": 274.48388671875
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            247.29443359375,
+            239.0595703125,
+            244.18408203125,
+            256.28173828125,
+            365.79150390625
+          ],
+          "min": 239.0595703125,
+          "median": 247.29443359375,
+          "max": 365.79150390625
+        }
+      ]
+    },
+    {
+      "mode": "tick-public32",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            325.74658203125,
+            812.3662109375,
+            311.00927734375,
+            316.01025390625,
+            414.849609375
+          ],
+          "min": 311.00927734375,
+          "median": 325.74658203125,
+          "max": 812.3662109375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 0,
+          "nanosecondsPerOperation": [
+            374.14208984375,
+            329.85546875,
+            574.078125,
+            333.04052734375,
+            375.79931640625
+          ],
+          "min": 329.85546875,
+          "median": 374.14208984375,
+          "max": 574.078125
+        }
+      ]
+    },
+    {
+      "mode": "tick-1",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 376,
+          "nanosecondsPerOperation": [
+            2007.1196289062502,
+            1868.9833984375,
+            1885.17138671875,
+            1972.5712890625,
+            3283.7109375
+          ],
+          "min": 1868.9833984375,
+          "median": 1972.5712890625,
+          "max": 3283.7109375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 376,
+          "nanosecondsPerOperation": [
+            2029.79736328125,
+            1905.01220703125,
+            3058.681640625,
+            1877.86279296875,
+            3014.7548828125
+          ],
+          "min": 1877.86279296875,
+          "median": 2029.79736328125,
+          "max": 3058.681640625
+        }
+      ]
+    },
+    {
+      "mode": "tick-16",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 6016,
+          "nanosecondsPerOperation": [
+            35116.24560546875,
+            25405.9013671875,
+            24851.14794921875,
+            24531.3359375,
+            40524.234375
+          ],
+          "min": 24531.3359375,
+          "median": 25405.9013671875,
+          "max": 40524.234375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 6016,
+          "nanosecondsPerOperation": [
+            33971.4580078125,
+            26178.28662109375,
+            27585.19677734375,
+            26598.6005859375,
+            43035.61328125
+          ],
+          "min": 26178.28662109375,
+          "median": 27585.19677734375,
+          "max": 43035.61328125
+        }
+      ]
+    },
+    {
+      "mode": "active-public32",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 48,
+          "nanosecondsPerOperation": [
+            1155.76611328125,
+            1183.97607421875,
+            2171.1953125,
+            1879.685546875,
+            1760.396484375
+          ],
+          "min": 1155.76611328125,
+          "median": 1760.396484375,
+          "max": 2171.1953125
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 48,
+          "nanosecondsPerOperation": [
+            1220.61572265625,
+            1306.6103515625,
+            1899.4208984375,
+            1197.84765625,
+            1989.7250976562498
+          ],
+          "min": 1197.84765625,
+          "median": 1306.6103515625,
+          "max": 1989.7250976562498
+        }
+      ]
+    },
+    {
+      "mode": "active-16",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 6088,
+          "nanosecondsPerOperation": [
+            74974.01708984375,
+            26127.556640625,
+            55496.45654296875,
+            92970.068359375,
+            34789.2041015625
+          ],
+          "min": 26127.556640625,
+          "median": 55496.45654296875,
+          "max": 92970.068359375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 6088,
+          "nanosecondsPerOperation": [
+            44664.37939453125,
+            28880.7802734375,
+            40890.50048828125,
+            61524.77783203125,
+            59203.30810546875
+          ],
+          "min": 28880.7802734375,
+          "median": 44664.37939453125,
+          "max": 61524.77783203125
+        }
+      ]
+    },
+    {
+      "mode": "apply",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 944,
+          "nanosecondsPerOperation": [
+            3623.84521484375,
+            2731.36962890625,
+            2713.7099609375,
+            3272.388671875,
+            6181.43310546875
+          ],
+          "min": 2713.7099609375,
+          "median": 3272.388671875,
+          "max": 6181.43310546875
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 944,
+          "nanosecondsPerOperation": [
+            7806.75927734375,
+            2861.49169921875,
+            2982.515625,
+            6082.474609375,
+            20326.99267578125
+          ],
+          "min": 2861.49169921875,
+          "median": 6082.474609375,
+          "max": 20326.99267578125
+        }
+      ]
+    },
+    {
+      "mode": "begin",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 15630.046875,
+          "nanosecondsPerOperation": [
+            98162.8427734375,
+            35269.5537109375,
+            36824.2021484375,
+            64689.2060546875,
+            102653.89794921875
+          ],
+          "min": 35269.5537109375,
+          "median": 64689.2060546875,
+          "max": 102653.89794921875
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 15630.046875,
+          "nanosecondsPerOperation": [
+            45691.220703125,
+            35452.58984375,
+            69615.6220703125,
+            35893.14453125,
+            114757.36865234375
+          ],
+          "min": 35452.58984375,
+          "median": 45691.220703125,
+          "max": 114757.36865234375
+        }
+      ]
+    },
+    {
+      "mode": "hold",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 384,
+          "nanosecondsPerOperation": [
+            1521.58154296875,
+            1549.33154296875,
+            1720.9208984375,
+            1515.15673828125,
+            6147.0283203125
+          ],
+          "min": 1515.15673828125,
+          "median": 1549.33154296875,
+          "max": 6147.0283203125
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 384,
+          "nanosecondsPerOperation": [
+            1778.71484375,
+            1619.51904296875,
+            3788.07080078125,
+            1653.1240234375,
+            2568.41845703125
+          ],
+          "min": 1619.51904296875,
+          "median": 1778.71484375,
+          "max": 3788.07080078125
+        }
+      ]
+    },
+    {
+      "mode": "clone",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 2720,
+          "nanosecondsPerOperation": [
+            10248.8271484375,
+            3547.2958984375,
+            7113.1376953125,
+            3656.49951171875,
+            10959.48681640625
+          ],
+          "min": 3547.2958984375,
+          "median": 7113.1376953125,
+          "max": 10959.48681640625
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 2720,
+          "nanosecondsPerOperation": [
+            5445.0947265625,
+            6079.6083984375,
+            7196.0634765625,
+            3429.25390625,
+            7246.06494140625
+          ],
+          "min": 3429.25390625,
+          "median": 6079.6083984375,
+          "max": 7246.06494140625
+        }
+      ]
+    },
+    {
+      "mode": "clone-current",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 3904,
+          "nanosecondsPerOperation": [
+            18287.177734375,
+            6136.634765625,
+            6378.666015625,
+            11258.62353515625,
+            10367.0361328125
+          ],
+          "min": 6136.634765625,
+          "median": 10367.0361328125,
+          "max": 18287.177734375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 3904,
+          "nanosecondsPerOperation": [
+            9432.7607421875,
+            12703.6796875,
+            6429.80908203125,
+            6293.0146484375,
+            41928.10546875
+          ],
+          "min": 6293.0146484375,
+          "median": 9432.7607421875,
+          "max": 41928.10546875
+        }
+      ]
+    },
+    {
+      "mode": "freeze",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 2504,
+          "nanosecondsPerOperation": [
+            3857.97314453125,
+            5996.20166015625,
+            2408.2431640625,
+            4140.56298828125,
+            9237.64599609375
+          ],
+          "min": 2408.2431640625,
+          "median": 4140.56298828125,
+          "max": 9237.64599609375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 2504,
+          "nanosecondsPerOperation": [
+            3271.2919921875,
+            2565.68017578125,
+            2584.71484375,
+            2460.72265625,
+            3445.83935546875
+          ],
+          "min": 2460.72265625,
+          "median": 2584.71484375,
+          "max": 3445.83935546875
+        }
+      ]
+    },
+    {
+      "mode": "allocation-control",
+      "noAllocationGrowth": true,
+      "epochs": [
+        {
+          "epoch": "before",
+          "bytesPerOperation": 4120,
+          "nanosecondsPerOperation": [
+            9261.8349609375,
+            1942.2036132812502,
+            1722.185546875,
+            5830.029296875,
+            2290.37060546875
+          ],
+          "min": 1722.185546875,
+          "median": 2290.37060546875,
+          "max": 9261.8349609375
+        },
+        {
+          "epoch": "after",
+          "bytesPerOperation": 4120,
+          "nanosecondsPerOperation": [
+            1882.07373046875,
+            2008.353515625,
+            1846.51611328125,
+            4802.01171875,
+            12047.47412109375
+          ],
+          "min": 1846.51611328125,
+          "median": 2008.353515625,
+          "max": 12047.47412109375
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+[
+  {
+    "mode": "construction",
+    "before": 464,
+    "after": 464
+  },
+  {
+    "mode": "clock-construction",
+    "before": 14470.046875,
+    "after": 14470.046875
+  },
+  {
+    "mode": "default-read",
+    "before": 0,
+    "after": 0
+  },
+  {
+    "mode": "cached-read",
+    "before": 0,
+    "after": 0
+  },
+  {
+    "mode": "tick",
+    "before": 0,
+    "after": 0
+  },
+  {
+    "mode": "tick-public32",
+    "before": 0,
+    "after": 0
+  },
+  {
+    "mode": "tick-1",
+    "before": 376,
+    "after": 376
+  },
+  {
+    "mode": "tick-16",
+    "before": 6016,
+    "after": 6016
+  },
+  {
+    "mode": "active-public32",
+    "before": 48,
+    "after": 48
+  },
+  {
+    "mode": "active-16",
+    "before": 6088,
+    "after": 6088
+  },
+  {
+    "mode": "apply",
+    "before": 944,
+    "after": 944
+  },
+  {
+    "mode": "begin",
+    "before": 15630.046875,
+    "after": 15630.046875
+  },
+  {
+    "mode": "hold",
+    "before": 384,
+    "after": 384
+  },
+  {
+    "mode": "clone",
+    "before": 2720,
+    "after": 2720
+  },
+  {
+    "mode": "clone-current",
+    "before": 3904,
+    "after": 3904
+  },
+  {
+    "mode": "freeze",
+    "before": 2504,
+    "after": 2504
+  },
+  {
+    "mode": "allocation-control",
+    "before": 4120,
+    "after": 4120
+  }
+]

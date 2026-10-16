@@ -32,6 +32,13 @@ public partial class DependencyObject
         return phase;
     }
 
+    /// <summary>Creates a frame only when the private caller does not already own one.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="phase">The optional existing lexical authority.</param>
+    /// <returns>The frame owned by this call, or null for a borrowed phase.</returns>
+    private ValuePublicationPhase? BeginOwnedValuePublication(DependencyProperty property, ValuePublicationPhase? phase) =>
+        phase is null ? BeginValuePublication(property) : null;
+
     /// <summary>Obsoletes only older matching attempts after an actual accepted mutation.</summary>
     /// <param name="property">The changed identity.</param>
     /// <param name="phase">The accepted effective attempt, or null for a raw source mutation.</param>
@@ -75,11 +82,17 @@ public partial class DependencyObject
 
     /// <summary>Resolves a refresh only after its transient authority exists.</summary>
     /// <param name="property">The target identity.</param>
-    private void RefreshEffectiveValue(DependencyProperty property)
+    /// <param name="phase">The optional exact animation authority, owned by its caller.</param>
+    private void RefreshEffectiveValue(DependencyProperty property, ValuePublicationPhase? phase = null)
     {
-        using var phase = BeginValuePublication(property);
+        using var ownedPhase = BeginOwnedValuePublication(property, phase);
+        if ((phase ?? ownedPhase)?.IsCurrent(this, property) == false)
+        {
+            return;
+        }
+
         var value = ResolveValue(property);
-        UpdateEffectiveValue(property, value, phase: phase);
+        UpdateEffectiveValue(property, value, phase: phase ?? ownedPhase);
     }
 
     /// <summary>Reads accepted effective storage after an owner getter without invoking that getter again.</summary>
@@ -158,13 +171,15 @@ public partial class DependencyObject
     /// <param name="guardParentContext">Whether this is a parent-dependent publication.</param>
     /// <param name="context">The reserved inherited context.</param>
     /// <param name="currentValue">The optional exact current-value reservation.</param>
+    /// <param name="phase">The optional exact animation authority, owned by its caller.</param>
     private void InitializeStorage(
         DependencyProperty property,
         Expression? expression = null,
         ulong request = 0,
         bool guardParentContext = false,
         InheritedValueContext context = default,
-        CurrentValueRequest? currentValue = null)
+        CurrentValueRequest? currentValue = null,
+        ValuePublicationPhase? phase = null)
     {
         VerifyMutationAccess();
         if (HasStoredValue(property))
@@ -172,8 +187,9 @@ public partial class DependencyObject
             return;
         }
 
-        using var phase = BeginValuePublication(property);
-        var publication = new ValuePublication(expression, request, guardParentContext, context, currentValue, Phase: phase);
+        using var ownedPhase = BeginOwnedValuePublication(property, phase);
+        var effectivePhase = phase ?? ownedPhase;
+        var publication = new ValuePublication(expression, request, guardParentContext, context, currentValue, Phase: effectivePhase);
         if (!CanPublishValue(property, publication))
         {
             return;
@@ -207,7 +223,7 @@ public partial class DependencyObject
         {
             if (committed)
             {
-                InvalidateOlderValuePublications(property, phase);
+                InvalidateOlderValuePublications(property, effectivePhase);
             }
         }
     }
@@ -362,7 +378,8 @@ public partial class DependencyObject
         /// <inheritdoc/>
         public void Dispose()
         {
-            if (_completed)
+            var owner = Owner;
+            if (_completed || owner is null || !ReferenceEquals(owner._propertyOwner, Thread.CurrentThread) || !ReferenceEquals(_activePublicationPhase, this))
             {
                 return;
             }
@@ -396,5 +413,12 @@ public partial class DependencyObject
         /// <returns>Whether this exact attempt may continue.</returns>
         internal bool IsCurrent(DependencyObject owner, DependencyProperty property) =>
             !_completed && !Invalidated && ReferenceEquals(Owner, owner) && ReferenceEquals(Property, property);
+
+        /// <summary>Checks lexical ownership while allowing cleanup after invalidation.</summary>
+        /// <param name="owner">The actual target.</param>
+        /// <param name="property">The actual property.</param>
+        /// <returns>Whether this live phase belongs to the supplied identities.</returns>
+        internal bool IsOwnedBy(DependencyObject owner, DependencyProperty property) =>
+            !_completed && ReferenceEquals(Owner, owner) && ReferenceEquals(Property, property);
     }
 }

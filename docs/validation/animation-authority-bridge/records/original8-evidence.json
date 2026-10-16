@@ -1,0 +1,229 @@
+{
+  "success": true,
+  "checks": [
+    {
+      "name": "GenuineAnimationProducer002/accepted-replacement/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-replacement/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-replacement/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-replacement/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-replacement/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-replacement/identity",
+      "valid": true
+    },
+    {
+      "name": "accepted-replacement/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-replacement-refresh-throws/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-replacement-refresh-throws/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-replacement-refresh-throws/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-replacement-refresh-throws/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-replacement-refresh-throws/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-replacement-refresh-throws/identity",
+      "valid": true
+    },
+    {
+      "name": "accepted-replacement-refresh-throws/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-removal-refresh-throws/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-removal-refresh-throws/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-removal-refresh-throws/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-removal-refresh-throws/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-removal-refresh-throws/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-removal-refresh-throws/identity",
+      "valid": true
+    },
+    {
+      "name": "accepted-removal-refresh-throws/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/rejected-incompatible-clock/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/rejected-incompatible-clock/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/rejected-incompatible-clock/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/rejected-incompatible-clock/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/rejected-incompatible-clock/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/rejected-incompatible-clock/identity",
+      "valid": true
+    },
+    {
+      "name": "rejected-incompatible-clock/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-inner-during-clock-value/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-inner-during-clock-value/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/accepted-inner-during-clock-value/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-inner-during-clock-value/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-inner-during-clock-value/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/accepted-inner-during-clock-value/identity",
+      "valid": true
+    },
+    {
+      "name": "accepted-inner-during-clock-value/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/rejected-inner-during-clock-value/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/rejected-inner-during-clock-value/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/rejected-inner-during-clock-value/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/rejected-inner-during-clock-value/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/rejected-inner-during-clock-value/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/rejected-inner-during-clock-value/identity",
+      "valid": true
+    },
+    {
+      "name": "rejected-inner-during-clock-value/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/clock-accepted-before-time-notification/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/clock-accepted-before-time-notification/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/clock-accepted-before-time-notification/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/clock-accepted-before-time-notification/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/clock-accepted-before-time-notification/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/clock-accepted-before-time-notification/identity",
+      "valid": true
+    },
+    {
+      "name": "clock-accepted-before-time-notification/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/thread-and-shared-clock-lifetime/before",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/thread-and-shared-clock-lifetime/after",
+      "valid": true
+    },
+    {
+      "name": "GenuineAnimationProducer002/thread-and-shared-clock-lifetime/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/thread-and-shared-clock-lifetime/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/thread-and-shared-clock-lifetime/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdkAnimationProducer002/thread-and-shared-clock-lifetime/identity",
+      "valid": true
+    },
+    {
+      "name": "thread-and-shared-clock-lifetime/identical-observation",
+      "valid": true
+    }
+  ]
+}

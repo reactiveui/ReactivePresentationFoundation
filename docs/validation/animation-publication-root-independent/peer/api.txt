@@ -1,0 +1,1 @@
+Six-family API/NRT/attributes, existing fields and exact friend key: True

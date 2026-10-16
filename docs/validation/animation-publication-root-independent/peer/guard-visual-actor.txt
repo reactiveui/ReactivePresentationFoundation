@@ -1,0 +1,5 @@
+artifacts/animation-authority-bridge/visual/frozen-actor/AnimationPublicationRenderingTests.cs: OK
+artifacts/animation-authority-bridge/visual/frozen-actor/RPF.Wpf.Skia.Tests.deps.json: OK
+artifacts/animation-authority-bridge/visual/frozen-actor/RPF.Wpf.Skia.Tests.dll: OK
+artifacts/animation-authority-bridge/visual/frozen-actor/RPF.Wpf.Skia.Tests.pdb: OK
+artifacts/animation-authority-bridge/visual/frozen-actor/RPF.Wpf.Skia.Tests.runtimeconfig.json: OK

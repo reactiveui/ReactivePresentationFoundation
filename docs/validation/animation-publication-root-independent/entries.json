@@ -1,0 +1,28 @@
+{
+  "publishedSourceParent": "f4dd1a718bdd870f4ccf065716734416c43c4ed1",
+  "productCompileProvenance": "WB/PC/facade compiled7776 bridge against approvedS1 SXref; Core/SX/PF exact borrowedS1 source-matched closure now publishedf4dd. All five bridge source bytes unchanged; no current public/protected API or layout changes.",
+  "products": "/tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/epoch7776/after/products",
+  "productsManifest": "/tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/epoch7776/after/products.sha256",
+  "minimalRuntime": "/tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/epoch7776/after/runtime",
+  "host": "/tmp/rpf-api-workers/animation-accepted-producer-proof/artifacts/animation-accepted-producer-proof/runtime/Host.dll",
+  "command": "dotnet HOST ABSOLUTE_RUNTIME ABSOLUTE_CALLER SCENARIO",
+  "entry": "Calls.Run(string)",
+  "expectedAfterExit": 0,
+  "groups": [
+    {
+      "name": "original8",
+      "source": "/tmp/rpf-api-workers/animation-accepted-producer-proof/artifacts/animation-accepted-producer-proof/variant002/fixtures/Shared/Calls.cs",
+      "genuine": "/tmp/rpf-api-workers/animation-accepted-producer-proof/artifacts/animation-accepted-producer-proof/variant002/GenuineAnimationProducer002.dll",
+      "actualSdk": "/tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/epoch7776/sdk-original/AnimationOriginal.CurrentSdk.dll",
+      "scenarios": ["accepted-replacement", "accepted-replacement-refresh-throws", "accepted-removal-refresh-throws", "rejected-incompatible-clock", "accepted-inner-during-clock-value", "rejected-inner-during-clock-value", "clock-accepted-before-time-notification", "thread-and-shared-clock-lifetime"]
+    },
+    {
+      "name": "supplemental8",
+      "source": "/tmp/rpf-api-workers/animation-authority-bridge/validation/AnimationPublicationAuthority/ReentrancyShared/Calls.cs",
+      "genuine": "/tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/query-before/frozen-callers/AnimationReentrancy.Genuine.dll",
+      "actualSdk": "/tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/epoch7776/sdk-query/AnimationReentrancy.CurrentSdk.dll",
+      "scenarios": ["same-list-compose", "detach-replacement", "detach-removal", "rejected-compose", "unrelated-owner", "unrelated-property", "validation-compose", "validation-rejected"]
+    }
+  ],
+  "scope": "Genuine means compiled against WPF public ref10.0.13; execution uses RPF on Linux, never native WPF. Each original actor/source is unchanged. Fresh SDK physical sources are the same files used by corresponding genuine compilation. All32 expected controlValid true, proposedBoundaryViolation false, privateContext true, unchanged callerBefore/callerAfter. Nested explicit Calls+ProbeFailure identities remain recorded and are not masked."
+}

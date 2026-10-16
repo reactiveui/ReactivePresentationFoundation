@@ -624,11 +624,13 @@ public class Clock : DispatcherObject
             _progress = null;
             _iteration = null;
             _globalSpeed = null;
+            AcceptTimingMutation();
         }
         else
         {
             CalculateIteration(Math.Min(local, _activeTicks), ended);
-            _currentTime = GetCurrentTimeCore();
+            AcceptTimingMutation();
+            ReadCurrentTime();
         }
 
         var complete = ended && !_completed;
@@ -645,6 +647,36 @@ public class Clock : DispatcherObject
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Records accepted timing fields before any virtual or public event callback.</summary>
+    private void AcceptTimingMutation()
+    {
+        if (!DependencyObject.HasActiveValuePublication)
+        {
+            return;
+        }
+
+        foreach (var handler in _timeHandlers.Snapshot)
+        {
+            if (handler.Target is Animatable.ClockBinding binding)
+            {
+                binding.AcceptTimingMutation(this);
+            }
+        }
+    }
+
+    /// <summary>Accepts a custom current-time result before subsequent callbacks.</summary>
+    private void ReadCurrentTime()
+    {
+        var currentTime = GetCurrentTimeCore();
+        if (_currentTime == currentTime)
+        {
+            return;
+        }
+
+        _currentTime = currentTime;
+        AcceptTimingMutation();
     }
 
     /// <summary>Delivers a stable subscription snapshot and preserves the first failure.</summary>

@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/final/Skia-results/RPF.Wpf.Skia.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/final/skia-runtime/RPF.Wpf.Skia.Tests.dll (net10.0|x64)
+  total: 161
+  failed: 0
+  succeeded: 161
+  skipped: 0
+  duration: 1s 873ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-api-workers/animation-authority-bridge/artifacts/animation-authority-bridge/final/Skia-results/skia.trx
+

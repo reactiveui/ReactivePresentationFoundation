@@ -1,0 +1,229 @@
+{
+  "success": true,
+  "checks": [
+    {
+      "name": "Genuine/same-list-compose/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/same-list-compose/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/same-list-compose/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/same-list-compose/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/same-list-compose/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/same-list-compose/identity",
+      "valid": true
+    },
+    {
+      "name": "same-list-compose/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "Genuine/detach-replacement/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/detach-replacement/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/detach-replacement/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/detach-replacement/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/detach-replacement/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/detach-replacement/identity",
+      "valid": true
+    },
+    {
+      "name": "detach-replacement/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "Genuine/detach-removal/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/detach-removal/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/detach-removal/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/detach-removal/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/detach-removal/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/detach-removal/identity",
+      "valid": true
+    },
+    {
+      "name": "detach-removal/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "Genuine/rejected-compose/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/rejected-compose/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/rejected-compose/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/rejected-compose/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/rejected-compose/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/rejected-compose/identity",
+      "valid": true
+    },
+    {
+      "name": "rejected-compose/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "Genuine/unrelated-owner/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/unrelated-owner/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/unrelated-owner/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/unrelated-owner/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/unrelated-owner/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/unrelated-owner/identity",
+      "valid": true
+    },
+    {
+      "name": "unrelated-owner/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "Genuine/unrelated-property/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/unrelated-property/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/unrelated-property/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/unrelated-property/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/unrelated-property/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/unrelated-property/identity",
+      "valid": true
+    },
+    {
+      "name": "unrelated-property/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "Genuine/validation-compose/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/validation-compose/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/validation-compose/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/validation-compose/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/validation-compose/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/validation-compose/identity",
+      "valid": true
+    },
+    {
+      "name": "validation-compose/identical-observation",
+      "valid": true
+    },
+    {
+      "name": "Genuine/validation-rejected/before",
+      "valid": true
+    },
+    {
+      "name": "Genuine/validation-rejected/after",
+      "valid": true
+    },
+    {
+      "name": "Genuine/validation-rejected/identity",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/validation-rejected/before",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/validation-rejected/after",
+      "valid": true
+    },
+    {
+      "name": "SourceSdk/validation-rejected/identity",
+      "valid": true
+    },
+    {
+      "name": "validation-rejected/identical-observation",
+      "valid": true
+    }
+  ]
+}

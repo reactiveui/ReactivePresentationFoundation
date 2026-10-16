@@ -53,7 +53,9 @@ Strict product and affected test builds report zero warnings and errors.
 the unchanged genuine WPF-reference callers, actual SDK fixtures, source epochs,
 API/layout checks, historical failures and allocation/timing observations.
 Windows and macOS runtime validation remains outstanding for this slice.
-Animation-clock and child-subproperty producer acceptance, binding admission and
-the canonical `InvalidateProperty` API remain separate work. Private template
+The later [animation bridge](animation-publication-authority.md) adds accepted
+clock, handoff and evaluation boundaries and a 2,099-case composed Linux gate.
+Child-subproperty producer acceptance, binding admission and the canonical
+`InvalidateProperty` API remain separate work. Private template
 protocol tests do not claim simultaneous installed local/template binding support
 in `FrameworkElement`.

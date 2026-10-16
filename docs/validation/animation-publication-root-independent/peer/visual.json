@@ -1,0 +1,54 @@
+{
+  "success": true,
+  "scope": "Same frozen actual Skia actor, public DoubleAnimationBase custom callback, SolidColorBrush.Opacity and retained DrawingVisual. Before pixels already reflect the accepted inner producer; the defect is its obsolete outer enumeration exception. No native WPF execution.",
+  "checks": [
+    {
+      "name": "before/counts",
+      "valid": true
+    },
+    {
+      "name": "before/two-real-pixel-observations",
+      "valid": true
+    },
+    {
+      "name": "before/False/values-pixels",
+      "valid": true
+    },
+    {
+      "name": "before/False/exception",
+      "valid": true
+    },
+    {
+      "name": "before/True/values-pixels",
+      "valid": true
+    },
+    {
+      "name": "before/True/exception",
+      "valid": true
+    },
+    {
+      "name": "after/counts",
+      "valid": true
+    },
+    {
+      "name": "after/two-real-pixel-observations",
+      "valid": true
+    },
+    {
+      "name": "after/True/values-pixels",
+      "valid": true
+    },
+    {
+      "name": "after/True/exception",
+      "valid": true
+    },
+    {
+      "name": "after/False/values-pixels",
+      "valid": true
+    },
+    {
+      "name": "after/False/exception",
+      "valid": true
+    }
+  ]
+}
