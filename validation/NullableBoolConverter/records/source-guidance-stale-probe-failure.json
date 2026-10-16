@@ -1,0 +1,6 @@
+{
+  "status": "blocked",
+  "scope": "Public canonical typed caller; no private inspection",
+  "actor": "compare",
+  "error": "System.BadImageFormatException: Bad IL format. The format of the file \u0027/workspace/ReactivePresentationFoundation/validation/NullableBoolConverter/records/genuine-public-oracle.json\u0027 is invalid.\n   at System.Runtime.Loader.AssemblyLoadContext.LoadFromAssemblyPath(String assemblyPath)\n   at Program.\u003CMain\u003E$(String[] args) in /workspace/ReactivePresentationFoundation/validation/NullableBoolConverter/Probe/Program.cs:line 8"
+}

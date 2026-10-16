@@ -1,0 +1,132 @@
+{
+  "source": "/workspace/ReactivePresentationFoundation/validation/NullableBoolConverter/Preflight/bin/Release/net10.0/Preflight.dll",
+  "sha256": "8ab241d7abe7cb61497be0656ad6e38d310b2661835dbbce80d425561776fd22",
+  "contract": {
+    "name": "System.Windows.NullableBoolConverter",
+    "attributes": "Public, BeforeFieldInit",
+    "baseType": "System.ComponentModel.NullableConverter",
+    "interfaces": [],
+    "customAttributes": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "GetStandardValues",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "context",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.ComponentModel.TypeConverter\u002BStandardValuesCollection",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "Unknown",
+          "write": "Unknown",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "GetStandardValuesExclusive",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "context",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "GetStandardValuesSupported",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "context",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [],
+    "events": []
+  }
+}
