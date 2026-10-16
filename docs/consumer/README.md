@@ -27,6 +27,7 @@ For specific dispatcher, markup, resource and event contracts:
 
 - Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), and [thread lookup](../dispatcher-thread-lookup.md).
 - XAML errors and XML content: [XamlException](../xaml-exception.md), [XamlParseException](../xaml-parse-exception.md), and [XData](../xdata.md).
+- XAML metadata: [deferred-load attribute](../xaml-defer-load-attribute.md).
 - XAML settings: [reader settings](../xaml-reader-settings.md), [object-reader settings](../xaml-object-reader-settings.md), [XML-reader settings](../xaml-xml-reader-settings.md), and [schema-context settings](../xaml-schema-context-settings.md).
 - Resources and routed events: [resource lookup annotations](../resource-lookup-annotations.md), [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), and [event arguments](../routed-event-arguments.md).
 
