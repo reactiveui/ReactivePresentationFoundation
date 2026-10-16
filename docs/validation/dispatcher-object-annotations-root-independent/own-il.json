@@ -1,0 +1,8 @@
+{
+  "scope": "RPF implementation IL only; DispatcherObject (all methods and constructors), symbolic metadata operands, locals and exception regions; no Microsoft method bodies",
+  "beforeEntries": 6,
+  "afterEntries": 6,
+  "changed": [],
+  "added": [],
+  "unchanged": true
+}

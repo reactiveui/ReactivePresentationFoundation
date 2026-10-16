@@ -1,0 +1,132 @@
+[
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/baseline/producer-before.sha256",
+    "entries": 534,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/baseline/products.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/baseline/runtime-before.sha256",
+    "entries": 12,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/actors.sha256",
+    "entries": 3,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/presentation-runtime-before.sha256",
+    "entries": 125,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/producer.sha256",
+    "entries": 534,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/products.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/runtime-before.sha256",
+    "entries": 12,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/skia-runtime-before.sha256",
+    "entries": 130,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/test-source-before.sha256",
+    "entries": 282,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/candidate/windowsbase-runtime-before.sha256",
+    "entries": 121,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/frozen-caller.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/generated-inputs.sha256",
+    "entries": 5,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/inputs.sha256",
+    "entries": 5,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/proof-files.sha256",
+    "entries": 78,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/dispatcher-object-contracts/source-files.sha256",
+    "entries": 13,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/baseline/producer-before.sha256",
+    "entries": 534,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/baseline/products.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/baseline/runtime-before.sha256",
+    "entries": 12,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/candidate/actors.sha256",
+    "entries": 3,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/candidate/presentation-runtime-before.sha256",
+    "entries": 125,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/candidate/products.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/candidate/runtime-before.sha256",
+    "entries": 12,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/candidate/skia-runtime-before.sha256",
+    "entries": 130,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/candidate/test-source-before.sha256",
+    "entries": 282,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/dispatcher-object-annotations/candidate/windowsbase-runtime-before.sha256",
+    "entries": 121,
+    "failures": []
+  }
+]

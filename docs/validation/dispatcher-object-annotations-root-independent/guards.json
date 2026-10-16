@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "scope": "Numeric checksum gates; manifest hashes bind complete check logs retained in ignored artifacts. Actor/input manifest deduplicates identical paths.",
+  "guards": [
+    {
+      "label": "producers",
+      "manifest": "artifacts/dispatcher-object-annotations-root/producer-before.sha256",
+      "sha256": "6246839f9b672dfbfb54e854a2b550f643522157179e0215c8d0eb7f42dcef1e",
+      "entries": 536,
+      "passed": 536,
+      "failed": 0
+    },
+    {
+      "label": "combinedTestSources",
+      "manifest": "artifacts/dispatcher-object-annotations-root/test-source-before.sha256",
+      "sha256": "27b3a72c6c48d922b01124212ba63458127d09a27554af5f768f486a5572fac1",
+      "entries": 241,
+      "passed": 241,
+      "failed": 0
+    },
+    {
+      "label": "callerSource",
+      "manifest": "artifacts/dispatcher-object-annotations-root/caller-source-before.sha256",
+      "sha256": "fbfda269ef570adb7f0144c38e2ad6dc51a0c4455d979be153b3b47b607658a9",
+      "entries": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "label": "beforeProducts",
+      "manifest": "artifacts/freezable-nullable-root/products.sha256",
+      "sha256": "887e625672edf5bf58a03d920708080a974a73d1bb33fe55eb6e16b6a5d21a0d",
+      "entries": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "label": "afterProducts",
+      "manifest": "artifacts/dispatcher-object-annotations-root/products.sha256",
+      "sha256": "9de81129d13b1999cfe1078c5fe9ae916b5e472f6185e5367a0895d92848dfe8",
+      "entries": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "label": "beforeRuntime",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dispatcher-object-annotations-root-independent/before-runtime.sha256",
+      "sha256": "f94624942e61acab4dae0d8f6c66a6f2a38e169bf6a3cc7a5bed1762219d3613",
+      "entries": 66,
+      "passed": 66,
+      "failed": 0
+    },
+    {
+      "label": "afterRuntime",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dispatcher-object-annotations-root-independent/after-runtime.sha256",
+      "sha256": "ed563bea7fb1b42e9cafe977f0289e8332674f27f18957295e97befe1082cf72",
+      "entries": 66,
+      "passed": 66,
+      "failed": 0
+    },
+    {
+      "label": "selectedUniqueActorsAndTools",
+      "manifest": "/workspace/ReactivePresentationFoundation/docs/validation/dispatcher-object-annotations-root-independent/actors-and-inputs.sha256",
+      "sha256": "fef0fe6dbee1df8133e634ccdba6439ea4382be9ccadd1229da36847ef914162",
+      "entries": 11,
+      "passed": 11,
+      "failed": 0
+    }
+  ]
+}

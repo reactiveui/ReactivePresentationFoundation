@@ -1,0 +1,19 @@
+{
+  "accepted": true,
+  "materialBlockers": [],
+  "publicMetadata": "Raw canonical/candidate equality excluding only snapshot, replacement assembly label and separately reported descendant hierarchy; includes slots, recursive NRT, actual custom attributes.",
+  "changes": [
+    "Dispatcher getter/property Unknown",
+    "EditorBrowsable Advanced on Dispatcher property",
+    "EditorBrowsable Never on CheckAccess and VerifyAccess methods"
+  ],
+  "sourceScope": "One DispatcherObject template block; existing abstract class, protected constructor and nonvirtual slots unchanged. Private Nullable field/layout and seven normalized own body/initializer token entries unchanged. No IL equivalence claim.",
+  "caller": "Same genuine DLL/shared source operational31 both, metadata0\u219231. Ordinary SDK strict source already0W/E before/after.",
+  "regressions": "Retained published552 source-epoch WB203 PF1488 Skia159 pass.",
+  "guards": {
+    "ledgers": 26,
+    "entries": 3147,
+    "baselineProductRoot": "/tmp/rpf-dependency-object-nullable-root/products",
+    "baselineTemplate": "artifacts/dispatcher-object-annotations/baseline/browser-base-api.cs.template"
+  }
+}
