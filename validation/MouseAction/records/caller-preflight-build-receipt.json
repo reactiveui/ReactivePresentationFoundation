@@ -1,0 +1,1 @@
+{"passed":true,"command":"dotnet build validation/MouseAction/CallerPreflight -c Release -m:1","result":"Build succeeded; 0 warnings, 0 errors","scope":"Compiles the focused contract tests against canonical 10.0.13 references and the unchanged canonical Genuine caller; no execution or product parity claim."}

@@ -1,0 +1,415 @@
+[
+  {
+    "type": "System.Windows.Input.MouseAction",
+    "baseType": "System.Enum",
+    "metadataFlags": "Public, Sealed",
+    "attributes": [
+      {
+        "name": "System.ComponentModel.TypeConverterAttribute",
+        "blobHex": "01002953797374656d2e57696e646f77732e496e7075742e4d6f757365416374696f6e436f6e7665727465720000",
+        "constructorSignature": {
+          "owner": "System.ComponentModel.TypeConverterAttribute",
+          "name": ".ctor",
+          "ReturnType": "Void",
+          "parameters": [
+            "System.Type"
+          ]
+        }
+      },
+      {
+        "name": "System.Windows.Markup.ValueSerializerAttribute",
+        "blobHex": "01002f53797374656d2e57696e646f77732e496e7075742e4d6f757365416374696f6e56616c756553657269616c697a65720000",
+        "constructorSignature": {
+          "owner": "System.Windows.Markup.ValueSerializerAttribute",
+          "name": ".ctor",
+          "ReturnType": "Void",
+          "parameters": [
+            "System.Type"
+          ]
+        }
+      }
+    ],
+    "constants": [
+      {
+        "name": "None",
+        "value": 0,
+        "blobHex": "00"
+      },
+      {
+        "name": "LeftClick",
+        "value": 1,
+        "blobHex": "01"
+      },
+      {
+        "name": "RightClick",
+        "value": 2,
+        "blobHex": "02"
+      },
+      {
+        "name": "MiddleClick",
+        "value": 3,
+        "blobHex": "03"
+      },
+      {
+        "name": "WheelClick",
+        "value": 4,
+        "blobHex": "04"
+      },
+      {
+        "name": "LeftDoubleClick",
+        "value": 5,
+        "blobHex": "05"
+      },
+      {
+        "name": "RightDoubleClick",
+        "value": 6,
+        "blobHex": "06"
+      },
+      {
+        "name": "MiddleDoubleClick",
+        "value": 7,
+        "blobHex": "07"
+      }
+    ],
+    "fields": [
+      {
+        "name": "value__",
+        "flags": "Public, SpecialName, RTSpecialName",
+        "decodedType": "Byte",
+        "attributes": []
+      },
+      {
+        "name": "None",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      },
+      {
+        "name": "LeftClick",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      },
+      {
+        "name": "RightClick",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      },
+      {
+        "name": "MiddleClick",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      },
+      {
+        "name": "WheelClick",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      },
+      {
+        "name": "LeftDoubleClick",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      },
+      {
+        "name": "RightDoubleClick",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      },
+      {
+        "name": "MiddleDoubleClick",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.MouseAction",
+        "attributes": []
+      }
+    ],
+    "properties": [],
+    "methods": []
+  },
+  {
+    "type": "System.Windows.Input.MouseActionConverter",
+    "baseType": "System.ComponentModel.TypeConverter",
+    "metadataFlags": "Public, BeforeFieldInit",
+    "attributes": [],
+    "constants": [],
+    "fields": [],
+    "properties": [],
+    "methods": [
+      {
+        "name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Void",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "CanConvertFrom",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Type"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "sourceType",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "CanConvertTo",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Type"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "destinationType",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertFrom",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 3,
+          "ReturnType": "Object",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Globalization.CultureInfo",
+            "Object"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "culture",
+            "attributes": []
+          },
+          {
+            "sequence": 3,
+            "name": "source",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertTo",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 4,
+          "ReturnType": "Object",
+          "parameters": [
+            "System.ComponentModel.ITypeDescriptorContext",
+            "System.Globalization.CultureInfo",
+            "Object",
+            "System.Type"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "context",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "culture",
+            "attributes": []
+          },
+          {
+            "sequence": 3,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 4,
+            "name": "destinationType",
+            "attributes": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "System.Windows.Input.MouseActionValueSerializer",
+    "baseType": "System.Windows.Markup.ValueSerializer",
+    "metadataFlags": "Public, BeforeFieldInit",
+    "attributes": [],
+    "constants": [],
+    "fields": [],
+    "properties": [],
+    "methods": [
+      {
+        "name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Void",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "CanConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "String",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "CanConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "Object",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Object",
+          "parameters": [
+            "String",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "String",
+          "parameters": [
+            "Object",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      }
+    ]
+  }
+]
