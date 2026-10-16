@@ -1,0 +1,188 @@
+{
+  "evidence_source": "artifacts/hourly-regression-v4",
+  "entrypoints": [
+    {
+      "entrypoint": "RPF.Core.Tests",
+      "times": {
+        "build-start": "2026-10-16T17:35:41.726935973Z",
+        "build-end": "2026-10-16T17:35:48.709979809Z",
+        "run-start": "2026-10-16T17:38:44.081601689Z",
+        "run-end": "2026-10-16T17:38:45.679937593Z"
+      },
+      "exit_code": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "trx_counters": {
+        "total": "34",
+        "executed": "34",
+        "passed": "34",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "entrypoint": "RPF.WindowsBase.Tests",
+      "times": {
+        "build-start": "2026-10-16T17:35:48.747961521Z",
+        "build-end": "2026-10-16T17:36:35.659361046Z",
+        "run-start": "2026-10-16T17:38:45.684369716Z",
+        "run-end": "2026-10-16T17:38:49.055920208Z"
+      },
+      "exit_code": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "trx_counters": {
+        "total": "716",
+        "executed": "716",
+        "passed": "716",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "entrypoint": "RPF.Presentation.Tests",
+      "times": {
+        "build-start": "2026-10-16T17:36:35.703037570Z",
+        "build-end": "2026-10-16T17:38:06.350248668Z",
+        "run-start": "2026-10-16T17:38:49.062343427Z",
+        "run-end": "2026-10-16T17:39:02.479252904Z"
+      },
+      "exit_code": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "trx_counters": {
+        "total": "1893",
+        "executed": "1893",
+        "passed": "1893",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "entrypoint": "RPF.Wpf.Skia.Tests",
+      "times": {
+        "build-start": "2026-10-16T17:38:06.409780286Z",
+        "build-end": "2026-10-16T17:38:25.669471179Z",
+        "run-start": "2026-10-16T17:39:02.483922945Z",
+        "run-end": "2026-10-16T17:39:06.838434929Z"
+      },
+      "exit_code": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "trx_counters": {
+        "total": "175",
+        "executed": "175",
+        "passed": "175",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "entrypoint": "RPF.Rendering.Skia.Tests",
+      "times": {
+        "build-start": "2026-10-16T17:38:26.154435923Z",
+        "build-end": "2026-10-16T17:38:32.937861767Z",
+        "run-start": "2026-10-16T17:39:06.846956489Z",
+        "run-end": "2026-10-16T17:39:13.400308585Z"
+      },
+      "exit_code": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "trx_counters": {
+        "total": "4",
+        "executed": "4",
+        "passed": "4",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "entrypoint": "ValueSerializer.Direct",
+      "times": {
+        "build-start": "2026-10-16T17:38:33.336410377Z",
+        "build-end": "2026-10-16T17:38:38.338885284Z",
+        "run-start": "2026-10-16T17:39:13.406055594Z",
+        "run-end": "2026-10-16T17:39:13.545626059Z"
+      },
+      "exit_code": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "stdout": "12.5\n"
+    },
+    {
+      "entrypoint": "DateTimeSerialization",
+      "times": {
+        "build-start": "2026-10-16T17:38:38.346159384Z",
+        "build-end": "2026-10-16T17:38:42.086357275Z",
+        "run-start": "2026-10-16T17:39:13.549474232Z",
+        "run-end": "2026-10-16T17:39:14.025273410Z"
+      },
+      "exit_code": 0,
+      "build_warnings": 0,
+      "build_errors": 0,
+      "stdout": "2026-10-16T12:34:56.1234567Z\n2026-10-16T12:34:56.1234567Z\n"
+    }
+  ],
+  "total_passed": 2822,
+  "failed": 0,
+  "skipped": 0,
+  "pinned_files_checked": 850,
+  "all_pinned_postchecks": "OK",
+  "producer_copy_comparison": "DLL and present PDB copies compared with cmp before execution; script completed to final guard",
+  "next_existing_suites_examples_not_before_utc": "2026-10-16T18:39:15Z"
+}
