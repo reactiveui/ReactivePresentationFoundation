@@ -1,0 +1,586 @@
+[
+  {
+    "IsAbstract": false,
+    "IsSealed": false,
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "attributes": [],
+    "baseType": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "constructors": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": ".ctor",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "declaringType",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "memberName",
+            "Position": 1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        ],
+        "result": null
+      }
+    ],
+    "events": [],
+    "fields": [],
+    "flags": "Public, BeforeFieldInit",
+    "interfaces": [
+      "System.IEquatable`1[[System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+    ],
+    "methods": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": true,
+        "Name": "Equals",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "obj",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        ],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": true,
+        "IsStatic": false,
+        "IsVirtual": true,
+        "Name": "Equals",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "other",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+          }
+        ],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": true,
+        "Name": "GetHashCode",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "parameters": [],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": true,
+        "Name": "ToString",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "parameters": [],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": "get_DeclaringType",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementationFlags": "IL",
+        "parameters": [],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": "get_MemberName",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementationFlags": "IL",
+        "parameters": [],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": true,
+        "IsVirtual": false,
+        "Name": "op_Equality",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, Static, HideBySig, SpecialName",
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "left",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "right",
+            "Position": 1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+          }
+        ],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": true,
+        "IsVirtual": false,
+        "Name": "op_Inequality",
+        "attributes": [],
+        "declaringType": "System.Xaml.AttachableMemberIdentifier",
+        "flags": "Public, Static, HideBySig, SpecialName",
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "left",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "right",
+            "Position": 1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Xaml.AttachableMemberIdentifier, System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+          }
+        ],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      }
+    ],
+    "name": "System.Xaml.AttachableMemberIdentifier",
+    "properties": [
+      {
+        "Name": "DeclaringType",
+        "attributes": [],
+        "flags": "None",
+        "getter": {
+          "IsAbstract": false,
+          "IsFinal": false,
+          "IsStatic": false,
+          "IsVirtual": false,
+          "Name": "get_DeclaringType",
+          "attributes": [],
+          "declaringType": "System.Xaml.AttachableMemberIdentifier",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "parameters": [],
+          "result": {
+            "HasDefaultValue": true,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": null,
+            "Position": -1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        },
+        "indices": [],
+        "nullable": {
+          "element": null,
+          "generic": [],
+          "read": "Unknown",
+          "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "write": "Unknown"
+        },
+        "setter": null,
+        "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      },
+      {
+        "Name": "MemberName",
+        "attributes": [],
+        "flags": "None",
+        "getter": {
+          "IsAbstract": false,
+          "IsFinal": false,
+          "IsStatic": false,
+          "IsVirtual": false,
+          "Name": "get_MemberName",
+          "attributes": [],
+          "declaringType": "System.Xaml.AttachableMemberIdentifier",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "parameters": [],
+          "result": {
+            "HasDefaultValue": true,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": null,
+            "Position": -1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        },
+        "indices": [],
+        "nullable": {
+          "element": null,
+          "generic": [],
+          "read": "Unknown",
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "write": "Unknown"
+        },
+        "setter": null,
+        "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      }
+    ]
+  }
+]

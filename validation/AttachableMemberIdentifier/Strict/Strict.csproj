@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../Directory.Build.props" />
+  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><UseSharedCompilation>false</UseSharedCompilation><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup><Compile Include="../../../src/RPF.System.Xaml/AttachableMemberIdentifier.cs" /></ItemGroup>
+</Project>

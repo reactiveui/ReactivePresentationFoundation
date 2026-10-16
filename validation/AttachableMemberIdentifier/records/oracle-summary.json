@@ -1,0 +1,8 @@
+{
+  "totalRows": 217,
+  "components": 88,
+  "equality": 121,
+  "allHashFormulaChecks": true,
+  "oracleSha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+}

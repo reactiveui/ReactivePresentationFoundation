@@ -1,0 +1,3429 @@
+{
+  "rows": [
+    {
+      "kind": "value",
+      "name": null,
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": null
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": ""
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": " white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": null,
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String.Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String.name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String.A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String.\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "System.String",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.String.😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32.Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32.name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32.A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32.\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "System.Int32",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32.😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T]."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T]."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T].Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T].name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T].A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T]. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T].\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "System.Collections.Generic.List`1[T]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[T].😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String]."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String]."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String].Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String].name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String].A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String]. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String].\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "System.Collections.Generic.List`1[System.String]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Collections.Generic.List`1[System.String].😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested.Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested.name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested.A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested.\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "Nested",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "Nested.😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[]."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[]."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[].Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[].name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[].A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[]. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[].\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "System.Int32[]",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "System.Int32[].😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "SyntheticText",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "Max",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.😀"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": null,
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "",
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:."
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "Name",
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.Name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "name",
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.name"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "A.B",
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.A.B"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": " white space ",
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:. white space "
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "\u0000",
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.\u0000"
+          }
+        }
+      }
+    },
+    {
+      "kind": "value",
+      "name": "😀",
+      "owner": "Min",
+      "result": {
+        "value": {
+          "hashFormula": true,
+          "nameSame": true,
+          "ownerSame": true,
+          "text": {
+            "value": "ProviderNull:.😀"
+          }
+        }
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": false
+      },
+      "objects": null,
+      "r": 0,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 1,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 2,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 3,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 4,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 5,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 6,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 7,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 8,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 9,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 0,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "r": 10,
+      "typed": null
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 1,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 2,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 1,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 1,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 2,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 2,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 3,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 3,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 4,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 4,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 5,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 6,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 5,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 5,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 6,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 6,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 7,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 7,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 8,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 9,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 8,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 10,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 9,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 9,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 10,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 0,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 1,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 2,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 3,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 4,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 5,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 6,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 7,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "r": 8,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 9,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "eq": {
+        "value": true
+      },
+      "kind": "equality",
+      "l": 10,
+      "ne": {
+        "value": false
+      },
+      "objects": {
+        "value": true
+      },
+      "r": 10,
+      "typed": {
+        "value": true
+      }
+    },
+    {
+      "kind": "unrelated",
+      "other": "System.String",
+      "result": {
+        "value": false
+      }
+    },
+    {
+      "kind": "unrelated",
+      "other": "System.RuntimeType",
+      "result": {
+        "value": false
+      }
+    },
+    {
+      "kind": "unrelated",
+      "other": "System.Int32",
+      "result": {
+        "value": false
+      }
+    },
+    {
+      "kind": "unrelated",
+      "other": "System.Object",
+      "result": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "derived",
+      "leftDerived": true,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": true
+      },
+      "rightDerived": false,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "derived",
+      "leftDerived": false,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": false
+      },
+      "rightDerived": true,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "derived",
+      "leftDerived": true,
+      "ne": {
+        "value": true
+      },
+      "objects": {
+        "value": true
+      },
+      "rightDerived": false,
+      "typed": {
+        "value": false
+      }
+    },
+    {
+      "eq": {
+        "value": false
+      },
+      "kind": "derived",
+      "leftDerived": false,
+      "ne": {
+        "value": true
+      },
+      "objects": null,
+      "rightDerived": true,
+      "typed": null
+    }
+  ]
+}

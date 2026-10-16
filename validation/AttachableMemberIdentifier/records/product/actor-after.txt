@@ -1,0 +1,2 @@
+/workspace/ReactivePresentationFoundation/artifacts/attachable-properties-composed-v4/actor/System.Xaml.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/attachable-properties-composed-v4/actor/System.Xaml.pdb: OK
