@@ -1,0 +1,21 @@
+{
+  "scope": "Selected public reference metadata only; no Microsoft method bodies or target execution.",
+  "reference": {
+    "path": "/dev/shm/rpf-xaml-line-info/finald46/products/System.Xaml.dll",
+    "sha256": "3db63079fa7514d1c4fa805668f01c7043baf51f56cf564b0a946cee2100f7d3"
+  },
+  "types": [
+    {
+      "name": "System.Xaml.IDestinationTypeProvider",
+      "missing": true
+    },
+    {
+      "name": "System.Xaml.INamespacePrefixLookup",
+      "missing": true
+    },
+    {
+      "name": "System.Xaml.IXamlNameProvider",
+      "missing": true
+    }
+  ]
+}

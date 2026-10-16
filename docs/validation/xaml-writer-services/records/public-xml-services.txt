@@ -1,0 +1,39 @@
+360-      <exception cref="T:System.InvalidOperationException">
+361:        <see cref="T:System.Xaml.IXamlNameProvider" /> service is missing or invalid.</exception>
+362-      <exception cref="T:System.ArgumentNullException">
+363-        <paramref name="context" /> is <see langword="null" />.</exception>
+364-      <returns>The reference name of the input <paramref name="value" /> object.</returns>
+365-    </member>
+366-    <member name="T:System.Windows.Markup.NameScopePropertyAttribute">
+367-      <summary>Specifies a property of the associated class that provides the XAML namescope value.</summary>
+--
+1054-    </member>
+1055:    <member name="T:System.Xaml.IDestinationTypeProvider">
+1056-      <summary>Represents a service that can return a CLR type system identifier for the destination type. The destination type is relevant when the destination type for a property-setting operation is indirectly reported by reflection or other mechanisms.</summary>
+1057-    </member>
+1058:    <member name="M:System.Xaml.IDestinationTypeProvider.GetDestinationType">
+1059-      <summary>Returns the CLR <see cref="T:System.Type" /> that identifies the destination type for the relevant type converter or markup extension.</summary>
+1060-      <returns>A CLR <see cref="T:System.Type" /> value for the destination type.</returns>
+1061-    </member>
+1062:    <member name="T:System.Xaml.INamespacePrefixLookup">
+1063-      <summary>Represents a service that can return the recommended prefix for a XAML namespace mapping to consumers. Consumers might include design environments or serializers.</summary>
+1064-    </member>
+1065:    <member name="M:System.Xaml.INamespacePrefixLookup.LookupPrefix(System.String)">
+1066-      <summary>Returns the recommended prefix for a specified XAML namespace identifier.</summary>
+1067-      <param name="ns">The XAML namespace identifier string for which to obtain a prefix.</param>
+1068-      <returns>The recommended prefix.</returns>
+1069-    </member>
+1070-    <member name="T:System.Xaml.IRootObjectProvider">
+1071-      <summary>Describes a service that can return the root object of markup being parsed.</summary>
+--
+1116-    </member>
+1117:    <member name="T:System.Xaml.IXamlNameProvider">
+1118-      <summary>Provides a service that is used during save and write operations to input an object and return a XAML name.</summary>
+1119-    </member>
+1120:    <member name="M:System.Xaml.IXamlNameProvider.GetName(System.Object)">
+1121-      <summary>Retrieves the XAML name of the specified object.</summary>
+1122-      <param name="value">The object to get the name for.</param>
+1123-      <returns>The XAML name value of the requested object.</returns>
+1124-    </member>
+1125-    <member name="T:System.Xaml.IXamlNameResolver">
+1126-      <summary>Describes a service that can return objects that are specified by XAML name, or alternatively, returns a token that defers name resolution. The service can also return an enumerable set of all named objects that are in the XAML namescope.</summary>

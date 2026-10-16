@@ -40,6 +40,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Compiled component connector contract](docs/component-connector-contracts.md)
 - [Content-element name services](docs/framework-content-element-name-services.md)
 - [XAML line information services](docs/xaml-line-info.md)
+- [XAML destination, prefix and name services](docs/xaml-writer-services.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -233,6 +234,8 @@ Framework-dependent output (`--self-contained false`) needs a suitable .NET runt
 Portable Release publishing removes native `.pdb` files by default; managed application symbols remain. The separate Rust geometry package is opt-in. Use one RID to avoid distributing unrelated architectures. See [distribution options](docs/architecture-and-compatibility.md#distribution-size).
 
 [Generated XAML initialization cleanup](docs/xaml-initialization-settlement.md) attempts outstanding `EndInit` calls after a construction or assignment failure, preserves the original exception, and keeps template invocations independent. All 443 SDK tests pass, including 14 new execution cases. Representative construction allocations are unchanged; generated code size increases are recorded. Existing `Resources` property bracketing and native Windows/macOS validation remain separate work.
+
+[XAML destination, prefix and name services](docs/xaml-writer-services.md) add the canonical `IDestinationTypeProvider`, `INamespacePrefixLookup` and `IXamlNameProvider` interfaces. Unchanged genuine-reference and SDK examples consume all three through a real service provider. All 2,331 composed Linux tests pass, with existing System.Xaml bodies and fields unchanged. Framework-owned serialization and automatic service production remain open.
 
 ## Implemented UI features
 

@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "marker": 31,
+  "fixture": "/dev/shm/rpf-xaml-writer-services/final-f4b/runtime/Genuine.dll",
+  "fixtureSha256Before": "017d30269ca7454abedea77d4d3377e14ab856f35e1fca13a31d3a3af15a25da",
+  "fixtureSha256After": "017d30269ca7454abedea77d4d3377e14ab856f35e1fca13a31d3a3af15a25da",
+  "entryType": "XamlWriterServiceContracts.Calls",
+  "method": "Control",
+  "error": null,
+  "expectedFramework": "/dev/shm/rpf-xaml-writer-services/final-f4b/runtime/PresentationFramework.dll",
+  "expectedFrameworkHash": "ee5994ebfc5aa5101710d35a72c204abf1e6ec32c5eadff366dec2f93b93e944",
+  "actualPrivateFramework": false,
+  "requiredOwner": "System.Xaml",
+  "expectedRequiredOwner": "/dev/shm/rpf-xaml-writer-services/final-f4b/runtime/System.Xaml.dll",
+  "expectedRequiredOwnerHash": "5b144c890b9379612ea1106665a498960f76045a990aea49ac934584a7fa1efe",
+  "actualPrivateRequiredOwner": true,
+  "observedActorsDuringRun": [
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/dev/shm/rpf-xaml-writer-services/final-f4b/runtime/RPF.Wpf.Compatibility.dll",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "ContextName": "Default",
+      "IsDefaultContext": true
+    },
+    {
+      "Name": "System.Xaml",
+      "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Path": "/dev/shm/rpf-xaml-writer-services/final-f4b/runtime/System.Xaml.dll",
+      "Sha256": "5b144c890b9379612ea1106665a498960f76045a990aea49ac934584a7fa1efe",
+      "ContextName": null,
+      "IsDefaultContext": false
+    }
+  ],
+  "observerFailures": [],
+  "postRunActors": [
+    {
+      "context": "Default",
+      "isDefaultContext": true,
+      "identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-xaml-writer-services/final-f4b/runtime/RPF.Wpf.Compatibility.dll",
+      "sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "path": "/dev/shm/rpf-xaml-writer-services/final-f4b/runtime/System.Xaml.dll",
+      "sha256": "5b144c890b9379612ea1106665a498960f76045a990aea49ac934584a7fa1efe"
+    }
+  ],
+  "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+}
