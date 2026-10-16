@@ -1,4 +1,6 @@
-# Current API baseline provenance
+# Historical 15:01 UTC API baseline provenance
+
+This receipt preserves the earlier 15:01 UTC observation and its original input identities. The refreshed [current baseline](../../api-parity-baseline-2026-10-16-current.md) and JSON aliases now point to the independently verified 18:51 capture; use its [dated provenance](../api-parity-baseline-2026-10-16-1851/README.md) for those measurements. The later metadata capture predates subsequent producer changes.
 
 The final metadata snapshot was captured on 16 October 2026 at 16:01:43 BST (15:01:43 UTC). Its source/capture revision is `c14f83099546084703357d2b62371b3a96a666f9`; production source was clean and stable. This revision identifies the captured source, **not** the compilation parent of every assembly. Builds occurred across earlier revisions during validation. Their raw logs, original producer paths/timestamps and portable PDBs preserve the actual producer history.
 
@@ -28,7 +30,7 @@ The [final snapshot](../../../artifacts/api-parity-baseline-2026-10-16-final/) c
 - `audit/`: reference and candidate declaration rows, type comparisons, member gaps, physical/normalized metadata, and guarded execution record.
 - `audit.log`, `planner.log`, and hash verification receipts: successful scanner/planner execution and unchanged frozen inputs.
 
-The [published queue](../../api-parity-worklist-2026-10-16-current.json) embeds the complete guarded audit manifest and hashes its source audit files. [Published totals](../../api-parity-baseline-2026-10-16-current.json) were computed directly from this new audit, rather than from historical JSON or a hardcoded summary label. The planner verified 2,428 nodes and 1,557 dependency edges; its independent self-test passed all 19 checks. Tool builds completed with zero warnings/errors.
+The queue and totals originally published from this audit used its guarded audit manifest and source hashes. The `current` JSON aliases have since been refreshed to the 18:51 snapshot, so they no longer identify this earlier audit. The planner verified 2,428 nodes and 1,557 dependency edges; its independent self-test passed all 19 checks. Tool builds completed with zero warnings/errors.
 
 The [earlier same-day snapshot](../../../artifacts/api-parity-baseline-2026-10-16-current/) remains unchanged at source/capture revision `08f8fb24`: its original manifests, products, raw outputs and `pre-parameter-{worklist,summary}.json` retain the 5,431 strict-row result. The final snapshot independently observes eight additional strict matches after canonical parameter-name corrections.
 

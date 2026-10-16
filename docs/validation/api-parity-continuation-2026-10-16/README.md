@@ -25,6 +25,12 @@ measures public declaration coverage separately from behavior.
 
 Later documentation covers [dispatcher synchronization contexts](../../dispatcher-synchronization-context.md), [attachable member identifiers](../../attachable-member-identifier.md), [attached-property services](../../attached-property-services.md), [XAML node types](../../xaml-node-type.md), [object event arguments](../../xaml-object-event-args.md), the [XAML exception family](../../xaml-exception-family.md), and [writer settings](../../xaml-writer-settings.md). Conversion and layout contracts include [Visibility](../../visibility-enum.md), [ValueConversionAttribute](../../value-conversion-attribute.md), [GridLength](../../grid-length.md), [GridLengthConverter](../../grid-length-converter.md), [BooleanToVisibilityConverter](../../boolean-to-visibility-converter.md), [AlternationConverter](../../alternation-converter.md), and [ExpressionConverter](../../expression-converter.md).
 
+Additional guides cover [font size](../../font-size-converter.md), [font style](../../font-style-converter.md), [font weight](../../font-weight-converter.md) and [font stretch converters](../../font-stretch-converter.md), [XML-writer settings](../../xaml-xml-writer-settings.md), [FigureLength](../../figure-length.md) and [LengthConverter](../../length-converter.md).
+
+The [current declaration aliases](../../api-parity-baseline-2026-10-16-current.md) point to the independently verified [18:51 snapshot](../../api-parity-baseline-2026-10-16-1851.md): 472 of 2,428 present type names, 6,171 SDK-key matches and 5,915 strict matches against 37,100 reference rows. This metadata capture predates later producer changes and measures declarations, not functional parity.
+
+The [18:45 hourly report](../hourly-regression-2026-10-16-1845/report.md) retains 2,821 passing tests and one failure, two successful headless samples, and a separately verified focused correction. No full-suite rerun after that correction is claimed; the report and the earlier composed receipts below retain separate binary scopes.
+
 These guides retain separate validation scopes and receipts. They do not extend the composed suite receipts below or revise the frozen [17:40 declaration baseline](../../api-parity-baseline-2026-10-16-1740.md): 453 present type names, 6,057 SDK-key matches and 5,794 strict declaration matches.
 
 ## Verification
