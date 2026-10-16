@@ -3,7 +3,10 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.ComponentModel.Design.Serialization;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+
+#nullable disable
 
 namespace System.Windows;
 
@@ -11,17 +14,21 @@ namespace System.Windows;
 public class DurationConverter : TypeConverter
 {
     /// <inheritdoc/>
-    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) => sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
+    [SuppressMessage("Naming", "CA1725", Justification = "Canonical WPF metadata names these arguments td and t.")]
+    [SuppressMessage("StyleSharp", "SST1318", Justification = "Canonical WPF metadata names these arguments td and t.")]
+    public override bool CanConvertFrom(ITypeDescriptorContext td, Type t) => t == typeof(string);
 
     /// <inheritdoc/>
-    public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType) => destinationType == typeof(InstanceDescriptor) || base.CanConvertTo(context, destinationType);
+    public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType) => destinationType == typeof(InstanceDescriptor) || destinationType == typeof(string);
 
     /// <inheritdoc/>
-    public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
+    [SuppressMessage("Naming", "CA1725", Justification = "Canonical WPF metadata names these arguments td and cultureInfo.")]
+    [SuppressMessage("StyleSharp", "SST1318", Justification = "Canonical WPF metadata names these arguments td and cultureInfo.")]
+    public override object ConvertFrom(ITypeDescriptorContext td, CultureInfo cultureInfo, object value)
     {
         if (value is not string text)
         {
-            return base.ConvertFrom(context, culture, value);
+            return base.ConvertFrom(td, cultureInfo, value);
         }
 
         text = text.Trim();
@@ -29,29 +36,44 @@ public class DurationConverter : TypeConverter
         {
             "Automatic" => Duration.Automatic,
             "Forever" => Duration.Forever,
-            _ => new Duration(TimeSpan.Parse(text, culture ?? CultureInfo.CurrentCulture)),
+            _ => ParseTimeSpan(text, cultureInfo),
         };
     }
 
     /// <inheritdoc/>
-    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
+    [SuppressMessage("Naming", "CA1725", Justification = "Canonical WPF metadata names this argument cultureInfo.")]
+    [SuppressMessage("StyleSharp", "SST1318", Justification = "Canonical WPF metadata names this argument cultureInfo.")]
+    public override object ConvertTo(ITypeDescriptorContext context, CultureInfo cultureInfo, object value, Type destinationType)
     {
         ArgumentNullException.ThrowIfNull(destinationType);
-        if (value is Duration duration)
+        if (value is not Duration duration || (destinationType != typeof(string) && destinationType != typeof(InstanceDescriptor)))
         {
-            if (destinationType == typeof(string))
-            {
-                return duration.HasTimeSpan ? duration.TimeSpan.ToString("c", culture ?? CultureInfo.CurrentCulture) : duration.ToString();
-            }
-
-            if (destinationType == typeof(InstanceDescriptor))
-            {
-                return duration.HasTimeSpan
-                    ? new InstanceDescriptor(typeof(Duration).GetConstructor([typeof(TimeSpan)])!, new object[] { duration.TimeSpan })
-                    : new InstanceDescriptor(typeof(Duration).GetProperty(duration == Duration.Automatic ? nameof(Duration.Automatic) : nameof(Duration.Forever))!, null);
-            }
+            return base.ConvertTo(context, cultureInfo, value, destinationType);
         }
 
-        return base.ConvertTo(context, culture, value, destinationType);
+        if (destinationType == typeof(string))
+        {
+            return duration.HasTimeSpan ? duration.TimeSpan.ToString() : duration.ToString();
+        }
+
+        return duration.HasTimeSpan
+            ? new InstanceDescriptor(typeof(Duration).GetConstructor([typeof(TimeSpan)]), new object[] { duration.TimeSpan })
+            : new InstanceDescriptor(typeof(Duration).GetProperty(duration == Duration.Automatic ? nameof(Duration.Automatic) : nameof(Duration.Forever)), null);
+    }
+
+    /// <summary>Parses finite text while retaining the TimeSpan conversion error.</summary>
+    /// <param name="text">The trimmed duration text.</param>
+    /// <param name="cultureInfo">The input culture.</param>
+    /// <returns>A finite duration.</returns>
+    private static Duration ParseTimeSpan(string text, CultureInfo cultureInfo)
+    {
+        try
+        {
+            return new(TimeSpan.Parse(text, cultureInfo));
+        }
+        catch (FormatException error)
+        {
+            throw new FormatException($"{text} is not a valid value for {nameof(TimeSpan)}.", error);
+        }
     }
 }

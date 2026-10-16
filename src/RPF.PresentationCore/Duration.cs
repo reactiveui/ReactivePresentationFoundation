@@ -3,7 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
+
+#nullable disable
 
 namespace System.Windows;
 
@@ -29,7 +30,11 @@ public readonly struct Duration
     /// <param name="timeSpan">The duration.</param>
     public Duration(TimeSpan timeSpan)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(timeSpan.Ticks, nameof(timeSpan));
+        if (timeSpan < TimeSpan.Zero)
+        {
+            throw new ArgumentException("Property value must be greater than or equal to zero or indefinite.", nameof(timeSpan));
+        }
+
         _timeSpan = timeSpan;
         _kind = FiniteKind;
     }
@@ -49,7 +54,8 @@ public readonly struct Duration
 
     /// <summary>Gets the finite time span.</summary>
     /// <exception cref="InvalidOperationException">This duration is automatic or unbounded.</exception>
-    public TimeSpan TimeSpan => HasTimeSpan ? _timeSpan : throw new InvalidOperationException("The duration has no finite time span.");
+    public TimeSpan TimeSpan => HasTimeSpan ? _timeSpan : throw new InvalidOperationException(
+        $"Unable to return a TimeSpan property value for a Duration value of '{this}'. Check the HasTimeSpan property before requesting the TimeSpan property value from a Duration.");
 
     /// <summary>Adds two durations.</summary>
     /// <param name="t1">The first duration.</param>
@@ -130,7 +136,7 @@ public readonly struct Duration
     /// <param name="t1">The first value.</param>
     /// <param name="t2">The second value.</param>
     /// <returns>A negative, zero, or positive comparison result.</returns>
-    public static int Compare(Duration t1, Duration t2) => t1._kind == t2._kind ? t1._timeSpan.CompareTo(t2._timeSpan) : t1._kind.CompareTo(t2._kind);
+    public static int Compare(Duration t1, Duration t2) => t1._kind == t2._kind ? t1._timeSpan.CompareTo(t2._timeSpan) : Math.Sign(t1._kind.CompareTo(t2._kind));
 
     /// <summary>Tests duration equality.</summary>
     /// <param name="t1">The first value.</param>
@@ -161,17 +167,17 @@ public readonly struct Duration
     /// <inheritdoc/>
     [SuppressMessage("Naming", "CA1725", Justification = "WPF names this argument value.")]
     [SuppressMessage("StyleSharp", "SST1318", Justification = "Canonical WPF metadata names this argument value.")]
-    public override bool Equals(object? value) => value is Duration duration && Equals(duration);
+    public override bool Equals(object value) => value is Duration duration && Equals(duration);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(_kind, _timeSpan);
+    public override int GetHashCode() => HasTimeSpan ? _timeSpan.GetHashCode() : _kind + 17;
 
     /// <inheritdoc/>
     public override string ToString()
     {
         if (HasTimeSpan)
         {
-            return _timeSpan.ToString("c", CultureInfo.InvariantCulture);
+            return TypeDescriptor.GetConverter(_timeSpan).ConvertToString(_timeSpan);
         }
 
         return _kind == 0 ? "Automatic" : "Forever";

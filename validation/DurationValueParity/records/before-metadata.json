@@ -1,0 +1,1949 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+  "sha256": "ddda71e9b13c062d059cc75fd4b26dc57419e9200c275d25d681f79b18fa0296",
+  "layouts": [
+    {
+      "type": "System.Windows.Duration",
+      "IsDefault": true,
+      "Size": 0,
+      "PackingSize": 0
+    },
+    {
+      "type": "System.Windows.DurationConverter",
+      "IsDefault": true,
+      "Size": 0,
+      "PackingSize": 0
+    }
+  ],
+  "contract": [
+    {
+      "name": "System.Windows.Duration",
+      "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "flags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+      "baseType": "System.ValueType, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "interfaces": [],
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.IsReadOnlyAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor()",
+          "arguments": [],
+          "namedArguments": []
+        },
+        {
+          "type": "System.ComponentModel.TypeConverterAttribute, System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor(System.Type)",
+          "arguments": [
+            {
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": "System.Windows.DurationConverter, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+            }
+          ],
+          "namedArguments": []
+        }
+      ],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "timeSpan",
+              "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "Name": "Equals",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "constructor": "System.Void .ctor(System.Byte)",
+              "arguments": [
+                {
+                  "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "value": 2
+                }
+              ],
+              "namedArguments": []
+            }
+          ],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "Equals",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "duration",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "Equals",
+          "flags": "Public, Static, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "get_HasTimeSpan",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "op_Equality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_GreaterThan",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_GreaterThanOrEqual",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_Inequality",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_LessThan",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_LessThanOrEqual",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "Compare",
+          "flags": "Public, Static, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "GetHashCode",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "ToString",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "constructor": "System.Void .ctor(System.Byte)",
+              "arguments": [
+                {
+                  "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "value": 1
+                }
+              ],
+              "namedArguments": []
+            }
+          ],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_TimeSpan",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "Add",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "duration",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "Plus",
+          "flags": "Public, Static, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "duration",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "Subtract",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "duration",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "get_Automatic",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "get_Forever",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        {
+          "Name": "op_Addition",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_Implicit",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "timeSpan",
+              "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_Subtraction",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "t1",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "t2",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "op_UnaryPlus",
+          "flags": "Public, Static, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "duration",
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "Name": "Automatic",
+          "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_Automatic",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "Name": "Forever",
+          "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_Forever",
+            "flags": "Public, Static, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Duration, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "Name": "HasTimeSpan",
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_HasTimeSpan",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        },
+        {
+          "Name": "TimeSpan",
+          "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "nullable": {
+            "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_TimeSpan",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.TimeSpan, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        }
+      ],
+      "fields": [],
+      "events": []
+    },
+    {
+      "name": "System.Windows.DurationConverter",
+      "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "flags": "Public, BeforeFieldInit",
+      "baseType": "System.ComponentModel.TypeConverter, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "interfaces": [],
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.NullableContextAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor(System.Byte)",
+          "arguments": [
+            {
+              "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": 2
+            }
+          ],
+          "namedArguments": []
+        },
+        {
+          "type": "System.Runtime.CompilerServices.NullableAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor(System.Byte)",
+          "arguments": [
+            {
+              "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": 0
+            }
+          ],
+          "namedArguments": []
+        }
+      ],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": null,
+          "parameters": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "CanConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "constructor": "System.Void .ctor(System.Byte)",
+              "arguments": [
+                {
+                  "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "value": 1
+                }
+              ],
+              "namedArguments": []
+            }
+          ],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [
+                {
+                  "type": "System.Runtime.CompilerServices.NullableAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "constructor": "System.Void .ctor(System.Byte)",
+                  "arguments": [
+                    {
+                      "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                      "value": 2
+                    }
+                  ],
+                  "namedArguments": []
+                }
+              ],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "sourceType",
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "CanConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "destinationType",
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "ConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "Nullable",
+              "write": "Nullable",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "culture",
+              "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 2,
+              "Name": "value",
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [
+                {
+                  "type": "System.Runtime.CompilerServices.NullableAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "constructor": "System.Void .ctor(System.Byte)",
+                  "arguments": [
+                    {
+                      "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                      "value": 1
+                    }
+                  ],
+                  "namedArguments": []
+                }
+              ],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "ConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "Nullable",
+              "write": "Nullable",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "context",
+              "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.ComponentModel.ITypeDescriptorContext, System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 1,
+              "Name": "culture",
+              "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 2,
+              "Name": "value",
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            {
+              "Position": 3,
+              "Name": "destinationType",
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [
+                {
+                  "type": "System.Runtime.CompilerServices.NullableAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                  "constructor": "System.Void .ctor(System.Byte)",
+                  "arguments": [
+                    {
+                      "type": "System.Byte, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                      "value": 1
+                    }
+                  ],
+                  "namedArguments": []
+                }
+              ],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "properties": [],
+      "fields": [],
+      "events": []
+    }
+  ]
+}
