@@ -1,0 +1,2681 @@
+{
+  "passed": true,
+  "calls": 26,
+  "callsWithResult": [
+    {
+      "label": "genuine-ContentControlOverrides",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/WindowsBase.dll",
+            "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "genuine-Control",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "genuine-ForwardContent",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/WindowsBase.dll",
+            "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "genuine-ForwardItems",
+      "actualExit": 1,
+      "expectedExit": 1,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/WindowsBase.dll",
+            "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 0
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "genuine-ForwardUser",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/WindowsBase.dll",
+            "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "genuine-ItemsControlOverrides",
+      "actualExit": 1,
+      "expectedExit": 1,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/WindowsBase.dll",
+            "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 0
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "genuine-Observe",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/WindowsBase.dll",
+            "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": {
+        "scope": "Observed RPF layout histories; native WPF runtime unavailable",
+        "ownerThread": 1,
+        "observations": [
+          {
+            "name": "ContentControl.NoBase",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "UserControl.NoBase",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "ItemsControl.NoBase",
+            "measured": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "ContentControl.Base",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          },
+          {
+            "name": "UserControl.Base",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          },
+          {
+            "name": "ItemsControl.Base",
+            "measured": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "label": "genuine-UserControlOverrides",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Genuine/bin/Release/net10.0-windows/ContentDispatch.Genuine.dll",
+        "callerSha256": "d02b6f5bfb572b30bf9a774b898b2f1d778e5b29da1c232a11c591a3feda5eeb",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/WindowsBase.dll",
+            "sha256": "24f47195eea148d79523d415974dc360a8e3537e4c2d4ea44aecb25a9df72868",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "legacy-ForeignThreadControl",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Legacy/bin/Release/net10.0/ContentDispatch.Legacy.dll",
+        "callerSha256": "da29d9a587d53c5f783e0c82f8eed1b5ab26dc82827de78dfe900d2fff5ace40",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "legacy-Run",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/Legacy/bin/Release/net10.0/ContentDispatch.Legacy.dll",
+        "callerSha256": "da29d9a587d53c5f783e0c82f8eed1b5ab26dc82827de78dfe900d2fff5ace40",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-original-ContentControlOverrides",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-original-Control",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-original-ForwardContent",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-original-ForwardItems",
+      "actualExit": 1,
+      "expectedExit": 1,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 0
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-original-ForwardUser",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-original-ItemsControlOverrides",
+      "actualExit": 1,
+      "expectedExit": 1,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 0
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-original-Observe",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": {
+        "scope": "Observed RPF layout histories; native WPF runtime unavailable",
+        "ownerThread": 1,
+        "observations": [
+          {
+            "name": "ContentControl.NoBase",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "UserControl.NoBase",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "ItemsControl.NoBase",
+            "measured": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "ContentControl.Base",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          },
+          {
+            "name": "UserControl.Base",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          },
+          {
+            "name": "ItemsControl.Base",
+            "measured": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "label": "sdk-original-UserControlOverrides",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-admission/fixtures/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "907460384eb28b941e7150813ca5e4a80039b57344ae5932ad6bc40a360300fa",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-after-ContentControlOverrides",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-after-Control",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-after-ForwardContent",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-after-ForwardItems",
+      "actualExit": 1,
+      "expectedExit": 1,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 0
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-after-ForwardUser",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-after-ItemsControlOverrides",
+      "actualExit": 1,
+      "expectedExit": 1,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 0
+      },
+      "observation": null,
+      "passed": true
+    },
+    {
+      "label": "sdk-after-Observe",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": {
+        "scope": "Observed RPF layout histories; native WPF runtime unavailable",
+        "ownerThread": 1,
+        "observations": [
+          {
+            "name": "ContentControl.NoBase",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "UserControl.NoBase",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 17,
+                "Height": 19
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "ItemsControl.NoBase",
+            "measured": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "arranged": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "cached": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            },
+            "invalidated": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 0,
+                "Height": 0
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": null,
+              "leafArranges": null
+            }
+          },
+          {
+            "name": "ContentControl.Base",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          },
+          {
+            "name": "UserControl.Base",
+            "measured": {
+              "measures": 1,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 1,
+              "arranges": 1,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 2,
+              "arranges": 2,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          },
+          {
+            "name": "ItemsControl.Base",
+            "measured": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "leafMeasures": 1,
+              "leafArranges": 0
+            },
+            "arranged": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "cached": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            },
+            "invalidated": {
+              "measures": 0,
+              "arranges": 0,
+              "desired": {
+                "Width": 17,
+                "Height": 19
+              },
+              "rendered": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "leafMeasures": 1,
+              "leafArranges": 1
+            }
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "label": "sdk-after-UserControlOverrides",
+      "actualExit": 0,
+      "expectedExit": 0,
+      "host": {
+        "runtimeVersion": "10.0.12",
+        "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+        "caller": "/dev/shm/rpf-content-control-implementation/repo/validation/ContentLayoutDispatch/SourceSdk/bin/Release/net10.0/ContentDispatch.SourceSdk.dll",
+        "callerSha256": "799caf88691f9ad3abde8e63107fa1c18f9f4ef2790e5646d2566a9022059740",
+        "fixturePrivate": true,
+        "owners": [
+          {
+            "name": "PresentationCore",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+            "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "PresentationFramework",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+            "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.Core",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+            "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "RPF.WindowsBase",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+            "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+            "privateContext": true,
+            "fromRuntime": true
+          },
+          {
+            "name": "System.Xaml",
+            "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+            "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+            "privateContext": true,
+            "fromRuntime": true
+          }
+        ],
+        "native": [],
+        "result": 31
+      },
+      "observation": null,
+      "passed": true
+    }
+  ],
+  "scope": "Three unchanged canonical callers plus separate RPF-only legacy/thread controls; both Items entries deliberately remain failing future controls"
+}

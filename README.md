@@ -34,6 +34,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Dependency-property invalidation](docs/dependency-property-invalidation.md)
 - [Dispatcher operation priority](docs/dispatcher-operation-priority.md)
 - [XAML type and root-object services](docs/xaml-service-contracts.md)
+- [Extending content-control layout](docs/content-control-layout.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -123,7 +124,9 @@ The three existing [FrameworkElement name-service APIs](docs/framework-element-n
 
 Custom controls can override the canonical [`OnVisualParentChanged(DependencyObject oldParent)` hook](docs/visual-parent-notifications.md) on Visual and FrameworkElement. It receives the captured previous physical parent and preserves existing RPF parameterless overrides through a shared dispatch path. Public metadata and unchanged WPF-compiled callers cover the API bridge; broader visual, input and platform parity remain separate work.
 
-Classes derived directly from `Control` can override WPF's protected `MeasureOverride` and `ArrangeOverride` hooks, including base forwarding to the retained template. The [layout guide](docs/control-layout-dispatch.md), [C# raster lab](samples/LayoutControlLab/README.md) and dashboard **Layout lab** exercise sizing, alignment, resizing and pointer bounds. The change passes 2,233 Linux tests with unchanged measured construction and warmed-layout allocations; native Windows/macOS validation and the separate ContentControl, UserControl and ItemsControl layout routes remain pending.
+Classes derived directly from `Control` can override WPF's protected `MeasureOverride` and `ArrangeOverride` hooks, including base forwarding to the retained template. The [layout guide](docs/control-layout-dispatch.md), [C# raster lab](samples/LayoutControlLab/README.md) and dashboard **Layout lab** exercise sizing, alignment, resizing and pointer bounds. That delivery passed 2,233 Linux tests; native Windows/macOS validation and canonical framework Core signatures remain pending.
+
+[`ContentControl` and `UserControl` layout](docs/content-control-layout.md) now dispatches those inherited canonical overrides, with replacement and base-calling examples. Real Skia images and dashboard interactions verify sizing, hit bounds and resizing; reentry, thread rejection and lifetime checks pass alongside 2,290 composed Linux tests. All fifteen paired allocation measurements remain equal. ItemsControl and remaining derived layout routes are tracked separately.
 
 [`ContentControl` and `UserControl` markup](docs/content-control-markup.md) supports inherited `IAddChild`, the `Content` content property and protected virtual `AddChild`/`AddText` overrides. Custom views accept implicit objects, explicit `.Content` and text through the portable compiler. [Logical content and change notifications](docs/content-logical-ownership.md) describes the canonical `OnContentChanged` override, adopted-content enumeration and ownership across templates and presenters. `FrameworkContentElement` provides inherited `DataContext` and its typed change event. The shared example and dashboard exercise these contracts before layout; the scoped guide records verification and remaining compatibility limits.
 

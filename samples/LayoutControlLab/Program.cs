@@ -14,6 +14,9 @@ namespace RPF.Samples.LayoutControlLab;
 /// <summary>Exports real layout, pixels, pointer checks and callback observations.</summary>
 internal static class Program
 {
+    /// <summary>The denominator used to center a returned content size within its allocated slot.</summary>
+    private const int CenterDivisor = 2;
+
     /// <summary>Runs the shared scenes and writes their actual observations.</summary>
     /// <param name="args">The optional output directory.</param>
     /// <returns>Zero when all geometry and template checks pass.</returns>
@@ -30,16 +33,93 @@ internal static class Program
         using var templateBitmap = Paint(template);
         Save(templateBitmap, output, "template.png");
         var templatePassed = CheckTemplate(template, templateBitmap);
+        var contentsPassed = CaptureContents(output, out var contentObservations);
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             small = smallObservation,
             resized = resizedObservation,
             template = DescribeTemplate(template, templateBitmap, templatePassed),
+            contentControls = contentObservations,
             output,
-            passed = small && resized && templatePassed,
+            passed = small && resized && templatePassed && contentsPassed,
         }));
-        return small && resized && templatePassed ? 0 : 1;
+        return small && resized && templatePassed && contentsPassed ? 0 : 1;
     }
+
+    /// <summary>Exports replacement and base-forwarding ContentControl/UserControl scenes before and after resizing.</summary>
+    /// <param name="output">The PNG destination.</param>
+    /// <param name="observations">All actual geometry, callbacks, pixels and hit identities.</param>
+    /// <returns>Whether all four real scenes produce their expected content.</returns>
+    private static bool CaptureContents(string output, out object observations)
+    {
+        IContentLayoutProbe[] scenes = [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true)];
+        var actual = new List<object>();
+        var passed = true;
+        foreach (var scene in scenes)
+        {
+            var name = scene.Element.GetType().Name + (scene.ForwardToBase ? "-base" : "-replace");
+            passed &= CaptureContent(scene, output, $"{name}-small.png", out var first);
+            scene.Extent = new(G.LargeWidth, G.LargeHeight);
+            passed &= CaptureContent(scene, output, $"{name}-resized.png", out var resized);
+            actual.Add(new { name, first, resized });
+        }
+
+        observations = actual;
+        return passed;
+    }
+
+    /// <summary>Records actual inherited callback output and checks geometry and hit targets independently.</summary>
+    /// <param name="scene">The real content scene.</param>
+    /// <param name="output">The PNG destination.</param>
+    /// <param name="fileName">The image name.</param>
+    /// <param name="observation">Raw inspectable results.</param>
+    /// <returns>Whether the selected content mode produced the expected output.</returns>
+    private static bool CaptureContent(IContentLayoutProbe scene, string output, string fileName, out object observation)
+    {
+        var target = scene.Element;
+        using var bitmap = Paint(target);
+        Save(bitmap, output, fileName);
+        var expected = ExpectedContentBounds(scene);
+        var point = scene.ForwardToBase ? new Point(G.TemplateInsideX, G.BackgroundSample) : new Point(G.RedInsideX, G.RedSampleY);
+        var expectedHit = scene.ForwardToBase ? (target as ContentControl)?.Content : target;
+        var insidePixel = bitmap.GetPixel((int)point.X, (int)point.Y);
+        var hit = VisualHitTester.HitTest(target, point);
+        var outsidePixel = bitmap.GetPixel(G.OutsideX, G.RedSampleY);
+        var passed = ContentGeometryMatches(target, scene, expected) &&
+            insidePixel == (scene.ForwardToBase ? SKColors.Blue : SKColors.Red) && outsidePixel == SKColors.White && ReferenceEquals(hit, expectedHit);
+        observation = new
+        {
+            passed, scene.ForwardToBase, scene.Extent, target.Bounds, target.DesiredSize, target.RenderSize, scene.MeasureCalls, scene.ArrangeCalls,
+            insidePixel = insidePixel.ToString(), outsidePixel = outsidePixel.ToString(), hitMatches = ReferenceEquals(hit, expectedHit),
+            outsideHit = VisualHitTester.HitTest(target, new(G.OutsideX, G.RedSampleY))?.GetType().Name,
+            childRendered = ChildRenderedSize(target),
+        };
+        return passed;
+    }
+
+    /// <summary>Computes the same independent returned-size alignment for the selected scene.</summary>
+    /// <param name="scene">The actual content scene.</param>
+    /// <returns>The expected allocated or centered bounds.</returns>
+    private static Rect ExpectedContentBounds(IContentLayoutProbe scene) => scene.ForwardToBase
+        ? new(G.SlotX, G.SlotY, G.SlotWidth, G.SlotHeight)
+        : new(
+            G.SlotX + ((G.SlotWidth - scene.Extent.Width) / CenterDivisor),
+            G.SlotY + ((G.SlotHeight - scene.Extent.Height) / CenterDivisor),
+            scene.Extent.Width,
+            scene.Extent.Height);
+
+    /// <summary>Checks actual desired/bounds geometry and both callback controls.</summary>
+    /// <param name="target">The exact scene element.</param>
+    /// <param name="scene">Its callback and extent observations.</param>
+    /// <param name="expected">The independently calculated bounds.</param>
+    /// <returns>Whether all original geometry controls hold.</returns>
+    private static bool ContentGeometryMatches(Control target, IContentLayoutProbe scene, in Rect expected) =>
+        target.Bounds.Equals(expected) && target.DesiredSize.Equals(scene.Extent) && scene.MeasureCalls > 0 && scene.ArrangeCalls > 0;
+
+    /// <summary>Records the current real content child's render size when present.</summary>
+    /// <param name="target">The actual scene control.</param>
+    /// <returns>The child's size or null for replacement drawing.</returns>
+    private static Size? ChildRenderedSize(Control target) => ((target as ContentControl)?.Content as FrameworkElement)?.RenderSize;
 
     /// <summary>Captures actual red-control geometry and pixels before checking them.</summary>
     /// <param name="target">The real control.</param>

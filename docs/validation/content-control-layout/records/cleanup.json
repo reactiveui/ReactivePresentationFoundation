@@ -1,0 +1,3537 @@
+{
+  "before": {
+    "scope": "RPF-only BEFORE template/default cleanup order; all state/ordering observations are native-unverified",
+    "ownerThread": 1,
+    "cases": [
+      {
+        "Name": "normal-template-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "none",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "template-factory",
+            "tag": "A"
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "template-A",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "template-A",
+            "Measures": 1
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "template-A",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "normal-template-no-base",
+        "CallBase": false,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "none",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 1,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-direct-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "direct",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "entry-current-direct",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 0,
+              "Height": 0
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "replacement",
+            "Measures": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "replacement",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 1,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-direct-no-base",
+        "CallBase": false,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "direct",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "entry-current-direct",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "replacement",
+            "Measures": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "replacement",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 1,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-replace-template-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "replace",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "entry-current-template-B",
+            "state": {
+              "content": "original",
+              "template": "B",
+              "dirty": true,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "template-factory",
+            "tag": "B"
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "template-B",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "template-B",
+            "Measures": 1
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "B",
+              "dirty": true,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": "B",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "template-B",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "B",
+              "dirty": true,
+              "presentationVersion": 3,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-throw-after-direct",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "throw",
+        "ExpectedFailureIdentity": true,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "entry-current-direct",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "measure-failure",
+            "type": "System.InvalidOperationException",
+            "expectedFailureIdentity": true
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "replacement",
+            "Measures": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "replacement",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 1,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "suppressed-template-notification-no-base",
+        "CallBase": false,
+        "SuppressedTemplateNotification": true,
+        "Mutation": "none",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "suppressed-template-notification"
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 1,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 1,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "suppressed-detach-reentry-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": true,
+        "Mutation": "detach",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "suppressed-template-notification"
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "detach-reentry-start",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "detach-reentry-end",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 3,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "receiver",
+              "originalVisualOwner": "receiver",
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": null,
+            "content": "replacement",
+            "visualOwner": "attached"
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 0,
+              "Height": 0
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": true,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "receiver",
+              "originalVisualOwner": "receiver",
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "replacement",
+            "Measures": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "replacement",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "receiver",
+              "originalVisualOwner": "receiver",
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 1,
+              "replacementDetaches": 1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "scope": "RPF-only BEFORE template/default cleanup order; all state/ordering observations are native-unverified",
+    "ownerThread": 1,
+    "cases": [
+      {
+        "Name": "normal-template-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "none",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "template-factory",
+            "tag": "A"
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "template-A",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "template-A",
+            "Measures": 1
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "template-A",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "normal-template-no-base",
+        "CallBase": false,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "none",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 1,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-direct-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "direct",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "entry-current-direct",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "replacement",
+            "Measures": 1
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": null,
+            "content": "replacement",
+            "visualOwner": "attached"
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "replacement",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 1,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-direct-no-base",
+        "CallBase": false,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "direct",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "entry-current-direct",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": null,
+            "content": "replacement",
+            "visualOwner": "attached"
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-replace-template-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "replace",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "entry-current-template-B",
+            "state": {
+              "content": "original",
+              "template": "B",
+              "dirty": true,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "template-factory",
+            "tag": "B"
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "template-B",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "template-B",
+            "Measures": 1
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "B",
+              "dirty": true,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": "B",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "template-B",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "B",
+              "dirty": true,
+              "presentationVersion": 3,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "entry-throw-after-direct",
+        "CallBase": true,
+        "SuppressedTemplateNotification": false,
+        "Mutation": "throw",
+        "ExpectedFailureIdentity": true,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": true,
+              "presentationVersion": 2,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": null
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "entry-current-direct",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "measure-failure",
+            "type": "System.InvalidOperationException",
+            "expectedFailureIdentity": true
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": null,
+            "content": "replacement",
+            "visualOwner": "attached"
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "replacement",
+            "Measures": 1
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "replacement",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 4,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": null,
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 1,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "suppressed-template-notification-no-base",
+        "CallBase": false,
+        "SuppressedTemplateNotification": true,
+        "Mutation": "none",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "suppressed-template-notification"
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": "attached"
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 42,
+              "Height": 24
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 1,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "RenderSize": {
+                "Width": 42,
+                "Height": 24
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      },
+      {
+        "Name": "suppressed-detach-reentry-base",
+        "CallBase": true,
+        "SuppressedTemplateNotification": true,
+        "Mutation": "detach",
+        "ExpectedFailureIdentity": false,
+        "Unexpected": null,
+        "History": [
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "before-template",
+            "state": {
+              "content": "original",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "suppressed-template-notification"
+          },
+          {
+            "phase": "after-template",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 0,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": "owner",
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 0,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 1,
+            "template": "A",
+            "content": "original",
+            "visualOwner": "attached"
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "detach-reentry-start",
+            "state": {
+              "content": "original",
+              "template": "A",
+              "dirty": false,
+              "presentationVersion": 1,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "owner",
+              "originalVisualOwner": null,
+              "replacementLogicalOwner": null,
+              "replacementVisualOwner": null,
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 1,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": true,
+            "attached": false
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "replacement",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "leaf-parent",
+            "Label": "original",
+            "removed": false,
+            "attached": true
+          },
+          {
+            "phase": "detach-reentry-end",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "receiver",
+              "originalVisualOwner": "receiver",
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 0,
+              "Height": 0
+            }
+          },
+          {
+            "phase": "after-first-measure",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 3,
+              "Measures": 1,
+              "Arranges": 0,
+              "DesiredSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "RenderSize": {
+                "Width": 0,
+                "Height": 0
+              },
+              "IsMeasureValid": false,
+              "IsArrangeValid": false,
+              "originalLogicalOwner": "receiver",
+              "originalVisualOwner": "receiver",
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 0,
+              "replacementArranges": 0,
+              "replacementDetaches": 0
+            }
+          },
+          {
+            "phase": "canonical-measure-enter",
+            "Measures": 2,
+            "template": null,
+            "content": "replacement",
+            "visualOwner": "attached"
+          },
+          {
+            "phase": "leaf-measure",
+            "Label": "replacement",
+            "Measures": 1
+          },
+          {
+            "phase": "canonical-measure-return",
+            "desired": {
+              "Width": 17,
+              "Height": 19
+            }
+          },
+          {
+            "phase": "canonical-arrange-enter",
+            "Arranges": 1
+          },
+          {
+            "phase": "leaf-arrange",
+            "Label": "replacement",
+            "Arranges": 1
+          },
+          {
+            "phase": "after-arrange",
+            "state": {
+              "content": "replacement",
+              "template": null,
+              "dirty": false,
+              "presentationVersion": 3,
+              "Measures": 2,
+              "Arranges": 1,
+              "DesiredSize": {
+                "Width": 17,
+                "Height": 19
+              },
+              "RenderSize": {
+                "Width": 100,
+                "Height": 80
+              },
+              "IsMeasureValid": true,
+              "IsArrangeValid": true,
+              "originalLogicalOwner": "receiver",
+              "originalVisualOwner": "receiver",
+              "replacementLogicalOwner": "owner",
+              "replacementVisualOwner": "owner",
+              "originalMeasures": 0,
+              "originalArranges": 0,
+              "originalDetaches": 2,
+              "replacementMeasures": 1,
+              "replacementArranges": 1,
+              "replacementDetaches": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "hosts": [
+    {
+      "runtimeVersion": "10.0.12",
+      "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+      "caller": "/dev/shm/rpf-content-template-policy/fixture/bin/Release/net10.0/ContentDispatch.TemplatePolicy.dll",
+      "callerSha256": "6d3ed47d189382bb21c9b46ff3e7916d3ef8531b0395fb58236f52f9673a2efe",
+      "fixturePrivate": true,
+      "owners": [
+        {
+          "name": "PresentationCore",
+          "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/PresentationCore.dll",
+          "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/PresentationFramework.dll",
+          "sha256": "fdd679d88a5a1a35b02ef8d2ef6350aa32e5cf580f0583d9c9f6428562b6a65a",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/RPF.WindowsBase.dll",
+          "sha256": "116f390db4dec1462c95f564069974e2514aab58ae9f9c0bc894ad656fd451a9",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/dev/shm/rpf-fe-name-boundaries-control-composition/runtime/System.Xaml.dll",
+          "sha256": "c51daaf7d2fc437c6bbd1b0583b0ebc01b45117aa5721b69b199247ecddc329e",
+          "privateContext": true,
+          "fromRuntime": true
+        }
+      ],
+      "native": [],
+      "result": 31
+    },
+    {
+      "runtimeVersion": "10.0.12",
+      "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+      "caller": "/dev/shm/rpf-content-template-policy/fixture/bin/Release/net10.0/ContentDispatch.TemplatePolicy.dll",
+      "callerSha256": "6d3ed47d189382bb21c9b46ff3e7916d3ef8531b0395fb58236f52f9673a2efe",
+      "fixturePrivate": true,
+      "owners": [
+        {
+          "name": "PresentationCore",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+          "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+          "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+          "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+          "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+          "privateContext": true,
+          "fromRuntime": true
+        }
+      ],
+      "native": [],
+      "result": 31
+    }
+  ],
+  "policy": "RPF-only finite diagnostics; native callback ordering unverified"
+}

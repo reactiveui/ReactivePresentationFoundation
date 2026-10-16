@@ -1,0 +1,528 @@
+{
+  "runtime": "10.0.12",
+  "scope": "Same frozen actor; synchronous owner-thread allocations exact; CPU ticks diagnostic only, not an isolated timing comparison",
+  "before": {
+    "ownerThread": 1,
+    "runtimeVersion": "10.0.12",
+    "stopwatchFrequency": 1000000000,
+    "rows": [
+      {
+        "name": "DO.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 491520,
+        "bytesPerOperation": 120,
+        "elapsedTicks": 9137737,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "DO.GetValue",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 346059,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "ContentControl.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 7503872,
+        "bytesPerOperation": 1832,
+        "elapsedTicks": 33256220,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "UserControl.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 7503872,
+        "bytesPerOperation": 1832,
+        "elapsedTicks": 28427851,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "ItemsControl.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 28852320,
+        "bytesPerOperation": 7044.0234375,
+        "elapsedTicks": 291552712,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Content.cold-including-owner-and-leaf",
+        "iterations": 256,
+        "allocatedBytes": 1947648,
+        "bytesPerOperation": 7608,
+        "elapsedTicks": 36356299,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Content.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 242003,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Content.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 40295634,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "User.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 88917,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "User.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 33111119,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "DerivedUser.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 72984,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "DerivedUser.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 19177657,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Template.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 128132,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Template.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 7508549,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Positive.byte-array",
+        "iterations": 4096,
+        "allocatedBytes": 360448,
+        "bytesPerOperation": 88,
+        "elapsedTicks": 235775,
+        "ownerThread": 1,
+        "completedThread": 1
+      }
+    ],
+    "derived": {
+      "Measures": 0,
+      "Arranges": 0,
+      "DesiredSize": {
+        "Width": 17,
+        "Height": 19
+      },
+      "RenderSize": {
+        "Width": 100,
+        "Height": 80
+      }
+    },
+    "template": {
+      "factoryCalls": 1,
+      "Measures": 1,
+      "Arranges": 1,
+      "DesiredSize": {
+        "Width": 17,
+        "Height": 19
+      },
+      "RenderSize": {
+        "Width": 100,
+        "Height": 80
+      }
+    },
+    "scope": "Synchronous RPF-only owner-thread allocation/CPU diagnostic; canonical callback work is missing before repair, so timing is not an optimization claim."
+  },
+  "after": {
+    "ownerThread": 1,
+    "runtimeVersion": "10.0.12",
+    "stopwatchFrequency": 1000000000,
+    "rows": [
+      {
+        "name": "DO.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 491520,
+        "bytesPerOperation": 120,
+        "elapsedTicks": 287076,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "DO.GetValue",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 311074,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "ContentControl.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 7503872,
+        "bytesPerOperation": 1832,
+        "elapsedTicks": 4170008,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "UserControl.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 7503872,
+        "bytesPerOperation": 1832,
+        "elapsedTicks": 5108223,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "ItemsControl.ctor",
+        "iterations": 4096,
+        "allocatedBytes": 28852320,
+        "bytesPerOperation": 7044.0234375,
+        "elapsedTicks": 97005463,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Content.cold-including-owner-and-leaf",
+        "iterations": 256,
+        "allocatedBytes": 1947648,
+        "bytesPerOperation": 7608,
+        "elapsedTicks": 10003594,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Content.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 91219,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Content.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 11598678,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "User.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 93491,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "User.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 14691222,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "DerivedUser.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 78678,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "DerivedUser.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 13701007,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Template.cached",
+        "iterations": 4096,
+        "allocatedBytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 92351,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Template.invalidated",
+        "iterations": 4096,
+        "allocatedBytes": 294912,
+        "bytesPerOperation": 72,
+        "elapsedTicks": 8452939,
+        "ownerThread": 1,
+        "completedThread": 1
+      },
+      {
+        "name": "Positive.byte-array",
+        "iterations": 4096,
+        "allocatedBytes": 360448,
+        "bytesPerOperation": 88,
+        "elapsedTicks": 217868,
+        "ownerThread": 1,
+        "completedThread": 1
+      }
+    ],
+    "derived": {
+      "Measures": 4353,
+      "Arranges": 4353,
+      "DesiredSize": {
+        "Width": 17,
+        "Height": 19
+      },
+      "RenderSize": {
+        "Width": 100,
+        "Height": 80
+      }
+    },
+    "template": {
+      "factoryCalls": 1,
+      "Measures": 1,
+      "Arranges": 1,
+      "DesiredSize": {
+        "Width": 17,
+        "Height": 19
+      },
+      "RenderSize": {
+        "Width": 100,
+        "Height": 80
+      }
+    },
+    "scope": "Synchronous RPF-only owner-thread allocation/CPU diagnostic; canonical callback work is missing before repair, so timing is not an optimization claim."
+  },
+  "allocationPairs": [
+    {
+      "name": "DO.ctor",
+      "beforeBytes": 120,
+      "afterBytes": 120,
+      "equal": true
+    },
+    {
+      "name": "DO.GetValue",
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "equal": true
+    },
+    {
+      "name": "ContentControl.ctor",
+      "beforeBytes": 1832,
+      "afterBytes": 1832,
+      "equal": true
+    },
+    {
+      "name": "UserControl.ctor",
+      "beforeBytes": 1832,
+      "afterBytes": 1832,
+      "equal": true
+    },
+    {
+      "name": "ItemsControl.ctor",
+      "beforeBytes": 7044.0234375,
+      "afterBytes": 7044.0234375,
+      "equal": true
+    },
+    {
+      "name": "Content.cold-including-owner-and-leaf",
+      "beforeBytes": 7608,
+      "afterBytes": 7608,
+      "equal": true
+    },
+    {
+      "name": "Content.cached",
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "equal": true
+    },
+    {
+      "name": "Content.invalidated",
+      "beforeBytes": 72,
+      "afterBytes": 72,
+      "equal": true
+    },
+    {
+      "name": "User.cached",
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "equal": true
+    },
+    {
+      "name": "User.invalidated",
+      "beforeBytes": 72,
+      "afterBytes": 72,
+      "equal": true
+    },
+    {
+      "name": "DerivedUser.cached",
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "equal": true
+    },
+    {
+      "name": "DerivedUser.invalidated",
+      "beforeBytes": 72,
+      "afterBytes": 72,
+      "equal": true
+    },
+    {
+      "name": "Template.cached",
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "equal": true
+    },
+    {
+      "name": "Template.invalidated",
+      "beforeBytes": 72,
+      "afterBytes": 72,
+      "equal": true
+    },
+    {
+      "name": "Positive.byte-array",
+      "beforeBytes": 88,
+      "afterBytes": 88,
+      "equal": true
+    }
+  ],
+  "hosts": [
+    {
+      "runtimeVersion": "10.0.12",
+      "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+      "caller": "/dev/shm/rpf-content-control-admission/fixtures/Measure/bin/Release/net10.0/ContentDispatch.Measure.dll",
+      "callerSha256": "b25686df8b5d6c179c77b93b4e80c526a58000f5f8c0300cfb317817d51c7515",
+      "fixturePrivate": true,
+      "owners": [
+        {
+          "name": "PresentationCore",
+          "path": "/dev/shm/rpf-type-extension-admission/final-ce5/runtime/PresentationCore.dll",
+          "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/dev/shm/rpf-type-extension-admission/final-ce5/runtime/PresentationFramework.dll",
+          "sha256": "2eb2633337bdaf48390f2c3baae4ccce9d98d5f069f1d3e25385291070f2e593",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/dev/shm/rpf-type-extension-admission/final-ce5/runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/dev/shm/rpf-type-extension-admission/final-ce5/runtime/RPF.WindowsBase.dll",
+          "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/dev/shm/rpf-type-extension-admission/final-ce5/runtime/System.Xaml.dll",
+          "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+          "privateContext": true,
+          "fromRuntime": true
+        }
+      ],
+      "native": [],
+      "result": 31
+    },
+    {
+      "runtimeVersion": "10.0.12",
+      "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+      "caller": "/dev/shm/rpf-content-control-admission/fixtures/Measure/bin/Release/net10.0/ContentDispatch.Measure.dll",
+      "callerSha256": "b25686df8b5d6c179c77b93b4e80c526a58000f5f8c0300cfb317817d51c7515",
+      "fixturePrivate": true,
+      "owners": [
+        {
+          "name": "PresentationCore",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationCore.dll",
+          "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/PresentationFramework.dll",
+          "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/RPF.WindowsBase.dll",
+          "sha256": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+          "privateContext": true,
+          "fromRuntime": true
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/dev/shm/rpf-content-control-implementation/current-ce5/runtime/System.Xaml.dll",
+          "sha256": "3d654fc577beabe5123e9f1b6730cf3ef544e043f92fb36a59c50955ae14c38c",
+          "privateContext": true,
+          "fromRuntime": true
+        }
+      ],
+      "native": [],
+      "result": 31
+    }
+  ]
+}

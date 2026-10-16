@@ -1,0 +1,186 @@
+{
+  "passed": true,
+  "total": 2290,
+  "runs": [
+    {
+      "path": "/dev/shm/rpf-content-control-implementation/current-ce5/results/RPF.WindowsBase.Tests_net10.0_x64.trx",
+      "sha256": "28497d5ca8e518b011fca4d304c00cdcf8799eba160c16d944c0d0d707e02bfa",
+      "exitPath": "/dev/shm/rpf-content-control-implementation/current-ce5/records/RPF.WindowsBase.Tests-run001.exit",
+      "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actualExit": 0,
+      "actualResults": 399,
+      "counters": [
+        {
+          "total": 399,
+          "executed": 399,
+          "passed": 399,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        }
+      ],
+      "newRows": []
+    },
+    {
+      "path": "/dev/shm/rpf-content-control-implementation/current-ce5/results/RPF.Presentation.Tests_net10.0_x64.trx",
+      "sha256": "b6152bee6459062506e29e9e8e21bdd01ca1a8937030b2154241f6f2e49e942f",
+      "exitPath": "/dev/shm/rpf-content-control-implementation/current-ce5/records/RPF.Presentation.Tests-run001.exit",
+      "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actualExit": 0,
+      "actualResults": 1722,
+      "counters": [
+        {
+          "total": 1722,
+          "executed": 1722,
+          "passed": 1722,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        }
+      ],
+      "newRows": [
+        {
+          "name": "NoBaseOverrideAlsoReplacesDefaultCleanupWhenNotificationBaseWasSkipped",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "NoBaseCanonicalOverridesReplaceTheActualContentLayout(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "InheritedBaseCallsMeasureAndArrangeCurrentContent(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "TemplateBaseWorkRetainsItsRootAndCachesTheActualChild",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "LegacyCoreForwardingDoesNotDuplicateCanonicalOrChildLayout",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "CanonicalCallbackChoosesWhetherCurrentDirectContentIsLaidOut(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "CanonicalCallbackChoosesWhetherCurrentDirectContentIsLaidOut(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "RemovalReentryStopsBeforeDirtyingOrDetachingAcceptedReplacement(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "NoBaseCanonicalOverridesReplaceTheActualContentLayout(True)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "OriginalDetachExceptionPreservesNewerContentAndOwnerRecovery",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "ForeignThreadRejectionPrecedesCallbacksAndOwnerRecovery",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "CollapsedContentDefersCanonicalCallbacksThenRecovers",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "ReleasedOwnerAndChildCollectOnALiveIdleThreadWithHeldPositiveControl",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "InheritedBaseCallsMeasureAndArrangeCurrentContent(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "RemovalReentryStopsBeforeDirtyingOrDetachingAcceptedReplacement(False)",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        },
+        {
+          "name": "CanonicalCallbackTemplateReplacementDoesNotCreateObsoleteRoot",
+          "outcome": "Passed",
+          "className": "RPF.Presentation.Tests.ContentLayoutDispatchTests"
+        }
+      ]
+    },
+    {
+      "path": "/dev/shm/rpf-content-control-implementation/current-ce5/results/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+      "sha256": "01745a5fcab43004d075f590ad02ea758cb1a0264bf239e91009cd0dc37a88fa",
+      "exitPath": "/dev/shm/rpf-content-control-implementation/current-ce5/records/RPF.Wpf.Skia.Tests-run001.exit",
+      "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actualExit": 0,
+      "actualResults": 169,
+      "counters": [
+        {
+          "total": 169,
+          "executed": 169,
+          "passed": 169,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        }
+      ],
+      "newRows": [
+        {
+          "name": "NoBaseContentOverridesProduceActualPixelsAndPointerBounds(False)",
+          "outcome": "Passed",
+          "className": "RPF.Wpf.Skia.Tests.ContentLayoutRenderingTests"
+        },
+        {
+          "name": "NoBaseContentOverridesProduceActualPixelsAndPointerBounds(True)",
+          "outcome": "Passed",
+          "className": "RPF.Wpf.Skia.Tests.ContentLayoutRenderingTests"
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

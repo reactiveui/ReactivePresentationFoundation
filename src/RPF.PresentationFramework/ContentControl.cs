@@ -176,13 +176,19 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Measures the displayed content.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    internal override Size MeasureControlContent(Size availableSize)
     {
         if (Template is not null)
         {
+            var version = ContentPresentationVersion;
             RemoveContentVisual();
+            if (version != ContentPresentationVersion)
+            {
+                return default;
+            }
+
             _contentDirty = true;
-            return base.MeasureCore(availableSize);
+            return base.MeasureControlContent(availableSize);
         }
 
         if (_contentDirty)
@@ -198,13 +204,15 @@ public partial class ContentControl : Control, Markup.IAddChild
 
     /// <summary>Arranges the displayed content.</summary>
     /// <param name="finalSize">The final size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The unchanged allocation.</returns>
+    internal override Size ArrangeControlContent(Size finalSize)
     {
         if (Template is not null)
         {
-            base.ArrangeCore(finalSize);
+            return base.ArrangeControlContent(finalSize);
         }
-        else if (UsesDefaultContentAlignment)
+
+        if (UsesDefaultContentAlignment)
         {
             ArrangeDefaultContent(_contentVisual, new(0, 0, finalSize.Width, finalSize.Height));
         }
@@ -212,7 +220,20 @@ public partial class ContentControl : Control, Markup.IAddChild
         {
             ArrangeContentSlot(_contentVisual, new(0, 0, finalSize.Width, finalSize.Height), HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
         }
+
+        return finalSize;
     }
+
+    /// <summary>Retains the legacy measurement bridge while dispatching canonical inherited overrides.</summary>
+    /// <param name="availableSize">The available content space.</param>
+    /// <returns>The desired content size.</returns>
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while dispatching canonical inherited Control overrides through FrameworkElement.")]
+    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
+
+    /// <summary>Retains the legacy arrangement bridge while dispatching canonical inherited overrides.</summary>
+    /// <param name="finalSize">The allocated content size.</param>
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while dispatching canonical inherited Control overrides through FrameworkElement.")]
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
 
     /// <summary>Invalidates content when its data or template changes.</summary>
     /// <param name="e">The property change.</param>

@@ -12,6 +12,9 @@ public sealed class LayoutControlsWindow : Window
     /// <summary>The bounded window height and stage width.</summary>
     private const int WindowHeight = 300;
 
+    /// <summary>The expanded height accommodating the inherited content-control scene.</summary>
+    private const int ContentWindowHeight = 560;
+
     /// <summary>The stage height.</summary>
     private const int StageHeight = 120;
 
@@ -33,12 +36,31 @@ public sealed class LayoutControlsWindow : Window
     /// <summary>The displayed measurements taken after real layout.</summary>
     private readonly TextBlock _status = new();
 
+    /// <summary>The bounded set of real inherited replacement/base-forwarding scenes.</summary>
+    private readonly IContentLayoutProbe[] _contentScenes =
+        [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true)];
+
+    /// <summary>The retained stage that owns the currently selected content-control scene.</summary>
+    private readonly Border _contentStage = new()
+    {
+        Width = WindowHeight,
+        Height = StageHeight,
+        Background = Brushes.White,
+        HorizontalAlignment = HorizontalAlignment.Left,
+    };
+
+    /// <summary>The displayed real inherited callback and geometry observations.</summary>
+    private readonly TextBlock _contentStatus = new();
+
+    /// <summary>The current scene within the finite content-control set.</summary>
+    private int _contentIndex;
+
     /// <summary>Initializes a new instance of the <see cref="LayoutControlsWindow"/> class.</summary>
     public LayoutControlsWindow()
     {
-        Title = "Control layout lab";
+        Title = "Control and content layout lab";
         Width = WindowWidth;
-        Height = WindowHeight;
+        Height = ContentWindowHeight;
         var panel = new StackPanel { Margin = new Thickness(SceneMargin) };
         panel.Children.Add(new TextBlock { Text = "The red control returns its own size from the canonical WPF overrides." });
         var stage = new Border
@@ -54,6 +76,13 @@ public sealed class LayoutControlsWindow : Window
         resize.Click += ResizeControl;
         panel.Children.Add(resize);
         panel.Children.Add(_status);
+        panel.Children.Add(new TextBlock { Text = "ContentControl/UserControl: red replaces default layout; blue forwards to real content." });
+        var mode = new Button { Content = "Next content layout mode", Margin = new Thickness(0, ButtonSpacing, 0, ButtonSpacing) };
+        mode.Click += ChangeContentMode;
+        panel.Children.Add(mode);
+        _contentStage.Child = _contentScenes[_contentIndex].Element;
+        panel.Children.Add(_contentStage);
+        panel.Children.Add(_contentStatus);
         Content = panel;
         Loaded += SceneLoaded;
     }
@@ -69,6 +98,19 @@ public sealed class LayoutControlsWindow : Window
     private void ResizeControl(object sender, RoutedEventArgs e)
     {
         _probe.Extent = _probe.Extent.Width == G.SmallWidth ? new Size(ExpandedWidth, ExpandedHeight) : new Size(G.SmallWidth, G.SmallHeight);
+        _contentScenes[_contentIndex].Extent = _probe.Extent;
+        RefreshStatus();
+    }
+
+    /// <summary>Switches the actual stage owner through all four inherited layout scenes.</summary>
+    /// <param name="sender">The mode button.</param>
+    /// <param name="e">The routed click event.</param>
+    private void ChangeContentMode(object sender, RoutedEventArgs e)
+    {
+        _contentIndex = (_contentIndex + 1) % _contentScenes.Length;
+        var current = _contentScenes[_contentIndex];
+        current.Extent = _probe.Extent;
+        _contentStage.Child = current.Element;
         RefreshStatus();
     }
 
@@ -80,5 +122,13 @@ public sealed class LayoutControlsWindow : Window
         var rendered = _probe.RenderSize;
         _status.Text = string.Create(CultureInfo.InvariantCulture,
             $"Desired {desired.Width}×{desired.Height}; rendered {rendered.Width}×{rendered.Height}; M {_probe.MeasureCalls}; A {_probe.ArrangeCalls}");
+        var current = _contentScenes[_contentIndex];
+        current.Element.UpdateLayout();
+        var contentDesired = current.Element.DesiredSize;
+        var contentRendered = current.Element.RenderSize;
+        var geometry = string.Create(CultureInfo.InvariantCulture,
+            $"desired {contentDesired.Width}×{contentDesired.Height}; rendered {contentRendered.Width}×{contentRendered.Height}");
+        _contentStatus.Text = string.Create(CultureInfo.InvariantCulture,
+            $"{current.Element.GetType().Name}, base={current.ForwardToBase}; {geometry}; M {current.MeasureCalls}; A {current.ArrangeCalls}");
     }
 }
