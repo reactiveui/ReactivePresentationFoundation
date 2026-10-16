@@ -54,7 +54,7 @@ internal static class Compiler
                 var dictionary = emitter.Emit(page.Root, null, false);
                 _ = factories.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"private static global::System.Windows.ResourceDictionary {method}() {{\n{emitter.Statements}{emitter.DeferredStatements}\nreturn {dictionary};\n}}");
+                    $"private static global::System.Windows.ResourceDictionary {method}() {{\n{emitter.CompleteInitialization(dictionary)}\n}}");
                 var relative = page.LogicalPath;
                 foreach (var alias in new[] { relative, $"/{assemblyName};component/{relative}" })
                 {
@@ -247,7 +247,7 @@ internal static class Compiler
             + "/// <summary>Constructs the elements declared in this XAML page.</summary>\n"
             + "public void InitializeComponent() { if (_rpfInitialized) return; _rpfInitialized = true;\n"
             + (hasResources ? "global::RpfResourceRegistry.Register();\n" : string.Empty)
-            + $"{emitter.Statements}{emitter.DeferredStatements}\n}}\n{main}\n}}"
+            + $"{emitter.CompleteInitialization()}\n}}\n{main}\n}}"
             + (root.Name.LocalName == ApplicationElement
                 ? "\ninternal static class RpfApplicationLauncher { [global::System.STAThread] public static int Main() => "
                     + "global::RPF.Wpf.Compatibility.WpfCompatibilityHost.Launch(global::System.Reflection.Assembly.GetExecutingAssembly(), "

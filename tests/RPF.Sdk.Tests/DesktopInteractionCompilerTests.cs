@@ -257,8 +257,7 @@ public sealed class DesktopInteractionCompilerTests
                     Resources["InitialDelay"] = 125;
                     Resources["DisplayDuration"] = 5000;
                     Resources["VerticalDisplacement"] = 2.5;
-                    {{emitter.Statements}}
-                    {{emitter.DeferredStatements}}
+                    {{emitter.CompleteInitialization()}}
                     global::System.Windows.RoutedEventHandler passwordHandler = HandlePasswordChanged;
                     Secret.PasswordChanged += passwordHandler;
                     global::System.Windows.Controls.Primitives.DragStartedEventHandler startedHandler = HandleDragStarted;

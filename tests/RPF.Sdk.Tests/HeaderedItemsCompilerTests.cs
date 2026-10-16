@@ -233,8 +233,7 @@ public sealed class HeaderedItemsCompilerTests
                 Resources["DisplayPath"] = "Length";
                 Resources["SearchEnabled"] = true;
                 Resources["SearchCase"] = false;
-                {{emitter.Statements}}
-                {{emitter.DeferredStatements}}
+                {{emitter.CompleteInitialization()}}
             }
             private void HandleLoaded(object sender, global::System.Windows.RoutedEventArgs args) { }
             private void HandleUnloaded(object sender, global::System.Windows.RoutedEventArgs args) { }

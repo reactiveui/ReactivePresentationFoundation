@@ -1,0 +1,678 @@
+{
+  "passed": false,
+  "checks": [
+    {
+      "name": "Before callback phase",
+      "passed": true
+    },
+    {
+      "name": "Before settled phase",
+      "passed": true
+    },
+    {
+      "name": "Before original exception identity",
+      "passed": true
+    },
+    {
+      "name": "Before original exception message",
+      "passed": true
+    },
+    {
+      "name": "Before one construction and entry",
+      "passed": true
+    },
+    {
+      "name": "Before owner thread",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/Before/host003.txt real host",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/Before/host003.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/Before/host003.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/Before/host003.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/Before/host003.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/Before/host003.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "After callback phase",
+      "passed": true
+    },
+    {
+      "name": "After settled phase",
+      "passed": true
+    },
+    {
+      "name": "After original exception identity",
+      "passed": true
+    },
+    {
+      "name": "After original exception message",
+      "passed": true
+    },
+    {
+      "name": "After one construction and entry",
+      "passed": true
+    },
+    {
+      "name": "After owner thread",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/After/host003.txt real host",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/After/host003.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/After/host003.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/After/host003.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/After/host003.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "operational-paired001/After/host003.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "tree/Before warmup/samples",
+      "passed": true
+    },
+    {
+      "name": "tree/Before escape and callbacks",
+      "passed": true
+    },
+    {
+      "name": "tree/Before owner",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt real host",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt loaded PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt loaded RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "tree/After warmup/samples",
+      "passed": true
+    },
+    {
+      "name": "tree/After escape and callbacks",
+      "passed": true
+    },
+    {
+      "name": "tree/After owner",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt real host",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt loaded PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt loaded RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/tree-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "tree bounded allocation equality",
+      "passed": true
+    },
+    {
+      "name": "factory/Before warmup/samples",
+      "passed": true
+    },
+    {
+      "name": "factory/Before escape and callbacks",
+      "passed": true
+    },
+    {
+      "name": "factory/Before owner",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt real host",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt loaded PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt loaded RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt loaded RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "factory/After warmup/samples",
+      "passed": true
+    },
+    {
+      "name": "factory/After escape and callbacks",
+      "passed": true
+    },
+    {
+      "name": "factory/After owner",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt real host",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt loaded PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt loaded RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt loaded RPF.Core",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/factory-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "factory bounded allocation equality",
+      "passed": true
+    },
+    {
+      "name": "positive/Before warmup/samples",
+      "passed": true
+    },
+    {
+      "name": "positive/Before escape and callbacks",
+      "passed": true
+    },
+    {
+      "name": "positive/Before owner",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt real host",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt loaded PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt loaded RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/Before/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "positive/After warmup/samples",
+      "passed": true
+    },
+    {
+      "name": "positive/After escape and callbacks",
+      "passed": true
+    },
+    {
+      "name": "positive/After owner",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt real host",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt loaded RPF.Wpf.Compatibility",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt loaded PresentationFramework",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt loaded System.Xaml",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt loaded PresentationCore",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt loaded RPF.WindowsBase",
+      "passed": true
+    },
+    {
+      "name": "cost-paired001/After/positive-host.txt private actor context",
+      "passed": true
+    },
+    {
+      "name": "positive bounded allocation equality",
+      "passed": true
+    },
+    {
+      "name": "positive allocation counter",
+      "passed": true
+    },
+    {
+      "name": "own compiler metadata diagnostic",
+      "passed": true
+    },
+    {
+      "name": "representative generated field rows equal",
+      "passed": true
+    },
+    {
+      "name": "complete SDK suite all passed, no skips",
+      "passed": false
+    },
+    {
+      "name": "all14 meaningful added rows",
+      "passed": true
+    }
+  ],
+  "failures": [
+    "complete SDK suite all passed, no skips"
+  ],
+  "phaseBefore": {
+    "phaseOpenInCallback": true,
+    "stuckAfterBody": true,
+    "firstErrorSame": true,
+    "firstErrorType": "System.InvalidOperationException",
+    "firstErrorMessage": "body-sentinel",
+    "constructedCallbacks": 1,
+    "entryCallbacks": 1,
+    "ownerThread": 1
+  },
+  "phaseAfter": {
+    "phaseOpenInCallback": true,
+    "stuckAfterBody": false,
+    "firstErrorSame": true,
+    "firstErrorType": "System.InvalidOperationException",
+    "firstErrorMessage": "body-sentinel",
+    "constructedCallbacks": 1,
+    "entryCallbacks": 1,
+    "ownerThread": 1
+  },
+  "costs": [
+    {
+      "mode": "tree",
+      "before": {
+        "mode": "tree",
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 245760,
+        "bytesPerObject": 480,
+        "ticks": 9905530,
+        "frequency": 1000000000,
+        "retained": 512,
+        "callbacksValid": true,
+        "roots": 512,
+        "parentBegins": 512,
+        "parentEnds": 512,
+        "leafBegins": 512,
+        "leafEnds": 512,
+        "visualBegins": 0,
+        "visualEnds": 0,
+        "thread": 1
+      },
+      "after": {
+        "mode": "tree",
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 245760,
+        "bytesPerObject": 480,
+        "ticks": 423121,
+        "frequency": 1000000000,
+        "retained": 512,
+        "callbacksValid": true,
+        "roots": 512,
+        "parentBegins": 512,
+        "parentEnds": 512,
+        "leafBegins": 512,
+        "leafEnds": 512,
+        "visualBegins": 0,
+        "visualEnds": 0,
+        "thread": 1
+      }
+    },
+    {
+      "mode": "factory",
+      "before": {
+        "mode": "factory",
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 1738824,
+        "bytesPerObject": 3396.140625,
+        "ticks": 6317594,
+        "frequency": 1000000000,
+        "retained": 512,
+        "callbacksValid": true,
+        "roots": 0,
+        "parentBegins": 0,
+        "parentEnds": 0,
+        "leafBegins": 0,
+        "leafEnds": 0,
+        "visualBegins": 512,
+        "visualEnds": 512,
+        "thread": 1
+      },
+      "after": {
+        "mode": "factory",
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 1738824,
+        "bytesPerObject": 3396.140625,
+        "ticks": 63466373,
+        "frequency": 1000000000,
+        "retained": 512,
+        "callbacksValid": true,
+        "roots": 0,
+        "parentBegins": 0,
+        "parentEnds": 0,
+        "leafBegins": 0,
+        "leafEnds": 0,
+        "visualBegins": 512,
+        "visualEnds": 512,
+        "thread": 1
+      }
+    },
+    {
+      "mode": "positive",
+      "before": {
+        "mode": "positive",
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 2109440,
+        "bytesPerObject": 4120,
+        "ticks": 1073999,
+        "frequency": 1000000000,
+        "retained": 512,
+        "callbacksValid": true,
+        "roots": 0,
+        "parentBegins": 0,
+        "parentEnds": 0,
+        "leafBegins": 0,
+        "leafEnds": 0,
+        "visualBegins": 0,
+        "visualEnds": 0,
+        "thread": 1
+      },
+      "after": {
+        "mode": "positive",
+        "warmup": 128,
+        "samples": 512,
+        "bytes": 2109440,
+        "bytesPerObject": 4120,
+        "ticks": 1687281,
+        "frequency": 1000000000,
+        "retained": 512,
+        "callbacksValid": true,
+        "roots": 0,
+        "parentBegins": 0,
+        "parentEnds": 0,
+        "leafBegins": 0,
+        "leafEnds": 0,
+        "visualBegins": 0,
+        "visualEnds": 0,
+        "thread": 1
+      }
+    }
+  ],
+  "generatedFieldRows": 35,
+  "generatedFieldsEqual": true,
+  "sdk": {
+    "total": 443,
+    "passed": 439,
+    "failed": 4,
+    "skipped": 0,
+    "newRows": [
+      {
+        "name": "InitializationFailurePreservesDeferredResourceTiming(True)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureBeforeOuterAcquisitionHasNoCleanup",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureSettlesNestedScopesInReverseAcquisitionOrder",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationAcquisitionFailureOnlySettlesAcquiredAncestors(begin)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureKeepsFirstErrorAndCompletesOnce(True, True)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureKeepsFirstErrorAndCompletesOnce(False, True)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureKeepsFirstErrorAndCompletesOnce(True, False)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureDoesNotConsumeReentrantCompletionPhase",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationAcquisitionFailureOnlySettlesAcquiredAncestors(constructor)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureInsideTemplateKeepsFactoryLocalsIndependent",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailurePreservesDeferredResourceTiming(False)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureKeepsNestedFactoriesLexicallyIndependent",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureSettlesActualStandaloneRegistryFactory",
+        "outcome": "Passed"
+      },
+      {
+        "name": "InitializationFailureKeepsFirstErrorAndCompletesOnce(False, False)",
+        "outcome": "Passed"
+      }
+    ],
+    "trx": "/dev/shm/rpf-xaml-initialization-settlement-candidate/artifacts/sdk-results-full001/sdk.trx",
+    "sha256": "f9832c52ea721c8bcba4a1a639e344fa2969af89b4a78a3760a3d86c3f19ffe0"
+  },
+  "scope": "Portable generated source and actual private actors. No native WPF exceptional-ordering or CPU speed claim."
+}

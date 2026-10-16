@@ -1,0 +1,10 @@
+{
+  "phaseOpenInCallback": true,
+  "stuckAfterBody": true,
+  "firstErrorSame": true,
+  "firstErrorType": "System.InvalidOperationException",
+  "firstErrorMessage": "body-sentinel",
+  "constructedCallbacks": 1,
+  "entryCallbacks": 1,
+  "ownerThread": 1
+}

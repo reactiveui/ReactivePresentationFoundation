@@ -312,17 +312,18 @@ internal sealed class ResourceEmitter
         Append("Factory = owner => {");
         var previous = _emitter.ResourceLookup;
         _emitter.ResourceLookup = dictionary;
-        string visual;
+        string body;
         try
         {
-            visual = _emitter.Emit(TemplateRoot(element), null, true);
+            body = _emitter.EmitFactoryInitialization(TemplateRoot(element));
         }
         finally
         {
             _emitter.ResourceLookup = previous;
         }
 
-        Append($"return {visual}; }} }};");
+        Append(body);
+        Append("} };");
         var names = TemplateNames(TemplateRoot(element));
         foreach (var triggers in element.Elements())
         {

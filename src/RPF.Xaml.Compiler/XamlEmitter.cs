@@ -163,17 +163,14 @@ internal sealed partial class XamlEmitter
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {type}();");
         }
 
-        var initialization = $"rpfInitialization{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
-        _nextInitializationId++;
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {initialization} = (object){variable} as global::System.ComponentModel.ISupportInitialize;");
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{initialization}?.BeginInit();");
+        var initialization = BeginInitialization(variable);
 
         InitializeContext(element, variable, type);
 
         if (element.Name.LocalName == "ResourceDictionary")
         {
             new ResourceEmitter(_syntax, this).EmitDictionary(element, variable);
-            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{initialization}?.EndInit();");
+            EndInitialization(initialization);
             return variable;
         }
 
@@ -195,7 +192,7 @@ internal sealed partial class XamlEmitter
 
         EmitChildren(element, variable, template);
         ValidateText(element);
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{initialization}?.EndInit();");
+        EndInitialization(initialization);
         return variable;
     }
 

@@ -1,0 +1,9 @@
+Compiler normal build001: exit0,0warnings/errors,17.38s, parentde3 (source unchanged through finalf4).
+Unchanged BuildTools prerequisite: exit0,0warnings/errors,3.22s, no Browser/runtime/native implementation edits.
+Historical SDK actor004 normal build: exit0,0warnings/errors,18.51s; current2b.
+Final SDK actor005 first pipeline: exit1,0warnings,2post-Csc missing companion JSON copy errors,9.13s (not a Csc-only duration).
+Final SDK actor005 normal retry002: exit0,0warnings/errors,3.98s; actual Csc from first pipeline guarded, final currentf4 source/refs.
+Final full SDK suite: exit0,443passed,0failed/skipped,1m18.986s.
+Final portable SourceSdk normal build: exit0,0warnings/errors,2.96s; currentf4 actual SDK/current product18; real host marker31/exit0.
+Audit helper normal declared project: exit0,0warnings/errors,5.28s.
+Evidence helper accepted build002: exit0,0warnings/errors,3.07s; initial CA2026 compile failure/source preserved.

@@ -8,7 +8,7 @@ namespace RPF.Sdk.Tests;
 
 /// <summary>Executes compiled initialization markup against genuine portable element contracts.</summary>
 [NotInParallel]
-public sealed class FrameworkInitializationCompilerTests
+public sealed partial class FrameworkInitializationCompilerTests
 {
     /// <summary>The bounded emitted-source compiler deadline.</summary>
     private const int CompilerTimeoutSeconds = 60;
@@ -127,8 +127,9 @@ public sealed class FrameworkInitializationCompilerTests
     /// <summary>Compiles actual generated markup and executes a genuine code-behind observation.</summary>
     /// <param name="markup">The supported view body.</param>
     /// <param name="verify">The independently stated runtime checks.</param>
+    /// <param name="support">Additional independently authored fixture types.</param>
     /// <returns>Whether all real observations passed.</returns>
-    private static async Task<bool> ExecuteAsync(string markup, string verify)
+    private static async Task<bool> ExecuteAsync(string markup, string verify, string support = "")
     {
         var directory = Path.Combine(Path.GetTempPath(), "RPF", "Initialization", Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(directory);
@@ -141,7 +142,7 @@ public sealed class FrameworkInitializationCompilerTests
             var generated = Path.Combine(directory, "generated");
             RPF.Xaml.Compiler.Compiler.Compile(directory, generated);
             var codeBehind = Path.Combine(directory, "View.cs");
-            await File.WriteAllTextAsync(codeBehind, FixtureSource(verify));
+            await File.WriteAllTextAsync(codeBehind, FixtureSource(verify, support));
             var output = await CompileAsync(directory, Path.Combine(generated, "InitializationFixture.View.g.cs"), codeBehind);
             var runtimeConfiguration = Path.ChangeExtension(typeof(FrameworkInitializationCompilerTests).Assembly.Location, ".runtimeconfig.json");
             File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
@@ -195,8 +196,9 @@ public sealed class FrameworkInitializationCompilerTests
 
     /// <summary>Supplies exact CLR EventHandler code-behind with no synthetic initialization events.</summary>
     /// <param name="verify">The runtime observation body.</param>
+    /// <param name="support">Additional fixture types in the same lexical namespace.</param>
     /// <returns>The generated consumer's independent code-behind.</returns>
-    private static string FixtureSource(string verify) => $$"""
+    private static string FixtureSource(string verify, string support) => $$"""
         #nullable enable
         using System;
         using System.Collections.Generic;
@@ -233,7 +235,7 @@ public sealed class FrameworkInitializationCompilerTests
                 {{verify}}
             }
         }
-        """;
+        """ + support;
 
     /// <summary>Compiles emitted C# with current genuine portable outputs without rebuilding product projects.</summary>
     /// <param name="directory">The isolated fixture directory.</param>
