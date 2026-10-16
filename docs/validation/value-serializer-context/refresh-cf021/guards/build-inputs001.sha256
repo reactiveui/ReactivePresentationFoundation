@@ -1,0 +1,14 @@
+438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a  /dev/shm/rpf-value-serializer-context-current7d856/repository/src/RPF.Core/obj/Release/net10.0/ref/RPF.Core.dll
+b1f368b99f0c848882b2edb1b89f227b96ddc0c389bfcce29672cc224b4b0bb1  /dev/shm/rpf-value-serializer-context-current7d856/repository/src/RPF.System.Xaml/obj/Release/net10.0/ref/System.Xaml.dll
+746b3a7cce5b5645ce607cc998a87d4edc2e94fe00347973dcd0f0f904f18eaf  /dev/shm/rpf-value-serializer-context-current7d856/repository/src/RPF.WindowsBase/obj/Release/net10.0/ref/RPF.WindowsBase.dll
+4019b4368b952d1efad91af32ef812c1ad9896c7b5d403387f8baf4141bcecf3  /dev/shm/rpf-value-serializer-context-current7d856/repository/src/RPF.System.Xaml/Markup/ValueSerializer.cs
+43a4aa224b6988d430e5c40c562e6f76749d01aecd734332bc5344886ef913ef  /dev/shm/rpf-value-serializer-context-current7d856/repository/tests/RPF.WindowsBase.Tests/ValueSerializerFoundationTests.BaseCompatibility.cs
+fc114c39ccd2827c2f28ccdd996f1b9b00f25c5e74747c23d7199e4c55680581  /dev/shm/rpf-value-serializer-context-current7d856/repository/tests/RPF.WindowsBase.Tests/ValueSerializerFoundationTests.Callbacks.cs
+c67528d215df9673be8c6a93a15e941e6717f003460b77c39f573118557cf6dc  /dev/shm/rpf-value-serializer-context-current7d856/repository/tests/RPF.WindowsBase.Tests/ValueSerializerFoundationTests.ContextAuthority.cs
+910e4ca1689dd0420e1c0b3946236f2bd56f7c19bcdf611073f20917e0f23097  /dev/shm/rpf-value-serializer-context-current7d856/repository/tests/RPF.WindowsBase.Tests/ValueSerializerFoundationTests.Converters.cs
+d5398fab42bcc17193372c2dce2b01444031b72ddf4d50cc881ed8bba65ebbd1  /dev/shm/rpf-value-serializer-context-current7d856/repository/tests/RPF.WindowsBase.Tests/ValueSerializerFoundationTests.Helpers.cs
+6b2bcff5e159e6dde9fc916bb3be6dc05322b46e962ebe14bbfa2b9793fb4dec  /dev/shm/rpf-value-serializer-context-current7d856/repository/tests/RPF.WindowsBase.Tests/ValueSerializerFoundationTests.Metadata.cs
+012a19ec04016056b5f075d0d12764376c6084cc58116012049ef8bbbcb416ba  /dev/shm/rpf-value-serializer-context-current7d856/repository/tests/RPF.WindowsBase.Tests/ValueSerializerFoundationTests.cs
+29c9e48012727dabd05da280ba65b983b8f1d0a5f1f60c028b8e9365bf06068b  /dev/shm/rpf-value-serializer-context-current7d856/build-WB001.sh
+97307454f642ca35c3c21ba60abfc75993b79e72454383e1cc3b99fc94d631b6  /dev/shm/rpf-value-serializer-context-current7d856/build/capture-csc.sh
+e635b81e158ae87647151fb49dd202894f0cd44bac93c36ee9775a2aab35d4a0  /dev/shm/rpf-value-serializer-context-current7d856/build/native-observer.targets

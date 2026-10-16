@@ -23,8 +23,7 @@ internal static partial class ValueSerializerRuntime
     /// <returns>The selected serializer, or null when no serializer applies.</returns>
     internal static ValueSerializer? GetSerializerFor(PropertyDescriptor descriptor, IValueSerializerContext? context)
     {
-        ArgumentNullException.ThrowIfNull(descriptor);
-        return context?.GetValueSerializerFor(descriptor) ?? DiscoverPropertySerializer(descriptor);
+        return context?.GetValueSerializerFor(descriptor) ?? GetSerializerFor(descriptor);
     }
 
     /// <summary>Finds the serializer declared for a value type.</summary>
@@ -42,7 +41,6 @@ internal static partial class ValueSerializerRuntime
     /// <returns>The selected serializer, or null when no serializer applies.</returns>
     internal static ValueSerializer? GetSerializerFor(Type type, IValueSerializerContext? context)
     {
-        ArgumentNullException.ThrowIfNull(type);
-        return context?.GetValueSerializerFor(type) ?? DiscoverTypeSerializer(type);
+        return context?.GetValueSerializerFor(type) ?? GetSerializerFor(type);
     }
 }
