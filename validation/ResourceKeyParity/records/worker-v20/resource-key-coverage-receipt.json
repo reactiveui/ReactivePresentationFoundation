@@ -1,0 +1,38 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/validation/ResourceKeyParity/records/worker-v20/resource-key.cobertura.xml",
+  "reportSha256": "EEB61E0D35FA368910E6B49931DF4E53347299DFEC05BF3C90853099B4C2EA64",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ResourceKey.cs",
+      "sourceSha256": "7675333BE254A8B76B51CD0BEDEAE3DBE66BB2C182F768BE01254E66E43633E0",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 13,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 19,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

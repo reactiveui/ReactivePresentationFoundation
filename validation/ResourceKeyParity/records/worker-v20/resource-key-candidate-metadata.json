@@ -1,0 +1,102 @@
+{
+  "source": "/workspace/ReactivePresentationFoundation/artifacts/pf-foundations-composed-v20/actor/PresentationFramework.dll",
+  "sha256": "40e62df7b2ce84b593201ac6d1a66c42fbf43d0a76165133ef9d5f0189c74fc4",
+  "contract": {
+    "name": "System.Windows.ResourceKey",
+    "attributes": "Public, Abstract, BeforeFieldInit",
+    "baseType": "System.Windows.Markup.MarkupExtension",
+    "interfaces": [],
+    "customAttributes": [
+      {
+        "type": "System.Windows.Markup.MarkupExtensionReturnTypeAttribute",
+        "constructor": "System.Void .ctor(System.Type)",
+        "arguments": [
+          {
+            "type": "System.Type",
+            "value": "System.Windows.ResourceKey"
+          }
+        ],
+        "named": []
+      }
+    ],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "attributes": "Family, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "ProvideValue",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "serviceProvider",
+            "type": "System.IServiceProvider",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Object",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "Unknown",
+          "write": "Unknown",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "get_Assembly",
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "type": "System.Reflection.Assembly",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "Unknown",
+          "write": "Unknown",
+          "customAttributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [
+      {
+        "Name": "Assembly",
+        "type": "System.Reflection.Assembly",
+        "attributes": "None",
+        "customAttributes": []
+      }
+    ],
+    "events": []
+  }
+}
