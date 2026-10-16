@@ -1,0 +1,3 @@
+src/RPF.WindowsBase/Vector.cs: OK
+src/RPF.WindowsBase/VectorConverter.cs: OK
+src/RPF.WindowsBase/Converters/VectorValueSerializer.cs: OK

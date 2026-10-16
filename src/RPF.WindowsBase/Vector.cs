@@ -241,7 +241,8 @@ public struct Vector : IFormattable
     public string ToString(IFormatProvider provider) => Format(null, provider);
 
     /// <inheritdoc/>
-    string IFormattable.ToString(string format, IFormatProvider formatProvider) => Format(format, formatProvider);
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "The WPF reference names the explicit IFormattable parameter provider.")]
+    string IFormattable.ToString(string format, IFormatProvider provider) => Format(format, provider);
 
     /// <summary>Parses numeric components with a specified culture for type conversion.</summary>
     /// <param name="source">The numeric representation.</param>
@@ -250,46 +251,91 @@ public struct Vector : IFormattable
     internal static Vector Parse(string source, IFormatProvider provider)
     {
         var separator = GetSeparator(provider);
-        var text = source.AsSpan().Trim();
         var index = 0;
-        var first = ReadComponent(text, ref index, separator, provider);
-        SkipWhitespace(text, ref index);
-        if (index < text.Length && text[index] == separator)
-        {
-            index++;
-            SkipWhitespace(text, ref index);
-        }
-
-        var second = ReadComponent(text, ref index, separator, provider);
-        SkipWhitespace(text, ref index);
-        if (index < text.Length)
-        {
-            throw new InvalidOperationException("Unexpected numeric component or separator.");
-        }
-
+        var first = double.Parse(ReadToken(source, ref index, separator), NumberStyles.Float | NumberStyles.AllowThousands, provider);
+        var second = double.Parse(ReadToken(source, ref index, separator), NumberStyles.Float | NumberStyles.AllowThousands, provider);
+        RequireEnd(source, index);
         return new(first, second);
     }
 
-    /// <summary>Reads a required numeric component.</summary>
-    /// <param name="text">The complete input.</param>
+    /// <summary>Reads a required token and validates the separators that follow it.</summary>
+    /// <param name="source">The complete input.</param>
     /// <param name="position">The token position.</param>
     /// <param name="separator">The numeric separator.</param>
-    /// <param name="provider">The numeric culture.</param>
-    /// <returns>The parsed component.</returns>
-    private static double ReadComponent(ReadOnlySpan<char> text, ref int position, char separator, IFormatProvider provider)
+    /// <returns>The token to parse.</returns>
+    internal static ReadOnlySpan<char> ReadToken(string source, ref int position, char separator)
     {
+        var text = source.AsSpan();
+        SkipWhitespace(text, ref position);
+        if (position >= text.Length)
+        {
+            throw new InvalidOperationException($"Premature string termination encountered while parsing '{source}'.");
+        }
+
         var start = position;
         while (position < text.Length && text[position] != separator && !char.IsWhiteSpace(text[position]))
         {
             position++;
         }
 
-        if (position == start)
+        var end = position;
+        SkipSeparators(source, text, ref position, separator);
+        if (end == start)
         {
-            throw new InvalidOperationException("A numeric component is required.");
+            throw new InvalidOperationException($"Empty token encountered at position {position} while parsing '{source}'.");
         }
 
-        return double.Parse(text[start..position], NumberStyles.Float, provider);
+        return text[start..end];
+    }
+
+    /// <summary>Requires that every token in the input has been consumed.</summary>
+    /// <param name="source">The complete input.</param>
+    /// <param name="position">The next token position.</param>
+    internal static void RequireEnd(string source, int position)
+    {
+        if (position == source.AsSpan().Length)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"Extra data encountered at position {position} while parsing '{source}'.");
+    }
+
+    /// <summary>Skips whitespace and a single separator after a token.</summary>
+    /// <param name="source">The complete input for diagnostic messages.</param>
+    /// <param name="text">The complete input span.</param>
+    /// <param name="position">The next token position.</param>
+    /// <param name="separator">The numeric separator.</param>
+    private static void SkipSeparators(string source, ReadOnlySpan<char> text, ref int position, char separator)
+    {
+        var separatorCount = 0;
+        while (position < text.Length)
+        {
+            if (text[position] == separator)
+            {
+                position++;
+                separatorCount++;
+                if (separatorCount > 1)
+                {
+                    throw new InvalidOperationException($"Empty token encountered at position {position} while parsing '{source}'.");
+                }
+            }
+            else if (char.IsWhiteSpace(text[position]))
+            {
+                position++;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        if (separatorCount == 0 || position < text.Length)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"Empty token encountered at position {position} while parsing '{source}'.");
     }
 
     /// <summary>Skips whitespace between numeric components.</summary>

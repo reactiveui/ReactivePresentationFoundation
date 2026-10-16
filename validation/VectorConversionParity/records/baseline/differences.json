@@ -1,0 +1,2306 @@
+{
+  "expectedRows": 1427,
+  "actualRows": 1427,
+  "differences": [
+    {
+      "index": 66,
+      "expected": "Parse:<null> => !System.InvalidOperationException||Premature string termination encountered while parsing ''.",
+      "actual": "Parse:<null> => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 72,
+      "expected": "Parse: => !System.InvalidOperationException||Premature string termination encountered while parsing ''.",
+      "actual": "Parse: => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 74,
+      "expected": "SerializerFrom: => !System.InvalidOperationException||Premature string termination encountered while parsing ''.",
+      "actual": "SerializerFrom: => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 75,
+      "expected": "ConvertFrom:: => !System.InvalidOperationException||Premature string termination encountered while parsing ''.",
+      "actual": "ConvertFrom:: => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 76,
+      "expected": "ConvertFrom:fr-FR: => !System.InvalidOperationException||Premature string termination encountered while parsing ''.",
+      "actual": "ConvertFrom:fr-FR: => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 77,
+      "expected": "ConvertFrom:en-US: => !System.InvalidOperationException||Premature string termination encountered while parsing ''.",
+      "actual": "ConvertFrom:en-US: => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 78,
+      "expected": "Parse:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "Parse:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 80,
+      "expected": "SerializerFrom:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "SerializerFrom:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 81,
+      "expected": "ConvertFrom::  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "ConvertFrom::  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 82,
+      "expected": "ConvertFrom:fr-FR:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "ConvertFrom:fr-FR:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 83,
+      "expected": "ConvertFrom:en-US:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "ConvertFrom:en-US:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 84,
+      "expected": "Parse:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "Parse:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 86,
+      "expected": "SerializerFrom:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "SerializerFrom:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 87,
+      "expected": "ConvertFrom::1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "ConvertFrom::1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 88,
+      "expected": "ConvertFrom:fr-FR:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "ConvertFrom:fr-FR:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 89,
+      "expected": "ConvertFrom:en-US:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "ConvertFrom:en-US:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 114,
+      "expected": "Parse:,1,2 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,2'.",
+      "actual": "Parse:,1,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 116,
+      "expected": "SerializerFrom:,1,2 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,2'.",
+      "actual": "SerializerFrom:,1,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 117,
+      "expected": "ConvertFrom::,1,2 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,2'.",
+      "actual": "ConvertFrom::,1,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 118,
+      "expected": "ConvertFrom:fr-FR:,1,2 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,2'.",
+      "actual": "ConvertFrom:fr-FR:,1,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 119,
+      "expected": "ConvertFrom:en-US:,1,2 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,2'.",
+      "actual": "ConvertFrom:en-US:,1,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 120,
+      "expected": "Parse:1,,2 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,2'.",
+      "actual": "Parse:1,,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 122,
+      "expected": "SerializerFrom:1,,2 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,2'.",
+      "actual": "SerializerFrom:1,,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 123,
+      "expected": "ConvertFrom::1,,2 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,2'.",
+      "actual": "ConvertFrom::1,,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 124,
+      "expected": "ConvertFrom:fr-FR:1,,2 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,2'.",
+      "actual": "ConvertFrom:fr-FR:1,,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 125,
+      "expected": "ConvertFrom:en-US:1,,2 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,2'.",
+      "actual": "ConvertFrom:en-US:1,,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 126,
+      "expected": "Parse:1, ,2 => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1, ,2'.",
+      "actual": "Parse:1, ,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 128,
+      "expected": "SerializerFrom:1, ,2 => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1, ,2'.",
+      "actual": "SerializerFrom:1, ,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 129,
+      "expected": "ConvertFrom::1, ,2 => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1, ,2'.",
+      "actual": "ConvertFrom::1, ,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 130,
+      "expected": "ConvertFrom:fr-FR:1, ,2 => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1, ,2'.",
+      "actual": "ConvertFrom:fr-FR:1, ,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 131,
+      "expected": "ConvertFrom:en-US:1, ,2 => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1, ,2'.",
+      "actual": "ConvertFrom:en-US:1, ,2 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 132,
+      "expected": "Parse:1,2, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,2,'.",
+      "actual": "Parse:1,2, => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 134,
+      "expected": "SerializerFrom:1,2, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,2,'.",
+      "actual": "SerializerFrom:1,2, => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 135,
+      "expected": "ConvertFrom::1,2, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,2,'.",
+      "actual": "ConvertFrom::1,2, => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 136,
+      "expected": "ConvertFrom:fr-FR:1,2, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,2,'.",
+      "actual": "ConvertFrom:fr-FR:1,2, => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 137,
+      "expected": "ConvertFrom:en-US:1,2, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,2,'.",
+      "actual": "ConvertFrom:en-US:1,2, => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 138,
+      "expected": "Parse:1,2 ,  => !System.InvalidOperationException||Empty token encountered at position 6 while parsing '1,2 , '.",
+      "actual": "Parse:1,2 ,  => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 140,
+      "expected": "SerializerFrom:1,2 ,  => !System.InvalidOperationException||Empty token encountered at position 6 while parsing '1,2 , '.",
+      "actual": "SerializerFrom:1,2 ,  => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 141,
+      "expected": "ConvertFrom::1,2 ,  => !System.InvalidOperationException||Empty token encountered at position 6 while parsing '1,2 , '.",
+      "actual": "ConvertFrom::1,2 ,  => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 142,
+      "expected": "ConvertFrom:fr-FR:1,2 ,  => !System.InvalidOperationException||Empty token encountered at position 6 while parsing '1,2 , '.",
+      "actual": "ConvertFrom:fr-FR:1,2 ,  => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 143,
+      "expected": "ConvertFrom:en-US:1,2 ,  => !System.InvalidOperationException||Empty token encountered at position 6 while parsing '1,2 , '.",
+      "actual": "ConvertFrom:en-US:1,2 ,  => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 144,
+      "expected": "Parse:1,2,3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1,2,3'.",
+      "actual": "Parse:1,2,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 146,
+      "expected": "SerializerFrom:1,2,3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1,2,3'.",
+      "actual": "SerializerFrom:1,2,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 147,
+      "expected": "ConvertFrom::1,2,3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1,2,3'.",
+      "actual": "ConvertFrom::1,2,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 148,
+      "expected": "ConvertFrom:fr-FR:1,2,3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1,2,3'.",
+      "actual": "ConvertFrom:fr-FR:1,2,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 149,
+      "expected": "ConvertFrom:en-US:1,2,3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1,2,3'.",
+      "actual": "ConvertFrom:en-US:1,2,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 150,
+      "expected": "Parse:1 2 3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1 2 3'.",
+      "actual": "Parse:1 2 3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 152,
+      "expected": "SerializerFrom:1 2 3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1 2 3'.",
+      "actual": "SerializerFrom:1 2 3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 153,
+      "expected": "ConvertFrom::1 2 3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1 2 3'.",
+      "actual": "ConvertFrom::1 2 3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 154,
+      "expected": "ConvertFrom:fr-FR:1 2 3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1 2 3'.",
+      "actual": "ConvertFrom:fr-FR:1 2 3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 155,
+      "expected": "ConvertFrom:en-US:1 2 3 => !System.InvalidOperationException||Extra data encountered at position 4 while parsing '1 2 3'.",
+      "actual": "ConvertFrom:en-US:1 2 3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 246,
+      "expected": "Parse:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "Parse:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 248,
+      "expected": "SerializerFrom:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "SerializerFrom:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 249,
+      "expected": "ConvertFrom::1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "ConvertFrom::1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 250,
+      "expected": "ConvertFrom:fr-FR:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "ConvertFrom:fr-FR:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 251,
+      "expected": "ConvertFrom:en-US:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "ConvertFrom:en-US:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 270,
+      "expected": "Parse:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "Parse:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 272,
+      "expected": "SerializerFrom:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "SerializerFrom:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 273,
+      "expected": "ConvertFrom::1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "ConvertFrom::1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 274,
+      "expected": "ConvertFrom:fr-FR:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "ConvertFrom:fr-FR:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 275,
+      "expected": "ConvertFrom:en-US:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "ConvertFrom:en-US:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 276,
+      "expected": "Parse:1,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,a'.",
+      "actual": "Parse:1,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 278,
+      "expected": "SerializerFrom:1,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,a'.",
+      "actual": "SerializerFrom:1,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 279,
+      "expected": "ConvertFrom::1,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,a'.",
+      "actual": "ConvertFrom::1,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 280,
+      "expected": "ConvertFrom:fr-FR:1,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,a'.",
+      "actual": "ConvertFrom:fr-FR:1,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 281,
+      "expected": "ConvertFrom:en-US:1,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,a'.",
+      "actual": "ConvertFrom:en-US:1,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 282,
+      "expected": "Parse:1,2,,3 => !System.InvalidOperationException||Empty token encountered at position 5 while parsing '1,2,,3'.",
+      "actual": "Parse:1,2,,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 284,
+      "expected": "SerializerFrom:1,2,,3 => !System.InvalidOperationException||Empty token encountered at position 5 while parsing '1,2,,3'.",
+      "actual": "SerializerFrom:1,2,,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 285,
+      "expected": "ConvertFrom::1,2,,3 => !System.InvalidOperationException||Empty token encountered at position 5 while parsing '1,2,,3'.",
+      "actual": "ConvertFrom::1,2,,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 286,
+      "expected": "ConvertFrom:fr-FR:1,2,,3 => !System.InvalidOperationException||Empty token encountered at position 5 while parsing '1,2,,3'.",
+      "actual": "ConvertFrom:fr-FR:1,2,,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 287,
+      "expected": "ConvertFrom:en-US:1,2,,3 => !System.InvalidOperationException||Empty token encountered at position 5 while parsing '1,2,,3'.",
+      "actual": "ConvertFrom:en-US:1,2,,3 => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 288,
+      "expected": "Grammar: => !System.InvalidOperationException||Premature string termination encountered while parsing ''.",
+      "actual": "Grammar: => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 289,
+      "expected": "Grammar:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "Grammar:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 291,
+      "expected": "Grammar:, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ','.",
+      "actual": "Grammar:, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 292,
+      "expected": "Grammar:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "Grammar:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 293,
+      "expected": "Grammar:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "Grammar:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 294,
+      "expected": "Grammar:11 => !System.InvalidOperationException||Premature string termination encountered while parsing '11'.",
+      "actual": "Grammar:11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 296,
+      "expected": "Grammar:1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing '1,'.",
+      "actual": "Grammar:1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 297,
+      "expected": "Grammar:1  => !System.InvalidOperationException||Premature string termination encountered while parsing '1 '.",
+      "actual": "Grammar:1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 301,
+      "expected": "Grammar:a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing 'a,'.",
+      "actual": "Grammar:a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 303,
+      "expected": "Grammar:, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ','.",
+      "actual": "Grammar:, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 304,
+      "expected": "Grammar:,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1'.",
+      "actual": "Grammar:,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 305,
+      "expected": "Grammar:,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a'.",
+      "actual": "Grammar:,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 306,
+      "expected": "Grammar:,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,'.",
+      "actual": "Grammar:,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 307,
+      "expected": "Grammar:,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', '.",
+      "actual": "Grammar:,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 308,
+      "expected": "Grammar:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "Grammar:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 309,
+      "expected": "Grammar: 1 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1'.",
+      "actual": "Grammar: 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 311,
+      "expected": "Grammar: , => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,'.",
+      "actual": "Grammar: , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 312,
+      "expected": "Grammar:   => !System.InvalidOperationException||Premature string termination encountered while parsing '  '.",
+      "actual": "Grammar:   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 313,
+      "expected": "Grammar:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "Grammar:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 314,
+      "expected": "Grammar:11 => !System.InvalidOperationException||Premature string termination encountered while parsing '11'.",
+      "actual": "Grammar:11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 316,
+      "expected": "Grammar:1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing '1,'.",
+      "actual": "Grammar:1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 317,
+      "expected": "Grammar:1  => !System.InvalidOperationException||Premature string termination encountered while parsing '1 '.",
+      "actual": "Grammar:1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 318,
+      "expected": "Grammar:11 => !System.InvalidOperationException||Premature string termination encountered while parsing '11'.",
+      "actual": "Grammar:11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 319,
+      "expected": "Grammar:111 => !System.InvalidOperationException||Premature string termination encountered while parsing '111'.",
+      "actual": "Grammar:111 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 321,
+      "expected": "Grammar:11, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '11,'.",
+      "actual": "Grammar:11, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 322,
+      "expected": "Grammar:11  => !System.InvalidOperationException||Premature string termination encountered while parsing '11 '.",
+      "actual": "Grammar:11  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 326,
+      "expected": "Grammar:1a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1a,'.",
+      "actual": "Grammar:1a, => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 328,
+      "expected": "Grammar:1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing '1,'.",
+      "actual": "Grammar:1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 331,
+      "expected": "Grammar:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "Grammar:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 332,
+      "expected": "Grammar:1,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1, '.",
+      "actual": "Grammar:1,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 333,
+      "expected": "Grammar:1  => !System.InvalidOperationException||Premature string termination encountered while parsing '1 '.",
+      "actual": "Grammar:1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 336,
+      "expected": "Grammar:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "Grammar:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 337,
+      "expected": "Grammar:1   => !System.InvalidOperationException||Premature string termination encountered while parsing '1  '.",
+      "actual": "Grammar:1   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 341,
+      "expected": "Grammar:a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing 'a,'.",
+      "actual": "Grammar:a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 346,
+      "expected": "Grammar:a1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a1,'.",
+      "actual": "Grammar:a1, => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 351,
+      "expected": "Grammar:aa, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'aa,'.",
+      "actual": "Grammar:aa, => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 353,
+      "expected": "Grammar:a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing 'a,'.",
+      "actual": "Grammar:a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 356,
+      "expected": "Grammar:a,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,,'.",
+      "actual": "Grammar:a,, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 357,
+      "expected": "Grammar:a,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a, '.",
+      "actual": "Grammar:a,  => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 361,
+      "expected": "Grammar:a , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a ,'.",
+      "actual": "Grammar:a , => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 363,
+      "expected": "Grammar:, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ','.",
+      "actual": "Grammar:, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 364,
+      "expected": "Grammar:,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1'.",
+      "actual": "Grammar:,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 365,
+      "expected": "Grammar:,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a'.",
+      "actual": "Grammar:,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 366,
+      "expected": "Grammar:,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,'.",
+      "actual": "Grammar:,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 367,
+      "expected": "Grammar:,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', '.",
+      "actual": "Grammar:,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 368,
+      "expected": "Grammar:,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1'.",
+      "actual": "Grammar:,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 369,
+      "expected": "Grammar:,11 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',11'.",
+      "actual": "Grammar:,11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 370,
+      "expected": "Grammar:,1a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1a'.",
+      "actual": "Grammar:,1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 371,
+      "expected": "Grammar:,1, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,'.",
+      "actual": "Grammar:,1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 372,
+      "expected": "Grammar:,1  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1 '.",
+      "actual": "Grammar:,1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 373,
+      "expected": "Grammar:,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a'.",
+      "actual": "Grammar:,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 374,
+      "expected": "Grammar:,a1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a1'.",
+      "actual": "Grammar:,a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 375,
+      "expected": "Grammar:,aa => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aa'.",
+      "actual": "Grammar:,aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 376,
+      "expected": "Grammar:,a, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a,'.",
+      "actual": "Grammar:,a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 377,
+      "expected": "Grammar:,a  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a '.",
+      "actual": "Grammar:,a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 378,
+      "expected": "Grammar:,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,'.",
+      "actual": "Grammar:,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 379,
+      "expected": "Grammar:,,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,1'.",
+      "actual": "Grammar:,,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 380,
+      "expected": "Grammar:,,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,a'.",
+      "actual": "Grammar:,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 381,
+      "expected": "Grammar:,,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,,'.",
+      "actual": "Grammar:,,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 382,
+      "expected": "Grammar:,,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',, '.",
+      "actual": "Grammar:,,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 383,
+      "expected": "Grammar:,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', '.",
+      "actual": "Grammar:,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 384,
+      "expected": "Grammar:, 1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 1'.",
+      "actual": "Grammar:, 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 385,
+      "expected": "Grammar:, a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', a'.",
+      "actual": "Grammar:, a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 386,
+      "expected": "Grammar:, , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', ,'.",
+      "actual": "Grammar:, , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 387,
+      "expected": "Grammar:,   => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ',  '.",
+      "actual": "Grammar:,   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 388,
+      "expected": "Grammar:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "Grammar:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 389,
+      "expected": "Grammar: 1 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1'.",
+      "actual": "Grammar: 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 391,
+      "expected": "Grammar: , => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,'.",
+      "actual": "Grammar: , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 392,
+      "expected": "Grammar:   => !System.InvalidOperationException||Premature string termination encountered while parsing '  '.",
+      "actual": "Grammar:   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 393,
+      "expected": "Grammar: 1 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1'.",
+      "actual": "Grammar: 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 394,
+      "expected": "Grammar: 11 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 11'.",
+      "actual": "Grammar: 11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 396,
+      "expected": "Grammar: 1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' 1,'.",
+      "actual": "Grammar: 1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 397,
+      "expected": "Grammar: 1  => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1 '.",
+      "actual": "Grammar: 1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 401,
+      "expected": "Grammar: a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' a,'.",
+      "actual": "Grammar: a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 403,
+      "expected": "Grammar: , => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,'.",
+      "actual": "Grammar: , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 404,
+      "expected": "Grammar: ,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,1'.",
+      "actual": "Grammar: ,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 405,
+      "expected": "Grammar: ,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,a'.",
+      "actual": "Grammar: ,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 406,
+      "expected": "Grammar: ,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,,'.",
+      "actual": "Grammar: ,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 407,
+      "expected": "Grammar: ,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' , '.",
+      "actual": "Grammar: ,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 408,
+      "expected": "Grammar:   => !System.InvalidOperationException||Premature string termination encountered while parsing '  '.",
+      "actual": "Grammar:   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 409,
+      "expected": "Grammar:  1 => !System.InvalidOperationException||Premature string termination encountered while parsing '  1'.",
+      "actual": "Grammar:  1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 411,
+      "expected": "Grammar:  , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '  ,'.",
+      "actual": "Grammar:  , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 412,
+      "expected": "Grammar:    => !System.InvalidOperationException||Premature string termination encountered while parsing '   '.",
+      "actual": "Grammar:    => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 413,
+      "expected": "Grammar:1 => !System.InvalidOperationException||Premature string termination encountered while parsing '1'.",
+      "actual": "Grammar:1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 414,
+      "expected": "Grammar:11 => !System.InvalidOperationException||Premature string termination encountered while parsing '11'.",
+      "actual": "Grammar:11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 416,
+      "expected": "Grammar:1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing '1,'.",
+      "actual": "Grammar:1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 417,
+      "expected": "Grammar:1  => !System.InvalidOperationException||Premature string termination encountered while parsing '1 '.",
+      "actual": "Grammar:1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 418,
+      "expected": "Grammar:11 => !System.InvalidOperationException||Premature string termination encountered while parsing '11'.",
+      "actual": "Grammar:11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 419,
+      "expected": "Grammar:111 => !System.InvalidOperationException||Premature string termination encountered while parsing '111'.",
+      "actual": "Grammar:111 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 421,
+      "expected": "Grammar:11, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '11,'.",
+      "actual": "Grammar:11, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 422,
+      "expected": "Grammar:11  => !System.InvalidOperationException||Premature string termination encountered while parsing '11 '.",
+      "actual": "Grammar:11  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 426,
+      "expected": "Grammar:1a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1a,'.",
+      "actual": "Grammar:1a, => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 428,
+      "expected": "Grammar:1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing '1,'.",
+      "actual": "Grammar:1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 431,
+      "expected": "Grammar:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "Grammar:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 432,
+      "expected": "Grammar:1,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1, '.",
+      "actual": "Grammar:1,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 433,
+      "expected": "Grammar:1  => !System.InvalidOperationException||Premature string termination encountered while parsing '1 '.",
+      "actual": "Grammar:1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 436,
+      "expected": "Grammar:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "Grammar:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 437,
+      "expected": "Grammar:1   => !System.InvalidOperationException||Premature string termination encountered while parsing '1  '.",
+      "actual": "Grammar:1   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 438,
+      "expected": "Grammar:11 => !System.InvalidOperationException||Premature string termination encountered while parsing '11'.",
+      "actual": "Grammar:11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 439,
+      "expected": "Grammar:111 => !System.InvalidOperationException||Premature string termination encountered while parsing '111'.",
+      "actual": "Grammar:111 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 441,
+      "expected": "Grammar:11, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '11,'.",
+      "actual": "Grammar:11, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 442,
+      "expected": "Grammar:11  => !System.InvalidOperationException||Premature string termination encountered while parsing '11 '.",
+      "actual": "Grammar:11  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 443,
+      "expected": "Grammar:111 => !System.InvalidOperationException||Premature string termination encountered while parsing '111'.",
+      "actual": "Grammar:111 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 444,
+      "expected": "Grammar:1111 => !System.InvalidOperationException||Premature string termination encountered while parsing '1111'.",
+      "actual": "Grammar:1111 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 446,
+      "expected": "Grammar:111, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '111,'.",
+      "actual": "Grammar:111, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 447,
+      "expected": "Grammar:111  => !System.InvalidOperationException||Premature string termination encountered while parsing '111 '.",
+      "actual": "Grammar:111  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 451,
+      "expected": "Grammar:11a, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '11a,'.",
+      "actual": "Grammar:11a, => !System.FormatException||The input string '11a' was not in a correct format."
+    },
+    {
+      "index": 453,
+      "expected": "Grammar:11, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '11,'.",
+      "actual": "Grammar:11, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 456,
+      "expected": "Grammar:11,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '11,,'.",
+      "actual": "Grammar:11,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 457,
+      "expected": "Grammar:11,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '11, '.",
+      "actual": "Grammar:11,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 458,
+      "expected": "Grammar:11  => !System.InvalidOperationException||Premature string termination encountered while parsing '11 '.",
+      "actual": "Grammar:11  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 461,
+      "expected": "Grammar:11 , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '11 ,'.",
+      "actual": "Grammar:11 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 462,
+      "expected": "Grammar:11   => !System.InvalidOperationException||Premature string termination encountered while parsing '11  '.",
+      "actual": "Grammar:11   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 466,
+      "expected": "Grammar:1a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1a,'.",
+      "actual": "Grammar:1a, => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 471,
+      "expected": "Grammar:1a1, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1a1,'.",
+      "actual": "Grammar:1a1, => !System.FormatException||The input string '1a1' was not in a correct format."
+    },
+    {
+      "index": 476,
+      "expected": "Grammar:1aa, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1aa,'.",
+      "actual": "Grammar:1aa, => !System.FormatException||The input string '1aa' was not in a correct format."
+    },
+    {
+      "index": 478,
+      "expected": "Grammar:1a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1a,'.",
+      "actual": "Grammar:1a, => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 481,
+      "expected": "Grammar:1a,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1a,,'.",
+      "actual": "Grammar:1a,, => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 482,
+      "expected": "Grammar:1a,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1a, '.",
+      "actual": "Grammar:1a,  => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 486,
+      "expected": "Grammar:1a , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1a ,'.",
+      "actual": "Grammar:1a , => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 488,
+      "expected": "Grammar:1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing '1,'.",
+      "actual": "Grammar:1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 491,
+      "expected": "Grammar:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "Grammar:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 492,
+      "expected": "Grammar:1,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1, '.",
+      "actual": "Grammar:1,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 496,
+      "expected": "Grammar:1,1, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,1,'.",
+      "actual": "Grammar:1,1, => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 501,
+      "expected": "Grammar:1,a, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,a,'.",
+      "actual": "Grammar:1,a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 503,
+      "expected": "Grammar:1,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,'.",
+      "actual": "Grammar:1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 504,
+      "expected": "Grammar:1,,1 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,1'.",
+      "actual": "Grammar:1,,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 505,
+      "expected": "Grammar:1,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,a'.",
+      "actual": "Grammar:1,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 506,
+      "expected": "Grammar:1,,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,,,'.",
+      "actual": "Grammar:1,,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 507,
+      "expected": "Grammar:1,,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1,, '.",
+      "actual": "Grammar:1,,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 508,
+      "expected": "Grammar:1,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1, '.",
+      "actual": "Grammar:1,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 511,
+      "expected": "Grammar:1, , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1, ,'.",
+      "actual": "Grammar:1, , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 512,
+      "expected": "Grammar:1,   => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1,  '.",
+      "actual": "Grammar:1,   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 513,
+      "expected": "Grammar:1  => !System.InvalidOperationException||Premature string termination encountered while parsing '1 '.",
+      "actual": "Grammar:1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 516,
+      "expected": "Grammar:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "Grammar:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 517,
+      "expected": "Grammar:1   => !System.InvalidOperationException||Premature string termination encountered while parsing '1  '.",
+      "actual": "Grammar:1   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 521,
+      "expected": "Grammar:1 1, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1 1,'.",
+      "actual": "Grammar:1 1, => !System.InvalidOperationException||Unexpected numeric component or separator."
+    },
+    {
+      "index": 526,
+      "expected": "Grammar:1 a, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1 a,'.",
+      "actual": "Grammar:1 a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 528,
+      "expected": "Grammar:1 , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '1 ,'.",
+      "actual": "Grammar:1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 531,
+      "expected": "Grammar:1 ,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1 ,,'.",
+      "actual": "Grammar:1 ,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 532,
+      "expected": "Grammar:1 ,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1 , '.",
+      "actual": "Grammar:1 ,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 533,
+      "expected": "Grammar:1   => !System.InvalidOperationException||Premature string termination encountered while parsing '1  '.",
+      "actual": "Grammar:1   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 536,
+      "expected": "Grammar:1  , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '1  ,'.",
+      "actual": "Grammar:1  , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 537,
+      "expected": "Grammar:1    => !System.InvalidOperationException||Premature string termination encountered while parsing '1   '.",
+      "actual": "Grammar:1    => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 541,
+      "expected": "Grammar:a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing 'a,'.",
+      "actual": "Grammar:a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 546,
+      "expected": "Grammar:a1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a1,'.",
+      "actual": "Grammar:a1, => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 551,
+      "expected": "Grammar:aa, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'aa,'.",
+      "actual": "Grammar:aa, => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 553,
+      "expected": "Grammar:a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing 'a,'.",
+      "actual": "Grammar:a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 556,
+      "expected": "Grammar:a,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,,'.",
+      "actual": "Grammar:a,, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 557,
+      "expected": "Grammar:a,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a, '.",
+      "actual": "Grammar:a,  => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 561,
+      "expected": "Grammar:a , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a ,'.",
+      "actual": "Grammar:a , => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 566,
+      "expected": "Grammar:a1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a1,'.",
+      "actual": "Grammar:a1, => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 571,
+      "expected": "Grammar:a11, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a11,'.",
+      "actual": "Grammar:a11, => !System.FormatException||The input string 'a11' was not in a correct format."
+    },
+    {
+      "index": 576,
+      "expected": "Grammar:a1a, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a1a,'.",
+      "actual": "Grammar:a1a, => !System.FormatException||The input string 'a1a' was not in a correct format."
+    },
+    {
+      "index": 578,
+      "expected": "Grammar:a1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a1,'.",
+      "actual": "Grammar:a1, => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 581,
+      "expected": "Grammar:a1,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a1,,'.",
+      "actual": "Grammar:a1,, => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 582,
+      "expected": "Grammar:a1,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a1, '.",
+      "actual": "Grammar:a1,  => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 586,
+      "expected": "Grammar:a1 , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a1 ,'.",
+      "actual": "Grammar:a1 , => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 591,
+      "expected": "Grammar:aa, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'aa,'.",
+      "actual": "Grammar:aa, => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 596,
+      "expected": "Grammar:aa1, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'aa1,'.",
+      "actual": "Grammar:aa1, => !System.FormatException||The input string 'aa1' was not in a correct format."
+    },
+    {
+      "index": 601,
+      "expected": "Grammar:aaa, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'aaa,'.",
+      "actual": "Grammar:aaa, => !System.FormatException||The input string 'aaa' was not in a correct format."
+    },
+    {
+      "index": 603,
+      "expected": "Grammar:aa, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'aa,'.",
+      "actual": "Grammar:aa, => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 606,
+      "expected": "Grammar:aa,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'aa,,'.",
+      "actual": "Grammar:aa,, => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 607,
+      "expected": "Grammar:aa,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'aa, '.",
+      "actual": "Grammar:aa,  => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 611,
+      "expected": "Grammar:aa , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'aa ,'.",
+      "actual": "Grammar:aa , => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 613,
+      "expected": "Grammar:a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing 'a,'.",
+      "actual": "Grammar:a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 616,
+      "expected": "Grammar:a,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,,'.",
+      "actual": "Grammar:a,, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 617,
+      "expected": "Grammar:a,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a, '.",
+      "actual": "Grammar:a,  => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 628,
+      "expected": "Grammar:a,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,,'.",
+      "actual": "Grammar:a,, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 629,
+      "expected": "Grammar:a,,1 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,,1'.",
+      "actual": "Grammar:a,,1 => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 630,
+      "expected": "Grammar:a,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,,a'.",
+      "actual": "Grammar:a,,a => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 631,
+      "expected": "Grammar:a,,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,,,'.",
+      "actual": "Grammar:a,,, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 632,
+      "expected": "Grammar:a,,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a,, '.",
+      "actual": "Grammar:a,,  => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 633,
+      "expected": "Grammar:a,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a, '.",
+      "actual": "Grammar:a,  => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 636,
+      "expected": "Grammar:a, , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a, ,'.",
+      "actual": "Grammar:a, , => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 637,
+      "expected": "Grammar:a,   => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a,  '.",
+      "actual": "Grammar:a,   => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 641,
+      "expected": "Grammar:a , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a ,'.",
+      "actual": "Grammar:a , => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 653,
+      "expected": "Grammar:a , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing 'a ,'.",
+      "actual": "Grammar:a , => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 656,
+      "expected": "Grammar:a ,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a ,,'.",
+      "actual": "Grammar:a ,, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 657,
+      "expected": "Grammar:a ,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a , '.",
+      "actual": "Grammar:a ,  => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 661,
+      "expected": "Grammar:a  , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing 'a  ,'.",
+      "actual": "Grammar:a  , => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 663,
+      "expected": "Grammar:, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ','.",
+      "actual": "Grammar:, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 664,
+      "expected": "Grammar:,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1'.",
+      "actual": "Grammar:,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 665,
+      "expected": "Grammar:,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a'.",
+      "actual": "Grammar:,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 666,
+      "expected": "Grammar:,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,'.",
+      "actual": "Grammar:,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 667,
+      "expected": "Grammar:,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', '.",
+      "actual": "Grammar:,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 668,
+      "expected": "Grammar:,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1'.",
+      "actual": "Grammar:,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 669,
+      "expected": "Grammar:,11 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',11'.",
+      "actual": "Grammar:,11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 670,
+      "expected": "Grammar:,1a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1a'.",
+      "actual": "Grammar:,1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 671,
+      "expected": "Grammar:,1, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,'.",
+      "actual": "Grammar:,1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 672,
+      "expected": "Grammar:,1  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1 '.",
+      "actual": "Grammar:,1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 673,
+      "expected": "Grammar:,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a'.",
+      "actual": "Grammar:,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 674,
+      "expected": "Grammar:,a1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a1'.",
+      "actual": "Grammar:,a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 675,
+      "expected": "Grammar:,aa => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aa'.",
+      "actual": "Grammar:,aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 676,
+      "expected": "Grammar:,a, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a,'.",
+      "actual": "Grammar:,a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 677,
+      "expected": "Grammar:,a  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a '.",
+      "actual": "Grammar:,a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 678,
+      "expected": "Grammar:,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,'.",
+      "actual": "Grammar:,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 679,
+      "expected": "Grammar:,,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,1'.",
+      "actual": "Grammar:,,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 680,
+      "expected": "Grammar:,,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,a'.",
+      "actual": "Grammar:,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 681,
+      "expected": "Grammar:,,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,,'.",
+      "actual": "Grammar:,,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 682,
+      "expected": "Grammar:,,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',, '.",
+      "actual": "Grammar:,,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 683,
+      "expected": "Grammar:,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', '.",
+      "actual": "Grammar:,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 684,
+      "expected": "Grammar:, 1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 1'.",
+      "actual": "Grammar:, 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 685,
+      "expected": "Grammar:, a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', a'.",
+      "actual": "Grammar:, a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 686,
+      "expected": "Grammar:, , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', ,'.",
+      "actual": "Grammar:, , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 687,
+      "expected": "Grammar:,   => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ',  '.",
+      "actual": "Grammar:,   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 688,
+      "expected": "Grammar:,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1'.",
+      "actual": "Grammar:,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 689,
+      "expected": "Grammar:,11 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',11'.",
+      "actual": "Grammar:,11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 690,
+      "expected": "Grammar:,1a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1a'.",
+      "actual": "Grammar:,1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 691,
+      "expected": "Grammar:,1, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,'.",
+      "actual": "Grammar:,1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 692,
+      "expected": "Grammar:,1  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1 '.",
+      "actual": "Grammar:,1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 693,
+      "expected": "Grammar:,11 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',11'.",
+      "actual": "Grammar:,11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 694,
+      "expected": "Grammar:,111 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',111'.",
+      "actual": "Grammar:,111 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 695,
+      "expected": "Grammar:,11a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',11a'.",
+      "actual": "Grammar:,11a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 696,
+      "expected": "Grammar:,11, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',11,'.",
+      "actual": "Grammar:,11, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 697,
+      "expected": "Grammar:,11  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',11 '.",
+      "actual": "Grammar:,11  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 698,
+      "expected": "Grammar:,1a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1a'.",
+      "actual": "Grammar:,1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 699,
+      "expected": "Grammar:,1a1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1a1'.",
+      "actual": "Grammar:,1a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 700,
+      "expected": "Grammar:,1aa => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1aa'.",
+      "actual": "Grammar:,1aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 701,
+      "expected": "Grammar:,1a, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1a,'.",
+      "actual": "Grammar:,1a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 702,
+      "expected": "Grammar:,1a  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1a '.",
+      "actual": "Grammar:,1a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 703,
+      "expected": "Grammar:,1, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,'.",
+      "actual": "Grammar:,1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 704,
+      "expected": "Grammar:,1,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,1'.",
+      "actual": "Grammar:,1,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 705,
+      "expected": "Grammar:,1,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,a'.",
+      "actual": "Grammar:,1,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 706,
+      "expected": "Grammar:,1,, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1,,'.",
+      "actual": "Grammar:,1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 707,
+      "expected": "Grammar:,1,  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1, '.",
+      "actual": "Grammar:,1,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 708,
+      "expected": "Grammar:,1  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1 '.",
+      "actual": "Grammar:,1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 709,
+      "expected": "Grammar:,1 1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1 1'.",
+      "actual": "Grammar:,1 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 710,
+      "expected": "Grammar:,1 a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1 a'.",
+      "actual": "Grammar:,1 a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 711,
+      "expected": "Grammar:,1 , => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1 ,'.",
+      "actual": "Grammar:,1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 712,
+      "expected": "Grammar:,1   => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',1  '.",
+      "actual": "Grammar:,1   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 713,
+      "expected": "Grammar:,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a'.",
+      "actual": "Grammar:,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 714,
+      "expected": "Grammar:,a1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a1'.",
+      "actual": "Grammar:,a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 715,
+      "expected": "Grammar:,aa => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aa'.",
+      "actual": "Grammar:,aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 716,
+      "expected": "Grammar:,a, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a,'.",
+      "actual": "Grammar:,a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 717,
+      "expected": "Grammar:,a  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a '.",
+      "actual": "Grammar:,a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 718,
+      "expected": "Grammar:,a1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a1'.",
+      "actual": "Grammar:,a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 719,
+      "expected": "Grammar:,a11 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a11'.",
+      "actual": "Grammar:,a11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 720,
+      "expected": "Grammar:,a1a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a1a'.",
+      "actual": "Grammar:,a1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 721,
+      "expected": "Grammar:,a1, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a1,'.",
+      "actual": "Grammar:,a1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 722,
+      "expected": "Grammar:,a1  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a1 '.",
+      "actual": "Grammar:,a1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 723,
+      "expected": "Grammar:,aa => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aa'.",
+      "actual": "Grammar:,aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 724,
+      "expected": "Grammar:,aa1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aa1'.",
+      "actual": "Grammar:,aa1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 725,
+      "expected": "Grammar:,aaa => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aaa'.",
+      "actual": "Grammar:,aaa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 726,
+      "expected": "Grammar:,aa, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aa,'.",
+      "actual": "Grammar:,aa, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 727,
+      "expected": "Grammar:,aa  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',aa '.",
+      "actual": "Grammar:,aa  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 728,
+      "expected": "Grammar:,a, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a,'.",
+      "actual": "Grammar:,a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 729,
+      "expected": "Grammar:,a,1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a,1'.",
+      "actual": "Grammar:,a,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 730,
+      "expected": "Grammar:,a,a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a,a'.",
+      "actual": "Grammar:,a,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 731,
+      "expected": "Grammar:,a,, => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a,,'.",
+      "actual": "Grammar:,a,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 732,
+      "expected": "Grammar:,a,  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a, '.",
+      "actual": "Grammar:,a,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 733,
+      "expected": "Grammar:,a  => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a '.",
+      "actual": "Grammar:,a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 734,
+      "expected": "Grammar:,a 1 => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a 1'.",
+      "actual": "Grammar:,a 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 735,
+      "expected": "Grammar:,a a => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a a'.",
+      "actual": "Grammar:,a a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 736,
+      "expected": "Grammar:,a , => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a ,'.",
+      "actual": "Grammar:,a , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 737,
+      "expected": "Grammar:,a   => !System.InvalidOperationException||Empty token encountered at position 1 while parsing ',a  '.",
+      "actual": "Grammar:,a   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 738,
+      "expected": "Grammar:,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,'.",
+      "actual": "Grammar:,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 739,
+      "expected": "Grammar:,,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,1'.",
+      "actual": "Grammar:,,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 740,
+      "expected": "Grammar:,,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,a'.",
+      "actual": "Grammar:,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 741,
+      "expected": "Grammar:,,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,,'.",
+      "actual": "Grammar:,,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 742,
+      "expected": "Grammar:,,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',, '.",
+      "actual": "Grammar:,,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 743,
+      "expected": "Grammar:,,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,1'.",
+      "actual": "Grammar:,,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 744,
+      "expected": "Grammar:,,11 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,11'.",
+      "actual": "Grammar:,,11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 745,
+      "expected": "Grammar:,,1a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,1a'.",
+      "actual": "Grammar:,,1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 746,
+      "expected": "Grammar:,,1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,1,'.",
+      "actual": "Grammar:,,1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 747,
+      "expected": "Grammar:,,1  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,1 '.",
+      "actual": "Grammar:,,1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 748,
+      "expected": "Grammar:,,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,a'.",
+      "actual": "Grammar:,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 749,
+      "expected": "Grammar:,,a1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,a1'.",
+      "actual": "Grammar:,,a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 750,
+      "expected": "Grammar:,,aa => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,aa'.",
+      "actual": "Grammar:,,aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 751,
+      "expected": "Grammar:,,a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,a,'.",
+      "actual": "Grammar:,,a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 752,
+      "expected": "Grammar:,,a  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,a '.",
+      "actual": "Grammar:,,a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 753,
+      "expected": "Grammar:,,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,,'.",
+      "actual": "Grammar:,,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 754,
+      "expected": "Grammar:,,,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,,1'.",
+      "actual": "Grammar:,,,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 755,
+      "expected": "Grammar:,,,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,,a'.",
+      "actual": "Grammar:,,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 756,
+      "expected": "Grammar:,,,, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,,,'.",
+      "actual": "Grammar:,,,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 757,
+      "expected": "Grammar:,,,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,, '.",
+      "actual": "Grammar:,,,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 758,
+      "expected": "Grammar:,,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',, '.",
+      "actual": "Grammar:,,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 759,
+      "expected": "Grammar:,, 1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',, 1'.",
+      "actual": "Grammar:,, 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 760,
+      "expected": "Grammar:,, a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',, a'.",
+      "actual": "Grammar:,, a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 761,
+      "expected": "Grammar:,, , => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',, ,'.",
+      "actual": "Grammar:,, , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 762,
+      "expected": "Grammar:,,   => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ',,  '.",
+      "actual": "Grammar:,,   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 763,
+      "expected": "Grammar:,  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', '.",
+      "actual": "Grammar:,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 764,
+      "expected": "Grammar:, 1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 1'.",
+      "actual": "Grammar:, 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 765,
+      "expected": "Grammar:, a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', a'.",
+      "actual": "Grammar:, a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 766,
+      "expected": "Grammar:, , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', ,'.",
+      "actual": "Grammar:, , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 767,
+      "expected": "Grammar:,   => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ',  '.",
+      "actual": "Grammar:,   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 768,
+      "expected": "Grammar:, 1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 1'.",
+      "actual": "Grammar:, 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 769,
+      "expected": "Grammar:, 11 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 11'.",
+      "actual": "Grammar:, 11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 770,
+      "expected": "Grammar:, 1a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 1a'.",
+      "actual": "Grammar:, 1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 771,
+      "expected": "Grammar:, 1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 1,'.",
+      "actual": "Grammar:, 1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 772,
+      "expected": "Grammar:, 1  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', 1 '.",
+      "actual": "Grammar:, 1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 773,
+      "expected": "Grammar:, a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', a'.",
+      "actual": "Grammar:, a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 774,
+      "expected": "Grammar:, a1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', a1'.",
+      "actual": "Grammar:, a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 775,
+      "expected": "Grammar:, aa => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', aa'.",
+      "actual": "Grammar:, aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 776,
+      "expected": "Grammar:, a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', a,'.",
+      "actual": "Grammar:, a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 777,
+      "expected": "Grammar:, a  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ', a '.",
+      "actual": "Grammar:, a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 778,
+      "expected": "Grammar:, , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', ,'.",
+      "actual": "Grammar:, , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 779,
+      "expected": "Grammar:, ,1 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', ,1'.",
+      "actual": "Grammar:, ,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 780,
+      "expected": "Grammar:, ,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', ,a'.",
+      "actual": "Grammar:, ,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 781,
+      "expected": "Grammar:, ,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', ,,'.",
+      "actual": "Grammar:, ,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 782,
+      "expected": "Grammar:, ,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ', , '.",
+      "actual": "Grammar:, ,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 783,
+      "expected": "Grammar:,   => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ',  '.",
+      "actual": "Grammar:,   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 784,
+      "expected": "Grammar:,  1 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ',  1'.",
+      "actual": "Grammar:,  1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 785,
+      "expected": "Grammar:,  a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ',  a'.",
+      "actual": "Grammar:,  a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 786,
+      "expected": "Grammar:,  , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ',  ,'.",
+      "actual": "Grammar:,  , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 787,
+      "expected": "Grammar:,    => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ',   '.",
+      "actual": "Grammar:,    => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 788,
+      "expected": "Grammar:  => !System.InvalidOperationException||Premature string termination encountered while parsing ' '.",
+      "actual": "Grammar:  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 789,
+      "expected": "Grammar: 1 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1'.",
+      "actual": "Grammar: 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 791,
+      "expected": "Grammar: , => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,'.",
+      "actual": "Grammar: , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 792,
+      "expected": "Grammar:   => !System.InvalidOperationException||Premature string termination encountered while parsing '  '.",
+      "actual": "Grammar:   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 793,
+      "expected": "Grammar: 1 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1'.",
+      "actual": "Grammar: 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 794,
+      "expected": "Grammar: 11 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 11'.",
+      "actual": "Grammar: 11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 796,
+      "expected": "Grammar: 1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' 1,'.",
+      "actual": "Grammar: 1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 797,
+      "expected": "Grammar: 1  => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1 '.",
+      "actual": "Grammar: 1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 801,
+      "expected": "Grammar: a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' a,'.",
+      "actual": "Grammar: a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 803,
+      "expected": "Grammar: , => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,'.",
+      "actual": "Grammar: , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 804,
+      "expected": "Grammar: ,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,1'.",
+      "actual": "Grammar: ,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 805,
+      "expected": "Grammar: ,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,a'.",
+      "actual": "Grammar: ,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 806,
+      "expected": "Grammar: ,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,,'.",
+      "actual": "Grammar: ,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 807,
+      "expected": "Grammar: ,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' , '.",
+      "actual": "Grammar: ,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 808,
+      "expected": "Grammar:   => !System.InvalidOperationException||Premature string termination encountered while parsing '  '.",
+      "actual": "Grammar:   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 809,
+      "expected": "Grammar:  1 => !System.InvalidOperationException||Premature string termination encountered while parsing '  1'.",
+      "actual": "Grammar:  1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 811,
+      "expected": "Grammar:  , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '  ,'.",
+      "actual": "Grammar:  , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 812,
+      "expected": "Grammar:    => !System.InvalidOperationException||Premature string termination encountered while parsing '   '.",
+      "actual": "Grammar:    => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 813,
+      "expected": "Grammar: 1 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1'.",
+      "actual": "Grammar: 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 814,
+      "expected": "Grammar: 11 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 11'.",
+      "actual": "Grammar: 11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 816,
+      "expected": "Grammar: 1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' 1,'.",
+      "actual": "Grammar: 1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 817,
+      "expected": "Grammar: 1  => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1 '.",
+      "actual": "Grammar: 1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 818,
+      "expected": "Grammar: 11 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 11'.",
+      "actual": "Grammar: 11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 819,
+      "expected": "Grammar: 111 => !System.InvalidOperationException||Premature string termination encountered while parsing ' 111'.",
+      "actual": "Grammar: 111 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 821,
+      "expected": "Grammar: 11, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' 11,'.",
+      "actual": "Grammar: 11, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 822,
+      "expected": "Grammar: 11  => !System.InvalidOperationException||Premature string termination encountered while parsing ' 11 '.",
+      "actual": "Grammar: 11  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 826,
+      "expected": "Grammar: 1a, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' 1a,'.",
+      "actual": "Grammar: 1a, => !System.FormatException||The input string '1a' was not in a correct format."
+    },
+    {
+      "index": 828,
+      "expected": "Grammar: 1, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' 1,'.",
+      "actual": "Grammar: 1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 831,
+      "expected": "Grammar: 1,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' 1,,'.",
+      "actual": "Grammar: 1,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 832,
+      "expected": "Grammar: 1,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' 1, '.",
+      "actual": "Grammar: 1,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 833,
+      "expected": "Grammar: 1  => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1 '.",
+      "actual": "Grammar: 1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 836,
+      "expected": "Grammar: 1 , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' 1 ,'.",
+      "actual": "Grammar: 1 , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 837,
+      "expected": "Grammar: 1   => !System.InvalidOperationException||Premature string termination encountered while parsing ' 1  '.",
+      "actual": "Grammar: 1   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 841,
+      "expected": "Grammar: a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' a,'.",
+      "actual": "Grammar: a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 846,
+      "expected": "Grammar: a1, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' a1,'.",
+      "actual": "Grammar: a1, => !System.FormatException||The input string 'a1' was not in a correct format."
+    },
+    {
+      "index": 851,
+      "expected": "Grammar: aa, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' aa,'.",
+      "actual": "Grammar: aa, => !System.FormatException||The input string 'aa' was not in a correct format."
+    },
+    {
+      "index": 853,
+      "expected": "Grammar: a, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' a,'.",
+      "actual": "Grammar: a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 856,
+      "expected": "Grammar: a,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' a,,'.",
+      "actual": "Grammar: a,, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 857,
+      "expected": "Grammar: a,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' a, '.",
+      "actual": "Grammar: a,  => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 861,
+      "expected": "Grammar: a , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' a ,'.",
+      "actual": "Grammar: a , => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 863,
+      "expected": "Grammar: , => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,'.",
+      "actual": "Grammar: , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 864,
+      "expected": "Grammar: ,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,1'.",
+      "actual": "Grammar: ,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 865,
+      "expected": "Grammar: ,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,a'.",
+      "actual": "Grammar: ,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 866,
+      "expected": "Grammar: ,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,,'.",
+      "actual": "Grammar: ,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 867,
+      "expected": "Grammar: ,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' , '.",
+      "actual": "Grammar: ,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 868,
+      "expected": "Grammar: ,1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,1'.",
+      "actual": "Grammar: ,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 869,
+      "expected": "Grammar: ,11 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,11'.",
+      "actual": "Grammar: ,11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 870,
+      "expected": "Grammar: ,1a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,1a'.",
+      "actual": "Grammar: ,1a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 871,
+      "expected": "Grammar: ,1, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,1,'.",
+      "actual": "Grammar: ,1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 872,
+      "expected": "Grammar: ,1  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,1 '.",
+      "actual": "Grammar: ,1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 873,
+      "expected": "Grammar: ,a => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,a'.",
+      "actual": "Grammar: ,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 874,
+      "expected": "Grammar: ,a1 => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,a1'.",
+      "actual": "Grammar: ,a1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 875,
+      "expected": "Grammar: ,aa => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,aa'.",
+      "actual": "Grammar: ,aa => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 876,
+      "expected": "Grammar: ,a, => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,a,'.",
+      "actual": "Grammar: ,a, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 877,
+      "expected": "Grammar: ,a  => !System.InvalidOperationException||Empty token encountered at position 2 while parsing ' ,a '.",
+      "actual": "Grammar: ,a  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 878,
+      "expected": "Grammar: ,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,,'.",
+      "actual": "Grammar: ,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 879,
+      "expected": "Grammar: ,,1 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,,1'.",
+      "actual": "Grammar: ,,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 880,
+      "expected": "Grammar: ,,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,,a'.",
+      "actual": "Grammar: ,,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 881,
+      "expected": "Grammar: ,,, => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,,,'.",
+      "actual": "Grammar: ,,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 882,
+      "expected": "Grammar: ,,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' ,, '.",
+      "actual": "Grammar: ,,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 883,
+      "expected": "Grammar: ,  => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' , '.",
+      "actual": "Grammar: ,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 884,
+      "expected": "Grammar: , 1 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' , 1'.",
+      "actual": "Grammar: , 1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 885,
+      "expected": "Grammar: , a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing ' , a'.",
+      "actual": "Grammar: , a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 886,
+      "expected": "Grammar: , , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' , ,'.",
+      "actual": "Grammar: , , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 887,
+      "expected": "Grammar: ,   => !System.InvalidOperationException||Empty token encountered at position 4 while parsing ' ,  '.",
+      "actual": "Grammar: ,   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 888,
+      "expected": "Grammar:   => !System.InvalidOperationException||Premature string termination encountered while parsing '  '.",
+      "actual": "Grammar:   => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 889,
+      "expected": "Grammar:  1 => !System.InvalidOperationException||Premature string termination encountered while parsing '  1'.",
+      "actual": "Grammar:  1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 891,
+      "expected": "Grammar:  , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '  ,'.",
+      "actual": "Grammar:  , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 892,
+      "expected": "Grammar:    => !System.InvalidOperationException||Premature string termination encountered while parsing '   '.",
+      "actual": "Grammar:    => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 893,
+      "expected": "Grammar:  1 => !System.InvalidOperationException||Premature string termination encountered while parsing '  1'.",
+      "actual": "Grammar:  1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 894,
+      "expected": "Grammar:  11 => !System.InvalidOperationException||Premature string termination encountered while parsing '  11'.",
+      "actual": "Grammar:  11 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 896,
+      "expected": "Grammar:  1, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '  1,'.",
+      "actual": "Grammar:  1, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 897,
+      "expected": "Grammar:  1  => !System.InvalidOperationException||Premature string termination encountered while parsing '  1 '.",
+      "actual": "Grammar:  1  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 901,
+      "expected": "Grammar:  a, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '  a,'.",
+      "actual": "Grammar:  a, => !System.FormatException||The input string 'a' was not in a correct format."
+    },
+    {
+      "index": 903,
+      "expected": "Grammar:  , => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '  ,'.",
+      "actual": "Grammar:  , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 904,
+      "expected": "Grammar:  ,1 => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '  ,1'.",
+      "actual": "Grammar:  ,1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 905,
+      "expected": "Grammar:  ,a => !System.InvalidOperationException||Empty token encountered at position 3 while parsing '  ,a'.",
+      "actual": "Grammar:  ,a => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 906,
+      "expected": "Grammar:  ,, => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '  ,,'.",
+      "actual": "Grammar:  ,, => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 907,
+      "expected": "Grammar:  ,  => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '  , '.",
+      "actual": "Grammar:  ,  => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 908,
+      "expected": "Grammar:    => !System.InvalidOperationException||Premature string termination encountered while parsing '   '.",
+      "actual": "Grammar:    => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 909,
+      "expected": "Grammar:   1 => !System.InvalidOperationException||Premature string termination encountered while parsing '   1'.",
+      "actual": "Grammar:   1 => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 911,
+      "expected": "Grammar:   , => !System.InvalidOperationException||Empty token encountered at position 4 while parsing '   ,'.",
+      "actual": "Grammar:   , => !System.InvalidOperationException||A numeric component is required."
+    },
+    {
+      "index": 912,
+      "expected": "Grammar:     => !System.InvalidOperationException||Premature string termination encountered while parsing '    '.",
+      "actual": "Grammar:     => !System.InvalidOperationException||A numeric component is required."
+    }
+  ]
+}
