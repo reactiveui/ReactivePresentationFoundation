@@ -44,6 +44,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [XAML line information services](docs/xaml-line-info.md)
 - [XAML destination, prefix and name services](docs/xaml-writer-services.md)
 - [Indexed XAML reader service](docs/xaml-indexing-reader.md)
+- [XAML namespace declarations and resolver services](docs/xaml-namespaces.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -241,6 +242,8 @@ Portable Release publishing removes native `.pdb` files by default; managed appl
 [XAML destination, prefix and name services](docs/xaml-writer-services.md) add the canonical `IDestinationTypeProvider`, `INamespacePrefixLookup` and `IXamlNameProvider` interfaces. Unchanged genuine-reference and SDK examples consume all three through a real service provider. All 2,331 composed Linux tests pass, with existing System.Xaml bodies and fields unchanged. Framework-owned serialization and automatic service production remain open.
 
 [Indexed XAML reader service](docs/xaml-indexing-reader.md) adds the canonical `IXamlIndexingReader` contract. The unchanged C# example combines it with line information to seek through actual XML nodes. Genuine-reference and SDK callers pass alongside 2,348 composed Linux tests; a complete framework XAML reader remains separate work.
+
+[Namespace declarations and resolver services](docs/xaml-namespaces.md) provide the canonical open `NamespaceDeclaration` class and `IXamlNamespaceResolver` interface. Original WPF-reference and SDK callers pass, including real XML namespace scopes and derivation, with all 2,368 composed Linux tests passing. Constructor edge behavior was checked through public APIs of the signed official managed assembly; native Windows verification and automatic framework service production remain open.
 
 [Sort-description foundations](docs/sort-descriptions.md) provide the canonical `SortDescription` value and extensible `SortDescriptionCollection`, with stored-copy sealing, captured change notifications and read-only `Empty` behavior. Genuine-reference and SDK examples pass with all 2,368 composed Linux tests. Descriptor operations allocate zero warmed bytes; view engines that apply the criteria remain separate work.
 

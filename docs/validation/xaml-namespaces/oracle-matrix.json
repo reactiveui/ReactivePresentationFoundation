@@ -1,0 +1,295 @@
+{
+  "cases": [
+    {
+      "caseId": "null-null",
+      "passed": true,
+      "phase": "completed",
+      "ns": null,
+      "prefix": null,
+      "observation": {
+        "namespace": null,
+        "prefix": null,
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "null-empty",
+      "passed": true,
+      "phase": "completed",
+      "ns": null,
+      "prefix": "",
+      "observation": {
+        "namespace": null,
+        "prefix": "",
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "null-value",
+      "passed": true,
+      "phase": "completed",
+      "ns": null,
+      "prefix": "sample",
+      "observation": {
+        "namespace": null,
+        "prefix": "sample",
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "empty-null",
+      "passed": true,
+      "phase": "completed",
+      "ns": "",
+      "prefix": null,
+      "observation": {
+        "namespace": "",
+        "prefix": null,
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "empty-empty",
+      "passed": true,
+      "phase": "completed",
+      "ns": "",
+      "prefix": "",
+      "observation": {
+        "namespace": "",
+        "prefix": "",
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "empty-value",
+      "passed": true,
+      "phase": "completed",
+      "ns": "",
+      "prefix": "sample",
+      "observation": {
+        "namespace": "",
+        "prefix": "sample",
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "value-null",
+      "passed": true,
+      "phase": "completed",
+      "ns": "urn:sample",
+      "prefix": null,
+      "observation": {
+        "namespace": "urn:sample",
+        "prefix": null,
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "value-empty",
+      "passed": true,
+      "phase": "completed",
+      "ns": "urn:sample",
+      "prefix": "",
+      "observation": {
+        "namespace": "urn:sample",
+        "prefix": "",
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    },
+    {
+      "caseId": "value-value",
+      "passed": true,
+      "phase": "completed",
+      "ns": "urn:sample",
+      "prefix": "sample",
+      "observation": {
+        "namespace": "urn:sample",
+        "prefix": "sample",
+        "selfEquals": true,
+        "differentSameValuesEquals": false,
+        "wrongTypeEquals": false,
+        "distinctInstances": true,
+        "hashFirst": 42750725,
+        "hashRepeated": 42750725,
+        "nullEquals": false
+      },
+      "failure": null,
+      "blocked": false,
+      "ownerValid": true,
+      "assetsUnchanged": true,
+      "dependenciesValid": true,
+      "owners": [
+        {
+          "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+          "path": "/dev/shm/rpf-namespace-oracle-feasibility/managed/System.Xaml.dll",
+          "sha256": "1c226a7f8139a5f1fd3160de173244e54d881a7bf41227060605ca27214a1908",
+          "context": "Official-System.Xaml-public-oracle",
+          "isDefaultContext": false
+        }
+      ]
+    }
+  ],
+  "allPassed": true,
+  "allInputsRetained": true,
+  "allIdentityEquality": true
+}

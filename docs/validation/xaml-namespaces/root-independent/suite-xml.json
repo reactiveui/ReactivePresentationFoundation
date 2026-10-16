@@ -1,0 +1,81 @@
+{
+  "scope": "Complete XML parse, numeric test counters, actual persisted exit and every UnitTestResult outcome",
+  "rows": [
+    {
+      "path": "/dev/shm/rpf-xaml-namespace-contracts/final591/results/WB/RPF.WindowsBase.Tests_net10.0_x64.trx",
+      "expected": 432,
+      "exit": "0",
+      "results": 432,
+      "counters": {
+        "total": "432",
+        "executed": "432",
+        "passed": "432",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    },
+    {
+      "path": "/dev/shm/rpf-xaml-namespace-contracts/final591/results/PF/RPF.Presentation.Tests_net10.0_x64.trx",
+      "expected": 1765,
+      "exit": "0",
+      "results": 1765,
+      "counters": {
+        "total": "1765",
+        "executed": "1765",
+        "passed": "1765",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    },
+    {
+      "path": "/dev/shm/rpf-xaml-namespace-contracts/final591/results/Skia/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+      "expected": 171,
+      "exit": "0",
+      "results": 171,
+      "counters": {
+        "total": "171",
+        "executed": "171",
+        "passed": "171",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}

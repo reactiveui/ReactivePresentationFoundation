@@ -16,6 +16,7 @@ This package is not Microsoft's full System.Xaml implementation. The first-party
 
 ## Consumer documentation
 
+- [Namespace declarations and resolver services](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-namespaces.md)
 - [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
 - [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
 - [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)

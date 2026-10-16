@@ -1,0 +1,196 @@
+{
+  "passed": true,
+  "before": "a71008e955125310b15187b13bd34f91b61d6a095a7fabe00e4301d5799a748d",
+  "after": "4d8eefee02074de58707b3ecd6e7a5e8177fe98be24f98bd602cfe4765ffb50e",
+  "reference": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+  "counts": {
+    "types": 27,
+    "methods": 81,
+    "bodies": 55,
+    "fields": 10,
+    "properties": 15,
+    "events": 0
+  },
+  "additions": [
+    "System.Xaml.IXamlNamespaceResolver",
+    "System.Xaml.NamespaceDeclaration"
+  ],
+  "canonical": [
+    {
+      "name": "System.Xaml.NamespaceDeclaration",
+      "rawEqual": true,
+      "type": {
+        "Name": "System.Xaml.NamespaceDeclaration",
+        "Flags": "Public, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "methods": [
+        {
+          "Name": "System.Void System.Xaml.NamespaceDeclaration::.ctor(System.String,System.String)",
+          "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Void",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "ns",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.String",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            },
+            {
+              "Name": "prefix",
+              "Index": 1,
+              "RowPresent": true,
+              "Type": "System.String",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.String System.Xaml.NamespaceDeclaration::get_Namespace()",
+          "Flags": "Public, HideBySig, SpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.String",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        },
+        {
+          "Name": "System.String System.Xaml.NamespaceDeclaration::get_Prefix()",
+          "Flags": "Public, HideBySig, SpecialName",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.String",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "Namespace",
+          "Type": "System.String",
+          "Flags": "None",
+          "Getter": "System.String System.Xaml.NamespaceDeclaration::get_Namespace()",
+          "Setter": null,
+          "Attrs": [],
+          "Parameters": []
+        },
+        {
+          "Name": "Prefix",
+          "Type": "System.String",
+          "Flags": "None",
+          "Getter": "System.String System.Xaml.NamespaceDeclaration::get_Prefix()",
+          "Setter": null,
+          "Attrs": [],
+          "Parameters": []
+        }
+      ]
+    },
+    {
+      "name": "System.Xaml.IXamlNamespaceResolver",
+      "rawEqual": true,
+      "type": {
+        "Name": "System.Xaml.IXamlNamespaceResolver",
+        "Flags": "Public, Interface, Abstract, BeforeFieldInit",
+        "Base": null,
+        "Attrs": [],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "methods": [
+        {
+          "Name": "System.String System.Xaml.IXamlNamespaceResolver::GetNamespace(System.String)",
+          "Flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.String",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [
+            {
+              "Name": "prefix",
+              "Index": 0,
+              "RowPresent": true,
+              "Type": "System.String",
+              "ValueType": false,
+              "Flags": "None",
+              "HasConstant": false,
+              "Constant": null,
+              "Attrs": []
+            }
+          ],
+          "Generics": []
+        },
+        {
+          "Name": "System.Collections.Generic.IEnumerable\u00601\u003CSystem.Xaml.NamespaceDeclaration\u003E System.Xaml.IXamlNamespaceResolver::GetNamespacePrefixes()",
+          "Flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "CallingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "Impl": "IL",
+          "Attrs": [],
+          "Returns": "System.Collections.Generic.IEnumerable\u00601\u003CSystem.Xaml.NamespaceDeclaration\u003E",
+          "ReturnValueType": false,
+          "ReturnFlags": "None",
+          "ReturnRowPresent": false,
+          "ReturnHasConstant": false,
+          "ReturnAttrs": [],
+          "ReturnConstant": null,
+          "Parameters": [],
+          "Generics": []
+        }
+      ],
+      "properties": []
+    }
+  ],
+  "differences": [],
+  "scope": "All preexisting own SX type/member/field/property/event metadata and symbolic IL/locals/exception regions unchanged. Exactly two added public types matches the raw public reference contract; reference declaration table order is ignored by matching method/property names. No nullable normalization. Assembly attrs/MVID/PDB/version transport excluded. No Microsoft bodies read."
+}
