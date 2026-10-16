@@ -1,0 +1,6 @@
+c690b8e77e1d7705557f324497dfd1dfae98a9b05eb819ad9911132cc82c5001  artifacts/dispatcher-begin-invoke-shutdown/actual-focused-bin/RPF.WindowsBase.dll
+9dbb0022661e91ae2eb5417eb48730ad17aa074d334a30f662062f5d4ea3e2fd  artifacts/dispatcher-begin-invoke-shutdown/actual-focused-bin/RPF.WindowsBase.pdb
+ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b  artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/RPF.Core.dll
+c690b8e77e1d7705557f324497dfd1dfae98a9b05eb819ad9911132cc82c5001  artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/RPF.WindowsBase.dll
+b6509d046a6b5a8c97a07905d230691cc5f19aa8a69b320791c58744d854fb20  artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/System.Xaml.dll
+a4a1cf2b5abeda25f41115cecf96533dbda17d68d410e96ad739fd7e58777b3c  artifacts/dispatcher-begin-invoke-shutdown/actual-runtime/WindowsBase.dll
