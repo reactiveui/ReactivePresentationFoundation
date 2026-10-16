@@ -1,0 +1,81 @@
+{
+  "scope": "Complete XML parse, numeric test counters, actual persisted exit and every UnitTestResult outcome",
+  "rows": [
+    {
+      "path": "/dev/shm/rpf-array-wb-current-bf36/current001/runs/results.trx",
+      "expected": 638,
+      "exit": "0",
+      "results": 638,
+      "counters": {
+        "total": "638",
+        "executed": "638",
+        "passed": "638",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    },
+    {
+      "path": "/dev/shm/rpf-hcc-bf36-refresh/runs/Presentation/results.trx",
+      "expected": 1875,
+      "exit": "0",
+      "results": 1875,
+      "counters": {
+        "total": "1875",
+        "executed": "1875",
+        "passed": "1875",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    },
+    {
+      "path": "/dev/shm/rpf-hcc-bf36-refresh/runs/Wpf.Skia/results.trx",
+      "expected": 175,
+      "exit": "0",
+      "results": 175,
+      "counters": {
+        "total": "175",
+        "executed": "175",
+        "passed": "175",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}

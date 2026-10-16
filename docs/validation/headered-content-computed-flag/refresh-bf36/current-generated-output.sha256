@@ -1,0 +1,5 @@
+37c16931f24b41bc3476a252493a2a18ca8361c46af315f4c7b5dab639e339ba  /dev/shm/rpf-hcc-bf36-refresh/baseline/src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs
+04fdca50411950fac055b989817100c2408eb9b6708c73c315b27a0dbcf9a04d  /dev/shm/rpf-hcc-bf36-refresh/baseline/src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs
+37c16931f24b41bc3476a252493a2a18ca8361c46af315f4c7b5dab639e339ba  /dev/shm/rpf-hcc-bf36-refresh/candidate/src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs
+04fdca50411950fac055b989817100c2408eb9b6708c73c315b27a0dbcf9a04d  /dev/shm/rpf-hcc-bf36-refresh/candidate/src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs
+eac48dd662981eef75ce3386e53994295f92bc0456ae60687db2e3340e271a27  /dev/shm/rpf-array-wb-current-bf36/repository/tests/RPF.WindowsBase.Tests/obj/Release/net10.0/WpfEventApi.g.cs

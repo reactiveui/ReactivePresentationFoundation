@@ -198,7 +198,7 @@ public class HeaderedContentControl : ContentControl
 
         if (e.Property == HeaderProperty)
         {
-            SetValue(HasHeaderPropertyKey, e.NewValue is not null);
+            SetDerivedReadOnlyBoolean(HasHeaderPropertyKey, static owner => owner.ReadStoredEffectiveValue(HeaderProperty, null) is not null);
             OnHeaderChanged(e.OldValue, e.NewValue);
         }
         else if (e.Property == HeaderTemplateProperty)
