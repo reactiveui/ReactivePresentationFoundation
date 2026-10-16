@@ -1,0 +1,11 @@
+# Ancillary SDK alias incident — Group read-only census
+
+The original Group suite-runtime manifest captured the inherited indexing-reader SourceSdk.dll at SHA b9fb366cbf69e12ca17268eb2d8d049f2f14c0020b4f2ed7e2dfde5aa8fdceda. Its post-WB check found a real one-file change to85134a77b51eb67c475eebfb352916f9b3483216569e730644a7df4d22f72856 after Static staging followed an inherited link. Group did not write that file. Its managed18products, testactors and own genuine/SDK/cost/observer files did not change. The first guard attempt also had a separate wrong-CWD failure; both raw failures remain preserved.
+
+A read-only census found37logical SourceSdk.dll aliases reaching the one ordinary indexing-reader target. The selected-root scan identified20potential b9 hash manifests plus5ROOT manifests. Those are hash-reference candidates, not a claim all25 failed: some point to independently retained original control inputs. The first zero-alias output was a path-spelling mistake caused by /./ versus canonical spelling; corrected002 lists37 and preserves that history.
+
+Root alone preserved the actual overwritten bytes and restored exact original bytes from a retained independent normal SDK output, with original/new filesystem metadata recorded. All37aliases and complete published Type/HCC ledgers then passed. Group independently rechecked its ORIGINAL complete runtime pre001 ledger and18product ledger: restored003 actual0/0. No manifest or earlier failed result was rewritten, and no Group557 rerun was used to erase the incident.
+
+WB source, actualCsc arguments and dependency manifest contain no explicit SourceSdk reference, but actual full-WB assembly-load history was not captured. Therefore its successful557XML is not retroactively described as a clean complete-runtime guard interval. The final current aggregate will use a NEW independent stage after restoration, with regular actor and fixture files, fresh guards and all published test sources.
+
+Root receipt /dev/shm/rpf-sdk-fixture-staging-incident001/README.md is authoritative for restoration. This census has no mutation/rollback authority. Frozen current9f/candidate001 source/results/runtime remain historical; no additional restoration was performed here.

@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "marker": 31,
+  "fixture": "/dev/shm/rpf-group-description-final14a1/combined-candidate/runtime/GroupDescription.Observer.dll",
+  "fixtureSha256Before": "3456766e31934be4f38a2ceddaf1958d9da25ffe111c5de9aa20298087c4d146",
+  "fixtureSha256After": "3456766e31934be4f38a2ceddaf1958d9da25ffe111c5de9aa20298087c4d146",
+  "entryType": "GroupDescriptionPolicyObserver",
+  "method": "ComparerAndSortTransitions",
+  "error": null,
+  "expectedFramework": "/dev/shm/rpf-group-description-final14a1/combined-candidate/runtime/PresentationFramework.dll",
+  "expectedFrameworkHash": "2eb834f6375cb8ceb8b451023204e1b730284bce459edd437f0aa8e9064af975",
+  "actualPrivateFramework": false,
+  "requiredOwner": "RPF.WindowsBase",
+  "expectedRequiredOwner": "/dev/shm/rpf-group-description-final14a1/combined-candidate/runtime/RPF.WindowsBase.dll",
+  "expectedRequiredOwnerHash": "963a8ea7fb678190d10b3e9c46ffb3dbdee7089c6d929f940057b71b5591468b",
+  "actualPrivateRequiredOwner": true,
+  "observedActorsDuringRun": [
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "ContextName": "Default",
+      "IsDefaultContext": true
+    },
+    {
+      "Name": "WindowsBase",
+      "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/dev/shm/rpf-group-description-final14a1/combined-candidate/runtime/WindowsBase.dll",
+      "Sha256": "af78a595d63532241ebdb9d4cd7610e3b08b08cde57b3d2757c92ed0bce71f81",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "RPF.WindowsBase",
+      "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/dev/shm/rpf-group-description-final14a1/combined-candidate/runtime/RPF.WindowsBase.dll",
+      "Sha256": "963a8ea7fb678190d10b3e9c46ffb3dbdee7089c6d929f940057b71b5591468b",
+      "ContextName": null,
+      "IsDefaultContext": false
+    }
+  ],
+  "observerFailures": [],
+  "postRunActors": [
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-group-description-final14a1/combined-candidate/runtime/RPF.WindowsBase.dll",
+      "sha256": "963a8ea7fb678190d10b3e9c46ffb3dbdee7089c6d929f940057b71b5591468b"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/dev/shm/rpf-group-description-final14a1/combined-candidate/runtime/WindowsBase.dll",
+      "sha256": "af78a595d63532241ebdb9d4cd7610e3b08b08cde57b3d2757c92ed0bce71f81"
+    },
+    {
+      "context": "Default",
+      "isDefaultContext": true,
+      "identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/constructor-argument-root/Host/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+      "sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"
+    }
+  ],
+  "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+}

@@ -1,0 +1,248 @@
+{
+  "path": "/dev/shm/rpf-group-description-official-oracle/managed/WindowsBase.dll",
+  "sha256": "1569eafc8370e8f6ad29087beda0430ec04c08a339862341e20daedf9632a6ae",
+  "type": "System.ComponentModel.GroupDescription",
+  "methods": [
+    {
+      "selected": true,
+      "name": "System.ComponentModel.INotifyPropertyChanged.add_PropertyChanged",
+      "token": 100666431,
+      "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221122,
+          "sequence": 1,
+          "name": "value",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    },
+    {
+      "selected": true,
+      "name": "System.ComponentModel.INotifyPropertyChanged.remove_PropertyChanged",
+      "token": 100666432,
+      "flags": "Private, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221123,
+          "sequence": 1,
+          "name": "value",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    },
+    {
+      "selected": true,
+      "name": "add_PropertyChanged",
+      "token": 100666433,
+      "flags": "Family, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221124,
+          "sequence": 1,
+          "name": "value",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    },
+    {
+      "selected": true,
+      "name": "remove_PropertyChanged",
+      "token": 100666434,
+      "flags": "Family, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221125,
+          "sequence": 1,
+          "name": "value",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    },
+    {
+      "selected": true,
+      "name": "OnPropertyChanged",
+      "token": 100666435,
+      "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221126,
+          "sequence": 1,
+          "name": "e",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    },
+    {
+      "selected": true,
+      "name": "get_GroupNames",
+      "token": 100666436,
+      "flags": "Public, HideBySig, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": []
+    },
+    {
+      "selected": true,
+      "name": "ShouldSerializeGroupNames",
+      "token": 100666437,
+      "flags": "Public, HideBySig",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": []
+    },
+    {
+      "selected": true,
+      "name": "get_SortDescriptions",
+      "token": 100666438,
+      "flags": "Public, HideBySig, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": []
+    },
+    {
+      "selected": true,
+      "name": "ShouldSerializeSortDescriptions",
+      "token": 100666439,
+      "flags": "Public, HideBySig",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": []
+    },
+    {
+      "selected": true,
+      "name": "get_CustomSort",
+      "token": 100666440,
+      "flags": "Public, HideBySig, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": []
+    },
+    {
+      "selected": true,
+      "name": "set_CustomSort",
+      "token": 100666441,
+      "flags": "Public, HideBySig, SpecialName",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221127,
+          "sequence": 1,
+          "name": "value",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    },
+    {
+      "selected": true,
+      "name": "GroupNameFromItem",
+      "token": 100666442,
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221128,
+          "sequence": 1,
+          "name": "item",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        },
+        {
+          "token": 134221129,
+          "sequence": 2,
+          "name": "level",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        },
+        {
+          "token": 134221130,
+          "sequence": 3,
+          "name": "culture",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    },
+    {
+      "selected": true,
+      "name": "NamesMatch",
+      "token": 100666443,
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "returnParamRows": [],
+      "returnHasDefaultFlag": false,
+      "returnHasConstant": false,
+      "parameters": [
+        {
+          "token": 134221131,
+          "sequence": 1,
+          "name": "groupName",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        },
+        {
+          "token": 134221132,
+          "sequence": 2,
+          "name": "itemName",
+          "flags": "None",
+          "hasDefaultFlag": false,
+          "hasConstant": false,
+          "constant": null
+        }
+      ]
+    }
+  ],
+  "selectedMethods": 13,
+  "returnParamRows": 0,
+  "noReturnDefaults": true,
+  "scope": "Public/protected declarations and explicit public-interface event map methods; raw Param/Constant tables only, no implementation bodies."
+}

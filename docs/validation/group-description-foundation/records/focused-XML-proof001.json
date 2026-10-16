@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "total": 31,
+  "runs": [
+    {
+      "path": "/dev/shm/rpf-group-description-final14a1/combined-candidate/results/focused001/RPF.WindowsBase.Tests_net10.0_x64.trx",
+      "sha256": "f2a8ed38e2f8c10b018b9b7cd5908f2fdf95df3326e93ceed005c58af10e6469",
+      "exitPath": "/dev/shm/rpf-group-description-final14a1/combined-candidate/records/focused-run001.exit",
+      "exitSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "actualExit": 0,
+      "actualResults": 31,
+      "counters": [
+        {
+          "total": 31,
+          "executed": 31,
+          "passed": 31,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        }
+      ],
+      "newRows": []
+    }
+  ],
+  "failures": []
+}

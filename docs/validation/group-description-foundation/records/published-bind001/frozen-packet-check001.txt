@@ -1,0 +1,7 @@
+PROOF-READY001.sha256: OK
+delivery-paths.txt: OK
+delivery.sha256: OK
+product-forwarder.patch: OK
+delivery/docs/validation/group-description-foundation/files.sha256: OK
+records/delivery-check001.txt: OK
+records/curated-files-check001.txt: OK

@@ -1,0 +1,19 @@
+{
+  "publishedParent": "6bae4ec51c8592ac61ca1c0cf2f93b0c550a3a7d",
+  "publishedTree": "31f60ea9d05718e8fb133243f65f6dfcf9a2017b",
+  "freshLockedPullExit": 0,
+  "candidatePacketUnchanged": true,
+  "candidatePacketFiles": 142,
+  "candidateDeliverySha256": "3e32b42e8d3e74bd18f39646c6832d96b362363b4e308f41c11ed79dff5b6a1c",
+  "productBuildParent": "9f6573bafd2978b24ec08c76de160656c20b4866",
+  "actorBuildParent": "14a1b9459271f4a9be4258bc97e55450d8116540",
+  "selectedSourceDiffBytes": [0, 0, 0],
+  "publishedOneWayGitBlobMatches": 10,
+  "productCorrespondence": { "total": 18, "groupOverlay": 6, "publishedRetained": 12, "failed": 0 },
+  "actorCorrespondence": { "total": 12, "failed": 0 },
+  "fullTestsAlreadyExecuted": 2630,
+  "focusedTestsAlreadyExecuted": 31,
+  "semanticTracesAlreadyCompared": 13,
+  "additionalBuildsOrReruns": 0,
+  "scope": "Additive published-source binding only. Original prepublication execution labels, build-parent transport metadata and incident history remain intact."
+}

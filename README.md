@@ -43,6 +43,7 @@ A separate [runtime attribute audit](docs/validation/public-runtime-attributes/R
 - [Extending HeaderedItemsControl layout](docs/headered-items-control-layout-dispatch.md)
 - [Current-changing event contracts](docs/current-changing-primitives.md)
 - [Sort-description foundations](docs/sort-descriptions.md)
+- [Group descriptions](docs/group-descriptions.md)
 - [Nonvisual OneWay binding](docs/nonvisual-oneway-binding.md)
 - [Compiled component connector contract](docs/component-connector-contracts.md)
 - [Content-element name services](docs/framework-content-element-name-services.md)
@@ -314,6 +315,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 [TypeExtension](docs/type-extension.md) now supports the open WPF class, resolver callbacks, successful-type caching, mutable state and runtime construction descriptors. All 2,539 composed Linux tests pass, including 87 focused cases and separate genuine-reference/SDK descriptor callers. Construction measures 32 bytes, warmed value paths allocate zero bytes, and construction descriptors allocate 136 bytes. Runtime converter metadata and custom assembly-load contexts are documented; native Windows/macOS and broader runtime XAML reader integration remain unverified.
 
 [StaticExtension](docs/static-extension.md) adds the open WPF markup extension for static fields, properties and enums, including resolver reentry and runtime construction descriptors. All 69 public behavior comparisons, 25 focused tests and 2,564 composed Linux tests pass. Warm explicitly typed reference/property lookups allocate zero bytes; qualified lookup allocates 88 bytes and descriptors 136 bytes. Existing application source uses the same API; native Windows/macOS validation and broader runtime XAML service production remain separate work.
+
+[GroupDescription](docs/group-descriptions.md) adds the open abstract WindowsBase foundation for group names, sorting and change notifications, with facade forwarding. All 31 focused tests, 13 complete public behavior comparisons and 2,630 composed Linux tests pass. Warm reads and cached notifications allocate zero bytes in the measured workloads. Collection views and `PropertyGroupDescription` remain separate work.
 
 The [compiled component connector contract](docs/component-connector-contracts.md) preserves WPF's nullable-oblivious target parameter, allowing unchanged nullable forwarding code to compile with warnings treated as errors. Genuine-reference and SDK callers and the existing BAML loader pass alongside 2,303 composed Linux tests. Executable bodies, storage and existing loader behavior are retained.
 
