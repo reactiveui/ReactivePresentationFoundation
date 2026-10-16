@@ -62,10 +62,12 @@ read/write states; `bool` and `void` have `NotNull` states. The boolean is a
 required parameter on the four-parameter overload, not an optional default.
 Runtime null checks remain despite the canonical annotation states.
 
-`ContentElement` registrations are stored, but content event delivery is not
-implemented. There is no `UIElement3D` type or route implementation. Current
-routes follow consecutive `UIElement` visual parents, without logical or mixed
-content bridging. Official WPF runtime execution was unavailable on the Linux
+[ContentElement delivery](content-element-routing.md) is now implemented in
+`a29f6f79`, with separate actual-product validation: a content-origin route
+follows ContentOperations parents and then consecutive UIElement visual parents.
+UIElement-origin routes still follow only consecutive UIElement visual parents.
+There is no reverse visual-to-content bridge, PresentationFramework logical-tree
+bridge, or `UIElement3D` route implementation. Official WPF runtime execution was unavailable on the Linux
 host, so native input/device behavior and ordering remain unverified.
 
 See the [validation record](../validation/ClassEventHandlers/README.md),
