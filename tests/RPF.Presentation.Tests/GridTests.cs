@@ -137,7 +137,9 @@ public sealed class GridTests
         await Assert.That(() => grid.RowDefinitions.Add(row)).Throws<InvalidOperationException>();
         await Assert.That(() => row.MinHeight = double.NaN).Throws<ArgumentException>();
         await Assert.That(static () => Grid.SetRowSpan(new TrackElement(new(1, 1)), 0)).Throws<ArgumentException>();
-        await Assert.That(default(GridLength).IsAbsolute).IsTrue();
+        await Assert.That(default(GridLength).IsAuto).IsTrue();
+        await Assert.That(default(GridLength).Value).IsEqualTo(1D);
+        await Assert.That(default(GridLength).IsAbsolute).IsFalse();
     }
 
     /// <summary>Returns a deterministic desired content size.</summary>
