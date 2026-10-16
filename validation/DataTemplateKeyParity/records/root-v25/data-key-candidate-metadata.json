@@ -1,0 +1,51 @@
+{
+  "source": "/workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/actor/PresentationFramework.dll",
+  "sha256": "9420a5de8916ff27d26be0558db3f6f11ffa60b0818b02c66bf1f780cdfadd42",
+  "contract": {
+    "name": "System.Windows.DataTemplateKey",
+    "attributes": "Public, BeforeFieldInit",
+    "baseType": "System.Windows.TemplateKey",
+    "interfaces": [
+      "System.ComponentModel.ISupportInitialize"
+    ],
+    "customAttributes": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [],
+        "returns": null
+      },
+      {
+        "Name": ".ctor",
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "dataType",
+            "type": "System.Object",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [],
+    "fields": [],
+    "properties": [],
+    "events": []
+  }
+}
