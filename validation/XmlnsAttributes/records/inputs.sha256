@@ -1,0 +1,5 @@
+84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f  /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll
+dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48  artifacts/reference-extension-oracle/System.Xaml.dll
+10ceaa9b398f512b46def6fd16fb5374c82ac03a7495859adbaaa70868fe70aa  /workspace/toolchains/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Runtime.dll
+ae8ac235eb36ca5e9cf58fc846eef850bd443632e9f972698094ae146f93523c  /workspace/toolchains/dotnet/sdk/10.0.401/System.Reflection.MetadataLoadContext.dll
+4374eae39301453737fc3a33ed71f34c8d574cd3741fa2a6d0fd4b65ef811ef5  validation/XmlnsAttributes/BinaryCaller/bin/Release/net10.0/BinaryCaller.dll

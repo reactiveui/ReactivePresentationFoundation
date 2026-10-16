@@ -1,0 +1,9 @@
+{
+  "canonicalPublicContract": "Microsoft.WindowsDesktop.App.Ref 10.0.13 / ref/net10.0/System.Xaml.dll",
+  "independentBehaviorOracle": "Microsoft WindowsDesktop managed System.Xaml 10.0.12",
+  "oracleExecutionEnvironment": "COMPlus_ReadyToRun=0",
+  "implementationEvidence": "Public metadata and externally observed constructor, getter, setter, and ordinary assembly attribute reflection behavior; no Microsoft implementation bodies or private fields inspected",
+  "scope": "System.Windows.Markup.XmlnsDefinitionAttribute, XmlnsPrefixAttribute, XmlnsCompatibleWithAttribute",
+  "runtimeMetadataParityClaimed": false,
+  "effectiveStringNullableState": "Unknown"
+}

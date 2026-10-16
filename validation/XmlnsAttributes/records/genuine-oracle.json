@@ -1,0 +1,2799 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+  "rows": [
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": null,
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": null,
+      "second": "",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": null,
+      "second": " ",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": null,
+      "second": "urn:example",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": null,
+      "second": "a.b",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": null,
+      "second": "\u0000",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": null,
+      "second": "\uD83D\uDE00",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "clrNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "",
+      "second": "",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "",
+      "second": " ",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": " ",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "",
+      "second": "urn:example",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "urn:example",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "",
+      "second": "a.b",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "a.b",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "",
+      "second": "\u0000",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\u0000",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\uD83D\uDE00",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": " ",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "clrNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": " ",
+      "second": "",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": " ",
+      "second": " ",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": " ",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": " ",
+      "second": "urn:example",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "urn:example",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": " ",
+      "second": "a.b",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "a.b",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": " ",
+      "second": "\u0000",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\u0000",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": " ",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\uD83D\uDE00",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "urn:example",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "clrNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "urn:example",
+      "second": "",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "urn:example",
+      "second": " ",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": " ",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "urn:example",
+      "second": "urn:example",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "urn:example",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "urn:example",
+      "second": "a.b",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "a.b",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "urn:example",
+      "second": "\u0000",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\u0000",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "urn:example",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\uD83D\uDE00",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "a.b",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "clrNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "a.b",
+      "second": "",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "a.b",
+      "second": " ",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": " ",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "a.b",
+      "second": "urn:example",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "urn:example",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "a.b",
+      "second": "a.b",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "a.b",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "a.b",
+      "second": "\u0000",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\u0000",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "a.b",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\uD83D\uDE00",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\u0000",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "clrNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\u0000",
+      "second": "",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\u0000",
+      "second": " ",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": " ",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\u0000",
+      "second": "urn:example",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "urn:example",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\u0000",
+      "second": "a.b",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "a.b",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\u0000",
+      "second": "\u0000",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\u0000",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\u0000",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\uD83D\uDE00",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\uD83D\uDE00",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "clrNamespace"
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\uD83D\uDE00",
+      "second": " ",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": " ",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "urn:example",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "urn:example",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "a.b",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "a.b",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "\u0000",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\u0000",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsDefinitionAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "AssemblyName": null,
+        "ClrNamespace": "\uD83D\uDE00",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": [
+        {
+          "input": null,
+          "value": null,
+          "sameReference": true
+        },
+        {
+          "input": "",
+          "value": "",
+          "sameReference": true
+        },
+        {
+          "input": " ",
+          "value": " ",
+          "sameReference": true
+        },
+        {
+          "input": "urn:example",
+          "value": "urn:example",
+          "sameReference": true
+        },
+        {
+          "input": "a.b",
+          "value": "a.b",
+          "sameReference": true
+        },
+        {
+          "input": "\u0000",
+          "value": "\u0000",
+          "sameReference": true
+        },
+        {
+          "input": "\uD83D\uDE00",
+          "value": "\uD83D\uDE00",
+          "sameReference": true
+        }
+      ]
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": null,
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": null,
+      "second": "",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": null,
+      "second": " ",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": null,
+      "second": "urn:example",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": null,
+      "second": "a.b",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": null,
+      "second": "\u0000",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": null,
+      "second": "\uD83D\uDE00",
+      "error": "System.ArgumentNullException",
+      "parameter": "xmlNamespace"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "prefix"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "",
+      "second": "",
+      "values": {
+        "Prefix": "",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "",
+      "second": " ",
+      "values": {
+        "Prefix": " ",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "",
+      "second": "urn:example",
+      "values": {
+        "Prefix": "urn:example",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "",
+      "second": "a.b",
+      "values": {
+        "Prefix": "a.b",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "",
+      "second": "\u0000",
+      "values": {
+        "Prefix": "\u0000",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "Prefix": "\uD83D\uDE00",
+        "XmlNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": " ",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "prefix"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": " ",
+      "second": "",
+      "values": {
+        "Prefix": "",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": " ",
+      "second": " ",
+      "values": {
+        "Prefix": " ",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": " ",
+      "second": "urn:example",
+      "values": {
+        "Prefix": "urn:example",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": " ",
+      "second": "a.b",
+      "values": {
+        "Prefix": "a.b",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": " ",
+      "second": "\u0000",
+      "values": {
+        "Prefix": "\u0000",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": " ",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "Prefix": "\uD83D\uDE00",
+        "XmlNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "urn:example",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "prefix"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "urn:example",
+      "second": "",
+      "values": {
+        "Prefix": "",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "urn:example",
+      "second": " ",
+      "values": {
+        "Prefix": " ",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "urn:example",
+      "second": "urn:example",
+      "values": {
+        "Prefix": "urn:example",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "urn:example",
+      "second": "a.b",
+      "values": {
+        "Prefix": "a.b",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "urn:example",
+      "second": "\u0000",
+      "values": {
+        "Prefix": "\u0000",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "urn:example",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "Prefix": "\uD83D\uDE00",
+        "XmlNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "a.b",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "prefix"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "a.b",
+      "second": "",
+      "values": {
+        "Prefix": "",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "a.b",
+      "second": " ",
+      "values": {
+        "Prefix": " ",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "a.b",
+      "second": "urn:example",
+      "values": {
+        "Prefix": "urn:example",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "a.b",
+      "second": "a.b",
+      "values": {
+        "Prefix": "a.b",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "a.b",
+      "second": "\u0000",
+      "values": {
+        "Prefix": "\u0000",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "a.b",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "Prefix": "\uD83D\uDE00",
+        "XmlNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\u0000",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "prefix"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\u0000",
+      "second": "",
+      "values": {
+        "Prefix": "",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\u0000",
+      "second": " ",
+      "values": {
+        "Prefix": " ",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\u0000",
+      "second": "urn:example",
+      "values": {
+        "Prefix": "urn:example",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\u0000",
+      "second": "a.b",
+      "values": {
+        "Prefix": "a.b",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\u0000",
+      "second": "\u0000",
+      "values": {
+        "Prefix": "\u0000",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\u0000",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "Prefix": "\uD83D\uDE00",
+        "XmlNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\uD83D\uDE00",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "prefix"
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "",
+      "values": {
+        "Prefix": "",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\uD83D\uDE00",
+      "second": " ",
+      "values": {
+        "Prefix": " ",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "urn:example",
+      "values": {
+        "Prefix": "urn:example",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "a.b",
+      "values": {
+        "Prefix": "a.b",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "\u0000",
+      "values": {
+        "Prefix": "\u0000",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsPrefixAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "Prefix": "\uD83D\uDE00",
+        "XmlNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": null,
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "oldNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": null,
+      "second": "",
+      "error": "System.ArgumentNullException",
+      "parameter": "oldNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": null,
+      "second": " ",
+      "error": "System.ArgumentNullException",
+      "parameter": "oldNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": null,
+      "second": "urn:example",
+      "error": "System.ArgumentNullException",
+      "parameter": "oldNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": null,
+      "second": "a.b",
+      "error": "System.ArgumentNullException",
+      "parameter": "oldNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": null,
+      "second": "\u0000",
+      "error": "System.ArgumentNullException",
+      "parameter": "oldNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": null,
+      "second": "\uD83D\uDE00",
+      "error": "System.ArgumentNullException",
+      "parameter": "oldNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "newNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "",
+      "second": "",
+      "values": {
+        "NewNamespace": "",
+        "OldNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "",
+      "second": " ",
+      "values": {
+        "NewNamespace": " ",
+        "OldNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "",
+      "second": "urn:example",
+      "values": {
+        "NewNamespace": "urn:example",
+        "OldNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "",
+      "second": "a.b",
+      "values": {
+        "NewNamespace": "a.b",
+        "OldNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "",
+      "second": "\u0000",
+      "values": {
+        "NewNamespace": "\u0000",
+        "OldNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "NewNamespace": "\uD83D\uDE00",
+        "OldNamespace": ""
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": " ",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "newNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": " ",
+      "second": "",
+      "values": {
+        "NewNamespace": "",
+        "OldNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": " ",
+      "second": " ",
+      "values": {
+        "NewNamespace": " ",
+        "OldNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": " ",
+      "second": "urn:example",
+      "values": {
+        "NewNamespace": "urn:example",
+        "OldNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": " ",
+      "second": "a.b",
+      "values": {
+        "NewNamespace": "a.b",
+        "OldNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": " ",
+      "second": "\u0000",
+      "values": {
+        "NewNamespace": "\u0000",
+        "OldNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": " ",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "NewNamespace": "\uD83D\uDE00",
+        "OldNamespace": " "
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "urn:example",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "newNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "urn:example",
+      "second": "",
+      "values": {
+        "NewNamespace": "",
+        "OldNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "urn:example",
+      "second": " ",
+      "values": {
+        "NewNamespace": " ",
+        "OldNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "urn:example",
+      "second": "urn:example",
+      "values": {
+        "NewNamespace": "urn:example",
+        "OldNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "urn:example",
+      "second": "a.b",
+      "values": {
+        "NewNamespace": "a.b",
+        "OldNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "urn:example",
+      "second": "\u0000",
+      "values": {
+        "NewNamespace": "\u0000",
+        "OldNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "urn:example",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "NewNamespace": "\uD83D\uDE00",
+        "OldNamespace": "urn:example"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "a.b",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "newNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "a.b",
+      "second": "",
+      "values": {
+        "NewNamespace": "",
+        "OldNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "a.b",
+      "second": " ",
+      "values": {
+        "NewNamespace": " ",
+        "OldNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "a.b",
+      "second": "urn:example",
+      "values": {
+        "NewNamespace": "urn:example",
+        "OldNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "a.b",
+      "second": "a.b",
+      "values": {
+        "NewNamespace": "a.b",
+        "OldNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "a.b",
+      "second": "\u0000",
+      "values": {
+        "NewNamespace": "\u0000",
+        "OldNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "a.b",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "NewNamespace": "\uD83D\uDE00",
+        "OldNamespace": "a.b"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\u0000",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "newNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\u0000",
+      "second": "",
+      "values": {
+        "NewNamespace": "",
+        "OldNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\u0000",
+      "second": " ",
+      "values": {
+        "NewNamespace": " ",
+        "OldNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\u0000",
+      "second": "urn:example",
+      "values": {
+        "NewNamespace": "urn:example",
+        "OldNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\u0000",
+      "second": "a.b",
+      "values": {
+        "NewNamespace": "a.b",
+        "OldNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\u0000",
+      "second": "\u0000",
+      "values": {
+        "NewNamespace": "\u0000",
+        "OldNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\u0000",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "NewNamespace": "\uD83D\uDE00",
+        "OldNamespace": "\u0000"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\uD83D\uDE00",
+      "second": null,
+      "error": "System.ArgumentNullException",
+      "parameter": "newNamespace"
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "",
+      "values": {
+        "NewNamespace": "",
+        "OldNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\uD83D\uDE00",
+      "second": " ",
+      "values": {
+        "NewNamespace": " ",
+        "OldNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "urn:example",
+      "values": {
+        "NewNamespace": "urn:example",
+        "OldNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "a.b",
+      "values": {
+        "NewNamespace": "a.b",
+        "OldNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "\u0000",
+      "values": {
+        "NewNamespace": "\u0000",
+        "OldNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    },
+    {
+      "name": "XmlnsCompatibleWithAttribute",
+      "first": "\uD83D\uDE00",
+      "second": "\uD83D\uDE00",
+      "values": {
+        "NewNamespace": "\uD83D\uDE00",
+        "OldNamespace": "\uD83D\uDE00"
+      },
+      "repeats": true,
+      "assigned": []
+    }
+  ]
+}
