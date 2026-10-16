@@ -1,0 +1,623 @@
+{
+  "file": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+  "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+  "rows": [
+    {
+      "type": "System.Windows.Markup.NameScopePropertyAttribute",
+      "owner": "System.Xaml",
+      "Attributes": 1048833,
+      "baseType": "System.Attribute",
+      "interfaces": [],
+      "attributes": [
+        {
+          "type": "System.AttributeUsageAttribute",
+          "signature": "System.Void .ctor(System.AttributeTargets)",
+          "constructor": [
+            {
+              "type": "System.AttributeTargets",
+              "value": 4
+            }
+          ],
+          "named": [
+            {
+              "MemberName": "AllowMultiple",
+              "IsField": false,
+              "value": {
+                "type": "System.Boolean",
+                "value": false
+              }
+            },
+            {
+              "MemberName": "Inherited",
+              "IsField": false,
+              "value": {
+                "type": "System.Boolean",
+                "value": true
+              }
+            }
+          ]
+        }
+      ],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "parameters": [
+            {
+              "Name": "name",
+              "type": "System.String",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Attributes": 6278,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "parameters": [
+            {
+              "Name": "name",
+              "type": "System.String",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "type",
+              "type": "System.Type",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_Name",
+          "Attributes": 2182,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_Type",
+          "Attributes": 2182,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "returns": {
+            "Name": null,
+            "type": "System.Type",
+            "Attributes": 0,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "properties": [
+        {
+          "Name": "Name",
+          "type": "System.String",
+          "Attributes": 0,
+          "getter": "get_Name",
+          "setter": null,
+          "indexes": [],
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Type",
+          "type": "System.Type",
+          "Attributes": 0,
+          "getter": "get_Type",
+          "setter": null,
+          "indexes": [],
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Markup.MarkupExtensionBracketCharactersAttribute",
+      "owner": "System.Xaml",
+      "Attributes": 1048833,
+      "baseType": "System.Attribute",
+      "interfaces": [],
+      "attributes": [
+        {
+          "type": "System.AttributeUsageAttribute",
+          "signature": "System.Void .ctor(System.AttributeTargets)",
+          "constructor": [
+            {
+              "type": "System.AttributeTargets",
+              "value": 128
+            }
+          ],
+          "named": [
+            {
+              "MemberName": "AllowMultiple",
+              "IsField": false,
+              "value": {
+                "type": "System.Boolean",
+                "value": true
+              }
+            },
+            {
+              "MemberName": "Inherited",
+              "IsField": false,
+              "value": {
+                "type": "System.Boolean",
+                "value": false
+              }
+            }
+          ]
+        }
+      ],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "parameters": [
+            {
+              "Name": "openingBracket",
+              "type": "System.Char",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Name": "closingBracket",
+              "type": "System.Char",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_ClosingBracket",
+          "Attributes": 2182,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "returns": {
+            "Name": null,
+            "type": "System.Char",
+            "Attributes": 0,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_OpeningBracket",
+          "Attributes": 2182,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "returns": {
+            "Name": null,
+            "type": "System.Char",
+            "Attributes": 0,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "properties": [
+        {
+          "Name": "ClosingBracket",
+          "type": "System.Char",
+          "Attributes": 0,
+          "getter": "get_ClosingBracket",
+          "setter": null,
+          "indexes": [],
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "OpeningBracket",
+          "type": "System.Char",
+          "Attributes": 0,
+          "getter": "get_OpeningBracket",
+          "setter": null,
+          "indexes": [],
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Markup.AcceptedMarkupExtensionExpressionTypeAttribute",
+      "owner": "System.Xaml",
+      "Attributes": 1048577,
+      "baseType": "System.Attribute",
+      "interfaces": [],
+      "attributes": [
+        {
+          "type": "System.AttributeUsageAttribute",
+          "signature": "System.Void .ctor(System.AttributeTargets)",
+          "constructor": [
+            {
+              "type": "System.AttributeTargets",
+              "value": 4
+            }
+          ],
+          "named": [
+            {
+              "MemberName": "AllowMultiple",
+              "IsField": false,
+              "value": {
+                "type": "System.Boolean",
+                "value": true
+              }
+            },
+            {
+              "MemberName": "Inherited",
+              "IsField": false,
+              "value": {
+                "type": "System.Boolean",
+                "value": true
+              }
+            }
+          ]
+        },
+        {
+          "type": "System.ObsoleteAttribute",
+          "signature": "System.Void .ctor(System.String)",
+          "constructor": [
+            {
+              "type": "System.String",
+              "value": "This is not used by the XAML parser. Please look at XamlSetMarkupExtensionAttribute."
+            }
+          ],
+          "named": []
+        }
+      ],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "parameters": [
+            {
+              "Name": "type",
+              "type": "System.Type",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_Type",
+          "Attributes": 2182,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "returns": {
+            "Name": null,
+            "type": "System.Type",
+            "Attributes": 0,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_Type",
+          "Attributes": 2182,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "returns": {
+            "Name": null,
+            "type": "System.Void",
+            "Attributes": 0,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Name": "value",
+              "type": "System.Type",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "properties": [
+        {
+          "Name": "Type",
+          "type": "System.Type",
+          "Attributes": 0,
+          "getter": "get_Type",
+          "setter": "set_Type",
+          "indexes": [],
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Markup.RootNamespaceAttribute",
+      "owner": "System.Xaml",
+      "Attributes": 1048833,
+      "baseType": "System.Attribute",
+      "interfaces": [],
+      "attributes": [
+        {
+          "type": "System.AttributeUsageAttribute",
+          "signature": "System.Void .ctor(System.AttributeTargets)",
+          "constructor": [
+            {
+              "type": "System.AttributeTargets",
+              "value": 1
+            }
+          ],
+          "named": []
+        }
+      ],
+      "constructors": [
+        {
+          "Attributes": 6278,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "parameters": [
+            {
+              "Name": "nameSpace",
+              "type": "System.String",
+              "Attributes": 0,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_Namespace",
+          "Attributes": 2182,
+          "implementation": 0,
+          "CallingConvention": 33,
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "Attributes": 0,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "properties": [
+        {
+          "Name": "Namespace",
+          "type": "System.String",
+          "Attributes": 0,
+          "getter": "get_Namespace",
+          "setter": null,
+          "indexes": [],
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "scope": "Public/protected metadata only; no method bodies read or Microsoft code execution."
+}
