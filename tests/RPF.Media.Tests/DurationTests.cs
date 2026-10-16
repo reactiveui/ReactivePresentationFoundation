@@ -57,7 +57,7 @@ public sealed class DurationTests
         Duration two = TimeSpan.FromTicks(SecondTicks);
         await Assert.That((one + two).TimeSpan.Ticks).IsEqualTo(SumTicks);
         await Assert.That((two - one).TimeSpan.Ticks).IsEqualTo(1L);
-        await Assert.That(() => one - two).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => one - two).ThrowsExactly<ArgumentException>().WithParameterName("timeSpan");
         await Assert.That(() => new Duration(TimeSpan.MaxValue) + one).Throws<OverflowException>();
     }
 
