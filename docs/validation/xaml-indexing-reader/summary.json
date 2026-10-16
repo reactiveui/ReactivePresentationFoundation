@@ -1,0 +1,71 @@
+{
+  "feature": "Canonical IXamlIndexingReader service contract",
+  "publishedBefore": "1ec5adbc741013509a3d8a48abb5bac3125baf91",
+  "finalCompositionParent": "3074011cb9de3aceee37d99e45ee72df034f2b8b",
+  "canonical": {
+    "owner": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "interface": "System.Xaml.IXamlIndexingReader",
+    "properties": ["int Count { get; }", "int CurrentIndex { get; set; }"],
+    "accessors": 3,
+    "setterParameter": "value",
+    "referenceNullablePositions": 0,
+    "newBodies": 0,
+    "newFields": 0,
+    "rawContractEqual": true,
+    "attributeFilters": [],
+    "qualification": "Method/property names are matched independently of reference declaration-table ordering."
+  },
+  "samePhysicalCaller": {
+    "sourceSha256": "893b7fa599d9f92251634974e3421db54b9073e435d4f599c18b5b3a47e9d36e",
+    "genuineBuildExit": 0,
+    "genuineBuildWarnings": 0,
+    "sdkBeforeBuildExit": 1,
+    "sdkBeforeErrors": "One CS0246 for IXamlIndexingReader",
+    "sdkAfterBuildExit": 0,
+    "sdkAfterBuildWarnings": 0,
+    "genuineDllSha256": "b5b43ac86f4591f8345c358c4dc13c65aeec57879daa18ccad763f2bbf2ececd",
+    "sdkDllSha256": "b9fb366cbf69e12ca17268eb2d8d049f2f14c0020b4f2ed7e2dfde5aa8fdceda",
+    "portableProject": "Only the published project's default repository root is relative. Original operational projects and C# caller stay unchanged."
+  },
+  "runtime": {
+    "beforeHealthyControl": "31, actual exit 0, correct private existing System.Xaml",
+    "beforeSeek": "TypeLoadException for missing System.Xaml.IXamlIndexingReader, actual exit 1",
+    "after": "Both genuine and SDK DLLs return31 for Control, SeekActualXml and EmptyExternalSet; all six actual exits0 observe exact private candidate SX.",
+    "realInput": "A BCL XmlReader supplies actual element names and line coordinates to an external node set. Interface Count/CurrentIndex seek to child line2/position4 and back to root/line1.",
+    "emptyControl": "Count0 and no line information, without dereferencing a nonexistent node.",
+    "ownerScope": "System.Xaml and shared BCL only; unused PF/WB families are not forced into ownership checks.",
+    "policyScope": "No concrete cursor range/sentinel or framework parser behavior is claimed."
+  },
+  "preexistingOwnAssemblyInvariance": {
+    "types": 26,
+    "methods": 78,
+    "bodies": 55,
+    "fields": 10,
+    "properties": 13,
+    "events": 0,
+    "differences": [],
+    "scope": "All preexisting own type/member metadata, symbolic IL, locals and exception regions unchanged. Exactly one added interface matches raw public reference metadata without normalization. Assembly attributes, MVID, PDB and version transport excluded. No Microsoft bodies read."
+  },
+  "finalRegression": {
+    "windowsBase": 412,
+    "presentation": 1765,
+    "skia": 171,
+    "total": 2348,
+    "failed": 0,
+    "skipped": 0,
+    "numericExits": [0, 0, 0],
+    "completeXmlParseExit": 0,
+    "qualification": "Current published-parent actors retained unchanged for this body-free interface addition."
+  },
+  "provenance": {
+    "normalSxBuild": "Published1ec5adbc plus exactly one admitted interface. Strict normal props/analyzers/generator/ref generation: actual0, zero warnings/errors.",
+    "normalRefAndRefintEqual": true,
+    "finalComposition": "Fresh locked pull of3074011c; selected SX producer-code/config continuity diff is empty. Current other15 products and test actors come from published ItemsControl B. SX is not rebuilt for unrelated PF changes.",
+    "packageReadme": "Frozen producer mirror retains old package-only README; it is not current end-user documentation.",
+    "tools": "Previously reviewed C# audit code reused with the selected contract name; ignored source hashes are supplied instead of publishing another audit framework."
+  },
+  "platform": "Actual .NET10.0.12 on Linux; no native Windows/macOS or full WPF certification.",
+  "performance": "No product executable body or state is added; no artificial allocation/CPU benchmark.",
+  "reports": "Raw TUnit/TRX output stays ignored and SHA-pinned; complete XML summary and compact receipts are published.",
+  "separateDebt": "NamespaceDeclaration constructor policy and TypeExtension state/cache debt remain deferred and unchanged."
+}
