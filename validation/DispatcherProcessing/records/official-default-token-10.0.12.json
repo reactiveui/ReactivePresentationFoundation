@@ -1,0 +1,80 @@
+[
+  {
+    "name": "metadata",
+    "type": "System.Windows.Threading.DispatcherProcessingDisabled",
+    "attributes": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+    "interfaces": [
+      "System.IDisposable"
+    ],
+    "methods": [
+      "Void Dispose()",
+      "Boolean Equals(System.Object)",
+      "Int32 GetHashCode()",
+      "Boolean op_Equality(System.Windows.Threading.DispatcherProcessingDisabled, System.Windows.Threading.DispatcherProcessingDisabled)",
+      "Boolean op_Inequality(System.Windows.Threading.DispatcherProcessingDisabled, System.Windows.Threading.DispatcherProcessingDisabled)"
+    ],
+    "constructors": []
+  },
+  {
+    "name": "default-hash",
+    "value": -1111880864,
+    "error": null
+  },
+  {
+    "name": "default-copy-hash-equality",
+    "value": true,
+    "error": null
+  },
+  {
+    "name": "default-equals-default",
+    "value": true,
+    "error": null
+  },
+  {
+    "name": "default-equals-null",
+    "value": false,
+    "error": null
+  },
+  {
+    "name": "default-equals-other-type",
+    "value": false,
+    "error": null
+  },
+  {
+    "name": "default-equality-operator",
+    "value": true,
+    "error": null
+  },
+  {
+    "name": "default-inequality-operator",
+    "value": false,
+    "error": null
+  },
+  {
+    "name": "default-dispose",
+    "value": "ok",
+    "error": null
+  },
+  {
+    "name": "default-repeat-dispose",
+    "value": "ok",
+    "error": null
+  },
+  {
+    "name": "default-copy-dispose",
+    "value": true,
+    "error": null
+  },
+  {
+    "name": "default-foreign-thread-dispose",
+    "value": "ok",
+    "error": null
+  },
+  {
+    "name": "current-dispatcher-disable",
+    "value": null,
+    "error": "System.TypeInitializationException",
+    "Message": "The type initializer for \u0027System.Windows.Threading.Dispatcher\u0027 threw an exception.",
+    "inner": "System.DllNotFoundException: Unable to load shared library \u0027user32.dll\u0027 or one of its dependencies. In order to help diagnose loading problems, consider using a tool like strace. If you\u0027re using glibc, consider setting the LD_DEBUG environment variable: \n/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/user32.dll.so: cannot open shared object file: No such file or directory\n/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/user32.dll.so: cannot open shared object file: No such file or directory\n/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/libuser32.dll.so: cannot open shared object file: No such file or directory\n/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/libuser32.dll.so: cannot open shared object file: No such file or directory\n/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/user32.dll: cannot open shared object file: No such file or directory\n/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/user32.dll: cannot open shared object file: No such file or directory\n/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/libuser32.dll: cannot open shared object file: No such file or directory\n/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/libuser32.dll: cannot open shared object file: No such file or directory\n\n   at MS.Win32.UnsafeNativeMethods.RegisterWindowMessage(String msg)\n   at System.Windows.Threading.Dispatcher..cctor()"
+  }
+]

@@ -296,6 +296,7 @@ public sealed partial class Dispatcher
     public void Pump()
     {
         VerifyAccess();
+        VerifyProcessingEnabled();
         if (_pumping || HasShutdownStarted)
         {
             return;
@@ -473,6 +474,11 @@ public sealed partial class Dispatcher
     internal DispatcherOperationStatus WaitForOperation(DispatcherOperation operation, TimeSpan timeout)
     {
         VerifyAccess();
+        if (operation.Status == DispatcherOperationStatus.Pending && timeout != TimeSpan.Zero)
+        {
+            VerifyProcessingEnabled();
+        }
+
         if (operation.Status == DispatcherOperationStatus.Executing)
         {
             throw new InvalidOperationException("An operation cannot wait for itself while it is executing.");
@@ -570,6 +576,7 @@ public sealed partial class Dispatcher
     /// <returns>Whether an operation is ready for execution.</returns>
     private bool TryDequeueOperation([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DispatcherOperation? operation)
     {
+        VerifyProcessingEnabled();
         operation = null;
         lock (_gate)
         {

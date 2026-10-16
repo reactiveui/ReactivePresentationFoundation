@@ -67,6 +67,7 @@ public sealed partial class Dispatcher
     private void PushFrameCore(DispatcherFrame frame)
     {
         VerifyAccess();
+        VerifyProcessingEnabled();
         if (HasShutdownFinished)
         {
             throw new InvalidOperationException(ShutdownMessage);

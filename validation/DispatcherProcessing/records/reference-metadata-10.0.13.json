@@ -1,0 +1,38 @@
+[
+  {
+    "name": "DispatcherProcessingDisabled",
+    "attributes": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+    "methods": [
+      {
+        "name": "Dispose",
+        "attributes": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "signature": "200001",
+        "customAttributes": []
+      },
+      {
+        "name": "Equals",
+        "attributes": "Public, Virtual, HideBySig",
+        "signature": "2001021C",
+        "customAttributes": []
+      },
+      {
+        "name": "GetHashCode",
+        "attributes": "Public, Virtual, HideBySig",
+        "signature": "200008",
+        "customAttributes": []
+      },
+      {
+        "name": "op_Equality",
+        "attributes": "Public, Static, HideBySig, SpecialName",
+        "signature": "0002021180D01180D0",
+        "customAttributes": []
+      },
+      {
+        "name": "op_Inequality",
+        "attributes": "Public, Static, HideBySig, SpecialName",
+        "signature": "0002021180D01180D0",
+        "customAttributes": []
+      }
+    ]
+  }
+]
