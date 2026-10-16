@@ -1,0 +1,117 @@
+[
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/audit/assembly-metadata.json",
+    "sha256": "f0fc552247024c8e8968add606213abced2b5436233fd9a21ec24753c9182f77",
+    "bytes": 356178
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/audit/candidate-declarations.jsonl",
+    "sha256": "28d05773a39e68f9df08a32282537e15811a1ce84d1b1c2809cbab3c5320aec6",
+    "bytes": 4623147
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/audit/execution.json",
+    "sha256": "451f37ff8755e8b1015aff6cf58f6d47c751ead0d47de02b4189f71fe9f011fd",
+    "bytes": 426
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/audit/member-gaps.jsonl",
+    "sha256": "7ca7511a93a87180c4c25a573dc5dfb91425c84506e3df541123892656b9c192",
+    "bytes": 3028133
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/audit/reference-declarations.jsonl",
+    "sha256": "200be3a753b892f2d26e75aaea8f3c5e2dc74af949e1c18acf464c99a1cc9407",
+    "bytes": 22595005
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/audit/summary.json",
+    "sha256": "97870aae8f7ee9e257d2ed13b951ac3b5a8e1af53bea1d216ea248931fbe7ee6",
+    "bytes": 26931
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/audit/type-comparisons.jsonl",
+    "sha256": "f4a77f62290b28dc2b9161db2a9fa9c81dab5acdbe7d79ad3d923ca2ced925c5",
+    "bytes": 1133085
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/capture-commands.json",
+    "sha256": "92fe514db522d919a9a2c7a6f25cf33abfb2b0573ddf5a65d8805f7a13da769f",
+    "bytes": 2294
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/core-inputs.json",
+    "sha256": "ebb8835f7fa07b7bab67942ef8326b07411e2749a0704e0e0ec2baeb5d3120c6",
+    "bytes": 2798
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/expanded-inputs.json",
+    "sha256": "1a246555778b037c5e31679183052826342b6122adf4c8f52e9cdb66a31c859f",
+    "bytes": 10403
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/input-stability-result.json",
+    "sha256": "9aea42f55cb99b014479a42b1b6cc1c023880623ef21a8b0513844fbbd180c1c",
+    "bytes": 286
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/original-inputs-after.json",
+    "sha256": "f10c1fc9bc18f1a4ef7051bb43aeda87ffb85ab0625d0ac516ae913cf1df2a14",
+    "bytes": 6507
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/original-inputs-before.json",
+    "sha256": "f10c1fc9bc18f1a4ef7051bb43aeda87ffb85ab0625d0ac516ae913cf1df2a14",
+    "bytes": 6507
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/PresentationCore.dll",
+    "sha256": "ce9bbfc1c6ffc46e95767944bc18f40862e435f74d5641333b975d2454ed7be6",
+    "bytes": 396288
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/PresentationFramework.dll",
+    "sha256": "b54ef116722c346140cd0627c3f4ca288fd41a91c119db3c4ff4340e4375640e",
+    "bytes": 580608
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/RPF.Core.dll",
+    "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+    "bytes": 12800
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/RPF.WindowsBase.dll",
+    "sha256": "2e537dfc147cb726a71ef08f2b0ad0d07284b8c5b334fd81021d66025a8b2c34",
+    "bytes": 149504
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/System.Xaml.dll",
+    "sha256": "df9552d203578b19727063f75388e8448fed5df8e225dba6d1b7b806c5911e12",
+    "bytes": 29696
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/WindowsBase.dll",
+    "sha256": "a8db641d5ee15a6e24675d0422e6127f18f4be35fdebcd455af773ed539a76a9",
+    "bytes": 7680
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/sdk-info.txt",
+    "sha256": "c50090b216ca278a717b4ee68ebe8cc27307237156468d6e3250888e2d636298",
+    "bytes": 1933
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/source-provenance.json",
+    "sha256": "931e58f86c3de5fa2b603e5805dc6331ff15e108b4a301646705548ec923ee2f",
+    "bytes": 259219
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/summary.json",
+    "sha256": "ae75f715548ab68a445a7c806d64d0ce37d1e5cd66505e829835879abffca282",
+    "bytes": 40196
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/tool-identities-after-execution.json",
+    "sha256": "8791eaab3103ea7758f54e07e99da0063f9447683618bc040464b96a68a0b8c2",
+    "bytes": 1553
+  }
+]

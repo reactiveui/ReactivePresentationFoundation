@@ -1,0 +1,108 @@
+{
+  "capturedUtc": "2026-10-16T17:39:29.8733486+00:00",
+  "repository": "/workspace/ReactivePresentationFoundation",
+  "commit": "088f403d7b2dd6e4cf79c7e42e01cb1b23523bdf",
+  "status": " M src/RPF.Platform.Rust/RustWpfWindow.cs\n M src/RPF.Platform.Rust/WindowInputDispatcher.cs\n M src/RPF.PresentationCore/ContentElement.cs\n M src/RPF.PresentationCore/IInputElement.cs\n M src/RPF.PresentationCore/Keyboard.cs\n M src/RPF.PresentationCore/UIElement.cs\n M src/RPF.PresentationFramework/Popup.cs\n M src/RPF.PresentationFramework/RetainedTabPresentation.cs\n M tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs\n M tests/RPF.Presentation.Tests/KeyboardReentrancyTests.cs\n M validation/WhitespaceAttributes/records/root/independent-actor-mvid.json\n?? docs/xaml-language-whitespace-attributes.md\n?? docs/xaml-namespace-attributes.md\n?? src/RPF.Platform.Rust/InputTargetTraversal.cs\n?? src/RPF.PresentationCore/ContentElement.Input.cs\n?? validation/ContentFocus/\n?? validation/WhitespaceAttributes/README.md\n?? validation/WhitespaceAttributes/records/product/strict-build.txt\n?? validation/WhitespaceAttributes/records/product/strict-sources-after-check.txt\n?? validation/WhitespaceAttributes/records/product/strict-sources-before.sha256\n?? validation/XmlnsAttributes/README.md\n?? validation/XmlnsAttributes/records/coverage/FocusedTests-linux-net10.0-report.html\n?? validation/XmlnsAttributes/records/identity-coverage/FocusedTests-linux-net10.0-report.html\n?? validation/XmlnsAttributes/records/strict-build.txt\n?? validation/XmlnsAttributes/records/strict-sources-after-check.txt\n?? validation/XmlnsAttributes/records/strict-sources-before.sha256\n",
+  "producers": [
+    {
+      "project": "RPF.Core",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+        "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+        "bytes": 12800
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/RPF.Core.dll",
+        "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+        "bytes": 12800
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T15:22:33.8847282Z"
+    },
+    {
+      "project": "RPF.WindowsBase",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+        "sha256": "2e537dfc147cb726a71ef08f2b0ad0d07284b8c5b334fd81021d66025a8b2c34",
+        "bytes": 149504
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/RPF.WindowsBase.dll",
+        "sha256": "2e537dfc147cb726a71ef08f2b0ad0d07284b8c5b334fd81021d66025a8b2c34",
+        "bytes": 149504
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T17:22:19.3673254Z"
+    },
+    {
+      "project": "RPF.WindowsBase.Facade",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll",
+        "sha256": "a8db641d5ee15a6e24675d0422e6127f18f4be35fdebcd455af773ed539a76a9",
+        "bytes": 7680
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/WindowsBase.dll",
+        "sha256": "a8db641d5ee15a6e24675d0422e6127f18f4be35fdebcd455af773ed539a76a9",
+        "bytes": 7680
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T17:22:42.1751228Z"
+    },
+    {
+      "project": "RPF.PresentationCore",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+        "sha256": "ce9bbfc1c6ffc46e95767944bc18f40862e435f74d5641333b975d2454ed7be6",
+        "bytes": 396288
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/PresentationCore.dll",
+        "sha256": "ce9bbfc1c6ffc46e95767944bc18f40862e435f74d5641333b975d2454ed7be6",
+        "bytes": 396288
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T17:29:49.6475064Z"
+    },
+    {
+      "project": "RPF.PresentationFramework",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+        "sha256": "b54ef116722c346140cd0627c3f4ca288fd41a91c119db3c4ff4340e4375640e",
+        "bytes": 580608
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/PresentationFramework.dll",
+        "sha256": "b54ef116722c346140cd0627c3f4ca288fd41a91c119db3c4ff4340e4375640e",
+        "bytes": 580608
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T17:31:05.8828955Z"
+    },
+    {
+      "project": "RPF.System.Xaml",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+        "sha256": "df9552d203578b19727063f75388e8448fed5df8e225dba6d1b7b806c5911e12",
+        "bytes": 29696
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-parity-baseline-2026-10-16-1740/products/System.Xaml.dll",
+        "sha256": "df9552d203578b19727063f75388e8448fed5df8e225dba6d1b7b806c5911e12",
+        "bytes": 29696
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T17:28:45.7040226Z"
+    }
+  ],
+  "buildReceipts": [],
+  "limitation": "Own-project Release net10.0 outputs copied after root confirms all product builds are complete. Source fingerprints and assembly hashes identify inputs; review build logs separately for compiler/command correspondence. No behavioral parity inferred.",
+  "sourceFingerprintCount": 1141,
+  "fullSourceFingerprintReceipt": "artifacts/api-parity-baseline-2026-10-16-1740/source-provenance.json"
+}

@@ -1,0 +1,35 @@
+{
+  "limitation": "Identities recorded after execution; existing tools executed without rebuilding. Not a pre/post tool stability proof.",
+  "tools": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaseline/Program.cs",
+      "sha256": "a50d84f305655c671368b59a18258c60daf372132445e244b323b4b9ca5eab42",
+      "bytes": 9870
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaseline/bin/Release/net11.0/ApiBaseline.dll",
+      "sha256": "611589f1f954f97c079009a4e5bb2dde7e3c2cd9a2aaa850ee232973031bf859",
+      "bytes": 35840
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/tools/WpfApiPriorityPlan/Program.cs",
+      "sha256": "a0f8754437b56b11b06633694dba90b168dbc6989215e41a218ac588c8131b3e",
+      "bytes": 23069
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/tools/WpfApiPriorityPlan/bin/Release/net10.0/WpfApiPriorityPlan.dll",
+      "sha256": "d2d76fb557d2fbbfc9cb1e998f808456304a04749ed7db19042b5e0a06e37475",
+      "bytes": 66560
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/docs/wpf-supporting-api-inventory/tool/SupportingAudit.cs",
+      "sha256": "6f0435c7b4547d54ea2b301674cb224f0ee32d5655b49659f0464e2488720b46",
+      "bytes": 16957
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/docs/wpf-supporting-api-inventory/tool/bin/Release/net10.0/SupportingAudit.dll",
+      "sha256": "54d06926a1647f627f67b230483c7eceebf42d8b07e80eddcf80a7d8f209394b",
+      "bytes": 167936
+    }
+  ]
+}

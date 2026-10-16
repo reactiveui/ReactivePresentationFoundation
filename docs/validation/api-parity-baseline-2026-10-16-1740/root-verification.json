@@ -1,0 +1,110 @@
+{
+  "scope": "Root independent metadata verification; no producer build or functional tests.",
+  "comparisons": [
+    {
+      "check": "summaryByteEqual",
+      "passed": true,
+      "left": {
+        "path": "artifacts/root-api-baseline-review-v4/summary.json",
+        "bytes": 40196,
+        "sha256": "ae75f715548ab68a445a7c806d64d0ce37d1e5cd66505e829835879abffca282"
+      },
+      "right": {
+        "path": "artifacts/api-parity-baseline-2026-10-16-1740/summary.json",
+        "bytes": 40196,
+        "sha256": "ae75f715548ab68a445a7c806d64d0ce37d1e5cd66505e829835879abffca282"
+      }
+    },
+    {
+      "check": "worklistByteEqual",
+      "passed": true,
+      "left": {
+        "path": "artifacts/root-api-baseline-review-v4/worklist.json",
+        "bytes": 2265554,
+        "sha256": "1779b9bcb441b03bfc6309039676d6e05dcb5dac26da858f001dc3e319bde3b3"
+      },
+      "right": {
+        "path": "docs/api-parity-worklist-2026-10-16-1740.json",
+        "bytes": 2265554,
+        "sha256": "1779b9bcb441b03bfc6309039676d6e05dcb5dac26da858f001dc3e319bde3b3"
+      }
+    },
+    {
+      "check": "independentSummaryByteEqual",
+      "passed": true,
+      "left": {
+        "path": "artifacts/root-api-baseline-review-v4/independent-summary.json",
+        "bytes": 40196,
+        "sha256": "ae75f715548ab68a445a7c806d64d0ce37d1e5cd66505e829835879abffca282"
+      },
+      "right": {
+        "path": "artifacts/api-parity-baseline-2026-10-16-1740/summary.json",
+        "bytes": 40196,
+        "sha256": "ae75f715548ab68a445a7c806d64d0ce37d1e5cd66505e829835879abffca282"
+      }
+    }
+  ],
+  "guardVerification": {
+    "referenceAssemblies": 22,
+    "candidateAssemblies": 6,
+    "evidenceGuards": "Verified by root plan execution; all passed."
+  },
+  "freshSupportingAudit": "Root reran SupportingAudit against the frozen guarded manifest; independent summary byte equality passed.",
+  "artifacts": [
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit/assembly-metadata.json",
+      "bytes": 356178,
+      "sha256": "f0fc552247024c8e8968add606213abced2b5436233fd9a21ec24753c9182f77"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit/candidate-declarations.jsonl",
+      "bytes": 4623147,
+      "sha256": "28d05773a39e68f9df08a32282537e15811a1ce84d1b1c2809cbab3c5320aec6"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit/execution.json",
+      "bytes": 426,
+      "sha256": "63892b9ac11210cae07c17009c1c5d2e1c6e89ba0728138ba307f8cb2a9d7bb3"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit/member-gaps.jsonl",
+      "bytes": 3028133,
+      "sha256": "7ca7511a93a87180c4c25a573dc5dfb91425c84506e3df541123892656b9c192"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit/reference-declarations.jsonl",
+      "bytes": 22595005,
+      "sha256": "200be3a753b892f2d26e75aaea8f3c5e2dc74af949e1c18acf464c99a1cc9407"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit/summary.json",
+      "bytes": 26931,
+      "sha256": "97870aae8f7ee9e257d2ed13b951ac3b5a8e1af53bea1d216ea248931fbe7ee6"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit/type-comparisons.jsonl",
+      "bytes": 1133085,
+      "sha256": "f4a77f62290b28dc2b9161db2a9fa9c81dab5acdbe7d79ad3d923ca2ced925c5"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/audit.log",
+      "bytes": 70,
+      "sha256": "747c296bfd83f24a025c504bcfcaa8ac150466adc2639c1230c75d3597262809"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/independent-summary.json",
+      "bytes": 40196,
+      "sha256": "ae75f715548ab68a445a7c806d64d0ce37d1e5cd66505e829835879abffca282"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/summary.json",
+      "bytes": 40196,
+      "sha256": "ae75f715548ab68a445a7c806d64d0ce37d1e5cd66505e829835879abffca282"
+    },
+    {
+      "path": "artifacts/root-api-baseline-review-v4/worklist.json",
+      "bytes": 2265554,
+      "sha256": "1779b9bcb441b03bfc6309039676d6e05dcb5dac26da858f001dc3e319bde3b3"
+    }
+  ]
+}

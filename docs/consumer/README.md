@@ -25,19 +25,23 @@ For dispatcher and markup foundations, see [synchronization contexts](../dispatc
 
 For specific dispatcher, markup, resource and event contracts:
 
-- Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), [thread lookup](../dispatcher-thread-lookup.md), [Run](../dispatcher-run.md), and [queued shutdown](../dispatcher-begin-invoke-shutdown.md).
+- Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), [thread lookup](../dispatcher-thread-lookup.md), [Run](../dispatcher-run.md), [queued shutdown](../dispatcher-begin-invoke-shutdown.md), and [queue and execution hooks](../dispatcher-hooks.md).
 - XAML errors and XML content: [XamlException](../xaml-exception.md), [XamlParseException](../xaml-parse-exception.md), and [XData](../xdata.md).
-- XAML metadata: [deferred-load attribute](../xaml-defer-load-attribute.md), [set-handler attributes](../xaml-set-attributes.md), and [name attributes](../xaml-name-attributes.md).
+- XAML metadata: [deferred-load attribute](../xaml-defer-load-attribute.md), [set-handler attributes](../xaml-set-attributes.md), [name attributes](../xaml-name-attributes.md), [member dependencies](../depends-on-attribute.md), [language and whitespace attributes](../xaml-language-whitespace-attributes.md), and [namespace assembly attributes](../xaml-namespace-attributes.md).
 - XAML settings: [reader settings](../xaml-reader-settings.md), [object-reader settings](../xaml-object-reader-settings.md), [XML-reader settings](../xaml-xml-reader-settings.md), and [schema-context settings](../xaml-schema-context-settings.md).
 - Resources: [resource lookup annotations](../resource-lookup-annotations.md) and [lookup failures and stored null values](../resource-reference-exception.md).
 - Routed events: [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), [event arguments](../routed-event-arguments.md), and [class handlers](../class-event-handlers.md).
-- Content and input: [content parent association](../content-operations.md) and [keyboard and mouse wheel event registration](../input-event-registration.md).
+- Content and input: [content parent association](../content-operations.md), [keyboard and mouse wheel event registration](../input-event-registration.md), [ContentElement routed-event delivery](../content-element-routing.md), and [ContentElement keyboard focus](../content-element-focus.md).
 
 Each linked guide defines its own contract and validation limits; these navigation links do not revise the frozen historical snapshots below.
 
 Geometry guides cover [Point](../point-contracts.md), [Vector](../vector-contracts.md), [Size](../size-contracts.md), [Rect](../rect-contracts.md), and [Matrix](../matrix-contracts.md), including their converters and XAML serializers. The [earlier declaration baseline](../api-parity-baseline-2026-10-16-current.md) and [geometry continuation checkpoint](../validation/api-parity-continuation-2026-10-16/README.md) retain their frozen measurements and composed verification. Each guide retains its scoped operational evidence.
 
-The [16 October 2026, 16:30 UTC declaration baseline](../api-parity-baseline-2026-10-16-1630.md) records the later frozen six-product metadata observation, with explicit source/build provenance limits.
+The [16 October 2026, 17:40 UTC declaration baseline](../api-parity-baseline-2026-10-16-1740.md) records 453 of 2,428 present type names, plus 6,057 SDK-key and 5,794 strict declaration row matches against 37,100 reference rows; its [dated dependency worklist](../api-parity-worklist-2026-10-16-1740.json) certifies zero types complete. The earlier `current` snapshot remains frozen at 420 present type names and 5,439 strict matches. These are declaration observations with source/build provenance limits, not functional parity measures.
+
+The [17:39 UTC hourly validation receipt](../validation/hourly-regression-2026-10-16-1739/report.md) records 2,822 passing tests and two successful headless samples against its pinned binary composition; it does not establish that all concurrent source edits were tested or that ContentFocus was complete at that boundary.
+
+The [16 October 2026, 16:30 UTC declaration baseline](../api-parity-baseline-2026-10-16-1630.md) preserves its frozen six-product metadata observation, with explicit source/build provenance limits.
 
 The [desktop validation record](../desktop-validation.md), [control ledger](../control-compatibility.md), [supporting API inventory](../wpf-supporting-api-inventory/README.md), [historical API snapshot](../validation/api-parity-inventory-f71c/README.md), and [earlier continuation checkpoint](../validation/parity-continuation-2026-10-16/README.md) answer different questions. A declaration match, fixture pass or packaged RID does not establish complete WPF behavior.
 Linux integrations can use the optional [D-Bus transport](../linux-dbus.md). The [automation enums](../automation-enums.md) provide canonical WPF declaration prerequisites; an operational AT-SPI2 accessibility bridge remains in development.
