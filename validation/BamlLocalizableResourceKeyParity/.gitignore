@@ -3,3 +3,5 @@
 **/TestResults/
 **/*-report.html
 **/*.tunit-report.json
+**/coverage/*.xml
+**/coverage/*.xml.gz

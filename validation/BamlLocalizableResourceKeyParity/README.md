@@ -13,7 +13,7 @@ The root-v20 record is the completed verification. Key evidence includes:
 * [`verification.json`](records/root-v20/verification.json) — pinned actor, caller, oracle, invocations, canonical source and restoration status.
 * [`same-process-observations.json.gz`](records/root-v20/same-process-observations.json.gz) — raw same-process oracle and candidate observations.
 * [`plain-runtime-evidence.json.gz`](records/root-v20/plain-runtime-evidence.json.gz) and [`focused-plain.log.gz`](records/root-v20/focused-plain.log.gz) — plain focused run evidence.
-* [`coverage-receipt.json`](records/root-v20/coverage-receipt.json), [`coverage/coverage.cobertura.xml.gz`](records/root-v20/coverage/coverage.cobertura.xml.gz), and [`coverage-gate.log.gz`](records/root-v20/coverage-gate.log.gz) — the single whole-file coverage report and gate.
+* [`coverage-receipt.json`](records/root-v20/coverage-receipt.json), [`coverage/coverage.cobertura.xml.gz`](records/root-v20/coverage.cobertura.xml.gz), and [`coverage-gate.log.gz`](records/root-v20/coverage-gate.log.gz) — the single whole-file coverage report and gate.
 * [`product-metadata.json`](records/root-v20/product-metadata.json) — canonical public/protected declaration metadata.
 
 An earlier worker attempt was interrupted when the shared exec-server transport disconnected during the focused build, after its metadata and same-process comparison had completed. Its record explicitly makes no coverage, restoration, or completion claim: [`interruption.txt`](records/worker-v20-interrupted/interruption.txt). The root-v20 run is a fresh completed verification; it does not erase that historical transport interruption.
