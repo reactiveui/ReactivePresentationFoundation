@@ -48,3 +48,5 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Interop.IKeyboardInputSink))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Interop.IKeyboardInputSite))]
 [assembly: TypeForwardedTo(typeof(System.Windows.NameScope))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.CurrentChangingEventArgs))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.CurrentChangingEventHandler))]

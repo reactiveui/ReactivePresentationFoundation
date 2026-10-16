@@ -1,0 +1,239 @@
+{
+  "metadata": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/metadata-after001.json",
+  "body": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/body-after001.json",
+  "beforeSdkLog": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/sdk-before001.txt",
+  "beforeSdkExit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/sdk-before001.exit",
+  "afterSdkLog": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/sdk-after001.txt",
+  "afterSdkExit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/sdk-after001.exit",
+  "measureActorSha": "3b32d3f30267dd7484712dcf52e5cd79ed2d9b7b0ce9b0390ac15e7f4f5b342f",
+  "fixtures": [
+    {
+      "label": "ce5-before-genuine-Control",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-Control/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-Control.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-before"
+    },
+    {
+      "label": "ce5-before-genuine-Defaults",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-Defaults/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-Defaults.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": "System.TypeLoadException",
+      "requiredOwner": "WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-before"
+    },
+    {
+      "label": "ce5-before-genuine-Cancelable",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-Cancelable/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-Cancelable.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": "System.TypeLoadException",
+      "requiredOwner": "WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-before"
+    },
+    {
+      "label": "ce5-before-genuine-NonCancelableTrue",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-NonCancelableTrue/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-NonCancelableTrue.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": "System.TypeLoadException",
+      "requiredOwner": "WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-before"
+    },
+    {
+      "label": "ce5-before-genuine-NonCancelableFalseProbe",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-NonCancelableFalseProbe/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-NonCancelableFalseProbe.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": "System.TypeLoadException",
+      "requiredOwner": "WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-before"
+    },
+    {
+      "label": "ce5-before-genuine-DelegateContract",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-DelegateContract/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-genuine-DelegateContract.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": "System.TypeLoadException",
+      "requiredOwner": "WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-before"
+    },
+    {
+      "label": "final-after-genuine-Control",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-Control/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-Control.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-genuine-Defaults",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-Defaults/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-Defaults.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-genuine-Cancelable",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-Cancelable/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-Cancelable.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-genuine-NonCancelableTrue",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-NonCancelableTrue/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-NonCancelableTrue.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-genuine-NonCancelableFalseProbe",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-NonCancelableFalseProbe/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-NonCancelableFalseProbe.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-genuine-DelegateContract",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-DelegateContract/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-genuine-DelegateContract.exit",
+      "fixtureSha": "de539258b250eec985f1240bc3a6ce1451be803dc635048d27c3c402fb2ac8c0",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-sdk-Control",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-Control/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-Control.exit",
+      "fixtureSha": "7e2ef6e654b2ef72304b841945032fefd88bc486c1e0485b9bbd4cb80003b163",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-sdk-Defaults",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-Defaults/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-Defaults.exit",
+      "fixtureSha": "7e2ef6e654b2ef72304b841945032fefd88bc486c1e0485b9bbd4cb80003b163",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-sdk-Cancelable",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-Cancelable/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-Cancelable.exit",
+      "fixtureSha": "7e2ef6e654b2ef72304b841945032fefd88bc486c1e0485b9bbd4cb80003b163",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-sdk-NonCancelableTrue",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-NonCancelableTrue/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-NonCancelableTrue.exit",
+      "fixtureSha": "7e2ef6e654b2ef72304b841945032fefd88bc486c1e0485b9bbd4cb80003b163",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-sdk-NonCancelableFalseProbe",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-NonCancelableFalseProbe/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-NonCancelableFalseProbe.exit",
+      "fixtureSha": "7e2ef6e654b2ef72304b841945032fefd88bc486c1e0485b9bbd4cb80003b163",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    },
+    {
+      "label": "final-after-sdk-DelegateContract",
+      "observation": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-DelegateContract/observation.json",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/after-sdk-DelegateContract.exit",
+      "fixtureSha": "7e2ef6e654b2ef72304b841945032fefd88bc486c1e0485b9bbd4cb80003b163",
+      "expectedError": null,
+      "requiredOwner": "RPF.WindowsBase",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/products-after"
+    }
+  ],
+  "costs": [
+    {
+      "label": "beforeRetained",
+      "stdout": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-measure-retained.txt",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/before-measure-retained.exit",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-before"
+    },
+    {
+      "label": "afterRetained",
+      "stdout": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/after-measure-Retained.txt",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/after-measure-Retained.exit",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-after"
+    },
+    {
+      "label": "afterCurrent",
+      "stdout": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/after-measure-Current.txt",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/records/after-measure-Current.exit",
+      "products": "/dev/shm/rpf-current-changing-primitives/artifacts/current-ce5/products-after"
+    }
+  ],
+  "expectedCosts": {
+    "beforeRetained:PrivateTwoBoolConstructor": 24,
+    "beforeRetained:PrivateTwoBoolRead": 0,
+    "beforeRetained:PrivateTwoBoolSetPair": 0,
+    "beforeRetained:DependencyObjectConstructor": 120,
+    "beforeRetained:DependencyObjectGetValue": 0,
+    "beforeRetained:EscapingObjectPositive": 24,
+    "beforeRetained:EscapingArrayPositive": 4120,
+    "afterRetained:PrivateTwoBoolConstructor": 24,
+    "afterRetained:PrivateTwoBoolRead": 0,
+    "afterRetained:PrivateTwoBoolSetPair": 0,
+    "afterRetained:DependencyObjectConstructor": 120,
+    "afterRetained:DependencyObjectGetValue": 0,
+    "afterRetained:EscapingObjectPositive": 24,
+    "afterRetained:EscapingArrayPositive": 4120,
+    "afterCurrent:CurrentChangingDefaultConstructor": 24,
+    "afterCurrent:CurrentChangingTrueConstructor": 24,
+    "afterCurrent:CurrentChangingFalseConstructor": 24,
+    "afterCurrent:CurrentChangingIsCancelable": 0,
+    "afterCurrent:CurrentChangingCancelRead": 0,
+    "afterCurrent:CurrentChangingSetPair": 0,
+    "afterCurrent:NonCancelableFalsePortablePolicy": 0,
+    "afterCurrent:CurrentChangingDelegateInvoke": 0,
+    "afterCurrent:EscapingObjectPositive": 24,
+    "afterCurrent:EscapingArrayPositive": 4120
+  },
+  "tests": [
+    {
+      "label": "WB",
+      "expected": 412,
+      "path": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/results-WB/RPF.WindowsBase.Tests_net10.0_x64.trx",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/WB-run001.exit"
+    },
+    {
+      "label": "PF",
+      "expected": 1722,
+      "path": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/results-PF/RPF.Presentation.Tests_net10.0_x64.trx",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/PF-run001.exit"
+    },
+    {
+      "label": "Skia",
+      "expected": 169,
+      "path": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/results-Skia/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+      "exit": "/dev/shm/rpf-current-changing-primitives/artifacts/final-composition/records/Skia-run001.exit"
+    }
+  ]
+}

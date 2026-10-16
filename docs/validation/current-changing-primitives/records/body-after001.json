@@ -1,0 +1,335 @@
+{
+  "passed": true,
+  "failures": [],
+  "counts": {
+    "types": 75,
+    "methods": 860,
+    "bodies": 819,
+    "fields": 270,
+    "properties": 170,
+    "events": 8
+  },
+  "before": "e52dfcc83a9ce3008d91719eaae9aa1de26b447db6c3a9d2c7a4fffd0b538fed",
+  "after": "34c8869002e933f478025c8414fc9d4adc36d0aff717b0957e5e60e2a9234796",
+  "added": [
+    {
+      "type": {
+        "FullName": "System.ComponentModel.CurrentChangingEventArgs",
+        "flags": "Public, BeforeFieldInit",
+        "baseType": "System.EventArgs",
+        "attributes": [],
+        "interfaces": [],
+        "generics": []
+      },
+      "fields": [
+        {
+          "FullName": "System.Boolean System.ComponentModel.CurrentChangingEventArgs::_isCancelable",
+          "flags": "Private, InitOnly",
+          "type": "System.Boolean",
+          "HasConstant": false,
+          "constant": null,
+          "initial": "",
+          "attributes": []
+        },
+        {
+          "FullName": "System.Boolean System.ComponentModel.CurrentChangingEventArgs::_cancel",
+          "flags": "Private",
+          "type": "System.Boolean",
+          "HasConstant": false,
+          "constant": null,
+          "initial": "",
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "FullName": "System.Void System.ComponentModel.CurrentChangingEventArgs::.ctor()",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "impl": "IL",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Void",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [],
+          "generics": []
+        },
+        {
+          "FullName": "System.Void System.ComponentModel.CurrentChangingEventArgs::.ctor(System.Boolean)",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "impl": "IL",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Void",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [
+            {
+              "Name": "isCancelable",
+              "Index": 0,
+              "rowPresent": true,
+              "type": "System.Boolean",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            }
+          ],
+          "generics": []
+        },
+        {
+          "FullName": "System.Boolean System.ComponentModel.CurrentChangingEventArgs::get_Cancel()",
+          "flags": "Public, HideBySig, SpecialName",
+          "impl": "IL",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Boolean",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [],
+          "generics": []
+        },
+        {
+          "FullName": "System.Void System.ComponentModel.CurrentChangingEventArgs::set_Cancel(System.Boolean)",
+          "flags": "Public, HideBySig, SpecialName",
+          "impl": "IL",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Void",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [
+            {
+              "Name": "value",
+              "Index": 0,
+              "rowPresent": true,
+              "type": "System.Boolean",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            }
+          ],
+          "generics": []
+        },
+        {
+          "FullName": "System.Boolean System.ComponentModel.CurrentChangingEventArgs::get_IsCancelable()",
+          "flags": "Public, HideBySig, SpecialName",
+          "impl": "IL",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Boolean",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [],
+          "generics": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "FullName": "System.ComponentModel.CurrentChangingEventHandler",
+        "flags": "Public, Sealed",
+        "baseType": "System.MulticastDelegate",
+        "attributes": [],
+        "interfaces": [],
+        "generics": []
+      },
+      "fields": [],
+      "methods": [
+        {
+          "FullName": "System.Void System.ComponentModel.CurrentChangingEventHandler::.ctor(System.Object,System.IntPtr)",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "impl": "Runtime",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Void",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [
+            {
+              "Name": "object",
+              "Index": 0,
+              "rowPresent": true,
+              "type": "System.Object",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            },
+            {
+              "Name": "method",
+              "Index": 1,
+              "rowPresent": true,
+              "type": "System.IntPtr",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            }
+          ],
+          "generics": []
+        },
+        {
+          "FullName": "System.Void System.ComponentModel.CurrentChangingEventHandler::Invoke(System.Object,System.ComponentModel.CurrentChangingEventArgs)",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "impl": "Runtime",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Void",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [
+            {
+              "Name": "sender",
+              "Index": 0,
+              "rowPresent": true,
+              "type": "System.Object",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            },
+            {
+              "Name": "e",
+              "Index": 1,
+              "rowPresent": true,
+              "type": "System.ComponentModel.CurrentChangingEventArgs",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            }
+          ],
+          "generics": []
+        },
+        {
+          "FullName": "System.IAsyncResult System.ComponentModel.CurrentChangingEventHandler::BeginInvoke(System.Object,System.ComponentModel.CurrentChangingEventArgs,System.AsyncCallback,System.Object)",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "impl": "Runtime",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.IAsyncResult",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [
+            {
+              "Name": "sender",
+              "Index": 0,
+              "rowPresent": true,
+              "type": "System.Object",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            },
+            {
+              "Name": "e",
+              "Index": 1,
+              "rowPresent": true,
+              "type": "System.ComponentModel.CurrentChangingEventArgs",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            },
+            {
+              "Name": "callback",
+              "Index": 2,
+              "rowPresent": true,
+              "type": "System.AsyncCallback",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            },
+            {
+              "Name": "object",
+              "Index": 3,
+              "rowPresent": true,
+              "type": "System.Object",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            }
+          ],
+          "generics": []
+        },
+        {
+          "FullName": "System.Void System.ComponentModel.CurrentChangingEventHandler::EndInvoke(System.IAsyncResult)",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "impl": "Runtime",
+          "callingConvention": "Default",
+          "HasThis": true,
+          "ExplicitThis": false,
+          "attributes": [],
+          "returns": "System.Void",
+          "returnFlags": "None",
+          "returnAttributes": [],
+          "returnRow": false,
+          "HasConstant": false,
+          "returnConstant": null,
+          "parameters": [
+            {
+              "Name": "result",
+              "Index": 0,
+              "rowPresent": true,
+              "type": "System.IAsyncResult",
+              "flags": "None",
+              "HasConstant": false,
+              "constant": null,
+              "attributes": []
+            }
+          ],
+          "generics": []
+        }
+      ]
+    }
+  ],
+  "retainedDispatcherFields": {
+    "operationInstance": 8,
+    "dispatcherInstance": 15
+  },
+  "qualification": "Every old own WB type/member/field and symbolic body/locals/EH compared without symbol mappings or exclusions. New two types only; assembly-level build transport, PE tokens, MVID/PDB are not raw-byte equality. No Microsoft implementation/reference bodies read."
+}
