@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   plan:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -70,7 +70,7 @@ jobs:
 
   sign:
     needs: [plan, verify]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     environment: release
     steps:
@@ -107,7 +107,7 @@ jobs:
 
   plugins:
     needs: [plan, verify, sign]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     environment: release
     steps:
@@ -155,7 +155,7 @@ jobs:
   publish-nuget:
     needs: [plan, sign, plugins]
     if: ${{ inputs.publishNuget }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     environment: release
     permissions:
@@ -195,7 +195,7 @@ jobs:
   create-release:
     needs: [plan, sign, plugins, publish-nuget]
     if: ${{ always() && !cancelled() && inputs.createGitHubRelease && needs.plan.result == 'success' && needs.sign.result == 'success' && needs.plugins.result == 'success' && (!inputs.publishNuget || needs.publish-nuget.result == 'success') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     environment: release
     permissions:
