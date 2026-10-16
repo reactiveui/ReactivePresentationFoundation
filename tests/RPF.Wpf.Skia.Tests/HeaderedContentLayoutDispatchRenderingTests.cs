@@ -55,7 +55,7 @@ public sealed class HeaderedContentLayoutDispatchRenderingTests
     /// <param name="extent">The expected content extent.</param>
     /// <param name="expected">The independently computed bounds.</param>
     /// <returns>Whether desired size, bounds and rendered extent agree.</returns>
-    private static bool GeometryMatches(HeaderedContentLayoutProbe owner, Size extent, in Rect expected) =>
+    private static bool GeometryMatches(HeaderedContentLayoutProbe owner, Size extent, Rect expected) =>
         owner.DesiredSize == extent && owner.Bounds == expected && owner.RenderSize == (owner.ForwardToBase ? new Size(G.SlotWidth, G.SlotHeight) : extent);
 
     /// <summary>Checks header output independently of the item sample.</summary>

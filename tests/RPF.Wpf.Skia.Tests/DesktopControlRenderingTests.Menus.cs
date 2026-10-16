@@ -210,7 +210,12 @@ public sealed partial class DesktopControlRenderingTests
         File.WriteAllBytes(Path.Combine(output, $"{name}.png"), png.ToArray());
         using var drawing = new DrawingContext();
         item.RenderDrawing(drawing);
-        var commands = new List<string> { $"Bitmap {image.Width}x{image.Height}", item.RenderSize.ToString(), item.Bounds.ToString() };
+        var commands = new List<string>
+        {
+            $"Bitmap {image.Width}x{image.Height}",
+            item.RenderSize.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            item.Bounds.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        };
         var count = CountMenuArrowPixels(image, commands);
         commands.Add($"Grayscale direction gutter pixels: {count}");
         foreach (var command in drawing.Commands)
