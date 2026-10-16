@@ -1,0 +1,37 @@
+{
+  "scope": "System.Xaml.XamlException public/protected metadata and independently authored managed black-box calls; no implementation bodies inspected",
+  "reference": {
+    "package": "Microsoft.WindowsDesktop.App.Ref",
+    "version": "10.0.13",
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+    "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f"
+  },
+  "managedBehaviorOracle": {
+    "package": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
+    "version": "10.0.12",
+    "path": "artifacts/reference-extension-oracle/System.Xaml.dll",
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+    "limitation": "Behavioral evidence is from the available official 10.0.12 managed assembly on Linux; it does not establish 10.0.13 runtime behavior or localized satellite-resource behavior. SerializationInfo and protected constructor were executed directly; BinaryFormatter was not used."
+  },
+  "source": {
+    "path": "src/RPF.System.Xaml/XamlException.cs",
+    "sha256": "209c67358375dd9914024bdbb9e182ccdb595af58117df5c93a99fe594609a6c"
+  },
+  "comparison": {
+    "publicProtectedMetadataEqual": true,
+    "contractSha256": "341d01cb87959afb6772c592cff5e3442a0ba49c4dd7637fd2828d97d76cfb6f",
+    "metadataNormalization": "Constructors sorted by public signature; input paths and binary hashes excluded from contract hash. All recorded member flags, attributes, parameter names, modifiers and nullable positions retained.",
+    "managedObservationsByteEqual": true,
+    "constructorCoordinateCases": 342,
+    "cultures": ["en-US", "fr-FR", "ar-SA"],
+    "additionalObservations": ["direct serialization and round trip", "null serialization records", "missing required serialized fields", "protected setter mutation", "custom current-culture negative sign"]
+  },
+  "validation": {
+    "strictModuleBuild": "Passed, 0 warnings and 0 errors with repository analyzer packages enabled",
+    "focusedTUnitTests": { "passed": 6, "failed": 0, "skipped": 0 },
+    "coverage": { "linesCovered": 37, "linesTotal": 37, "branchesCovered": 4, "branchesTotal": 4, "minimumPercent": 98, "passed": true },
+    "coverageReceipt": "coverage-receipt.json",
+    "coverageReport": "artifacts/xaml-exception-v2/coverage/coverage.cobertura.xml",
+    "coverageScope": "Whole source-linked XamlException.cs; no exclusions or partial ranges"
+  }
+}
