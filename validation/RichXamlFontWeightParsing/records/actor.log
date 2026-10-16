@@ -1,0 +1,25 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/validation/RichXamlFontWeightParsing/records/actor-results/actor-coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/validation/RichXamlFontWeightParsing/records/actor-results/FocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/validation/RichXamlFontWeightParsing/FocusedTests/bin/Release/net10.0/FocusedTests.dll (net10.0|x64)
+  total: 8
+  failed: 0
+  succeeded: 8
+  skipped: 0
+  duration: 10s 217ms
+
+  Code Coverage Summary:
+    Total - Line: 7.1%
+    Total - Block: N/A
+    PresentationCore - Line: 2.3%
+    PresentationCore - Block: N/A
+    System.Xaml - Line: 0.0%
+    System.Xaml - Block: N/A
+    PresentationFramework - Line: 6.2%
+    PresentationFramework - Block: N/A
+    RPF.Core - Line: 31.9%
+    RPF.Core - Block: N/A
+    RPF.WindowsBase - Line: 23.4%
+    RPF.WindowsBase - Block: N/A

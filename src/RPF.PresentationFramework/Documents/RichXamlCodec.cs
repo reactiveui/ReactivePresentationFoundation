@@ -310,17 +310,7 @@ internal static class RichXamlCodec
     {
         if (node.Attribute(nameof(FontWeight))is { } weight)
         {
-            element.FontWeight = weight.Value switch
-            {
-                nameof(Bold) => FontWeights.Bold,
-                "Normal" => FontWeights.Normal,
-                "Thin" => FontWeights.Thin,
-                "Light" => FontWeights.Light,
-                "Medium" => FontWeights.Medium,
-                "SemiBold" or "DemiBold" => FontWeights.SemiBold,
-                "Black" or "Heavy" => FontWeights.Black,
-                _ => FontWeight.FromOpenTypeWeight(int.Parse(weight.Value, CultureInfo.InvariantCulture)),
-            };
+            element.FontWeight = (FontWeight)new FontWeightConverter().ConvertFromInvariantString(weight.Value)!;
         }
 
         if (node.Attribute(nameof(FontStyle)) is not { } style)
