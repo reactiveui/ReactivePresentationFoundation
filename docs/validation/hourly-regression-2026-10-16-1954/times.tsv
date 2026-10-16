@@ -1,0 +1,33 @@
+build-start	RPF.Core.Tests	2026-10-16T19:46:22.520423086Z
+build-end	RPF.Core.Tests	2026-10-16T19:46:35.095263999Z
+build-start	RPF.WindowsBase.Tests	2026-10-16T19:46:35.177012807Z
+build-end	RPF.WindowsBase.Tests	2026-10-16T19:47:29.649874715Z
+build-start	RPF.Presentation.Tests	2026-10-16T19:47:30.530568239Z
+build-end	RPF.Presentation.Tests	2026-10-16T19:49:46.181925775Z
+build-start	RPF.Wpf.Skia.Tests	2026-10-16T19:49:46.455453367Z
+build-end	RPF.Wpf.Skia.Tests	2026-10-16T19:50:34.775808755Z
+build-start	RPF.Rendering.Skia.Tests	2026-10-16T19:50:37.361469551Z
+build-end	RPF.Rendering.Skia.Tests	2026-10-16T19:50:55.216022659Z
+build-start	RPF.Media.Tests	2026-10-16T19:50:58.267317088Z
+build-start	RPF.Media.Tests	2026-10-16T19:53:18.480099315Z
+build-end	RPF.Media.Tests	2026-10-16T19:53:38.218547713Z
+build-start	ValueSerializer.Direct	2026-10-16T19:53:38.514786105Z
+build-end	ValueSerializer.Direct	2026-10-16T19:53:45.600923583Z
+build-start	DateTimeSerialization	2026-10-16T19:53:45.621043870Z
+build-end	DateTimeSerialization	2026-10-16T19:53:54.814357094Z
+run-start	RPF.Core.Tests	2026-10-16T19:53:59.616825790Z
+run-end	RPF.Core.Tests	2026-10-16T19:54:01.542306929Z	0
+run-start	RPF.WindowsBase.Tests	2026-10-16T19:54:01.548167078Z
+run-end	RPF.WindowsBase.Tests	2026-10-16T19:54:05.477780298Z	0
+run-start	RPF.Presentation.Tests	2026-10-16T19:54:05.483847426Z
+run-end	RPF.Presentation.Tests	2026-10-16T19:54:22.875501078Z	0
+run-start	RPF.Wpf.Skia.Tests	2026-10-16T19:54:22.880983082Z
+run-end	RPF.Wpf.Skia.Tests	2026-10-16T19:54:27.489345735Z	0
+run-start	RPF.Rendering.Skia.Tests	2026-10-16T19:54:27.503295595Z
+run-end	RPF.Rendering.Skia.Tests	2026-10-16T19:54:29.455985600Z	0
+run-start	RPF.Media.Tests	2026-10-16T19:54:29.462761400Z
+run-end	RPF.Media.Tests	2026-10-16T19:54:32.287987505Z	0
+run-start	ValueSerializer.Direct	2026-10-16T19:54:32.292191557Z
+run-end	ValueSerializer.Direct	2026-10-16T19:54:32.377818372Z	0
+run-start	DateTimeSerialization	2026-10-16T19:54:32.381581926Z
+run-end	DateTimeSerialization	2026-10-16T19:54:32.452738344Z	0

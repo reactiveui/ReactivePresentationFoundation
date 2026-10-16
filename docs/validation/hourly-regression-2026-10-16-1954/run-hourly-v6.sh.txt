@@ -1,0 +1,77 @@
+set -euo pipefail
+source /workspace/setup/activate.sh
+export DOTNET_PROCESSOR_COUNT=2
+cd /workspace/ReactivePresentationFoundation
+repo=$PWD
+receipt="$repo/artifacts/hourly-regression-v6"
+test_names=(RPF.Core.Tests RPF.WindowsBase.Tests RPF.Presentation.Tests RPF.Wpf.Skia.Tests RPF.Rendering.Skia.Tests RPF.Media.Tests)
+sample_names=(ValueSerializer.Direct DateTimeSerialization)
+# Require a fresh receipt directory; never overwrite an earlier run.
+mkdir "$receipt"
+mkdir "$receipt/logs" "$receipt/pinned" "$receipt/results"
+: > "$receipt/times.tsv"
+
+# Only if assets are missing/stale: restore the affected consumer alone before build.
+# dotnet restore PATH/NAME.csproj -p:TargetFramework=net10.0 \
+#   -p:BuildProjectReferences=false -p:RestoreRecursive=false
+
+for name in "${test_names[@]}" "${sample_names[@]}"; do
+  if [[ "$name" == RPF.*.Tests ]]; then folder=tests; else folder=samples; fi
+  project="$folder/$name/$name.csproj"
+  printf 'build-start\t%s\t%s\n' "$name" "$(date -u +%FT%T.%NZ)" >> "$receipt/times.tsv"
+  dotnet build "$project" --no-restore -t:Rebuild -c Release -f net10.0 \
+    -p:TargetFramework=net10.0 -p:BuildProjectReferences=false -m:1 \
+    -p:UseSharedCompilation=false --disable-build-servers -v:minimal \
+    > "$receipt/logs/$name-build.log" 2>&1
+  printf 'build-end\t%s\t%s\n' "$name" "$(date -u +%FT%T.%NZ)" >> "$receipt/times.tsv"
+  mkdir "$receipt/pinned/$name"
+  cp -a "$folder/$name/bin/Release/net10.0/." "$receipt/pinned/$name/"
+done
+
+# Compare every producer DLL actually present in each copied runtime with its
+# authoritative current product output. This catches stale transitive copies.
+products=(RPF.Core RPF.System.Xaml RPF.WindowsBase RPF.PresentationCore RPF.PresentationFramework RPF.Wpf.Skia RPF.Rendering RPF.Rendering.Skia)
+assemblies=(RPF.Core System.Xaml RPF.WindowsBase PresentationCore PresentationFramework RPF.Wpf.Skia RPF.Rendering RPF.Rendering.Skia)
+for ((i=0; i<${#products[@]}; i++)); do
+  producer="$repo/src/${products[i]}/bin/Release/net10.0/${assemblies[i]}"
+  for name in "${test_names[@]}" "${sample_names[@]}"; do
+    copied="$receipt/pinned/$name/${assemblies[i]}"
+    if [[ -f "$copied.dll" ]]; then
+      cmp "$producer.dll" "$copied.dll"
+      if [[ -f "$copied.pdb" ]]; then cmp "$producer.pdb" "$copied.pdb"; fi
+      sha256sum "$producer.dll" "$copied.dll" >> "$receipt/producer-copy-sha256.txt"
+    fi
+  done
+done
+# Every expected direct dependency must be present (do not allow missing DLLs
+# to be silently skipped by the optional transitive inventory above).
+required=(RPF.Core RPF.WindowsBase PresentationFramework RPF.Wpf.Skia RPF.Rendering.Skia PresentationFramework System.Xaml System.Xaml)
+all_names=("${test_names[@]}" "${sample_names[@]}")
+for ((i=0; i<${#all_names[@]}; i++)); do
+  test -f "$receipt/pinned/${all_names[i]}/${required[i]}.dll"
+done
+find "$receipt/pinned" -type f -print0 | sort -z | xargs -0 sha256sum > "$receipt/pinned-before.sha256"
+
+# Root may now release producer writers: all seven complete runtimes are pinned.
+# Run each existing entrypoint exactly once; no discovery-only or retry execution.
+for name in "${test_names[@]}"; do
+  mkdir "$receipt/results/$name"
+  printf 'run-start\t%s\t%s\n' "$name" "$(date -u +%FT%T.%NZ)" >> "$receipt/times.tsv"
+  if dotnet "$receipt/pinned/$name/$name.dll" --report-trx \
+      --results-directory "$receipt/results/$name" > "$receipt/logs/$name-run.log" 2>&1; then
+    rc=0
+  else
+    rc=$?
+  fi
+  printf 'run-end\t%s\t%s\t%s\n' "$name" "$(date -u +%FT%T.%NZ)" "$rc" >> "$receipt/times.tsv"
+done
+for name in "${sample_names[@]}"; do
+  printf 'run-start\t%s\t%s\n' "$name" "$(date -u +%FT%T.%NZ)" >> "$receipt/times.tsv"
+  if dotnet "$receipt/pinned/$name/$name.dll" > "$receipt/logs/$name-run.log" 2>&1; then
+    rc=0
+  else
+    rc=$?
+  fi
+  printf 'run-end\t%s\t%s\t%s\n' "$name" "$(date -u +%FT%T.%NZ)" "$rc" >> "$receipt/times.tsv"
+done
+sha256sum -c "$receipt/pinned-before.sha256" > "$receipt/pinned-after-check.txt"

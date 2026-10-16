@@ -1,0 +1,25 @@
+{
+  "title": "Hourly regression 2026-10-16 19:54 UTC",
+  "source_artifacts": "artifacts/hourly-regression-v6 (read-only)",
+  "runner_scripts": ["run-hourly-v6.sh.txt", "resume-hourly-v6.sh.txt"],
+  "configuration": {"build": "Release", "target_framework": "net10.0", "platform": "Linux", "consumer_rebuilds": 8, "warnings": 0, "errors": 0},
+  "initial_media_build": {"outcome": "failed", "reason": "project.assets.json was missing", "recovery": "targeted Media restore followed by Media and the two examples only"},
+  "suite_totals": {"passed": 2884, "failed": 0, "skipped": 0, "suites": 6},
+  "suites": {
+    "RPF.Core.Tests": {"passed": 34, "failed": 0, "skipped": 0},
+    "RPF.WindowsBase.Tests": {"passed": 716, "failed": 0, "skipped": 0},
+    "RPF.Presentation.Tests": {"passed": 1893, "failed": 0, "skipped": 0},
+    "RPF.Wpf.Skia.Tests": {"passed": 175, "failed": 0, "skipped": 0},
+    "RPF.Rendering.Skia.Tests": {"passed": 4, "failed": 0, "skipped": 0},
+    "RPF.Media.Tests": {"passed": 62, "failed": 0, "skipped": 0}
+  },
+  "examples": {
+    "ValueSerializer.Direct": {"exit_code": 0, "output": "12.5"},
+    "DateTimeSerialization": {"exit_code": 0, "output": "matching ISO timestamp: 2026-10-16T12:34:56.1234567Z"}
+  },
+  "runtime_pin": {"files": 1009, "restored": 1009, "before_hashes": "pinned-before.sha256", "after_check": "pinned-after-check.txt", "producer_copy_guard": "producer-copy-sha256.txt"},
+  "run_window_utc": {"start": "2026-10-16T19:53:59.616825790Z", "end": "2026-10-16T19:54:32.452738344Z"},
+  "provenance": {"git_head_at_run": "not captured", "root_invocation_provenance": "not captured"},
+  "scope_limits": ["net10.0 Linux consumer build and execution only", "No Windows or all-target-framework result claimed", "Product source was not frozen or claimed as entirely represented by these producer outputs", "No producer build performed by this documentation task"],
+  "next_existing_suite_or_example_eligible_utc": "2026-10-16T20:54:33Z"
+}
