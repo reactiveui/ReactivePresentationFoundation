@@ -22,7 +22,7 @@ BitmapSizeOptions rotated = BitmapSizeOptions.FromRotation(Rotation.Rotate90);
 | `FromWidthAndHeight(width, height)` | width | height | `false` | `Rotate0` |
 | `FromRotation(rotation)` | 0 | 0 | `true` | supplied rotation |
 
-Dimensions must be greater than zero. Invalid dimensions throw `ArgumentOutOfRangeException`; when both dimensions are invalid, width is checked first. Rotation accepts `Rotate0`, `Rotate90`, `Rotate180`, and `Rotate270`; other enum values throw `ArgumentException` with parameter name `rotation`. Rotation messages have neutral, French, and Turkish resources selected through `CurrentUICulture`.
+Dimensions must be greater than zero. Invalid dimensions throw `ArgumentOutOfRangeException`; when both dimensions are invalid, width is checked first. Rotation accepts `Rotate0`, `Rotate90`, `Rotate180`, and `Rotate270`; other enum values throw `ArgumentException` with parameter name `rotation`. Rotation messages have neutral and thirteen satellite resources selected through `CurrentUICulture`; see [converter localization](converter-localization.md) for expanded source coverage. The older native Windows capture covers French and Turkish only.
 
 These are options values. Constructing one does not decode, resize, rotate, or render an image. The factories do not combine a size and rotation, and this addition does not establish support for every WPF imaging consumer.
 
