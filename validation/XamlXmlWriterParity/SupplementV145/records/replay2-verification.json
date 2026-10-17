@@ -1,0 +1,15 @@
+{
+  "Pass": true,
+  "Rows": 16,
+  "Caller": {
+    "FullName": "XamlXmlWriterParity.GenericSupplementV145, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/records/replay2-runtime/XamlXmlWriterParity.GenericSupplementV145.dll",
+    "Sha256": "44a8480d33fb5bfaa0c64c3479ae4b559ca71261e90d886cc676c8960b55f4c1",
+    "Mvid": "013aaf57-556b-45e6-809e-d58a244ae035",
+    "FileVersion": "1.0.0.0",
+    "IsReference": false
+  },
+  "FullRuntimeGuards": true,
+  "ExactTenKeyErrorProjection": true,
+  "ManifestSha256": "73922736d5367318eb507f7e2213aca9b3f385ea9cbcafb602fe7f2202c964b8"
+}

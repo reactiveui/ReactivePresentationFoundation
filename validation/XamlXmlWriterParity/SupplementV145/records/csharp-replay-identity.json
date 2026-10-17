@@ -1,0 +1,109 @@
+{
+  "Caller": {
+    "FullName": "XamlXmlWriterParity.GenericSupplementV145, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/records/csharp-replay-runtime/XamlXmlWriterParity.GenericSupplementV145.dll",
+    "Sha256": "44a8480d33fb5bfaa0c64c3479ae4b559ca71261e90d886cc676c8960b55f4c1",
+    "Mvid": "013aaf57-556b-45e6-809e-d58a244ae035",
+    "FileVersion": "1.0.0.0",
+    "IsReference": false
+  },
+  "DebugDirectory": [
+    {
+      "Type": 2,
+      "Stamp": 2807104635,
+      "MajorVersion": 256,
+      "MinorVersion": 20557,
+      "CodeView": {
+        "Guid": "f045ba76-db01-47b2-b3c0-91f80a3a0043",
+        "Age": 1,
+        "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/obj/Debug/net10.0/XamlXmlWriterParity.GenericSupplementV145.pdb"
+      },
+      "Checksum": null
+    },
+    {
+      "Type": 19,
+      "Stamp": 0,
+      "MajorVersion": 1,
+      "MinorVersion": 0,
+      "CodeView": null,
+      "Checksum": {
+        "AlgorithmName": "SHA256",
+        "Value": "76ba45f001dbb247b3c091f80a3a00437b0451a7ff2b2a2be068309125d2a1fd"
+      }
+    },
+    {
+      "Type": 16,
+      "Stamp": 0,
+      "MajorVersion": 0,
+      "MinorVersion": 0,
+      "CodeView": null,
+      "Checksum": null
+    }
+  ],
+  "PdbId": "76ba45f001dbb247b3c091f80a3a00437b0451a7",
+  "Documents": [
+    {
+      "Name": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/Cases.cs",
+      "HashAlgorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+      "Hash": "c532928b7f0d02ca5f6b07fe9cb4a063ebaa25fe4affbe4ca0ad55663da38115"
+    },
+    {
+      "Name": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/Program.cs",
+      "HashAlgorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+      "Hash": "ee8a58e7f00c65e594884eef0c9574199eea9a69ceb532e3694a77e94729dd8f"
+    },
+    {
+      "Name": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/obj/Debug/net10.0/Caller.GlobalUsings.g.cs",
+      "HashAlgorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+      "Hash": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592"
+    },
+    {
+      "Name": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/obj/Debug/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "HashAlgorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+      "Hash": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb"
+    },
+    {
+      "Name": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/obj/Debug/net10.0/Caller.AssemblyInfo.cs",
+      "HashAlgorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+      "Hash": "cb393389229ccdddc0765d8fc0dd656da10b343c3886a80d3f1f103aea12d0c1"
+    }
+  ],
+  "Files": [
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/Caller.csproj",
+      "Sha256": "72f1f23255508e5fbb8cc434039974e8b2c152d93f664c05d72fb32ec052971c"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/Cases.cs",
+      "Sha256": "c532928b7f0d02ca5f6b07fe9cb4a063ebaa25fe4affbe4ca0ad55663da38115"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/obj/Caller.csproj.nuget.g.props",
+      "Sha256": "df7153afa1b5c180cda58157750664f514493912442f86f489f353daf3edef03"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/obj/Caller.csproj.nuget.g.targets",
+      "Sha256": "b14461e0cb1be3f77fcf9fe2fdd62889325ca92523d0f606980ed59eb5c4aa1c"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/Caller/Program.cs",
+      "Sha256": "ee8a58e7f00c65e594884eef0c9574199eea9a69ceb532e3694a77e94729dd8f"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/records/csharp-replay-runtime/XamlXmlWriterParity.GenericSupplementV145.deps.json",
+      "Sha256": "5ba6e6951825dc242150202d55676118889c61de430a9f819a0447c51455aa81"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/records/csharp-replay-runtime/XamlXmlWriterParity.GenericSupplementV145.dll",
+      "Sha256": "44a8480d33fb5bfaa0c64c3479ae4b559ca71261e90d886cc676c8960b55f4c1"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/records/csharp-replay-runtime/XamlXmlWriterParity.GenericSupplementV145.pdb",
+      "Sha256": "e0f65ae5f732dc1deb0649f5f93913224c95f956e475fec76e0a60615e07f1d0"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV145/records/csharp-replay-runtime/XamlXmlWriterParity.GenericSupplementV145.runtimeconfig.json",
+      "Sha256": "6e7448cd3f2386af6df221a8c23b82add7215de800d4f22388bc053c8df5b22a"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "Pass": true,
+  "Rows": 19,
+  "PreservedV145Rows": 16,
+  "OriginalCanonicalRows": 246,
+  "CombinedRows": 265,
+  "ReplacementFor": "SupplementV145",
+  "Caller": {
+    "FullName": "XamlXmlWriterParity.GenericSupplementV167, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV167/records/csharp-replay-runtime/XamlXmlWriterParity.GenericSupplementV167.dll",
+    "Sha256": "beee06fa48eddf8814f0d2375ef808a91179218a774e5072aa4ea861bc211cdb",
+    "Mvid": "c527c0f7-5d90-41a5-9ff9-19484d8df0f9",
+    "FileVersion": "1.0.0.0",
+    "IsReference": false
+  },
+  "FullRuntimeGuards": true,
+  "ExactTenKeyErrorProjection": true,
+  "ManifestSha256": "bb51a368c289694de141f28f3c8e1ca03b3e66be941e65c4567b4b723d5bedbf"
+}
