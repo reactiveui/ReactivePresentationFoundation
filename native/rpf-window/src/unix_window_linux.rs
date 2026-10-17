@@ -1,10 +1,10 @@
 //! One Linux OS dispatch thread satisfies winit's process-wide EventLoop limit.
 //! Public handles and managed queues remain on their original caller threads.
 use super::LocalWindow;
-#[path = "wayland_popup.rs"]
-mod wayland_popup;
 #[path = "wayland_clipboard.rs"]
 mod wayland_clipboard;
+#[path = "wayland_popup.rs"]
+mod wayland_popup;
 use crate::{
     events::{EventQueueRef, WindowEvent},
     popup::PopupConfiguration,
@@ -72,6 +72,7 @@ impl Handles {
 
 struct Snapshot {
     size: (usize, usize),
+    scale: f64,
     mouse: Option<(f32, f32)>,
     buttons: [bool; 3],
     open: bool,
@@ -169,7 +170,7 @@ enum Command {
     },
     WaylandPopupPoll {
         id: u64,
-        reply: SyncSender<Result<crate::WindowState, String>>,
+        reply: SyncSender<Result<(crate::WindowState, i32), String>>,
     },
     WaylandPopupActive {
         id: u64,
@@ -205,6 +206,7 @@ impl Owned {
     fn snapshot(&self) -> Snapshot {
         Snapshot {
             size: self.window.get_size(),
+            scale: self.window.scale_factor(),
             mouse: self.window.get_mouse_pos(MouseMode::Pass),
             buttons: [MouseButton::Left, MouseButton::Right, MouseButton::Middle]
                 .map(|button| self.window.get_mouse_down(button)),
@@ -582,7 +584,7 @@ pub(crate) fn configure_wayland_popup(
     })
 }
 
-pub(crate) fn poll_wayland_popup(id: u64) -> Result<crate::WindowState, String> {
+pub(crate) fn poll_wayland_popup(id: u64) -> Result<(crate::WindowState, i32), String> {
     request(|reply| Command::WaylandPopupPoll { id, reply })
 }
 
@@ -671,6 +673,7 @@ pub(crate) struct Window {
     id: u64,
     handles: Handles,
     size: (usize, usize),
+    scale: Option<f64>,
     mouse: Option<(f32, f32)>,
     buttons: [bool; 3],
     open: bool,
@@ -700,6 +703,7 @@ impl Window {
             id,
             handles,
             size: (width, height),
+            scale: None,
             mouse: None,
             buttons: [false; 3],
             open: true,
@@ -724,6 +728,7 @@ impl Window {
     }
     fn apply(&mut self, snapshot: Snapshot) {
         self.size = snapshot.size;
+        self.scale = Some(snapshot.scale);
         self.mouse = snapshot.mouse;
         self.buttons = snapshot.buttons;
         self.open = snapshot.open;
@@ -796,6 +801,10 @@ impl Window {
             }
         }
     }
+    pub(crate) fn scale_factor(&self) -> Option<f64> {
+        self.scale
+    }
+
     pub(crate) fn get_size(&self) -> (usize, usize) {
         self.size
     }

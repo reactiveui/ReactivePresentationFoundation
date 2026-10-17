@@ -178,7 +178,8 @@ pub unsafe extern "C" fn rpf_window_configure_popup(
     platform::configure(id, configuration)
 }
 
-/// Reads screen geometry only when the backend can provide absolute coordinates.
+/// Reads geometry. Version one requires absolute coordinates; version two also
+/// returns status 1 for local Wayland popup geometry from the latest poll.
 ///
 /// # Safety
 /// `output` must point to aligned writable storage for one WindowGeometry.
@@ -189,14 +190,29 @@ pub unsafe extern "C" fn rpf_window_geometry(
     size: u32,
     output: *mut WindowGeometry,
 ) -> i32 {
-    if version != 1 || size as usize != std::mem::size_of::<WindowGeometry>() {
+    if !(1..=2).contains(&version) || size as usize != std::mem::size_of::<WindowGeometry>() {
         return -2;
     }
-    if output.is_null() || !output.is_aligned() || super::rpf_window_is_main_thread() == 0 {
+    if output.is_null() || !output.is_aligned() {
         return -1;
     }
+    // The main-thread predicate is unconditionally 1 outside macOS.
+    #[cfg(target_os = "macos")]
+    if super::rpf_window_is_main_thread() == 0 {
+        return -1;
+    }
+    #[cfg(target_os = "linux")]
+    if version == 2
+        && let Some(value) = platform::local_geometry(id)
+    {
+        unsafe {
+            output.write(value);
+        }
+        return 1;
+    }
     match geometry(id) {
-        Ok(value) => {
+        Ok(mut value) => {
+            value.version = version;
             unsafe {
                 output.write(value);
             }
@@ -271,9 +287,61 @@ mod platform {
     struct WaylandPopup {
         owner: u64,
         pixels: Vec<u32>,
+        geometry: Option<WindowGeometry>,
     }
 
     thread_local! { static WAYLAND_POPUPS: RefCell<HashMap<u64, WaylandPopup>> = RefCell::new(HashMap::new()); }
+
+    pub(super) fn local_geometry(id: u64) -> Option<WindowGeometry> {
+        WAYLAND_POPUPS
+            .with(|popups| popups.borrow().get(&id).and_then(|popup| popup.geometry))
+            .or_else(|| {
+                WINDOWS.with(|windows| {
+                    let windows = windows.borrow();
+                    let window = &windows.get(&id)?.window;
+                    match (
+                        window.display_handle().ok()?.as_raw(),
+                        window.window_handle().ok()?.as_raw(),
+                    ) {
+                        (RawDisplayHandle::Wayland(_), RawWindowHandle::Wayland(_)) => {
+                            let scale = window.scale_factor()?;
+                            let (width, height) = window.get_size();
+                            Some(WindowGeometry {
+                                version: 2,
+                                reserved: 0,
+                                client_x: 0.0,
+                                client_y: 0.0,
+                                client_width: width as f64 / scale,
+                                client_height: height as f64 / scale,
+                                work_x: 0.0,
+                                work_y: 0.0,
+                                work_width: 0.0,
+                                work_height: 0.0,
+                                scale,
+                            })
+                        }
+                        _ => None,
+                    }
+                })
+            })
+    }
+
+    fn cache_geometry(popup: &mut WaylandPopup, state: WindowState, scale: i32) -> WindowState {
+        popup.geometry = Some(WindowGeometry {
+            version: 2,
+            reserved: 0,
+            client_x: 0.0,
+            client_y: 0.0,
+            client_width: f64::from(state.width) / f64::from(scale),
+            client_height: f64::from(state.height) / f64::from(scale),
+            work_x: 0.0,
+            work_y: 0.0,
+            work_width: 0.0,
+            work_height: 0.0,
+            scale: f64::from(scale),
+        });
+        state
+    }
 
     pub fn capability(id: u64) -> i32 {
         if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
@@ -560,6 +628,7 @@ mod platform {
                     WaylandPopup {
                         owner,
                         pixels: Vec::new(),
+                        geometry: None,
                     },
                 );
             });
@@ -588,6 +657,7 @@ mod platform {
                     WaylandPopup {
                         owner,
                         pixels: Vec::new(),
+                        geometry: None,
                     },
                 );
             });
@@ -596,6 +666,19 @@ mod platform {
 
         let (owner_display, owner_window) = handles(owner)?;
         let xlib = xlib::Xlib::open().map_err(|_| UNSUPPORTED)?;
+        create_x11(owner_display, owner_window, title, configuration, xlib)
+    }
+
+    // Own the loaded table for the entire popup lifetime. Keeping the native
+    // operations together also lets integration tests inject allocation failures
+    // while exercising the real X server and the unchanged cleanup paths.
+    fn create_x11(
+        owner_display: *mut xlib::Display,
+        owner_window: xlib::Window,
+        title: &str,
+        configuration: PopupConfiguration,
+        xlib: xlib::Xlib,
+    ) -> Result<u64, i32> {
         let display = unsafe { (xlib.XOpenDisplay)((xlib.XDisplayString)(owner_display)) };
         if display.is_null() {
             return Err(-1);
@@ -1112,14 +1195,24 @@ mod platform {
     pub fn poll(id: u64) -> Option<WindowState> {
         if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
             return Some(
-                crate::unix_window::poll_wayland_popup(id).unwrap_or(WindowState {
-                    width: 0,
-                    height: 0,
-                    mouse_x: -1.0,
-                    mouse_y: -1.0,
-                    left_button: 0,
-                    open: 0,
-                }),
+                crate::unix_window::poll_wayland_popup(id)
+                    .map(|(state, scale)| {
+                        WAYLAND_POPUPS.with(|popups| {
+                            cache_geometry(
+                                popups.borrow_mut().get_mut(&id).expect("registered popup"),
+                                state,
+                                scale,
+                            )
+                        })
+                    })
+                    .unwrap_or(WindowState {
+                        width: 0,
+                        height: 0,
+                        mouse_x: -1.0,
+                        mouse_y: -1.0,
+                        left_button: 0,
+                        open: 0,
+                    }),
             );
         }
         POPUPS.with(|popups| {
@@ -1236,6 +1329,478 @@ mod platform {
         use super::*;
         static DISPLAY_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        enum AllocationFailure {
+            Display,
+            Window,
+            GraphicsContext,
+            InputMethod,
+        }
+
+        struct AllocationProbe {
+            real: xlib::Xlib,
+            failure: Option<AllocationFailure>,
+            calls: Vec<&'static str>,
+            closed_displays: Vec<*mut xlib::Display>,
+            destroyed_windows: Vec<xlib::Window>,
+        }
+
+        thread_local! {
+            static ALLOCATION_PROBE: std::cell::RefCell<Option<AllocationProbe>> = const {
+                std::cell::RefCell::new(None)
+            };
+        }
+
+        impl AllocationProbe {
+            fn fails(&mut self, failure: AllocationFailure, call: &'static str) -> bool {
+                self.calls.push(call);
+                if self.failure == Some(failure) {
+                    self.failure = None;
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+
+        struct AllocationProbeGuard;
+
+        impl Drop for AllocationProbeGuard {
+            fn drop(&mut self) {
+                ALLOCATION_PROBE.with(|probe| *probe.borrow_mut() = None);
+            }
+        }
+
+        unsafe extern "C" fn probe_open_display(
+            name: *const std::os::raw::c_char,
+        ) -> *mut xlib::Display {
+            ALLOCATION_PROBE.with(|probe| {
+                let mut probe = probe.borrow_mut();
+                let probe = probe.as_mut().unwrap();
+                if probe.fails(AllocationFailure::Display, "open display") {
+                    ptr::null_mut()
+                } else {
+                    unsafe { (probe.real.XOpenDisplay)(name) }
+                }
+            })
+        }
+
+        unsafe extern "C" fn probe_create_window(
+            display: *mut xlib::Display,
+            parent: xlib::Window,
+            x: i32,
+            y: i32,
+            width: u32,
+            height: u32,
+            border: u32,
+            depth: i32,
+            class: u32,
+            visual: *mut xlib::Visual,
+            mask: std::os::raw::c_ulong,
+            attributes: *mut xlib::XSetWindowAttributes,
+        ) -> xlib::Window {
+            ALLOCATION_PROBE.with(|probe| {
+                let mut probe = probe.borrow_mut();
+                let probe = probe.as_mut().unwrap();
+                if probe.fails(AllocationFailure::Window, "create window") {
+                    0
+                } else {
+                    unsafe {
+                        (probe.real.XCreateWindow)(
+                            display, parent, x, y, width, height, border, depth, class, visual,
+                            mask, attributes,
+                        )
+                    }
+                }
+            })
+        }
+
+        unsafe extern "C" fn probe_create_gc(
+            display: *mut xlib::Display,
+            drawable: xlib::Drawable,
+            mask: std::os::raw::c_ulong,
+            values: *mut xlib::XGCValues,
+        ) -> xlib::GC {
+            ALLOCATION_PROBE.with(|probe| {
+                let mut probe = probe.borrow_mut();
+                let probe = probe.as_mut().unwrap();
+                if probe.fails(AllocationFailure::GraphicsContext, "create gc") {
+                    ptr::null_mut()
+                } else {
+                    unsafe { (probe.real.XCreateGC)(display, drawable, mask, values) }
+                }
+            })
+        }
+
+        unsafe extern "C" fn probe_open_im(
+            display: *mut xlib::Display,
+            database: xlib::XrmDatabase,
+            name: *mut std::os::raw::c_char,
+            class: *mut std::os::raw::c_char,
+        ) -> xlib::XIM {
+            ALLOCATION_PROBE.with(|probe| {
+                let mut probe = probe.borrow_mut();
+                let probe = probe.as_mut().unwrap();
+                if probe.fails(AllocationFailure::InputMethod, "open im") {
+                    ptr::null_mut()
+                } else {
+                    unsafe { (probe.real.XOpenIM)(display, database, name, class) }
+                }
+            })
+        }
+
+        unsafe extern "C" fn probe_free_gc(display: *mut xlib::Display, gc: xlib::GC) -> i32 {
+            ALLOCATION_PROBE.with(|probe| {
+                let mut probe = probe.borrow_mut();
+                let probe = probe.as_mut().unwrap();
+                probe.calls.push("free gc");
+                unsafe { (probe.real.XFreeGC)(display, gc) }
+            })
+        }
+
+        unsafe extern "C" fn probe_destroy_window(
+            display: *mut xlib::Display,
+            window: xlib::Window,
+        ) -> i32 {
+            ALLOCATION_PROBE.with(|probe| {
+                let mut probe = probe.borrow_mut();
+                let probe = probe.as_mut().unwrap();
+                probe.calls.push("destroy window");
+                probe.destroyed_windows.push(window);
+                unsafe { (probe.real.XDestroyWindow)(display, window) }
+            })
+        }
+
+        unsafe extern "C" fn probe_close_display(display: *mut xlib::Display) -> i32 {
+            ALLOCATION_PROBE.with(|probe| {
+                let mut probe = probe.borrow_mut();
+                let probe = probe.as_mut().unwrap();
+                probe.calls.push("close display");
+                probe.closed_displays.push(display);
+                unsafe { (probe.real.XCloseDisplay)(display) }
+            })
+        }
+
+        fn allocation_probe(
+            failure: Option<AllocationFailure>,
+        ) -> (xlib::Xlib, AllocationProbeGuard) {
+            let mut xlib = xlib::Xlib::open().expect("Xlib");
+            ALLOCATION_PROBE.with(|probe| {
+                assert!(probe.borrow().is_none());
+                *probe.borrow_mut() = Some(AllocationProbe {
+                    real: xlib::Xlib::open().expect("real Xlib cleanup table"),
+                    failure,
+                    calls: Vec::new(),
+                    closed_displays: Vec::new(),
+                    destroyed_windows: Vec::new(),
+                });
+            });
+            xlib.XOpenDisplay = probe_open_display;
+            xlib.XCreateWindow = probe_create_window;
+            xlib.XCreateGC = probe_create_gc;
+            xlib.XOpenIM = probe_open_im;
+            xlib.XFreeGC = probe_free_gc;
+            xlib.XDestroyWindow = probe_destroy_window;
+            xlib.XCloseDisplay = probe_close_display;
+            (xlib, AllocationProbeGuard)
+        }
+
+        struct ResourceManagerGuard<'a> {
+            xlib: &'a xlib::Xlib,
+            display: *mut xlib::Display,
+            root: xlib::Window,
+            atom: xlib::Atom,
+            saved: Option<Vec<u8>>,
+        }
+
+        impl Drop for ResourceManagerGuard<'_> {
+            fn drop(&mut self) {
+                unsafe {
+                    if let Some(saved) = &self.saved {
+                        (self.xlib.XChangeProperty)(
+                            self.display,
+                            self.root,
+                            self.atom,
+                            xlib::XA_STRING,
+                            8,
+                            xlib::PropModeReplace,
+                            saved.as_ptr(),
+                            saved.len() as i32,
+                        );
+                    } else {
+                        (self.xlib.XDeleteProperty)(self.display, self.root, self.atom);
+                    }
+                    (self.xlib.XSync)(self.display, xlib::False);
+                }
+            }
+        }
+
+        fn set_test_dpi<'a>(
+            xlib: &'a xlib::Xlib,
+            display: *mut xlib::Display,
+        ) -> ResourceManagerGuard<'a> {
+            let root = unsafe { (xlib.XDefaultRootWindow)(display) };
+            let atom =
+                unsafe { (xlib.XInternAtom)(display, c"RESOURCE_MANAGER".as_ptr(), xlib::False) };
+            let mut actual_type = 0;
+            let mut format = 0;
+            let mut count = 0;
+            let mut remaining = 0;
+            let mut data = ptr::null_mut();
+            assert_eq!(
+                unsafe {
+                    (xlib.XGetWindowProperty)(
+                        display,
+                        root,
+                        atom,
+                        0,
+                        1_048_576,
+                        xlib::False,
+                        xlib::AnyPropertyType as std::os::raw::c_ulong,
+                        &mut actual_type,
+                        &mut format,
+                        &mut count,
+                        &mut remaining,
+                        &mut data,
+                    )
+                },
+                0
+            );
+            assert_eq!(remaining, 0);
+            let saved = if actual_type == 0 {
+                None
+            } else {
+                assert_eq!(actual_type, xlib::XA_STRING);
+                assert_eq!(format, 8);
+                Some(if count == 0 {
+                    Vec::new()
+                } else {
+                    unsafe { std::slice::from_raw_parts(data, count as usize) }.to_vec()
+                })
+            };
+            if !data.is_null() {
+                unsafe {
+                    (xlib.XFree)(data.cast());
+                }
+            }
+            let guard = ResourceManagerGuard {
+                xlib,
+                display,
+                root,
+                atom,
+                saved,
+            };
+            let resources = b"Xft.dpi: 192\n";
+            unsafe {
+                (xlib.XChangeProperty)(
+                    display,
+                    root,
+                    atom,
+                    xlib::XA_STRING,
+                    8,
+                    xlib::PropModeReplace,
+                    resources.as_ptr(),
+                    resources.len() as i32,
+                );
+                (xlib.XSync)(display, xlib::False);
+            }
+            guard
+        }
+
+        #[test]
+        fn x11_popup_allocation_failures_release_only_popup_resources() {
+            if std::env::var("RPF_NATIVE_POPUP_INTEGRATION").as_deref() != Ok("1") {
+                return;
+            }
+            let _lock = DISPLAY_TEST_LOCK.lock().expect("display test lock");
+            let title = b"allocation failure owner";
+            let owner =
+                unsafe { crate::rpf_window_create(title.as_ptr(), title.len() as u32, 320, 240) };
+            assert_ne!(owner, 0);
+            let (owner_display, owner_window) = regular_handles(owner).expect("real X11 owner");
+            let configuration = PopupConfiguration {
+                version: 1,
+                activate: 1,
+                x: 20.0,
+                y: 20.0,
+                width: 100.0,
+                height: 50.0,
+                reserved: 0,
+            };
+            let cases: &[(Option<AllocationFailure>, &str, i32, &[&str])] = &[
+                (
+                    Some(AllocationFailure::Display),
+                    "popup",
+                    -1,
+                    &["open display"],
+                ),
+                (
+                    Some(AllocationFailure::Window),
+                    "popup",
+                    -1,
+                    &["open display", "create window", "close display"],
+                ),
+                (
+                    Some(AllocationFailure::GraphicsContext),
+                    "popup",
+                    -1,
+                    &[
+                        "open display",
+                        "create window",
+                        "create gc",
+                        "destroy window",
+                        "close display",
+                    ],
+                ),
+                (
+                    Some(AllocationFailure::InputMethod),
+                    "popup",
+                    UNSUPPORTED,
+                    &[
+                        "open display",
+                        "create window",
+                        "create gc",
+                        "open im",
+                        "free gc",
+                        "destroy window",
+                        "close display",
+                    ],
+                ),
+                (
+                    None,
+                    "invalid\0title",
+                    -1,
+                    &[
+                        "open display",
+                        "create window",
+                        "create gc",
+                        "free gc",
+                        "destroy window",
+                        "close display",
+                    ],
+                ),
+            ];
+            for &(failure, title, status, expected_calls) in cases {
+                let (xlib, _probe) = allocation_probe(failure);
+                assert_eq!(
+                    create_x11(owner_display, owner_window, title, configuration, xlib),
+                    Err(status),
+                    "{failure:?}",
+                );
+                ALLOCATION_PROBE.with(|probe| {
+                    let probe = probe.borrow();
+                    let probe = probe.as_ref().unwrap();
+                    assert_eq!(probe.failure, None, "one-shot failure must be reached");
+                    assert_eq!(probe.calls, expected_calls, "{failure:?}");
+                    assert!(!probe.closed_displays.contains(&owner_display));
+                    assert!(!probe.destroyed_windows.contains(&owner_window));
+                });
+                // Poll and query through the real owner connection after cleanup.
+                let mut state: WindowState = unsafe { std::mem::zeroed() };
+                assert_eq!(unsafe { crate::rpf_window_poll(owner, &mut state) }, 0);
+                assert_eq!(state.open, 1);
+                assert!(geometry(owner).is_ok());
+            }
+            // A packet accepted at ABI scale 1 can fail after reading the real
+            // server's Xft DPI. No synthetic scale or invalid floating point input.
+            let xlib = xlib::Xlib::open().expect("Xlib resource manager");
+            let resources = set_test_dpi(&xlib, owner_display);
+            let oversized = PopupConfiguration {
+                width: 5000.0,
+                ..configuration
+            };
+            assert!(validate(oversized, 1.0).is_ok());
+            let (table, probe) = allocation_probe(None);
+            assert_eq!(
+                create_x11(
+                    owner_display,
+                    owner_window,
+                    "scaled popup",
+                    oversized,
+                    table
+                ),
+                Err(-1)
+            );
+            ALLOCATION_PROBE.with(|probe| {
+                let probe = probe.borrow();
+                let probe = probe.as_ref().unwrap();
+                assert_eq!(probe.calls, ["open display", "close display"]);
+                assert!(!probe.closed_displays.contains(&owner_display));
+                assert!(probe.destroyed_windows.is_empty());
+            });
+            drop(probe);
+            drop(resources);
+            let mut state: WindowState = unsafe { std::mem::zeroed() };
+            assert_eq!(unsafe { crate::rpf_window_poll(owner, &mut state) }, 0);
+            assert_eq!(state.open, 1);
+            assert!(geometry(owner).is_ok());
+            assert_eq!(crate::rpf_window_close(owner), 0);
+        }
+
+        #[test]
+        fn local_geometry_tracks_polled_scale_without_advertising_screen_coordinates() {
+            let id = u64::MAX - 1;
+            assert!(local_geometry(id).is_none());
+            WAYLAND_POPUPS.with(|popups| {
+                popups.borrow_mut().insert(
+                    id,
+                    WaylandPopup {
+                        owner: 0,
+                        pixels: Vec::new(),
+                        geometry: None,
+                    },
+                );
+            });
+            assert!(local_geometry(id).is_none());
+            for scale in [2, 3, 1] {
+                let state = WindowState {
+                    width: 100 * scale as u32,
+                    height: 40 * scale as u32,
+                    mouse_x: 20.0 * scale as f32,
+                    mouse_y: 10.0 * scale as f32,
+                    left_button: 1,
+                    open: 1,
+                };
+                let state = WAYLAND_POPUPS.with(|popups| {
+                    cache_geometry(popups.borrow_mut().get_mut(&id).unwrap(), state, scale)
+                });
+                let mut packet = local_geometry(id).unwrap();
+                assert_eq!(packet.scale, f64::from(scale));
+                assert_eq!((packet.client_width, packet.client_height), (100.0, 40.0));
+                assert_eq!(f64::from(state.mouse_x) / packet.scale, 20.0);
+                assert_eq!(f64::from(state.mouse_y) / packet.scale, 10.0);
+                assert_eq!((state.left_button, state.open), (1, 1));
+                assert_eq!(
+                    unsafe { super::super::rpf_window_geometry(id, 1, 80, &mut packet) },
+                    UNSUPPORTED
+                );
+                assert_eq!(
+                    unsafe { super::super::rpf_window_geometry(id, 2, 80, &mut packet) },
+                    1
+                );
+                assert_eq!(packet.version, 2);
+                assert_eq!(
+                    (
+                        packet.client_x,
+                        packet.client_y,
+                        packet.work_width,
+                        packet.work_height
+                    ),
+                    (0.0, 0.0, 0.0, 0.0)
+                );
+            }
+            WAYLAND_POPUPS.with(|popups| popups.borrow_mut().remove(&id));
+            let mut packet: WindowGeometry = unsafe { std::mem::zeroed() };
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(id, 2, 80, &mut packet) },
+                -1
+            );
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(id, 3, 80, &mut packet) },
+                -2
+            );
+        }
+
         unsafe fn send_key(
             xlib: &xlib::Xlib,
             display: *mut xlib::Display,
@@ -1302,6 +1867,120 @@ mod platform {
                 2,
                 "the opt-in test requires pure Wayland"
             );
+            let mut owner_geometry: WindowGeometry = unsafe { std::mem::zeroed() };
+            assert!(local_geometry(owner).is_none());
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(owner, 2, 80, &mut owner_geometry) },
+                UNSUPPORTED
+            );
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(owner, 2, 80, ptr::null_mut()) },
+                -1
+            );
+            let mut owner_state: WindowState = unsafe { std::mem::zeroed() };
+            assert_eq!(
+                unsafe { crate::rpf_window_poll(owner, &mut owner_state) },
+                0
+            );
+            let expected_scale = std::env::var("RPF_NATIVE_WAYLAND_EXPECTED_SCALE")
+                .ok()
+                .map(|expected| expected.parse::<f64>().expect("expected scale"));
+            // A Wayland toplevel is mapped by its first buffer commit. Its
+            // initial scale can remain 1 until the compositor sends output
+            // enter/configure events, so present and pump before checking the
+            // configured output scale or creating an owned popup.
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            loop {
+                let owner_frame =
+                    vec![0x0017_2532; owner_state.width as usize * owner_state.height as usize];
+                assert_eq!(
+                    unsafe {
+                        crate::rpf_window_present(
+                            owner,
+                            owner_frame.as_ptr(),
+                            owner_frame.len() as u64,
+                            owner_state.width,
+                            owner_state.height,
+                        )
+                    },
+                    0
+                );
+                assert_eq!(
+                    unsafe { crate::rpf_window_poll(owner, &mut owner_state) },
+                    0
+                );
+                assert_eq!(owner_state.open, 1);
+                assert_eq!(
+                    unsafe { super::super::rpf_window_geometry(owner, 2, 80, &mut owner_geometry) },
+                    1
+                );
+                if expected_scale.is_none_or(|expected| owner_geometry.scale == expected) {
+                    break;
+                }
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "mapped owner did not reach expected scale {:?}; last scale {}",
+                    expected_scale,
+                    owner_geometry.scale
+                );
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(owner, 1, 80, &mut owner_geometry) },
+                UNSUPPORTED
+            );
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(owner, 2, 80, &mut owner_geometry) },
+                1
+            );
+            assert_eq!(owner_geometry.version, 2);
+            assert_eq!(crate::rpf_window_is_main_thread(), 1);
+            std::thread::spawn(move || {
+                // Linux permits native calls on each thread, but window
+                // identities belong to the thread that created them.
+                assert_eq!(crate::rpf_window_is_main_thread(), 1);
+                let mut output = owner_geometry;
+                assert_eq!(
+                    unsafe { super::super::rpf_window_geometry(owner, 2, 80, &mut output) },
+                    -1
+                );
+                assert_eq!(output.version, owner_geometry.version);
+                assert_eq!(output.reserved, owner_geometry.reserved);
+                assert_eq!(output.client_x, owner_geometry.client_x);
+                assert_eq!(output.client_y, owner_geometry.client_y);
+                assert_eq!(output.client_width, owner_geometry.client_width);
+                assert_eq!(output.client_height, owner_geometry.client_height);
+                assert_eq!(output.work_x, owner_geometry.work_x);
+                assert_eq!(output.work_y, owner_geometry.work_y);
+                assert_eq!(output.work_width, owner_geometry.work_width);
+                assert_eq!(output.work_height, owner_geometry.work_height);
+                assert_eq!(output.scale, owner_geometry.scale);
+            })
+            .join()
+            .expect("geometry worker");
+            assert!(owner_geometry.scale > 0.0);
+            if let Some(expected) = expected_scale {
+                assert_eq!(owner_geometry.scale, expected);
+            }
+            assert_eq!(
+                owner_geometry.client_width,
+                f64::from(owner_state.width) / owner_geometry.scale
+            );
+            assert_eq!(
+                owner_geometry.client_height,
+                f64::from(owner_state.height) / owner_geometry.scale
+            );
+            assert_eq!(
+                (
+                    owner_geometry.client_x,
+                    owner_geometry.client_y,
+                    owner_geometry.work_x,
+                    owner_geometry.work_y,
+                    owner_geometry.work_width,
+                    owner_geometry.work_height
+                ),
+                (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+            );
             let packet = PopupConfiguration {
                 version: 1,
                 activate: 0,
@@ -1312,10 +1991,40 @@ mod platform {
                 reserved: 0,
             };
             let id = create(owner, "Wayland popup", packet).expect("xdg_popup creation");
+            let activating_packet = PopupConfiguration {
+                activate: 1,
+                ..packet
+            };
+            assert_eq!(
+                create(
+                    owner,
+                    "Unsupported activated Wayland popup",
+                    activating_packet
+                ),
+                Err(UNSUPPORTED)
+            );
+            assert_eq!(
+                create(
+                    id,
+                    "Unsupported activated nested Wayland popup",
+                    activating_packet
+                ),
+                Err(UNSUPPORTED)
+            );
+            assert_eq!(
+                unsafe { crate::rpf_window_poll(owner, &mut owner_state) },
+                0
+            );
+            assert_eq!(owner_state.open, 1);
             assert!(matches!(geometry(id), Err(UNSUPPORTED)));
             assert_eq!(active(id), Some(true));
             let state = poll(id).expect("Wayland popup state");
-            assert_eq!((state.width, state.height, state.open), (64, 32, 1));
+            let metrics = local_geometry(id).expect("polled popup geometry");
+            assert_eq!(
+                (metrics.client_width, metrics.client_height, state.open),
+                (64.0, 32.0, 1)
+            );
+            assert_eq!(f64::from(state.width), 64.0 * metrics.scale);
             let frame = vec![0x0043_b5cc; state.width as usize * state.height as usize];
             assert_eq!(present(id, &frame, state.width, state.height), Some(0));
 
@@ -1518,6 +2227,22 @@ mod platform {
                 unsafe { crate::rpf_window_create(title.as_ptr(), title.len() as u32, 320, 240) };
             assert_ne!(owner, 0);
             let (display, window) = regular_handles(owner).expect("X11 owner");
+            assert!(local_geometry(owner).is_none());
+            let expected_geometry = geometry(owner).expect("absolute X11 owner geometry");
+            let mut owner_geometry: WindowGeometry = unsafe { std::mem::zeroed() };
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(owner, 2, 80, &mut owner_geometry) },
+                0
+            );
+            assert_eq!(owner_geometry.version, 2);
+            assert_eq!(owner_geometry.client_x, expected_geometry.client_x);
+            assert_eq!(owner_geometry.client_y, expected_geometry.client_y);
+            assert_eq!(owner_geometry.client_width, expected_geometry.client_width);
+            assert_eq!(
+                owner_geometry.client_height,
+                expected_geometry.client_height
+            );
+            assert_eq!(owner_geometry.scale, expected_geometry.scale);
             let xlib = xlib::Xlib::open().expect("Xlib");
             unsafe {
                 (xlib.XSetInputFocus)(display, window, xlib::RevertToParent, xlib::CurrentTime);
@@ -1534,6 +2259,17 @@ mod platform {
             };
             let id = create(owner, "popup", packet).expect("popup creation");
             let current = geometry(id).expect("popup geometry");
+            let mut version_two = current;
+            assert_eq!(
+                unsafe { super::super::rpf_window_geometry(id, 2, 80, &mut version_two) },
+                0
+            );
+            assert_eq!(version_two.version, 2);
+            assert_eq!(version_two.scale, current.scale);
+            assert_eq!(
+                (version_two.client_x, version_two.client_y),
+                (current.client_x, current.client_y)
+            );
             let expected = validate(packet, current.scale).expect("scaled rectangle");
             assert_eq!(
                 (current.client_x * current.scale).round() as i32,
@@ -1762,6 +2498,21 @@ mod tests {
             unsafe { rpf_window_geometry(u64::MAX, 1, 80, std::ptr::null_mut()) },
             -1
         );
+        #[repr(align(8))]
+        struct AlignedGeometryBytes([u8; std::mem::size_of::<WindowGeometry>() + 1]);
+        let mut storage = AlignedGeometryBytes([0xa5; std::mem::size_of::<WindowGeometry>() + 1]);
+        let original = storage.0;
+        let alignment = std::mem::align_of::<WindowGeometry>();
+        let base = storage.0.as_mut_ptr();
+        assert_eq!(base as usize % alignment, 0);
+        let misaligned_output = base.wrapping_add(1).cast::<WindowGeometry>();
+        assert!(!misaligned_output.is_null());
+        assert_ne!(misaligned_output as usize % alignment, 0);
+        assert_eq!(
+            unsafe { rpf_window_geometry(u64::MAX, 1, 80, misaligned_output) },
+            -1
+        );
+        assert_eq!(storage.0, original);
         assert_eq!(
             unsafe { rpf_window_configure_popup(u64::MAX, 1, 48, std::ptr::null()) },
             -1

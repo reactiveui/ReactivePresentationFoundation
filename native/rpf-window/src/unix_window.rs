@@ -13,8 +13,8 @@ use crate::{
 pub(crate) use LocalWindow as Window;
 #[cfg(target_os = "linux")]
 pub(crate) use linux_worker::{
-    Window, active_wayland_popup, close_wayland_popup, close_wayland_popup_owner,
-    clear_wayland_clipboard, configure_wayland_popup, create_nested_wayland_popup,
+    Window, active_wayland_popup, clear_wayland_clipboard, close_wayland_popup,
+    close_wayland_popup_owner, configure_wayland_popup, create_nested_wayland_popup,
     create_wayland_popup, get_wayland_clipboard, next_wayland_popup_event, poll_wayland_popup,
     present_wayland_popup, set_wayland_clipboard,
 };
@@ -591,6 +591,11 @@ impl LocalWindow {
         rendering.size = (width as u32, height as u32);
         (rendering.present(), pixels)
     }
+    #[cfg(target_os = "linux")]
+    pub(crate) fn scale_factor(&self) -> f64 {
+        self.native.scale_factor()
+    }
+
     pub(crate) fn get_size(&self) -> (usize, usize) {
         let size = self.native.inner_size();
         (size.width as usize, size.height as usize)

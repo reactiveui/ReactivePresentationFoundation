@@ -39,6 +39,9 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>The native screen geometry packet size in bytes.</summary>
     private const uint GeometryPacketSize = 80;
 
+    /// <summary>The native geometry version supporting local client scale.</summary>
+    private const uint LocalGeometryVersion = 2;
+
     /// <summary>The ordered keyboard packet category.</summary>
     private const uint KeyboardCategory = 1;
 
@@ -325,6 +328,14 @@ public sealed class RustWpfWindow : IPopupWindowHost
     internal static bool SupportsTransientPointerRouting(bool hasScreenGeometry, PopupCoordinateSpace coordinateSpace) =>
         hasScreenGeometry || coordinateSpace == PopupCoordinateSpace.OwnerClient;
 
+    /// <summary>Uses native local scale without claiming absolute screen coordinates.</summary>
+    /// <param name="status">Zero for screen geometry, one for local geometry, or a negative failure.</param>
+    /// <param name="nativeScale">The scale of the sampled framebuffer.</param>
+    /// <param name="previousScale">The scale retained when geometry is unavailable.</param>
+    /// <returns>The absolute geometry capability and current pixel scale.</returns>
+    internal static (bool HasScreenGeometry, double Scale) ResolveClientScale(int status, double nativeScale, double previousScale) =>
+        (status == 0, status is 0 or 1 ? nativeScale : previousScale);
+
     /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
     /// <param name="handle">The native handle detached from this host before cleanup.</param>
     private static void CloseNativeWindow(ulong handle)
@@ -419,15 +430,8 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <param name="state">The sampled native client dimensions.</param>
     private void RefreshClientGeometry(NativeWindowState state)
     {
-        _hasScreenGeometry = NativeMethods.GetGeometry(_handle, 1, GeometryPacketSize, out var geometry) == 0;
-        if (_hasScreenGeometry)
-        {
-            _scale = geometry.Scale;
-        }
-        else if (CoordinateSpace == PopupCoordinateSpace.OwnerClient && _window.Owner?.NativeHost is RustWpfWindow owner)
-        {
-            _scale = owner._scale;
-        }
+        var status = NativeMethods.GetGeometry(_handle, LocalGeometryVersion, GeometryPacketSize, out var geometry);
+        (_hasScreenGeometry, _scale) = ResolveClientScale(status, geometry.Scale, _scale);
 
         _window.SetClientSize(new(state.Width / _scale, state.Height / _scale));
     }

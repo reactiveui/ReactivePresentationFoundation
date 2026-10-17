@@ -8,6 +8,7 @@ Start with the workflow you need. These guides separate application setup from t
 | --- | --- |
 | [Get started and migrate](getting-started.md) | Prerequisites, local/artifact package feeds, exact SDK versions, SDK-only app/control-library migration and binary limits |
 | [Platforms and targeting](platforms-and-targeting.md) | Native Windows/Portable rules, target OS, six desktop RIDs, .NET 8–11 and safe multi-TFM examples |
+| [Linux popup scaling and local geometry](../wayland-popup-scaling.md) | Wayland local geometry, poll-scale epochs, nested popup lifetime, and bounded Linux validation |
 | [Build and publish](build-and-publish.md) | Running, per-RID publishing, framework-dependent/self-contained output and symbols |
 | [SDK and packages](sdk-and-packages.md) | Public SDK options, automatic dependency graph, central versions and vendor replacements |
 | [Controls and XAML](controls-and-xaml.md) | Layout, controls, events, runtime bindings, collections, resources, styles and templates |

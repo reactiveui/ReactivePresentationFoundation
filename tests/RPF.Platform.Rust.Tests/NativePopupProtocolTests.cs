@@ -9,6 +9,9 @@ public sealed class NativePopupProtocolTests
     /// <summary>The version rejected by the version-one popup ABI.</summary>
     private const uint IncompatibleVersion = 2;
 
+    /// <summary>The version rejected by the version-two geometry ABI.</summary>
+    private const uint IncompatibleGeometryVersion = 3;
+
     /// <summary>The native packet incompatibility result.</summary>
     private const int IncompatiblePacket = -2;
 
@@ -19,7 +22,7 @@ public sealed class NativePopupProtocolTests
     {
         const uint PacketSize = 80;
         await Assert.That(Unsafe.SizeOf<NativeWindowGeometry>()).IsEqualTo((int)PacketSize);
-        await Assert.That(NativeMethods.GetGeometry(ulong.MaxValue, IncompatibleVersion, PacketSize, out _)).IsEqualTo(IncompatiblePacket);
+        await Assert.That(NativeMethods.GetGeometry(ulong.MaxValue, IncompatibleGeometryVersion, PacketSize, out _)).IsEqualTo(IncompatiblePacket);
         await Assert.That(NativeMethods.GetGeometry(ulong.MaxValue, 1, PacketSize - 1, out _)).IsEqualTo(IncompatiblePacket);
         await Assert.That(NativeMethods.GetGeometry(ulong.MaxValue, 1, PacketSize, out _)).IsEqualTo(-1);
         await Assert.That(NativeMethods.SupportsPopup(ulong.MaxValue)).IsEqualTo(-1);

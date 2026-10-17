@@ -1,0 +1,12 @@
+[package]
+name = "rpf-wayland-controlled-compositor-v1519"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+wayland-sys = { version = "=0.31.11", features = ["server", "dlopen"] }
+wayland-client = { version = "=0.31.15", features = ["system"] }
+wayland-protocols = { version = "=0.32.13", features = ["client"] }

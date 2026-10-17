@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [Linux popup scaling and local geometry guide](docs/wayland-popup-scaling.md) describes the bounded native geometry contract, its Linux validation, and remaining platform limits.
+
 The latest [03:13 UTC hourly producer/consumer receipt](docs/validation/hourly-regression-2026-10-17-0313/report.md) records 2,884 passing Linux .NET 10 tests and two successful samples against 1,021 pinned files, with source/input and producer/copy hash guards for the enum, CSV and official Extensions composition. Focused declaration/behavior receipts retain their separate scope.
 
 The optional [Linux D-Bus transport](docs/linux-dbus.md) supports session, system, and explicit-address connections for applications and headless libraries through `RPFEnableLinuxDbus=true`. See the [SDK options](docs/consumer/sdk-and-packages.md) and [console sample](samples/LinuxDbusProbe/README.md). This transport is a foundation for future AT-SPI2 integration; it does not expose an accessibility tree.

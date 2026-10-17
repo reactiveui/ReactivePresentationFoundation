@@ -85,11 +85,70 @@ struct Popup {
     mouse: (f32, f32),
     buttons: [bool; 3],
     wheel: (f64, f64),
-    input: InputQueue,
+    input: PopupInput,
     pixels: Vec<u32>,
     creation_order: u64,
     configured: bool,
     open: bool,
+}
+
+impl Popup {
+    fn update_buffer_dimensions(&mut self) {
+        let width = self.surface_width.saturating_mul(self.scale as u32);
+        let height = self.surface_height.saturating_mul(self.scale as u32);
+        if (self.width, self.height) != (width, height) {
+            self.width = width;
+            self.height = height;
+            self.buffer = None;
+            self.pixels.clear();
+        }
+    }
+}
+
+// Wayland positions are surface-local logical coordinates. Keep them that way
+// until export: callbacks can span several scale epochs before or during a
+// managed drain. Only poll advances the export scale, together with the client
+// geometry snapshot used by that drain. Compositor/buffer scale stays independent.
+struct PopupInput {
+    queue: InputQueue,
+    sampled_scale: i32,
+}
+
+impl PopupInput {
+    fn new(scale: i32) -> Self {
+        Self {
+            queue: InputQueue::default(),
+            sampled_scale: scale,
+        }
+    }
+
+    fn sample_scale(&mut self, scale: i32) {
+        self.sampled_scale = scale;
+    }
+
+    fn position(&self, position: (f32, f32)) -> (f32, f32) {
+        (
+            position.0 * self.sampled_scale as f32,
+            position.1 * self.sampled_scale as f32,
+        )
+    }
+
+    fn push(&mut self, packet: WindowEvent) {
+        self.queue.push(packet);
+    }
+
+    fn next(&mut self, category: u32) -> Result<Option<WindowEvent>, i32> {
+        self.queue.next(category).map(|packet| {
+            packet.map(|mut packet| {
+                // Leave is a sentinel, not a position; wheel deltas are independent
+                // of the coordinate units and must not be scaled.
+                if packet.category == 3 || (packet.category == 2 && packet.kind != 6) {
+                    (packet.x, packet.y) = self.position((packet.x, packet.y));
+                }
+                packet
+            })
+        })
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -108,6 +167,7 @@ struct RecreateRecord {
     width: u32,
     height: u32,
     scale: i32,
+    sampled_input_scale: i32,
     creation_order: u64,
 }
 
@@ -299,7 +359,7 @@ impl Manager {
                 mouse: (-1.0, -1.0),
                 buttons: [false; 3],
                 wheel: (0.0, 0.0),
-                input: InputQueue::default(),
+                input: PopupInput::new(scale),
                 pixels: Vec::new(),
                 creation_order,
                 configured: false,
@@ -339,9 +399,7 @@ impl Manager {
                 if popup.scale != scale {
                     popup.scale = scale;
                     popup.surface.wl_surface().set_buffer_scale(scale);
-                    popup.width = popup.surface_width.saturating_mul(scale as u32);
-                    popup.height = popup.surface_height.saturating_mul(scale as u32);
-                    popup.buffer = None;
+                    popup.update_buffer_dimensions();
                 }
             }
         }
@@ -408,6 +466,7 @@ impl Manager {
                 width: popup.width,
                 height: popup.height,
                 scale: popup.scale,
+                sampled_input_scale: popup.input.sampled_scale,
                 creation_order: popup.creation_order,
             })
             .collect::<Vec<_>>();
@@ -424,6 +483,7 @@ impl Manager {
                 width: record.width,
                 height: record.height,
                 scale: record.scale,
+                sampled_input_scale: record.sampled_input_scale,
                 creation_order: record.creation_order,
             })
             .collect::<Vec<_>>();
@@ -460,28 +520,60 @@ impl Manager {
                     self.create_for_popup(record.id, owner, record.configuration)?;
                 }
             }
+            // Successful creation verifies this entry after its roundtrip;
+            // no callbacks run before this lookup in our exclusively owned state.
+            let popup = self
+                .state
+                .popups
+                .get_mut(&record.id)
+                .expect("successful popup creation retains its entry");
+            popup.input.sample_scale(record.sampled_input_scale);
             if !record.pixels.is_empty() {
-                self.present(record.id, &record.pixels, record.width, record.height)?;
+                // Creation and queued callbacks may change the configured size.
+                // Only restore pixels that still fit, after dispatching callbacks.
+                self.pump()?;
+                let popup = self
+                    .state
+                    .popups
+                    .get(&record.id)
+                    .ok_or_else(|| "invalid Wayland popup".to_owned())?;
+                if (popup.width, popup.height) == (record.width, record.height) {
+                    self.present_configured(
+                        record.id,
+                        &record.pixels,
+                        record.width,
+                        record.height,
+                    )?;
+                }
             }
         }
         Ok(())
     }
 
-    pub(super) fn poll(&mut self, id: u64) -> Result<crate::WindowState, String> {
+    pub(super) fn poll(&mut self, id: u64) -> Result<(crate::WindowState, i32), String> {
         self.pump()?;
         let popup = self
             .state
             .popups
-            .get(&id)
+            .get_mut(&id)
             .ok_or_else(|| "invalid Wayland popup".to_owned())?;
-        Ok(crate::WindowState {
-            width: popup.width,
-            height: popup.height,
-            mouse_x: popup.mouse.0,
-            mouse_y: popup.mouse.1,
-            left_button: u32::from(popup.buttons[0]),
-            open: u32::from(popup.open),
-        })
+        popup.input.sample_scale(popup.scale);
+        let mouse = if popup.mouse == (-1.0, -1.0) {
+            popup.mouse
+        } else {
+            popup.input.position(popup.mouse)
+        };
+        Ok((
+            crate::WindowState {
+                width: popup.width,
+                height: popup.height,
+                mouse_x: mouse.0,
+                mouse_y: mouse.1,
+                left_button: u32::from(popup.buttons[0]),
+                open: u32::from(popup.open),
+            },
+            popup.scale,
+        ))
     }
 
     pub(super) fn active(&mut self, id: u64) -> Result<bool, String> {
@@ -514,6 +606,18 @@ impl Manager {
         height: u32,
     ) -> Result<(), String> {
         self.pump()?;
+        self.present_configured(id, pixels, width, height)
+    }
+
+    // The caller has dispatched callbacks. Do not pump between choosing a
+    // framebuffer for the configured dimensions and validating/attaching it.
+    fn present_configured(
+        &mut self,
+        id: u64,
+        pixels: &[u32],
+        width: u32,
+        height: u32,
+    ) -> Result<(), String> {
         let popup = self
             .state
             .popups
@@ -546,9 +650,13 @@ impl Manager {
             );
         }
         let mut attached = false;
-        if let Some(buffer) = popup.buffer.as_ref()
-            && let Some(canvas) = popup.pool.canvas(buffer)
-        {
+        // Allocation either installed a buffer or returned an error above.
+        // This exclusive popup borrow spans allocation and use without dispatch.
+        let buffer = popup
+            .buffer
+            .as_ref()
+            .expect("popup buffer exists after successful allocation");
+        if let Some(canvas) = popup.pool.canvas(buffer) {
             for (destination, source) in canvas.as_chunks_mut::<4>().0.iter_mut().zip(pixels) {
                 *destination = source.to_le_bytes();
             }
@@ -711,9 +819,7 @@ impl PopupHandler for State {
             if configure.width > 0 && configure.height > 0 {
                 popup.surface_width = configure.width as u32;
                 popup.surface_height = configure.height as u32;
-                popup.width = popup.surface_width.saturating_mul(popup.scale as u32);
-                popup.height = popup.surface_height.saturating_mul(popup.scale as u32);
-                popup.buffer = None;
+                popup.update_buffer_dimensions();
             }
             popup.surface.xdg_surface().set_window_geometry(
                 0,
@@ -757,9 +863,7 @@ impl CompositorHandler for State {
         if let Some(popup) = self.popup_mut(surface) {
             let scale = new_factor.clamp(1, 16);
             popup.scale = scale;
-            popup.width = popup.surface_width.saturating_mul(scale as u32);
-            popup.height = popup.surface_height.saturating_mul(scale as u32);
-            popup.buffer = None;
+            popup.update_buffer_dimensions();
             popup.surface.wl_surface().set_buffer_scale(scale);
         }
     }
@@ -834,10 +938,7 @@ impl PointerHandler for State {
             let Some(popup) = self.popup_mut(&event.surface) else {
                 continue;
             };
-            popup.mouse = (
-                event.position.0 as f32 * popup.scale as f32,
-                event.position.1 as f32 * popup.scale as f32,
-            );
+            popup.mouse = (event.position.0 as f32, event.position.1 as f32);
             match event.kind {
                 PointerEventKind::Enter { .. } | PointerEventKind::Motion { .. } => {
                     popup.input.push(
@@ -971,10 +1072,130 @@ impl Dispatch<zxdg_decoration_manager_v1::ZxdgDecorationManagerV1, GlobalData> f
 }
 
 #[cfg(test)]
+#[path = "wayland_popup_callback_tests.rs"]
+mod callback_tests;
+
+#[cfg(test)]
 mod tests {
     use super::{
-        Owner, PopupConfiguration, collect_popup_subtree_ids, logical_geometry, physical_dimensions,
+        Owner, PopupConfiguration, PopupInput, collect_popup_subtree_ids, logical_geometry,
+        physical_dimensions,
     };
+    use crate::{InputEvent, PointerEvent, WheelEvent};
+
+    fn motion(input: &mut PopupInput, x: f32) {
+        input.push(
+            PointerEvent {
+                kind: 3,
+                x,
+                y: 7.5,
+                button: 0,
+            }
+            .into(),
+        );
+    }
+
+    #[test]
+    fn queued_logical_positions_use_the_poll_epoch_in_both_scale_orders() {
+        for (initial, sampled) in [(2, 3), (3, 2)] {
+            let mut input = PopupInput::new(initial);
+            motion(&mut input, 20.0);
+            // A scale callback before this motion changes buffer metrics only.
+            motion(&mut input, 21.0);
+            input.sample_scale(sampled);
+            for expected in [20.0, 21.0] {
+                let packet = input.next(0).unwrap().unwrap();
+                assert_eq!(packet.x / sampled as f32, expected);
+                assert_eq!(packet.y / sampled as f32, 7.5);
+            }
+            assert!(input.next(0).unwrap().is_none());
+        }
+    }
+
+    #[test]
+    fn drain_keeps_sampled_scale_until_next_poll_and_reencodes_remaining_input() {
+        let mut input = PopupInput::new(2);
+        input.sample_scale(3);
+        motion(&mut input, 20.0);
+        assert_eq!(input.next(0).unwrap().unwrap().x, 60.0);
+        // Active/next_event/present can dispatch new callbacks after poll. They
+        // enqueue logical positions without advancing the exported geometry.
+        motion(&mut input, 21.0);
+        assert_eq!(input.next(2).unwrap().unwrap().x, 63.0);
+        assert!(input.next(0).unwrap().is_none());
+        motion(&mut input, 22.0);
+        input.sample_scale(2);
+        assert_eq!(input.next(0).unwrap().unwrap().x, 44.0);
+        assert_eq!(input.position((20.0, 7.5)), (40.0, 15.0));
+    }
+
+    #[test]
+    fn scale_export_preserves_order_buttons_leave_keyboard_and_wheel_deltas() {
+        let mut input = PopupInput::new(3);
+        for kind in [4, 5, 6] {
+            input.push(
+                PointerEvent {
+                    kind,
+                    x: -1.0,
+                    y: -1.0,
+                    button: 2,
+                }
+                .into(),
+            );
+        }
+        input.push(
+            WheelEvent {
+                version: 1,
+                x: 20.0,
+                y: 7.5,
+                horizontal: -120,
+                vertical: 240,
+                modifiers: 3,
+            }
+            .into(),
+        );
+        input.push(
+            InputEvent {
+                version: 1,
+                kind: 1,
+                key: 65,
+                scalar: 0,
+                modifiers: 2,
+                repeat: 0,
+            }
+            .into(),
+        );
+        // A legacy filtered read does not consume or mutate the pointer head.
+        let wheel = input.next(3).unwrap().unwrap();
+        assert_eq!((wheel.x, wheel.y), (60.0, 22.5));
+        assert_eq!(
+            (wheel.horizontal, wheel.vertical, wheel.modifiers),
+            (-120, 240, 3)
+        );
+        for kind in [4, 5, 6] {
+            let packet = input.next(0).unwrap().unwrap();
+            assert_eq!((packet.kind, packet.button), (kind, 2));
+            let expected = if kind == 6 { -1.0 } else { -3.0 };
+            assert_eq!((packet.x, packet.y), (expected, expected));
+        }
+        let key = input.next(0).unwrap().unwrap();
+        assert_eq!((key.category, key.key, key.modifiers), (1, 65, 2));
+        assert_eq!((key.x, key.y), (0.0, 0.0));
+        assert!(input.next(2).unwrap().is_none());
+    }
+
+    #[test]
+    fn scale_export_propagates_overflow_and_recovers_in_current_epoch() {
+        let mut input = PopupInput::new(2);
+        for _ in 0..4097 {
+            motion(&mut input, 20.0);
+        }
+        input.sample_scale(3);
+        assert!(matches!(input.next(0), Err(-3)));
+        assert!(input.next(0).unwrap().is_none());
+        motion(&mut input, 20.0);
+        assert_eq!(input.next(0).unwrap().unwrap().x, 60.0);
+    }
 
     fn configuration() -> PopupConfiguration {
         PopupConfiguration {
@@ -1010,3 +1231,7 @@ mod tests {
         assert_eq!(physical_dimensions(configuration(), 2), Ok((200, 80)));
     }
 }
+
+#[cfg(test)]
+#[path = "wayland_popup_controlled_tests.rs"]
+mod controlled_tests;
