@@ -29,6 +29,17 @@ internal static class WriterServicesSupplement
         throw new InvalidOperationException("SOURCE-GUIDED expected " + typeof(T).Name);
     }
 
+    private static void ThrowsArgument(Action action, string parameter)
+    {
+        try { action(); }
+        catch (ArgumentException error) when (error.GetType() == typeof(ArgumentException))
+        {
+            Require(error.ParamName == parameter, "ambient validation parameter");
+            return;
+        }
+        throw new InvalidOperationException("SOURCE-GUIDED expected exact ArgumentException");
+    }
+
     private static void Set(XamlObjectWriter writer, XamlMember member, object value)
     {
         writer.WriteStartMember(member);
@@ -86,19 +97,27 @@ internal static class WriterServicesSupplement
             Require(context.OnComponentChanging(), "component changing permitted");
             context.OnComponentChanged();
             var uri = Service<IUriContext>(provider);
-            Require(uri.BaseUri.OriginalString == "initial.xaml", "initial URI");
+            Require(uri.BaseUri is null, "initial context URI is independent of SourceBamlUri");
             uri.BaseUri = new Uri("changed.xaml", UriKind.Relative);
             Require(uri.BaseUri.OriginalString == "changed.xaml", "URI update");
             var factory = Service<IXamlObjectWriterFactory>(provider);
             Require(!ReferenceEquals(factory, provider), "factory separated");
             var copy = factory.GetParentSettings();
-            Require(copy.SourceBamlUri.OriginalString == "changed.xaml", "factory settings snapshot");
+            Require(copy.SourceBamlUri.OriginalString == "initial.xaml", "factory settings retain SourceBamlUri independently of context URI");
             copy.SourceBamlUri = new Uri("copy.xaml", UriKind.Relative);
-            Require(factory.GetParentSettings().SourceBamlUri.OriginalString == "changed.xaml", "settings copy isolation");
-            using (var child = factory.GetXamlObjectWriter(new XamlObjectWriterSettings()))
+            Require(factory.GetParentSettings().SourceBamlUri.OriginalString == "initial.xaml", "settings copy isolation");
+            using (var child = factory.GetXamlObjectWriter(new XamlObjectWriterSettings { SourceBamlUri = new Uri("child.xaml", UriKind.Relative) }))
             {
                 Require(ReferenceEquals(child.SchemaContext, schema), "child schema");
                 child.WriteStartObject(node);
+                child.WriteStartMember(node.GetMember(nameof(ServiceSupplementNode.Value)));
+                Extension(child, childProvider =>
+                {
+                    Require(Service<IUriContext>(childProvider).BaseUri.OriginalString == "changed.xaml", "child inherits captured context URI");
+                    Require(Service<IXamlObjectWriterFactory>(childProvider).GetParentSettings().SourceBamlUri.OriginalString == "child.xaml", "child retains supplied settings independently of captured URI");
+                    return "child inspected";
+                });
+                child.WriteEndMember();
                 child.WriteEndObject();
                 Require(child.Result is ServiceSupplementNode, "factory child constructs graph");
             }
@@ -133,8 +152,12 @@ internal static class WriterServicesSupplement
             Require(ambient.GetFirstAmbientValue(Array.Empty<XamlType>()) is null, "empty object first");
             Require(!ambient.GetAllAmbientValues(null, Array.Empty<XamlMember>()).Any(), "empty member query");
             Require(ambient.GetFirstAmbientValue(null, Array.Empty<XamlMember>()) is null, "empty member first");
-            Require(!ambient.GetAllAmbientValues(schema.GetXamlType(typeof(string))).Any(), "unmatched object query");
-            Require(!ambient.GetAllAmbientValues(null, plain).Any(), "nonambient member excluded");
+            ThrowsArgument(() => ambient.GetAllAmbientValues(schema.GetXamlType(typeof(string))).ToArray(), "types");
+            ThrowsArgument(() => ambient.GetFirstAmbientValue(schema.GetXamlType(typeof(string))), "types");
+            ThrowsArgument(() => ambient.GetAllAmbientValues(null, plain).ToArray(), "properties");
+            ThrowsArgument(() => ambient.GetFirstAmbientValue(null, plain), "properties");
+            ThrowsArgument(() => ambient.GetAllAmbientValues(null, false, null, plain).ToArray(), "properties");
+            Require(!ambient.GetAllAmbientValues(schema.GetXamlType(typeof(ServiceSupplementUnmatchedAmbient))).Any(), "unmatched ambient object query");
             var objects = ambient.GetAllAmbientValues(node).ToArray();
             Require(objects.Length == 2 && ReferenceEquals(objects[0], target.TargetObject), "ambient objects inner first");
             Require(ReferenceEquals(ambient.GetFirstAmbientValue(node), objects[0]), "first object query");
@@ -159,6 +182,8 @@ internal static class WriterServicesSupplement
         Require(completed == 1 && removed == 0, "scope completion subscriptions");
         Require(!Service<IXamlNameResolver>(captured!).IsFixupTokenAvailable, "completed graph has no active frame");
         Require(writer.Result is ServiceSupplementNode { Child: ServiceSupplementNode { Value: "inspected" } }, "extension value assigned");
+        writer.Clear();
+        Require(Service<IUriContext>(captured!).BaseUri.OriginalString == "changed.xaml", "Clear retains context URI");
     }
 
     private static void RootServices()
@@ -245,6 +270,7 @@ internal static class WriterServicesSupplement
     }
 }
 
+[Ambient]
 public sealed class ServiceSupplementNode
 {
     [Ambient] public string? Theme { get; set; }
@@ -252,6 +278,9 @@ public sealed class ServiceSupplementNode
     public object? Child { get; set; }
     public object? Value { get; set; }
 }
+
+[Ambient]
+public sealed class ServiceSupplementUnmatchedAmbient { }
 
 public sealed class ServiceSupplementExtension : MarkupExtension
 {

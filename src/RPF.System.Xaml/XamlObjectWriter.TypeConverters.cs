@@ -72,6 +72,7 @@ public partial class XamlObjectWriter
             return false;
         }
 
+        using var scope = new AmbientValueScope(this, value);
         var service = WriterServiceProvider.Create(this, frame, member);
         if (ReceiveTypeConverter(frame, member, converter, value, service))
         {

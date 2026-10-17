@@ -130,7 +130,6 @@ public partial class XamlObjectWriter
             if (value is NameFixup { Direct: false } fixup)
             {
                 fixup.Extension = extension;
-                fixup.Provider = provider;
             }
 
             return value;

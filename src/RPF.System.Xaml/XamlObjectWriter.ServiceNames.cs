@@ -12,6 +12,10 @@ public partial class XamlObjectWriter
     /// <summary>Resolves names and types using the captured writer context.</summary>
     private sealed partial class WriterServiceProvider
     {
+        /// <summary>Gets namespace bindings for the live or delayed reparse context.</summary>
+        private IEnumerable<KeyValuePair<string, string>> ContextNamespaces =>
+            _reparseContext is null ? _writer._namespaces : _reparseContext.Namespaces;
+
         /// <inheritdoc/>
         public IEnumerable<KeyValuePair<string, object>> GetAllNamesAndValuesInScope() => _writer._nameScope.Entries;
 
@@ -22,7 +26,10 @@ public partial class XamlObjectWriter
         public object GetFixupToken(IEnumerable<string> names, bool canAssignDirectly)
         {
             ArgumentNullException.ThrowIfNull(names);
-            return new NameFixup(names, canAssignDirectly);
+            return new NameFixup(names, canAssignDirectly)
+            {
+                Provider = canAssignDirectly ? null : CreateReparseProvider(),
+            };
         }
 
         /// <inheritdoc/>
@@ -39,13 +46,21 @@ public partial class XamlObjectWriter
         public string GetNamespace(string prefix)
         {
             ArgumentNullException.ThrowIfNull(prefix);
-            return _writer._namespaces.TryGetValue(prefix, out var value) ? value : null;
+            foreach (var pair in ContextNamespaces)
+            {
+                if (pair.Key == prefix)
+                {
+                    return pair.Value;
+                }
+            }
+
+            return null;
         }
 
         /// <inheritdoc/>
         public IEnumerable<NamespaceDeclaration> GetNamespacePrefixes()
         {
-            foreach (var pair in _writer._namespaces)
+            foreach (var pair in ContextNamespaces)
             {
                 yield return new NamespaceDeclaration(pair.Value, pair.Key);
             }

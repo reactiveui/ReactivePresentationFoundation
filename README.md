@@ -76,7 +76,7 @@ Resource and Freezable guides cover [dynamic resources](docs/dynamic-resources.m
 
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
-[XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. Saved ambient parent context and template activation remain separate, unaccepted work.
+[XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
 
 [KeyInterop](docs/key-interop.md) supplies managed numeric virtual-key conversion, without keyboard-layout or text translation. [RoutedEventConverter](docs/routed-event-converter.md) resolves existing registered events through XAML context services; its acceptance does not establish EventSetter or style-engine acceptance. Both guides distinguish official-reference API checks from product execution evidence; genuine Windows WPF runtime behavior was not executed.
 

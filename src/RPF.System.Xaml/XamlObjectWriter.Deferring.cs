@@ -196,6 +196,7 @@ public partial class XamlObjectWriter
         try
         {
             var loader = _deferredLoader.ConverterInstance ?? throw WriterError($"Cannot create deferring loader for '{member}'.");
+            using var scope = new AmbientValueScope(this, reader);
             value = loader.Load(reader, WriterServiceProvider.Create(this, frame, member));
         }
         catch (Exception error)

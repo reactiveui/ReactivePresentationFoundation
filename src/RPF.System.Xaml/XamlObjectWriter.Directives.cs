@@ -47,7 +47,7 @@ public partial class XamlObjectWriter
         }
         else if (member == XamlLanguage.Base)
         {
-            _settings.SourceBamlUri = value is Uri uri ? uri : new Uri((string)value, UriKind.RelativeOrAbsolute);
+            _baseUri = value is Uri uri ? uri : new Uri((string)value, UriKind.RelativeOrAbsolute);
         }
         else if (member == XamlLanguage.FactoryMethod)
         {

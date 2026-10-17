@@ -47,7 +47,8 @@ public static class CaptureCalls
         var owner = (Owner)writer.Result;
         var content = (typeAttribute ? owner.Typed : (Content)owner.Content!)!;
         Require(content.Target == owner && ReferenceEquals(content.Destination, member.UnderlyingMember), "Load target services changed.");
-        Require(content.Schema == schema && content.BaseUri == new Uri("https://example.test/template.xaml"), "Schema/settings service mismatch.");
+        Require(content.Schema == schema && content.BaseUri is null, "Schema/context URI service mismatch.");
+        Require(content.Settings.SourceBamlUri == new Uri("https://example.test/template.xaml"), "SourceBamlUri settings snapshot changed.");
         Require(content.OuterNamespace == "urn:outer", "Captured namespace escaped into live services.");
         Require(content.Nodes.Any(n => n == "NamespaceDeclaration:p=urn:inner"), "Local namespace not captured.");
         Require(content.SawLine, "Line info not retained.");
@@ -85,13 +86,24 @@ public static class CaptureCalls
             if (phase == "cleared") writer.Clear();
             if (phase == "disposed") ((IDisposable)writer).Dispose();
             Require(snapshots.First.GetParentSettings().SourceBamlUri == originalUri, "Earlier factory settings changed after parent " + phase + ".");
-            Require(snapshots.Second.GetParentSettings().SourceBamlUri == changedUri, "Later factory did not retain request-time settings after parent " + phase + ".");
+            Require(snapshots.Second.GetParentSettings().SourceBamlUri == originalUri, "Context URI mutation changed later factory settings after parent " + phase + ".");
             foreach (var factory in new[] { snapshots.First, snapshots.Second })
             {
-                using var child = factory.GetXamlObjectWriter(factory.GetParentSettings());
+                var childSettings = factory.GetParentSettings();
+                var childSourceUri = new Uri("https://example.test/child-source.xaml");
+                childSettings.SourceBamlUri = childSourceUri;
+                using var child = factory.GetXamlObjectWriter(childSettings);
                 child.WriteStartObject(schema.GetXamlType(typeof(Leaf)));
+                child.WriteStartMember(schema.GetXamlType(typeof(Leaf)).GetMember(nameof(Leaf.Snapshot)));
+                child.WriteStartObject(schema.GetXamlType(typeof(UriSnapshotExtension)));
+                child.WriteEndObject();
+                child.WriteEndMember();
                 child.WriteEndObject();
                 Require(child.Result is Leaf, "Retained factory could not create a child after parent " + phase + ".");
+                var childSnapshot = (UriSnapshotExtension)((Leaf)child.Result).Snapshot!;
+                Require(childSnapshot.BaseUri == (ReferenceEquals(factory, snapshots.First) ? null : changedUri), "Factory did not retain request-time context URI after parent " + phase + ".");
+                Require(childSnapshot.SourceBamlUri == childSourceUri, "Child settings were replaced by captured context URI after parent " + phase + ".");
+                Require(factory.GetParentSettings().SourceBamlUri == originalUri, "Child settings changed parent settings after parent " + phase + ".");
             }
         }
     }
@@ -304,6 +316,7 @@ public sealed class Leaf
     public Leaf() { Constructions++; }
     public string? Text { get; set; }
     public string? Resolved { get; set; }
+    public object? Snapshot { get; set; }
     public List<Leaf> Children { get; } = new();
 }
 
@@ -385,6 +398,18 @@ public sealed class FactorySnapshotExtension : MarkupExtension
         var context = (IUriContext)serviceProvider.GetService(typeof(IUriContext))!;
         context.BaseUri = new Uri("https://example.test/changed.xaml");
         Second = (IXamlObjectWriterFactory)serviceProvider.GetService(typeof(IXamlObjectWriterFactory))!;
+        return this;
+    }
+}
+
+public sealed class UriSnapshotExtension : MarkupExtension
+{
+    public Uri? BaseUri;
+    public Uri? SourceBamlUri;
+    public override object ProvideValue(IServiceProvider serviceProvider)
+    {
+        BaseUri = ((IUriContext)serviceProvider.GetService(typeof(IUriContext))!).BaseUri;
+        SourceBamlUri = ((IXamlObjectWriterFactory)serviceProvider.GetService(typeof(IXamlObjectWriterFactory))!).GetParentSettings().SourceBamlUri;
         return this;
     }
 }

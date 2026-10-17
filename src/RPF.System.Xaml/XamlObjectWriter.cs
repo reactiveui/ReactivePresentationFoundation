@@ -30,6 +30,9 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
     /// <summary>The service providers waiting for scope completion.</summary>
     private readonly List<WriterServiceProvider> _services = new();
 
+    /// <summary>The context base URI, initially null and retained through Clear independently of settings.</summary>
+    private Uri _baseUri;
+
     /// <summary>The namespace snapshot preceding pending declarations.</summary>
     private Dictionary<string, string> _pendingNamespaceRestore;
 
@@ -157,6 +160,12 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
     {
         _pendingNamespaceRestore = null;
         _namespaces.Clear();
+        if (_savedAmbientContext is not null)
+        {
+            _savedAmbientContext.RestoreNamespaces(_namespaces);
+            return;
+        }
+
         _namespaces.Add("xml", "http://www.w3.org/XML/1998/namespace");
     }
 }

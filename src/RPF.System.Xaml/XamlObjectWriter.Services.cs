@@ -24,6 +24,12 @@ public partial class XamlObjectWriter
         /// <summary>The destination member for the value operation.</summary>
         private readonly XamlMember _member;
 
+        /// <summary>The independent context used only by a delayed reparse provider.</summary>
+        private SavedAmbientContext _reparseContext;
+
+        /// <summary>The independently mutable base URI of a delayed reparse.</summary>
+        private Uri _reparseBaseUri;
+
         /// <summary>The handlers waiting for name scope completion.</summary>
         private EventHandler _scopeComplete;
 
@@ -72,8 +78,18 @@ public partial class XamlObjectWriter
         /// <inheritdoc/>
         public Uri BaseUri
         {
-            get => _writer._settings.SourceBamlUri;
-            set => _writer._settings.SourceBamlUri = value;
+            get => _reparseContext is null ? _writer._baseUri : _reparseBaseUri;
+            set
+            {
+                if (_reparseContext is null)
+                {
+                    _writer._baseUri = value;
+                }
+                else
+                {
+                    _reparseBaseUri = value;
+                }
+            }
         }
 
         /// <inheritdoc/>
@@ -82,7 +98,7 @@ public partial class XamlObjectWriter
             ArgumentNullException.ThrowIfNull(serviceType);
             if (serviceType == typeof(IXamlObjectWriterFactory))
             {
-                return new WriterFactoryService(_writer);
+                return new WriterFactoryService(_writer, this);
             }
 
             return serviceType.IsInstanceOfType(this) ? this : null;
@@ -125,27 +141,24 @@ public partial class XamlObjectWriter
         /// <summary>The parent settings at the time the service was requested.</summary>
         private readonly XamlObjectWriterSettings _parentSettings;
 
-        /// <summary>The namespace context retained independently of the parent writer.</summary>
-        private readonly Dictionary<string, string> _parentNamespaces;
+        /// <summary>The logical context retained independently of the parent writer.</summary>
+        private readonly SavedAmbientContext _context;
 
         /// <summary>Initializes a new instance of the <see cref="WriterFactoryService"/> class.</summary>
         /// <param name="writer">The parent writer.</param>
-        internal WriterFactoryService(XamlObjectWriter writer)
+        /// <param name="provider">The live or reparse context supplying ancestry.</param>
+        internal WriterFactoryService(XamlObjectWriter writer, WriterServiceProvider provider)
         {
             _schemaContext = writer._schemaContext;
             _parentSettings = new(writer._settings);
-            _parentNamespaces = new(writer._namespaces, StringComparer.Ordinal);
+            _context = new(provider, true);
         }
 
         /// <inheritdoc/>
         public XamlObjectWriter GetXamlObjectWriter(XamlObjectWriterSettings settings)
         {
             var writer = new XamlObjectWriter(_schemaContext, settings);
-            writer._namespaces.Clear();
-            foreach (var pair in _parentNamespaces)
-            {
-                writer._namespaces.Add(pair.Key, pair.Value);
-            }
+            _context.Initialize(writer);
 
             return writer;
         }
