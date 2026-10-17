@@ -127,3 +127,8 @@ docs/validation/manipulations-package-delivery-2026-10-17/** -text -whitespace
 # Preserve TemplateBinding origin validation sources and complete receipts.
 validation/TemplateBindingOriginV720/** -text -whitespace
 docs/validation/template-binding-origin-2026-10-17/** -text -whitespace
+
+# Preserve explicit owner-admission source and declaration-inventory evidence.
+validation/ApiOwnerAdmissionV711/** -text -whitespace
+validation/ApiOwnerAdmissionV760/** -text -whitespace
+docs/validation/api-parity-baseline-2026-10-17-v771/** -text -whitespace

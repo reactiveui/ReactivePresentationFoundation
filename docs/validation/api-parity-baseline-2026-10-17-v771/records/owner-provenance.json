@@ -1,0 +1,325 @@
+{
+  "producerCommit": "f7dc8feda7e5170decdc708f80dabbb24df9d658",
+  "producerBuildExitCode": 0,
+  "buildReceipt": {
+    "path": "/tmp/api-inventory-v732/capture/build-receipt-0-rpf-pack-v679-pack.log",
+    "sha256": "1fd8e93b57b4abc17ea0bdf1cc2ea74ce87ed5dd002befe97f3318bd8ba5dea4",
+    "bytes": 55930
+  },
+  "sourceEvidence": [
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/DOTNET-WPF-LICENSE.txt",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+      "bytes": 1115
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/InertiaExpansionBehavior2D.cs",
+      "sha256": "be95fe7f2e66d768a085afe00bc84c60d86d1d8728290b11b31fed4df664090d",
+      "bytes": 7620
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/InertiaParameters2D.cs",
+      "sha256": "4747042dbcf826a2767a9bd27c69dfff6e255db4f32dcd9634bb05558d3cedb1",
+      "bytes": 1628
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/InertiaProcessor2D.cs",
+      "sha256": "7ed38d6941e71d70d7aa28fd81f5a6b391d025e2ca34cbbf19605fda2a1a2da8",
+      "bytes": 34359
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/InertiaRotationBehavior2D.cs",
+      "sha256": "fd0162f1dd06c1db086f6e46a29b7c092433370db46aabb9eebb1788a360cf2d",
+      "bytes": 3989
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/InertiaTranslationBehavior2D.cs",
+      "sha256": "ffeae6e64ca81814fd8c3a21476fe06dbd890781be2ff6d0cdec38a62c326a37",
+      "bytes": 5012
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/InertiaValidation.cs",
+      "sha256": "44f3e36718d873705931990ce1bb9f53399632c3b2872134ce36b44c73c1932e",
+      "bytes": 4520
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/Lazy.cs",
+      "sha256": "9075eff38752001d98cb44d2c2873d47b00c8e52cc49e13d359e0605f6b36393",
+      "bytes": 1839
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/Manipulation2DCompletedEventArgs.cs",
+      "sha256": "b868238b3a18d43c9e92a2e988ab0cc77de87f3cdadb9b897ce35b177dceda6a",
+      "bytes": 2350
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/Manipulation2DDeltaEventArgs.cs",
+      "sha256": "ec52713a51414002f91d72b4b157114143a97677b16d01804adc5c940a9241fc",
+      "bytes": 2758
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/Manipulation2DStartedEventArgs.cs",
+      "sha256": "c89178cbbedd28ab438ec950565e5e04720beeeb66eb8a89beecdf120e0803c2",
+      "bytes": 1478
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/ManipulationDelta2D.cs",
+      "sha256": "aaebb8b5525cad129dfca8ec465756a4ee64985b8ff7b92ca53e8e46995a086a",
+      "bytes": 3260
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/ManipulationParameters2D.cs",
+      "sha256": "1797a2a8033aef370575830203bc7f50959a3bb9f782e36a97852ba947a9b344",
+      "bytes": 1267
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/ManipulationPivot2D.cs",
+      "sha256": "be03e101a0eb278bdac32c3a729527af88b2365d91e4616a5562c07651ed413c",
+      "bytes": 3224
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/ManipulationProcessor2D.cs",
+      "sha256": "eb9427a2263c5b83b666c41d695e5901d3159602bfd1c8f2cc55a87c9ebb0a59",
+      "bytes": 18004
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/ManipulationProcessorValidation.cs",
+      "sha256": "5c65cb2f552dc0991b0d323c644d24d75f829d1d201ebd20e0fecd1ef04cde04",
+      "bytes": 2774
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/ManipulationSequence.cs",
+      "sha256": "49ba8edf04572d6921789922137674c6103ddcd2e60c70fa3b4ebf32b71e6c67",
+      "bytes": 57673
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/ManipulationVelocities2D.cs",
+      "sha256": "7c5832a53fc8a84b992f35a343c5cd4bc21095659c979e89aadc01d9bcea3cad",
+      "bytes": 3804
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/Manipulations2D.cs",
+      "sha256": "86738b29c56bb9af59b6b0023822ffb1d1b819c2ad99e516bb59fe85496fc7f8",
+      "bytes": 1213
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/Manipulations2DExtensions.cs",
+      "sha256": "86650edea1e6bed34bc7dd098034175d7856d8bf657fe1a3705254f3d52add02",
+      "bytes": 1983
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/Manipulator2D.cs",
+      "sha256": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+      "bytes": 5639
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/NOTICE.txt",
+      "sha256": "24a166becc2872ed6f872ad9890981e7f74fe36c0fdc6f1a353c369d318eb4e0",
+      "bytes": 1987
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/PointF.cs",
+      "sha256": "f9d8ca2dc176542ce3e71e90530b78766ef3d6782fcced92b90263af19e45974",
+      "bytes": 1700
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/README.md",
+      "sha256": "c610b3c0f137b8dbfa79a1794e01d5ee886a4368227c002ae0bebafdedff5b96",
+      "bytes": 2607
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj",
+      "sha256": "793c0386952bc2eaeb9297c848d9723f3cfc20ef9d8a531ef5aed2bcfb0a2a94",
+      "bytes": 797
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/VectorF.cs",
+      "sha256": "480d4fce59f184d3e7f55efd381fc3689cfd64e620defbad88074f1392164066",
+      "bytes": 3717
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Ribbon/DOTNET-WPF-LICENSE.txt",
+      "sha256": "c78c510c274bc401795dce7b5d770c40f3c4ae380b8d4b3f89043dea416b1edf",
+      "bytes": 1117
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Ribbon/NOTICE.txt",
+      "sha256": "42ba3291213d54f8eeb2d2b286cd012dddbd58f7dbbcfc027edf53d51a1ff5ed",
+      "bytes": 584
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Ribbon/README.md",
+      "sha256": "2fb69208adacb56d3afcabfae802d4692a7ee7076ca4e4916827c1b5241b64e9",
+      "bytes": 1391
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Ribbon/RPF.Ribbon.csproj",
+      "sha256": "54839ed35643ba3f7f91a5171b293b228b243bb28a9bc20ffd2887aad8e73468",
+      "bytes": 597
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Ribbon/RibbonControlLength.cs",
+      "sha256": "5582aec75e6dfd90c8ba612de2a5a3fb03bce385d3488b5399bf2375972e5331",
+      "bytes": 5837
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Ribbon/RibbonControlLengthConverter.cs",
+      "sha256": "939474e82713b85331c1dab4fce19533c23ddde09c6e879e567574b0371090e3",
+      "bytes": 6608
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/src/RPF.Ribbon/RibbonControlLengthUnitType.cs",
+      "sha256": "e58f0ebde6bf79086900ff74a686a72fa49bf6809f77c006215c20a6cc16e896",
+      "bytes": 912
+    }
+  ],
+  "capturedProvenance": {
+    "path": "/tmp/api-inventory-v732/capture/source-provenance.json",
+    "sha256": "dd7348fc5c925c92f35dbb96df34ee9331cbeb317725f54fdaa7b82a011241d4",
+    "bytes": 306287
+  },
+  "feed": [
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Baml.0.1.0-preview.0.538.nupkg",
+      "sha256": "cb8330a44b0aa775e539e19842fdb31d9d1de575559833f74889d385fc5caf57",
+      "bytes": 138009
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Browser.Servo.0.1.0-preview.0.538.nupkg",
+      "sha256": "b3d1210950a80c216d2de41cadad6f58056095d94f82548b65a7c010a8009205",
+      "bytes": 531346
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Core.0.1.0-preview.0.538.nupkg",
+      "sha256": "58838c7d4654b51f86185b75570307c5163e699efc1be9b192578c3ae3802265",
+      "bytes": 74486
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Input.Manipulations.0.1.0-preview.0.538.nupkg",
+      "sha256": "2f58835f63c40be4275bf0895c85042b90ccfaa6dc1017c8a2c8aed07a666db0",
+      "bytes": 179722
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Linux.DBus.0.1.0-preview.0.538.nupkg",
+      "sha256": "57163ae5b57bacad3b182fa60857642a513963bd307ee8b2fa2b2293467c6765",
+      "bytes": 86164
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Media.Rust.0.1.0-preview.0.538.nupkg",
+      "sha256": "07a19731a8e4f97c7ea9547645f9a51187ca784daf7ed010a09f1d64bbaa5a1d",
+      "bytes": 165361
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Native.0.1.0-preview.0.538.nupkg",
+      "sha256": "11a7bd10e590dd315a5d1931d2a595f22d8411fc1cc9fcd37b13f97e48948688",
+      "bytes": 236118
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Platform.Rust.0.1.0-preview.0.538.nupkg",
+      "sha256": "f08b95f859115a1ebd8630100afb85c84f90d8619ce74026781e8125a2f27f12",
+      "bytes": 1848469
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.PresentationCore.0.1.0-preview.0.538.nupkg",
+      "sha256": "daf6e03251cf78fc5e65068018404da11f79949392c651de3814087e20e4b41f",
+      "bytes": 1150865
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.PresentationFramework.0.1.0-preview.0.538.nupkg",
+      "sha256": "930e964c02f58937fa504a32a671aa8b2427c6da8ccdc7f3e5fb5cc70dd682fb",
+      "bytes": 1703478
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Reactive.0.1.0-preview.0.538.nupkg",
+      "sha256": "02a50bab79adf8cb3ccabd5c5ac3b8c0e3f0c0718c01e0e17ffc575d799c6dd4",
+      "bytes": 83815
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Rendering.0.1.0-preview.0.538.nupkg",
+      "sha256": "c79533dc87fbd4c35623ef7248b3c02de1b3b6480dcf4b4b7abecb1a501da7a9",
+      "bytes": 60321
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Rendering.Skia.0.1.0-preview.0.538.nupkg",
+      "sha256": "6cf7d4c100ce282942638d874071f62d0b0007b5c027c03480d9d23b4ee1a1e9",
+      "bytes": 57417
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Ribbon.0.1.0-preview.0.538.nupkg",
+      "sha256": "789e22a9c09acfcdf9f4fd7fa8f147c20cd9e37633e37268efeb59a4bf6c8203",
+      "bytes": 65011
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Sdk.0.1.0-preview.0.538.nupkg",
+      "sha256": "9bd8c2fa936b9100170e4e87b24251b0ea205182d95cba82a94ccca8e080148a",
+      "bytes": 132815
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.System.Xaml.0.1.0-preview.0.538.nupkg",
+      "sha256": "80b606adedfa0a9b3a373d5b079bda3381f22b1e6f738d7e6fa2e11d68595226",
+      "bytes": 826821
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Viewport.Rust.0.1.0-preview.0.538.nupkg",
+      "sha256": "d321c1fe91cfea18c2d01a89065d5baa61ce4195746284a98050fc393d2ff02f",
+      "bytes": 220560
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.WindowsBase.0.1.0-preview.0.538.nupkg",
+      "sha256": "735cdb9280bbbfd07c27c1210fa2575b146a451aac65cdac53c61ac88a65fc5d",
+      "bytes": 525763
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.WindowsBase.Facade.0.1.0-preview.0.538.nupkg",
+      "sha256": "ca5665ebc4379550a3016185ef2b6c13a6816369b5ae5c504c298cf0d8e0f22a",
+      "bytes": 54463
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Wpf.Compatibility.0.1.0-preview.0.538.nupkg",
+      "sha256": "8ea76e5d1550ce4c4521d5e5ec6e189a4388b3391be7893d77fcd7948e0a0af9",
+      "bytes": 71519
+    },
+    {
+      "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Wpf.Skia.0.1.0-preview.0.538.nupkg",
+      "sha256": "9cb88a447cd1d99745fc9f273a72023e0815d4a6f97fcc5a0ec101d3e7a879ac",
+      "bytes": 171820
+    }
+  ],
+  "owners": [
+    {
+      "owner": "System.Windows.Input.Manipulations",
+      "project": "RPF.Input.Manipulations",
+      "kind": "restored-original-and-package",
+      "file": {
+        "path": "/tmp/rpf-pack-v668/src/RPF.Input.Manipulations/bin/Release/net10.0/System.Windows.Input.Manipulations.dll",
+        "sha256": "90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0",
+        "bytes": 45568
+      },
+      "archive": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Input.Manipulations.0.1.0-preview.0.538.nupkg",
+      "entry": "lib/net10.0/System.Windows.Input.Manipulations.dll",
+      "frozen": {
+        "path": "/tmp/api-inventory-v770/owner-products/System.Windows.Input.Manipulations.dll",
+        "sha256": "90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0",
+        "bytes": 45568
+      }
+    },
+    {
+      "owner": "System.Windows.Controls.Ribbon",
+      "project": "RPF.Ribbon",
+      "kind": "package-proven-only-no-original-output-or-PDB-claim",
+      "file": {
+        "path": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Ribbon.0.1.0-preview.0.538.nupkg",
+        "sha256": "789e22a9c09acfcdf9f4fd7fa8f147c20cd9e37633e37268efeb59a4bf6c8203",
+        "bytes": 65011
+      },
+      "archive": "/tmp/rpf-pack-v668/artifacts/packages/RPF.Ribbon.0.1.0-preview.0.538.nupkg",
+      "entry": "lib/net10.0/System.Windows.Controls.Ribbon.dll",
+      "frozen": {
+        "path": "/tmp/api-inventory-v770/owner-products/System.Windows.Controls.Ribbon.dll",
+        "sha256": "afca7bba72ce23abddd49a161b2fec3d21da40e297ba7f32af296117d11d94c1",
+        "bytes": 9728
+      }
+    }
+  ],
+  "limitation": "Ribbon is extracted from the guarded successful 21-package feed; original ignored build output and PDB are unavailable. Package provenance is not original-path/PDB provenance. Metadata only; no functional or complete-type certification."
+}

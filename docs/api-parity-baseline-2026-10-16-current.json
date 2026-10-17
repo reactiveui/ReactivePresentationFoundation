@@ -1,31 +1,31 @@
 {
-  "scope": "22 reference assemblies; six RPF core/facade producer assemblies; metadata-only declared rows, including accessor rows. No functional parity percentage.",
+  "scope": "22 canonical reference assemblies; 8 physical RPF candidate assemblies; metadata-only declared rows including accessors. No functional parity percentage.",
   "referenceTypes": 2428,
-  "presentTypes": 582,
-  "absentTypes": 1846,
-  "scannerLogicalOwnerMatchedPresentTypes": 582,
+  "presentTypes": 752,
+  "absentTypes": 1676,
+  "scannerLogicalOwnerMatchedPresentTypes": 752,
   "allReferenceRows": 37100,
-  "presentTypeReferenceRows": 11465,
-  "sdkMatchedRows": 7514,
-  "strictMatchedRows": 7264,
-  "missingSdkRowsOnPresentTypes": 3951,
-  "missingStrictRowsOnPresentTypes": 4201,
+  "presentTypeReferenceRows": 12630,
+  "sdkMatchedRows": 8682,
+  "strictMatchedRows": 8448,
+  "missingSdkRowsOnPresentTypes": 3948,
+  "missingStrictRowsOnPresentTypes": 4182,
   "assemblies": [
     {
       "assembly": "PresentationCore",
       "referenceTypes": 908,
-      "presentTypes": 203,
+      "presentTypes": 274,
       "referenceRows": 14250,
-      "sdkMatchedRows": 2963,
-      "strictMatchedRows": 2761
+      "sdkMatchedRows": 3381,
+      "strictMatchedRows": 3190
     },
     {
       "assembly": "PresentationFramework",
       "referenceTypes": 780,
-      "presentTypes": 204,
+      "presentTypes": 277,
       "referenceRows": 13069,
-      "sdkMatchedRows": 2465,
-      "strictMatchedRows": 2418
+      "sdkMatchedRows": 2888,
+      "strictMatchedRows": 2846
     },
     {
       "assembly": "PresentationFramework.Aero",
@@ -110,18 +110,18 @@
     {
       "assembly": "System.Windows.Controls.Ribbon",
       "referenceTypes": 117,
-      "presentTypes": 0,
+      "presentTypes": 3,
       "referenceRows": 2505,
-      "sdkMatchedRows": 0,
-      "strictMatchedRows": 0
+      "sdkMatchedRows": 30,
+      "strictMatchedRows": 30
     },
     {
       "assembly": "System.Windows.Input.Manipulations",
       "referenceTypes": 15,
-      "presentTypes": 0,
+      "presentTypes": 15,
       "referenceRows": 171,
-      "sdkMatchedRows": 0,
-      "strictMatchedRows": 0
+      "sdkMatchedRows": 171,
+      "strictMatchedRows": 171
     },
     {
       "assembly": "System.Windows.Presentation",
@@ -134,10 +134,10 @@
     {
       "assembly": "System.Xaml",
       "referenceTypes": 104,
-      "presentTypes": 96,
+      "presentTypes": 104,
       "referenceRows": 1083,
-      "sdkMatchedRows": 957,
-      "strictMatchedRows": 957
+      "sdkMatchedRows": 1083,
+      "strictMatchedRows": 1083
     },
     {
       "assembly": "UIAutomationClient",
@@ -1213,5 +1213,8 @@
       "typeShapeMatches": false,
       "assemblyOwnerMatchesOrForwarded": false
     }
-  ]
+  ],
+  "candidateAssemblyCount": 8,
+  "scopeVersion": "explicit-expanded8-V760",
+  "certifiedCompleteTypes": 0
 }

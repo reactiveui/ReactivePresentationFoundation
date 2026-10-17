@@ -1,0 +1,26 @@
+[
+  {
+    "command": "Admission(negative-missing.json)",
+    "exitStatus": 1,
+    "reason": "missing: /nonexistent/V760-owner.dll",
+    "beforeCopiesAndCounts": true
+  },
+  {
+    "command": "Admission(negative-wrong-sha.json)",
+    "exitStatus": 1,
+    "reason": "wrong SHA: /tmp/rpf-pack-v668/src/RPF.Input.Manipulations/bin/Release/net10.0/System.Windows.Input.Manipulations.dll",
+    "beforeCopiesAndCounts": true
+  },
+  {
+    "command": "Admission(negative-duplicate.json)",
+    "exitStatus": 1,
+    "reason": "duplicate/extra owner",
+    "beforeCopiesAndCounts": true
+  },
+  {
+    "command": "Admission(negative-duplicate-renamed-path.json)",
+    "exitStatus": 1,
+    "reason": "duplicate/extra owner",
+    "beforeCopiesAndCounts": true
+  }
+]
