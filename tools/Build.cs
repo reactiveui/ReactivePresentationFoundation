@@ -557,6 +557,8 @@ namespace RPF.Tools
         /// <returns>The package operation.</returns>
         private async Task PackSnapshot(bool requireAll, string nativeSnapshot)
         {
+            var packageVersion = (await Capture(DotNet, ["msbuild", "src/RPF.Core/RPF.Core.csproj", "-nologo", "-t:MinVer", "-getProperty:PackageVersion"])).Trim();
+
             var count = await CollectNative(requireAll, nativeSnapshot);
             if (count == 0)
             {
@@ -596,8 +598,7 @@ namespace RPF.Tools
                 "RPF.Core",
                 "RPF.Reactive",
                 "RPF.WindowsBase",
-                "RPF.PresentationCore",
-                "RPF.PresentationFramework", "RPF.Ribbon", "RPF.Input.Manipulations",
+                "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.Ribbon", "RPF.Input.Manipulations",
                 "RPF.WindowsBase.Facade",
                 "RPF.System.Xaml",
                 "RPF.Baml",
@@ -616,7 +617,7 @@ namespace RPF.Tools
             )
             {
                 await Run(DotNet, ["pack", $"src/{name}/{name}.csproj", "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers,
-                    $"-p:RPFNativeAssetsRoot={nativeSnapshot}", $"-p:RPFServoAdapterAssetsRoot={servoSnapshot}"]);
+                    $"-p:MinVerVersionOverride={packageVersion}", $"-p:RPFNativeAssetsRoot={nativeSnapshot}", $"-p:RPFServoAdapterAssetsRoot={servoSnapshot}"]);
             }
 
             await ConfigureSamples();
