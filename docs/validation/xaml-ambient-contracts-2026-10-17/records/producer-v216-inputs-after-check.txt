@@ -1,0 +1,7 @@
+.editorconfig: OK
+Directory.Build.props: OK
+Directory.Build.targets: OK
+Directory.Packages.props: OK
+build/SystemWindowsExtensions.Official.props: OK
+build/SystemWindowsExtensions.Official.targets: OK
+build/WpfAssemblyIdentity.props: OK

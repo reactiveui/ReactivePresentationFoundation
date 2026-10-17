@@ -1,0 +1,21 @@
+{
+  "profile": "ambient-access",
+  "types": [
+    {
+      "type": "System.Xaml.IAmbientProvider",
+      "rows": 5
+    },
+    {
+      "type": "System.Xaml.AmbientPropertyValue",
+      "rows": 5
+    },
+    {
+      "type": "System.Xaml.Permissions.XamlAccessLevel",
+      "rows": 8
+    }
+  ],
+  "typeCount": 3,
+  "rowCount": 18,
+  "referenceVersion": "10.0.13",
+  "status": "Preparation only; actual source/whole executable acceptance HOLD."
+}

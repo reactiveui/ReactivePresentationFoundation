@@ -1,0 +1,112 @@
+{
+  "result": "PASS",
+  "policy": "ambient-access-official-net10-getter-compiler-generated-v218",
+  "count": 21,
+  "controls": [
+    {
+      "name": "wrong-net8-raw-assemblyrefs",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "wrong-getter-name",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Sequence contains no matching element"
+    },
+    {
+      "name": "wrong-signature",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "wrong-method-flags",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "wrong-field",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Expected retained strict raw reference FAIL."
+    },
+    {
+      "name": "extra-attribute",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "attribute-argument",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Only the exact pinned zero-argument CompilerGenerated attribute is admitted."
+    },
+    {
+      "name": "nullable-attribute",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "nullable-return",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "wrong-property-association",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Exact property/getter owner association required."
+    },
+    {
+      "name": "wrong-own-owner",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Expected retained strict raw reference FAIL."
+    },
+    {
+      "name": "wrong-foreign-owner",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Foreign owner full identity mismatch."
+    },
+    {
+      "name": "wrong-raw-assemblyref",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Only the exact pinned zero-argument CompilerGenerated attribute is admitted."
+    },
+    {
+      "name": "attribute-on-other-method",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "attribute-on-property",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Raw FAIL must contain only the three exact getter attribute representation differences."
+    },
+    {
+      "name": "runtime-byte",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Official runtime SHA256 pin mismatch."
+    },
+    {
+      "name": "runtime-mvid-byte",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Official runtime SHA256 pin mismatch."
+    },
+    {
+      "name": "runtime-net8",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Official runtime SHA256 pin mismatch."
+    },
+    {
+      "name": "receipt-mvid",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Immutable official-runtime receipt byte hash mismatch."
+    },
+    {
+      "name": "receipt-byte",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Immutable official-runtime receipt byte hash mismatch."
+    },
+    {
+      "name": "canonical-byte",
+      "result": "EXPECTED_REJECTION_PASS",
+      "reason": "Immutable canonical byte hash mismatch."
+    }
+  ]
+}

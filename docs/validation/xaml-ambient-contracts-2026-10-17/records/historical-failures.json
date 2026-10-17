@@ -1,0 +1,23 @@
+{
+  "note": "Earlier launcher acceptance failures remain failures; v224 independently records launched parent and collector lineage. v216/v220 did not establish the required collector lineage; v222 rejected its observed lineage. Zero runtime exit was insufficient.",
+  "runs": [
+    {
+      "version": "v216",
+      "originalReceipt": "/workspace/scratch/ambient-v216-receipts/coverage-restoration.json",
+      "receiptSha256": "9ecf12fc1f3814927ac1c9916f59210134e06c891e1d5231d7a4a324bb909b48",
+      "ExitCode": 0,
+      "unchanged": true,
+      "allObservations": false,
+      "observationError": null
+    },
+    {
+      "version": "v222",
+      "originalReceipt": "/workspace/scratch/ambient-v222-receipts/coverage-restoration.json",
+      "receiptSha256": "74014d1022afc1f2e2fbea0d86a643d343968f1162a6a91bb7f62dda09868854",
+      "ExitCode": 0,
+      "unchanged": true,
+      "allObservations": false,
+      "observationError": "System.InvalidOperationException: Audit/comparison PID must identify the exact independently observed runner in the launched process tree.\n   at Guard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/XamlAmbientAccessActualV208/Shared/Guard.cs:line 8\n   at Launcher.CompareObservations(Inputs input, Outputs output, ProcessResult child, String manifestHash, Int32& collectorProcessId) in /workspace/ReactivePresentationFoundation/validation/XamlAmbientAccessActualV208/Launcher/Program.cs:line 321\n   at Launcher.VerifyObservations(Inputs input, Outputs output, ProcessResult child, String manifestHash) in /workspace/ReactivePresentationFoundation/validation/XamlAmbientAccessActualV208/Launcher/Program.cs:line 303"
+    }
+  ]
+}
