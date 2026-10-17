@@ -5,3 +5,7 @@ validation/ClipboardCsvParityV214/PublicSource/** -text -whitespace
 
 # Preserve hash-pinned patch context in the enum style-repair receipt.
 validation/FrameworkEnumContractsV226/StyleRepairV230/source-repair.diff -whitespace
+
+# These Git report excerpts retain original patch and commit-message bytes.
+validation/DashboardBuildReports/2026-10-17-478f97a3/already-committed-qualification.patch -whitespace
+validation/DashboardBuildReports/2026-10-17-478f97a3/report-commit.txt -whitespace

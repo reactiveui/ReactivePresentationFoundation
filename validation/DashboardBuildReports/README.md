@@ -1,13 +1,16 @@
 # Dashboard build report evidence
 
-This directory retains four published report snapshots read from `origin/CP_dashboard-runtime-reports` on 2026-10-16. Report-branch access was fetch plus read-only Git inspection; the branch was not checked out or merged. See the [follow-up guide](../../docs/runtime-build-reports.md) for correction status, verification limits and the next branch-check workflow.
+This directory retains published report snapshots from October 16–17, including the four original October 16 snapshots. Reports are read from the fetched `CP_dashboard-runtime-reports` branch head. Report-branch access was fetch plus read-only Git inspection; the branch was not checked out or merged. See the [follow-up guide](../../docs/runtime-build-reports.md) for correction status, verification limits and the next branch-check workflow.
 
 ## Published snapshots
 
-The [latest triage and issue handoff](records/20261016-v41/triage.json) records the new resolution report, source/report commits, original blob ID, SHA256 values, scope and unresolved Servo follow-up. The [previous dated triage](records/20261016-v15/triage.json) is a historical inspection receipt: its “scheduled” Media verification status predates the completed root verification described in the guide.
+The [latest triage](2026-10-17-478f97a3/TRIAGE.md) and [issue handoff](2026-10-17-478f97a3/triage.json) record the October 17 CS0234 report: Windows checkout collisions are externally resolved; the qualification fix is already on main in `b83136cd` with local Linux/net10.0 compilation evidence, while fresh Windows/all-TFM solution, complete pack and dashboard replay remain pending. All five earlier external Servo failures remain open. The [packet checksums](2026-10-17-478f97a3/SHA256SUMS) pin the retained evidence.
+
+The [October 16 triage and issue handoff](records/20261016-v41/triage.json) records the earlier resolution report, source/report commits, original blob ID, SHA256 values, scope and unresolved Servo follow-up. The [previous dated triage](records/20261016-v15/triage.json) is a historical inspection receipt: its “scheduled” Media verification status predates the completed root verification described in the guide.
 
 | Snapshot | Report commit | Tested source | Scope |
 |---|---|---|---|
+| [CodeAnalysis failure and checkout resolution](2026-10-17-478f97a3/LiveTestingErrors.md) | `478f97a3220524302248086eea7f832231d6a909` | `36059808ce942e435b92170d9171fb00a9f84c1a` | Published 2026-10-17 03:01:09 UTC. Both hosts: native/adapter pass; solution fails with 68 CS0234 errors; pack incomplete; zero dashboard tests/runtime. Tested source predates the already-committed qualification fix. Windows clean-checkout guard passed. |
 | [Dashboard resolution verification](records/20261016-v41/20261016T212351Z-LiveTestingErrors.md.gz) | `c61fc82086d2f2a210dca5b786dbdd2f710be77d` | `89efbf360a3ec88353a5fbbcb11d7bfbb41c46a3` | Windows/Linux all-TFM solution clean; pack 19/19; published dashboard probe and four windows passed on each host. External Servo engine not verified. |
 | [Live testing errors](records/20261016-v15/20261016T193222Z-LiveTestingErrors.md.gz) | `5322c3f0f848d0d14f7ae7b0228c919f7831777e` | `a90bb8b1a09778c037f016f0a99dbe02e10eb910` | Windows/Linux PSH1003 build blockers; no dashboard test/runtime execution. |
 | [Servo engine validation](records/20261016-v15/20261016T174234Z-servo-engine-validation.txt.gz) | `766baa64c0ade3c3a5f73225adbd12f62de1b305` | `b85db399b36ab25a2e4d3c572b6d93bcbcd8663b` | October 15 real-engine observations: 479 passed, five failed. |
