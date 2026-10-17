@@ -7,7 +7,11 @@ namespace System.Windows.Controls;
 public class Panel : FrameworkElement
 {
     /// <summary>Identifies the background dependency property.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Panel));
+    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(
+        nameof(Background),
+        typeof(Brush),
+        typeof(Panel),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the attached drawing-order dependency property.</summary>
     public static readonly DependencyProperty ZIndexProperty = DependencyProperty.RegisterAttached(

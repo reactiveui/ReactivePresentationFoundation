@@ -41,21 +41,52 @@ public sealed class DependencyPropertyMetadataTests
         await Assert.That(originalAfterRegistration).IsEqualTo(1);
     }
 
-    /// <summary>New metadata invokes the inherited callback before its additional callback and preserves the original owner.</summary>
+    /// <summary>An unrelated additional owner's explicit metadata does not inherit the original owner's callback.</summary>
     /// <returns>The asynchronous assertion result.</returns>
     [Test]
-    public async Task ExplicitOwnerMetadataInheritsCallbackExactlyOnce()
+    public async Task ExplicitUnrelatedOwnerMetadataUsesOnlyItsCallback()
     {
         var callbacks = new List<string>();
-        var property = DependencyProperty.Register(nameof(ExplicitOwnerMetadataInheritsCallbackExactlyOnce), typeof(int), typeof(OriginalOwner), new(0, (_, _) => callbacks.Add(OriginalCallbackName)));
+        var property = DependencyProperty.Register(
+            nameof(ExplicitUnrelatedOwnerMetadataUsesOnlyItsCallback),
+            typeof(int),
+            typeof(OriginalOwner),
+            new(0, (_, _) => callbacks.Add(OriginalCallbackName)));
         _ = property.AddOwner(typeof(AdditionalOwner), new(0, (_, _) => callbacks.Add("additional")));
         new AdditionalOwner().SetValue(property, 1);
         var additionalCallbacks = callbacks.ToArray();
         callbacks.Clear();
         new OriginalOwner().SetValue(property, 1);
         var originalCallbacks = callbacks.ToArray();
-        await Assert.That(additionalCallbacks).IsEquivalentTo([OriginalCallbackName, "additional"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(additionalCallbacks).IsEquivalentTo(["additional"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
         await Assert.That(originalCallbacks).IsEquivalentTo([OriginalCallbackName], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    /// <summary>A derived additional owner still inherits metadata through its CLR base-owner chain.</summary>
+    /// <returns>The asynchronous assertion result.</returns>
+    [Test]
+    public async Task ExplicitDerivedOwnerMetadataMergesBaseCallback()
+    {
+        var callbacks = new List<string>();
+        var property = DependencyProperty.Register(
+            nameof(ExplicitDerivedOwnerMetadataMergesBaseCallback),
+            typeof(int),
+            typeof(OriginalOwner),
+            new(0, (_, _) => callbacks.Add(OriginalCallbackName)));
+        _ = property.AddOwner(typeof(DerivedOwner), new(0, (_, _) => callbacks.Add("derived")));
+        new DerivedOwner().SetValue(property, 1);
+        await Assert.That(callbacks).IsEquivalentTo([OriginalCallbackName, "derived"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    /// <summary>An unrelated owner's unspecified default retains the original registration default.</summary>
+    /// <returns>The asynchronous assertion result.</returns>
+    [Test]
+    public async Task ExplicitUnrelatedOwnerMetadataRetainsUnspecifiedDefault()
+    {
+        var property = DependencyProperty.Register(nameof(ExplicitUnrelatedOwnerMetadataRetainsUnspecifiedDefault), typeof(int), typeof(OriginalOwner), new(SecondValue));
+        var metadata = new System.Windows.PropertyMetadata();
+        _ = property.AddOwner(typeof(AdditionalOwner), metadata);
+        await Assert.That(metadata.DefaultValue).IsEqualTo(SecondValue);
     }
 
     /// <summary>Derived owner overrides inherit one callback after default metadata has been shared with other owners.</summary>

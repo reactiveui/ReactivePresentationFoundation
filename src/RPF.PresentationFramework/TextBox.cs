@@ -27,8 +27,8 @@ public class TextBox : Primitives.TextBoxBase
         new FrameworkPropertyMetadata(CharacterCasing.Normal, FrameworkPropertyMetadataOptions.None),
         static value => value is CharacterCasing.Normal or CharacterCasing.Lower or CharacterCasing.Upper);
 
-    /// <summary>Defines the inset between the border and editable text.</summary>
-    private const double TextInset = 4;
+    /// <summary>Defines the default inset between the border and editable text.</summary>
+    private const double DefaultContentInset = 3;
 
     /// <summary>Defines the line height relative to the font size.</summary>
     private const double LineHeightRatio = 1.4;
@@ -45,6 +45,13 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Initializes text chrome defaults independently of ancestor text brushes.</summary>
     static TextBox()
     {
+        BorderBrushProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+        BorderThicknessProperty.OverrideMetadata(
+            typeof(TextBox),
+            new FrameworkPropertyMetadata(new Thickness(1), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        PaddingProperty.OverrideMetadata(
+            typeof(TextBox),
+            new FrameworkPropertyMetadata(new Thickness(DefaultContentInset), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
         DefaultControlStyle.Register(typeof(TextBox), Brushes.Black, Brushes.White);
     }
 
@@ -136,14 +143,24 @@ public class TextBox : Primitives.TextBoxBase
             width = Math.Max(width, TextServices.Measure(line.TrimEnd('\r'), FontSize).Width);
         }
 
-        return new(width + TextInset + TextInset, (Math.Max(1, lines.Length) * LineHeight) + TextInset + TextInset);
+        return new(
+            width + Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right,
+            (Math.Max(1, lines.Length) * LineHeight) + Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom);
     }
 
     /// <summary>Draws text, selection and the focused caret.</summary>
     /// <param name="drawingContext">The drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
-        drawingContext.DrawRectangle(Background ?? Brushes.White, new(Foreground, 1), new(0, 0, RenderSize.Width, RenderSize.Height));
+        var left = BorderThickness.Left + Padding.Left;
+        var top = BorderThickness.Top + Padding.Top;
+        drawingContext.DrawRectangle(Background ?? Brushes.White, null, new(0, 0, RenderSize.Width, RenderSize.Height));
+        DrawBorder(drawingContext);
+        drawingContext.PushClip(new(
+            left,
+            top,
+            Math.Max(0, RenderSize.Width - left - BorderThickness.Right - Padding.Right),
+            Math.Max(0, RenderSize.Height - top - BorderThickness.Bottom - Padding.Bottom)));
         var offset = 0;
         var row = 0;
         foreach (var raw in Text.Split('\n'))
@@ -151,21 +168,23 @@ public class TextBox : Primitives.TextBoxBase
             var line = raw.TrimEnd('\r');
             var start = Math.Clamp(SelectionStart - offset, 0, line.Length);
             var end = Math.Clamp(SelectionStart + SelectionLength - offset, 0, line.Length);
-            var y = TextInset + (row * LineHeight);
+            var y = top + (row * LineHeight);
             if (end > start)
             {
-                drawingContext.DrawRectangle(SelectionBrush, null, new(TextInset + WidthOf(line[..start]), y, WidthOf(line[start..end]), LineHeight));
+                drawingContext.DrawRectangle(SelectionBrush, null, new(left + WidthOf(line[..start]), y, WidthOf(line[start..end]), LineHeight));
             }
 
-            drawingContext.DrawText(line, Foreground, FontSize, new(TextInset, y));
+            drawingContext.DrawText(line, Foreground, FontSize, new(left, y));
             if (IsKeyboardFocused && _caret >= offset && _caret <= offset + line.Length)
             {
-                drawingContext.DrawRectangle(Foreground, null, new(TextInset + WidthOf(line[..(_caret - offset)]), y, 1, LineHeight));
+                drawingContext.DrawRectangle(Foreground, null, new(left + WidthOf(line[..(_caret - offset)]), y, 1, LineHeight));
             }
 
             offset += raw.Length + 1;
             row++;
         }
+
+        drawingContext.Pop();
     }
 
     /// <summary>Handles text insertion.</summary>
@@ -237,7 +256,9 @@ public class TextBox : Primitives.TextBoxBase
         base.OnPointerPressed(position);
         _ = Focus();
         var lines = Text.Split('\n');
-        var row = Math.Clamp((int)((position.Y - TextInset) / LineHeight), 0, lines.Length - 1);
+        var top = BorderThickness.Top + Padding.Top;
+        var left = BorderThickness.Left + Padding.Left;
+        var row = Math.Clamp((int)((position.Y - top) / LineHeight), 0, lines.Length - 1);
         var offset = 0;
         for (var index = 0; index < row; index++)
         {
@@ -248,13 +269,13 @@ public class TextBox : Primitives.TextBoxBase
         var column = 0;
         foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(line))
         {
-            if (WidthOf(line[..boundary]) <= position.X - TextInset)
+            if (WidthOf(line[..boundary]) <= position.X - left)
             {
                 column = boundary;
             }
         }
 
-        if (position.X - TextInset >= WidthOf(line))
+        if (position.X - left >= WidthOf(line))
         {
             column = line.Length;
         }
@@ -282,6 +303,27 @@ public class TextBox : Primitives.TextBoxBase
     /// <param name="text">The text prefix.</param>
     /// <returns>The prefix width.</returns>
     private double WidthOf(string text) => TextServices.Measure(text, FontSize).Width;
+
+    /// <summary>Draws each border edge so asymmetric WPF thickness values remain observable.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    private void DrawBorder(DrawingContext drawingContext)
+    {
+        if (BorderBrush is not { } brush)
+        {
+            return;
+        }
+
+        var width = RenderSize.Width;
+        var height = RenderSize.Height;
+        drawingContext.DrawRectangle(brush, null, new(0, 0, width, Math.Min(height, BorderThickness.Top)));
+        drawingContext.DrawRectangle(brush, null, new(0, Math.Max(0, height - BorderThickness.Bottom), width, Math.Min(height, BorderThickness.Bottom)));
+        var middleHeight = Math.Max(0, height - BorderThickness.Top - BorderThickness.Bottom);
+        drawingContext.DrawRectangle(brush, null, new(0, BorderThickness.Top, Math.Min(width, BorderThickness.Left), middleHeight));
+        drawingContext.DrawRectangle(
+            brush,
+            null,
+            new(Math.Max(0, width - BorderThickness.Right), BorderThickness.Top, Math.Min(width, BorderThickness.Right), middleHeight));
+    }
 
     /// <summary>Finds a text-element boundary around a UTF-16 offset.</summary>
     /// <param name="position">The UTF-16 offset.</param>

@@ -299,7 +299,8 @@ public sealed partial class DependencyProperty
         CheckNameAvailable(Name, ownerType);
         if (typeMetadata is not null)
         {
-            OverrideMetadata(ownerType, typeMetadata);
+            EnsureWritable();
+            AddOwnerMetadata(ownerType, typeMetadata);
         }
 
         lock (RegistrationGate)
@@ -527,5 +528,53 @@ public sealed partial class DependencyProperty
             _metadata.Add(forType, typeMetadata);
             _resolvedMetadata.Clear();
         }
+    }
+
+    /// <summary>Applies explicit metadata for an additional owner using WPF's owner-boundary merge rule.</summary>
+    /// <param name="ownerType">The additional owner.</param>
+    /// <param name="typeMetadata">The requested owner metadata.</param>
+    private void AddOwnerMetadata(Type ownerType, PropertyMetadata typeMetadata)
+    {
+        var inheritedOwner = HasRegisteredOwnerInBaseTypes(ownerType.BaseType);
+        lock (_metadataGate)
+        {
+            if (_metadata.ContainsKey(ownerType))
+            {
+                throw new ArgumentException("Metadata is already registered for this type.", nameof(ownerType));
+            }
+
+            if (inheritedOwner)
+            {
+                typeMetadata.MergeWith(GetMetadata(ownerType.BaseType!), this);
+            }
+            else
+            {
+                typeMetadata.SetDefaultFrom(DefaultMetadata);
+            }
+
+            typeMetadata.Apply(this, ownerType);
+            _metadata.Add(ownerType, typeMetadata);
+            _resolvedMetadata.Clear();
+        }
+    }
+
+    /// <summary>Determines whether a base type already owns this property identity.</summary>
+    /// <param name="baseType">The nearest base type.</param>
+    /// <returns>Whether metadata should merge through that inheritance chain.</returns>
+    private bool HasRegisteredOwnerInBaseTypes(Type? baseType)
+    {
+        lock (RegistrationGate)
+        {
+            for (var type = baseType; type is not null; type = type.BaseType)
+            {
+                if (OwnerType == type ||
+                    (PropertiesByName.TryGetValue((type, Name), out var property) && ReferenceEquals(property, this)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

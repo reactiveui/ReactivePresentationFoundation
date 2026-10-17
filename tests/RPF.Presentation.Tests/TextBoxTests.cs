@@ -4,8 +4,63 @@
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies Unicode-safe editing and selection.</summary>
+[NotInParallel]
 public sealed class TextBoxTests
 {
+    /// <summary>The asymmetric left border used by the geometry fixture.</summary>
+    private const double BorderLeft = 1;
+
+    /// <summary>The asymmetric top border used by the geometry fixture.</summary>
+    private const double BorderTop = 2;
+
+    /// <summary>The asymmetric right border used by the geometry fixture.</summary>
+    private const double BorderRight = 3;
+
+    /// <summary>The asymmetric bottom border used by the geometry fixture.</summary>
+    private const double BorderBottom = 4;
+
+    /// <summary>The left padding used by the geometry fixture.</summary>
+    private const double PaddingLeft = 5;
+
+    /// <summary>The top padding used by the geometry fixture.</summary>
+    private const double PaddingTop = 6;
+
+    /// <summary>The right padding used by the geometry fixture.</summary>
+    private const double PaddingRight = 7;
+
+    /// <summary>The bottom padding used by the geometry fixture.</summary>
+    private const double PaddingBottom = 8;
+
+    /// <summary>The arranged width used by the geometry fixture.</summary>
+    private const double RenderWidth = 100;
+
+    /// <summary>The arranged height used by the geometry fixture.</summary>
+    private const double RenderHeight = 50;
+
+    /// <summary>Matches the product line-height ratio for pointer geometry.</summary>
+    private const double LineHeightRatioForTest = 1.4;
+
+    /// <summary>The width used to force editable content beyond its viewport.</summary>
+    private const double ClippedRenderWidth = 50;
+
+    /// <summary>Places a pointer just beyond a deterministic character or line boundary.</summary>
+    private const double PointerBoundaryOffset = 1.1;
+
+    /// <summary>Stores the previous text measurement service.</summary>
+    private ITextMeasurer? _previousMeasurer;
+
+    /// <summary>Registers deterministic text measurement for geometry tests.</summary>
+    [Before(Test)]
+    public void BeforeTest()
+    {
+        _previousMeasurer = TextServices.Measurer;
+        TextServices.Measurer = new TestTextMeasurer();
+    }
+
+    /// <summary>Restores the previous text measurement service.</summary>
+    [After(Test)]
+    public void AfterTest() => TextServices.Measurer = _previousMeasurer;
+
     /// <summary>Verifies selection setters and keyboard selection collapse.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -210,6 +265,114 @@ public sealed class TextBoxTests
         await Assert.That(up).IsEqualTo(0);
     }
 
+    /// <summary>Border and padding values control editable text geometry and asymmetric chrome.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task BorderAndPaddingDriveTextGeometry()
+    {
+        var brush = new SolidColorBrush(Colors.Red);
+        var box = new TextBox
+        {
+            Text = "x",
+            BorderBrush = brush,
+            BorderThickness = new(BorderLeft, BorderTop, BorderRight, BorderBottom),
+            Padding = new(PaddingLeft, PaddingTop, PaddingRight, PaddingBottom),
+        };
+        box.Measure(new(RenderWidth, RenderHeight));
+        box.Arrange(new(0, 0, RenderWidth, RenderHeight));
+        using var drawing = new DrawingContext();
+        box.RenderDrawing(drawing);
+
+        var top = (RectangleDrawCommand)drawing.Commands[1];
+        var bottom = (RectangleDrawCommand)drawing.Commands[2];
+        var left = (RectangleDrawCommand)drawing.Commands[3];
+        var right = (RectangleDrawCommand)drawing.Commands[4];
+        var clip = (ClipDrawCommand)drawing.Commands[5];
+        var text = (TextDrawCommand)drawing.Commands[6];
+        await Assert.That(top.Brush).IsSameReferenceAs(brush);
+        await Assert.That(top.Rect).IsEqualTo(new(0, 0, RenderWidth, BorderTop));
+        await Assert.That(bottom.Rect).IsEqualTo(new(0, RenderHeight - BorderBottom, RenderWidth, BorderBottom));
+        await Assert.That(left.Rect).IsEqualTo(new(0, BorderTop, BorderLeft, RenderHeight - BorderTop - BorderBottom));
+        await Assert.That(right.Rect).IsEqualTo(new(RenderWidth - BorderRight, BorderTop, BorderRight, RenderHeight - BorderTop - BorderBottom));
+        await Assert.That(clip.Rect).IsEqualTo(new(
+            BorderLeft + PaddingLeft,
+            BorderTop + PaddingTop,
+            RenderWidth - BorderLeft - PaddingLeft - BorderRight - PaddingRight,
+            RenderHeight - BorderTop - PaddingTop - BorderBottom - PaddingBottom));
+        await Assert.That(text.Origin).IsEqualTo(new(BorderLeft + PaddingLeft, BorderTop + PaddingTop));
+        await Assert.That(drawing.Commands[^1]).IsTypeOf<PopDrawCommand>();
+    }
+
+    /// <summary>Long editable content is clipped to the padded viewport instead of painting over chrome or padding.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task LongContentIsClippedInsideBorder()
+    {
+        var box = new TextBox
+        {
+            Text = "x",
+            BorderThickness = new(BorderLeft, BorderTop, BorderRight, BorderBottom),
+            Padding = new(PaddingLeft, PaddingTop, PaddingRight, PaddingBottom),
+        };
+        box.Measure(new(ClippedRenderWidth, RenderHeight));
+        box.Arrange(new(0, 0, ClippedRenderWidth, RenderHeight));
+        box.Text = "long editable content";
+        box.SelectAll();
+        using var drawing = new DrawingContext();
+        box.RenderDrawing(drawing);
+
+        var clipIndex = FindCommandIndex<ClipDrawCommand>(drawing.Commands);
+        var popIndex = FindCommandIndex<PopDrawCommand>(drawing.Commands);
+        var selectionIndex = clipIndex + 1;
+        var clip = (ClipDrawCommand)drawing.Commands[clipIndex];
+        var selection = (RectangleDrawCommand)drawing.Commands[selectionIndex];
+        await Assert.That(clip.Rect).IsEqualTo(new(
+            BorderLeft + PaddingLeft,
+            BorderTop + PaddingTop,
+            ClippedRenderWidth - BorderLeft - PaddingLeft - BorderRight - PaddingRight,
+            RenderHeight - BorderTop - PaddingTop - BorderBottom - PaddingBottom));
+        await Assert.That(selection.Rect.Width).IsGreaterThan(clip.Rect.Width);
+        await Assert.That(selectionIndex).IsGreaterThan(clipIndex);
+        await Assert.That(popIndex).IsGreaterThan(selectionIndex);
+    }
+
+    /// <summary>Pointer caret hit testing subtracts asymmetric border and padding insets.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PointerHitTestingUsesBorderAndPaddingInsets()
+    {
+        const double FontSize = 10;
+        var box = new TextBox
+        {
+            Text = "abc\ndef",
+            FontSize = FontSize,
+            BorderThickness = new(BorderLeft, BorderTop, BorderRight, BorderBottom),
+            Padding = new(PaddingLeft, PaddingTop, PaddingRight, PaddingBottom),
+        };
+        box.DispatchPointerPressed(new(
+            BorderLeft + PaddingLeft + (FontSize * PointerBoundaryOffset),
+            BorderTop + PaddingTop + (FontSize * LineHeightRatioForTest * PointerBoundaryOffset)));
+        await Assert.That(box.CaretIndex).IsEqualTo("abc\n".Length + 1);
+    }
+
+    /// <summary>Finds the first command of a requested drawing type.</summary>
+    /// <typeparam name="TCommand">The command type.</typeparam>
+    /// <param name="commands">The recorded commands.</param>
+    /// <returns>The first matching index, or -1 when absent.</returns>
+    private static int FindCommandIndex<TCommand>(IReadOnlyList<DrawCommand> commands)
+        where TCommand : DrawCommand
+    {
+        for (var index = 0; index < commands.Count; index++)
+        {
+            if (commands[index] is TCommand)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
     /// <summary>Dispatches a physical key.</summary>
     /// <param name="box">The editing control.</param>
     /// <param name="key">The key.</param>
@@ -221,4 +384,11 @@ public sealed class TextBoxTests
     /// <param name="box">The editing control.</param>
     /// <param name="text">The inserted text.</param>
     private static void Insert(TextBox box, string text) => box.RaiseEvent(new System.Windows.Input.TextCompositionEventArgs(text) { RoutedEvent = UIElement.TextInputEvent });
+
+    /// <summary>Provides deterministic text extents for the geometry fixture.</summary>
+    private sealed class TestTextMeasurer : ITextMeasurer
+    {
+        /// <inheritdoc/>
+        public Size Measure(string text, double fontSize) => new(text.Length * fontSize, fontSize);
+    }
 }

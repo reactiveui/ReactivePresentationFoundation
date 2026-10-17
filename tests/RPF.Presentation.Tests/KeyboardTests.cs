@@ -79,6 +79,29 @@ public sealed class KeyboardTests
         await Assert.That(current).IsEqualTo(accepted);
     }
 
+    /// <summary>Visual and nonvisual content targets share one focus manager and reject disabled content.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ContentElementSharesVisualFocusManager()
+    {
+        var visual = new UIElement { Focusable = true };
+        var content = new ContentElement { Focusable = true };
+        _ = visual.Focus();
+        var contentAccepted = content.Focus();
+        var contentSelected = content.IsKeyboardFocused && !visual.IsKeyboardFocused && ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, content);
+        var visualSelected = ReferenceEquals(System.Windows.Input.Keyboard.Focus(visual), visual) && visual.IsKeyboardFocused && !content.IsKeyboardFocused;
+        content.IsEnabled = false;
+        var disabledAccepted = content.Focus();
+        var retained = ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, visual);
+        _ = System.Windows.Input.Keyboard.Focus(null);
+
+        await Assert.That(contentAccepted).IsTrue();
+        await Assert.That(contentSelected).IsTrue();
+        await Assert.That(visualSelected).IsTrue();
+        await Assert.That(disabledAccepted).IsFalse();
+        await Assert.That(retained).IsTrue();
+    }
+
     /// <summary>Handled control overrides suppress typed and routed handlers and stop bubbling.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

@@ -25,15 +25,26 @@ public partial class Control : FrameworkElement
     public static readonly DependencyProperty ForegroundProperty = Documents.TextElement.ForegroundProperty.AddOwner(typeof(Control));
 
     /// <summary>Identifies the background brush.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Control));
+    public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>Identifies the control border brush.</summary>
+    public static readonly DependencyProperty BorderBrushProperty = Border.BorderBrushProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>Identifies the control border thickness.</summary>
+    public static readonly DependencyProperty BorderThicknessProperty = Border.BorderThicknessProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata(default(Thickness)));
 
     /// <summary>Identifies the default content inset.</summary>
     public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(
         nameof(Padding),
         typeof(Thickness),
         typeof(Control),
-        new(default(Thickness)),
-        static value => value is Thickness padding && IsValidPadding(padding));
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsParentMeasure));
 
     /// <summary>Identifies the control template.</summary>
     public static readonly DependencyProperty TemplateProperty = DependencyProperty.Register(nameof(Template), typeof(ControlTemplate), typeof(Control));
@@ -76,6 +87,12 @@ public partial class Control : FrameworkElement
 
     /// <summary>Gets or sets the background.</summary>
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
+
+    /// <summary>Gets or sets the control border brush.</summary>
+    public Brush? BorderBrush { get => (Brush?)GetValue(BorderBrushProperty); set => SetValue(BorderBrushProperty, value); }
+
+    /// <summary>Gets or sets the control border thickness.</summary>
+    public Thickness BorderThickness { get => (Thickness?)GetValue(BorderThicknessProperty) ?? default; set => SetValue(BorderThicknessProperty, value); }
 
     /// <summary>Gets or sets the space between default content and its control boundary.</summary>
     public Thickness Padding { get => (Thickness?)GetValue(PaddingProperty) ?? default; set => SetValue(PaddingProperty, value); }
@@ -160,6 +177,13 @@ public partial class Control : FrameworkElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (e.Property == PaddingProperty)
+        {
+            // WPF invalidates the parent through metadata because its default template forwards Padding.
+            // RPF's composition-based default content path also consumes Padding directly.
+            InvalidateMeasure();
+        }
+
         if (e.Property == TemplateProperty && _templateRoot is not null && _templateRootVersion != _templateChangeVersion)
         {
             RetireTemplateRoot();
@@ -172,15 +196,6 @@ public partial class Control : FrameworkElement
 
         InvalidateVisual();
     }
-
-    /// <summary>Validates finite nonnegative content insets.</summary>
-    /// <param name="padding">The requested insets.</param>
-    /// <returns>Whether every inset is valid.</returns>
-    private static bool IsValidPadding(Thickness padding) =>
-        double.IsFinite(padding.Left) && padding.Left >= 0
-        && double.IsFinite(padding.Top) && padding.Top >= 0
-        && double.IsFinite(padding.Right) && padding.Right >= 0
-        && double.IsFinite(padding.Bottom) && padding.Bottom >= 0;
 
     /// <summary>Admits a factory result before binding, ancestry and trigger callbacks can reenter.</summary>
     /// <param name="template">The captured template.</param>

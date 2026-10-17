@@ -153,6 +153,21 @@ public class PropertyMetadata
         _defaultValue = value;
     }
 
+    /// <summary>Copies only an unspecified default from another owner's metadata.</summary>
+    /// <param name="source">The registration metadata supplying the shared default.</param>
+    internal void SetDefaultFrom(PropertyMetadata source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        CheckSealed();
+        if (!ReferenceEquals(_defaultValue, DependencyProperty.UnsetValue))
+        {
+            return;
+        }
+
+        _hasFreezableDefault = source._hasFreezableDefault;
+        _defaultValue = source.DefaultValue;
+    }
+
     /// <summary>Invokes a derived metadata merge before validation and publication.</summary>
     /// <param name="baseMetadata">The closest inherited metadata.</param>
     /// <param name="property">The property receiving this metadata.</param>

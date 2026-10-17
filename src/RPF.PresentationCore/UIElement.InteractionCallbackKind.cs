@@ -15,7 +15,10 @@ public partial class UIElement
         /// <summary>Invalidates presentation without changing layout.</summary>
         Visual,
 
-        /// <summary>Cancels gestures and clears ineligible focus.</summary>
+        /// <summary>Cancels pointer gestures immediately.</summary>
         Cancellation,
+
+        /// <summary>Cancels gestures and clears focus removed with a subtree.</summary>
+        DetachCancellation,
     }
 }

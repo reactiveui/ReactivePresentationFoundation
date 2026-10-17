@@ -113,6 +113,32 @@ public sealed class WindowInputDispatcherTests
         await Assert.That(text).IsEqualTo("🙂é€");
     }
 
+    /// <summary>Associated nonvisual content receives native key packets and bubbles through its visual host.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PhysicalKeysRouteFromAssociatedContentElement()
+    {
+        var root = new Grid();
+        var host = new UIElement();
+        var content = new ContentElement { Focusable = true };
+        _ = root.Children.Add(host);
+        ContentOperations.SetParent(content, host);
+        var contentPresses = 0;
+        var rootPresses = 0;
+        content.KeyDown += (_, _) => contentPresses++;
+        root.KeyDown += (_, _) => rootPresses++;
+        var accepted = content.Focus();
+        var input = new WindowInputDispatcher(root);
+        input.Dispatch(new() { Version = 1, Kind = 1, Key = AKeyCode });
+        input.Deactivate();
+        ContentOperations.SetParent(content, null);
+
+        await Assert.That(accepted).IsTrue();
+        await Assert.That(contentPresses).IsEqualTo(1);
+        await Assert.That(rootPresses).IsEqualTo(1);
+        await Assert.That(content.IsKeyboardFocused).IsFalse();
+    }
+
     /// <summary>Tab wraps in visual order and skips disabled descendants.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

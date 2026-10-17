@@ -7,16 +7,32 @@ namespace System.Windows.Controls;
 public class Border : Decorator
 {
     /// <summary>Identifies the Background dependency property.</summary>
-    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Border));
+    public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(
+        typeof(Border),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the BorderBrush dependency property.</summary>
-    public static readonly DependencyProperty BorderBrushProperty = DependencyProperty.Register(nameof(BorderBrush), typeof(Brush), typeof(Border));
+    public static readonly DependencyProperty BorderBrushProperty = DependencyProperty.Register(
+        nameof(BorderBrush),
+        typeof(Brush),
+        typeof(Border),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the BorderThickness dependency property.</summary>
-    public static readonly DependencyProperty BorderThicknessProperty = DependencyProperty.Register(nameof(BorderThickness), typeof(Thickness), typeof(Border));
+    public static readonly DependencyProperty BorderThicknessProperty = DependencyProperty.Register(
+        nameof(BorderThickness),
+        typeof(Thickness),
+        typeof(Border),
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is Thickness thickness && IsValidThickness(thickness));
 
     /// <summary>Identifies the Padding dependency property.</summary>
-    public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(nameof(Padding), typeof(Thickness), typeof(Border));
+    public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(
+        nameof(Padding),
+        typeof(Thickness),
+        typeof(Border),
+        new FrameworkPropertyMetadata(default(Thickness), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is Thickness thickness && IsValidThickness(thickness));
 
     /// <summary>Identifies the CornerRadius dependency property.</summary>
     public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius), typeof(Border));
@@ -99,4 +115,13 @@ public class Border : Decorator
             CornerRadius.TopLeft,
             CornerRadius.TopLeft);
     }
+
+    /// <summary>Validates finite nonnegative border and padding values.</summary>
+    /// <param name="thickness">The requested thickness.</param>
+    /// <returns>Whether every edge matches WPF's Border validation contract.</returns>
+    private static bool IsValidThickness(Thickness thickness) =>
+        double.IsFinite(thickness.Left) && thickness.Left >= 0
+        && double.IsFinite(thickness.Top) && thickness.Top >= 0
+        && double.IsFinite(thickness.Right) && thickness.Right >= 0
+        && double.IsFinite(thickness.Bottom) && thickness.Bottom >= 0;
 }

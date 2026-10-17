@@ -34,6 +34,29 @@ public sealed class BorderTests
         await Assert.That(panel.Background).IsSameReferenceAs(red);
     }
 
+    /// <summary>Border dependency-property identities, metadata and validation match WPF.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task DependencyPropertyContractsMatchWpf()
+    {
+        var backgroundMetadata = (FrameworkPropertyMetadata)Border.BackgroundProperty.GetMetadata(typeof(Border));
+        var thicknessMetadata = (FrameworkPropertyMetadata)Border.BorderThicknessProperty.GetMetadata(typeof(Border));
+        var paddingMetadata = (FrameworkPropertyMetadata)Border.PaddingProperty.GetMetadata(typeof(Border));
+        var border = new Border();
+
+        await Assert.That(Border.BackgroundProperty).IsSameReferenceAs(Panel.BackgroundProperty);
+        await Assert.That(Border.BackgroundProperty.OwnerType).IsEqualTo(typeof(Panel));
+        await Assert.That(backgroundMetadata.AffectsRender).IsTrue();
+        await Assert.That(thicknessMetadata.AffectsMeasure).IsTrue();
+        await Assert.That(thicknessMetadata.AffectsRender).IsTrue();
+        await Assert.That(paddingMetadata.AffectsMeasure).IsTrue();
+        await Assert.That(paddingMetadata.AffectsRender).IsTrue();
+        await Assert.That(() => border.BorderThickness = new(double.NaN)).Throws<ArgumentException>();
+        await Assert.That(() => border.BorderThickness = new(-1)).Throws<ArgumentException>();
+        await Assert.That(() => border.Padding = new(double.PositiveInfinity)).Throws<ArgumentException>();
+        await Assert.That(() => border.Padding = new(-1)).Throws<ArgumentException>();
+    }
+
     /// <summary>Named triggers override border template values while preserving explicit assignments.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]

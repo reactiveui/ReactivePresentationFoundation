@@ -59,7 +59,7 @@ public partial class UIElement : Media.Visual, IInputElement
         nameof(Focusable),
         typeof(bool),
         typeof(UIElement),
-        new(false, static (_, _) => Input.Keyboard.ReevaluateFocus()));
+        new(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
 
     /// <summary>Caches invocation callbacks for additional routed-event delegate types.</summary>
     private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
@@ -647,7 +647,7 @@ public partial class UIElement : Media.Visual, IInputElement
 
         using var scope = Input.Keyboard.BeginDetachedFocusCancellation(this);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        RunInteractionCallback(InteractionCallbackKind.DetachCancellation, ref failure);
         RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
         failure?.Throw();
     }
@@ -863,9 +863,13 @@ public partial class UIElement : Media.Visual, IInputElement
             {
                 InvalidateVisual();
             }
+            else if (kind == InteractionCallbackKind.Cancellation)
+            {
+                CancelPointerSubtree(this);
+            }
             else
             {
-                CancelInteractionSubtree();
+                CancelDetachedInteractionSubtree();
             }
         }
         catch (Exception exception)
@@ -877,6 +881,7 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Cancels gestures immediately when an ancestor becomes disabled.</summary>
     private void UpdateEnabled()
     {
+        Input.Keyboard.ScheduleFocusReevaluation();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         RunInteractionCallback(InteractionCallbackKind.Visual, ref failure);
         if (!IsEnabled)
@@ -975,9 +980,10 @@ public partial class UIElement : Media.Visual, IInputElement
         }
     }
 
-    /// <summary>Invalidates visibility and releases focus inside a hidden subtree.</summary>
+    /// <summary>Invalidates visibility, queues focus reevaluation and cancels hidden gestures.</summary>
     private void UpdateVisibility()
     {
+        Input.Keyboard.ScheduleFocusReevaluation();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
         if (Visibility != Visibility.Visible)
@@ -988,8 +994,8 @@ public partial class UIElement : Media.Visual, IInputElement
         failure?.Throw();
     }
 
-    /// <summary>Finishes cancellation and focus cleanup before rethrowing the first callback failure.</summary>
-    private void CancelInteractionSubtree()
+    /// <summary>Finishes detach cancellation and immediate focus cleanup before propagating callback failures.</summary>
+    private void CancelDetachedInteractionSubtree()
     {
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try

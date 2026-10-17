@@ -7,7 +7,7 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class InteractionFocusLifetimeTests
 {
-    /// <summary>Hiding, disabling or detaching an ancestor releases both keyboard focus surfaces and the active drag.</summary>
+    /// <summary>Eligibility changes cancel the drag immediately and release keyboard focus at input processing.</summary>
     /// <param name="change">The ancestor lifecycle change.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -29,6 +29,8 @@ public sealed class InteractionFocusLifetimeTests
         var initiallyFocused = thumb.IsKeyboardFocused && ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, thumb);
         ChangeLifetime(owner, ancestor, change);
         var draggingAfterChange = thumb.IsDragging;
+        var focusedBeforePump = thumb.IsKeyboardFocused && ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, thumb);
+        thumb.Dispatcher.Pump();
         var localFocusAfterChange = thumb.IsKeyboardFocused;
         var globalFocusAfterChange = System.Windows.Input.Keyboard.FocusedElement;
         var completionCount = completed.Count;
@@ -38,13 +40,14 @@ public sealed class InteractionFocusLifetimeTests
         await Assert.That(started).IsTrue();
         await Assert.That(initiallyFocused).IsTrue();
         await Assert.That(draggingAfterChange).IsFalse();
+        await Assert.That(focusedBeforePump).IsEqualTo(change != "Detached");
         await Assert.That(localFocusAfterChange).IsFalse();
         await Assert.That(globalFocusAfterChange).IsNull();
         await Assert.That(completionCount).IsEqualTo(1);
         await Assert.That(canceled).IsTrue();
     }
 
-    /// <summary>Throwing cancellation and focus handlers cannot prevent sibling cleanup or replace the first failure.</summary>
+    /// <summary>Cancellation failures finish sibling cleanup, and deferred focus failures use dispatcher routing.</summary>
     /// <param name="change">The ancestor lifecycle change.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -65,6 +68,7 @@ public sealed class InteractionFocusLifetimeTests
         await Assert.That(initialGestures).IsTrue();
         await Assert.That(initialFocus).IsTrue();
         await Assert.That(snapshot.Failure).IsSameReferenceAs(firstFailure);
+        await Assert.That(snapshot.FocusFailure is ArgumentException).IsEqualTo(change != "Detached");
         await Assert.That(snapshot.FirstDragging).IsFalse();
         await Assert.That(snapshot.SecondDragging).IsFalse();
         await Assert.That(snapshot.FirstFocused).IsFalse();
@@ -99,6 +103,7 @@ public sealed class InteractionFocusLifetimeTests
 
     /// <summary>Stores all dispatcher-owned observations before asynchronous assertions.</summary>
     /// <param name="Failure">The first propagated callback failure.</param>
+    /// <param name="FocusFailure">The separately dispatched focus callback failure.</param>
     /// <param name="FocusedElement">The global focus after cancellation.</param>
     /// <param name="FirstFocused">The first thumb's local keyboard state.</param>
     /// <param name="SecondFocused">The second thumb's local keyboard state.</param>
@@ -108,6 +113,7 @@ public sealed class InteractionFocusLifetimeTests
     /// <param name="Completions">The ordered cancellation notifications.</param>
     private readonly record struct CleanupSnapshot(
         Exception? Failure,
+        Exception? FocusFailure,
         IInputElement? FocusedElement,
         bool FirstFocused,
         bool SecondFocused,
@@ -145,6 +151,9 @@ public sealed class InteractionFocusLifetimeTests
 
         /// <summary>Whether both gestures were already canceled when keyboard focus was released.</summary>
         private bool _canceledBeforeFocusEvent;
+
+        /// <summary>The failure from deferred focus processing, when eligibility changed.</summary>
+        private Exception? _focusFailure;
 
         /// <summary>Initializes a new instance of the <see cref="ThrowingScenario"/> class.</summary>
         internal ThrowingScenario()
@@ -198,8 +207,18 @@ public sealed class InteractionFocusLifetimeTests
                 failure = error;
             }
 
+            try
+            {
+                _first.Dispatcher.Pump();
+            }
+            catch (Exception error)
+            {
+                _focusFailure = error;
+            }
+
             return new(
                 failure,
+                _focusFailure,
                 System.Windows.Input.Keyboard.FocusedElement,
                 _first.IsKeyboardFocused,
                 _second.IsKeyboardFocused,

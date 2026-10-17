@@ -179,19 +179,34 @@ public sealed class HeaderedControlsTests
         await Assert.That(child.Visibility).IsEqualTo(Visibility.Hidden);
     }
 
-    /// <summary>Collapsing content releases keyboard focus from the hidden subtree.</summary>
+    /// <summary>Collapsing content moves keyboard focus to its eligible expander during dispatcher processing.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task CollapsingContentReleasesDescendantFocus()
     {
         var child = new TextBox();
         var expander = new Expander { Content = child, IsExpanded = true };
-        var focused = child.Focus();
-        expander.IsExpanded = false;
-        var focusedAfterCollapse = System.Windows.Input.Keyboard.FocusedElement;
-        var focusWhileCollapsed = child.Focus();
+        bool focused;
+        bool retainedBeforePump;
+        bool focusWhileCollapsed;
+        IInputElement? focusedAfterCollapse;
+        try
+        {
+            focused = child.Focus();
+            expander.IsExpanded = false;
+            retainedBeforePump = ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, child);
+            child.Dispatcher.Pump();
+            focusedAfterCollapse = System.Windows.Input.Keyboard.FocusedElement;
+            focusWhileCollapsed = child.Focus();
+        }
+        finally
+        {
+            _ = System.Windows.Input.Keyboard.Focus(null);
+        }
+
         await Assert.That(focused).IsTrue();
-        await Assert.That(focusedAfterCollapse).IsNull();
+        await Assert.That(retainedBeforePump).IsTrue();
+        await Assert.That(focusedAfterCollapse).IsSameReferenceAs(expander);
         await Assert.That(focusWhileCollapsed).IsFalse();
     }
 

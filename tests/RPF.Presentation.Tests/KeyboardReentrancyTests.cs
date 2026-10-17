@@ -383,7 +383,7 @@ public sealed class KeyboardReentrancyTests
         await Assert.That(state).IsEqualTo((false, true));
     }
 
-    /// <summary>Invalidation failures survive later cancellation failures while focus cleanup completes.</summary>
+    /// <summary>Invalidation failures survive cancellation failures while focus cleanup waits for input processing.</summary>
     /// <param name="hidden">Whether visibility rather than enabled state changes.</param>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -400,6 +400,7 @@ public sealed class KeyboardReentrancyTests
         InvalidOperationException? failure;
         IInputElement? focused;
         bool childFocused;
+        bool focusedBeforePump;
         try
         {
             _ = child.Focus();
@@ -415,6 +416,9 @@ public sealed class KeyboardReentrancyTests
 
                 root.IsEnabled = false;
             });
+            focusedBeforePump = ReferenceEquals(Keyboard.FocusedElement, child) && child.IsKeyboardFocused;
+            root.Invalidated -= invalidated;
+            child.Dispatcher.Pump();
             focused = Keyboard.FocusedElement;
             childFocused = child.IsKeyboardFocused;
         }
@@ -426,6 +430,7 @@ public sealed class KeyboardReentrancyTests
         }
 
         await Assert.That(failure).IsSameReferenceAs(expected);
+        await Assert.That(focusedBeforePump).IsTrue();
         await Assert.That(focused).IsNull();
         await Assert.That(childFocused).IsFalse();
     }

@@ -12,14 +12,14 @@ public partial class ContentElement
         nameof(Focusable),
         typeof(bool),
         typeof(ContentElement),
-        new(false, static (_, _) => Input.Keyboard.ReevaluateFocus()));
+        new(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
 
     /// <summary>Identifies whether this content accepts interaction.</summary>
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(
         nameof(IsEnabled),
         typeof(bool),
         typeof(ContentElement),
-        new(true, static (_, _) => Input.Keyboard.ReevaluateFocus()));
+        new(true, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
 
     /// <summary>Identifies the read-only keyboard focus state.</summary>
     public static readonly DependencyProperty IsKeyboardFocusedProperty;

@@ -22,6 +22,10 @@ public static class Keyboard
     [ThreadStatic]
     private static ulong _focusGeneration;
 
+    /// <summary>Coalesces eligibility changes without retaining the affected element.</summary>
+    [ThreadStatic]
+    private static Threading.DispatcherOperation? _focusReevaluationOperation;
+
     /// <summary>Blocks a removed subtree only during its active detach callbacks.</summary>
     [ThreadStatic]
     private static List<ScopeFrame>? _detachedFocusFrames;
@@ -62,7 +66,6 @@ public static class Keyboard
         if (!TransferFocus(previous, element, generation, ref failure))
         {
             ClearUnacquiredFocus(element, generation, ref failure);
-            ClearIneligibleFocus(ref failure);
         }
 
         failure?.Throw();
@@ -117,7 +120,18 @@ public static class Keyboard
         return result;
     }
 
-    /// <summary>Releases focus when a committed eligibility or parent change invalidates its current target.</summary>
+    /// <summary>Queues one input-priority check of the current focus after eligibility changes.</summary>
+    internal static void ScheduleFocusReevaluation()
+    {
+        if (_focusedElement is not DependencyObject current || _focusReevaluationOperation?.Status == Threading.DispatcherOperationStatus.Pending)
+        {
+            return;
+        }
+
+        _focusReevaluationOperation = current.Dispatcher.BeginInvoke(ReevaluateFocusEligibility, Threading.DispatcherPriority.Input);
+    }
+
+    /// <summary>Immediately releases focus invalidated by a committed parent change.</summary>
     internal static void ReevaluateFocus()
     {
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -136,6 +150,45 @@ public static class Keyboard
         var generation = ++_detachedScopeGeneration;
         frames.Add(new(root, generation));
         return new(depth, generation, Environment.CurrentManagedThreadId);
+    }
+
+    /// <summary>Repairs the current focus using eligibility and ancestry at dispatcher execution time.</summary>
+    private static void ReevaluateFocusEligibility()
+    {
+        _focusReevaluationOperation = null;
+        var focused = _focusedElement;
+        var generation = _focusGeneration;
+        if (focused is null || CanFocus(focused))
+        {
+            return;
+        }
+
+        var ancestor = FindFocusableAncestor(focused);
+        if (_focusGeneration != generation || !ReferenceEquals(_focusedElement, focused))
+        {
+            return;
+        }
+
+        _ = Focus(ancestor!);
+    }
+
+    /// <summary>Finds the nearest eligible content or visual ancestor of an invalid focus target.</summary>
+    /// <param name="element">The current focus target.</param>
+    /// <returns>The nearest ancestor that can receive focus, or null.</returns>
+    private static IInputElement? FindFocusableAncestor(IInputElement element)
+    {
+        DependencyObject? current = (DependencyObject)element;
+        var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
+        while (current is not null && visited.Add(current))
+        {
+            current = current is ContentElement content ? ContentOperations.GetParent(content) : (current as Media.Visual)?.VisualParent;
+            if (current is IInputElement candidate && CanFocus(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Validates the supported target and dispatcher before checking focus eligibility.</summary>
