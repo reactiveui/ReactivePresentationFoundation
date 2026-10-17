@@ -1,0 +1,2 @@
+All guards passed: retire 1348 files; 2011564259 logical bytes. Canonical/source/metadata/coverage/results and retained sibling/v9/v10 checksums unchanged.
+Verification only: no deletion performed.

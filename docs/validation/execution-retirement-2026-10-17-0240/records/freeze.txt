@@ -1,0 +1,6 @@
+TARGET artifacts/hourly-regression-v3/pinned: 858 files; 1404472079 logical bytes
+TARGET artifacts/content-focus-validation-v3/FocusedTests: 174 files; 476045802 logical bytes
+TARGET artifacts/xaml-exceptions-composed-v41/root-v41-run: 158 files; 65523201 logical bytes
+TARGET artifacts/xaml-exceptions-composed-v41/worker-v41-run: 158 files; 65523177 logical bytes
+BEFORE_SHA256=3229c7601e8214818109642c7de2c51534ef44c29036bff63bbf07e1001d74e0
+Frozen immutable expectations; exact historical binary replay will be retired. Review consumer evidence and this manifest before delete.

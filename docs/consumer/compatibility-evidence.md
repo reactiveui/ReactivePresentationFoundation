@@ -4,6 +4,8 @@
 
 The entries below preserve the implementation receipts previously collected in the root README. Counts, source hashes and platform observations belong to the named historical slice; they are not a single current full-product result. Follow the linked scoped guide and raw record before relying on a feature.
 
+The [17 October bounded execution-retirement receipt](../validation/execution-retirement-2026-10-17-0240/README.md) records retirement of 1,348 obsolete hourly-v3, ContentFocus-v3 and XAML-v41 generated files (2,011,564,259 logical bytes). Complete before/after inventories preserve the surviving evidence, v9 host dependencies and all v10 pinned files. Exact historical binary replay from the retired copies is no longer available; retained results and source hashes remain historical evidence.
+
 ## Application, binding, ownership and custom control contracts
 
 ### Additional contract slices integrated on 16 October 2026
