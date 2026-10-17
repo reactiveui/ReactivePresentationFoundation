@@ -16,3 +16,7 @@ docs/validation/extensions-boundary-2026-10-17/source/product-inputs-versus-head
 # Preserve original hash-pinned DataGridLength sources and frozen caller inputs.
 validation/DataGridLengthParityV239/Upstream/** -text -whitespace
 validation/DataGridLengthParityV239/FrozenV244/** -text -whitespace
+
+# Preserve hash-pinned virtualization length sources and frozen caller inputs.
+validation/VirtualizationCacheLengthParityV253/Upstream/** -text -whitespace
+validation/VirtualizationCacheLengthParityV253/FrozenV264/** -text -whitespace
