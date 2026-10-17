@@ -80,6 +80,8 @@ Value and conversion guides cover [DependencyPropertyConverter qualified-name co
 
 [DataObject event contracts](docs/validation/dataobject-events-2026-10-17/README.md) cover payloads, delegates and nine attached-event owner members, including real UIElement and ContentElement routing. See the linked record for the corrected nullable metadata, frozen actor boundaries and pending archive seal.
 
+[Application event argument contracts](docs/validation/application-event-args-2026-10-17/README.md) cover three standalone payloads and their delegates: 18 unique passing focused tests, six raw-exact metadata comparisons and 100% selected-file coverage, with an independently verified evidence archive. Application startup, exit and operating-system session-ending integration remain outside this evidence.
+
 [DataTransferEventArgs](docs/data-transfer-event-args.md) documents the standalone routed event payload and typed dispatch; it does not establish a binding transfer engine or source/target transfer notifications.
 
 [GeneratorPosition](docs/generator-position.md) covers the mutable position value contract. [RequestBringIntoViewEventArgs](docs/request-bring-into-view-event-args.md) and [ScrollChangedEventArgs](docs/scroll-changed-event-args.md) cover standalone routed-event payloads and typed dispatch; [ItemsChangedEventArgs](docs/items-changed-event-args.md) covers the standalone item-change payload and delegate. Their linked evidence scopes acceptance to these contracts; it does not establish scrolling, bring-into-view, item-container generation, virtualization, or control integration.
