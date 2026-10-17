@@ -8,6 +8,7 @@ namespace System.Windows.Media.Media3D;
 /// <param name="x">The X coordinate.</param>
 /// <param name="y">The Y coordinate.</param>
 /// <param name="z">The Z coordinate.</param>
+[System.Windows.Markup.ValueSerializer(typeof(Converters.Point3DValueSerializer))]
 [System.ComponentModel.TypeConverter(typeof(Point3DConverter))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
 "Design",

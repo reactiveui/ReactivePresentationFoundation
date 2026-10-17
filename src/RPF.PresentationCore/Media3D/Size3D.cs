@@ -5,6 +5,7 @@
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Represents nonnegative three-dimensional extents or the empty size.</summary>
+[System.Windows.Markup.ValueSerializer(typeof(Converters.Size3DValueSerializer))]
 [System.ComponentModel.TypeConverter(typeof(Size3DConverter))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
 "Design",

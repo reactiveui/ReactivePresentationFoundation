@@ -5,6 +5,7 @@
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Represents inclusive three-dimensional axis-aligned bounds or empty bounds.</summary>
+[System.Windows.Markup.ValueSerializer(typeof(Converters.Rect3DValueSerializer))]
 [System.ComponentModel.TypeConverter(typeof(Rect3DConverter))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
 "Design",

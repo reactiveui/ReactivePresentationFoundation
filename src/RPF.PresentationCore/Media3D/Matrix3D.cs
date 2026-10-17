@@ -5,6 +5,7 @@
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Represents a double-precision four-by-four row-vector transformation matrix.</summary>
+[System.Windows.Markup.ValueSerializer(typeof(Converters.Matrix3DValueSerializer))]
 [System.ComponentModel.TypeConverter(typeof(Matrix3DConverter))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
 "Design",
