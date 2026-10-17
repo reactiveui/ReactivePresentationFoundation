@@ -37,6 +37,7 @@ public sealed class InertiaRotationBehavior2D : InertiaParameters2D
 
             _desiredDeceleration = value;
             _desiredRotation = float.NaN;
+            NotifyChanged(nameof(DesiredDeceleration));
         }
     }
 
@@ -56,6 +57,7 @@ public sealed class InertiaRotationBehavior2D : InertiaParameters2D
 
             _desiredRotation = value;
             _desiredDeceleration = float.NaN;
+            NotifyChanged(nameof(DesiredRotation));
         }
     }
 
@@ -75,6 +77,23 @@ public sealed class InertiaRotationBehavior2D : InertiaParameters2D
             }
 
             field = value;
+            NotifyChanged(nameof(InitialVelocity));
         }
     } = float.NaN;
+
+    /// <summary>Validates settings when public processor execution begins.</summary>
+    internal void CheckValid()
+    {
+        if (float.IsNaN(InitialVelocity))
+        {
+            return;
+        }
+
+        if (!(float.IsNaN(_desiredDeceleration) && float.IsNaN(_desiredRotation)))
+        {
+            return;
+        }
+
+        throw InertiaValidation.Unspecified("RotationBehavior.DesiredDeceleration", "RotationBehavior.DesiredRotation");
+    }
 }

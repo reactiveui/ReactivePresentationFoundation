@@ -50,6 +50,8 @@ The pinned [API inventory](docs/validation/api-parity-inventory-f71c/README.md) 
 
 The [current declaration baseline](docs/api-parity-baseline-2026-10-16-current.md) points to the independently verified [21:21 UTC snapshot](docs/api-parity-baseline-2026-10-16-2121.md): 522 of 2,428 present type names, 6,573 SDK-key matches and 6,323 strict declaration matches against 37,100 reference rows. Its metadata capture predates later producer changes. The [geometry continuation checkpoint](docs/validation/api-parity-continuation-2026-10-16/README.md) preserves earlier composed verification and its receipt boundaries. Declaration coverage requires separate behavioral and platform verification.
 
+The [manipulation and inertia processor acceptance record](docs/validation/manipulations-processors-2026-10-17/README.md) advances actual-source acceptance to all 15 types and 171 owner rows on Linux/.NET 10. Three complete genuine caller comparisons pass all 11,684 observations; every changed executable file passes both 98% coverage gates. All four target frameworks build, while strict .NET 8/9/11 comparisons retain 42 BCL assembly-version differences each. Delivery of these additions through a fresh full SDK/package feed remains pending.
+
 ## Consumer guide map
 
 The latest [03:13 UTC hourly producer/consumer receipt](docs/validation/hourly-regression-2026-10-17-0313/report.md) records 2,884 passing Linux .NET 10 tests and two successful samples against 1,021 pinned files, with source/input and producer/copy hash guards for the enum, CSV and official Extensions composition. Focused declaration/behavior receipts retain their separate scope.
@@ -150,4 +152,4 @@ See [diagnostics, fonts, loading and portable limits](docs/consumer/troubleshoot
 
 See [native/pack/inspect/test commands, sample map and release artifacts](docs/consumer/repository-and-releases.md). Full native release sets and local partial packages have different validation requirements; NuGet publication is an independent opt-in.
 
-The portable manipulation owner has [74 of 171 strict rows accepted in source](docs/validation/manipulation-pivot-2026-10-17/README.md): Manipulator2D, the inertia parameter/behavior quartet, and the manipulation parameter/pivot/flags cohort. The pivot evidence covers Linux/net10.0 strict metadata, 1,476 exact genuine-oracle rows and whole-new-file coverage; processor/event rows and new package or additional target-framework delivery remain outside this acceptance.
+The portable manipulation owner has [all 15 types and 171 strict rows accepted in source](docs/validation/manipulations-processors-2026-10-17/README.md) against the .NET 10 baseline, including manipulation/inertia processors and event payloads. The earlier [pivot record](docs/validation/manipulation-pivot-2026-10-17/README.md) preserves its bounded validation history. Fresh full SDK/package delivery and native gesture integration remain pending.

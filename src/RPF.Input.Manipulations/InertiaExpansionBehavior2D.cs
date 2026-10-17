@@ -40,6 +40,7 @@ public sealed class InertiaExpansionBehavior2D : InertiaParameters2D
             }
 
             field = value;
+            NotifyChanged(nameof(InitialRadius));
         }
     } = 1;
 
@@ -60,6 +61,7 @@ public sealed class InertiaExpansionBehavior2D : InertiaParameters2D
             _desiredDeceleration = value;
             _desiredExpansionY = float.NaN;
             _desiredExpansionX = float.NaN;
+            NotifyChanged(nameof(DesiredDeceleration));
         }
     }
 
@@ -79,6 +81,7 @@ public sealed class InertiaExpansionBehavior2D : InertiaParameters2D
 
             _desiredExpansionX = value;
             _desiredDeceleration = float.NaN;
+            NotifyChanged(nameof(DesiredExpansionX));
         }
     }
 
@@ -98,6 +101,7 @@ public sealed class InertiaExpansionBehavior2D : InertiaParameters2D
 
             _desiredExpansionY = value;
             _desiredDeceleration = float.NaN;
+            NotifyChanged(nameof(DesiredExpansionY));
         }
     }
 
@@ -117,6 +121,7 @@ public sealed class InertiaExpansionBehavior2D : InertiaParameters2D
             }
 
             field = value;
+            NotifyChanged(nameof(InitialVelocityX));
         }
     } = float.NaN;
 
@@ -136,6 +141,34 @@ public sealed class InertiaExpansionBehavior2D : InertiaParameters2D
             }
 
             field = value;
+            NotifyChanged(nameof(InitialVelocityY));
         }
     } = float.NaN;
+
+    /// <summary>Checks proportionality before checking the required target.</summary>
+    [SuppressMessage("Compatibility", "SST1473", Justification = "The canonical proportionality check uses exact float equality, including NaN and signed-zero behavior.")]
+    internal void CheckValid()
+    {
+        if (float.IsNaN(InitialVelocityX) && float.IsNaN(InitialVelocityY))
+        {
+            return;
+        }
+
+        if (InitialVelocityX != InitialVelocityY)
+        {
+            throw InertiaValidation.NonProportional("ExpansionBehavior.InitialVelocityX", "ExpansionBehavior.InitialVelocityY");
+        }
+
+        if (!float.IsNaN(_desiredExpansionX) && !float.IsNaN(_desiredExpansionY) && _desiredExpansionX != _desiredExpansionY)
+        {
+            throw InertiaValidation.NonProportional("ExpansionBehavior.DesiredExpansionX", "ExpansionBehavior.DesiredExpansionY");
+        }
+
+        if (!(float.IsNaN(_desiredDeceleration) && (float.IsNaN(_desiredExpansionX) || float.IsNaN(_desiredExpansionY))))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Either ExpansionBehavior.DesiredDeceleration, or ExpansionBehavior.DesiredExpansionX and ExpansionBehavior.DesiredExpansionY, needs to be specified.");
+    }
 }

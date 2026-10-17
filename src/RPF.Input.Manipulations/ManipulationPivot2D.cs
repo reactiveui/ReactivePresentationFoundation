@@ -48,6 +48,16 @@ public sealed class ManipulationPivot2D : ManipulationParameters2D
         }
     } = float.NaN;
 
+    /// <summary>Gets whether both pivot coordinates are present.</summary>
+    internal bool HasPosition => !float.IsNaN(X) && !float.IsNaN(Y);
+
+    /// <summary>Applies this live pivot object to the manipulation processor.</summary>
+    /// <param name="processor">The processor receiving these parameters.</param>
+    internal override void Set(ManipulationProcessor2D processor)
+    {
+        processor.Pivot = this;
+    }
+
     /// <summary>Rejects infinite coordinates before storing them.</summary>
     /// <param name="value">The proposed coordinate.</param>
     /// <param name="propertyName">The canonical property name in the exception message.</param>

@@ -1,0 +1,2506 @@
+{
+  "mode": "proposed-projection-offline-controls",
+  "pass": true,
+  "idsHash": "081542b6827a551851faa28fdddba7c08dc5623c789e5242b5248f3d1ba920d5",
+  "rowCount": 7476,
+  "returns": 7476,
+  "throws": 0,
+  "controlCount": 95,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "variant-stack-0",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "variant-0-retain-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/type",
+            "expected": "System.ArgumentOutOfRangeException",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-0-retain-message",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-0-retain-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/hresult"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/hresult",
+            "expected": -2146233086,
+            "actual": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-0-retain-parameter",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/parameter"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/parameter",
+            "expected": "value",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-0-retain-actualValue",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue",
+            "expected": null,
+            "actual": {
+              "type": "Custom",
+              "value": "changed"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-0-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner",
+            "expected": null,
+            "actual": {
+              "type": "System.ArgumentOutOfRangeException",
+              "message": "invalid",
+              "hresult": -2146233086,
+              "parameter": "value",
+              "actualValue": null,
+              "stack": "expected",
+              "inner": null,
+              "loaderExceptions": null,
+              "aggregateExceptions": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-0-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-0-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-stack-1",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "variant-1-retain-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/type",
+            "expected": "System.ArgumentOutOfRangeException",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-retain-message",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-retain-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/hresult"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/hresult",
+            "expected": -2146233086,
+            "actual": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-retain-parameter",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/parameter"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/parameter",
+            "expected": "value",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-retain-actualValue",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue",
+            "expected": {
+              "type": "System.String",
+              "value": "x"
+            },
+            "actual": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner",
+            "expected": null,
+            "actual": {
+              "type": "System.ArgumentOutOfRangeException",
+              "message": "invalid",
+              "hresult": -2146233086,
+              "parameter": "value",
+              "actualValue": null,
+              "stack": "expected",
+              "inner": null,
+              "loaderExceptions": null,
+              "aggregateExceptions": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-actual-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/type",
+            "expected": "System.String",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-1-actual-value",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/value"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/value",
+            "expected": "x",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-stack-2",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "variant-2-retain-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/type",
+            "expected": "System.ArgumentOutOfRangeException",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-retain-message",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-retain-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/hresult"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/hresult",
+            "expected": -2146233086,
+            "actual": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-retain-parameter",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/parameter"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/parameter",
+            "expected": "value",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-retain-actualValue",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue",
+            "expected": {
+              "type": "System.Single",
+              "value": "1",
+              "bits": "3f800000"
+            },
+            "actual": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner",
+            "expected": null,
+            "actual": {
+              "type": "System.ArgumentOutOfRangeException",
+              "message": "invalid",
+              "hresult": -2146233086,
+              "parameter": "value",
+              "actualValue": null,
+              "stack": "expected",
+              "inner": null,
+              "loaderExceptions": null,
+              "aggregateExceptions": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-actual-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/type",
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 2,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/type",
+            "expected": "System.Single",
+            "actual": "changed"
+          },
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-actual-value",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/value"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/value",
+            "expected": "1",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-2-actual-bits",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/bits"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/bits",
+            "expected": "3f800000",
+            "actual": "aaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-stack-3",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "variant-3-retain-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/type",
+            "expected": "System.ArgumentOutOfRangeException",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-retain-message",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-retain-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/hresult"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/hresult",
+            "expected": -2146233086,
+            "actual": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-retain-parameter",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/parameter"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/parameter",
+            "expected": "value",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-retain-actualValue",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue",
+            "expected": {
+              "type": "Custom",
+              "text": null
+            },
+            "actual": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner",
+            "expected": null,
+            "actual": {
+              "type": "System.ArgumentOutOfRangeException",
+              "message": "invalid",
+              "hresult": -2146233086,
+              "parameter": "value",
+              "actualValue": null,
+              "stack": "expected",
+              "inner": null,
+              "loaderExceptions": null,
+              "aggregateExceptions": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-actual-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/type",
+            "expected": "Custom",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-3-actual-text",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/text"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/text",
+            "expected": null,
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-stack-4",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "variant-4-retain-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/type",
+            "expected": "System.ArgumentOutOfRangeException",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-retain-message",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-retain-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/hresult"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/hresult",
+            "expected": -2146233086,
+            "actual": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-retain-parameter",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/parameter"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/parameter",
+            "expected": "value",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-retain-actualValue",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue",
+            "expected": {
+              "type": "System.Single",
+              "text": "1",
+              "bits": "3f800000",
+              "classification": "Finite"
+            },
+            "actual": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner",
+            "expected": null,
+            "actual": {
+              "type": "System.ArgumentOutOfRangeException",
+              "message": "invalid",
+              "hresult": -2146233086,
+              "parameter": "value",
+              "actualValue": null,
+              "stack": "expected",
+              "inner": null,
+              "loaderExceptions": null,
+              "aggregateExceptions": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-actual-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/type",
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 2,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/type",
+            "expected": "System.Single",
+            "actual": "changed"
+          },
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-actual-text",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/text"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/text",
+            "expected": "1",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-actual-bits",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/bits"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/bits",
+            "expected": "3f800000",
+            "actual": "aaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-4-actual-classification",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/classification"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/classification",
+            "expected": "Finite",
+            "actual": "NaN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-stack-5",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "variant-5-retain-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/type",
+            "expected": "System.ArgumentOutOfRangeException",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-retain-message",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-retain-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/hresult"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/hresult",
+            "expected": -2146233086,
+            "actual": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-retain-parameter",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/parameter"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/parameter",
+            "expected": "value",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-retain-actualValue",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue",
+            "expected": {
+              "type": "System.Double",
+              "text": "1",
+              "bits": "3ff0000000000000"
+            },
+            "actual": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner",
+            "expected": null,
+            "actual": {
+              "type": "System.ArgumentOutOfRangeException",
+              "message": "invalid",
+              "hresult": -2146233086,
+              "parameter": "value",
+              "actualValue": null,
+              "stack": "expected",
+              "inner": null,
+              "loaderExceptions": null,
+              "aggregateExceptions": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-actual-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/type",
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 2,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/type",
+            "expected": "System.Double",
+            "actual": "changed"
+          },
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-actual-text",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/text"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/text",
+            "expected": "1",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-5-actual-bits",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/bits"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/bits",
+            "expected": "3ff0000000000000",
+            "actual": "aaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-stack-6",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "variant-6-retain-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/type"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/type",
+            "expected": "System.ArgumentOutOfRangeException",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-retain-message",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-retain-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/hresult"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/hresult",
+            "expected": -2146233086,
+            "actual": -1
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-retain-parameter",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/parameter"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/parameter",
+            "expected": "value",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-retain-actualValue",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue",
+            "expected": {
+              "type": "System.Int64",
+              "value": "1",
+              "bits": "0000000000000001",
+              "milliseconds": {
+                "type": "System.Double",
+                "text": "0.0001",
+                "bits": "3f1a36e2eb1c432d"
+              }
+            },
+            "actual": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner",
+            "expected": null,
+            "actual": {
+              "type": "System.ArgumentOutOfRangeException",
+              "message": "invalid",
+              "hresult": -2146233086,
+              "parameter": "value",
+              "actualValue": null,
+              "stack": "expected",
+              "inner": null,
+              "loaderExceptions": null,
+              "aggregateExceptions": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions",
+            "expected": null,
+            "actual": [
+              {
+                "type": "System.ArgumentOutOfRangeException",
+                "message": "invalid",
+                "hresult": -2146233086,
+                "parameter": "value",
+                "actualValue": null,
+                "stack": "expected",
+                "inner": null,
+                "loaderExceptions": null,
+                "aggregateExceptions": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-actual-type",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/type",
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 2,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/type",
+            "expected": "System.Int64",
+            "actual": "changed"
+          },
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-actual-value",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/value"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/value",
+            "expected": "1",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant-6-actual-bits",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/bits"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/bits",
+            "expected": "0000000000000001",
+            "actual": "aaaaaaaaaaaaaaaa"
+          }
+        ]
+      }
+    },
+    {
+      "name": "timestamp-ms",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/actualValue/milliseconds/text"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 1,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/actualValue/milliseconds/text",
+            "expected": "0.0001",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested-stack-inner",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 2,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "nested-retain-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/inner/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 2,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/inner/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested-stack-loaderExceptions",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 2,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "nested-retain-loaderExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/loaderExceptions/0/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 2,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/loaderExceptions/0/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested-stack-aggregateExceptions",
+      "pass": true,
+      "wantPass": true,
+      "expectedPaths": [],
+      "result": {
+        "pass": true,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 2,
+        "differenceCount": 0,
+        "differences": []
+      }
+    },
+    {
+      "name": "nested-retain-aggregateExceptions",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/aggregateExceptions/0/message"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 2,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/aggregateExceptions/0/message",
+            "expected": "invalid",
+            "actual": "changed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed-stack-extra-key",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed-stack-missing-key",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed-stack-bad-hresult",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed-stack-bad-actual",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed-stack-bad-inner",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed-stack-bad-loader",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed-stack-bad-aggregate",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "arbitrary-stack",
+      "pass": true,
+      "wantPass": false,
+      "expectedPaths": [
+        "/0/observation/value/stack"
+      ],
+      "result": {
+        "pass": false,
+        "countProof": true,
+        "rows": 7476,
+        "returns": 7476,
+        "throws": 0,
+        "diagnosticStacksIgnored": 0,
+        "differenceCount": 1,
+        "differences": [
+          {
+            "path": "/0/observation/value/stack",
+            "expected": "expected",
+            "actual": "actual"
+          }
+        ]
+      }
+    }
+  ],
+  "liveHarnessExecuted": false
+}

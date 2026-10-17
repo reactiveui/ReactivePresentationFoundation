@@ -13,11 +13,15 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.Windows.Input.Manipulations;
 
 /// <summary>Provides the base class for manipulation parameter classes.</summary>
-[SuppressMessage("Compatibility", "SST1496", Justification = "The canonical public contract requires an abstract base without abstract members and an internal constructor.")]
+[SuppressMessage("Compatibility", "SST1496", Justification = "The canonical public contract requires an abstract base without public abstract members and an internal constructor.")]
 public abstract class ManipulationParameters2D
 {
     /// <summary>Initializes a new instance of the <see cref="ManipulationParameters2D"/> class.</summary>
     internal ManipulationParameters2D()
     {
     }
+
+    /// <summary>Applies parameters to the genuine manipulation processor.</summary>
+    /// <param name="processor">The processor receiving these parameters.</param>
+    internal abstract void Set(ManipulationProcessor2D processor);
 }

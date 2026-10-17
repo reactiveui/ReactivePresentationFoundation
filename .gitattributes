@@ -83,3 +83,20 @@ docs/validation/windows-clipboard-repair-2026-10-17/evidence/** -text -whitespac
 validation/DashboardClipboardRepairV434/** -text -whitespace
 docs/validation/foundation-real-carriers-2026-10-17/evidence/** -text -whitespace
 validation/FoundationRealCarrierV551/** -text -whitespace
+
+# Preserve measured manipulation source, oracle callers and immutable receipts.
+src/RPF.Input.Manipulations/*.cs -text -whitespace
+docs/validation/manipulations-processors-2026-10-17/evidence/** -text -whitespace
+validation/ManipulationsFullIntegrationV482/** -text -whitespace
+validation/ManipulationsFullMetadataV463/** -text -whitespace
+validation/ManipulationsProcessorsActualV495/** -text -whitespace
+validation/ManipulationsGeometryTestsV556/** -text -whitespace
+validation/ManipulationSequenceLastBranchV605/** -text -whitespace
+validation/ManipulationsSequenceSupplementV557/** -text -whitespace
+validation/InertiaProcessorParityV454/** -text -whitespace
+validation/ManipulationProcessorParityV459/** -text -whitespace
+validation/ManipulationsProjectionRepairV592/** -text -whitespace
+validation/ManipulationsActualPromotionV623/** -text -whitespace
+validation/ManipulationSharedImplementationV451/** -text -whitespace
+validation/InertiaProcessorImplementationV452/** -text -whitespace
+validation/ManipulationProcessorImplementationV453/** -text -whitespace

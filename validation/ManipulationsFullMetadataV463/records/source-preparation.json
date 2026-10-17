@@ -1,0 +1,13 @@
+{
+   "authoritativeArchiveSha256" : "ea36b6b98697215cf8974ef5f9cb226619b736bfba65139acb397ab0bc2c1022",
+   "authoritativeSelection" : "Unchanged ordered JSONL records selected by exact namespace prefix and assembly owner from V134 gzip; no declaration normalization",
+   "canonicalJsonHash" : "PENDING",
+   "canonicalPeSha256" : "fa0996b72be0c7f2359f4e44105cef4fc8254d65c1360bb9f53052440d5b9c55",
+   "executed" : false,
+   "inventorySha256" : "b6de85738c19ab0587f12a9aa468937079fdf94c8008ba9a538c39fb01b1ee9d",
+   "ownerSha256" : "8b02dc6318dc0d2711d5a449de2ac41fa7f0353a1300dffe31bdd64b60cfa555",
+   "rowCount" : 171,
+   "scopeSha256" : "a5aa057be150a815ababc76802b95c83b9978f546210191c503dcd976168de62",
+   "status" : "SOURCE PREP/HOLD",
+   "typeCount" : 15
+}

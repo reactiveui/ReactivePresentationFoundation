@@ -37,6 +37,7 @@ public sealed class InertiaTranslationBehavior2D : InertiaParameters2D
 
             _desiredDeceleration = value;
             _desiredDisplacement = float.NaN;
+            NotifyChanged(nameof(DesiredDeceleration));
         }
     }
 
@@ -56,6 +57,7 @@ public sealed class InertiaTranslationBehavior2D : InertiaParameters2D
 
             _desiredDisplacement = value;
             _desiredDeceleration = float.NaN;
+            NotifyChanged(nameof(DesiredDisplacement));
         }
     }
 
@@ -75,6 +77,7 @@ public sealed class InertiaTranslationBehavior2D : InertiaParameters2D
             }
 
             field = value;
+            NotifyChanged(nameof(InitialVelocityX));
         }
     } = float.NaN;
 
@@ -94,6 +97,23 @@ public sealed class InertiaTranslationBehavior2D : InertiaParameters2D
             }
 
             field = value;
+            NotifyChanged(nameof(InitialVelocityY));
         }
     } = float.NaN;
+
+    /// <summary>Validates settings when public processor execution begins.</summary>
+    internal void CheckValid()
+    {
+        if (float.IsNaN(InitialVelocityX) && float.IsNaN(InitialVelocityY))
+        {
+            return;
+        }
+
+        if (!(float.IsNaN(_desiredDeceleration) && float.IsNaN(_desiredDisplacement)))
+        {
+            return;
+        }
+
+        throw InertiaValidation.Unspecified("TranslationBehavior.DesiredDeceleration", "TranslationBehavior.DesiredDisplacement");
+    }
 }

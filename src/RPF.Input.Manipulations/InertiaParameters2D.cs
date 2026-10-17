@@ -20,4 +20,12 @@ public abstract class InertiaParameters2D
     internal InertiaParameters2D()
     {
     }
+
+    /// <summary>Notifies attached processors after all property storage has changed.</summary>
+    [SuppressMessage("Compatibility", "SST2304", Justification = "Processor callbacks require the changed property name and preserve the canonical synchronous multicast notification contract.")]
+    internal event Action<InertiaParameters2D, string> Changed;
+
+    /// <summary>Preserves multicast subscription order and propagates callback exceptions.</summary>
+    /// <param name="propertyName">The setting whose storage has changed.</param>
+    internal void NotifyChanged(string propertyName) => Changed?.Invoke(this, propertyName);
 }

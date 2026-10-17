@@ -22,6 +22,26 @@ internal static class InertiaValidation
     /// <summary>The canonical nonnegative-value validation message format.</summary>
     private static readonly CompositeFormat _finiteNonNegativeFormat = CompositeFormat.Parse("Value of {0} must be finite and non-negative.");
 
+    /// <summary>Reports the two alternative required settings.</summary>
+    /// <param name="first">The first accepted setting.</param>
+    /// <param name="second">The alternative accepted setting.</param>
+    /// <returns>The canonical missing-settings exception.</returns>
+    internal static InvalidOperationException Unspecified(string first, string second) =>
+        new($"Either {first} or {second} needs to be specified.");
+
+    /// <summary>Reports nonproportional expansion settings.</summary>
+    /// <param name="first">The first mismatched component.</param>
+    /// <param name="second">The second mismatched component.</param>
+    /// <returns>The canonical proportionality exception.</returns>
+    internal static NotSupportedException NonProportional(string first, string second) =>
+        new($"Currently, only proportional expansion is supported. {first} must equal {second}.");
+
+    /// <summary>Reports a change to an attached behavior while its processor is running.</summary>
+    /// <param name="propertyName">The setting whose change notification was rejected.</param>
+    /// <returns>The canonical running-state exception.</returns>
+    internal static InvalidOperationException CannotChange(string propertyName) =>
+        new($"The value of {propertyName} cannot be changed while the inertia processor is running.");
+
     /// <summary>Rejects a nonfinite initial velocity before any property changes.</summary>
     /// <param name="value">The proposed property value.</param>
     /// <param name="propertyName">The canonical property name displayed in the exception.</param>
