@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [Application Exit integration record](docs/validation/application-exit-2026-10-17/README.md) retains selected-member raw metadata equality, 12 passing portable lifecycle tests, a genuine-reference caller and 100% whole changed-method line/branch coverage. Its evidence archive is independently extracted and verified; whole-Application and OS lifecycle parity are outside this scope.
+
 The [focus eligibility and control guide](docs/focus-eligibility-contracts.md) covers queued focus repair, detach cleanup, control defaults and TextBox insets. Its [bounded validation record](docs/validation/focus-eligibility-2026-10-17/README.md) retains 115 passing private-fixture actual-product tests, whole changed-member coverage and a verified evidence archive for the frozen actor.
 
 The [Linux popup scaling and local geometry guide](docs/wayland-popup-scaling.md) describes the bounded native geometry contract, its Linux validation, and remaining platform limits.

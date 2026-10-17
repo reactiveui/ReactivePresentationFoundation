@@ -4,6 +4,8 @@
 
 Start with the workflow you need. These guides separate application setup from the dated implementation and validation evidence.
 
+The [Application Exit integration record](../validation/application-exit-2026-10-17/README.md) covers the bounded Exit event and shutdown paths: 12 passing tests, raw selected-member metadata equality and complete changed-method coverage. Its evidence archive is independently extracted and verified.
+
 | Guide | Contents |
 | --- | --- |
 | [Get started and migrate](getting-started.md) | Prerequisites, local/artifact package feeds, exact SDK versions, SDK-only app/control-library migration and binary limits |

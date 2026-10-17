@@ -1,13 +1,15 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#nullable disable annotations
+
 namespace System.Windows;
 
 /// <summary>Provides application behavior.</summary>
 public class Application : Threading.DispatcherObject
 {
     /// <summary>Stores the current.</summary>
-    private static Application? _current;
+    private static Application _current;
 
     /// <summary>Stores the pages.</summary>
     private readonly Dictionary<string, Func<Window>> _pages = [with(comparer: StringComparer.Ordinal)];
@@ -16,16 +18,19 @@ public class Application : Threading.DispatcherObject
     private readonly WindowCollection _windows = new();
 
     /// <summary>Stores the main window.</summary>
-    private Window? _mainWindow;
+    private Window _mainWindow;
 
     /// <summary>Stores whether application shutdown has started.</summary>
     private bool _shutdown;
+
+    /// <summary>Stores the application exit subscribers.</summary>
+    private ExitEventHandler _exit;
 
     /// <summary>Stores the requested process exit code.</summary>
     private int _exitCode;
 
     /// <summary>Retains an automatic shutdown request until the active browser pump returns.</summary>
-    private Window? _deferredAutomaticShutdownWindow;
+    private Window _deferredAutomaticShutdownWindow;
 
     /// <summary>Initializes a new instance of the <see cref="Application"/> class without publishing it during construction.</summary>
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
@@ -43,6 +48,24 @@ public class Application : Threading.DispatcherObject
         }
 
         throw new InvalidOperationException("Only one Application instance may be created in an application domain.");
+    }
+
+    /// <summary>Occurs when the application exits.</summary>
+    [SuppressMessage("Design", "RCS1159", Justification = "Pinned WPF metadata requires the canonical ExitEventHandler delegate identity.")]
+    [SuppressMessage("Design", "SST2304", Justification = "Pinned WPF metadata requires the canonical ExitEventHandler delegate identity.")]
+    public event ExitEventHandler Exit
+    {
+        add
+        {
+            VerifyAccess();
+            _exit += value;
+        }
+
+        remove
+        {
+            VerifyAccess();
+            _exit -= value;
+        }
     }
 
     /// <summary>Gets the application activated after construction for the current application domain.</summary>
@@ -65,7 +88,7 @@ public class Application : Threading.DispatcherObject
     }
 
     /// <summary>Gets or sets the startup uri.</summary>
-    public Uri? StartupUri
+    public Uri StartupUri
     {
         get
         {
@@ -139,7 +162,7 @@ public class Application : Threading.DispatcherObject
     } = ShutdownMode.OnLastWindowClose;
 
     /// <summary>Gets the activated application when one is available.</summary>
-    internal static Application? CurrentOrNull => Volatile.Read(ref _current);
+    internal static Application CurrentOrNull => Volatile.Read(ref _current);
 
     /// <summary>Gets whether application shutdown has started.</summary>
     internal bool IsShutdown => _shutdown;
@@ -174,7 +197,7 @@ public class Application : Threading.DispatcherObject
     /// <summary>Finds an application or merged resource, or null. System-resource fallback is not yet implemented.</summary>
     /// <param name="resourceKey">The resource key.</param>
     /// <returns>The stored resource, or null if the key is absent.</returns>
-    public object? TryFindResource(object resourceKey)
+    public object TryFindResource(object resourceKey)
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
         return Resources.TryGetValue(resourceKey, out var resource) ? resource : null;
@@ -198,7 +221,7 @@ public class Application : Threading.DispatcherObject
         var dispatcher = Dispatcher;
         var previousContext = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(new Threading.DispatcherSynchronizationContext(dispatcher));
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
         try
         {
             PrepareMainWindow();
@@ -255,7 +278,7 @@ public class Application : Threading.DispatcherObject
         _deferredAutomaticShutdownWindow = null;
         _shutdown = true;
         _exitCode = exitCode;
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
         foreach (Window window in _windows.Snapshot())
         {
             try
@@ -266,6 +289,16 @@ public class Application : Threading.DispatcherObject
             {
                 failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             }
+        }
+
+        var exitArgs = new ExitEventArgs(_exitCode);
+        try
+        {
+            CaptureCleanup(() => OnExit(exitArgs), ref failure);
+        }
+        finally
+        {
+            _exitCode = exitArgs.ApplicationExitCode;
         }
 
         CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Shutdown(), ref failure);
@@ -399,13 +432,22 @@ public class Application : Threading.DispatcherObject
         Shutdown();
     }
 
+    /// <summary>Raises the application exit event on the owner dispatcher.</summary>
+    /// <param name="e">The exit event data.</param>
+    protected virtual void OnExit(ExitEventArgs e)
+    {
+        VerifyAccess();
+        var handler = _exit;
+        handler?.Invoke(this, e);
+    }
+
     /// <summary>Checks whether an accepted close also closes an owned descendant.</summary>
     /// <param name="window">The potentially affected window.</param>
     /// <param name="closing">The root of the close operation.</param>
     /// <returns>Whether the window closes with the root.</returns>
     private static bool ClosesWith(Window window, Window closing)
     {
-        for (Window? current = window; current is not null; current = current.Owner)
+        for (Window current = window; current is not null; current = current.Owner)
         {
             if (ReferenceEquals(current, closing))
             {
@@ -419,7 +461,7 @@ public class Application : Threading.DispatcherObject
     /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
     /// <param name="cleanup">The independent cleanup operation.</param>
     /// <param name="failure">The first captured failure, when any.</param>
-    private static void CaptureCleanup(Action cleanup, ref System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void CaptureCleanup(Action cleanup, ref System.Runtime.ExceptionServices.ExceptionDispatchInfo failure)
     {
         try
         {
