@@ -138,3 +138,7 @@ validation/DashboardReportTriageV396/TRIAGE-V738.md -text -whitespace
 validation/DashboardReportTriageV396/V738/** -text -whitespace
 validation/DashboardClipboardRepairV738/** -text -whitespace
 docs/validation/dashboard-clipboard-diagnostics-v738/** -text -whitespace
+
+# Preserve Point4D converter validation and compact immutable evidence.
+validation/Point4DConverterParityV766/** -text -whitespace
+docs/validation/point4d-conversion-2026-10-17/** -text -whitespace
