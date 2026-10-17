@@ -5,13 +5,13 @@
 namespace System.Windows;
 
 /// <summary>Represents a fixed, automatic, or proportional grid length.</summary>
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "PSH1014", Justification = "The canonical public struct has no IsReadOnlyAttribute.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1460", Justification = "Canonical public members have no IsReadOnlyAttribute.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "CA1725", Justification = "Preserve canonical public parameter names.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1305", Justification = "Preserve canonical public parameter names.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1318", Justification = "Preserve canonical public parameter names.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1473", Justification = "GridLength equality and unit-weight formatting require exact numeric comparison.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST2202", Justification = "Preserve the automatic-length value factory.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "PSH1014", Justification = "The canonical public struct has no IsReadOnlyAttribute.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1460", Justification = "Canonical public members have no IsReadOnlyAttribute.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "CA1725", Justification = "Preserve canonical public parameter names.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1305", Justification = "Preserve canonical public parameter names.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1318", Justification = "Preserve canonical public parameter names.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1473", Justification = "GridLength equality and unit-weight formatting require exact numeric comparison.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST2202", Justification = "Preserve the automatic-length value factory.")]
 [TypeConverter(typeof(GridLengthConverter))]
 public struct GridLength : IEquatable<GridLength>
 {

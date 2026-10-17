@@ -64,11 +64,11 @@ public class ToolTip : ContentControl
     }
 
     /// <summary>Occurs after explanatory content is shown.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2304", Justification = "Preserves the public WPF RoutedEventHandler contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2304", Justification = "Preserves the public WPF RoutedEventHandler contract.")]
     public event RoutedEventHandler Opened { add => AddHandler(OpenedEvent, value); remove => RemoveHandler(OpenedEvent, value); }
 
     /// <summary>Occurs after explanatory content is dismissed.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2304", Justification = "Preserves the public WPF RoutedEventHandler contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2304", Justification = "Preserves the public WPF RoutedEventHandler contract.")]
     public event RoutedEventHandler Closed { add => AddHandler(ClosedEvent, value); remove => RemoveHandler(ClosedEvent, value); }
 
     /// <summary>Gets or sets whether the explanatory surface is open.</summary>

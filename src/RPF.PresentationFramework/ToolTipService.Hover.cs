@@ -375,8 +375,8 @@ public static partial class ToolTipService
         /// <param name="owner">The live source surface, when available.</param>
         /// <returns>Whether both pending weak references remain alive.</returns>
         private bool TryGetSource(
-            [Diagnostics.CodeAnalysis.NotNullWhen(true)] out UIElement? target,
-            [Diagnostics.CodeAnalysis.NotNullWhen(true)] out Window? owner)
+            [global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out UIElement? target,
+            [global::System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Window? owner)
         {
             target = null;
             owner = null;

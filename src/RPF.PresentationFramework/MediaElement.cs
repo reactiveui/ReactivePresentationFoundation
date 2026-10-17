@@ -109,7 +109,7 @@ public class MediaElement : FrameworkElement, IUriContext
     }
 
     /// <summary>Occurs when BufferingStarted is reported.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Design",
         "SST2304",
         Justification = "The public WPF API inventory declares RoutedEventHandler for MediaElement.BufferingStarted.")]
@@ -120,7 +120,7 @@ public class MediaElement : FrameworkElement, IUriContext
     }
 
     /// <summary>Occurs when BufferingEnded is reported.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Design",
         "SST2304",
         Justification = "The public WPF API inventory declares RoutedEventHandler for MediaElement.BufferingEnded.")]
@@ -131,7 +131,7 @@ public class MediaElement : FrameworkElement, IUriContext
     }
 
     /// <summary>Occurs when MediaOpened is reported.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Design",
         "SST2304",
         Justification = "The public WPF API inventory declares RoutedEventHandler for MediaElement.MediaOpened.")]
@@ -142,7 +142,7 @@ public class MediaElement : FrameworkElement, IUriContext
     }
 
     /// <summary>Occurs when MediaEnded is reported.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Design",
         "SST2304",
         Justification = "The public WPF API inventory declares RoutedEventHandler for MediaElement.MediaEnded.")]

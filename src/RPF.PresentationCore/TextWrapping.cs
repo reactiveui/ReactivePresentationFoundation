@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Specifies whether text wraps at the available width.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public enum TextWrapping
 {
     /// <summary>Wraps words and permits an unbreakable word to overflow.</summary>

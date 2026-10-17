@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Specifies horizontal paragraph alignment.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public enum TextAlignment
 {
     /// <summary>Aligns at the left edge.</summary>

@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Specifies the direction of flow content.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public enum FlowDirection
 {
     /// <summary>Flows from left to right.</summary>

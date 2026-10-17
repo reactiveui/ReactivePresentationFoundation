@@ -101,7 +101,7 @@ public sealed partial class PasswordBox : Control
 
     /// <summary>Gets or sets the password. Assignment bypasses MaxLength and resets selection to the end; null clears it.</summary>
     /// <remarks>This is deliberately not a dependency property. Each read creates a plaintext string whose lifetime the caller controls.</remarks>
-    [Diagnostics.CodeAnalysis.AllowNull]
+    [global::System.Diagnostics.CodeAnalysis.AllowNull]
     public string Password
     {
         get
