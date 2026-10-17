@@ -4,6 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides panel behavior.</summary>
+[Markup.ContentProperty(nameof(Children))]
 public class Panel : FrameworkElement
 {
     /// <summary>Identifies the background dependency property.</summary>

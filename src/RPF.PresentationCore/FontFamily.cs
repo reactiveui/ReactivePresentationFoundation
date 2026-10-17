@@ -4,6 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Identifies a font family by its source name.</summary>
+[System.ComponentModel.TypeConverter(typeof(FontFamilyConverter))]
 [System.Windows.Markup.ValueSerializer(typeof(FontFamilyValueSerializer))]
 public class FontFamily
 {
