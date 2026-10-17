@@ -1,0 +1,688 @@
+{
+  "pass": true,
+  "error": null,
+  "evidence": "Coverage measurement is independent of behavior acceptance; genuine exact replay requires its separate complete successful launcher receipts.",
+  "policy": "\u003E=98% lines AND branches jointly and per whole new file, all five complete new owners including internal base constructor and all support; complete paired PDB executable start lines; sole pre-existing Manipulator2D owner is explicitly unenforced context; every paired PDB document has actual source SHA256; no unknown executable documents, filters, partial regions, exclusions or private hooks.",
+  "coverage": "/workspace/scratch/inertia-v417-results/coverage.cobertura.xml",
+  "coverageSha256": "cc3cad838070655ff6f925323f7caabc40659abc7981880b605f5fae7aeeaa83",
+  "dll": "/workspace/scratch/inertia-v417/actor/System.Windows.Input.Manipulations.dll",
+  "dllSha256": "796a5b9c11876f98863d8f158dde2dba08424e70fd7e0b5ea6f3ba2e4fe741e8",
+  "pdbPath": "/workspace/scratch/inertia-v417/actor/System.Windows.Input.Manipulations.pdb",
+  "pdbSha256": "89a8b89fcf5e8b0ad54bf2c159469f569da9e045f8ce726fdb04b6da14c043f4",
+  "mvid": "286c66a1-781b-4ad8-87be-f67e0660ace2",
+  "aggregate": {
+    "scope": "all-whole-new-Manipulations-files",
+    "pass": true,
+    "lines": 112,
+    "coveredLines": 112,
+    "branches": 42,
+    "coveredBranches": 42
+  },
+  "entireCollectionContext": {
+    "enforced": false,
+    "lines": 348,
+    "coveredLines": 286,
+    "branches": 184,
+    "coveredBranches": 148
+  },
+  "areas": [
+    {
+      "owner": "src/RPF.Input.Manipulations/InertiaParameters2D.cs",
+      "enforced": true,
+      "role": "new-whole-owner",
+      "scope": "whole-file",
+      "pass": true,
+      "lines": 2,
+      "coveredLines": 2,
+      "branches": 0,
+      "coveredBranches": 0,
+      "branchStatus": "N/A: no branches reported in whole executable file",
+      "pdbExecutableStartLines": [
+        20,
+        22
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [],
+      "methods": [
+        {
+          "token": 100663310,
+          "name": ".ctor",
+          "rva": 8625,
+          "visibleSequencePoints": 2
+        }
+      ]
+    },
+    {
+      "owner": "src/RPF.Input.Manipulations/InertiaExpansionBehavior2D.cs",
+      "enforced": true,
+      "role": "new-whole-owner",
+      "scope": "whole-file",
+      "pass": true,
+      "lines": 46,
+      "coveredLines": 46,
+      "branches": 12,
+      "coveredBranches": 12,
+      "branchStatus": "measured",
+      "pdbExecutableStartLines": [
+        19,
+        22,
+        25,
+        33,
+        36,
+        37,
+        39,
+        42,
+        43,
+        44,
+        51,
+        54,
+        55,
+        57,
+        60,
+        61,
+        62,
+        63,
+        71,
+        74,
+        75,
+        77,
+        80,
+        81,
+        82,
+        90,
+        93,
+        94,
+        96,
+        99,
+        100,
+        101,
+        110,
+        113,
+        114,
+        116,
+        119,
+        120,
+        121,
+        129,
+        132,
+        133,
+        135,
+        138,
+        139,
+        140
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [],
+      "methods": [
+        {
+          "token": 100663297,
+          "name": "get_InitialRadius",
+          "rva": 8272,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663298,
+          "name": "set_InitialRadius",
+          "rva": 8280,
+          "visibleSequencePoints": 5
+        },
+        {
+          "token": 100663299,
+          "name": "get_DesiredDeceleration",
+          "rva": 8305,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663300,
+          "name": "set_DesiredDeceleration",
+          "rva": 8313,
+          "visibleSequencePoints": 7
+        },
+        {
+          "token": 100663301,
+          "name": "get_DesiredExpansionX",
+          "rva": 8365,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663302,
+          "name": "set_DesiredExpansionX",
+          "rva": 8373,
+          "visibleSequencePoints": 6
+        },
+        {
+          "token": 100663303,
+          "name": "get_DesiredExpansionY",
+          "rva": 8414,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663304,
+          "name": "set_DesiredExpansionY",
+          "rva": 8422,
+          "visibleSequencePoints": 6
+        },
+        {
+          "token": 100663305,
+          "name": "get_InitialVelocityX",
+          "rva": 8463,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663306,
+          "name": "set_InitialVelocityX",
+          "rva": 8471,
+          "visibleSequencePoints": 5
+        },
+        {
+          "token": 100663307,
+          "name": "get_InitialVelocityY",
+          "rva": 8501,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663308,
+          "name": "set_InitialVelocityY",
+          "rva": 8509,
+          "visibleSequencePoints": 5
+        },
+        {
+          "token": 100663309,
+          "name": ".ctor",
+          "rva": 8540,
+          "visibleSequencePoints": 6
+        }
+      ]
+    },
+    {
+      "owner": "src/RPF.Input.Manipulations/InertiaRotationBehavior2D.cs",
+      "enforced": true,
+      "role": "new-whole-owner",
+      "scope": "whole-file",
+      "pass": true,
+      "lines": 23,
+      "coveredLines": 23,
+      "branches": 6,
+      "coveredBranches": 6,
+      "branchStatus": "measured",
+      "pdbExecutableStartLines": [
+        19,
+        22,
+        29,
+        32,
+        33,
+        35,
+        38,
+        39,
+        40,
+        48,
+        51,
+        52,
+        54,
+        57,
+        58,
+        59,
+        68,
+        71,
+        72,
+        74,
+        77,
+        78,
+        79
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [],
+      "methods": [
+        {
+          "token": 100663311,
+          "name": "get_DesiredDeceleration",
+          "rva": 8633,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663312,
+          "name": "set_DesiredDeceleration",
+          "rva": 8641,
+          "visibleSequencePoints": 6
+        },
+        {
+          "token": 100663313,
+          "name": "get_DesiredRotation",
+          "rva": 8682,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663314,
+          "name": "set_DesiredRotation",
+          "rva": 8690,
+          "visibleSequencePoints": 6
+        },
+        {
+          "token": 100663315,
+          "name": "get_InitialVelocity",
+          "rva": 8731,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663316,
+          "name": "set_InitialVelocity",
+          "rva": 8739,
+          "visibleSequencePoints": 5
+        },
+        {
+          "token": 100663317,
+          "name": ".ctor",
+          "rva": 8769,
+          "visibleSequencePoints": 3
+        }
+      ]
+    },
+    {
+      "owner": "src/RPF.Input.Manipulations/InertiaTranslationBehavior2D.cs",
+      "enforced": true,
+      "role": "new-whole-owner",
+      "scope": "whole-file",
+      "pass": true,
+      "lines": 30,
+      "coveredLines": 30,
+      "branches": 8,
+      "coveredBranches": 8,
+      "branchStatus": "measured",
+      "pdbExecutableStartLines": [
+        19,
+        22,
+        29,
+        32,
+        33,
+        35,
+        38,
+        39,
+        40,
+        48,
+        51,
+        52,
+        54,
+        57,
+        58,
+        59,
+        68,
+        71,
+        72,
+        74,
+        77,
+        78,
+        79,
+        87,
+        90,
+        91,
+        93,
+        96,
+        97,
+        98
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [],
+      "methods": [
+        {
+          "token": 100663318,
+          "name": "get_DesiredDeceleration",
+          "rva": 8810,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663319,
+          "name": "set_DesiredDeceleration",
+          "rva": 8818,
+          "visibleSequencePoints": 6
+        },
+        {
+          "token": 100663320,
+          "name": "get_DesiredDisplacement",
+          "rva": 8859,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663321,
+          "name": "set_DesiredDisplacement",
+          "rva": 8867,
+          "visibleSequencePoints": 6
+        },
+        {
+          "token": 100663322,
+          "name": "get_InitialVelocityX",
+          "rva": 8908,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663323,
+          "name": "set_InitialVelocityX",
+          "rva": 8916,
+          "visibleSequencePoints": 5
+        },
+        {
+          "token": 100663324,
+          "name": "get_InitialVelocityY",
+          "rva": 8946,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663325,
+          "name": "set_InitialVelocityY",
+          "rva": 8954,
+          "visibleSequencePoints": 5
+        },
+        {
+          "token": 100663326,
+          "name": ".ctor",
+          "rva": 8984,
+          "visibleSequencePoints": 4
+        }
+      ]
+    },
+    {
+      "owner": "src/RPF.Input.Manipulations/InertiaValidation.cs",
+      "enforced": true,
+      "role": "new-whole-owner",
+      "scope": "whole-file",
+      "pass": true,
+      "lines": 11,
+      "coveredLines": 11,
+      "branches": 16,
+      "coveredBranches": 16,
+      "branchStatus": "measured",
+      "pdbExecutableStartLines": [
+        20,
+        23,
+        31,
+        33,
+        36,
+        45,
+        47,
+        50,
+        58,
+        60,
+        63
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [],
+      "methods": [
+        {
+          "token": 100663327,
+          "name": "CheckFinite",
+          "rva": 9036,
+          "visibleSequencePoints": 3
+        },
+        {
+          "token": 100663328,
+          "name": "CheckFiniteNonNegative",
+          "rva": 9087,
+          "visibleSequencePoints": 3
+        },
+        {
+          "token": 100663329,
+          "name": "CheckRadius",
+          "rva": 9146,
+          "visibleSequencePoints": 3
+        },
+        {
+          "token": 100663330,
+          "name": ".cctor",
+          "rva": 9194,
+          "visibleSequencePoints": 2
+        }
+      ]
+    },
+    {
+      "owner": "src/RPF.Input.Manipulations/Manipulator2D.cs",
+      "enforced": false,
+      "role": "existing-context-owner",
+      "scope": "whole-file",
+      "pass": null,
+      "lines": 25,
+      "coveredLines": 0,
+      "branches": 10,
+      "coveredBranches": 0,
+      "branchStatus": "measured",
+      "pdbExecutableStartLines": [
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        46,
+        47,
+        54,
+        57,
+        58,
+        59,
+        66,
+        69,
+        70,
+        71,
+        80,
+        90,
+        95,
+        100,
+        108,
+        110,
+        113
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        46,
+        47,
+        54,
+        57,
+        58,
+        59,
+        66,
+        69,
+        70,
+        71,
+        80,
+        81,
+        82,
+        90,
+        95,
+        100,
+        108,
+        110,
+        113
+      ],
+      "methods": [
+        {
+          "token": 100663331,
+          "name": ".ctor",
+          "rva": 9226,
+          "visibleSequencePoints": 6
+        },
+        {
+          "token": 100663332,
+          "name": "get_Id",
+          "rva": 9281,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663333,
+          "name": "set_Id",
+          "rva": 9289,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663334,
+          "name": "get_X",
+          "rva": 9298,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663335,
+          "name": "set_X",
+          "rva": 9306,
+          "visibleSequencePoints": 3
+        },
+        {
+          "token": 100663336,
+          "name": "get_Y",
+          "rva": 9331,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663337,
+          "name": "set_Y",
+          "rva": 9339,
+          "visibleSequencePoints": 3
+        },
+        {
+          "token": 100663338,
+          "name": "op_Equality",
+          "rva": 9364,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663339,
+          "name": "op_Inequality",
+          "rva": 9416,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663340,
+          "name": "Equals",
+          "rva": 9428,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663341,
+          "name": "GetHashCode",
+          "rva": 9470,
+          "visibleSequencePoints": 1
+        },
+        {
+          "token": 100663342,
+          "name": "CheckFinite",
+          "rva": 9507,
+          "visibleSequencePoints": 3
+        }
+      ]
+    }
+  ],
+  "classification": [
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaParameters2D",
+      "token": 33554435,
+      "baseType": "System.Object",
+      "isInterface": false,
+      "isEnum": false,
+      "isAbstract": true,
+      "isSealed": false,
+      "implementedInterfaces": [],
+      "executableCoverage": "Every visible method in the complete new owner remains enforced, including base internal constructor; no interface/enum/abstract declaration exclusion."
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+      "token": 33554434,
+      "baseType": "System.Windows.Input.Manipulations.InertiaParameters2D",
+      "isInterface": false,
+      "isEnum": false,
+      "isAbstract": false,
+      "isSealed": true,
+      "implementedInterfaces": [],
+      "executableCoverage": "Every visible method in the complete new owner remains enforced, including base internal constructor; no interface/enum/abstract declaration exclusion."
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+      "token": 33554436,
+      "baseType": "System.Windows.Input.Manipulations.InertiaParameters2D",
+      "isInterface": false,
+      "isEnum": false,
+      "isAbstract": false,
+      "isSealed": true,
+      "implementedInterfaces": [],
+      "executableCoverage": "Every visible method in the complete new owner remains enforced, including base internal constructor; no interface/enum/abstract declaration exclusion."
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+      "token": 33554437,
+      "baseType": "System.Windows.Input.Manipulations.InertiaParameters2D",
+      "isInterface": false,
+      "isEnum": false,
+      "isAbstract": false,
+      "isSealed": true,
+      "implementedInterfaces": [],
+      "executableCoverage": "Every visible method in the complete new owner remains enforced, including base internal constructor; no interface/enum/abstract declaration exclusion."
+    }
+  ],
+  "pairedDocuments": [
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/InertiaExpansionBehavior2D.cs",
+      "owner": "src/RPF.Input.Manipulations/InertiaExpansionBehavior2D.cs",
+      "sha256": "bed56266d5b781f1e731597936683e6eea6a82e61c8bac4a5f27206f76197382",
+      "role": "new-whole-owner"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/InertiaParameters2D.cs",
+      "owner": "src/RPF.Input.Manipulations/InertiaParameters2D.cs",
+      "sha256": "3fc01bfeb673f192262197195b1a0cb58f7d78a3866b5f6413d117139bb2e38b",
+      "role": "new-whole-owner"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/InertiaRotationBehavior2D.cs",
+      "owner": "src/RPF.Input.Manipulations/InertiaRotationBehavior2D.cs",
+      "sha256": "e7063c401f7c328255b92849541d69087ace22ec6d2c9f8d33a79d5b1587c5cc",
+      "role": "new-whole-owner"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/InertiaTranslationBehavior2D.cs",
+      "owner": "src/RPF.Input.Manipulations/InertiaTranslationBehavior2D.cs",
+      "sha256": "07de4d834e9ffa534c87a9ed45a3113cdf92d1c81fa17c9f170ec00510253496",
+      "role": "new-whole-owner"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/InertiaValidation.cs",
+      "owner": "src/RPF.Input.Manipulations/InertiaValidation.cs",
+      "sha256": "e3c2051726672234b2cb1cdd2a72964aeebc20e1bdb7d7fac1866252baf71d9d",
+      "role": "new-whole-owner"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/Manipulator2D.cs",
+      "owner": "src/RPF.Input.Manipulations/Manipulator2D.cs",
+      "sha256": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+      "role": "existing-context-owner"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.GlobalUsings.g.cs",
+      "owner": "src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.GlobalUsings.g.cs",
+      "sha256": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+      "role": "generated-nonexecutable-document"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "owner": "src/RPF.Input.Manipulations/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb",
+      "role": "generated-nonexecutable-document"
+    },
+    {
+      "document": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.AssemblyInfo.cs",
+      "owner": "src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.AssemblyInfo.cs",
+      "sha256": "eeeeccb0ab774f318fe017d15268770eca8671e7ae1ca639020c96f88de8bf09",
+      "role": "generated-nonexecutable-document"
+    }
+  ],
+  "sources": {
+    "src/RPF.Input.Manipulations/InertiaExpansionBehavior2D.cs": "bed56266d5b781f1e731597936683e6eea6a82e61c8bac4a5f27206f76197382",
+    "src/RPF.Input.Manipulations/InertiaParameters2D.cs": "3fc01bfeb673f192262197195b1a0cb58f7d78a3866b5f6413d117139bb2e38b",
+    "src/RPF.Input.Manipulations/InertiaRotationBehavior2D.cs": "e7063c401f7c328255b92849541d69087ace22ec6d2c9f8d33a79d5b1587c5cc",
+    "src/RPF.Input.Manipulations/InertiaTranslationBehavior2D.cs": "07de4d834e9ffa534c87a9ed45a3113cdf92d1c81fa17c9f170ec00510253496",
+    "src/RPF.Input.Manipulations/InertiaValidation.cs": "e3c2051726672234b2cb1cdd2a72964aeebc20e1bdb7d7fac1866252baf71d9d",
+    "src/RPF.Input.Manipulations/Manipulator2D.cs": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+    "src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.GlobalUsings.g.cs": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+    "src/RPF.Input.Manipulations/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb",
+    "src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.AssemblyInfo.cs": "eeeeccb0ab774f318fe017d15268770eca8671e7ae1ca639020c96f88de8bf09"
+  }
+}

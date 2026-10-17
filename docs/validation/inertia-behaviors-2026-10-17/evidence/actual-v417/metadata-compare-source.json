@@ -1,0 +1,97 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[1].metadataSignatures.methods[4].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[5].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[6].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[3].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[4].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[5].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[3].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[4].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[5].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.methods[3].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[2].methods[2].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[2].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.methods[3].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.methods[4].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].methods[2].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].methods[3].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].properties[2].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[3].properties[3].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    }
+  ]
+}

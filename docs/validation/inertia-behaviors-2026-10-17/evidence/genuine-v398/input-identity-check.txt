@@ -1,0 +1,16 @@
+validation/ApiBaselineV134/capture/references/System.Windows.Input.Manipulations.dll: OK
+artifacts/resource-reference-exception/oracle/System.Windows.Input.Manipulations.dll: OK
+artifacts/reference-extension-oracle/microsoft.windowsdesktop.app.runtime.win-x64.10.0.12.nupkg: OK
+validation/ManipulationsCohortV371/Contract/deferred-inertia-reference.jsonl: OK
+validation/ManipulationsCohortV371/Contract/owner-reference.json: OK
+validation/ManipulationsCohortV371/Guidance/InertiaParameters2D.cs: OK
+validation/ManipulationsCohortV371/Guidance/InertiaExpansionBehavior2D.cs: OK
+validation/ManipulationsCohortV371/Guidance/InertiaRotationBehavior2D.cs: OK
+validation/ManipulationsCohortV371/Guidance/InertiaTranslationBehavior2D.cs: OK
+validation/ManipulationsCohortV371/Guidance/Validations.cs: OK
+validation/ManipulationsCohortV371/Guidance/Exceptions.cs: OK
+validation/ManipulationsCohortV371/Guidance/Strings.resx: OK
+validation/ManipulationsCohortV371/Guidance/DOTNET-WPF-LICENSE.txt: OK
+validation/TextBufferParityV341/Guidance/wpf-v10.0.0.tar.gz: OK
+validation/ApiBaselineV134/capture/audit/reference-declarations.jsonl: OK
+validation/ApiBaselineV134/capture/audit/assembly-metadata.json: OK

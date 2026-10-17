@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "countProof": true,
+  "rows": 4492,
+  "returns": 4492,
+  "throws": 0,
+  "diagnosticStacksIgnored": 3596,
+  "differences": []
+}

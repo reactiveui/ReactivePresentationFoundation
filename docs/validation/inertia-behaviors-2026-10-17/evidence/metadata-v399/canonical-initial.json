@@ -1,0 +1,4937 @@
+{
+  "format": "canonical-inertia-behaviors-metadata-v399",
+  "profile": "inertia-behaviors",
+  "file": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/references/System.Windows.Input.Manipulations.dll",
+  "sha256": "fa0996b72be0c7f2359f4e44105cef4fc8254d65c1360bb9f53052440d5b9c55",
+  "scopeSha256": "f17a69141788c91854443de48b37c2a3ba89ee51273a654b68cd1c8bbf3fa83c",
+  "declaredAssembly": {
+    "name": "System.Windows.Input.Manipulations",
+    "version": "10.0.0.0",
+    "culture": "",
+    "publicKeyToken": "b77a5c561934e089",
+    "flags": 1,
+    "contentType": 0
+  },
+  "declaredPublicKey": "00000000000000000400000000000000",
+  "rows": [
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaParameters2D",
+      "owner": {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.InertiaParameters2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 1048705,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Object",
+        "assembly": {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b03f5f7f11d50a3a",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [],
+      "attributes": [],
+      "genericParameters": [],
+      "constructors": [],
+      "methods": [],
+      "explicitMethods": [],
+      "interfaceMappings": [],
+      "metadataSignatures": {
+        "attributeConstructors": [],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Object",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          },
+          "referenceAssembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 0,
+            "contentType": 0
+          },
+          "referenceName": "System.Object"
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [],
+        "fields": [],
+        "properties": [],
+        "events": []
+      },
+      "events": [],
+      "properties": [],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+      "owner": {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 1048833,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.InertiaParameters2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [],
+      "attributes": [],
+      "genericParameters": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_DesiredDeceleration",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DesiredDeceleration",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_DesiredExpansionX",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DesiredExpansionX",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_DesiredExpansionY",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DesiredExpansionY",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_InitialRadius",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_InitialRadius",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_InitialVelocityX",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_InitialVelocityX",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_InitialVelocityY",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_InitialVelocityY",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "interfaceMappings": [],
+      "metadataSignatures": {
+        "attributeConstructors": [],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Windows.Input.Manipulations.InertiaParameters2D",
+          "assembly": {
+            "name": "System.Windows.Input.Manipulations",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b77a5c561934e089",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "get_DesiredDeceleration",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DesiredDeceleration",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_DesiredExpansionX",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DesiredExpansionX",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_DesiredExpansionY",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DesiredExpansionY",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_InitialRadius",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_InitialRadius",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_InitialVelocityX",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_InitialVelocityX",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_InitialVelocityY",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_InitialVelocityY",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          }
+        ],
+        "fields": [],
+        "properties": [
+          {
+            "name": "DesiredDeceleration",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "DesiredExpansionX",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "DesiredExpansionY",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "InitialRadius",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "InitialVelocityX",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "InitialVelocityY",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          }
+        ],
+        "events": []
+      },
+      "events": [],
+      "properties": [
+        {
+          "Name": "DesiredDeceleration",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DesiredDeceleration",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DesiredDeceleration",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "DesiredExpansionX",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DesiredExpansionX",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DesiredExpansionX",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "DesiredExpansionY",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DesiredExpansionY",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DesiredExpansionY",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "InitialRadius",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_InitialRadius",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_InitialRadius",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "InitialVelocityX",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_InitialVelocityX",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_InitialVelocityX",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "InitialVelocityY",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_InitialVelocityY",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaExpansionBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_InitialVelocityY",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+      "owner": {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 1048833,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.InertiaParameters2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [],
+      "attributes": [],
+      "genericParameters": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_DesiredDeceleration",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DesiredDeceleration",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_DesiredRotation",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DesiredRotation",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_InitialVelocity",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_InitialVelocity",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "interfaceMappings": [],
+      "metadataSignatures": {
+        "attributeConstructors": [],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Windows.Input.Manipulations.InertiaParameters2D",
+          "assembly": {
+            "name": "System.Windows.Input.Manipulations",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b77a5c561934e089",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "get_DesiredDeceleration",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DesiredDeceleration",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_DesiredRotation",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DesiredRotation",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_InitialVelocity",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_InitialVelocity",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          }
+        ],
+        "fields": [],
+        "properties": [
+          {
+            "name": "DesiredDeceleration",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "DesiredRotation",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "InitialVelocity",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          }
+        ],
+        "events": []
+      },
+      "events": [],
+      "properties": [
+        {
+          "Name": "DesiredDeceleration",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DesiredDeceleration",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DesiredDeceleration",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "DesiredRotation",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DesiredRotation",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DesiredRotation",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "InitialVelocity",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_InitialVelocity",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaRotationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_InitialVelocity",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+      "owner": {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 1048833,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.InertiaParameters2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [],
+      "attributes": [],
+      "genericParameters": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_DesiredDeceleration",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DesiredDeceleration",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_DesiredDisplacement",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DesiredDisplacement",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_InitialVelocityX",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_InitialVelocityX",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_InitialVelocityY",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_InitialVelocityY",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "interfaceMappings": [],
+      "metadataSignatures": {
+        "attributeConstructors": [],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Windows.Input.Manipulations.InertiaParameters2D",
+          "assembly": {
+            "name": "System.Windows.Input.Manipulations",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b77a5c561934e089",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "get_DesiredDeceleration",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DesiredDeceleration",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_DesiredDisplacement",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DesiredDisplacement",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_InitialVelocityX",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_InitialVelocityX",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_InitialVelocityY",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_InitialVelocityY",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          }
+        ],
+        "fields": [],
+        "properties": [
+          {
+            "name": "DesiredDeceleration",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "DesiredDisplacement",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "InitialVelocityX",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "InitialVelocityY",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          }
+        ],
+        "events": []
+      },
+      "events": [],
+      "properties": [
+        {
+          "Name": "DesiredDeceleration",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DesiredDeceleration",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DesiredDeceleration",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "DesiredDisplacement",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DesiredDisplacement",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DesiredDisplacement",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "InitialVelocityX",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_InitialVelocityX",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_InitialVelocityX",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "InitialVelocityY",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_InitialVelocityY",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.InertiaTranslationBehavior2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_InitialVelocityY",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "scope": "Exactly 4 scoped inertia parameter types, 42 declared public/protected member rows plus explicit interface contracts; PE metadata tables only, no IL/body inspection or Microsoft code execution."
+}
