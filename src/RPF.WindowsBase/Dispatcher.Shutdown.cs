@@ -6,6 +6,18 @@ namespace System.Windows.Threading;
 /// <summary>Reclaims queued operations without invoking user code under dispatcher locks.</summary>
 public sealed partial class Dispatcher
 {
+    /// <summary>Prevents reentrant shutdown before the started event returns.</summary>
+    private bool _startingShutdown;
+
+    /// <summary>Prevents a nested frame in a finished handler from repeating finalization.</summary>
+    private bool _finishingShutdown;
+
+    /// <summary>Retains the initiating context until the outermost frame exits.</summary>
+    private ExecutionContext? _shutdownExecutionContext;
+
+    /// <summary>Retains the first lifecycle failure across deferred frame shutdown.</summary>
+    private Exception? _shutdownError;
+
     /// <summary>Attempts every captured cancellation outside the queue gate.</summary>
     /// <param name="operations">The captured operations.</param>
     /// <param name="firstError">The earliest shutdown failure.</param>
@@ -46,6 +58,56 @@ public sealed partial class Dispatcher
         }
 
         return firstError;
+    }
+
+    /// <summary>Finishes shutdown in the initiating context after all nested frames unwind.</summary>
+    private void CompleteShutdown()
+    {
+        if (_finishingShutdown)
+        {
+            return;
+        }
+
+        _finishingShutdown = true;
+        var context = _shutdownExecutionContext;
+        _shutdownExecutionContext = null;
+        if (context is null)
+        {
+            CompleteShutdownCore();
+        }
+        else
+        {
+            ExecutionContext.Run(context, static state => ((Dispatcher)state!).CompleteShutdownCore(), this);
+        }
+    }
+
+    /// <summary>Closes admission atomically before reclaiming callbacks outside the queue gate.</summary>
+    private void CompleteShutdownCore()
+    {
+        var finishedError = RaiseShutdownHandlers(ShutdownFinished);
+        var firstError = _shutdownError ?? finishedError;
+        _shutdownError = null;
+        DispatcherOperation[] operations;
+        DispatcherTimer[] timers;
+        lock (_gate)
+        {
+            // The same gate protects admission. No callback can enqueue after this drain.
+            _shutdownFinished = true;
+            operations = DrainShutdownOperations();
+            timers = _timers.ToArray();
+            _timers.Clear();
+        }
+
+        firstError = AbortShutdownOperations(operations, firstError);
+        firstError = StopShutdownTimers(timers, firstError);
+        ShutdownStarted = null;
+        ShutdownFinished = null;
+        if (firstError is null)
+        {
+            return;
+        }
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(firstError).Throw();
     }
 
     /// <summary>Captures queued callbacks while the queue gate is held, without invoking user code.</summary>

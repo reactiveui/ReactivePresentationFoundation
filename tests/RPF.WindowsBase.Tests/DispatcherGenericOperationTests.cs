@@ -348,7 +348,21 @@ public sealed class DispatcherGenericOperationTests
         await Assert.That(operation.Wait()).IsEqualTo(DispatcherOperationStatus.Aborted);
         await Assert.That(operation.Task.IsCanceled).IsTrue();
         await Assert.That(() => operation.Result).Throws<TaskCanceledException>();
-        await Assert.That(() => dispatcher.InvokeAsync(static () => RejectedValue)).Throws<InvalidOperationException>();
+        var rejectedRan = false;
+
+        // WPF Dispatcher.InvokeAsyncImpl returns an aborted operation when shutdown has finished.
+        var rejectedAction = dispatcher.InvokeAsync((Action)(() => rejectedRan = true));
+        var rejectedFunction = dispatcher.InvokeAsync(() =>
+        {
+            rejectedRan = true;
+            return RejectedValue;
+        });
+        await Assert.That(rejectedAction.Status).IsEqualTo(DispatcherOperationStatus.Aborted);
+        await Assert.That(rejectedFunction.Status).IsEqualTo(DispatcherOperationStatus.Aborted);
+        await Assert.That(rejectedAction.Task.IsCanceled).IsTrue();
+        await Assert.That(rejectedFunction.Task.IsCanceled).IsTrue();
+        await Assert.That(() => rejectedFunction.Result).Throws<TaskCanceledException>();
+        await Assert.That(rejectedRan).IsFalse();
     }
 
     /// <summary>Completion continuations always see the final state, including task-only callback failures.</summary>

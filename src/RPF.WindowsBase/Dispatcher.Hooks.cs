@@ -39,7 +39,7 @@ public sealed partial class Dispatcher
         var abortedBeforePublication = false;
         lock (_gate)
         {
-            accepted = !_shutdownStarted;
+            accepted = !_shutdownFinished;
             if (accepted)
             {
                 var sequence = _sequence++;

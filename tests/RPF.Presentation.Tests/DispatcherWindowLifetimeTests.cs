@@ -16,6 +16,45 @@ public sealed class DispatcherWindowLifetimeTests
     /// <summary>The independent host and Closed notification count in the failure fixture.</summary>
     private const int ExpectedFailureHostCount = 2;
 
+    /// <summary>An unload first queued inside Started must retire during Finished before queued work is canceled.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CloseInsideShutdownStartedUnloadsBeforeDispatcherClosesAdmission()
+    {
+        var result = await OnUiThread(static () =>
+        {
+            var factory = new HostFactory();
+            PresentationRuntime.HostFactory = factory;
+            var child = new Button();
+            var window = new Window { Content = child };
+            var dispatcher = window.Dispatcher;
+            var deferredDuringStarted = false;
+            var unloadedDuringFinished = false;
+            var events = new EventCounts();
+            dispatcher.ShutdownStarted += (_, _) =>
+            {
+                window.Close();
+                deferredDuringStarted = !dispatcher.HasShutdownStarted && window.IsLoaded && child.IsLoaded;
+            };
+            window.Unloaded += (_, _) =>
+            {
+                events.OnUnloaded(window, new(FrameworkElement.UnloadedEvent));
+                unloadedDuringFinished = dispatcher.HasShutdownStarted && !dispatcher.HasShutdownFinished;
+            };
+            child.Unloaded += events.OnChildUnloaded;
+            window.Show();
+            dispatcher.InvokeShutdown();
+            return (deferredDuringStarted, unloadedDuringFinished, events.Unloaded, events.ChildUnloaded,
+                factory.Disposed, Retired: !window.IsLoaded && !child.IsLoaded && dispatcher.HasShutdownFinished);
+        });
+        await Assert.That(result.deferredDuringStarted).IsTrue();
+        await Assert.That(result.unloadedDuringFinished).IsTrue();
+        await Assert.That(result.Unloaded).IsEqualTo(1);
+        await Assert.That(result.ChildUnloaded).IsEqualTo(1);
+        await Assert.That(result.Disposed).IsEqualTo(1);
+        await Assert.That(result.Retired).IsTrue();
+    }
+
     /// <summary>Dispatcher shutdown ignores Closing cancellation and unloads the real shown tree without queueing new work.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

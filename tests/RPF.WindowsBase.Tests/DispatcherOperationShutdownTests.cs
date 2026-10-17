@@ -116,7 +116,7 @@ public sealed class DispatcherOperationShutdownTests
         {
             abortHandlers++;
             queueGateReleased = CanReachShutdownQueue(dispatcher);
-            throw failStarted ? new InvalidOperationException("later abort") : first;
+            throw new InvalidOperationException("later abort");
         };
         delayed.Aborted += (_, _) =>
         {
@@ -137,7 +137,9 @@ public sealed class DispatcherOperationShutdownTests
         dispatcher.ShutdownFinished += (_, _) =>
         {
             finishedHandler = true;
-            throw new InvalidOperationException("last finished error");
+
+            // WPF raises ShutdownFinished before marking shutdown finished and draining the queue.
+            throw failStarted ? new InvalidOperationException("later finished error") : first;
         };
         var observed = CaptureException(dispatcher.InvokeShutdown);
         dispatcher.InvokeShutdown();
@@ -152,20 +154,20 @@ public sealed class DispatcherOperationShutdownTests
 
     /// <summary>Verifies another thread can acquire the queue gate while a terminal handler is executing.</summary>
     /// <param name="dispatcher">The shutting-down dispatcher.</param>
-    /// <returns>Whether posting reached the expected shutdown rejection without blocking.</returns>
+    /// <returns>Whether posting returned canceled operations without blocking or invoking callbacks.</returns>
     private static bool CanReachShutdownQueue(Dispatcher dispatcher)
     {
         var rejected = false;
         var worker = new Thread(() =>
         {
-            try
-            {
-                _ = dispatcher.InvokeAsync(static () => { });
-            }
-            catch (InvalidOperationException)
-            {
-                rejected = true;
-            }
+            var invoked = false;
+            var action = dispatcher.InvokeAsync((Action)(() => invoked = true));
+            var function = dispatcher.InvokeAsync((Func<bool>)(() => invoked = true));
+            rejected = action.Status == DispatcherOperationStatus.Aborted
+                && function.Status == DispatcherOperationStatus.Aborted
+                && action.Task.IsCanceled
+                && function.Task.IsCanceled
+                && !invoked;
         }) { IsBackground = true };
         worker.Start();
         return worker.Join(TimeSpan.FromSeconds(TimeoutSeconds)) && rejected;

@@ -60,10 +60,10 @@ public sealed partial class Dispatcher
         TimeProvider = timeProvider;
     }
 
-    /// <summary>Occurs on the owner thread after new work is rejected and before pending work is reclaimed.</summary>
+    /// <summary>Occurs on the owner thread before shutdown is marked as started.</summary>
     public event EventHandler? ShutdownStarted;
 
-    /// <summary>Occurs on the owner thread after pending work and timers have been reclaimed.</summary>
+    /// <summary>Occurs on the owner thread before shutdown is marked as finished and pending work is reclaimed.</summary>
     public event EventHandler? ShutdownFinished;
 
     /// <summary>Occurs when a legacy queued callback throws on the owner thread.</summary>
@@ -227,7 +227,11 @@ public sealed partial class Dispatcher
     /// <returns>The queued operation.</returns>
     public DispatcherOperation InvokeAsync(Action callback, DispatcherPriority priority, CancellationToken cancellationToken)
     {
-        return Schedule(callback, priority, Timestamp, useUnhandledException: false, cancellationToken);
+        ArgumentNullException.ThrowIfNull(callback);
+        ValidatePriority(priority, nameof(priority));
+        var operation = new DispatcherOperation(this, callback, priority, useUnhandledException: false);
+        _ = PostOperation(operation, cancellationToken: cancellationToken);
+        return operation;
     }
 
     /// <summary>Queues a callback that produces a result at normal priority.</summary>
@@ -260,17 +264,9 @@ public sealed partial class Dispatcher
 #nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(callback);
-        if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
-        {
-            throw new ArgumentOutOfRangeException(nameof(priority));
-        }
-
+        ValidatePriority(priority, nameof(priority));
         var operation = new DispatcherOperation<TResult>(this, callback, priority);
-        if (!PostOperation(operation, cancellationToken: cancellationToken))
-        {
-            throw new InvalidOperationException(ShutdownMessage);
-        }
-
+        _ = PostOperation(operation, cancellationToken: cancellationToken);
         return operation;
     }
 
@@ -300,13 +296,18 @@ public sealed partial class Dispatcher
         }
     }
 
-    /// <summary>Rejects future work and cancels pending operations.</summary>
+    /// <summary>Initiates shutdown on the owner thread and cancels pending work when its frames exit.</summary>
     public void InvokeShutdown()
     {
-        VerifyAccess();
+        if (!CheckAccess())
+        {
+            _ = LegacyInvoke((Action)InvokeShutdown, DispatcherPriority.Send, Timeout.InfiniteTimeSpan, null);
+            return;
+        }
+
         lock (_gate)
         {
-            if (_shutdownStarted)
+            if (_startingShutdown)
             {
                 return;
             }
@@ -316,38 +317,24 @@ public sealed partial class Dispatcher
                 throw new InvalidOperationException("Dispatcher shutdown is prevented by an active owner-thread operation.");
             }
 
-            _shutdownStarted = true;
+            _startingShutdown = true;
         }
 
         // Invoke outside the queue lock. One failing owner must not skip another owner's cleanup.
-        var firstError = RaiseShutdownHandlers(ShutdownStarted);
-        DispatcherOperation[] operations;
-        DispatcherTimer[] timers;
+        _shutdownError = RaiseShutdownHandlers(ShutdownStarted);
         lock (_gate)
         {
-            operations = DrainShutdownOperations();
-            timers = _timers.ToArray();
-            _timers.Clear();
+            _shutdownStarted = true;
         }
 
-        firstError = AbortShutdownOperations(operations, firstError);
-        firstError = StopShutdownTimers(timers, firstError);
-        lock (_gate)
+        if (_frameDepth == 0)
         {
-            _shutdownFinished = true;
+            CompleteShutdown();
         }
-
-        var finishedError = RaiseShutdownHandlers(ShutdownFinished);
-        firstError ??= finishedError;
-
-        ShutdownStarted = null;
-        ShutdownFinished = null;
-        if (firstError is null)
+        else
         {
-            return;
+            _shutdownExecutionContext = ExecutionContext.Capture();
         }
-
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(firstError).Throw();
     }
 
     /// <summary>Retains the live dispatcher until an owner-thread operation finishes.</summary>
@@ -409,7 +396,7 @@ public sealed partial class Dispatcher
         VerifyAccess();
         lock (_gate)
         {
-            if (_shutdownStarted)
+            if (_shutdownFinished)
             {
                 throw new InvalidOperationException(ShutdownMessage);
             }
@@ -556,7 +543,7 @@ public sealed partial class Dispatcher
             VerifyProcessingEnabled();
             lock (_gate)
             {
-                if (_shutdownStarted)
+                if (_shutdownFinished)
                 {
                     return false;
                 }

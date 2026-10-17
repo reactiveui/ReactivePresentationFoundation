@@ -98,11 +98,21 @@ public sealed partial class Dispatcher
         }
         finally
         {
-            _pumping = wasPumping;
-            _frameDepth--;
-            if (_frameDepth == 0)
+            try
             {
-                Volatile.Write(ref _exitAllFrames, false);
+                if (_frameDepth == 1 && HasShutdownStarted)
+                {
+                    CompleteShutdown();
+                }
+            }
+            finally
+            {
+                _pumping = wasPumping;
+                _frameDepth--;
+                if (_frameDepth == 0)
+                {
+                    Volatile.Write(ref _exitAllFrames, false);
+                }
             }
         }
     }

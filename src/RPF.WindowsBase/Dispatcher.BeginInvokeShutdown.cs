@@ -11,6 +11,7 @@ public sealed partial class Dispatcher
     public void BeginInvokeShutdown(DispatcherPriority priority)
     {
         ValidatePriority(priority, nameof(priority));
-        _ = BeginInvoke(InvokeShutdown, priority);
+        var operation = new DispatcherOperation(this, InvokeShutdown, priority, useUnhandledException: true);
+        _ = PostOperation(operation);
     }
 }

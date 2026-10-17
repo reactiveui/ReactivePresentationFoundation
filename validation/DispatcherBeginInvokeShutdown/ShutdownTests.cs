@@ -15,7 +15,7 @@ public sealed class ShutdownTests
             var events = new List<string>();
             dispatcher.ShutdownStarted += (_, _) =>
             {
-                Check(dispatcher.CheckAccess() && dispatcher.HasShutdownStarted && !dispatcher.HasShutdownFinished);
+                Check(dispatcher.CheckAccess() && !dispatcher.HasShutdownStarted && !dispatcher.HasShutdownFinished);
                 events.Add("started");
             };
             dispatcher.ShutdownFinished += (_, _) => events.Add("finished");
@@ -70,9 +70,16 @@ public sealed class ShutdownTests
 
         dispatcher.Pump();
         Check(!dispatcher.HasShutdownStarted);
+        var events = 0;
+        var posted = 0;
+        dispatcher.ShutdownStarted += (_, _) => events++;
+        dispatcher.ShutdownFinished += (_, _) => events++;
+        dispatcher.Hooks.OperationPosted += (_, _) => posted++;
         dispatcher.InvokeShutdown();
         Check(Throws<InvalidEnumArgumentException>(() => dispatcher.BeginInvokeShutdown(DispatcherPriority.Invalid)).ParamName == "priority");
-        _ = Throws<InvalidOperationException>(() => dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal));
+        dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal);
+        dispatcher.Pump();
+        Check(events == 2 && posted == 0);
     });
 
     [Test]

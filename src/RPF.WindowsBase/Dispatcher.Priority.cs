@@ -45,7 +45,7 @@ public sealed partial class Dispatcher
     /// <param name="priority">The requested priority.</param>
     /// <returns>Whether queue membership should be searched.</returns>
     private bool CanChangePriority(DispatcherOperation operation, DispatcherPriority priority) =>
-        !_shutdownStarted && operation.Status == DispatcherOperationStatus.Pending && operation.Priority != priority;
+        !_shutdownFinished && operation.Status == DispatcherOperationStatus.Pending && operation.Priority != priority;
 
     /// <summary>Rekeys a removed ready entry or restores its original tuple after cancellation wins.</summary>
     /// <param name="operation">The exact removed identity.</param>

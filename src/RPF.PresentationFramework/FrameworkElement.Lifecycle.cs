@@ -265,6 +265,10 @@ public partial class FrameworkElement
         _pendingUnloadVersion = unchecked(_pendingUnloadVersion + 1);
         _pendingUnloadShutdown = CreatePendingUnloadShutdown(new(this), _pendingUnloadVersion);
         Dispatcher.ShutdownStarted += _pendingUnloadShutdown;
+
+        // Started handlers run before HasShutdownStarted is committed. An unload queued by
+        // one of those handlers misses its captured invocation list and must retire at Finished.
+        Dispatcher.ShutdownFinished += _pendingUnloadShutdown;
     }
 
     /// <summary>Loads the subtree after its pending visual changes settle.</summary>
@@ -352,6 +356,7 @@ public partial class FrameworkElement
         }
 
         Dispatcher.ShutdownStarted -= _pendingUnloadShutdown;
+        Dispatcher.ShutdownFinished -= _pendingUnloadShutdown;
         _pendingUnloadShutdown = null;
     }
 }
