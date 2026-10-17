@@ -118,3 +118,8 @@ validation/Vector3DCollectionConverterParityV701/** -text -whitespace
 docs/validation/point-collection-conversion-2026-10-17/** -text -whitespace
 docs/validation/point3d-collection-conversion-2026-10-17/** -text -whitespace
 docs/validation/vector3d-collection-conversion-2026-10-17/** -text -whitespace
+
+# Preserve manipulation package delivery harness and raw evidence bytes.
+validation/ManipulationsPackageTransitionV651/** -text -whitespace
+validation/ManipulationsDeliveryScopeV550/** -text -whitespace
+docs/validation/manipulations-package-delivery-2026-10-17/** -text -whitespace

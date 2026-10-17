@@ -1,0 +1,14 @@
+watchdog_seconds=180
+kill_grace_seconds=5
+fixed_process_path=/tmp/manipulations-cli-v685/bin/Focused/release/Focused
+19bdae9f1cbe4e66dea491ea9889bf100a907800d6287280025e5e31c2a8432a  /dev/shm/manipulations-cli-v739/inputs.json
+7039c240832e421fdc37590b7e932fa6b6dccca3e241710b2d682b83b0e0a40b  /tmp/manipulations-cli-v685/bin/Focused/release/Focused
+a97dbbf41956cc3b10a1430e5e53309e2ffee25e83189fe6888ed190e002ce1a  /tmp/manipulations-cli-v685/bin/Focused/release/Focused.dll
+b3cf38a06771f79ee0c52572c621d5228d3948ed21582a41c015ee98717adf3c  /tmp/manipulations-cli-v685/bin/Focused/release/Focused.pdb
+/usr/bin/timeout --signal=TERM --kill-after=5s 180s /tmp/manipulations-cli-v685/bin/Focused/release/Focused --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml --results-directory /dev/shm/manipulations-cli-v739/results 
+watchdog_pid=601560
+collector_exit=0
+19bdae9f1cbe4e66dea491ea9889bf100a907800d6287280025e5e31c2a8432a  /dev/shm/manipulations-cli-v739/inputs.json
+7039c240832e421fdc37590b7e932fa6b6dccca3e241710b2d682b83b0e0a40b  /tmp/manipulations-cli-v685/bin/Focused/release/Focused
+a97dbbf41956cc3b10a1430e5e53309e2ffee25e83189fe6888ed190e002ce1a  /tmp/manipulations-cli-v685/bin/Focused/release/Focused.dll
+b3cf38a06771f79ee0c52572c621d5228d3948ed21582a41c015ee98717adf3c  /tmp/manipulations-cli-v685/bin/Focused/release/Focused.pdb

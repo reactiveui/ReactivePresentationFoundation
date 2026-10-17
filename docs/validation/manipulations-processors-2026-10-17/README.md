@@ -17,7 +17,7 @@ The independent V657 gate passes **1,139/1,139 lines and 503/506 branches**. All
 
 The actual project builds all four TFMs with zero warnings/errors. Actual .NET 10 metadata passes both strict modes for 15 types/171 rows; V485 retains 904 metadata negative controls passing both modes. Native .NET 8/9/11 strict comparisons against the pinned .NET 10 baseline each **fail on 42 BCL referenceAssembly.version differences**, preserved unchanged without normalization or waivers. Exact cross-framework .NET 10 metadata is not claimed.
 
-Fresh full SDK/package-feed delivery remains pending. The earlier 21-package integration at version `0.1.0-preview.0.525` contains only the old 14 Manipulator2D rows; source acceptance does not refresh that evidence.
+[Local package delivery](../manipulations-package-delivery-2026-10-17/README.md) is separately verified at `0.1.0-preview.0.538`: 21 packages, 60 SDK cases and 50 CLI tests with archive and metadata guards. The earlier version-525 record retains only the old 14 Manipulator2D rows. Native/full SDK/signing/release acceptance remains HOLD; the original CLI compound-shell failure and independent post verification are retained.
 
 The [evidence directory](evidence/) bundles original encoded genuine corpora, callers and reference/runtime inputs, raw actual DAG output, paired four-TFM build artifacts and collection-era full source, alongside metadata, coverage and restoration receipts. [SHA256SUMS](SHA256SUMS) inventories the retained evidence. This bounded capsule is not the full roughly 2 GB frozen closure or a claim of portable offline execution of the whole SDK. Its archived collection README retains the earlier 74-row state; subsequent documentation updates do not change collected code.
 

@@ -6,7 +6,7 @@ The [actual-source acceptance record](../../docs/validation/manipulations-proces
 
 All four runtime targets (`net8.0`, `net9.0`, `net10.0`, `net11.0`) build with zero warnings and errors. Strict .NET 8/9/11 metadata comparisons against the pinned .NET 10 baseline retain 42 BCL reference-assembly version differences each; these failures are preserved without normalization or waivers.
 
-The earlier [twenty-one-package integration record](../../docs/validation/manipulations-package-integration-2026-10-17/README.md) contains only the older 14 Manipulator2D rows. Fresh full SDK/package-feed delivery of the expanded source remains pending. RPF is a development preview: use matching verified artifacts and keep package versions aligned.
+The earlier [twenty-one-package integration record](../../docs/validation/manipulations-package-integration-2026-10-17/README.md) contains only the older 14 Manipulator2D rows. [Verified version-538 local delivery](../../docs/validation/manipulations-package-delivery-2026-10-17/README.md) covers the expanded fifteen-type owner through the complete 21-package feed, 60 SDK cases and 50 CLI tests, with separate archive/metadata guards. Full SDK, native gesture, signing and release acceptance remain HOLD. RPF is a development preview: use matching verified artifacts and keep package versions aligned.
 
 `RPF.Sdk` selects this package for portable `UseWPF=true` projects, including central package management. Native Windows WPF projects use the Microsoft owner. Other projects can reference `RPF.Input.Manipulations` explicitly at the matching artifact version or select it with `RPFPortablePackageReference`.
 

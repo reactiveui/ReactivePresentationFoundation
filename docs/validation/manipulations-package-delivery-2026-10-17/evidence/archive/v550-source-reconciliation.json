@@ -1,0 +1,11 @@
+{
+  "executionScript": "/tmp/manipulations-delivery-v693.sh",
+  "actor": "/tmp/manipulations-v680/bin/Driver/release/Driver.dll",
+  "pdb": "/tmp/manipulations-v680/bin/Driver/release/Driver.pdb",
+  "document": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/ManipulationsDeliveryScopeV550/Driver/Program.cs",
+    "hash": "202028c8372027637ea7f0452d964c4adf21314b2e68114d3db86ef5b061d487"
+  },
+  "sourceMatchesCompiledPdb": true,
+  "method": "Parsed portable-PDB Document metadata table and decoded document name and hash blobs; exact absolute source path and SHA256 match."
+}

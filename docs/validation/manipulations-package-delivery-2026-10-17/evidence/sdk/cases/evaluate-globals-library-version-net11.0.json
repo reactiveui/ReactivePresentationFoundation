@@ -1,0 +1,11 @@
+{
+  "Status": "EVALUATED_ONLY",
+  "Target": "net11.0",
+  "Mode": "globals",
+  "Shape": "library",
+  "CentralPackageManagement": false,
+  "Compiled": false,
+  "Executed": false,
+  "ProductAcceptance": "HOLD",
+  "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+}
