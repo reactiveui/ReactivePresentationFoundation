@@ -70,6 +70,9 @@ public sealed class SolidColorBrush : Brush
     }
 
     /// <inheritdoc/>
+    internal override bool CanSerializeToString() => !HasAnimatedProperties && Math.Abs(Opacity - 1.0) <= double.Epsilon;
+
+    /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new SolidColorBrush();
 
     /// <summary>Converts a byte sRGB channel into a linear-light scRGB channel for formatted color text.</summary>

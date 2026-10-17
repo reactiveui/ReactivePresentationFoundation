@@ -4,6 +4,8 @@
 namespace System.Windows.Media;
 
 /// <summary>Defines thread-affine, animatable paint resources that become shareable after freezing.</summary>
+[System.ComponentModel.TypeConverter(typeof(BrushConverter))]
+[System.Windows.Markup.ValueSerializer(typeof(Converters.BrushValueSerializer))]
 public abstract class Brush : Animatable, IFormattable
 {
     /// <summary>Identifies the opacity dependency property.</summary>
@@ -68,6 +70,10 @@ public abstract class Brush : Animatable, IFormattable
     /// <param name="provider">The formatting culture.</param>
     /// <returns>The brush's text representation.</returns>
     internal abstract string ConvertToString(string? format, IFormatProvider? provider);
+
+    /// <summary>Determines whether the complete brush state has a reversible scalar representation.</summary>
+    /// <returns>Whether a value serializer may emit this brush as text.</returns>
+    internal virtual bool CanSerializeToString() => false;
 
     /// <summary>Checks direct and animated dependency-property values before publication.</summary>
     /// <param name="value">The requested opacity.</param>
