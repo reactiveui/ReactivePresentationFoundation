@@ -1,3 +1,6 @@
+5963324f5a3bdd8433ea7cd68c7fdd5a3abc55abc5ba22907c01551576c096cb  ./cleanup/CleanupHourlyV8.cs
+0fb5c3f1fcdee2db092cf1a24105505da23731be21ca07660306be772f1e4d06  ./cleanup/CleanupHourlyV8.csproj
+493a9cfd350ab7bdb26223d46445cb7df2f079fa06e994a987559776d6d84529  ./cleanup/retirement-receipt-v4.log
 d4786da109f26d014bd28012d42e91fada48a532c05ca7d9ac1a7b1918f8dcae  ./logs/DateTimeSerialization-build.log.gz
 f6b86198eb304595b2219829989b15165adbc53b07b7891a6adfab3df0a4508e  ./logs/DateTimeSerialization-run.log.gz
 133ef1fdb70b38aae036fe28193aea563f5b510a9fb1ed0b22b1b56ab8ae9eb9  ./logs/RPF.Core.Tests-build.log.gz
@@ -19,7 +22,7 @@ e7a3e9ea1b9cc16f3bac4ea7e1e582bde21a4a3f7665114eb8a90f43d8a7a740  ./pinned-after
 e7a3e9ea1b9cc16f3bac4ea7e1e582bde21a4a3f7665114eb8a90f43d8a7a740  ./pinned-before.sha256
 fc1f433e4f0bf610e9ac783648f2e69ea004acf716a32313c50392b484bd6f94  ./producer-copy-sha256.txt
 37fa887a4a25cd228d271300241fd0be141892ce85aa358a1e86e215cbb60d80  ./receipt.json
-4deda41302e1daaf43eafcc4209da4c6dc8a897dbb22f3e8f633dadc5f616087  ./report.md
+df4742f36051df6adfd545952b9c74eb9165935efc93f8b52d68a4d103df1e4f  ./report.md
 5461db8f772e9baace7b478e01bacd515d353a1512fab97d5f4a1063f4312a80  ./times.tsv
 d5654789de37466e3c63c4aa64f530cecc3764297096785c4cdac962f38f26ba  ./trx/RPF.Core.Tests_net10.0_x64.trx.gz
 b64f3c6ee352e2de3dc02490f489f366f86e90b7102633175fdeb835913bf843  ./trx/RPF.Media.Tests_net10.0_x64.trx.gz
