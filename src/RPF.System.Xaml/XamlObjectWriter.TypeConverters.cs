@@ -1,0 +1,89 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+#nullable disable
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Markup;
+
+namespace System.Xaml;
+
+/// <summary>Offers scalar member conversions to their destination receivers.</summary>
+public partial class XamlObjectWriter
+{
+    /// <summary>Determines whether ordinary conversion must bypass receiver dispatch.</summary>
+    /// <param name="member">The destination member.</param>
+    /// <param name="value">The original input value.</param>
+    /// <returns>Whether the member or value is ineligible for receiver dispatch.</returns>
+    private static bool MustBypassTypeConverterReceiver(XamlMember member, object value) =>
+        member.IsDirective || value is null || value is MarkupExtension ||
+        (value is not string && member.Type.UnderlyingType?.IsInstanceOfType(value) != false);
+
+    /// <summary>Dispatches a converter to the actual owner or attached declaring type.</summary>
+    /// <param name="frame">The destination object frame.</param>
+    /// <param name="member">The destination member.</param>
+    /// <param name="converter">The actual converter instance.</param>
+    /// <param name="value">The original input value.</param>
+    /// <param name="service">The context shared with conversion.</param>
+    /// <returns>Whether the receiver handled the assignment.</returns>
+    private static bool ReceiveTypeConverter(ObjectFrame frame, XamlMember member, TypeConverter converter, object value, WriterServiceProvider service)
+    {
+        var receiverType = member.IsAttachable ? member.DeclaringType : frame.Type;
+        var handler = receiverType?.SetTypeConverterHandler;
+        if (handler is null)
+        {
+            return false;
+        }
+
+        var args = new XamlSetTypeConverterEventArgs(member, converter, value, service, CultureInfo.InvariantCulture)
+        {
+            CurrentType = receiverType,
+            TargetObject = frame.Instance,
+        };
+        handler(frame.Instance, args);
+        return args.Handled;
+    }
+
+    /// <summary>Converts a member value unless its receiver owns the assignment.</summary>
+    /// <param name="frame">The destination object frame.</param>
+    /// <param name="member">The destination member.</param>
+    /// <param name="value">The resulting value when ordinary assignment remains necessary.</param>
+    /// <returns>Whether a receiver took responsibility for assignment.</returns>
+    private bool ConvertMemberValue(ObjectFrame frame, XamlMember member, out object value)
+    {
+        value = frame.Value;
+        if (MustBypassTypeConverterReceiver(member, value))
+        {
+            value = ConvertValue(frame, member, value, member.Type);
+            return false;
+        }
+
+        // Unknown members expose no TypeConverter, so they cannot reach receiver dispatch.
+        var descriptor = member.TypeConverter;
+        if (descriptor?.ConverterType is null || descriptor == XamlLanguage.String.TypeConverter)
+        {
+            value = ConvertValue(frame, member, value, member.Type);
+            return false;
+        }
+
+        var converter = descriptor.ConverterInstance;
+        if (converter is null)
+        {
+            return false;
+        }
+
+        var service = WriterServiceProvider.Create(this, frame, member);
+        if (ReceiveTypeConverter(frame, member, converter, value, service))
+        {
+            return true;
+        }
+
+        if (!_settings.IgnoreCanConvert && !converter.CanConvertFrom(service, value.GetType()))
+        {
+            return false;
+        }
+
+        value = ConvertScalar(converter, service, member, value);
+        return false;
+    }
+}

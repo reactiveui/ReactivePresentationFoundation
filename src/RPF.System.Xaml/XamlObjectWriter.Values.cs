@@ -34,7 +34,11 @@ public partial class XamlObjectWriter
             return;
         }
 
-        var value = ConvertValue(frame, member, frame.Value, member.Type);
+        if (ConvertMemberValue(frame, member, out var value))
+        {
+            return;
+        }
+
         _result = value;
         AssignMember(frame, member, value, null);
     }
