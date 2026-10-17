@@ -11,9 +11,6 @@ public sealed class DependencyPropertyMetadataTests
     /// <summary>The second distinct effective property value.</summary>
     private const int SecondValue = 2;
 
-    /// <summary>The property identity shared by these independent registration scenarios.</summary>
-    private const string CounterPropertyName = "Counter";
-
     /// <summary>The notification recorded by the original owner's metadata callback.</summary>
     private const string OriginalCallbackName = "original";
 
@@ -23,7 +20,7 @@ public sealed class DependencyPropertyMetadataTests
     public async Task DefaultMetadataAdditionalOwnersKeepCallbacksSingle()
     {
         var callbacks = 0;
-        var property = DependencyProperty.Register(CounterPropertyName, typeof(int), typeof(OriginalOwner), new(0, (_, _) => callbacks++));
+        var property = DependencyProperty.Register(nameof(DefaultMetadataAdditionalOwnersKeepCallbacksSingle), typeof(int), typeof(OriginalOwner), new(0, (_, _) => callbacks++));
         var original = new OriginalOwner();
         original.SetValue(property, 1);
         var beforeRegistration = callbacks;
@@ -50,7 +47,7 @@ public sealed class DependencyPropertyMetadataTests
     public async Task ExplicitOwnerMetadataInheritsCallbackExactlyOnce()
     {
         var callbacks = new List<string>();
-        var property = DependencyProperty.Register(CounterPropertyName, typeof(int), typeof(OriginalOwner), new(0, (_, _) => callbacks.Add(OriginalCallbackName)));
+        var property = DependencyProperty.Register(nameof(ExplicitOwnerMetadataInheritsCallbackExactlyOnce), typeof(int), typeof(OriginalOwner), new(0, (_, _) => callbacks.Add(OriginalCallbackName)));
         _ = property.AddOwner(typeof(AdditionalOwner), new(0, (_, _) => callbacks.Add("additional")));
         new AdditionalOwner().SetValue(property, 1);
         var additionalCallbacks = callbacks.ToArray();
@@ -68,7 +65,7 @@ public sealed class DependencyPropertyMetadataTests
     {
         var inherited = 0;
         var overridden = 0;
-        var property = DependencyProperty.Register(CounterPropertyName, typeof(int), typeof(OriginalOwner), new(0, (_, _) => inherited++));
+        var property = DependencyProperty.Register(nameof(OverrideAfterSharedDefaultMetadataInheritsCallbacksOnce), typeof(int), typeof(OriginalOwner), new(0, (_, _) => inherited++));
         _ = property.AddOwner(typeof(AdditionalOwner));
         _ = property.AddOwner(typeof(SecondAdditionalOwner));
         property.OverrideMetadata(typeof(DerivedOwner), new(0, (_, _) => overridden++));

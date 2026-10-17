@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Identifies a typed local value with a default and synchronous change callback.</summary>
-public sealed class DependencyProperty
+public sealed partial class DependencyProperty
 {
     /// <summary>Represents an unavailable dependency-property value.</summary>
 #nullable disable annotations
@@ -12,13 +12,13 @@ public sealed class DependencyProperty
 #nullable restore annotations
         = new();
 
-    /// <summary>Weakly indexes live registrations for immutable metadata-default snapshots.</summary>
-    private static readonly List<WeakReference<DependencyProperty>> RegisteredProperties = [];
+    /// <summary>Retains successful registrations for immutable metadata-default snapshots.</summary>
+    private static readonly List<DependencyProperty> RegisteredProperties = [];
 
-    /// <summary>Serializes the weak registration inventory.</summary>
+    /// <summary>Serializes the registration inventory and exact owner-name index.</summary>
     private static readonly Lock RegistrationGate = new();
 
-    /// <summary>Reserves never-reused property identities without retaining registered properties.</summary>
+    /// <summary>Reserves never-reused property identities.</summary>
     private static int _nextGlobalIndex;
 
     /// <summary>Stores metadata for additional owners and derived types.</summary>
@@ -284,27 +284,28 @@ public sealed class DependencyProperty
 #nullable disable annotations
     public DependencyProperty AddOwner(Type ownerType)
 #nullable restore annotations
-    {
-        ArgumentNullException.ThrowIfNull(ownerType);
-        EnsureWritable();
-        lock (_metadataGate)
-        {
-            _metadata.Add(ownerType, DefaultMetadata);
-            _resolvedMetadata.Clear();
-        }
+        => AddOwner(ownerType, null);
 
-        return this;
-    }
-
-    /// <summary>Adds an owner with its own metadata.</summary>
+    /// <summary>Adds an owner with optional metadata.</summary>
     /// <param name="ownerType">The additional owner type.</param>
-    /// <param name="typeMetadata">The owner's metadata.</param>
+    /// <param name="typeMetadata">The owner's optional metadata.</param>
     /// <returns>This property identity.</returns>
 #nullable disable annotations
     public DependencyProperty AddOwner(Type ownerType, PropertyMetadata typeMetadata)
 #nullable restore annotations
     {
-        OverrideMetadata(ownerType, typeMetadata);
+        ArgumentNullException.ThrowIfNull(ownerType);
+        CheckNameAvailable(Name, ownerType);
+        if (typeMetadata is not null)
+        {
+            OverrideMetadata(ownerType, typeMetadata);
+        }
+
+        lock (RegistrationGate)
+        {
+            PropertiesByName[(ownerType, Name)] = this;
+        }
+
         return this;
     }
 
@@ -313,21 +314,33 @@ public sealed class DependencyProperty
     /// <returns>The current applicable metadata defaults.</returns>
     internal static Dictionary<DependencyProperty, object?> CaptureApplicableDefaults(Type ownerType)
     {
-        var defaults = new Dictionary<DependencyProperty, object?>();
+        (DependencyProperty Property, bool RegisteredOwner)[] registrations;
         lock (RegistrationGate)
         {
+            registrations = new (DependencyProperty, bool)[RegisteredProperties.Count];
             for (var index = RegisteredProperties.Count - 1; index >= 0; index--)
             {
-                if (!RegisteredProperties[index].TryGetTarget(out var property))
+                var property = RegisteredProperties[index];
+                var registeredOwner = property.OwnerType.IsAssignableFrom(ownerType);
+                for (var type = ownerType; !registeredOwner && type is not null; type = type.BaseType)
                 {
-                    RegisteredProperties.RemoveAt(index);
-                    continue;
+                    registeredOwner = PropertiesByName.TryGetValue((type, property.Name), out var namedProperty)
+                        && ReferenceEquals(namedProperty, property);
                 }
 
-                if (property.AppliesTo(ownerType))
-                {
-                    defaults.Add(property, property.GetMetadata(ownerType).DefaultValue);
-                }
+                registrations[index] = (property, registeredOwner);
+            }
+        }
+
+        // Metadata application can call back into the registry while holding a metadata lock.
+        // Retain the registration snapshot, but release its lock before any metadata access.
+        var defaults = new Dictionary<DependencyProperty, object?>();
+        for (var index = registrations.Length - 1; index >= 0; index--)
+        {
+            var (property, registeredOwner) = registrations[index];
+            if (property.AppliesTo(ownerType, registeredOwner))
+            {
+                defaults.Add(property, property.GetMetadata(ownerType).DefaultValue);
             }
         }
 
@@ -383,6 +396,7 @@ public sealed class DependencyProperty
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(propertyType);
         ArgumentNullException.ThrowIfNull(ownerType);
+        CheckNameAvailable(name, ownerType);
         var metadata = typeMetadata ?? new PropertyMetadata();
         metadata.CheckSealed();
         metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
@@ -396,7 +410,8 @@ public sealed class DependencyProperty
         property.Storage = new(name, metadata.DefaultValue);
         lock (RegistrationGate)
         {
-            RegisteredProperties.Add(new(property));
+            PropertiesByName[(ownerType, name)] = property;
+            RegisteredProperties.Add(property);
         }
 
         return property;
@@ -440,12 +455,13 @@ public sealed class DependencyProperty
         }
     }
 
-    /// <summary>Checks declared and additional owners under the metadata registration lock.</summary>
+    /// <summary>Checks metadata applicability after releasing the registration snapshot lock.</summary>
     /// <param name="ownerType">The runtime owner.</param>
+    /// <param name="registeredOwner">Whether the registration snapshot includes this owner.</param>
     /// <returns>Whether this identity has metadata applicable to the owner.</returns>
-    private bool AppliesTo(Type ownerType)
+    private bool AppliesTo(Type ownerType, bool registeredOwner)
     {
-        if (OwnerType.IsAssignableFrom(ownerType))
+        if (registeredOwner)
         {
             return true;
         }

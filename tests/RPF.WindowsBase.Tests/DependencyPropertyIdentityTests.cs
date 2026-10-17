@@ -121,14 +121,20 @@ public sealed class DependencyPropertyIdentityTests
         await Assert.That(() => property.IsValidValue(1)).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Allocating identities does not create a strong registration root.</summary>
+    /// <summary>Successful registrations retain their identity after caller references are released.</summary>
     /// <returns>The asynchronous assertion result.</returns>
     [Test]
-    public async Task NumericIdentityDoesNotRetainDeadRegistrations()
+    public async Task SuccessfulRegistrationRetainsCanonicalIdentity()
     {
-        var weak = RegisterUnretained();
+        // Canonical strong roots are PropertyFromName and RegisteredPropertyList
+        // See validation/DependencyPropertyNameRegistryParityV1262/records/DependencyProperty.cs.txt lines 297, 1063 and 1166–1169
+        var (weak, index) = RegisterWithoutCallerRoot();
         FreezableRetentionTests.CollectOwners();
-        await Assert.That(weak.IsAlive).IsFalse();
+        await Assert.That(weak.TryGetTarget(out var property)).IsTrue();
+        var retained = property!;
+        await Assert.That(retained.GlobalIndex).IsEqualTo(index);
+        await Assert.That(retained.Name).IsEqualTo("Temporary");
+        await Assert.That(retained.OwnerType).IsEqualTo(typeof(DependencyObject));
     }
 
     /// <summary>Metadata callbacks observe the final identity and may register another property.</summary>
@@ -143,10 +149,14 @@ public sealed class DependencyPropertyIdentityTests
         await Assert.That(metadata.NestedProperty.GlobalIndex == property.GlobalIndex).IsFalse();
     }
 
-    /// <summary>Registers a temporary property outside the caller's lifetime.</summary>
-    /// <returns>A weak property reference.</returns>
+    /// <summary>Registers a property without preserving a strong caller reference across collection.</summary>
+    /// <returns>A weak property reference and its original numeric identity.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference RegisterUnretained() => new(DependencyProperty.Register("Temporary", typeof(int), typeof(DependencyObject)));
+    private static (WeakReference<DependencyProperty> Reference, int Index) RegisterWithoutCallerRoot()
+    {
+        var property = DependencyProperty.Register("Temporary", typeof(int), typeof(DependencyObject));
+        return (new(property), property.GlobalIndex);
+    }
 
     /// <summary>Observes property identity before initial metadata publication.</summary>
     private sealed class IdentityObservingMetadata : System.Windows.PropertyMetadata
