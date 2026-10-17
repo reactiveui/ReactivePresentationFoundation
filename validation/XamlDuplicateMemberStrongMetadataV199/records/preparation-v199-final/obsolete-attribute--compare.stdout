@@ -1,0 +1,12 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    }
+  ]
+}

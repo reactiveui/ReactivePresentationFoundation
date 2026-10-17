@@ -1,0 +1,12 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.name",
+      "expected": "GetObjectData",
+      "actual": "MUTATED"
+    }
+  ]
+}

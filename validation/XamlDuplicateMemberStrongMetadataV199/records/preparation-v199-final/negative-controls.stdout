@@ -1,0 +1,819 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].constructors[0].parameters[0].defaultValue",
+      "expected": null,
+      "actual": "MUTATED"
+    }
+  ]
+}
+changed-default: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].properties[0].getter.method.Attributes",
+      "expected": 2182,
+      "actual": 2214
+    }
+  ]
+}
+accessor-attributes: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.name",
+      "expected": "GetObjectData",
+      "actual": "MUTATED"
+    }
+  ]
+}
+interface-mapping: exact intended mutation/rejection PASS
+missing-row: exact intended mutation/rejection PASS
+duplicate-row: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].baseType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[1].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[7].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[9].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[0].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[1].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[1].returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[2].returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[4].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.method.returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.method.parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.method.returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.method.parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+assembly-version: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].interfaces[0]",
+      "expected": {
+        "kind": "named",
+        "name": "System.Runtime.Serialization.ISerializable",
+        "assembly": {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b03f5f7f11d50a3a",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "actual": null
+    }
+  ]
+}
+null-interface: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.methods[2].signature.parameters[0].referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+reference-version: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    }
+  ]
+}
+serializable-attribute: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].Attributes",
+      "expected": 1048577,
+      "actual": 1056769
+    }
+  ]
+}
+serializable-flag: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].constructors[0].parameters[0].Name",
+      "expected": "info",
+      "actual": "MUTATED"
+    }
+  ]
+}
+serialization-ctor-parameter: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.methods[2].signature.parameters[0].referenceAssembly.publicKeyToken",
+      "expected": "b03f5f7f11d50a3a",
+      "actual": "0011223344556677"
+    }
+  ]
+}
+raw-assemblyref-token: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.methods[2].signature.parameters[0].referenceAssembly.culture",
+      "expected": "",
+      "actual": "fr-FR"
+    }
+  ]
+}
+raw-assemblyref-culture: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.methods[2].signature.parameters[0].referenceAssembly.flags",
+      "expected": 0,
+      "actual": 256
+    }
+  ]
+}
+raw-assemblyref-flags: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].methods[0].Attributes",
+      "expected": 198,
+      "actual": 134
+    }
+  ]
+}
+override-flags: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    }
+  ]
+}
+obsolete-attribute: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    }
+  ]
+}
+nullable-attribute: exact intended mutation/rejection PASS
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].baseType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[1].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[1].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[7].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[9].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[0].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[1].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[1].returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[2].returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[4].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].owner.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.method.returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.method.parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.method.returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.method.parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    }
+  ]
+}
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].baseType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[1].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[1].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[7].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[9].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[0].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[1].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[1].returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[2].returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[4].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].owner.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.method.returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.method.parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.method.returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.method.parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    }
+  ]
+}
+source-owner: both modes have NO exemption and reject PASS
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].baseType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[1].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[7].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[9].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[0].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[1].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[1].returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[2].returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].methods[4].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.method.returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.method.parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.method.returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.declaringType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.method.parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].properties[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+assembly-version: same-name source expected rejection PASS
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.methods[2].signature.parameters[0].referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+reference-version: same-name source expected rejection PASS

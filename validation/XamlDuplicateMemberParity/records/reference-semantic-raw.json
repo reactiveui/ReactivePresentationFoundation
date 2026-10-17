@@ -1,0 +1,531 @@
+{
+  "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+  "Sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+  "Contract": {
+    "FullName": "System.Xaml.XamlDuplicateMemberException",
+    "Base": "System.Xaml.XamlException",
+    "Flags": 1048577,
+    "Attributes": [],
+    "Constructors": [
+      {
+        "Name": ".ctor",
+        "Signature": "System.Void .ctor()",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Parameters": [],
+        "Return": null,
+        "Attributes": []
+      },
+      {
+        "Name": ".ctor",
+        "Signature": "System.Void .ctor(System.Runtime.Serialization.SerializationInfo, System.Runtime.Serialization.StreamingContext)",
+        "Flags": 6276,
+        "ImplFlags": 0,
+        "Parameters": [
+          {
+            "Name": "info",
+            "Position": 0,
+            "Type": "System.Runtime.Serialization.SerializationInfo",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          },
+          {
+            "Name": "context",
+            "Position": 1,
+            "Type": "System.Runtime.Serialization.StreamingContext",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          }
+        ],
+        "Return": null,
+        "Attributes": []
+      },
+      {
+        "Name": ".ctor",
+        "Signature": "System.Void .ctor(System.String)",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Parameters": [
+          {
+            "Name": "message",
+            "Position": 0,
+            "Type": "System.String",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          }
+        ],
+        "Return": null,
+        "Attributes": []
+      },
+      {
+        "Name": ".ctor",
+        "Signature": "System.Void .ctor(System.String, System.Exception)",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Parameters": [
+          {
+            "Name": "message",
+            "Position": 0,
+            "Type": "System.String",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          },
+          {
+            "Name": "innerException",
+            "Position": 1,
+            "Type": "System.Exception",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          }
+        ],
+        "Return": null,
+        "Attributes": []
+      },
+      {
+        "Name": ".ctor",
+        "Signature": "System.Void .ctor(System.Xaml.XamlMember, System.Xaml.XamlType)",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Parameters": [
+          {
+            "Name": "member",
+            "Position": 0,
+            "Type": "System.Xaml.XamlMember",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          },
+          {
+            "Name": "type",
+            "Position": 1,
+            "Type": "System.Xaml.XamlType",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          }
+        ],
+        "Return": null,
+        "Attributes": []
+      }
+    ],
+    "Methods": [
+      {
+        "Name": "GetObjectData",
+        "Signature": "System.Void GetObjectData(System.Runtime.Serialization.SerializationInfo, System.Runtime.Serialization.StreamingContext)",
+        "Flags": 198,
+        "ImplFlags": 0,
+        "Parameters": [
+          {
+            "Name": "info",
+            "Position": 0,
+            "Type": "System.Runtime.Serialization.SerializationInfo",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          },
+          {
+            "Name": "context",
+            "Position": 1,
+            "Type": "System.Runtime.Serialization.StreamingContext",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          }
+        ],
+        "Return": {
+          "Name": null,
+          "Position": -1,
+          "Type": "System.Void",
+          "Flags": 0,
+          "RequiredModifiers": [],
+          "OptionalModifiers": [],
+          "Attributes": []
+        },
+        "Attributes": []
+      },
+      {
+        "Name": "set_DuplicateMember",
+        "Signature": "System.Void set_DuplicateMember(System.Xaml.XamlMember)",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Parameters": [
+          {
+            "Name": "value",
+            "Position": 0,
+            "Type": "System.Xaml.XamlMember",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          }
+        ],
+        "Return": {
+          "Name": null,
+          "Position": -1,
+          "Type": "System.Void",
+          "Flags": 0,
+          "RequiredModifiers": [],
+          "OptionalModifiers": [],
+          "Attributes": []
+        },
+        "Attributes": []
+      },
+      {
+        "Name": "set_ParentType",
+        "Signature": "System.Void set_ParentType(System.Xaml.XamlType)",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Parameters": [
+          {
+            "Name": "value",
+            "Position": 0,
+            "Type": "System.Xaml.XamlType",
+            "Flags": 0,
+            "RequiredModifiers": [],
+            "OptionalModifiers": [],
+            "Attributes": []
+          }
+        ],
+        "Return": {
+          "Name": null,
+          "Position": -1,
+          "Type": "System.Void",
+          "Flags": 0,
+          "RequiredModifiers": [],
+          "OptionalModifiers": [],
+          "Attributes": []
+        },
+        "Attributes": []
+      },
+      {
+        "Name": "get_DuplicateMember",
+        "Signature": "System.Xaml.XamlMember get_DuplicateMember()",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Parameters": [],
+        "Return": {
+          "Name": null,
+          "Position": -1,
+          "Type": "System.Xaml.XamlMember",
+          "Flags": 0,
+          "RequiredModifiers": [],
+          "OptionalModifiers": [],
+          "Attributes": []
+        },
+        "Attributes": []
+      },
+      {
+        "Name": "get_ParentType",
+        "Signature": "System.Xaml.XamlType get_ParentType()",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Parameters": [],
+        "Return": {
+          "Name": null,
+          "Position": -1,
+          "Type": "System.Xaml.XamlType",
+          "Flags": 0,
+          "RequiredModifiers": [],
+          "OptionalModifiers": [],
+          "Attributes": []
+        },
+        "Attributes": []
+      }
+    ],
+    "Properties": [
+      {
+        "Name": "DuplicateMember",
+        "Type": "System.Xaml.XamlMember",
+        "Flags": 0,
+        "Attributes": [],
+        "Accessors": [
+          {
+            "Name": "set_DuplicateMember",
+            "Signature": "System.Void set_DuplicateMember(System.Xaml.XamlMember)",
+            "Flags": 2182,
+            "ImplFlags": 0,
+            "Parameters": [
+              {
+                "Name": "value",
+                "Position": 0,
+                "Type": "System.Xaml.XamlMember",
+                "Flags": 0,
+                "RequiredModifiers": [],
+                "OptionalModifiers": [],
+                "Attributes": []
+              }
+            ],
+            "Return": {
+              "Name": null,
+              "Position": -1,
+              "Type": "System.Void",
+              "Flags": 0,
+              "RequiredModifiers": [],
+              "OptionalModifiers": [],
+              "Attributes": []
+            },
+            "Attributes": []
+          },
+          {
+            "Name": "get_DuplicateMember",
+            "Signature": "System.Xaml.XamlMember get_DuplicateMember()",
+            "Flags": 2182,
+            "ImplFlags": 0,
+            "Parameters": [],
+            "Return": {
+              "Name": null,
+              "Position": -1,
+              "Type": "System.Xaml.XamlMember",
+              "Flags": 0,
+              "RequiredModifiers": [],
+              "OptionalModifiers": [],
+              "Attributes": []
+            },
+            "Attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "ParentType",
+        "Type": "System.Xaml.XamlType",
+        "Flags": 0,
+        "Attributes": [],
+        "Accessors": [
+          {
+            "Name": "set_ParentType",
+            "Signature": "System.Void set_ParentType(System.Xaml.XamlType)",
+            "Flags": 2182,
+            "ImplFlags": 0,
+            "Parameters": [
+              {
+                "Name": "value",
+                "Position": 0,
+                "Type": "System.Xaml.XamlType",
+                "Flags": 0,
+                "RequiredModifiers": [],
+                "OptionalModifiers": [],
+                "Attributes": []
+              }
+            ],
+            "Return": {
+              "Name": null,
+              "Position": -1,
+              "Type": "System.Void",
+              "Flags": 0,
+              "RequiredModifiers": [],
+              "OptionalModifiers": [],
+              "Attributes": []
+            },
+            "Attributes": []
+          },
+          {
+            "Name": "get_ParentType",
+            "Signature": "System.Xaml.XamlType get_ParentType()",
+            "Flags": 2182,
+            "ImplFlags": 0,
+            "Parameters": [],
+            "Return": {
+              "Name": null,
+              "Position": -1,
+              "Type": "System.Xaml.XamlType",
+              "Flags": 0,
+              "RequiredModifiers": [],
+              "OptionalModifiers": [],
+              "Attributes": []
+            },
+            "Attributes": []
+          }
+        ]
+      }
+    ],
+    "Fields": [],
+    "Events": []
+  },
+  "Raw": {
+    "TypeFlags": 1048577,
+    "Attributes": [],
+    "Methods": [
+      {
+        "Name": ".ctor",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Signature": "200001",
+        "Attributes": [],
+        "Parameters": []
+      },
+      {
+        "Name": ".ctor",
+        "Flags": 6276,
+        "ImplFlags": 0,
+        "Signature": "200201128095118099",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "info",
+            "SequenceNumber": 1,
+            "Flags": 0,
+            "Attributes": []
+          },
+          {
+            "Name": "context",
+            "SequenceNumber": 2,
+            "Flags": 0,
+            "Attributes": []
+          }
+        ]
+      },
+      {
+        "Name": ".ctor",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Signature": "2001010e",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "message",
+            "SequenceNumber": 1,
+            "Flags": 0,
+            "Attributes": []
+          }
+        ]
+      },
+      {
+        "Name": ".ctor",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Signature": "2002010e12809d",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "message",
+            "SequenceNumber": 1,
+            "Flags": 0,
+            "Attributes": []
+          },
+          {
+            "Name": "innerException",
+            "SequenceNumber": 2,
+            "Flags": 0,
+            "Attributes": []
+          }
+        ]
+      },
+      {
+        "Name": ".ctor",
+        "Flags": 6278,
+        "ImplFlags": 0,
+        "Signature": "20020112701280b8",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "member",
+            "SequenceNumber": 1,
+            "Flags": 0,
+            "Attributes": []
+          },
+          {
+            "Name": "type",
+            "SequenceNumber": 2,
+            "Flags": 0,
+            "Attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "get_DuplicateMember",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Signature": "20001270",
+        "Attributes": [],
+        "Parameters": []
+      },
+      {
+        "Name": "set_DuplicateMember",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Signature": "2001011270",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "value",
+            "SequenceNumber": 1,
+            "Flags": 0,
+            "Attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "get_ParentType",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Signature": "20001280b8",
+        "Attributes": [],
+        "Parameters": []
+      },
+      {
+        "Name": "set_ParentType",
+        "Flags": 2182,
+        "ImplFlags": 0,
+        "Signature": "2001011280b8",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "value",
+            "SequenceNumber": 1,
+            "Flags": 0,
+            "Attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "GetObjectData",
+        "Flags": 198,
+        "ImplFlags": 0,
+        "Signature": "200201128095118099",
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "info",
+            "SequenceNumber": 1,
+            "Flags": 0,
+            "Attributes": []
+          },
+          {
+            "Name": "context",
+            "SequenceNumber": 2,
+            "Flags": 0,
+            "Attributes": []
+          }
+        ]
+      }
+    ],
+    "Properties": [
+      {
+        "Name": "DuplicateMember",
+        "Flags": 0,
+        "Signature": "28001270",
+        "Attributes": []
+      },
+      {
+        "Name": "ParentType",
+        "Flags": 0,
+        "Signature": "28001280b8",
+        "Attributes": []
+      }
+    ]
+  }
+}

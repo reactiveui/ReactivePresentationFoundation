@@ -1,0 +1,207 @@
+{
+  "profile": "duplicate-member",
+  "result": "PASS",
+  "negativeControlCount": 17,
+  "controls": [
+    {
+      "fixture": "changed-default",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].constructors[1].parameters[0].defaultValue",
+      "mutationPaths": [
+        "$.rows[0].constructors[1].parameters[0].defaultValue"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "accessor-attributes",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].properties[0].getter.method.Attributes",
+      "mutationPaths": [
+        "$.rows[0].properties[0].getter.method.Attributes"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "interface-mapping",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].interfaceMappings[0].body.name",
+      "mutationPaths": [
+        "$.rows[0].interfaceMappings[0].body.name"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "missing-row",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": null,
+      "mutationPaths": [
+        "$.rows"
+      ],
+      "rejection": "exact profile row uniqueness/count guard"
+    },
+    {
+      "fixture": "duplicate-row",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": null,
+      "mutationPaths": [
+        "$.rows"
+      ],
+      "rejection": "exact profile row uniqueness/count guard"
+    },
+    {
+      "fixture": "assembly-version",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": null,
+      "mutationPaths": [
+        "$.declaredAssembly.version",
+        "$.rows[0].baseType.assembly.version",
+        "$.rows[0].constructors[4].parameters[0].type.assembly.version",
+        "$.rows[0].constructors[4].parameters[1].type.assembly.version",
+        "$.rows[0].identity.assembly.version",
+        "$.rows[0].interfaceMappings[0].body.declaringType.assembly.version",
+        "$.rows[0].metadataSignatures.baseType.assembly.version",
+        "$.rows[0].metadataSignatures.methods[4].signature.parameters[0].assembly.version",
+        "$.rows[0].metadataSignatures.methods[4].signature.parameters[1].assembly.version",
+        "$.rows[0].metadataSignatures.methods[5].signature.returns.assembly.version",
+        "$.rows[0].metadataSignatures.methods[6].signature.parameters[0].assembly.version",
+        "$.rows[0].metadataSignatures.methods[7].signature.returns.assembly.version",
+        "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.version",
+        "$.rows[0].metadataSignatures.properties[0].signature.returns.assembly.version",
+        "$.rows[0].metadataSignatures.properties[1].signature.returns.assembly.version",
+        "$.rows[0].methods[0].returns.type.assembly.version",
+        "$.rows[0].methods[1].parameters[0].type.assembly.version",
+        "$.rows[0].methods[2].returns.type.assembly.version",
+        "$.rows[0].methods[3].parameters[0].type.assembly.version",
+        "$.rows[0].owner.version",
+        "$.rows[0].properties[0].getter.declaringType.assembly.version",
+        "$.rows[0].properties[0].getter.method.returns.type.assembly.version",
+        "$.rows[0].properties[0].setter.declaringType.assembly.version",
+        "$.rows[0].properties[0].setter.method.parameters[0].type.assembly.version",
+        "$.rows[0].properties[0].type.assembly.version",
+        "$.rows[0].properties[1].getter.declaringType.assembly.version",
+        "$.rows[0].properties[1].getter.method.returns.type.assembly.version",
+        "$.rows[0].properties[1].setter.declaringType.assembly.version",
+        "$.rows[0].properties[1].setter.method.parameters[0].type.assembly.version",
+        "$.rows[0].properties[1].type.assembly.version"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "null-interface",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].interfaces[0]",
+      "mutationPaths": [
+        "$.rows[0].interfaces[0]"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "reference-version",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.version",
+      "mutationPaths": [
+        "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.version"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "serializable-attribute",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].attributes",
+      "mutationPaths": [
+        "$.rows[0].attributes"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "serializable-flag",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].Attributes",
+      "mutationPaths": [
+        "$.rows[0].Attributes"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "serialization-ctor-parameter",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].constructors[1].parameters[0].Name",
+      "mutationPaths": [
+        "$.rows[0].constructors[1].parameters[0].Name"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "raw-assemblyref-token",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.publicKeyToken",
+      "mutationPaths": [
+        "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.publicKeyToken"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "raw-assemblyref-culture",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.culture",
+      "mutationPaths": [
+        "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.culture"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "raw-assemblyref-flags",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.flags",
+      "mutationPaths": [
+        "$.rows[0].metadataSignatures.methods[1].signature.parameters[0].referenceAssembly.flags"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "override-flags",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].methods[4].Attributes",
+      "mutationPaths": [
+        "$.rows[0].methods[4].Attributes"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "obsolete-attribute",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].attributes",
+      "mutationPaths": [
+        "$.rows[0].attributes"
+      ],
+      "rejection": "metadata differences"
+    },
+    {
+      "fixture": "nullable-attribute",
+      "baseline": "canonical",
+      "result": "EXPECTED_REJECTION_PASS",
+      "soleExpectedMutationPath": "$.rows[0].attributes",
+      "mutationPaths": [
+        "$.rows[0].attributes"
+      ],
+      "rejection": "metadata differences"
+    }
+  ],
+  "sourceOwnerBoundary": "Both modes reject foreign owner identities; no owner exemptions. Same-name owner version and raw AssemblyRef version mutations reject in both modes."
+}

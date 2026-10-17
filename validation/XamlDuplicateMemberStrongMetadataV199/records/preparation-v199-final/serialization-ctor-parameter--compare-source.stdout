@@ -1,0 +1,12 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].constructors[0].parameters[0].Name",
+      "expected": "info",
+      "actual": "MUTATED"
+    }
+  ]
+}

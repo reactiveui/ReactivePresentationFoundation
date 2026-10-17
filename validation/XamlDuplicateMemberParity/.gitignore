@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+records/genuine-runtime/
+ProductDraft/*.cs
+*.dll
+*.pdb
+!records/**/*.log

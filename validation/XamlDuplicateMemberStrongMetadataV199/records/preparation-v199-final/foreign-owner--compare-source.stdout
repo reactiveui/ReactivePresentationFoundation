@@ -1,0 +1,152 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].baseType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[1].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[4].signature.parameters[1].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[7].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[9].signature.parameters[0].assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[0].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.properties[1].signature.returns.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[1].returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[2].returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].methods[4].parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].owner.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].getter.method.returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].setter.method.parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].getter.method.returns.type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.declaringType.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].setter.method.parameters[0].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    },
+    {
+      "path": "$.rows[0].properties[1].type.assembly.name",
+      "expected": "System.Xaml",
+      "actual": "SourceContractProbe"
+    }
+  ]
+}

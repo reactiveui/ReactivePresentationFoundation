@@ -1,0 +1,1799 @@
+{
+  "format": "canonical-duplicate-member-metadata-v199",
+  "profile": "duplicate-member",
+  "file": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+  "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+  "scopeSha256": "4d778a1cbe01cecd4ebfb38ac3f056cbc2f4048aa1a11be5782ea2bd3f62d0ba",
+  "declaredAssembly": {
+    "name": "System.Xaml",
+    "version": "10.0.0.0",
+    "culture": "",
+    "publicKeyToken": "b77a5c561934e089",
+    "flags": 1,
+    "contentType": 0
+  },
+  "rows": [
+    {
+      "type": "System.Xaml.XamlDuplicateMemberException",
+      "owner": {
+        "name": "System.Xaml",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Xaml.XamlDuplicateMemberException",
+        "assembly": {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 1048577,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Xaml.XamlException",
+        "assembly": {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [
+        {
+          "kind": "named",
+          "name": "System.Runtime.Serialization.ISerializable",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "type": {
+            "kind": "named",
+            "name": "System.SerializableAttribute",
+            "assembly": {
+              "name": "System.Xaml",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "signature": "Void .ctor()",
+          "constructor": [],
+          "named": []
+        }
+      ],
+      "genericParameters": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": ".ctor",
+          "Attributes": 6276,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "info",
+              "type": {
+                "kind": "named",
+                "name": "System.Runtime.Serialization.SerializationInfo",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Position": 1,
+              "Name": "context",
+              "type": {
+                "kind": "named",
+                "name": "System.Runtime.Serialization.StreamingContext",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "message",
+              "type": {
+                "kind": "named",
+                "name": "System.String",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "message",
+              "type": {
+                "kind": "named",
+                "name": "System.String",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Position": 1,
+              "Name": "innerException",
+              "type": {
+                "kind": "named",
+                "name": "System.Exception",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "member",
+              "type": {
+                "kind": "named",
+                "name": "System.Xaml.XamlMember",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Position": 1,
+              "Name": "type",
+              "type": {
+                "kind": "named",
+                "name": "System.Xaml.XamlType",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_DuplicateMember",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Xaml.XamlMember",
+              "assembly": {
+                "name": "System.Xaml",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_DuplicateMember",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Xaml.XamlMember",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_ParentType",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Xaml.XamlType",
+              "assembly": {
+                "name": "System.Xaml",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_ParentType",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Xaml.XamlType",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "GetObjectData",
+          "Attributes": 198,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "info",
+              "type": {
+                "kind": "named",
+                "name": "System.Runtime.Serialization.SerializationInfo",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            },
+            {
+              "Position": 1,
+              "Name": "context",
+              "type": {
+                "kind": "named",
+                "name": "System.Runtime.Serialization.StreamingContext",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "interfaceMappings": [
+        {
+          "kind": "ImplicitSignature",
+          "declaration": {
+            "name": "GetObjectData",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Runtime.Serialization.ISerializable",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "GetObjectData",
+              "Attributes": 1478,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "info",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Runtime.Serialization.SerializationInfo",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                },
+                {
+                  "Position": 1,
+                  "Name": "context",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Runtime.Serialization.StreamingContext",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": [
+                {
+                  "type": {
+                    "kind": "named",
+                    "name": "System.ObsoleteAttribute",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "signature": "System.Void .ctor(System.String)",
+                  "constructor": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.String",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "value": "Formatter-based serialization is obsolete and should not be used."
+                    }
+                  ],
+                  "named": [
+                    {
+                      "MemberName": "DiagnosticId",
+                      "IsField": false,
+                      "value": {
+                        "type": {
+                          "kind": "named",
+                          "name": "System.String",
+                          "assembly": {
+                            "name": "System.Runtime",
+                            "version": "10.0.0.0",
+                            "culture": "",
+                            "publicKeyToken": "b03f5f7f11d50a3a",
+                            "flags": 1,
+                            "contentType": 0
+                          }
+                        },
+                        "value": "SYSLIB0050"
+                      }
+                    },
+                    {
+                      "MemberName": "UrlFormat",
+                      "IsField": false,
+                      "value": {
+                        "type": {
+                          "kind": "named",
+                          "name": "System.String",
+                          "assembly": {
+                            "name": "System.Runtime",
+                            "version": "10.0.0.0",
+                            "culture": "",
+                            "publicKeyToken": "b03f5f7f11d50a3a",
+                            "flags": 1,
+                            "contentType": 0
+                          }
+                        },
+                        "value": "https://aka.ms/dotnet-warnings/{0}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "GetObjectData",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Xaml.XamlDuplicateMemberException",
+              "assembly": {
+                "name": "System.Xaml",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "GetObjectData",
+              "Attributes": 198,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "info",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Runtime.Serialization.SerializationInfo",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Unknown",
+                    "write": "Unknown",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                },
+                {
+                  "Position": 1,
+                  "Name": "context",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Runtime.Serialization.StreamingContext",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          }
+        }
+      ],
+      "metadataSignatures": {
+        "attributeConstructors": [],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Xaml.XamlException",
+          "assembly": {
+            "name": "System.Xaml",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b77a5c561934e089",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 2,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Runtime.Serialization.SerializationInfo",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  },
+                  "referenceAssembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 0,
+                    "contentType": 0
+                  },
+                  "referenceName": "System.Runtime.Serialization.SerializationInfo"
+                },
+                {
+                  "kind": "named",
+                  "name": "System.Runtime.Serialization.StreamingContext",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  },
+                  "referenceAssembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 0,
+                    "contentType": 0
+                  },
+                  "referenceName": "System.Runtime.Serialization.StreamingContext"
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              },
+              {
+                "SequenceNumber": 2,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.String",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 2,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.String",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                {
+                  "kind": "named",
+                  "name": "System.Exception",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  },
+                  "referenceAssembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 0,
+                    "contentType": 0
+                  },
+                  "referenceName": "System.Exception"
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              },
+              {
+                "SequenceNumber": 2,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 2,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Xaml.XamlMember",
+                  "assembly": {
+                    "name": "System.Xaml",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b77a5c561934e089",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                {
+                  "kind": "named",
+                  "name": "System.Xaml.XamlType",
+                  "assembly": {
+                    "name": "System.Xaml",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b77a5c561934e089",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              },
+              {
+                "SequenceNumber": 2,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_DuplicateMember",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Xaml.XamlMember",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_DuplicateMember",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Xaml.XamlMember",
+                  "assembly": {
+                    "name": "System.Xaml",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b77a5c561934e089",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_ParentType",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Xaml.XamlType",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_ParentType",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Xaml.XamlType",
+                  "assembly": {
+                    "name": "System.Xaml",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b77a5c561934e089",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "GetObjectData",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 2,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Runtime.Serialization.SerializationInfo",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  },
+                  "referenceAssembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 0,
+                    "contentType": 0
+                  },
+                  "referenceName": "System.Runtime.Serialization.SerializationInfo"
+                },
+                {
+                  "kind": "named",
+                  "name": "System.Runtime.Serialization.StreamingContext",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  },
+                  "referenceAssembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 0,
+                    "contentType": 0
+                  },
+                  "referenceName": "System.Runtime.Serialization.StreamingContext"
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              },
+              {
+                "SequenceNumber": 2,
+                "attributeConstructors": []
+              }
+            ]
+          }
+        ],
+        "fields": [],
+        "properties": [
+          {
+            "name": "DuplicateMember",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Xaml.XamlMember",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "ParentType",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Xaml.XamlType",
+                "assembly": {
+                  "name": "System.Xaml",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b77a5c561934e089",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          }
+        ],
+        "events": []
+      },
+      "events": [],
+      "properties": [
+        {
+          "Name": "DuplicateMember",
+          "type": {
+            "kind": "named",
+            "name": "System.Xaml.XamlMember",
+            "assembly": {
+              "name": "System.Xaml",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Xaml.XamlDuplicateMemberException",
+              "assembly": {
+                "name": "System.Xaml",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_DuplicateMember",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Xaml.XamlMember",
+                  "assembly": {
+                    "name": "System.Xaml",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b77a5c561934e089",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "Unknown",
+                  "write": "Unknown",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Xaml.XamlDuplicateMemberException",
+              "assembly": {
+                "name": "System.Xaml",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_DuplicateMember",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Xaml.XamlMember",
+                    "assembly": {
+                      "name": "System.Xaml",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b77a5c561934e089",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Unknown",
+                    "write": "Unknown",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "ParentType",
+          "type": {
+            "kind": "named",
+            "name": "System.Xaml.XamlType",
+            "assembly": {
+              "name": "System.Xaml",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Xaml.XamlDuplicateMemberException",
+              "assembly": {
+                "name": "System.Xaml",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_ParentType",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Xaml.XamlType",
+                  "assembly": {
+                    "name": "System.Xaml",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b77a5c561934e089",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "Unknown",
+                  "write": "Unknown",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Xaml.XamlDuplicateMemberException",
+              "assembly": {
+                "name": "System.Xaml",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_ParentType",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Xaml.XamlType",
+                    "assembly": {
+                      "name": "System.Xaml",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b77a5c561934e089",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Unknown",
+                    "write": "Unknown",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "scope": "Exactly 1 scoped duplicate member exception type, 12 declared public/protected member rows plus explicit interface contracts; PE metadata tables only, no IL/body inspection or Microsoft code execution."
+}
