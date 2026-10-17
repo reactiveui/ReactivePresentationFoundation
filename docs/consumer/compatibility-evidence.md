@@ -8,6 +8,8 @@ The [17 October bounded execution-retirement receipt](../validation/execution-re
 
 The [17 October writer/services/XML receipt](../validation/xaml-object-writer-services-2026-10-17/README.md) records a strict actual .NET 10 System.Xaml build, exact replay of 200 writer and 151 services observations, and 359 XML writer cases. Separate source-guided supplements are labeled independently. All selected new-file/changed-span line and branch gates pass at 100%; metadata passes 85 selected writer/settings/factory/services rows with no owner exemption. See [object writing](../xaml-object-writer.md), [services](../xaml-services.md) and [XML writing](../xaml-xml-writer.md) for behavior and limits. This is a composed managed scope, with native Windows, all-TFM, packaging and whole-WPF acceptance remaining separate.
 
+The latest [04:32 UTC hourly receipt](../validation/hourly-regression-2026-10-17-0432/report.md) records four strict producer and eight strict consumer builds, 2,884 passing existing Linux .NET 10 tests and two successful samples, each executed once without retries. It covers the committed DataGridLength, VirtualizationCacheLength and XAML writer/services/XML composition plus then-uncommitted Int32Collection converters and collection attributes. All 1,904 source hashes, 34 build inputs and 1,021 pinned runtime files pass their guards. Focused oracle/metadata/coverage receipts remain separate; this is not whole-WPF or package acceptance. The next existing-suite/example run is eligible at **2026-10-17 05:32:07 UTC**.
+
 ## Application, binding, ownership and custom control contracts
 
 ### Additional contract slices integrated on 16 October 2026

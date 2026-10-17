@@ -1,0 +1,6 @@
+DateTimeSerialization: exact Extensions copy and one deps runtime entry: OK
+RPF.Media.Tests: exact Extensions copy and one deps runtime entry: OK
+RPF.Presentation.Tests: exact Extensions copy and one deps runtime entry: OK
+RPF.WindowsBase.Tests: exact Extensions copy and one deps runtime entry: OK
+RPF.Wpf.Skia.Tests: exact Extensions copy and one deps runtime entry: OK
+ValueSerializer.Direct: exact Extensions copy and one deps runtime entry: OK
