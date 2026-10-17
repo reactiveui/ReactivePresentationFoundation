@@ -170,3 +170,7 @@ docs/validation/quaternion-conversion-2026-10-17/** -text -whitespace
 # Preserve supplied Windows capture and provenance-review evidence byte for byte.
 validation/BitmapWindowsReviewV830/** -text -whitespace
 docs/validation/bitmap-windows-capture-2026-10-17/** -text -whitespace
+
+# Preserve internal Freezable factory validation and evidence.
+validation/FreezableDefaultFactoryV825/** -text -whitespace
+docs/validation/freezable-default-values-2026-10-17/** -text -whitespace

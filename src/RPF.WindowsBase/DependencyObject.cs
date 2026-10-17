@@ -401,6 +401,19 @@ public partial class DependencyObject : DispatcherObject
         return values;
     }
 
+    /// <summary>Resolves a factory prototype for an ordinary owner without creating mutable state.</summary>
+    /// <param name="property">The defaulted property.</param>
+    /// <param name="prototype">The immutable default.</param>
+    /// <returns>The immutable prototype for ordinary dependency objects.</returns>
+    internal virtual Freezable GetFactoryDefault(DependencyProperty property, Freezable prototype) => prototype;
+
+    /// <summary>Releases an internal factory cache when an assigned value takes ownership.</summary>
+    /// <param name="property">The assigned property.</param>
+    /// <param name="value">The synchronized effective value.</param>
+    internal virtual void RetireAssignedFactoryDefault(DependencyProperty property, object? value)
+    {
+    }
+
     /// <summary>Notifies an ordinary owner's metadata when its current Freezable value changes internally.</summary>
     /// <param name="property">The owning property.</param>
     /// <param name="child">The changed child.</param>
@@ -762,7 +775,7 @@ public partial class DependencyObject : DispatcherObject
     /// <summary>Resolves inherited values or the owner's metadata default.</summary>
     /// <param name="dependencyProperty">The property identity.</param>
     /// <returns>The fallback value below default styles.</returns>
-    protected virtual object? ResolveFallbackValue(DependencyProperty dependencyProperty) => dependencyProperty.GetMetadata(GetType()).DefaultValue;
+    protected virtual object? ResolveFallbackValue(DependencyProperty dependencyProperty) => dependencyProperty.GetMetadata(GetType()).ResolveDefault(this, dependencyProperty);
 
     /// <summary>Performs the on property changed operation.</summary>
     /// <param name = "e">The args value.</param>
@@ -1475,6 +1488,7 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="value">The value about to become effective.</param>
     private void SynchronizeFreezableChild(DependencyProperty property, object? value)
     {
+        RetireAssignedFactoryDefault(property, value);
         var current = value as Freezable;
         var previous = _freezableChildren?.GetValueOrDefault(property);
         if (ReferenceEquals(previous, current))

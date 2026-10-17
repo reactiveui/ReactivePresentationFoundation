@@ -9,6 +9,9 @@ public class PropertyMetadata
     /// <summary>Stores the default, retaining the distinction between unspecified and explicit null.</summary>
     private object? _defaultValue = DependencyProperty.UnsetValue;
 
+    /// <summary>Identifies an internal per-owner Freezable default.</summary>
+    private bool _hasFreezableDefault;
+
     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
     public PropertyMetadata()
     {
@@ -66,6 +69,7 @@ public class PropertyMetadata
             }
 
             _defaultValue = value;
+            _hasFreezableDefault = false;
         }
     }
 
@@ -97,6 +101,30 @@ public class PropertyMetadata
 
     /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
     protected bool IsSealed { get; private set; }
+
+    /// <summary>Creates metadata whose public default remains a frozen prototype.</summary>
+    /// <param name="frozenPrototype">The immutable prototype cloned for mutable owners.</param>
+    /// <param name="callback">The effective-value callback.</param>
+    /// <returns>The unsealed metadata.</returns>
+    internal static PropertyMetadata CreateFreezableDefault(Freezable frozenPrototype, PropertyChangedCallback? callback = null)
+    {
+        ArgumentNullException.ThrowIfNull(frozenPrototype);
+        if (!frozenPrototype.IsFrozen)
+        {
+            throw new ArgumentException("A default prototype must be frozen.", nameof(frozenPrototype));
+        }
+
+        return new(frozenPrototype, callback) { _hasFreezableDefault = true };
+    }
+
+    /// <summary>Resolves an internal factory without changing the public metadata default.</summary>
+    /// <param name="owner">The value owner.</param>
+    /// <param name="property">The defaulted property.</param>
+    /// <returns>The per-owner value or ordinary metadata default.</returns>
+    internal object? ResolveDefault(DependencyObject owner, DependencyProperty property) =>
+        _hasFreezableDefault
+            ? owner.GetFactoryDefault(property, (Freezable)_defaultValue!)
+            : _defaultValue;
 
     /// <summary>Rejects modifications after application.</summary>
     internal void CheckSealed()
@@ -152,7 +180,12 @@ public class PropertyMetadata
         ArgumentNullException.ThrowIfNull(baseMetadata);
         ArgumentNullException.ThrowIfNull(dp);
         CheckSealed();
-        SetDefaultIfUnspecified(baseMetadata.DefaultValue);
+        if (ReferenceEquals(_defaultValue, DependencyProperty.UnsetValue))
+        {
+            _hasFreezableDefault = baseMetadata._hasFreezableDefault;
+            SetDefaultIfUnspecified(baseMetadata.DefaultValue);
+        }
+
         PropertyChangedCallback = baseMetadata.PropertyChangedCallback + PropertyChangedCallback;
         CoerceValueCallback ??= baseMetadata.CoerceValueCallback;
     }

@@ -275,6 +275,7 @@ public abstract partial class Freezable : DependencyObject
     /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
+        RetireReplacedFactoryDefault(e.Property);
         base.OnPropertyChanged(e);
         if (_propertyFrame is { } frame)
         {
@@ -312,6 +313,7 @@ public abstract partial class Freezable : DependencyObject
     protected override void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
     {
         base.OnEffectiveValueCommitted(args);
+        RetireReplacedFactoryDefault(args.Property);
         if (IsFrozen || _propertyFrame?.Notified == true)
         {
             return;

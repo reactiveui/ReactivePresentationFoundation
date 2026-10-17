@@ -225,6 +225,9 @@ public abstract partial class Freezable
         /// <summary>Gets effective assignments whose origins must survive current-value cloning.</summary>
         internal Dictionary<DependencyProperty, object?> CurrentAssignments { get; } = [];
 
+        /// <summary>Gets cached defaults whose nonlocal origin survives cloning.</summary>
+        internal Dictionary<DependencyProperty, Freezable> Defaults { get; } = [];
+
         /// <summary>Gets the owned child identities.</summary>
         internal HashSet<Freezable> Children { get; } = [with(comparer: ReferenceEqualityComparer.Instance)];
 
@@ -236,6 +239,12 @@ public abstract partial class Freezable
         {
             Node.CopyLocalValuesTo(Local);
             CopyLayer(DependencyProperty.CaptureApplicableDefaults(Node.GetType()), Effective);
+            foreach (var pair in Node._factoryDefaults)
+            {
+                Defaults.Add(pair.Key, pair.Value.Value);
+                Effective[pair.Key] = pair.Value.Value;
+            }
+
             foreach (var property in Node._readValues.Keys)
             {
                 Effective[property] = Node.GetValue(property);
@@ -489,6 +498,11 @@ public abstract partial class Freezable
         /// <param name="target">The fresh target.</param>
         internal void CopyValues(Freezable source, Freezable target)
         {
+            foreach (var pair in graph.Nodes[source].Defaults)
+            {
+                target.InstallFactoryDefault(pair.Key, CloneNode(pair.Value));
+            }
+
             foreach (var pair in Kind is CloneKind.Current or CloneKind.FrozenCurrent ? graph.Nodes[source].CurrentAssignments : graph.Nodes[source].Local)
             {
                 if (!pair.Key.ReadOnly)

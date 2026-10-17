@@ -77,3 +77,5 @@ The latest [03:13 UTC hourly report](../validation/hourly-regression-2026-10-17-
 [Data grid lengths](../data-grid-length.md) covers the value type, converter and bounded [17 October actual-assembly validation](../validation/data-grid-length-2026-10-17/README.md); it does not establish DataGrid control implementation.
 
 [Virtualization cache lengths](../virtualization-cache-length.md) covers the before/after value and converter, with bounded [17 October actual-assembly validation](../validation/virtualization-cache-length-2026-10-17/README.md); it does not establish a complete virtualization control.
+
+The [Freezable default-value guide](../freezable-default-values.md) explains per-owner defaults, first-change promotion, and clone/freeze behavior.
