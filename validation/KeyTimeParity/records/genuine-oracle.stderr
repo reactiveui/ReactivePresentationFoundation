@@ -1,0 +1,29 @@
+{
+  "role": "Observed loaded identities after public caller",
+  "assemblies": [
+    {
+      "identity": "KeyTimeParity.OracleHost.v134, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/workspace/ReactivePresentationFoundation/validation/KeyTimeParity/runtime/KeyTimeParity.OracleHost.v134.dll",
+      "sha256": "e139b2fe0aa92b116b2281136d8b4dba9353aa5b0d17f86f4e3ec5fe953412a2",
+      "mvid": "a9135c0e-6f3a-4c10-8178-294f8f78ad8f"
+    },
+    {
+      "identity": "KeyTimeParity.CanonicalCaller.v134, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/workspace/ReactivePresentationFoundation/validation/KeyTimeParity/runtime/KeyTimeParity.CanonicalCaller.v134.dll",
+      "sha256": "e750fa9cba11df1ccd5dd3b75972e4183c9d59e71a9c5724ba23d35d6593b8a4",
+      "mvid": "9b09da61-bf4e-4e57-985c-40f0d561ca9b"
+    },
+    {
+      "identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/workspace/ReactivePresentationFoundation/validation/KeyTimeParity/runtime/PresentationCore.dll",
+      "sha256": "a0ce98a232c65ed2b9f9af58b39359a6016066afd62e85ecfd745da202f0b01b",
+      "mvid": "4fccf047-3c3d-43a3-aa9e-e7c2f44ce373"
+    },
+    {
+      "identity": "DirectWriteForwarder, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/workspace/ReactivePresentationFoundation/validation/KeyTimeParity/runtime/DirectWriteForwarder.dll",
+      "sha256": "d12b14c20971eee7a7b2532fd8e9f0b2a6ea72137b35be7391a06d41c4600ca4",
+      "mvid": "9801004a-74da-481a-84fa-7fd2ae85a855"
+    }
+  ]
+}

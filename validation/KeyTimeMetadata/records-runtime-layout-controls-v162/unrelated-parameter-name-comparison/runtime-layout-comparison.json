@@ -1,0 +1,12 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].methods[12].parameters[0].Name",
+      "expected": "keyTime1",
+      "actual": "WRONG"
+    }
+  ]
+}

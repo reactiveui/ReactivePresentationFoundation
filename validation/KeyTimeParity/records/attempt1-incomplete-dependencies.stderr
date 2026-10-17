@@ -1,0 +1,8 @@
+Unhandled exception. System.TypeInitializationException: The type initializer for '<Module>' threw an exception.
+ ---> System.IO.FileNotFoundException: Could not load file or assembly 'DirectWriteForwarder, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'. The system cannot find the file specified.
+
+File name: 'DirectWriteForwarder, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'
+   at ModuleInitializer.Initialize()
+   at .cctor()
+   --- End of inner exception stack trace ---
+   at Program.Main() in /workspace/ReactivePresentationFoundation/validation/KeyTimeParity/Caller/Program.cs:line 16

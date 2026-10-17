@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "coverage": "N/A only for this declaration-only enum: actual PE has zero method definitions and matching portable PDB has zero source sequence points.",
+  "dll": "/workspace/ReactivePresentationFoundation/artifacts/media-keytime-composed-v156/actor/PresentationCore.dll",
+  "dllSha256": "5cb4931578792c69d9fb36f5d9302339b2540484c169b55fc7d855c750c33410",
+  "pdb": "/workspace/ReactivePresentationFoundation/artifacts/media-keytime-composed-v156/actor/PresentationCore.pdb",
+  "pdbSha256": "1ffe00f42447ebe44833732bbd1e3ed9650d904ff220aea8cb4bb0b20549daf0",
+  "mvid": "ca50accf-3127-40bb-9ff0-fdcf5b5a4398",
+  "matchingPdb": true,
+  "pdbId": "ddf73daa-c0bb-4104-b0b7-fd0ca9e2ba19",
+  "scopeSha256": "0b9cffdd52a5ce6fde50fa1b5c34bcfc1ed3ae544e63564c097403d28877f9be",
+  "rows": [
+    {
+      "type": "System.Windows.Media.Animation.KeyTimeType",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/KeyTimeType.cs"
+      ]
+    }
+  ]
+}

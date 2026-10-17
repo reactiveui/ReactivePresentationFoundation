@@ -1,0 +1,17 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].publicLayout.IsDefault",
+      "expected": false,
+      "actual": true
+    },
+    {
+      "path": "$.rows[0].publicLayout.Size",
+      "expected": 1,
+      "actual": 0
+    }
+  ]
+}

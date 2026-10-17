@@ -1,0 +1,36 @@
+{
+  "excludedPaths": [
+    "validation/KeyTimeParity/README.md",
+    "validation/KeyTimeParity/.gitignore",
+    "validation/KeyTimeParity/ActualV152/Focused/KeyTimeContracts.cs",
+    "validation/KeyTimeParity/ActualV152/Focused/Focused.csproj"
+  ],
+  "exclusions": [
+    {
+      "path": "validation/KeyTimeParity/README.md",
+      "beforeSha256": "87d6b04467055bd176d82b8877e9e4b2e7fc89d214bd28428cbc144409aaded4",
+      "currentSha256": "76d82b1d5b030a438f8354e0c9f2f39ad2d67894410bf209d0b8c68b99045b6b",
+      "reason": "Root-authorized follow-up documentation update after actual verification; existing canonical inputs and original hash snapshot remain unchanged."
+    },
+    {
+      "path": "validation/KeyTimeParity/.gitignore",
+      "beforeSha256": "5abff98bf4c94721ae0d17fbd840870ab9152d9752dbbdb812f33b73a2b73de8",
+      "currentSha256": "d50c610703f06e804a9ecb9b2fca8b541094c7b8d1e92f5e7e786787781ac1a5",
+      "reason": "Root-authorized lossless-compression bookkeeping after verification: raw evidence bytes remain present, with gzip/SHA/restore tooling; original hash snapshot remains unchanged."
+    },
+    {
+      "path": "validation/KeyTimeParity/ActualV152/Focused/KeyTimeContracts.cs",
+      "beforeSha256": "a1d974e7c6cf0dd208ad9a3504ecd91b714d3c28ba851427288c237d57c1e5da",
+      "currentSha256": "bb75dd1364f57326063e53bca4c06df86e1950434512ce1c269c9de3ae0d0817",
+      "reason": "Root-authorized concurrent new ActualV152 harness project/assembly-ambiguity repair; original hash snapshot remains unchanged."
+    },
+    {
+      "path": "validation/KeyTimeParity/ActualV152/Focused/Focused.csproj",
+      "beforeSha256": "6bc3dfefd78f8bc7e75a4f4a42faa81aa5e310b625f3ab2b05e7d1849c013666",
+      "currentSha256": "6539d47f0c323f6ee3be7ce2750d8af1c79d44956a19ddfa751ca5aed87ec144",
+      "reason": "Root-authorized concurrent new ActualV152 harness project/assembly-ambiguity repair; original hash snapshot remains unchanged."
+    }
+  ],
+  "originalSnapshotSha256": "98c09951a4e0da6059b89487418b28c5e0ede9e261c455f51c649c81e3d32d13",
+  "reason": "Exactly four named root-authorized mutable files; no subtree or future-file exclusion. Original before snapshot retained unchanged; every other captured file checked exactly."
+}

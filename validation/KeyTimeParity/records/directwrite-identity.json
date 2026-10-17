@@ -1,0 +1,1299 @@
+[
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/resource-reference-exception/oracle/DirectWriteForwarder.dll",
+    "sha256": "d12b14c20971eee7a7b2532fd8e9f0b2a6ea72137b35be7391a06d41c4600ca4",
+    "assembly": "DirectWriteForwarder",
+    "version": "10.0.0.0",
+    "culture": "",
+    "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9",
+    "mvid": "9801004a-74da-481a-84fa-7fd2ae85a855",
+    "assemblyAttributes": [
+      {
+        "type": "System.Runtime.CompilerServices.InternalsVisibleToAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "0100815c50726573656e746174696f6e436f72652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000"
+      },
+      {
+        "type": "System.Runtime.CompilerServices.DependencyAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2002010e118171",
+        "blob": "01000753797374656d2c010000000000"
+      },
+      {
+        "type": "System.Runtime.CompilerServices.TypeForwardedToAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "200101128125",
+        "blob": "01007853797374656d2e57696e646f77732e4d656469612e54657874466f726d617474696e674d6f64652c2057696e646f7773426173652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350000"
+      },
+      {
+        "type": "System.Runtime.CompilerServices.DependencyAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2002010e118171",
+        "blob": "01000c57696e646f7773426173652c010000000000"
+      },
+      {
+        "type": "System.Reflection.AssemblyProductAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "0100144469726563745772697465466f727761726465720000"
+      },
+      {
+        "type": "System.Reflection.AssemblyMetadataAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2002010e0e",
+        "blob": "01000b46696c6556657273696f6e0f31302e302e313232362e34323330380000"
+      },
+      {
+        "type": "System.Reflection.AssemblyFileVersionAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "01000f31302e302e313232362e34323330380000"
+      },
+      {
+        "type": "System.CLSCompliantAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "20010102",
+        "blob": "0100010000"
+      },
+      {
+        "type": "System.Runtime.Versioning.TargetFrameworkAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "0100182e4e4554436f72654170702c56657273696f6e3d31302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30"
+      },
+      {
+        "type": "System.Reflection.AssemblyInformationalVersionAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "01001b31302e302e31322d736572766963696e672e32363432322e3130380000"
+      },
+      {
+        "type": "System.Runtime.InteropServices.DefaultDllImportSearchPathsAttribute, System.Runtime.InteropServices, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001011181b5",
+        "blob": "0100020800000000"
+      },
+      {
+        "type": "System.Reflection.AssemblyTitleAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "0100144469726563745772697465466f727761726465720000"
+      },
+      {
+        "type": "System.Security.SecurityRulesAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "200101118205",
+        "blob": "0100010000"
+      },
+      {
+        "type": "System.Reflection.AssemblyCompanyAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "0100154d6963726f736f667420436f72706f726174696f6e0000"
+      },
+      {
+        "type": "System.Reflection.AssemblyDefaultAliasAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "0100144469726563745772697465466f727761726465720000"
+      },
+      {
+        "type": "System.Reflection.AssemblyDescriptionAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "0100144469726563745772697465466f727761726465720000"
+      },
+      {
+        "type": "System.Reflection.AssemblyCopyrightAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2001010e",
+        "blob": "010030c382c2a9204d6963726f736f667420436f72706f726174696f6e2e20416c6c207269676874732072657365727665642e0000"
+      },
+      {
+        "type": "System.Reflection.AssemblyMetadataAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2002010e0e",
+        "blob": "0100074275696c7442790f6233666232396637633030303030300000"
+      },
+      {
+        "type": "System.Reflection.AssemblyMetadataAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2002010e0e",
+        "blob": "0100084c616e677561676503432b2b0000"
+      },
+      {
+        "type": "System.Reflection.AssemblyMetadataAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "2002010e0e",
+        "blob": "010006436f6d6d697428393530313763373131653661666331303835313333643434306534326234626437383135353730310000"
+      }
+    ],
+    "moduleAttributes": [
+      {
+        "type": "System.CLSCompliantAttribute, System.Runtime, Version=10.0.0.0, Culture=, KeyOrToken=b03f5f7f11d50a3a",
+        "constructorSignature": "20010102",
+        "blob": "0100010000"
+      }
+    ],
+    "references": [
+      {
+        "name": "mscorlib",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Extensions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.InteropServices",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.CompilerServices.VisualC",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "Microsoft.CSharp",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "Microsoft.VisualBasic.Core",
+        "version": "15.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "Microsoft.VisualBasic",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "Microsoft.Win32.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "Microsoft.Win32.Registry",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "netstandard",
+        "version": "2.1.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.AppContext",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Buffers",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Collections.Concurrent",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Collections.Immutable",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Collections.NonGeneric",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Collections.Specialized",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.ComponentModel.Annotations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.ComponentModel.DataAnnotations",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "31bf3856ad364e35",
+        "flags": "0"
+      },
+      {
+        "name": "System.ComponentModel",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.ComponentModel.EventBasedAsync",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.ComponentModel.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.ComponentModel.TypeConverter",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Configuration",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Console",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Core",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Data.Common",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Data.DataSetExtensions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Data",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.Contracts",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.Debug",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.DiagnosticSource",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.FileVersionInfo",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.Process",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.StackTrace",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.TextWriterTraceListener",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.Tools",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.TraceSource",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Diagnostics.Tracing",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Drawing",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Drawing.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Dynamic.Runtime",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Formats.Asn1",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Formats.Tar",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Globalization.Calendars",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Globalization",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Globalization.Extensions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Compression.Brotli",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Compression",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Compression.FileSystem",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Compression.ZipFile",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.FileSystem.AccessControl",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.FileSystem",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.FileSystem.DriveInfo",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.FileSystem.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.FileSystem.Watcher",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.IsolatedStorage",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.MemoryMappedFiles",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Packaging",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Pipelines",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Pipes.AccessControl",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.Pipes",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.IO.UnmanagedMemoryStream",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Linq.AsyncEnumerable",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Linq",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Linq.Expressions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Linq.Parallel",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Linq.Queryable",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Memory",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Http",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Http.Json",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.HttpListener",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Mail",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.NameResolution",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.NetworkInformation",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Ping",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Quic",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Requests",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Security",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.ServerSentEvents",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.ServicePoint",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.Sockets",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.WebClient",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.WebHeaderCollection",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.WebProxy",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.WebSockets.Client",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Net.WebSockets",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Numerics",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Numerics.Vectors",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.ObjectModel",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.DispatchProxy",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.Emit",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.Emit.ILGeneration",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.Emit.Lightweight",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.Extensions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.Metadata",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Reflection.TypeExtensions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Resources.Reader",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Resources.ResourceManager",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Resources.Writer",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.CompilerServices.Unsafe",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Handles",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.InteropServices.JavaScript",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.InteropServices.RuntimeInformation",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Intrinsics",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Loader",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Numerics",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Serialization",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Serialization.Formatters",
+        "version": "8.1.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Serialization.Json",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Serialization.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Runtime.Serialization.Xml",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.AccessControl",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Claims",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography.Algorithms",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography.Cng",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography.Csp",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography.Encoding",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography.OpenSsl",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography.Primitives",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Cryptography.X509Certificates",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Principal",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.Principal.Windows",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Security.SecureString",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.ServiceModel.Web",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "31bf3856ad364e35",
+        "flags": "0"
+      },
+      {
+        "name": "System.ServiceProcess",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Text.Encoding.CodePages",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Text.Encoding",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Text.Encoding.Extensions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Text.Encodings.Web",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Text.Json",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Text.RegularExpressions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.AccessControl",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Channels",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Overlapped",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Tasks.Dataflow",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Tasks",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Tasks.Extensions",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Tasks.Parallel",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.ThreadPool",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Threading.Timer",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Transactions",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Transactions.Local",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.ValueTuple",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Web",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Web.HttpUtility",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "cc7b13ffcd2ddd51",
+        "flags": "0"
+      },
+      {
+        "name": "System.Windows",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.Linq",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.ReaderWriter",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.Serialization",
+        "version": "4.0.0.0",
+        "culture": "",
+        "keyOrToken": "b77a5c561934e089",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.XDocument",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.XmlDocument",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.XmlSerializer",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.XPath",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "System.Xml.XPath.XDocument",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "b03f5f7f11d50a3a",
+        "flags": "0"
+      },
+      {
+        "name": "WindowsBase",
+        "version": "10.0.0.0",
+        "culture": "",
+        "keyOrToken": "31bf3856ad364e35",
+        "flags": "0"
+      }
+    ],
+    "types": []
+  }
+]

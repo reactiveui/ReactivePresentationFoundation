@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "mode": "explicit-runtime-layout-public-contract",
+  "canonicalSha256": "95efd6b4808e14432c2c0d3c5ebcfbfdbc3d2608d24620f8d6b85124819c2b7c",
+  "actualMetadataSha256": "ba0b0f2e5e900c55a0ab54b4cb3a4df6e3e9788f9ec663fcae7133e2b76c702d",
+  "pinnedLayoutReceiptSha256": "e26af9bdff9028fe24046513afb1310c7c66a697c76a9fd7e2f87cf6263bb9f8",
+  "rawReferenceComparison": "FAIL retained",
+  "adjustment": "Only System.Windows.Media.Animation.KeyTime.publicLayout uses independently pinned genuine10.0.12 public PE ClassLayout true/0/0 instead of stripped10.0.13 reference false/1/0. Every other reference contract row/identity remains unchanged; no owner exemption.",
+  "limitations": "Public PE ClassLayout only; no instance byte-size, Microsoft execution, runtime behavior or parity claim."
+}

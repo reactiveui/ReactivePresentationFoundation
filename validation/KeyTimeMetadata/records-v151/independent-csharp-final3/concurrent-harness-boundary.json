@@ -1,0 +1,9 @@
+{
+  "excludedPaths": [
+    "validation/KeyTimeParity/ActualV152/Shared/Guard.cs",
+    "validation/KeyTimeParity/ActualV152/Focused/KeyTimeContracts.cs",
+    "validation/KeyTimeParity/ActualV152/Focused/Focused.csproj",
+    "validation/KeyTimeParity/ActualV152/Launcher/Launcher.csproj"
+  ],
+  "reason": "Concurrent fresh root-authorized ActualV152 harness; not historical input. Original before snapshot is retained unchanged."
+}
