@@ -106,6 +106,33 @@ public static partial class EventManager
         }
     }
 
+    /// <summary>Finds an event by name, preferring the nearest explicitly registered owner.</summary>
+    /// <param name="name">The case-sensitive event name.</param>
+    /// <param name="ownerType">The first owner type to search.</param>
+    /// <returns>The nearest matching event, or null if no owner declares it.</returns>
+    internal static RoutedEvent? GetRoutedEventFromName(string name, Type ownerType)
+    {
+        var dependencyObjectOwner = typeof(DependencyObject).IsAssignableFrom(ownerType);
+        lock (RegistryLock)
+        {
+            for (var current = ownerType; current is not null; current = current.BaseType)
+            {
+                if (EventsByOwner.TryGetValue(current, out var owners) && owners.TryGetValue(name, out var routedEvent))
+                {
+                    return routedEvent;
+                }
+
+                // DependencyObjectType's hierarchy ends at DependencyObject.
+                if (dependencyObjectOwner && current == typeof(DependencyObject))
+                {
+                    break;
+                }
+            }
+
+            return null;
+        }
+    }
+
     /// <summary>Publishes an additional owner without replacing the original event identity.</summary>
     /// <param name="routedEvent">The registered event identifier.</param>
     /// <param name="ownerType">The additional owner type.</param>

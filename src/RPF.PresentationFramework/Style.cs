@@ -30,6 +30,7 @@ public class Style : Threading.DispatcherObject, IStyleSealable
         : this(targetType) => BasedOn = basedOn;
 
     /// <summary>Gets or sets the supported element type.</summary>
+    [System.Windows.Markup.Ambient]
     public Type? TargetType
     {
         get
