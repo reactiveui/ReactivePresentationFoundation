@@ -4,13 +4,14 @@
 namespace System.Windows.Media;
 
 /// <summary>Identifies a font family by its source name.</summary>
+[System.Windows.Markup.ValueSerializer(typeof(FontFamilyValueSerializer))]
 public class FontFamily
 {
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
     /// <param name = "familyName">The familyName value.</param>
     public FontFamily(string familyName)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(familyName);
+        ArgumentNullException.ThrowIfNull(familyName);
         Source = familyName;
     }
 
