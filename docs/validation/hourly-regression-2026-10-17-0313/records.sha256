@@ -30,7 +30,6 @@ e785c9b91fb2fed18f796ea3f3f387fdb2633944869651a5546cb2954c839021  ./pinned-after
 e785c9b91fb2fed18f796ea3f3f387fdb2633944869651a5546cb2954c839021  ./pinned-root-after-check.txt
 c3645dedcdc8eb574199e396f14b1c05cec0aa7f0abbfa9bd461329966e7a42f  ./producer-copy-sha256.txt
 bce6c6600b9219e5f2e2717a241ced10d0b5342d79a5d36b9a3213ebc0b090d3  ./receipt.json
-e3d8eaa1ee70790e10829379e4dfeb639d85e59690b2a1636d1d5d15f5758edd  ./report.md
 3d2d1f7ab3b4e88666788db19ffdd03bdcbbb9d173076cace14febb5d522c276  ./sources-after-build-check.txt
 3d2d1f7ab3b4e88666788db19ffdd03bdcbbb9d173076cace14febb5d522c276  ./sources-after-run-check.txt
 a02d74e5c9035eb61700ab52ce6317942570bbbba0c95c72cb83d0698bff2eff  ./sources-before.sha256
@@ -48,3 +47,4 @@ c3a6584427749a39609435f2a423b447d50a02bd5d68d19463bef18c2731c976  ./tunit/RPF.Co
 c4893598351a355ea1f0cc8af2cd3c2b8756c7141be42aa5fc12fae75368ffb2  ./tunit/RPF.Rendering.Skia.Tests-linux-net10.0.tunit-report.json.gz
 98c1e1922690154190857478f27884a85aa89632c99cf94d7db2c99e53ce6a2e  ./tunit/RPF.WindowsBase.Tests-linux-net10.0.tunit-report.json.gz
 615a6107a0b31699623cc664f8ab9d90c6906ef39ea1be37f2af7998802b6e3d  ./tunit/RPF.Wpf.Skia.Tests-linux-net10.0.tunit-report.json.gz
+3101e82ec2c788db0b47fa6c3398a7b3a0dcdf3f6df7d0e8cd6920fafa9d96ca  report.md
