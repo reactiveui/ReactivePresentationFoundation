@@ -8,6 +8,7 @@
     <Compile Include="../../tests/RPF.Presentation.Tests/CollectionRegisteringEventArgsTests.cs" Link="CollectionRegisteringEventArgsTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/UpdateSourceExceptionFilterCallbackTests.cs" Link="UpdateSourceExceptionFilterCallbackTests.cs" />
     <Compile Include="../../tests/RPF.Presentation.Tests/GroupDescriptionSelectorCallbackTests.cs" Link="GroupDescriptionSelectorCallbackTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/FilterEventHandlerTests.cs" Link="FilterEventHandlerTests.cs" />
     <Reference Include="PresentationFramework"><HintPath>$(CandidateDir)/PresentationFramework.dll</HintPath></Reference>
     <Reference Include="PresentationCore"><HintPath>$(CandidateDir)/PresentationCore.dll</HintPath></Reference>
     <Reference Include="WindowsBase"><HintPath>$(CandidateDir)/WindowsBase.dll</HintPath></Reference>
