@@ -1,0 +1,227 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Retains a resource key and publishes its current value through an owned local slot.</summary>
+/// <param name="resourceKey">The resource key to resolve.</param>
+internal sealed class ResourceReferenceExpression(object resourceKey) : Expression
+{
+    /// <summary>The property acquired on the first assignment.</summary>
+    private DependencyProperty? _property;
+
+    /// <summary>The accepted or provisional uncoerced value.</summary>
+    private object? _value;
+
+    /// <summary>Whether a transfer has crossed the raw acceptance boundary.</summary>
+    private bool _accepted;
+
+    /// <summary>The weak application resource notification for targets without an element scope.</summary>
+    private EventHandler? _resourceChanged;
+
+    /// <summary>The weak, key-filtered invalidation callback.</summary>
+    private EventHandler? _resourceInvalidating;
+
+    /// <summary>The immutable scope snapshot from the last resolution attempt.</summary>
+    private volatile ResourceDictionary[] _scopes = [];
+
+    /// <summary>Whether a relevant mutation requires a new source request.</summary>
+    private volatile bool _resourceInvalid = true;
+
+    /// <summary>Whether the last resource permitted caching.</summary>
+    private bool _canCache;
+
+    /// <summary>Gets whether an owner read must observe a pending resource invalidation.</summary>
+    internal bool IsResourceInvalid => _resourceInvalid;
+
+    /// <inheritdoc/>
+    internal override bool UsesRawLocalStorage => true;
+
+    /// <inheritdoc/>
+    internal override bool AllowsUnsetBase => true;
+
+    /// <inheritdoc/>
+    internal override bool UnsetUsesDefault => true;
+
+    /// <inheritdoc/>
+    internal override object? LocalBaseValue => _value;
+
+    /// <inheritdoc/>
+    internal override bool HasAcceptedLocalBase => _accepted;
+
+    /// <inheritdoc/>
+    internal override bool OwnsLocalProperty(DependencyProperty property) => ReferenceEquals(property, _property);
+
+    /// <inheritdoc/>
+    internal override bool TryAttachTarget(DependencyObject target, DependencyProperty property)
+    {
+        if (_property is not null || IsDetached)
+        {
+            throw new ArgumentException("The resource expression has already been attached.");
+        }
+
+        SetExpressionTarget(target);
+        _property = property;
+        return true;
+    }
+
+    /// <inheritdoc/>
+    internal override void PrepareLocalBase(object? value) => _value = value;
+
+    /// <inheritdoc/>
+    internal override void AcceptLocalBase(object? value)
+    {
+        _value = value;
+        _accepted = true;
+    }
+
+    /// <inheritdoc/>
+    internal override void ValidateLocalTarget() => _property!.EnsureWritable();
+
+    /// <inheritdoc/>
+    internal override void InitializeLocalSource()
+    {
+        var weak = new WeakReference<ResourceReferenceExpression>(this);
+        EventHandler? invalidate = null;
+        invalidate = (sender, arguments) =>
+        {
+            if (!weak.TryGetTarget(out var expression))
+            {
+                ResourceDictionary.Invalidating -= invalidate;
+            }
+            else
+            {
+                expression.InvalidateResource(sender as ResourceDictionary, (ResourceMutationEventArgs)arguments);
+            }
+        };
+        _resourceInvalidating = invalidate;
+        ResourceDictionary.Invalidating += invalidate;
+        if (ExpressionTarget is FrameworkElement element)
+        {
+            element.RegisterResourceExpression(_property!, this);
+        }
+        else
+        {
+            EventHandler? handler = null;
+            handler = (_, _) =>
+            {
+                if (!weak.TryGetTarget(out var expression))
+                {
+                    ResourceDictionary.Changed -= handler;
+                }
+                else if (expression.ExpressionTarget.CheckAccess())
+                {
+                    _ = expression.RefreshResource();
+                }
+            };
+            _resourceChanged = handler;
+            ResourceDictionary.Changed += handler;
+        }
+
+        _ = RefreshResource();
+    }
+
+    /// <summary>Resolves a fresh source request without publishing after replacement or reentrancy.</summary>
+    /// <returns>Whether the resolved resource may be cached.</returns>
+    internal bool RefreshResource()
+    {
+        if (IsDetached)
+        {
+            return true;
+        }
+
+        var scopes = CaptureScopes();
+        if (!_resourceInvalid && _canCache && Enumerable.SequenceEqual(scopes, _scopes, ReferenceEqualityComparer.Instance))
+        {
+            return true;
+        }
+
+        _scopes = scopes;
+        _resourceInvalid = false;
+        _canCache = false;
+        var request = BeginValueRequest();
+        var canCache = true;
+        bool found;
+        object? value = null;
+        if (ExpressionTarget is FrameworkElement element)
+        {
+            value = element.TryFindResource(resourceKey, out canCache, out found);
+        }
+        else
+        {
+            found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out value, out canCache) == true;
+        }
+
+        if (IsValueRequestCurrent(request))
+        {
+            _canCache = canCache;
+        }
+
+        ExpressionTarget.SetExpressionValue(_property!, found && value is not null ? value : DependencyProperty.UnsetValue, this, request, false);
+        return canCache;
+    }
+
+    /// <inheritdoc/>
+    internal override void ReleaseOwnedResources()
+    {
+        if (ExpressionTarget is FrameworkElement element)
+        {
+            element.UnregisterResourceExpression(_property!, this);
+        }
+
+        ResourceDictionary.Changed -= _resourceChanged;
+        _resourceChanged = null;
+        ResourceDictionary.Invalidating -= _resourceInvalidating;
+        _resourceInvalidating = null;
+    }
+
+    /// <summary>Captures element and application scopes without invoking resource value hooks.</summary>
+    /// <returns>The ordered lookup scopes.</returns>
+    private ResourceDictionary[] CaptureScopes()
+    {
+        List<ResourceDictionary> scopes = [];
+        for (DependencyObject? ancestor = ExpressionTarget is FrameworkElement ? ExpressionTarget : null; ancestor is not null; ancestor = Media.Visual.GetParentContext(ancestor))
+        {
+            if (ancestor is FrameworkElement element)
+            {
+                scopes.Add(element.Resources);
+            }
+        }
+
+        if (Application.CurrentOrNull is { } application)
+        {
+            scopes.Add(application.Resources);
+        }
+
+        return [.. scopes];
+    }
+
+    /// <summary>Invalidates only matching keys in participating scopes, including equal-value assignments.</summary>
+    /// <param name="dictionary">The changed dictionary, or null for an application scope change.</param>
+    /// <param name="change">The changed keys or merged scopes.</param>
+    private void InvalidateResource(ResourceDictionary? dictionary, ResourceMutationEventArgs change)
+    {
+        if (dictionary is null)
+        {
+            _resourceInvalid = true;
+            return;
+        }
+
+        var scopes = _scopes;
+        foreach (var scope in scopes)
+        {
+            ResourceDictionaryLookupPath path = default;
+            if (scope.ContainsScope(dictionary, ref path))
+            {
+                // Key comparisons can reenter and retire or refresh this expression.
+                // Scope membership must be established before calling user key code.
+                if (change.Contains(resourceKey) && !IsDetached && ReferenceEquals(scopes, _scopes))
+                {
+                    _resourceInvalid = true;
+                }
+
+                return;
+            }
+        }
+    }
+}

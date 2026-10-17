@@ -66,6 +66,8 @@ Recent scoped contracts cover [attachable member identifiers](docs/attachable-me
 
 Further API contracts document [data synchronization callbacks and unavailable values](docs/data-synchronization-contracts.md) and the scoped namespace storage and lookup behavior of [XmlnsDictionary](docs/xmlns-dictionary.md). Each guide describes its own validation scope and limits.
 
+Resource and Freezable guides cover [dynamic resources](docs/dynamic-resources.md), [FreezableCollection<T>](docs/freezable-collection.md), [inheritance contexts](docs/freezable-inheritance-contexts.md), and [clone callbacks](docs/freezable-clone-callbacks.md). Their linked evidence defines the accepted behavior and coverage scope; Binding/resource-expression mentoring through Freezable contexts and complete WPF parity remain outside that acceptance. The [XAML markup-extension receiver guide](docs/xaml-markup-receiver.md) describes receiver dispatch and its separate validation limits.
+
 [KeyInterop](docs/key-interop.md) supplies managed numeric virtual-key conversion, without keyboard-layout or text translation. [RoutedEventConverter](docs/routed-event-converter.md) resolves existing registered events through XAML context services; its acceptance does not establish EventSetter or style-engine acceptance. Both guides distinguish official-reference API checks from product execution evidence; genuine Windows WPF runtime behavior was not executed.
 
 The [XAML schema foundation overview](validation/XamlSchemaFoundationParity/README.md) links the context, type, member, invocation, names, and reader guides and their accepted validation evidence.

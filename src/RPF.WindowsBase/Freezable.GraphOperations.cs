@@ -98,8 +98,7 @@ public abstract partial class Freezable
             throw new InvalidOperationException("Base values cannot be copied as frozen when the source graph is not freezable.");
         }
 
-        using var graph = new GraphSnapshot(this);
-        var session = new CloneSession(graph, kind);
+        var session = new CloneSession(kind);
         var previous = _cloneSession;
         _cloneSession = session;
         Freezable result;
@@ -133,8 +132,7 @@ public abstract partial class Freezable
             return;
         }
 
-        using var graph = new GraphSnapshot(source);
-        var session = new CloneSession(graph, kind);
+        var session = new CloneSession(kind);
         session.RegisterTarget(source, this);
         var previous = _cloneSession;
         _cloneSession = session;
@@ -428,6 +426,10 @@ public abstract partial class Freezable
             node.ReleaseFreezableChildren();
             node._fieldChildren.Clear();
             node._owners.Clear();
+            node._singletonContextOwner = null;
+            node._usingContextList = false;
+            node.ClearInheritanceContextListeners();
+            node._contextRequests.Clear();
             node._changed = null;
             node._readValues.Clear();
             Volatile.Write(ref node._publication, publication);
@@ -473,9 +475,8 @@ public abstract partial class Freezable
     }
 
     /// <summary>Preserves cycles and shared children through one source-to-clone identity map.</summary>
-    /// <param name="graph">The reserved source graph.</param>
     /// <param name="kind">The requested clone variant.</param>
-    private sealed class CloneSession(GraphSnapshot graph, CloneKind kind)
+    private sealed class CloneSession(CloneKind kind)
     {
         /// <summary>Stores clones before copying their descendants.</summary>
         private readonly Dictionary<Freezable, Freezable> _copies = [with(comparer: ReferenceEqualityComparer.Instance)];
@@ -496,7 +497,7 @@ public abstract partial class Freezable
         /// <returns>The copied or frozen reused item.</returns>
         internal Freezable CloneIndependentNode(Freezable source)
         {
-            var session = new CloneSession(graph, Kind);
+            var session = new CloneSession(Kind);
             foreach (var pair in _activeCopies)
             {
                 session._copies.Add(pair.Key, pair.Value);
@@ -530,7 +531,7 @@ public abstract partial class Freezable
                 return existing;
             }
 
-            graph.Add(source);
+            source.ReadPreamble();
             var copy = source.CreateInstance();
             _copies.Add(source, copy);
             _activeCopies.Add(source, copy);
@@ -547,20 +548,39 @@ public abstract partial class Freezable
         }
 
         /// <summary>Copies writable dependency properties and deeply copies Freezable values.</summary>
-        /// <param name="source">The captured source.</param>
+        /// <param name="source">The source at the time its base copy hook runs.</param>
         /// <param name="target">The fresh target.</param>
         internal void CopyValues(Freezable source, Freezable target)
         {
-            foreach (var pair in graph.Nodes[source].Defaults)
+            source.ReadPreamble();
+
+            // Cloning permits same-thread source edits from derived hooks. Only freezing
+            // reserves the graph; read each value after preceding copy callbacks.
+            var useCurrentValue = Kind is CloneKind.Current or CloneKind.FrozenCurrent;
+            var properties = source.CaptureCloneProperties(useCurrentValue);
+
+            var defaults = new Dictionary<DependencyProperty, Freezable>();
+            foreach (var pair in source._factoryDefaults)
+            {
+                defaults.Add(pair.Key, pair.Value.Value);
+            }
+
+            foreach (var pair in defaults)
             {
                 target.InstallFactoryDefault(pair.Key, CloneNode(pair.Value));
             }
 
-            foreach (var pair in Kind is CloneKind.Current or CloneKind.FrozenCurrent ? graph.Nodes[source].CurrentAssignments : graph.Nodes[source].Local)
+            foreach (var property in properties)
             {
-                if (!pair.Key.ReadOnly)
+                if (property.ReadOnly)
                 {
-                    target.SetValue(pair.Key, pair.Value is Freezable child ? CloneNode(child) : pair.Value);
+                    continue;
+                }
+
+                var value = useCurrentValue ? source.ReadCurrentCloneValue(property) : source.ReadLocalValue(property);
+                if (value != DependencyProperty.UnsetValue)
+                {
+                    target.SetValue(property, value is Freezable child ? CloneNode(child) : value);
                 }
             }
         }

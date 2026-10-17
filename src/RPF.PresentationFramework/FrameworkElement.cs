@@ -46,7 +46,7 @@ public partial class FrameworkElement : UIElement
     private readonly Dictionary<object, Data.BindingExpression?> _bindings = [];
 
     /// <summary>Stores dynamic resource expressions.</summary>
-    private readonly Dictionary<DependencyProperty, object> _resourceReferences = [];
+    private readonly Dictionary<DependencyProperty, ResourceReferenceExpression> _resourceReferences = [];
 
     /// <summary>Stores live resources supplied by the parent template.</summary>
     private readonly Dictionary<DependencyProperty, object> _templateResourceReferences = [];
@@ -277,10 +277,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         ArgumentNullException.ThrowIfNull(resourceKey);
         VerifyAccess();
-        _resourceReferences[dependencyProperty] = resourceKey;
-        _resourceExpressionsChanged = true;
-        _resourcesResolved = false;
-        RefreshResources();
+        SetValue(dependencyProperty, new ResourceReferenceExpression(resourceKey));
     }
 
     /// <summary>Assigns a live resource at parent template precedence.</summary>
@@ -420,7 +417,7 @@ public partial class FrameworkElement : UIElement
     /// <summary>Refreshes measurement resources before cached or collapsed layout.</summary>
     internal override void OnMeasureStarting()
     {
-        if (_resourcesResolved && _resourceVersion == ResourceDictionary.GetVersion())
+        if (_resourcesResolved && _resourceVersion == ResourceDictionary.GetVersion() && !HasInvalidResourceExpression)
         {
             return;
         }
@@ -489,6 +486,30 @@ public partial class FrameworkElement : UIElement
     /// <param name="property">The property name.</param>
     internal void ClearBinding(string property) => RemoveBinding(ResolveBindingProperty(property));
 
+    /// <summary>Finds a resource while distinguishing a stored null from a missing key.</summary>
+    /// <param name="resourceKey">The requested resource key.</param>
+    /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
+    /// <param name="found">Whether a dictionary contains the key.</param>
+    /// <returns>The requested value or null.</returns>
+    internal object? TryFindResource(object resourceKey, out bool canCache, out bool found)
+    {
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        VerifyAccess();
+        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
+        {
+            if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value, out canCache))
+            {
+                found = true;
+                return value;
+            }
+        }
+
+        canCache = true;
+        object? applicationValue = null;
+        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
+        return found ? applicationValue : null;
+    }
+
     /// <summary>Reads the effective value after resolving implicit styles.</summary>
     /// <param name="dp">The dependency property.</param>
     /// <returns>The effective value.</returns>
@@ -499,7 +520,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         EnsureResourceSubscription();
-        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
+        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || HasInvalidResourceExpression)
         {
             RefreshResources(false);
         }
@@ -521,6 +542,20 @@ public partial class FrameworkElement : UIElement
         }
 
         VerifyAccess();
+        if (value is ResourceReferenceExpression)
+        {
+            try
+            {
+                base.SetValueCore(dp, value);
+            }
+            finally
+            {
+                RemoveDetachedBinding(dp);
+            }
+
+            return;
+        }
+
         if (TryAcceptBindingExpression(dp, value))
         {
             return;
@@ -534,12 +569,6 @@ public partial class FrameworkElement : UIElement
         if (ReferenceEquals(dp, StyleProperty) && value is Style style)
         {
             style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
-        }
-
-        if (_resourceReferences.Remove(dp))
-        {
-            _resourceExpressionsChanged = true;
-            _resourcesResolved = false;
         }
 
         if (TrySetBoundValue(dp, value))
@@ -569,12 +598,6 @@ public partial class FrameworkElement : UIElement
         }
 
         VerifyAccess();
-        if (_resourceReferences.Remove(dp))
-        {
-            _resourceExpressionsChanged = true;
-            _resourcesResolved = false;
-        }
-
         if (!_bindings.TryGetValue(dp, out var binding) || binding?.IsTemplate != true)
         {
             RemoveBinding(dp);
@@ -953,35 +976,23 @@ public partial class FrameworkElement : UIElement
         }
     }
 
+    /// <summary>Removes a binding retired during a resource expression assignment.</summary>
+    /// <param name="property">The assigned dependency property.</param>
+    private void RemoveDetachedBinding(DependencyProperty property)
+    {
+        if (_bindings.GetValueOrDefault(property) is not { IsDetached: true })
+        {
+            return;
+        }
+
+        _ = _bindings.Remove(property);
+    }
+
     /// <summary>Finds a resource and the winning dictionary's consumer cache permission.</summary>
     /// <param name="resourceKey">The requested resource key.</param>
     /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
     /// <returns>The requested value or null.</returns>
     private object? TryFindResource(object resourceKey, out bool canCache) => TryFindResource(resourceKey, out canCache, out _);
-
-    /// <summary>Finds a resource while distinguishing a stored null from a missing key.</summary>
-    /// <param name="resourceKey">The requested resource key.</param>
-    /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
-    /// <param name="found">Whether a dictionary contains the key.</param>
-    /// <returns>The requested value or null.</returns>
-    private object? TryFindResource(object resourceKey, out bool canCache, out bool found)
-    {
-        ArgumentNullException.ThrowIfNull(resourceKey);
-        VerifyAccess();
-        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
-        {
-            if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value, out canCache))
-            {
-                found = true;
-                return value;
-            }
-        }
-
-        canCache = true;
-        object? applicationValue = null;
-        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
-        return found ? applicationValue : null;
-    }
 
     /// <summary>Updates style defaults and live resource values.</summary>
     /// <param name="refreshChildren">Whether a scope mutation requires descendant resolution.</param>
@@ -1196,21 +1207,7 @@ public partial class FrameworkElement : UIElement
 
         foreach (var reference in _resourceReferences)
         {
-            var resource = TryFindResource(reference.Value, out var resourceCanCache);
-            canCache &= resourceCanCache;
-            if (_resourceExpressionsChanged)
-            {
-                return false;
-            }
-
-            if (resource is null)
-            {
-                base.ClearValueCore(reference.Key);
-            }
-            else
-            {
-                base.SetValueCore(reference.Key, resource);
-            }
+            canCache &= reference.Value.RefreshResource();
 
             if (_resourceExpressionsChanged)
             {

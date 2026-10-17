@@ -60,7 +60,7 @@ public static class BindingOperations
         {
             element.ClearBinding(dp);
         }
-        else
+        else if (target.GetLocalExpression(dp) is BindingExpressionBase)
         {
             target.ClearLocalExpression(dp);
         }

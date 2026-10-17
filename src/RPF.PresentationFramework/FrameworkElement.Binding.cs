@@ -13,7 +13,7 @@ public partial class FrameworkElement
     /// <param name="property">The dependency property identity.</param>
     /// <returns>Whether a local binding or local dynamic resource owns the property.</returns>
     internal override bool HasLocalExpression(DependencyProperty property) =>
-        _resourceReferences.ContainsKey(property) ||
+        base.HasLocalExpression(property) ||
         (_bindings.TryGetValue(property, out var binding) && binding is { IsTemplate: false, IsDetached: false });
 
     /// <summary>Supersedes only an expression whose origin is affected by an accepted target write.</summary>
@@ -22,6 +22,7 @@ public partial class FrameworkElement
     /// <param name="changesBaseValue">Whether the request changes a precedence layer.</param>
     internal override void InvalidateExpressionValueRequest(DependencyProperty property, ExpressionValuePriority priority, bool changesBaseValue = true)
     {
+        base.InvalidateExpressionValueRequest(property, priority, changesBaseValue);
         if (!_bindings.TryGetValue(property, out var binding) || binding is null)
         {
             return;

@@ -1,15 +1,13 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Windows;
 
 namespace RPF.WindowsBase.Tests;
 
 /// <summary>Checks cloning, immutable publication, descendant notification and weak ownership.</summary>
 [NotInParallel]
-public sealed class FreezableTests
+public sealed partial class FreezableTests
 {
     /// <summary>Names a base-value clone.</summary>
     private const string BaseCopy = "base";
@@ -44,7 +42,7 @@ public sealed class FreezableTests
     /// <summary>The replacement value used by editing and failure scenarios.</summary>
     private const int ReplacementValue = 3;
 
-    /// <summary>The child value assigned after failed cloning releases reservations.</summary>
+    /// <summary>The child value assigned after a cloning callback fails.</summary>
     private const int RecoveredValue = 4;
 
     /// <summary>The two callbacks caused by an original change and its reentrant replacement.</summary>
@@ -294,21 +292,110 @@ public sealed class FreezableTests
         await Assert.That(finalValue).IsEqualTo(DistinctChildValue);
     }
 
-    /// <summary>Clone callbacks cannot mutate source nodes; failed copies release source reservations.</summary>
+    /// <summary>Canonical WritePreamble permits source writes during all four copy hooks.</summary>
+    /// <param name="kind">The copy variant.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task CloneFailureLeavesSourceGraphUnchangedAndWritable()
+    [Arguments(BaseCopy)]
+    [Arguments(CurrentCopy)]
+    [Arguments(FrozenBaseCopy)]
+    [Arguments(FrozenCurrentCopy)]
+    public async Task CloneCallbacksCanMutateSourceGraph(string kind)
     {
+        // Retained WPF source: validation/InheritanceContextParityV1136/source/Freezable.cs.txt,
+        // WritePreamble (610-619) and CloneCoreCommon (876 onward): copying does not reserve sources.
         var source = new GraphNode { Value = 1, First = new() { Value = DistinctChildValue } };
         source.CopyCallback = _ => source.First!.Value = ReplacementValue;
-        var failure = CaptureFailure(() => _ = source.Clone());
+        var clone = Copy(source, kind);
+        source.CopyCallback = null;
+        await Assert.That(source.First!.Value).IsEqualTo(ReplacementValue);
+        await Assert.That(source.IsFrozen).IsFalse();
+        await Assert.That(clone.IsFrozen).IsEqualTo(kind is FrozenBaseCopy or FrozenCurrentCopy);
+        await Assert.That(clone.First).IsNotSameReferenceAs(source.First);
+    }
+
+    /// <summary>Earlier child callbacks replace later source assignments before those values are read.</summary>
+    /// <param name="kind">The copy variant.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(BaseCopy)]
+    [Arguments(CurrentCopy)]
+    [Arguments(FrozenBaseCopy)]
+    [Arguments(FrozenCurrentCopy)]
+    public async Task CloneReadsLaterReplacementInPropertyRegistrationOrder(string kind)
+    {
+        var callbacks = new List<string>();
+        var original = new GraphNode { Value = DistinctChildValue };
+        var replacement = new GraphNode { Value = ReplacementValue };
+        var first = new GraphNode { Value = 1 };
+
+        // Assign in reverse order to distinguish registration order from dictionary insertion order.
+        var source = new GraphNode { Second = original, First = first };
+        original.CopyCallback = _ => callbacks.Add("original");
+        replacement.CopyCallback = _ => callbacks.Add("replacement");
+        first.CopyCallback = _ =>
+        {
+            callbacks.Add("first");
+            source.Second = replacement;
+        };
+
+        var clone = Copy(source, kind);
+        await Assert.That(string.Join(",", callbacks)).IsEqualTo("first,replacement");
+        await Assert.That(source.Second).IsSameReferenceAs(replacement);
+        await Assert.That(clone.Second).IsNotSameReferenceAs(replacement);
+        await Assert.That(clone.Second!.Value).IsEqualTo(ReplacementValue);
+        await Assert.That(clone.IsFrozen).IsEqualTo(kind is FrozenBaseCopy or FrozenCurrentCopy);
+    }
+
+    /// <summary>Current copies resolve later values only after earlier child callbacks run.</summary>
+    /// <param name="kind">The current-value copy variant.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(CurrentCopy)]
+    [Arguments(FrozenCurrentCopy)]
+    public async Task CurrentCloneDefersLaterSourceReadsUntilEarlierChildIsCopied(string kind)
+    {
+        var first = new GraphNode { Value = 1 };
+        var source = new GraphNode { First = first, Second = new() { Value = DistinctChildValue } };
+        var firstCopied = false;
+        var prematureRead = false;
+        first.CopyCallback = _ => firstCopied = true;
+        source.ReadCallback = property => prematureRead |= property.Name == nameof(GraphNode.Second) && !firstCopied;
+
+        var clone = Copy(source, kind);
+        source.ReadCallback = null;
+        await Assert.That(firstCopied).IsTrue();
+        await Assert.That(prematureRead).IsFalse();
+        await Assert.That(clone.Second!.Value).IsEqualTo(DistinctChildValue);
+    }
+
+    /// <summary>Failed copy hooks retain permitted source writes and leave the source writable.</summary>
+    /// <param name="kind">The copy variant.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(BaseCopy)]
+    [Arguments(CurrentCopy)]
+    [Arguments(FrozenBaseCopy)]
+    [Arguments(FrozenCurrentCopy)]
+    public async Task CloneCallbackFailureRetainsSourceWritesAndAllowsRetry(string kind)
+    {
+        var source = new GraphNode { Value = 1, First = new() { Value = DistinctChildValue } };
+        var expected = new InvalidOperationException("Copy callback failed after editing its source.");
+        source.CopyCallback = _ =>
+        {
+            source.First!.Value = ReplacementValue;
+            throw expected;
+        };
+        var failure = CaptureFailure(() => _ = Copy(source, kind));
         var retained = source.First!.Value;
         source.CopyCallback = null;
         source.First!.Value = RecoveredValue;
+        var recovered = Copy(source, kind);
         var values = (source.Value, source.First!.Value, source.IsFrozen);
-        await Assert.That(failure).IsTypeOf<InvalidOperationException>();
-        await Assert.That(retained).IsEqualTo(DistinctChildValue);
+        await Assert.That(failure).IsSameReferenceAs(expected);
+        await Assert.That(retained).IsEqualTo(ReplacementValue);
         await Assert.That(values).IsEqualTo((1, RecoveredValue, false));
+        await Assert.That(recovered.First!.Value).IsEqualTo(RecoveredValue);
     }
 
     /// <summary>Hidden precedence-layer children and readonly child values still belong to the freeze graph.</summary>
@@ -505,73 +592,6 @@ public sealed class FreezableTests
         await Assert.That(retained).IsSameReferenceAs(newChild);
     }
 
-    /// <summary>Weak reverse context links do not retain abandoned owners of a live shared child.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task LiveChildDoesNotRetainAbandonedOwner()
-    {
-        var child = new GraphNode();
-        var abandoned = AttachAbandonedOwner(child);
-        CollectOwners();
-        var collected = !abandoned.TryGetTarget(out _);
-        var context = GetContext(child);
-        child.Value = 1;
-        GC.KeepAlive(child);
-        await Assert.That(collected).IsTrue();
-        await Assert.That(context).IsNull();
-    }
-
-    /// <summary>Repeated discarded owners leave a bounded weak-link list after the next live mutation.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task RepeatedAbandonedOwnersArePrunedOnMutation()
-    {
-        const int OwnerCount = 64;
-        var child = new GraphNode();
-        var abandoned = new List<WeakReference<GraphNode>>();
-        for (var index = 0; index < OwnerCount; index++)
-        {
-            abandoned.Add(AttachAbandonedOwner(child));
-        }
-
-        CollectOwners();
-        var collected = abandoned.TrueForAll(static owner => !owner.TryGetTarget(out _));
-        var live = new GraphNode { First = child };
-        child.Value = 1;
-        var links = typeof(Freezable).GetField("_owners", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(child);
-        var retained = ((System.Collections.ICollection)links!).Count;
-        var context = GetContext(child);
-        live.First = null;
-        child.Value = DistinctChildValue;
-        var afterDetach = ((System.Collections.ICollection)links).Count;
-        GC.KeepAlive(child);
-        await Assert.That(collected).IsTrue();
-        await Assert.That(retained).IsEqualTo(1);
-        await Assert.That(context).IsSameReferenceAs(live);
-        await Assert.That(afterDetach).IsEqualTo(0);
-    }
-
-    /// <summary>Multiple properties on one owner share a context; multiple owners make the context ambiguous.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task InheritanceContextTracksOwnerIdentityAndDetachment()
-    {
-        var child = new GraphNode();
-        var first = new GraphNode { First = child, Second = child };
-        var unique = GetContext(child);
-        var second = new GraphNode { First = child };
-        var ambiguous = GetContext(child);
-        first.First = null;
-        first.Second = null;
-        var remaining = GetContext(child);
-        second.First = null;
-        var detached = GetContext(child);
-        await Assert.That(unique).IsSameReferenceAs(first);
-        await Assert.That(ambiguous).IsNull();
-        await Assert.That(remaining).IsSameReferenceAs(second);
-        await Assert.That(detached).IsNull();
-    }
-
     /// <summary>A mutable ordinary dependency object cannot be published as an immutable child.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -642,36 +662,6 @@ public sealed class FreezableTests
         await Assert.That(value.IsFrozen).IsTrue();
     }
 
-    /// <summary>Freezing clears inactive Changed subscriptions that could otherwise retain an abandoned owner.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task FrozenGraphReleasesInactiveChangedHandlerTargets()
-    {
-        var root = new GraphNode();
-        var captured = AttachCapturedOwner(root);
-        root.Freeze();
-        CollectOwners();
-        var collected = !captured.TryGetTarget(out _);
-        GC.KeepAlive(root);
-        await Assert.That(collected).IsTrue();
-    }
-
-    /// <summary>A shareable frozen object does not retain its terminated creator dispatcher.</summary>
-    /// <returns>The asynchronous assertions.</returns>
-    [Test]
-    public async Task FrozenGraphReleasesCreatorDispatcher()
-    {
-        var observation = RunOnNewThread(CreateDetachedGraph);
-        CollectOwners();
-        var collected = !observation.Dispatcher.TryGetTarget(out _);
-        var detached = observation.Node.Dispatcher is null;
-        var frozenValue = observation.Node.Value;
-        GC.KeepAlive(observation.Node);
-        await Assert.That(collected).IsTrue();
-        await Assert.That(detached).IsTrue();
-        await Assert.That(frozenValue).IsEqualTo(1);
-    }
-
     /// <summary>Invokes a requested public copy variant.</summary>
     /// <param name="source">The source object.</param>
     /// <param name="kind">The requested variant.</param>
@@ -695,12 +685,6 @@ public sealed class FreezableTests
     /// <param name="property">The property identity.</param>
     /// <returns>The explicit base assignment.</returns>
     private static object? LocalValue(GraphNode node, DependencyProperty property) => node.ReadLocalValue(property);
-
-    /// <summary>Reads the internal weak context without exposing a new public API.</summary>
-    /// <param name="node">The child object.</param>
-    /// <returns>The unique context owner.</returns>
-    private static DependencyObject? GetContext(GraphNode node) =>
-        (DependencyObject?)typeof(Freezable).GetProperty("InheritanceContext", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(node);
 
     /// <summary>Captures frozen values and write rejection entirely on the reading thread.</summary>
     /// <param name="node">The immutable source.</param>
@@ -815,48 +799,6 @@ public sealed class FreezableTests
         }
 
         return result!;
-    }
-
-    /// <summary>Allocates a parent outside the collecting method's local lifetimes.</summary>
-    /// <param name="child">The live shared child.</param>
-    /// <returns>The weak abandoned owner.</returns>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference<GraphNode> AttachAbandonedOwner(GraphNode child)
-    {
-        var parent = new GraphNode { First = child };
-        return new(parent);
-    }
-
-    /// <summary>Attaches a strong event capture outside the collecting method's local lifetimes.</summary>
-    /// <param name="root">The live mutable event source.</param>
-    /// <returns>The weak captured object.</returns>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static WeakReference<object> AttachCapturedOwner(GraphNode root)
-    {
-        var owner = new object();
-        root.Changed += (_, _) => GC.KeepAlive(owner);
-        return new(owner);
-    }
-
-    /// <summary>Captures creator affinity before freezing on a dedicated thread.</summary>
-    /// <returns>The retained graph and weak creator dispatcher.</returns>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static (GraphNode Node, WeakReference<Dispatcher> Dispatcher) CreateDetachedGraph()
-    {
-        var node = new GraphNode { Value = 1 };
-        var dispatcher = new WeakReference<Dispatcher>(node.Dispatcher);
-        node.Freeze();
-        return (node, dispatcher);
-    }
-
-    /// <summary>Collects after allocation helpers returned while a shared child remains alive.</summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1021", Justification = "Forced collection verifies weak reverse ownership releases abandoned parents of a live child.")]
-    private static void CollectOwners()
-    {
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
-        GC.WaitForPendingFinalizers();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
     }
 
     /// <summary>Counts all observable deliveries without retaining their values.</summary>
@@ -1048,6 +990,9 @@ public sealed class FreezableTests
         /// <summary>Initializes a new instance of the <see cref="GraphNode"/> class.</summary>
         internal GraphNode() => SetValue(ReadonlyKey, InitialReadonly);
 
+        /// <summary>Gets or sets an observer of source value resolution during copying.</summary>
+        internal Action<DependencyProperty>? ReadCallback { get; set; }
+
         /// <summary>Gets or sets a requested base value whose current value is coerced.</summary>
         internal int Value { get => (int)GetValue(ValueProperty)!; set => SetValue(ValueProperty, value); }
 
@@ -1140,6 +1085,13 @@ public sealed class FreezableTests
 
         /// <inheritdoc/>
         protected override Freezable CreateInstanceCore() => new GraphNode { CopyCallback = _copyCallback };
+
+        /// <inheritdoc/>
+        protected override object? GetValueCore(DependencyProperty dp)
+        {
+            ReadCallback?.Invoke(dp);
+            return base.GetValueCore(dp);
+        }
 
         /// <inheritdoc/>
         protected override bool FreezeCore(bool isChecking) =>

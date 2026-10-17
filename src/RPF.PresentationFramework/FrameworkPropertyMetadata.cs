@@ -250,6 +250,9 @@ public class FrameworkPropertyMetadata : UIPropertyMetadata
     /// <summary>Gets whether layout effects were explicitly supplied.</summary>
     internal bool HasExplicitLayoutFlags => (_settings & ExplicitLayoutFlags) != 0;
 
+    /// <inheritdoc/>
+    internal override bool IsInherited => Inherits;
+
     /// <summary>Merges inherited framework behavior while preserving explicit replaceable assignments.</summary>
     /// <param name="baseMetadata">The closest inherited metadata.</param>
     /// <param name="dp">The property receiving this metadata.</param>

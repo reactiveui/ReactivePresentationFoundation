@@ -36,7 +36,8 @@ public partial class ResourceDictionary : ISupportInitialize, Markup.INameScope
             _gate.IsInitializing = false;
         }
 
-        NotifyChanged();
+        AdvanceVersion();
+        PublishMutation(true, this);
     }
 
     /// <summary>Returns null because resource dictionaries do not support name lookup.</summary>

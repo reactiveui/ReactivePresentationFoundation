@@ -231,7 +231,13 @@ public partial class DependencyObject
         }
 
         value = expression.LocalBaseValue;
-        return true;
+        if (expression.UnsetUsesDefault && ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            value = property.GetMetadata(GetType()).ResolveDefault(this, property);
+            return true;
+        }
+
+        return !ReferenceEquals(value, DependencyProperty.UnsetValue);
     }
 
     /// <summary>Accepts only a markup value which is already the exact installed owner.</summary>
@@ -247,6 +253,12 @@ public partial class DependencyObject
 
         if (IsLocalExpression(property, expression))
         {
+            return true;
+        }
+
+        if (expression.TryAttachTarget(this, property))
+        {
+            AttachLocalExpression(property, expression);
             return true;
         }
 

@@ -1,0 +1,2 @@
+# Preserve pinned upstream source bytes, including original whitespace.
+* -text -whitespace

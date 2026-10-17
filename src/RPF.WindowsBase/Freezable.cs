@@ -20,10 +20,19 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Tracks manually owned Freezable CLR fields by reference.</summary>
     private readonly Dictionary<Freezable, int> _fieldChildren = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+    /// <summary>Retains the first context strongly until ownership enters list storage.</summary>
+    private DependencyObject? _singletonContextOwner;
+
+    /// <summary>Remembers ambiguity permanently, independently of weak change-notification ownership.</summary>
+    private bool _hasMultipleInheritanceContexts;
+
+    /// <summary>Keeps list ownership weak until an explicit removal empties the list.</summary>
+    private bool _usingContextList;
+
     /// <summary>Stores a publication token for immutable state.</summary>
     private FreezePublication? _publication;
 
-    /// <summary>Reserves mutable objects while clone or freeze operations snapshot their graph.</summary>
+    /// <summary>Reserves mutable objects while freeze operations snapshot their graph.</summary>
     private int _operationDepth;
 
     /// <summary>Tracks which current property scope already published its Changed notification.</summary>
@@ -35,6 +44,7 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Initializes a new instance of the <see cref="Freezable"/> class.</summary>
     protected Freezable()
     {
+        InheritanceContextChanged += RefreshContextInheritedValues;
     }
 
     /// <summary>Occurs when this object or one of its owned Freezable descendants changes.</summary>
@@ -62,7 +72,7 @@ public abstract partial class Freezable : DependencyObject
     public bool IsFrozen => Volatile.Read(ref _publication)?.Completed == true;
 
     /// <summary>Gets the unique live inheritance-context owner, or null for ambiguous ownership.</summary>
-    internal DependencyObject? InheritanceContext => GetInheritanceContext();
+    internal override DependencyObject? InheritanceContext => GetInheritanceContext();
 
     /// <inheritdoc/>
     internal override bool IsSealedCore => IsFrozen;
@@ -110,7 +120,7 @@ public abstract partial class Freezable : DependencyObject
         throw new InvalidOperationException("The Freezable graph cannot become immutable.");
     }
 
-    /// <summary>Adds a child context without retaining the owning object.</summary>
+    /// <summary>Adds a child context, retaining singleton ownership strongly.</summary>
     /// <param name="owner">The owner whose value retains this child.</param>
     /// <param name="property">The optional property identity.</param>
     internal void AddOwner(DependencyObject owner, DependencyProperty? property)
@@ -121,7 +131,22 @@ public abstract partial class Freezable : DependencyObject
         }
 
         PruneDeadOwners();
+        var previous = InheritanceContext;
+        if (!IsInheritanceContextSealed && owner.CanBeInheritanceContext && previous is not null && !ReferenceEquals(previous, owner))
+        {
+            _hasMultipleInheritanceContexts = true;
+        }
+
+        _usingContextList |= _owners.Count != 0;
+        _singletonContextOwner = _usingContextList ? null : owner;
         _owners.Add(new(new(owner), property));
+        if (ReferenceEquals(previous, InheritanceContext))
+        {
+            return;
+        }
+
+        _contextVersion = unchecked(_contextVersion + 1);
+        OnInheritanceContextChanged(EventArgs.Empty);
     }
 
     /// <summary>Removes one matching ownership edge and dead weak links.</summary>
@@ -129,6 +154,12 @@ public abstract partial class Freezable : DependencyObject
     /// <param name="property">The optional property identity.</param>
     internal void RemoveOwner(DependencyObject owner, DependencyProperty? property)
     {
+        if (IsFrozen)
+        {
+            return;
+        }
+
+        var previous = InheritanceContext;
         var removed = false;
         for (var index = _owners.Count - 1; index >= 0; index--)
         {
@@ -140,6 +171,20 @@ public abstract partial class Freezable : DependencyObject
                 removed |= alive;
             }
         }
+
+        if (_owners.Count == 0)
+        {
+            _singletonContextOwner = null;
+            _usingContextList = false;
+        }
+
+        if (ReferenceEquals(previous, InheritanceContext))
+        {
+            return;
+        }
+
+        _contextVersion = unchecked(_contextVersion + 1);
+        OnInheritanceContextChanged(EventArgs.Empty);
     }
 
     /// <summary>Checks or freezes a child through the current graph operation.</summary>
@@ -259,17 +304,20 @@ public abstract partial class Freezable : DependencyObject
 
         if (oldValue is Freezable previous)
         {
+            previous.ValidateOwnerRemoval(this, property);
             RemoveFieldChild(previous);
-            previous.RemoveOwner(this, property);
         }
+
+        _ = RemoveSelfAsInheritanceContext(oldValue, property);
 
         if (newValue is not Freezable current)
         {
+            _ = ProvideSelfAsInheritanceContext(newValue, property);
             return;
         }
 
         _fieldChildren[current] = _fieldChildren.GetValueOrDefault(current) + 1;
-        current.AddOwner(this, property);
+        _ = ProvideSelfAsInheritanceContext(current, property);
     }
 
     /// <inheritdoc/>
@@ -361,6 +409,13 @@ public abstract partial class Freezable : DependencyObject
 
         affected.Add(node);
         node.PruneDeadOwners();
+        if (node._owners.Count == 0)
+        {
+            // WPF PruneContexts removes an empty list during change traversal. Reads and
+            // additions preserve list mode: an addition inserts its new entry before pruning.
+            node._usingContextList = false;
+        }
+
         foreach (var link in node._owners)
         {
             if (!link.Owner.TryGetTarget(out var owner))
@@ -402,34 +457,33 @@ public abstract partial class Freezable : DependencyObject
         }
     }
 
-    /// <summary>Resolves a unique weak owner after validating mutable read access.</summary>
+    /// <summary>Resolves a unique context after validating mutable read access.</summary>
     /// <returns>The unique live owner, or null for frozen, detached or ambiguous ownership.</returns>
     private DependencyObject? GetInheritanceContext()
     {
         ReadPreamble();
-        if (IsFrozen)
+        if (IsFrozen || _hasMultipleInheritanceContexts)
         {
             return null;
         }
 
+        if (_singletonContextOwner is { CanBeInheritanceContext: true } singleton)
+        {
+            return singleton;
+        }
+
         PruneDeadOwners();
-        DependencyObject? context = null;
         foreach (var link in _owners)
         {
-            if (!link.Owner.TryGetTarget(out var owner))
+            if (!link.Owner.TryGetTarget(out var owner) || !owner.CanBeInheritanceContext)
             {
                 continue;
             }
 
-            if (context is not null && !ReferenceEquals(context, owner))
-            {
-                return null;
-            }
-
-            context = owner;
+            return owner;
         }
 
-        return context;
+        return null;
     }
 
     /// <summary>Compacts dead context links on the mutable object's owner thread.</summary>
@@ -442,6 +496,27 @@ public abstract partial class Freezable : DependencyObject
                 _owners.RemoveAt(index);
             }
         }
+    }
+
+    /// <summary>Rejects a protected field removal without a matching mutable ownership edge.</summary>
+    /// <param name="owner">The owner withdrawing its field.</param>
+    /// <param name="property">The optional property identity.</param>
+    private void ValidateOwnerRemoval(DependencyObject owner, DependencyProperty? property)
+    {
+        if (IsFrozen)
+        {
+            return;
+        }
+
+        foreach (var link in _owners)
+        {
+            if (link.Owner.TryGetTarget(out var target) && ReferenceEquals(target, owner) && ReferenceEquals(link.Property, property))
+            {
+                return;
+            }
+        }
+
+        throw new ArgumentException("The child does not have a matching ownership context.", nameof(owner));
     }
 
     /// <summary>Releases one manually owned field edge.</summary>

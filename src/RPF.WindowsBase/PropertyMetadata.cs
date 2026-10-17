@@ -99,6 +99,9 @@ public class PropertyMetadata
         }
     }
 
+    /// <summary>Gets whether this metadata participates in the internal inherited-value pipeline.</summary>
+    internal virtual bool IsInherited => false;
+
     /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
     protected bool IsSealed { get; private set; }
 

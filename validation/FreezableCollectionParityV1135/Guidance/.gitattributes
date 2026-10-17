@@ -1,0 +1,2 @@
+# Keep canonical source and license bytes, including original whitespace.
+* -text -whitespace

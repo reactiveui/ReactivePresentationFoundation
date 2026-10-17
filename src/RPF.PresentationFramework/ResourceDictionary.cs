@@ -26,14 +26,18 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     private readonly ResourceDictionaryCollection _mergedDictionaries;
 
     /// <summary>Initializes a new instance of the <see cref="ResourceDictionary"/> class.</summary>
+    [SuppressMessage("Safety", "SST2403", Justification = "The freshly created private merged collection only stores the handler and cannot be accessed or invoke it before construction finishes.")]
     public ResourceDictionary()
     {
         _mergedDictionaries = new(_gate);
-        _mergedDictionaries.CollectionChanged += static (_, arguments) => PublishMutation(((ResourceDictionaryChangedEventArgs)arguments).Publish);
+        _mergedDictionaries.CollectionChanged += (_, arguments) => PublishMutation(((ResourceDictionaryChangedEventArgs)arguments).Publish, this, mergedChange: arguments);
     }
 
     /// <summary>Notifies resource consumers of mutations.</summary>
     internal static event EventHandler? Changed;
+
+    /// <summary>Marks affected expression caches before consumers begin synchronous refresh.</summary>
+    internal static event EventHandler? Invalidating;
 
     /// <summary>Gets merged dictionaries, with the last dictionary taking precedence.</summary>
     public Collection<ResourceDictionary> MergedDictionaries => _mergedDictionaries;
@@ -60,7 +64,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
                     publish |= _gate.RecordMutation();
                 }
 
-                PublishMutation(publish);
+                PublishMutation(publish, this);
                 return;
             }
 
@@ -71,7 +75,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
                 publish |= _gate.RecordMutation();
             }
 
-            PublishMutation(publish);
+            PublishMutation(publish, this);
         }
     }
 
@@ -139,7 +143,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
                 publish = _gate.RecordMutation();
             }
 
-            PublishMutation(publish);
+            PublishMutation(publish, this, key);
         }
     }
 
@@ -167,7 +171,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
             publish = _gate.RecordMutation();
         }
 
-        PublishMutation(publish);
+        PublishMutation(publish, this, key);
     }
 
     /// <summary>Adds a local entry.</summary>
@@ -184,7 +188,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
             publish = _gate.RecordMutation();
         }
 
-        PublishMutation(publish);
+        PublishMutation(publish, this);
     }
 
     /// <summary>Reports whether a resource resolves.</summary>
@@ -237,7 +241,10 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
             }
         }
 
-        PublishMutation(publish);
+        if (removed)
+        {
+            PublishMutation(publish, this, item.Key);
+        }
 
         return removed;
     }
@@ -268,14 +275,19 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 
     /// <summary>Delivers an accepted owner's notification outside its storage gate.</summary>
     /// <param name="publish">Whether the accepted mutation permits immediate publication.</param>
-    internal static void PublishMutation(bool publish)
+    /// <param name="dictionary">The edited scope, or null for an application scope change.</param>
+    /// <param name="key">The edited key, or null for a whole scope change.</param>
+    /// <param name="mergedChange">The affected merged dictionaries, when applicable.</param>
+    internal static void PublishMutation(bool publish, ResourceDictionary? dictionary = null, object? key = null, NotifyCollectionChangedEventArgs? mergedChange = null)
     {
+        var change = new ResourceMutationEventArgs(key, mergedChange);
+        Invalidating?.Invoke(dictionary, change);
         if (!publish)
         {
             return;
         }
 
-        Changed?.Invoke(null, EventArgs.Empty);
+        Changed?.Invoke(dictionary, change);
     }
 
     /// <summary>Marks a style mutation for resolution before the next read or layout pass.</summary>
@@ -284,6 +296,40 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <summary>Reads the current mutation generation.</summary>
     /// <returns>The generation visible across UI threads.</returns>
     internal static long GetVersion() => Interlocked.Read(ref _version);
+
+    /// <summary>Checks scope membership without materializing resource values.</summary>
+    /// <param name="dictionary">The edited dictionary.</param>
+    /// <param name="path">The current merged dictionary path.</param>
+    /// <returns>Whether the dictionary participates in this scope.</returns>
+    internal bool ContainsScope(ResourceDictionary dictionary, ref ResourceDictionaryLookupPath path)
+    {
+        if (ReferenceEquals(this, dictionary))
+        {
+            return true;
+        }
+
+        if (!path.TryEnter(this))
+        {
+            return false;
+        }
+
+        ResourceDictionary[] merged;
+        lock (_gate)
+        {
+            merged = _mergedDictionaries.GetSnapshot();
+        }
+
+        foreach (var child in merged)
+        {
+            if (child.ContainsScope(dictionary, ref path))
+            {
+                return true;
+            }
+        }
+
+        path.Exit(this);
+        return false;
+    }
 
     /// <summary>Resolves a resource and its permission for persistent consumer caching.</summary>
     /// <param name="key">The resource key.</param>

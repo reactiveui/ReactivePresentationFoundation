@@ -273,7 +273,7 @@ public partial class DependencyObject : DispatcherObject
                 return;
             }
 
-            var candidate = ResolveExpressionCandidate(property, value, template);
+            var candidate = ResolveExpressionCandidate(property, value, template, expression);
             using var phase = BeginValuePublication(property, template ? TemplateExpressionPublication : LocalExpressionPublication);
             var publication = new ValuePublication(expression, request, Source: source, Phase: phase);
             UpdateEffectiveValue(property, candidate, previous, publication, value, template);
@@ -751,7 +751,7 @@ public partial class DependencyObject : DispatcherObject
     protected bool HasValueAboveInheritance(DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property, "key");
-        return HasLayerValue(_localValues, property) || HasLayerValue(_parentTemplateTriggerValues, property) ||
+        return TryGetLocalBaseValue(property, out _) || HasLayerValue(_parentTemplateTriggerValues, property) ||
             HasLayerValue(_templateValues, property) || HasLayerValue(_styleTriggerValues, property) ||
             HasLayerValue(_templateTriggerValues, property) || HasLayerValue(_styleValues, property);
     }
@@ -849,6 +849,12 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="args">The committed property change.</param>
     protected virtual void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
     {
+        if (!args.Property.GetMetadata(GetType()).IsInherited)
+        {
+            return;
+        }
+
+        NotifyInheritanceChildren(EventArgs.Empty);
     }
 
     /// <summary>Checks an optional owner at each application callback boundary.</summary>
@@ -958,9 +964,14 @@ public partial class DependencyObject : DispatcherObject
             return false;
         }
 
+        if (expression.AllowsUnsetBase && ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return true;
+        }
+
         if (value is not null && !property.PropertyType.IsInstanceOfType(value))
         {
-            throw new ArgumentException(InvalidValueMessage, nameof(value));
+            throw new InvalidOperationException(InvalidValueMessage);
         }
 
         ValidateChildAccess(value);
@@ -1178,8 +1189,15 @@ public partial class DependencyObject : DispatcherObject
     /// <returns>The effective value.</returns>
     private object? ResolveValue(DependencyProperty property)
     {
-        return TryGetLocalBaseValue(property, out var value) ||
-            TryGetLayerValue(_parentTemplateTriggerValues, property, out value) ||
+        return TryGetLocalBaseValue(property, out var value) ? value : ResolveValueBelowLocal(property);
+    }
+
+    /// <summary>Resolves the fallback while an unresolved local expression retains its slot.</summary>
+    /// <param name="property">The requested property.</param>
+    /// <returns>The highest available lower precedence value.</returns>
+    private object? ResolveValueBelowLocal(DependencyProperty property)
+    {
+        return TryGetLayerValue(_parentTemplateTriggerValues, property, out var value) ||
             TryGetLayerValue(_templateValues, property, out value) ||
             TryGetLayerValue(_styleTriggerValues, property, out value) ||
             TryGetLayerValue(_templateTriggerValues, property, out value) ||
@@ -1407,9 +1425,24 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="property">The target identity.</param>
     /// <param name="value">The pending expression value.</param>
     /// <param name="template">Whether the expression occupies the template layer.</param>
+    /// <param name="expression">The source defining unresolved result semantics.</param>
     /// <returns>The candidate effective base value.</returns>
-    private object? ResolveExpressionCandidate(DependencyProperty property, object? value, bool template) =>
-        template && TryGetTemplateHigherValue(property, out var higher) ? higher : value;
+    private object? ResolveExpressionCandidate(DependencyProperty property, object? value, bool template, Expression expression)
+    {
+        if (template && TryGetTemplateHigherValue(property, out var higher))
+        {
+            return higher;
+        }
+
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return expression.UnsetUsesDefault
+                ? property.GetMetadata(GetType()).ResolveDefault(this, property)
+                : ResolveValueBelowLocal(property);
+        }
+
+        return value;
+    }
 
     /// <summary>Commits a still-authoritative raw expression value immediately before its effective write.</summary>
     /// <param name="property">The target identity.</param>
@@ -1467,45 +1500,6 @@ public partial class DependencyObject : DispatcherObject
         }
 
         return value;
-    }
-
-    /// <summary>Reconciles child links with the final value after reentrant callbacks.</summary>
-    /// <param name="property">The committed identity.</param>
-    /// <param name="publication">The authority retained across the callback-bearing owner getter.</param>
-    private void SynchronizeFreezableChild(DependencyProperty property, in ValuePublication publication)
-    {
-        var value = GetValue(property);
-        if (!CanPublishValue(property, publication))
-        {
-            return;
-        }
-
-        SynchronizeFreezableChild(property, value);
-    }
-
-    /// <summary>Establishes ownership before observers can mutate an already committed child.</summary>
-    /// <param name="property">The pending identity.</param>
-    /// <param name="value">The value about to become effective.</param>
-    private void SynchronizeFreezableChild(DependencyProperty property, object? value)
-    {
-        RetireAssignedFactoryDefault(property, value);
-        var current = value as Freezable;
-        var previous = _freezableChildren?.GetValueOrDefault(property);
-        if (ReferenceEquals(previous, current))
-        {
-            return;
-        }
-
-        previous?.RemoveOwner(this, property);
-        if (current?.IsFrozen != false)
-        {
-            _ = _freezableChildren?.Remove(property);
-            return;
-        }
-
-        _freezableChildren ??= [];
-        _freezableChildren[property] = current;
-        current.AddOwner(this, property);
     }
 
     /// <summary>Applies the owner's effective-value constraint.</summary>

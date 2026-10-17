@@ -17,8 +17,18 @@ public class Expression
     /// <param name="target">The owner of the expression's effective value.</param>
     internal Expression(DependencyObject target) => ExpressionTarget = target;
 
+    /// <summary>Initializes a new instance of the <see cref="Expression"/> class.</summary>
+    /// <remarks>The inert expression acquires its identity on assignment.</remarks>
+    internal Expression() => ExpressionTarget = null!;
+
     /// <summary>Gets the owner whose dispatcher controls the expression.</summary>
-    internal DependencyObject ExpressionTarget { get; }
+    internal DependencyObject ExpressionTarget { get; private set; }
+
+    /// <summary>Gets whether the expression accepts the unresolved value sentinel.</summary>
+    internal virtual bool AllowsUnsetBase => false;
+
+    /// <summary>Gets whether an unresolved local result selects metadata default instead of lower layers.</summary>
+    internal virtual bool UnsetUsesDefault => false;
 
     /// <summary>Gets whether the expression has retired its owned subscriptions.</summary>
     internal bool IsDetached { get; private set; }
@@ -31,6 +41,16 @@ public class Expression
 
     /// <summary>Gets whether a real source transfer reached its raw acceptance boundary.</summary>
     internal virtual bool HasAcceptedLocalBase => false;
+
+    /// <summary>Claims the one attachment allowed for a deferred expression.</summary>
+    /// <param name="target">The receiving owner.</param>
+    /// <param name="property">The receiving property.</param>
+    /// <returns>Whether this expression supports deferred attachment.</returns>
+    internal virtual bool TryAttachTarget(DependencyObject target, DependencyProperty property) => false;
+
+    /// <summary>Records the owner after a deferred expression has validated its attachment.</summary>
+    /// <param name="target">The receiving owner.</param>
+    internal void SetExpressionTarget(DependencyObject target) => ExpressionTarget = target;
 
     /// <summary>Checks the immutable property identity without application callbacks.</summary>
     /// <param name="property">The proposed local identity.</param>

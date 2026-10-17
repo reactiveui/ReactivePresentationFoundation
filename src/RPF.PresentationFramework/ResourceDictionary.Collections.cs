@@ -68,7 +68,10 @@ public partial class ResourceDictionary
             }
         }
 
-        PublishMutation(publish);
+        if (removed)
+        {
+            PublishMutation(publish, this, key);
+        }
 
         return removed;
     }
