@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [focus eligibility and control guide](docs/focus-eligibility-contracts.md) covers queued focus repair, detach cleanup, control defaults and TextBox insets. Its [bounded validation record](docs/validation/focus-eligibility-2026-10-17/README.md) retains 115 passing private-fixture actual-product tests, whole changed-member coverage and a verified evidence archive for the frozen actor.
+
 The [Linux popup scaling and local geometry guide](docs/wayland-popup-scaling.md) describes the bounded native geometry contract, its Linux validation, and remaining platform limits.
 
 The latest [03:13 UTC hourly producer/consumer receipt](docs/validation/hourly-regression-2026-10-17-0313/report.md) records 2,884 passing Linux .NET 10 tests and two successful samples against 1,021 pinned files, with source/input and producer/copy hash guards for the enum, CSV and official Extensions composition. Focused declaration/behavior receipts retain their separate scope.
@@ -75,6 +77,8 @@ Value and conversion guides cover [DependencyPropertyConverter qualified-name co
 [Drag event arguments](docs/drag-event-arguments.md) cover payloads and typed dispatch without full Thumb input lifecycle acceptance. [Generic routed-property event arguments](docs/routed-property-typed-dispatch.md) cover payload metadata and typed dispatch, with verified PresentationFramework ownership and PresentationCore forwarding.
 
 [Adding-new-item](docs/adding-new-item-event-args.md), [initializing-new-item](docs/initializing-new-item-event-args.md), [filter](docs/filter-event-args.md), and [collection registration event arguments](docs/collection-registering-event-args.md) document standalone payload contracts. [FilterEventHandler](docs/filter-event-handler.md), [UpdateSourceExceptionFilterCallback](docs/update-source-exception-filter-callback.md), and [GroupDescriptionSelectorCallback](docs/group-description-selector-callback.md) document standalone delegate contracts. Their scoped evidence does not establish DataGrid integration, filtering or registration pipelines, binding or grouping pipelines, or full WPF certification.
+
+[DataObject event contracts](docs/validation/dataobject-events-2026-10-17/README.md) cover payloads, delegates and nine attached-event owner members, including real UIElement and ContentElement routing. See the linked record for the corrected nullable metadata, frozen actor boundaries and pending archive seal.
 
 [DataTransferEventArgs](docs/data-transfer-event-args.md) documents the standalone routed event payload and typed dispatch; it does not establish a binding transfer engine or source/target transfer notifications.
 
