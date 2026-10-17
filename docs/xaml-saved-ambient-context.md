@@ -17,7 +17,7 @@ var ambient = (System.Xaml.IAmbientProvider)
     serviceProvider.GetService(typeof(System.Xaml.IAmbientProvider));
 var factory = (System.Xaml.IXamlObjectWriterFactory)
     serviceProvider.GetService(typeof(System.Xaml.IXamlObjectWriterFactory));
-var child = factory.GetXamlObjectWriter(factory.GetParentSettings());
+using var child = factory.GetXamlObjectWriter(factory.GetParentSettings());
 ```
 
 The composed Linux .NET 10.0.13 validation passed 25 TUnit entrypoints: 20 deferred-loading tests, three source-guided writer supplements, one frozen 200-observation writer wrapper and one saved-ambient wrapper containing multiple assertions. The frozen corpus comparison passed with 200 actual and 200 expected observations. It is not a 200-test count or a Windows oracle for the new saved-context cases. The complete changed-method coverage gate passed with 252/252 executable lines and 181/184 branches (98.3695%), without exclusions; three null-type ambient branches remain in the denominator.
