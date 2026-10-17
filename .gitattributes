@@ -110,3 +110,11 @@ docs/validation/foundation-carrier-closure-2026-10-17/** -text -whitespace
 # Preserve binding query acceptance sources and immutable receipts.
 validation/BindingInspectionParityV682/** -text -whitespace
 docs/validation/binding-inspection-2026-10-17/** -text -whitespace
+
+# Preserve collection converter acceptance inputs and receipts.
+validation/PointCollectionConverterParityV694/** -text -whitespace
+validation/Point3DCollectionConverterParityV695/** -text -whitespace
+validation/Vector3DCollectionConverterParityV701/** -text -whitespace
+docs/validation/point-collection-conversion-2026-10-17/** -text -whitespace
+docs/validation/point3d-collection-conversion-2026-10-17/** -text -whitespace
+docs/validation/vector3d-collection-conversion-2026-10-17/** -text -whitespace

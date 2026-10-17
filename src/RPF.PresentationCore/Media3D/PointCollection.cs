@@ -4,6 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides an owned, freezable collection of Point values.</summary>
+[System.ComponentModel.TypeConverter(typeof(PointCollectionConverter))]
 public sealed class PointCollection : Freezable, IList<Point>, System.Collections.IList, IFormattable
 {
     /// <summary>Stores the number of components in a parsed value.</summary>
