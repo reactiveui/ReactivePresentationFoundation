@@ -10,6 +10,8 @@
 
 ## WPF feature structure and development status
 
+The [Windows native clipboard repair record](docs/validation/windows-clipboard-repair-2026-10-17/README.md) retains 21 passing focused Rust tests and the independent changed-source coverage gate (98.6207% lines, 100% branches). Actual Windows clipboard runtime validation remains pending.
+
 RPF lets WPF application and control-library source select Microsoft WPF on Windows or an independently authored portable runtime through `RPF.Sdk`. The portable implementation combines C#, an XML XAML compiler, ReactiveUI.Primitives, CPU Skia rendering and Rust desktop adapters. **Development preview: portable WPF compatibility is incomplete.** Native Windows builds use Microsoft WPF.
 
 ### Implemented and checked within a defined scope

@@ -1,0 +1,20 @@
+
+running 15 tests
+test windows_api::tests::actual_adapter_publishes_exact_text_rtf_binary_and_byte_offset_html_without_freeing_transferred_memory ... ok
+test windows_api::tests::close_retains_optional_impersonation_and_restores_token_even_after_failure ... ok
+test windows_api::tests::each_syscall_failure_has_correct_stage_error_cleanup_and_no_false_success ... ok
+test windows_api::tests::contention_uses_real_sleep_abi_parameter_and_succeeds_on_final_attempt ... ok
+test windows_api::tests::owner_is_reused_after_transaction_and_failed_creation_is_retryable ... ok
+test windows_api::tests::real_registration_wrapper_preserves_unicode_and_reports_immediate_error ... ok
+test windows_api::tests::still_locked_storage_is_never_transferred_and_invalid_html_never_allocates ... ok
+test windows_transaction::tests::close_failure_is_reported_after_successful_publication ... ok
+test windows_transaction::tests::contention_waits_and_succeeds_even_on_last_attempt ... ok
+test windows_transaction::tests::empty_failure_stops_writes_and_closes_once_with_primary_error_preserved ... ok
+test windows_transaction::tests::each_write_failure_stops_later_formats_and_preserves_cleanup_failure ... ok
+test windows_transaction::tests::empty_packet_performs_an_owned_clear_without_registration_or_write ... ok
+test windows_transaction::tests::exhausted_contention_is_bounded_and_never_empties_or_closes ... ok
+test windows_transaction::tests::pre_open_failures_preserve_contents_and_never_close_an_unopened_clipboard ... ok
+test windows_transaction::tests::success_publishes_every_format_under_one_owned_open ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

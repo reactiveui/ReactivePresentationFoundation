@@ -77,3 +77,7 @@ docs/validation/manipulation-pivot-2026-10-17/evidence/** -text -whitespace
 validation/ManipulationPivotMetadataV427/** -text -whitespace
 validation/ManipulationPivotActualV430/** -text -whitespace
 validation/ManipulationPivotNanDiagnosisV443/** -text -whitespace
+
+# Preserve byte-exact native clipboard validation sources and raw evidence.
+docs/validation/windows-clipboard-repair-2026-10-17/evidence/** -text -whitespace
+validation/DashboardClipboardRepairV434/** -text -whitespace

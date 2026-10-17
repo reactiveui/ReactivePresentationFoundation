@@ -8,6 +8,21 @@ use std::sync::{Mutex, OnceLock};
 
 static CONTEXT: OnceLock<Mutex<ClipboardContext>> = OnceLock::new();
 
+#[cfg(any(target_os = "windows", test))]
+mod windows_transaction;
+#[cfg(any(target_os = "windows", test))]
+mod windows_api;
+#[cfg(any(target_os = "windows", test))]
+mod windows_packet;
+#[cfg(target_os = "windows")]
+mod windows_sys;
+
+#[cfg(target_os = "windows")]
+thread_local! {
+    // The window is destroyed on its creating thread, after all its transactions.
+    static WINDOWS_CLIPBOARD_OWNER: std::cell::RefCell<Option<windows_api::Owner>> = const { std::cell::RefCell::new(None) };
+}
+
 fn rich_text(context: &ClipboardContext) -> clipboard_rs::common::Result<Vec<u8>> {
     #[cfg(target_os = "macos")]
     {
@@ -106,64 +121,7 @@ fn encode(records: Vec<(String, Vec<u8>)>) -> Vec<u8> {
 
 #[cfg(target_os = "windows")]
 fn set_windows(records: &[(String, Vec<u8>)]) -> Result<(), i32> {
-    use clipboard_win::{Clipboard as WindowsClipboard, formats, options::NoClear, raw};
-
-    // Decode before replacing the clipboard, so malformed input preserves its contents.
-    let mut prepared = Vec::new();
-    for (name, bytes) in records {
-        match name.as_str() {
-            "Text" | "UnicodeText" => {
-                let text = std::str::from_utf8(bytes).map_err(|_| -1)?;
-                let unicode = text
-                    .encode_utf16()
-                    .chain(std::iter::once(0))
-                    .flat_map(u16::to_le_bytes)
-                    .collect::<Vec<_>>();
-                prepared.push((formats::CF_UNICODETEXT, unicode, false));
-            }
-            "Bitmap" => {
-                let image = RustImageData::from_bytes(bytes).map_err(|_| -1)?;
-                let png = image.to_png().map_err(|_| -1)?;
-                let bitmap = image.to_bitmap().map_err(|_| -1)?;
-                // CF_DIB contains BITMAPINFO and pixels, excluding the 14-byte
-                // BITMAPFILEHEADER used by the BMP file format.
-                let dib = bitmap.get_bytes().get(14..).ok_or(-1)?;
-                let png_format = raw::register_format("PNG").ok_or(-2)?.get();
-                let alias = raw::register_format("application/x-rpf-bitmap-encoded")
-                    .ok_or(-2)?
-                    .get();
-                prepared.push((png_format, png.get_bytes().to_vec(), false));
-                prepared.push((formats::CF_DIB, dib.to_vec(), false));
-                prepared.push((alias, bytes.clone(), false));
-            }
-            _ => {
-                let is_html = name == "HTML Format";
-                if is_html || name == "Rich Text Format" {
-                    std::str::from_utf8(bytes).map_err(|_| -1)?;
-                }
-                let format = raw::register_format(name).ok_or(-2)?.get();
-                prepared.push((format, bytes.clone(), is_html));
-            }
-        }
-    }
-
-    // Every public raw setter runs inside this one open transaction. In particular,
-    // image publication must not create a nested clipboard guard that closes it.
-    let _clipboard = WindowsClipboard::new_attempts(10).map_err(|_| -2)?;
-    raw::empty().map_err(|_| -2)?;
-    for (format, bytes, is_html) in prepared {
-        let result = if is_html {
-            raw::set_html_with(
-                format,
-                std::str::from_utf8(&bytes).map_err(|_| -1)?,
-                NoClear,
-            )
-        } else {
-            raw::set_without_clear(format, &bytes)
-        };
-        result.map_err(|_| -2)?;
-    }
-    Ok(())
+    WINDOWS_CLIPBOARD_OWNER.with(|owner| windows_packet::publish(windows_sys::API, owner, records))
 }
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_clipboard_set(data: *const u8, length: u32, copy: u32) -> i32 {

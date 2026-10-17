@@ -1,0 +1,8 @@
+native/rpf-window/src/clipboard.rs: OK
+native/rpf-window/src/clipboard/windows_api.rs: OK
+native/rpf-window/src/clipboard/windows_transaction.rs: OK
+native/rpf-window/src/clipboard/windows_packet.rs: OK
+native/rpf-window/src/clipboard/windows_sys.rs: OK
+native/rpf-window/src/clipboard/windows_api/tests.rs: OK
+native/rpf-window/Cargo.toml: OK
+native/rpf-window/Cargo.lock: OK

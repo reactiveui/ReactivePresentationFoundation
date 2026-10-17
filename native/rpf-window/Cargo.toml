@@ -13,6 +13,7 @@ test-support = []
 minifb = "=0.29.0"
 raw-window-handle = "=0.6.2"
 clipboard-rs = { version = "=0.3.5", features = ["wayland"] }
+image = { version = "=0.25.10", default-features = false, features = ["bmp"] }
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
 winit = { version = "=0.30.13", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }

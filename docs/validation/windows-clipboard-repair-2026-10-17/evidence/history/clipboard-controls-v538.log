@@ -1,0 +1,7 @@
+/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(22,26): error SST1203: Constant 'LineEntryPrefix' should appear before the non-constant fields (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1203.md)
+/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(126,39): error PSH1313: 'ReadAllText' blocks; call 'ReadAllTextAsync' and await it (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1313.md)
+/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(127,23): error PSH1313: 'ReadAllText' blocks; call 'ReadAllTextAsync' and await it (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1313.md)
+/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(128,23): error PSH1313: 'ReadAllText' blocks; call 'ReadAllTextAsync' and await it (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1313.md)
+/workspace/ReactivePresentationFoundation/validation/DashboardClipboardRepairV434/CoverageControlsV525/Controls.cs(209,9): error PSH1313: 'WriteLine' blocks; call 'WriteLineAsync' and await it (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1313.md)
+
+The build failed. Fix the build errors and run again.

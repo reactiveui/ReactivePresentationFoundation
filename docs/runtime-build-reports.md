@@ -1,5 +1,11 @@
 # Runtime build report follow-up
 
+## Windows clipboard repair follow-up — 2026-10-17
+
+The 06:32 UTC dashboard publication (`eedc44fc4206c5a09c59795917650bdb17a603e5`) reports the 17 CodeAnalysis qualifications resolved; the five earlier external Servo engine failures remain open. The historical sections below retain their original source-bound observations.
+
+The [native clipboard repair dossier](validation/windows-clipboard-repair-2026-10-17/README.md) records 21 passing focused Rust tests and an actual independent operational coverage gate: 143/145 changed logical lines (98.6207%), including two explicitly unobserved Windows forwarding/TLS lines, and 32/32 branches. It addresses the ownerless `OpenClipboard(NULL)` publication route using a thread-owned hidden window and bounded open contention retries. Linux metadata-only ABI compilation and injected-syscall tests do not establish an actual Windows link, clipboard runtime success or dashboard rerun; that verification remains HOLD.
+
 The `CP_dashboard-runtime-reports` branch contains external build/runtime observations. It is inspected through the fetched `FETCH_HEAD` without checking out or merging that branch. Fetching a named branch alone does not update its remote-tracking ref. Fixes belong on `main`. A report's tested source, publication time and environment determine what it can establish; publication after a fix does not verify that fix when the report tested older source.
 
 ## Latest CodeAnalysis qualification follow-up

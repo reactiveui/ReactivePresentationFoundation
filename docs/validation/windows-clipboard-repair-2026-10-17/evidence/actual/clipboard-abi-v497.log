@@ -1,0 +1,227 @@
+warning: constant `OPEN_RETRIES` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:3:18
+  |
+3 | pub(super) const OPEN_RETRIES: usize = 10;
+  |                  ^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `RETRY_DELAY_MS` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:4:18
+  |
+4 | pub(super) const RETRY_DELAY_MS: u64 = 10;
+  |                  ^^^^^^^^^^^^^^
+
+warning: enum `Format` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:6:17
+  |
+6 | pub(super) enum Format {
+  |                 ^^^^^^
+
+warning: struct `Representation` is never constructed
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:11:19
+   |
+11 | pub(super) struct Representation {
+   |                   ^^^^^^^^^^^^^^
+
+warning: enum `Stage` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:19:17
+   |
+19 | pub(super) enum Stage {
+   |                 ^^^^^
+
+warning: struct `Failure` is never constructed
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:29:19
+   |
+29 | pub(super) struct Failure {
+   |                   ^^^^^^^
+
+warning: associated function `new` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:37:8
+   |
+36 | impl Failure {
+   | ------------ associated function in this implementation
+37 |     fn new(stage: Stage, os_error: u32, format: Option<u32>) -> Self {
+   |        ^^^
+
+warning: trait `ClipboardApi` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:42:18
+   |
+42 | pub(super) trait ClipboardApi {
+   |                  ^^^^^^^^^^^^
+
+warning: function `publish` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_transaction.rs:52:15
+   |
+52 | pub(super) fn publish(api: &mut impl ClipboardApi, records: &[Representation]) -> Result<(), Failure> {
+   |               ^^^^^^^
+
+warning: type alias `Handle` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:5:17
+  |
+5 | pub(super) type Handle = *mut c_void;
+  |                 ^^^^^^
+
+warning: type alias `CreateWindow` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:6:6
+  |
+6 | type CreateWindow = unsafe extern "system" fn(u32, *const u16, *const u16, u32,
+  |      ^^^^^^^^^^^^
+
+warning: struct `WinApi` is never constructed
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:10:19
+   |
+10 | pub(super) struct WinApi {
+   |                   ^^^^^^
+
+warning: struct `Owner` is never constructed
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:30:19
+   |
+30 | pub(super) struct Owner {
+   |                   ^^^^^
+
+warning: struct `GlobalMemory` is never constructed
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:39:8
+   |
+39 | struct GlobalMemory {
+   |        ^^^^^^^^^^^^
+
+warning: struct `WindowsClipboard` is never constructed
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:48:19
+   |
+48 | pub(super) struct WindowsClipboard<'a> {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: associated items `new` and `result` are never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:55:12
+   |
+54 | impl<'a> WindowsClipboard<'a> {
+   | ----------------------------- associated items in this implementation
+55 |     pub fn new(owners: &'a RefCell<Option<Owner>>, api: WinApi) -> Self {
+   |            ^^^
+...
+59 |     fn result(&self, value: i32) -> Result<(), u32> {
+   |        ^^^^^^
+
+warning: function `html_envelope` is never used
+   --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:146:4
+    |
+146 | fn html_envelope(fragment: &str) -> String {
+    |    ^^^^^^^^^^^^^
+
+warning: function `publish` is never used
+   --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_api.rs:157:15
+    |
+157 | pub(super) fn publish(api: WinApi, owner: &RefCell<Option<Owner>>, records: &[Representation]) -> Result<(), Failure> {
+    |               ^^^^^^^
+
+warning: constant `API` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:34:18
+   |
+34 | pub(super) const API: WinApi = WinApi {
+   |                  ^^^
+
+warning: function `RegisterClipboardFormatW` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:6:8
+  |
+6 |     fn RegisterClipboardFormatW(name: *const u16) -> u32;
+  |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `CreateWindowExW` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:7:8
+  |
+7 |     fn CreateWindowExW(extended: u32, class: *const u16, title: *const u16, style: u32,
+  |        ^^^^^^^^^^^^^^^
+
+warning: function `DestroyWindow` is never used
+ --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:9:8
+  |
+9 |     fn DestroyWindow(window: Handle) -> i32;
+  |        ^^^^^^^^^^^^^
+
+warning: function `OpenClipboard` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:10:8
+   |
+10 |     fn OpenClipboard(window: Handle) -> i32;
+   |        ^^^^^^^^^^^^^
+
+warning: function `EmptyClipboard` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:11:8
+   |
+11 |     fn EmptyClipboard() -> i32;
+   |        ^^^^^^^^^^^^^^
+
+warning: function `SetClipboardData` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:12:8
+   |
+12 |     fn SetClipboardData(format: u32, memory: Handle) -> Handle;
+   |        ^^^^^^^^^^^^^^^^
+
+warning: function `CloseClipboard` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:13:8
+   |
+13 |     fn CloseClipboard() -> i32;
+   |        ^^^^^^^^^^^^^^
+
+warning: function `GetLastError` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:18:8
+   |
+18 |     fn GetLastError() -> u32;
+   |        ^^^^^^^^^^^^
+
+warning: function `SetLastError` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:19:8
+   |
+19 |     fn SetLastError(error: u32);
+   |        ^^^^^^^^^^^^
+
+warning: function `Sleep` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:20:8
+   |
+20 |     fn Sleep(milliseconds: u32);
+   |        ^^^^^
+
+warning: function `GlobalAlloc` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:21:8
+   |
+21 |     fn GlobalAlloc(flags: u32, bytes: usize) -> Handle;
+   |        ^^^^^^^^^^^
+
+warning: function `GlobalLock` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:22:8
+   |
+22 |     fn GlobalLock(memory: Handle) -> Handle;
+   |        ^^^^^^^^^^
+
+warning: function `GlobalUnlock` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:23:8
+   |
+23 |     fn GlobalUnlock(memory: Handle) -> i32;
+   |        ^^^^^^^^^^^^
+
+warning: function `GlobalFree` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:24:8
+   |
+24 |     fn GlobalFree(memory: Handle) -> Handle;
+   |        ^^^^^^^^^^
+
+warning: function `GetCurrentThread` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:25:8
+   |
+25 |     fn GetCurrentThread() -> Handle;
+   |        ^^^^^^^^^^^^^^^^
+
+warning: function `ImpersonateAnonymousToken` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:30:8
+   |
+30 |     fn ImpersonateAnonymousToken(thread: Handle) -> i32;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `RevertToSelf` is never used
+  --> /workspace/ReactivePresentationFoundation/native/rpf-window/src/clipboard/windows_sys.rs:31:8
+   |
+31 |     fn RevertToSelf() -> i32;
+   |        ^^^^^^^^^^^^
+
+warning: 36 warnings emitted
+
