@@ -132,3 +132,9 @@ docs/validation/template-binding-origin-2026-10-17/** -text -whitespace
 validation/ApiOwnerAdmissionV711/** -text -whitespace
 validation/ApiOwnerAdmissionV760/** -text -whitespace
 docs/validation/api-parity-baseline-2026-10-17-v771/** -text -whitespace
+
+# Preserve Windows clipboard diagnostic validators and measured evidence.
+validation/DashboardReportTriageV396/TRIAGE-V738.md -text -whitespace
+validation/DashboardReportTriageV396/V738/** -text -whitespace
+validation/DashboardClipboardRepairV738/** -text -whitespace
+docs/validation/dashboard-clipboard-diagnostics-v738/** -text -whitespace

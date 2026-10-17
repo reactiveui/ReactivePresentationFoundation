@@ -15,6 +15,10 @@ struct State {
     transferred: Vec<(u32, Vec<u8>)>,
     freed: Vec<usize>,
     destroyed: Vec<usize>,
+    sampled_opener: usize,
+    sampled_content_owner: usize,
+    missing_identity: bool,
+    missing_session: bool,
 }
 
 thread_local! {
@@ -71,6 +75,41 @@ unsafe extern "system" fn open(window: Handle) -> i32 {
     STATE.with(|state| {
         let mut state = state.borrow_mut();
         if state.busy > 0 { state.busy -= 1; state.error = 5; 0 } else { 1 }
+    })
+}
+
+unsafe extern "system" fn open_window() -> Handle {
+    event("open_window");
+    STATE.with(|state| state.borrow().sampled_opener as Handle)
+}
+
+unsafe extern "system" fn clipboard_owner() -> Handle {
+    event("clipboard_owner");
+    STATE.with(|state| state.borrow().sampled_content_owner as Handle)
+}
+
+unsafe extern "system" fn window_thread_process(window: Handle, process: *mut u32) -> u32 {
+    assert!(!window.is_null());
+    event("window_identity");
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        if state.missing_identity { state.error = 1400; return 0; }
+        unsafe { *process = 200 + window as usize as u32; }
+        100 + window as usize as u32
+    })
+}
+
+unsafe extern "system" fn current_process_id() -> u32 { event("process_id"); 242 }
+unsafe extern "system" fn current_thread_id() -> u32 { event("thread_id"); 142 }
+
+unsafe extern "system" fn process_session_id(process: u32, session: *mut u32) -> i32 {
+    assert_eq!(process, 242);
+    event("session_id");
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        if state.missing_session { state.error = 87; return 0; }
+        unsafe { *session = 3; }
+        1
     })
 }
 
@@ -143,6 +182,7 @@ unsafe extern "system" fn revert() -> i32 {
 
 const API: WinApi = WinApi {
     register, create_window, destroy_window, last_error, set_last_error, open, sleep,
+    open_window, clipboard_owner, window_thread_process, current_process_id, current_thread_id, process_session_id,
     empty, allocate, lock, unlock, free, set, close, current_thread, impersonate, revert,
 };
 
@@ -331,5 +371,69 @@ fn packet_entry_rejects_late_malformed_data_without_any_win32_call() {
         assert_eq!(windows_packet::publish(API, &owner, &input), Err(-1), "{name}");
         assert!(owner.borrow().is_none());
         STATE.with(|state| assert!(state.borrow().events.is_empty()));
+    }
+}
+
+#[test]
+fn open_diagnostic_distinguishes_caller_opener_content_owner_and_session() {
+    reset(None);
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        state.sampled_opener = 43;
+        state.sampled_content_owner = 44;
+    });
+    let owner = RefCell::new(None);
+    let mut api = WindowsClipboard::new(&owner, API);
+    api.owner().unwrap();
+    assert_eq!(api.open_failure_diagnostic(), "caller_process=242, caller_thread=142, caller_session=Ok(3), caller={hwnd=0x2a,thread=142,process=242,lookup_win32=None}, sampled_opener={hwnd=0x2b,thread=143,process=243,lookup_win32=None}, sampled_content_owner={hwnd=0x2c,thread=144,process=244,lookup_win32=None}, open_attempts=11, requested_wait_ms=100");
+    STATE.with(|state| assert_eq!(state.borrow().events, ["create", "open_window", "window_identity", "clipboard_owner", "window_identity", "window_identity", "process_id", "thread_id", "session_id"]));
+}
+
+#[test]
+fn open_diagnostic_preserves_unknown_and_failed_observations_without_inventing_owner() {
+    reset(None);
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        state.missing_identity = true;
+        state.missing_session = true;
+    });
+    let owner = RefCell::new(None);
+    let mut api = WindowsClipboard::new(&owner, API);
+    api.owner().unwrap();
+    assert_eq!(api.open_failure_diagnostic(), "caller_process=242, caller_thread=142, caller_session=Err(87), caller={hwnd=0x2a,thread=0,process=0,lookup_win32=Some(1400)}, sampled_opener={hwnd=0x0,identity=unavailable}, sampled_content_owner={hwnd=0x0,identity=unavailable}, open_attempts=11, requested_wait_ms=100");
+    STATE.with(|state| assert_eq!(state.borrow().events, ["create", "open_window", "clipboard_owner", "window_identity", "error", "process_id", "thread_id", "session_id", "error"]));
+}
+
+#[test]
+fn exhausted_open_reports_once_preserves_error_and_does_not_mutate_clipboard() {
+    reset(None);
+    STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        state.busy = 11;
+        state.missing_identity = true;
+        state.missing_session = true;
+    });
+    let owner = RefCell::new(None);
+    let failure = publish(API, &owner, &records()).unwrap_err();
+    assert_eq!((failure.stage, failure.os_error, failure.format, failure.close_error), (Stage::Open, 5, None, None));
+    STATE.with(|state| {
+        let state = state.borrow();
+        assert_eq!(state.events.iter().filter(|event| **event == "open").count(), 11);
+        assert_eq!(state.events.iter().filter(|event| **event == "sleep").count(), 10);
+        assert_eq!(state.events.iter().filter(|event| **event == "open_window").count(), 1);
+        assert_eq!(state.events.iter().filter(|event| **event == "session_id").count(), 1);
+        assert!(!state.events.iter().any(|event| ["empty", "allocate", "close", "impersonate"].contains(event)));
+        assert!(state.transferred.is_empty());
+        assert!(state.buffers.is_empty());
+    });
+}
+
+#[test]
+fn successful_or_non_open_failure_does_not_sample_open_diagnostics() {
+    for failure in [None, Some("register"), Some("create"), Some("empty"), Some("allocate"), Some("close")] {
+        reset(failure);
+        let owner = RefCell::new(None);
+        assert_eq!(publish(API, &owner, &records()).is_err(), failure.is_some());
+        STATE.with(|state| assert!(!state.borrow().events.iter().any(|event| ["open_window", "clipboard_owner", "window_identity", "process_id", "thread_id", "session_id"].contains(event))));
     }
 }

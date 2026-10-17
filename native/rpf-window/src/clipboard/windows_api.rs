@@ -1,5 +1,5 @@
 //! Actual Win32 adapter; only syscall addresses differ in deterministic tests.
-use super::windows_transaction::{self, ClipboardApi, Failure, Representation};
+use super::windows_transaction::{self, ClipboardApi, Failure, Representation, Stage};
 use std::{cell::RefCell, ffi::c_void};
 
 pub(super) type Handle = *mut c_void;
@@ -14,6 +14,12 @@ pub(super) struct WinApi {
     pub last_error: unsafe extern "system" fn() -> u32,
     pub set_last_error: unsafe extern "system" fn(u32),
     pub open: unsafe extern "system" fn(Handle) -> i32,
+    pub open_window: unsafe extern "system" fn() -> Handle,
+    pub clipboard_owner: unsafe extern "system" fn() -> Handle,
+    pub window_thread_process: unsafe extern "system" fn(Handle, *mut u32) -> u32,
+    pub current_process_id: unsafe extern "system" fn() -> u32,
+    pub current_thread_id: unsafe extern "system" fn() -> u32,
+    pub process_session_id: unsafe extern "system" fn(u32, *mut u32) -> i32,
     pub sleep: unsafe extern "system" fn(u32),
     pub empty: unsafe extern "system" fn() -> i32,
     pub allocate: unsafe extern "system" fn(u32, usize) -> Handle,
@@ -58,6 +64,29 @@ impl<'a> WindowsClipboard<'a> {
 
     fn result(&self, value: i32) -> Result<(), u32> {
         if value == 0 { Err(unsafe { (self.api.last_error)() }) } else { Ok(()) }
+    }
+
+    fn window_identity(&self, window: Handle) -> String {
+        if window.is_null() { return "{hwnd=0x0,identity=unavailable}".to_owned(); }
+        let mut process = 0;
+        let thread = unsafe { (self.api.window_thread_process)(window, &mut process) };
+        let error = if thread == 0 { Some(unsafe { (self.api.last_error)() }) } else { None };
+        format!("{{hwnd={:#x},thread={thread},process={process},lookup_win32={error:?}}}", window as usize)
+    }
+
+    fn open_failure_diagnostic(&self) -> String {
+        // These are sequential, racy observations after the final failed open.
+        // A NULL opener is inconclusive: OpenClipboard(NULL) has no window to report.
+        // Clipboard content ownership is distinct from holding the clipboard open.
+        let opener = self.window_identity(unsafe { (self.api.open_window)() });
+        let content_owner = self.window_identity(unsafe { (self.api.clipboard_owner)() });
+        let caller = self.window_identity(self.window);
+        let process = unsafe { (self.api.current_process_id)() };
+        let thread = unsafe { (self.api.current_thread_id)() };
+        let mut session = 0;
+        let session = self.result(unsafe { (self.api.process_session_id)(process, &mut session) }).map(|()| session);
+        format!("caller_process={process}, caller_thread={thread}, caller_session={session:?}, caller={caller}, sampled_opener={opener}, sampled_content_owner={content_owner}, open_attempts={}, requested_wait_ms={}",
+            windows_transaction::OPEN_RETRIES + 1, windows_transaction::OPEN_RETRIES as u64 * windows_transaction::RETRY_DELAY_MS)
     }
 }
 
@@ -155,7 +184,15 @@ fn html_envelope(fragment: &str) -> String {
 }
 
 pub(super) fn publish(api: WinApi, owner: &RefCell<Option<Owner>>, records: &[Representation]) -> Result<(), Failure> {
-    windows_transaction::publish(&mut WindowsClipboard::new(owner, api), records)
+    let mut clipboard = WindowsClipboard::new(owner, api);
+    let result = windows_transaction::publish(&mut clipboard, records);
+    if let Err(failure) = &result {
+        if failure.stage == Stage::Open {
+            // Failure already owns the original error; diagnostic calls cannot replace it.
+            eprintln!("Windows clipboard open diagnostic: {}", clipboard.open_failure_diagnostic());
+        }
+    }
+    result
 }
 
 #[cfg(test)]

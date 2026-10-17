@@ -1,9 +1,9 @@
 //! OS clipboard transport. Wire records: u32 count, repeated u32 name length,
 //! u32 payload length, UTF-8 name bytes, payload bytes (little endian).
 #[cfg(not(target_os = "windows"))]
-use clipboard_rs::ClipboardContent;
+use clipboard_rs::{ClipboardContent, RustImageData};
 use clipboard_rs::common::RustImage;
-use clipboard_rs::{Clipboard, ClipboardContext, ContentFormat, RustImageData};
+use clipboard_rs::{Clipboard, ClipboardContext, ContentFormat};
 use std::sync::{Mutex, OnceLock};
 
 static CONTEXT: OnceLock<Mutex<ClipboardContext>> = OnceLock::new();

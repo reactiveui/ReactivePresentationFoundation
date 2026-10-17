@@ -8,6 +8,9 @@ unsafe extern "system" {
         x: i32, y: i32, width: i32, height: i32, parent: Handle, menu: Handle, instance: Handle, parameter: Handle) -> Handle;
     fn DestroyWindow(window: Handle) -> i32;
     fn OpenClipboard(window: Handle) -> i32;
+    fn GetOpenClipboardWindow() -> Handle;
+    fn GetClipboardOwner() -> Handle;
+    fn GetWindowThreadProcessId(window: Handle, process: *mut u32) -> u32;
     fn EmptyClipboard() -> i32;
     fn SetClipboardData(format: u32, memory: Handle) -> Handle;
     fn CloseClipboard() -> i32;
@@ -23,6 +26,9 @@ unsafe extern "system" {
     fn GlobalUnlock(memory: Handle) -> i32;
     fn GlobalFree(memory: Handle) -> Handle;
     fn GetCurrentThread() -> Handle;
+    fn GetCurrentProcessId() -> u32;
+    fn GetCurrentThreadId() -> u32;
+    fn ProcessIdToSessionId(process: u32, session: *mut u32) -> i32;
 }
 
 #[link(name = "advapi32")]
@@ -38,6 +44,12 @@ pub(super) const API: WinApi = WinApi {
     last_error: GetLastError,
     set_last_error: SetLastError,
     open: OpenClipboard,
+    open_window: GetOpenClipboardWindow,
+    clipboard_owner: GetClipboardOwner,
+    window_thread_process: GetWindowThreadProcessId,
+    current_process_id: GetCurrentProcessId,
+    current_thread_id: GetCurrentThreadId,
+    process_session_id: ProcessIdToSessionId,
     sleep: Sleep,
     empty: EmptyClipboard,
     allocate: GlobalAlloc,

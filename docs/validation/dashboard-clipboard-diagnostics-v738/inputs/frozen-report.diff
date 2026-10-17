@@ -1,0 +1,87 @@
+diff --git a/docs/runtime-issues/LiveTestingErrors.md b/docs/runtime-issues/LiveTestingErrors.md
+index 013ccd5c..4006caa8 100644
+--- a/docs/runtime-issues/LiveTestingErrors.md
++++ b/docs/runtime-issues/LiveTestingErrors.md
+@@ -1,14 +1,14 @@
+ # Live Testing Errors
+ 
+-## Current failure: Windows dashboard clipboard probe returns native status -2
++## Current failure: Windows cannot open the clipboard during the dashboard probe
+ 
+-Status: **Open in `ef8d0b2834274ffc803d6ec18431f83b57215162`.**
++Status: **Open in `84451752a54e4bfb20880ff6a7bcc7647414b374`.**
+ 
+ - Date: 2026-10-17
+ - Repository: `https://github.com/ChrisPulman/ReactivePresentationFoundation.git`
+-- Frozen source: `ef8d0b2834274ffc803d6ec18431f83b57215162`
+-- Windows run ID: `upstream-20261017-ef8d0b28-win`
+-- Linux run ID: `upstream-20261017-ef8d0b28-linux`
++- Frozen source: `84451752a54e4bfb20880ff6a7bcc7647414b374`
++- Windows run ID: `upstream-20261017-84451752-win`
++- Linux run ID: `upstream-20261017-84451752-linux`
+ 
+ ### Expected behavior
+ 
+@@ -16,31 +16,38 @@ The published OperationsDashboard should complete the existing TUnit runtime pro
+ 
+ ### Actual behavior
+ 
+-Native assets, the first-party Servo adapter, full Release solution, fresh SDK pack, and dashboard publish passed on both hosts. The Linux dashboard TUnit probe passed. On Windows, the same probe failed when `RichTextBox.Copy()` returned native clipboard status `-2` through `DashboardRichTextProbe.cs:63`.
++Native assets, the first-party Servo adapter, full Release solution, fresh SDK pack, and dashboard publish passed on both hosts. The Linux dashboard TUnit probe passed. On Windows, `RichTextBox.Copy()` failed because the native backend could not open the operating-system clipboard:
+ 
+-The Windows runtime report contains the clipboard exception instead of the expected checklist. The native status currently does not identify whether opening the clipboard, registering a format, an empty selection, or writing clipboard data failed.
++```text
++Windows clipboard publication failed: stage=Open, win32=5, format=None, close_win32=None
++System.InvalidOperationException: The operating system clipboard operation failed with native status -6.
++```
++
++The stack reaches `DashboardRichTextProbe.cs:63` through `RichTextBox.Copy()`. This is a more precise reproduction of the earlier native status `-2`: the recorded Win32 status is 5 (`ERROR_ACCESS_DENIED`), no clipboard format was selected, and no close-stage error was recorded. The evidence does not establish which process or clipboard state caused access to be denied.
+ 
+ | Phase | Windows | Linux |
+ |---|---:|---:|
+-| Native helper | Passed, 478.333 s | Passed, 40 s |
+-| Servo adapter helper | Passed, 75.404 s | Passed, 4 s |
+-| Full Release solution | Passed, 1,623.514 s | Passed, 1,778 s |
++| Native helper | Passed, 449.986 s; 2 Rust warnings | Passed, 120 s; 0 warnings |
++| Servo adapter helper | Passed, 42.910 s | Passed, 6 s |
++| Full Release solution | Passed, 2,244.447 s | Passed, 2,263 s |
+ | Solution diagnostics | 0 warnings, 0 errors | 0 warnings, 0 errors |
+-| Fresh SDK pack | Passed, 183.471 s | Passed, 209 s |
+-| Fresh packages | 20, version `.520` | 20, version `.520` |
+-| Dashboard publish | Passed, 18.488 s | Passed, 14 s |
++| Fresh SDK pack | Passed, 317.981 s | Passed, 274 s |
++| Fresh packages | 21, version `.535` | 21, version `.535` |
++| Dashboard publish | Passed, 24.673 s | Passed, 24 s |
+ | Dashboard TUnit probe | 0 passed, 1 failed, 0 skipped | 1 passed, 0 failed, 0 skipped |
+ | Dashboard runtime | Clipboard exception | Passed, 55 report lines |
+ 
+-All packages recorded the exact frozen commit. Each run restored first-party packages from its fresh local feed, and consumed package hashes matched the newly packed archives. Packaged native binaries matched the validated build manifests.
++All packages recorded the exact frozen commit. Each run restored first-party packages from its fresh local feed, and consumed package hashes matched the newly packed archives. Packaged and published native binaries matched the validated build manifests. Linux `ldd` checks found no missing native dependencies.
++
++Mtpunittestmcp measured 29.28% line and 22.32% branch coverage for the failed Windows smoke test, including 36.00% line coverage for `OperationsDashboard.App`. The passing Linux smoke test measured 30.51% line and 23.94% branch coverage. These figures cover the single dashboard scenario rather than the full solution test suite.
+ 
+-Mtpunittestmcp measured 29.32% line and 22.32% branch coverage for the failed Windows smoke test. The passing Linux smoke test measured 30.55% line and 23.94% branch coverage, with 37.51% line coverage for `OperationsDashboard.App`. These figures cover the single dashboard scenario rather than the full solution test suite.
++The Windows native build also emitted `unused import: RustImageData` at `native/rpf-window/src/clipboard.rs:6:64`, once for the production library and once for test support. The only use is inside the non-Windows branch of clipboard publication. The warning was retained and no source edit or suppression was applied. Linux emitted no compiler, analyzer, or Rust warnings.
+ 
+-Linux Xvfb retained 34 nonfatal missing-keysym warnings, comprising 17 identities repeated twice, plus `/tmp/.X11-unix` mode and listener diagnostics. These infrastructure messages did not prevent the Linux application probe from passing.
++Linux Xvfb retained 34 nonfatal missing-keysym warnings, comprising 17 identities repeated twice. Its Xvfb log is byte-identical to the preceding passing Linux run, and these infrastructure messages did not prevent the application probe from passing.
+ 
+ ### Reproduction
+ 
+-Publish the dashboard from fresh `RPF.Sdk` packages for `net10.0`, `win-x64`, `RPFBackend=Portable`, and the repository's `DashboardApplicationProbe.cs`. Then run the filtered TUnit test:
++Build the host native assets and fresh SDK packages, then publish the dashboard for `net10.0`, `win-x64`, `RPFBackend=Portable`, with `RPFApplicationProbeSource` set to `scripts/DashboardApplicationProbe.cs`. Run the filtered TUnit test:
+ 
+ ```text
+ dotnet run --project tests/RPF.App.Smoke.Tests -c Release -f net10.0 -- --treenode-filter /*/*/DashboardApplicationTests/* --minimum-expected-tests 1 --coverage --coverage-output-format cobertura --report-trx
+@@ -50,9 +57,9 @@ Set `RPF_DASHBOARD_APP` to the published dashboard DLL and `RPF_SMOKE_OUTPUT` to
+ 
+ ### Required correction and evidence limits
+ 
+-Diagnose the clipboard operation represented by native status `-2` and make Windows rich-text clipboard handling deterministic. Preserve the TUnit assertion and rerun the same frozen-source workflow after the correction.
++Determine why the Windows clipboard open call returns Win32 status 5 and make rich-text clipboard handling deterministic. Preserve the TUnit assertion and rerun the same frozen-source workflow after the correction. Separately, condition the `RustImageData` import for its non-Windows use so the Windows native build is warning-free.
+ 
+-The Windows application exited with code 0 within the 30-second bound before report validation failed, but normal successful checklist shutdown is not established because the exception replaced the expected report. Physical input, physical audio, hardware GPU behavior, independent desktop visual inspection, and an external Servo engine remain unverified. Both checkouts remained clean, monitor locks were released, and no run-owned processes remained.
++The Windows application exited with code 0 within the 30-second bound before report validation failed, but normal successful checklist behavior is not established because the exception replaced the expected report. Physical input, physical audio, hardware GPU behavior, independent desktop visual inspection, the external Servo engine, and the full solution test suite remain unverified. Both checkouts remained clean, monitor locks were released, and no run-owned processes remained.
+ 
+ ## Resolved compilation failure: CodeAnalysis attributes bind to System.Windows.Diagnostics
+ 
