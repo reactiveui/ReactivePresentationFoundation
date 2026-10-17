@@ -1,0 +1,114 @@
+{
+  "scope": "Public XML and PE name/flag/parameter signatures; raw type owners separately reported (existing WindowsBase to RPF.WindowsBase facade split); no Microsoft method bodies or native execution",
+  "passed": true,
+  "inputs": [
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+    },
+    {
+      "path": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "f4d82a9316c45cc65826a1535df569a07d1f076289e6f3ddb464fa2c41227732"
+    },
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.xml",
+      "sha256": "7ede0d79a113e963c9e611b2b9a1167dc4681eace7ac05e55831cab0e2625246"
+    }
+  ],
+  "rawTypeOwners": [
+    {
+      "assembly": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "methods": [
+        {
+          "Name": "GetBinding",
+          "returns": {
+            "FullName": "System.Windows.Data.Binding",
+            "owner": "PresentationFramework"
+          },
+          "parameters": [
+            {
+              "FullName": "System.Windows.DependencyObject",
+              "owner": "WindowsBase"
+            },
+            {
+              "FullName": "System.Windows.DependencyProperty",
+              "owner": "WindowsBase"
+            }
+          ]
+        },
+        {
+          "Name": "IsDataBound",
+          "returns": {
+            "FullName": "System.Boolean",
+            "owner": "System.Runtime"
+          },
+          "parameters": [
+            {
+              "FullName": "System.Windows.DependencyObject",
+              "owner": "WindowsBase"
+            },
+            {
+              "FullName": "System.Windows.DependencyProperty",
+              "owner": "WindowsBase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "assembly": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "methods": [
+        {
+          "Name": "GetBinding",
+          "returns": {
+            "FullName": "System.Windows.Data.Binding",
+            "owner": "PresentationFramework"
+          },
+          "parameters": [
+            {
+              "FullName": "System.Windows.DependencyObject",
+              "owner": "RPF.WindowsBase"
+            },
+            {
+              "FullName": "System.Windows.DependencyProperty",
+              "owner": "RPF.WindowsBase"
+            }
+          ]
+        },
+        {
+          "Name": "IsDataBound",
+          "returns": {
+            "FullName": "System.Boolean",
+            "owner": "System.Runtime"
+          },
+          "parameters": [
+            {
+              "FullName": "System.Windows.DependencyObject",
+              "owner": "RPF.WindowsBase"
+            },
+            {
+              "FullName": "System.Windows.DependencyProperty",
+              "owner": "RPF.WindowsBase"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "name": "GetBinding",
+      "member": "M:System.Windows.Data.BindingOperations.GetBinding(System.Windows.DependencyObject,System.Windows.DependencyProperty)",
+      "expected": "{\u0022FullName\u0022:\u0022System.Windows.Data.BindingOperations\u0022,\u0022typeFlags\u0022:\u0022Public, Abstract, Sealed, BeforeFieldInit\u0022,\u0022Name\u0022:\u0022GetBinding\u0022,\u0022flags\u0022:\u0022Public, Static, HideBySig\u0022,\u0022callingConvention\u0022:\u0022Standard\u0022,\u0022implementation\u0022:\u0022IL\u0022,\u0022returns\u0022:\u0022System.Windows.Data.Binding\u0022,\u0022parameters\u0022:[{\u0022Name\u0022:\u0022target\u0022,\u0022Position\u0022:0,\u0022type\u0022:\u0022System.Windows.DependencyObject\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false},{\u0022Name\u0022:\u0022dp\u0022,\u0022Position\u0022:1,\u0022type\u0022:\u0022System.Windows.DependencyProperty\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false}]}",
+      "actual": "{\u0022FullName\u0022:\u0022System.Windows.Data.BindingOperations\u0022,\u0022typeFlags\u0022:\u0022Public, Abstract, Sealed, BeforeFieldInit\u0022,\u0022Name\u0022:\u0022GetBinding\u0022,\u0022flags\u0022:\u0022Public, Static, HideBySig\u0022,\u0022callingConvention\u0022:\u0022Standard\u0022,\u0022implementation\u0022:\u0022IL\u0022,\u0022returns\u0022:\u0022System.Windows.Data.Binding\u0022,\u0022parameters\u0022:[{\u0022Name\u0022:\u0022target\u0022,\u0022Position\u0022:0,\u0022type\u0022:\u0022System.Windows.DependencyObject\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false},{\u0022Name\u0022:\u0022dp\u0022,\u0022Position\u0022:1,\u0022type\u0022:\u0022System.Windows.DependencyProperty\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false}]}",
+      "equal": true
+    },
+    {
+      "name": "IsDataBound",
+      "member": "M:System.Windows.Data.BindingOperations.IsDataBound(System.Windows.DependencyObject,System.Windows.DependencyProperty)",
+      "expected": "{\u0022FullName\u0022:\u0022System.Windows.Data.BindingOperations\u0022,\u0022typeFlags\u0022:\u0022Public, Abstract, Sealed, BeforeFieldInit\u0022,\u0022Name\u0022:\u0022IsDataBound\u0022,\u0022flags\u0022:\u0022Public, Static, HideBySig\u0022,\u0022callingConvention\u0022:\u0022Standard\u0022,\u0022implementation\u0022:\u0022IL\u0022,\u0022returns\u0022:\u0022System.Boolean\u0022,\u0022parameters\u0022:[{\u0022Name\u0022:\u0022target\u0022,\u0022Position\u0022:0,\u0022type\u0022:\u0022System.Windows.DependencyObject\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false},{\u0022Name\u0022:\u0022dp\u0022,\u0022Position\u0022:1,\u0022type\u0022:\u0022System.Windows.DependencyProperty\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false}]}",
+      "actual": "{\u0022FullName\u0022:\u0022System.Windows.Data.BindingOperations\u0022,\u0022typeFlags\u0022:\u0022Public, Abstract, Sealed, BeforeFieldInit\u0022,\u0022Name\u0022:\u0022IsDataBound\u0022,\u0022flags\u0022:\u0022Public, Static, HideBySig\u0022,\u0022callingConvention\u0022:\u0022Standard\u0022,\u0022implementation\u0022:\u0022IL\u0022,\u0022returns\u0022:\u0022System.Boolean\u0022,\u0022parameters\u0022:[{\u0022Name\u0022:\u0022target\u0022,\u0022Position\u0022:0,\u0022type\u0022:\u0022System.Windows.DependencyObject\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false},{\u0022Name\u0022:\u0022dp\u0022,\u0022Position\u0022:1,\u0022type\u0022:\u0022System.Windows.DependencyProperty\u0022,\u0022flags\u0022:\u0022None\u0022,\u0022IsOptional\u0022:false,\u0022HasDefaultValue\u0022:false}]}",
+      "equal": true
+    }
+  ]
+}

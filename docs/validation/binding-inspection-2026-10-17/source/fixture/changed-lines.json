@@ -1,0 +1,10 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.PresentationFramework/BindingOperations.cs",
+      "ranges": [
+        { "start": 81, "end": 101 }
+      ]
+    }
+  ]
+}

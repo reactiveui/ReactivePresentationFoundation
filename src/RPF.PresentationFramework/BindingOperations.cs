@@ -78,6 +78,28 @@ public static class BindingOperations
     /// <returns>The installed definition, if present.</returns>
     public static BindingBase? GetBindingBase(DependencyObject target, DependencyProperty dp) => GetBindingExpressionBase(target, dp)?.ParentBindingBase;
 
+    /// <summary>Gets the single-source definition retained by an installed expression.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed single-source definition, if present.</returns>
+    public static Binding? GetBinding(DependencyObject target, DependencyProperty dp)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(dp);
+        return GetBindingBase(target, dp) as Binding;
+    }
+
+    /// <summary>Determines whether a dependency property has an installed binding.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>Whether an installed binding definition is present.</returns>
+    public static bool IsDataBound(DependencyObject target, DependencyProperty dp)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(dp);
+        return GetBindingBase(target, dp) is not null;
+    }
+
     /// <summary>Resolves the source-context owner supported by this binding engine.</summary>
     /// <param name="target">The target object.</param>
     /// <returns>The target element.</returns>

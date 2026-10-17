@@ -106,3 +106,7 @@ validation/FoundationActualCarrierClosureV629/** -text -whitespace
 validation/FoundationExternalRoutesV425/** -text -whitespace
 validation/FoundationDependencyClosureAnalysisV617/** -text -whitespace
 docs/validation/foundation-carrier-closure-2026-10-17/** -text -whitespace
+
+# Preserve binding query acceptance sources and immutable receipts.
+validation/BindingInspectionParityV682/** -text -whitespace
+docs/validation/binding-inspection-2026-10-17/** -text -whitespace
