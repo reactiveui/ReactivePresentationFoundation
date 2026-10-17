@@ -162,3 +162,7 @@ validation/LocalWindowsCaptureV810/** -text -whitespace
 # Preserve Point3D converter validation and compact evidence.
 validation/Point3DConverterParityV803/** -text -whitespace
 docs/validation/point3d-conversion-2026-10-17/** -text -whitespace
+
+# Preserve Quaternion converter validation and compact evidence.
+validation/QuaternionConverterParityV804/** -text -whitespace
+docs/validation/quaternion-conversion-2026-10-17/** -text -whitespace
