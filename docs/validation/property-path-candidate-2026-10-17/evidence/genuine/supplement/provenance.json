@@ -1,0 +1,51 @@
+{
+  "status": "DRAFT READY; root owns actual integration, product/harness compilation, actual replay and measured coverage",
+  "scope": "Eight public typed source-guided PropertyPathConverter conversion cases. No framework private reflection, implementation-body inspection, product edits or actual product tests.",
+  "canonicalCompilation": {
+    "referenceVersion": "10.0.13",
+    "responseFile": "callers/canonical.rsp",
+    "inputHashes": "records/compiler-inputs.sha256",
+    "assembly": "PropertyPathSupplementV201.Canonical",
+    "callerSha256": "94ad35e5729818057bb3255ac03b0a472e30d1c99bd0e1f50a9271d7afca6fd5",
+    "callerMvid": "2a4f504a-d579-45a8-920e-50cd4c9f2bf6",
+    "pdbSha256": "306e5311fbb1b451508f9c034c4dcaf17eaf5ddca7846fbe057b5a76efc94e90",
+    "note": "Exact canonical Desktop plus NETCore references; NETCore WindowsBase stub excluded. Product references absent. Original callers unchanged. Complete public metadata/member references and portable PDB checksums retained in frozen-caller-metadata.json."
+  },
+  "genuineRuntime": {
+    "version": "10.0.12",
+    "publicAttempts": 8,
+    "observedPasses": 0,
+    "platformBlocked": 8,
+    "failure": "Dispatcher type initialization requires missing user32.dll before tested operation",
+    "record": "records/genuine-public-attempts.json",
+    "note": "Full exception chains, caller identity and prebound/loaded genuine DLL SHA/MVID are retained. Blocked assertions are not genuine runtime matches."
+  },
+  "bclReachability": {
+    "record": "records/bcl-fixture-reachability.json",
+    "scope": "Public ordinary reflection on validation fixture types only. Both ambiguous hiding shapes observed. No PropertyPath or actual product call."
+  },
+  "publicSourceGuidance": {
+    "version": "dotnet/wpf v10.0.0",
+    "authoritativeRetainedProvenance": "../PropertyPathConverterParity/records/source-guidance-provenance.json",
+    "files": [
+      {
+        "retained": "../PropertyPathConverterParity/source-guidance/PropertyPath.cs",
+        "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/PropertyPath.cs",
+        "sha256": "0235a773c06c569cfbfd1043da296ac071c13b6d2b8f45ee0d49dcdf5e580edf",
+        "guidanceSpans": "ResolvePathParts 502-541 sets throwOnError=(typeDescriptorContext!=null); ResolvePropertyName 546-649; GetPropertyHelper 651-699; ResolveIndexerParams 702-783"
+      },
+      {
+        "retained": "../PropertyPathConverterParity/source-guidance/PropertyPathConverter.cs",
+        "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/PropertyPathConverter.cs",
+        "sha256": "bc2dd5f71e007916dd77b54a64486efc59a73a78d78174a8ffe32595f2d8a597"
+      },
+      {
+        "retained": "../PropertyPathConverterParity/source-guidance/LICENSE.TXT",
+        "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT",
+        "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b"
+      }
+    ],
+    "attribution": "The .NET Foundation licenses its contributions under the MIT license.",
+    "note": "Public source guidance, canonical reference declarations and genuine runtime attempts have distinct versions and evidence scopes."
+  }
+}

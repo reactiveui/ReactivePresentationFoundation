@@ -1,0 +1,32 @@
+{
+  "scope": "Public MIT WPF v10.0.0 source guidance for bounded converter conversion/normalization. Canonical metadata separately pinned at 10.0.13; genuine public execution attempted at 10.0.12. No blocked row is a runtime match.",
+  "files": [
+    {
+      "file": "source-guidance/PropertyPath.cs",
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/PropertyPath.cs",
+      "sha256": "0235a773c06c569cfbfd1043da296ac071c13b6d2b8f45ee0d49dcdf5e580edf"
+    },
+    {
+      "file": "source-guidance/PathParser.cs",
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/Data/PathParser.cs",
+      "sha256": "f25a85d782b9d65ff93cfde66d5857e867cd93fee895c1bad4ed7304e731d4e8"
+    },
+    {
+      "file": "source-guidance/Strings.resx",
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/Resources/Strings.resx",
+      "sha256": "c4c336cc79ffab8abcb97d37b2b19cf0f187662e09a87a5997f5263b20578e40"
+    },
+    {
+      "file": "source-guidance/LICENSE.TXT",
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/LICENSE.TXT",
+      "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b"
+    },
+    {
+      "file": "source-guidance/PropertyPathConverter.cs",
+      "url": "https://raw.githubusercontent.com/dotnet/wpf/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/PropertyPathConverter.cs",
+      "sha256": "bc2dd5f71e007916dd77b54a64486efc59a73a78d78174a8ffe32595f2d8a597"
+    }
+  ],
+  "attribution": "The .NET Foundation licenses this file to you under the MIT license.",
+  "note": "Source v10.0.0 is guidance, canonical declarations are independently pinned WindowsDesktop reference10.0.13; genuine attempted execution is Desktop10.0.12."
+}

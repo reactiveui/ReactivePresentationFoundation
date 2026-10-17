@@ -1,0 +1,6 @@
+{
+  "mode": "--compare-legacy-constructor",
+  "result": "PASS",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": []
+}
