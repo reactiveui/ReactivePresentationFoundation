@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
+
 namespace RPF.App.Smoke.Tests;
 
 /// <summary>Runs the packaged SDK fixture in a separate process with its normal main thread.</summary>
@@ -13,6 +15,7 @@ public sealed class WpfApplicationTests
     public async Task PackagedApplicationRendersAndUpdatesBinding(CancellationToken cancellationToken)
     {
         const int shutdownTimeoutSeconds = 30;
+        const int expectedExitCode = 17;
         var app = Environment.GetEnvironmentVariable("RPF_SMOKE_APP")
             ?? throw new InvalidOperationException("Build the SDK fixture using dotnet run tools/Build.cs -- smoke first.");
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT")
@@ -31,6 +34,7 @@ public sealed class WpfApplicationTests
         };
         process.StartInfo.ArgumentList.Add(app);
         process.StartInfo.Environment["RPF_SMOKE_REPORT"] = output;
+        process.StartInfo.Environment["RPF_SMOKE_EXIT_CODE"] = expectedExitCode.ToString(CultureInfo.InvariantCulture);
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var stderr = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -50,7 +54,7 @@ public sealed class WpfApplicationTests
         }
 
         var diagnostics = await stdout + await stderr;
-        await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
+        await Assert.That(process.ExitCode).IsEqualTo(expectedExitCode).Because(diagnostics);
         await Assert.That(File.Exists(output)).IsTrue().Because(diagnostics);
         var report = await File.ReadAllTextAsync(output, cancellationToken);
         await Assert.That(report).Contains("before=Clicks: 0");

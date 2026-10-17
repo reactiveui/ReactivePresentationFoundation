@@ -90,7 +90,8 @@ internal static class RPFBootstrap
     /// <summary>Runs a real generated application and preserves its first error through all mandatory cleanup paths.</summary>
     /// <param name="create">The actual generated application constructor.</param>
     /// <param name="initialize">The actual generated markup initializer.</param>
-    internal static void Run(global::System.Func<global::System.Windows.Application> create, global::System.Action<global::System.Windows.Application> initialize)
+    /// <returns>The application shutdown exit code.</returns>
+    internal static int Run(global::System.Func<global::System.Windows.Application> create, global::System.Action<global::System.Windows.Application> initialize)
     {
         var dispatcher = global::System.Windows.Threading.Dispatcher.CurrentDispatcher;
         if (global::System.Threading.Interlocked.CompareExchange(ref _running, 1, 0) != 0)
@@ -100,6 +101,7 @@ internal static class RPFBootstrap
 
         global::RPF.Presentation.ApplicationConstruction? construction = null;
         global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        var exitCode = 0;
         try
         {
             construction = global::RPF.Presentation.PresentationRuntime.BeginApplicationConstruction();
@@ -107,7 +109,7 @@ internal static class RPFBootstrap
             var application = construction.Create(create);
             global::RPF.Presentation.PresentationRuntime.ActivateApplication(application);
             initialize(application);
-            application.Run();
+            exitCode = application.Run();
         }
         catch (global::System.Exception exception)
         {
@@ -129,6 +131,7 @@ internal static class RPFBootstrap
         }
 
         failure?.Throw();
+        return exitCode;
     }
 
     /// <summary>Starts owner-safe retirement at dispatcher shutdown without joining native work.</summary>

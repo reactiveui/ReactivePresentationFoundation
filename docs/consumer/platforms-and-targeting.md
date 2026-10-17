@@ -21,6 +21,8 @@ Set `-p:RPFBackend=Portable` to use RPF on Windows or `-p:RPFBackend=WindowsWpf`
 
 Portable WPF builds define the `RPF_PORTABLE` C# compilation symbol after backend selection. Use it only for implementation that must call portable-specific extension APIs; keep ordinary WPF application and control code shared. Native `WindowsWpf` builds do not define the symbol, including design-time builds that deliberately use Microsoft's WPF designer.
 
+The generated portable process entry point returns the code requested through `Application.Shutdown(exitCode)`, after mandatory provider and dispatcher cleanup. This matches native WPF process behavior and lets launchers, scripts and test runners distinguish a successful close from an application-reported failure.
+
 | Deployment target | RID | Usual UI backend |
 | --- | --- | --- |
 | Windows x64 / Arm64 | `win-x64` / `win-arm64` | Microsoft WPF; Portable is optional |

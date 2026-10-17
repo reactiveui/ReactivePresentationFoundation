@@ -68,7 +68,15 @@ internal static class WindowsWpfSmokeProbe
         }
         finally
         {
-            window.Close();
+            var exitCode = global::System.Environment.GetEnvironmentVariable("RPF_SMOKE_EXIT_CODE");
+            if (global::System.Int32.TryParse(exitCode, global::System.Globalization.NumberStyles.Integer, global::System.Globalization.CultureInfo.InvariantCulture, out var code))
+            {
+                global::System.Windows.Application.Current.Shutdown(code);
+            }
+            else
+            {
+                window.Close();
+            }
         }
     }
 
