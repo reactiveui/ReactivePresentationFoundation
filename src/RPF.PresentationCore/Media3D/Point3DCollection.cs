@@ -4,6 +4,7 @@
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Provides an owned, freezable collection of Point3D values.</summary>
+[System.ComponentModel.TypeConverter(typeof(Point3DCollectionConverter))]
 public sealed class Point3DCollection : Freezable, IList<Point3D>, System.Collections.IList, IFormattable
 {
     /// <summary>Stores the number of components in a parsed value.</summary>
