@@ -155,3 +155,6 @@ docs/validation/double-collection-2026-10-17/** -text -whitespace
 # Preserve VectorCollection validation and complete frozen evidence.
 validation/VectorCollectionParityV779/** -text -whitespace
 docs/validation/vector-collection-2026-10-17/** -text -whitespace
+
+# Preserve the local C# genuine Windows capture runner and readiness records.
+validation/LocalWindowsCaptureV810/** -text -whitespace

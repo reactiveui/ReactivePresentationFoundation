@@ -1,4 +1,5 @@
 name: Genuine Windows WPF capture
+# Local capture without Actions credits: validation/LocalWindowsCaptureV810/README.md
 on:
   workflow_dispatch:
 permissions:

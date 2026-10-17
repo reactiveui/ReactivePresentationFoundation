@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/LocalWindowsCaptureV810/LocalWindowsCapture.csproj (in 183 ms).
+  LocalWindowsCapture -> /tmp/local-windows-v817/bin/LocalWindowsCapture/release/LocalWindowsCapture.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.70
