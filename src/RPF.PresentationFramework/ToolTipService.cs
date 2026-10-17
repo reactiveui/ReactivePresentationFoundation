@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#nullable disable annotations
+
 namespace System.Windows.Controls;
 
 /// <summary>Schedules explanatory desktop surfaces from host pointer input on the owning dispatcher.</summary>
@@ -120,7 +122,7 @@ public static partial class ToolTipService
     /// <summary>Gets the explanatory content.</summary>
     /// <param name="element">The explanatory content's target.</param>
     /// <returns>The attached property value.</returns>
-    public static object? GetToolTip(DependencyObject element)
+    public static object GetToolTip(DependencyObject element)
     {
         ArgumentNullException.ThrowIfNull(element);
         return element.GetValue(ToolTipProperty);
@@ -129,7 +131,7 @@ public static partial class ToolTipService
     /// <summary>Sets the explanatory content.</summary>
     /// <param name="element">The explanatory content's target.</param>
     /// <param name="value">The attached property value.</param>
-    public static void SetToolTip(DependencyObject element, object? value)
+    public static void SetToolTip(DependencyObject element, object value)
     {
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(ToolTipProperty, value);
@@ -246,16 +248,16 @@ public static partial class ToolTipService
     /// <summary>Gets the optional placement reference.</summary>
     /// <param name="element">The explanatory content's target.</param>
     /// <returns>The attached property value.</returns>
-    public static UIElement? GetPlacementTarget(DependencyObject element)
+    public static UIElement GetPlacementTarget(DependencyObject element)
     {
         ArgumentNullException.ThrowIfNull(element);
-        return (UIElement?)element.GetValue(PlacementTargetProperty);
+        return (UIElement)element.GetValue(PlacementTargetProperty);
     }
 
     /// <summary>Sets the optional placement reference.</summary>
     /// <param name="element">The explanatory content's target.</param>
     /// <param name="value">The attached property value.</param>
-    public static void SetPlacementTarget(DependencyObject element, UIElement? value)
+    public static void SetPlacementTarget(DependencyObject element, UIElement value)
     {
         ArgumentNullException.ThrowIfNull(element);
         element.SetValue(PlacementTargetProperty, value);
