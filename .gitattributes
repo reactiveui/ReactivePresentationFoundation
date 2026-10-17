@@ -46,3 +46,9 @@ docs/validation/clipboard-native-retirement-2026-10-17/evidence/source/Program.c
 # Preserve the reviewed metadata-only repair patch context.
 validation/Int32CollectionMetadataRepairV339/metadata-repair.patch -text -whitespace
 docs/validation/int32-collection-metadata-repair-2026-10-17/sources/metadata-repair.patch -text -whitespace
+
+# Preserve licensed text-buffer guidance and reference/source-pinned helper snapshots.
+validation/TextBufferParityV341/Guidance/** -text -whitespace
+validation/TextBufferMetadataV340/records/*.txt -text -whitespace
+docs/validation/text-buffer-contracts-2026-10-17/inputs/guidance/** -text -whitespace
+validation/TextBufferMetadataV340/records/*.json -text -whitespace

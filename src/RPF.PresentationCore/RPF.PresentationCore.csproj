@@ -4,6 +4,7 @@
     <GenerateWpfApi>true</GenerateWpfApi>
     <AssemblyName>PresentationCore</AssemblyName>
     <PackageId>RPF.PresentationCore</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />

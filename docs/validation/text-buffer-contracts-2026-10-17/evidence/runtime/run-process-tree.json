@@ -1,0 +1,88 @@
+{
+  "launcher": {
+    "Id": 486645,
+    "ParentId": 486640,
+    "StartTicks": 5668065,
+    "ParentStartTicks": null,
+    "ObservedUtc": "2026-10-17T05:36:55.8672327+00:00",
+    "KernelStat": "486645 (dotnet) R 486640 486640 486640 0 -1 4194560 37004 0 0 0 25 20 0 0 20 0 10 0 5668065 67784859648 25785 18446744073709551615 94078453716336 94078453733168 140720995948800 0 0 0 0 4096 214270 0 0 0 17 0 0 0 0 0 0 94078453742488 94078453742668 94079131963392 140720995954303 140720995954839 140720995954839 140720995958740 0\n",
+    "Arguments": [
+      "dotnet",
+      "/workspace/scratch/text-buffer-actual-v351/launcher/TextBufferLauncherV347.dll",
+      "/workspace/scratch/text-buffer-v367/actor",
+      "/workspace/scratch/text-buffer-v367/runner",
+      "/workspace/ReactivePresentationFoundation/validation/TextBufferActualV347",
+      "/workspace/ReactivePresentationFoundation",
+      "/workspace/scratch/text-buffer-v367/evidence/run",
+      "--coverage",
+      "--coverage-output-format",
+      "cobertura",
+      "--coverage-output",
+      "/workspace/scratch/text-buffer-v367/evidence/raw.cobertura.xml",
+      "--results-directory",
+      "/workspace/scratch/text-buffer-v367/evidence/results"
+    ],
+    "Executable": "/workspace/toolchains/dotnet/dotnet",
+    "Manifest": null,
+    "Output": null
+  },
+  "launcherProcessId": 486645,
+  "launchedProcessId": 486654,
+  "bootId": "2ce5b25f-1aa7-439b-af55-87b5b0afbbe6",
+  "manifestSha256": "7c799ae883669e2056e421bc66263b762a4447965f3a73b9c3078589e0e4329a",
+  "processes": [
+    {
+      "Id": 486654,
+      "ParentId": 486645,
+      "StartTicks": 5668107,
+      "ParentStartTicks": 5668065,
+      "ObservedUtc": "2026-10-17T05:37:03.8314027+00:00",
+      "KernelStat": "486654 (dotnet) S 486645 486640 486640 0 -1 4194560 45446 42825 0 0 569 52 323 40 20 0 20 0 5668107 68548931584 37485 18446744073709551615 94785213642096 94785213658928 140729016630592 0 0 0 0 4096 214270 0 0 0 17 1 0 0 0 0 0 94785213668248 94785213668428 94785391042560 140729016639142 140729016639447 140729016639447 140729016643540 0\n",
+      "Arguments": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/scratch/text-buffer-v367/runner/TextBufferFocusedV347.dll",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "/workspace/scratch/text-buffer-v367/evidence/raw.cobertura.xml",
+        "--results-directory",
+        "/workspace/scratch/text-buffer-v367/evidence/results"
+      ],
+      "Executable": "/workspace/toolchains/dotnet/dotnet",
+      "Manifest": "/workspace/scratch/text-buffer-v367/evidence/run-manifest.json",
+      "Output": "/workspace/scratch/text-buffer-v367/evidence/run-audit.json"
+    },
+    {
+      "Id": 486713,
+      "ParentId": 486654,
+      "StartTicks": 5668419,
+      "ParentStartTicks": 5668107,
+      "ObservedUtc": "2026-10-17T05:37:03.4718821+00:00",
+      "KernelStat": "486713 (dotnet) S 486654 486640 486640 0 -1 4194560 42740 0 0 0 319 37 0 0 20 0 18 0 5668419 68501712896 34976 18446744073709551615 94893331486064 94893331502896 140725114255920 0 0 0 0 4096 148734 0 0 0 17 1 0 0 0 0 0 94893331512216 94893331512396 94893353144320 140725114259815 140725114260166 140725114260166 140725114265556 0\n",
+      "Arguments": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "exec",
+        "/workspace/scratch/text-buffer-v367/runner/TextBufferFocusedV347.dll",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "/workspace/scratch/text-buffer-v367/evidence/raw.cobertura.xml",
+        "--results-directory",
+        "/workspace/scratch/text-buffer-v367/evidence/results",
+        "--internal-testhostcontroller-pid",
+        "486654"
+      ],
+      "Executable": "/workspace/toolchains/dotnet/dotnet",
+      "Manifest": "/workspace/scratch/text-buffer-v367/evidence/run-manifest.json",
+      "Output": "/workspace/scratch/text-buffer-v367/evidence/run-audit.json"
+    }
+  ],
+  "auditHash": "a04a04683fa703379bf69a44c08ed1115a53d0190ea60f915d4341cb09d98d11",
+  "diagnostics": {
+    "486713": "System.UnauthorizedAccessException: Access to the path \u0027/proc/486713/environ\u0027 is denied.\n ---\u003E System.IO.IOException: Permission denied\n   --- End of inner exception stack trace ---\n   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64\u0026 fileLength, UnixFileMode\u0026 filePermissions, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable\u00601 unixCreateMode)\n   at Launcher.ReadProcess(Int32 id, Dictionary\u00602 diagnostics) in /workspace/ReactivePresentationFoundation/validation/TextBufferActualV347/Launcher/Program.cs:line 205 kernelStat=486713 (dotnet) Z 486654 486640 486640 0 -1 4227340 42825 0 0 0 322 39 0 0 20 0 2 0 5668419 0 0 18446744073709551615 0 0 0 0 0 0 0 4096 148734 0 0 0 17 3 0 0 0 0 0 0 0 0 0 0 0 0 0",
+    "486654": "System.UnauthorizedAccessException: Access to the path \u0027/proc/486654/environ\u0027 is denied.\n ---\u003E System.IO.IOException: Permission denied\n   --- End of inner exception stack trace ---\n   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64\u0026 fileLength, UnixFileMode\u0026 filePermissions, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable\u00601 unixCreateMode)\n   at Launcher.ReadProcess(Int32 id, Dictionary\u00602 diagnostics) in /workspace/ReactivePresentationFoundation/validation/TextBufferActualV347/Launcher/Program.cs:line 205 kernelStat=486654 (dotnet) Z 486645 486640 486640 0 -1 4227340 45479 42825 0 0 571 53 323 40 20 0 2 0 5668107 0 0 18446744073709551615 0 0 0 0 0 0 0 4096 214270 0 0 0 17 1 0 0 0 0 0 0 0 0 0 0 0 0 0"
+  },
+  "scope": "Launcher captured live kernel PID/PPID/start-time chains, command arguments and only the two receipt environment bindings. Missing or reused process identities fail closed."
+}
