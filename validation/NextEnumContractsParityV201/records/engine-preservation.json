@@ -1,0 +1,42 @@
+{
+  "inheritedFrom": "/workspace/ReactivePresentationFoundation/validation/TextEnumContractsParity/Program.cs",
+  "inheritedSha256": "e31517f3379bc2e7dae15bb030aa5e97430efffb8296a203f7d09d44e3663a12",
+  "proof": [
+    {
+      "sectionStart": "    static object Row(",
+      "sectionEndExclusive": "    static void Validate(",
+      "bytewiseEqual": true,
+      "sha256": "03dd40d7d9815f7a75ba4644f60760e4735e83bd22a033f49cdd637155df954d",
+      "utf8Bytes": 7666
+    },
+    {
+      "sectionStart": "    static void RewriteOwner(",
+      "sectionEndExclusive": "    static int NegativeFixtures(",
+      "bytewiseEqual": true,
+      "sha256": "f8d367558fd38e1484ce8c87aa13aa722f6699a9f4d2661cd98f29e1fbe87eb0",
+      "utf8Bytes": 2823
+    },
+    {
+      "sectionStart": "internal sealed class MappingReader",
+      "sectionEndExclusive": "END",
+      "bytewiseEqual": true,
+      "sha256": "142c36fb38499c7b6815f92cd745a9eaed28b3a1711252543d36b825b2154188",
+      "utf8Bytes": 14695
+    }
+  ],
+  "profileSections": [
+    {
+      "sectionStart": "    static void Validate(",
+      "sectionEndExclusive": "    static int Compare(",
+      "exactOnlyPermittedRebinding": "text-enum =\u003E next-enum-v201",
+      "bytewiseEqualAfterStatedRebinding": true
+    },
+    {
+      "sectionStart": "    static int Compare(",
+      "sectionEndExclusive": "    static void RewriteOwner(",
+      "exactOnlyPermittedRebinding": "text-enum =\u003E next-enum-v201",
+      "bytewiseEqualAfterStatedRebinding": true
+    }
+  ],
+  "oldToolsModified": false
+}

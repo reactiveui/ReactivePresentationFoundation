@@ -46,8 +46,8 @@ public partial class ContentElement
     static ContentElement() => IsKeyboardFocusedProperty = IsKeyboardFocusedPropertyKey.DependencyProperty;
 
     /// <summary>Occurs when a physical key is pressed.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
     public event Input.KeyEventHandler KeyDown
     {
         add => AddHandler(KeyDownEvent, value);
@@ -55,8 +55,8 @@ public partial class ContentElement
     }
 
     /// <summary>Occurs when a physical key is released.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
     public event Input.KeyEventHandler KeyUp
     {
         add => AddHandler(KeyUpEvent, value);
@@ -64,8 +64,8 @@ public partial class ContentElement
     }
 
     /// <summary>Occurs when text is committed.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
     public event Input.TextCompositionEventHandler TextInput
     {
         add => AddHandler(TextInputEvent, value);
@@ -73,8 +73,8 @@ public partial class ContentElement
     }
 
     /// <summary>Occurs when wheel input bubbles through this content.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
     public event Input.MouseWheelEventHandler MouseWheel
     {
         add => AddHandler(MouseWheelEvent, value);
@@ -82,8 +82,8 @@ public partial class ContentElement
     }
 
     /// <summary>Occurs when wheel input tunnels through this content.</summary>
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
-    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
     public event Input.MouseWheelEventHandler PreviewMouseWheel
     {
         add => AddHandler(PreviewMouseWheelEvent, value);

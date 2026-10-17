@@ -6,12 +6,12 @@
 namespace System.Windows;
 
 /// <summary>Describes a font's OpenType weight.</summary>
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST2302", Justification = "The canonical FontWeight has relational operators without IComparable.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1318", Justification = "Preserve the canonical explicit IFormattable parameter names.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1471", Justification = "These named OpenType weight mappings directly implement the standard weight table.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "CA1066", Justification = "The canonical FontWeight implements IFormattable only.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "PSH1014", Justification = "The canonical public struct has no IsReadOnlyAttribute.")]
-[Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1460", Justification = "Canonical public members have no IsReadOnlyAttribute.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST2302", Justification = "The canonical FontWeight has relational operators without IComparable.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1318", Justification = "Preserve the canonical explicit IFormattable parameter names.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1471", Justification = "These named OpenType weight mappings directly implement the standard weight table.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "CA1066", Justification = "The canonical FontWeight implements IFormattable only.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "PSH1014", Justification = "The canonical public struct has no IsReadOnlyAttribute.")]
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Compatibility", "SST1460", Justification = "Canonical public members have no IsReadOnlyAttribute.")]
 [System.ComponentModel.TypeConverter(typeof(FontWeightConverter))]
 [Localizability(LocalizationCategory.None)]
 public struct FontWeight : IFormattable

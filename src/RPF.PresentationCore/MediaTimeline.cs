@@ -107,7 +107,7 @@ public class MediaTimeline : Timeline, IUriContext
     protected override Duration GetNaturalDurationCore(Clock clock) => clock is MediaClock media ? media.BoundNaturalDuration : Duration.Automatic;
 
     /// <inheritdoc/>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST1181",
         Justification = "The public WPF API inventory declares MediaTimeline.FreezeCore; " +
@@ -129,11 +129,11 @@ public class MediaTimeline : Timeline, IUriContext
     }
 
     /// <inheritdoc/>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Naming",
         "CA1725",
         Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Naming",
         "SST1318",
         Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]
@@ -144,11 +144,11 @@ public class MediaTimeline : Timeline, IUriContext
     }
 
     /// <inheritdoc/>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Naming",
         "CA1725",
         Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Naming",
         "SST1318",
         Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]

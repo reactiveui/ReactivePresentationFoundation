@@ -75,7 +75,7 @@ public class MediaClock : Clock
     protected override bool GetCanSlip() => false;
 
     /// <inheritdoc/>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST1181",
         Justification = "The public WPF API inventory declares this protected MediaClock override; " +
@@ -90,7 +90,7 @@ public class MediaClock : Clock
     }
 
     /// <inheritdoc/>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST1181",
         Justification = "The public WPF API inventory declares this protected MediaClock override; " +
@@ -98,7 +98,7 @@ public class MediaClock : Clock
     protected override void SpeedChanged() => base.SpeedChanged();
 
     /// <inheritdoc/>
-    [Diagnostics.CodeAnalysis.SuppressMessage(
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage(
         "StyleSharp",
         "SST1181",
         Justification = "The public WPF API inventory declares this protected MediaClock override; " +

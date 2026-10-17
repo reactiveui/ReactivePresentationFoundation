@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "coverage": "N/A only for these 20 declaration-only enums: actual PE has zero method definitions and matching portable PDB has zero source sequence points.",
+  "dll": "/workspace/ReactivePresentationFoundation/artifacts/next-enums-composed-v206/actor/PresentationCore.dll",
+  "dllSha256": "05092b0d918bf48c9cc39269b6cffa4a154a701811cf5e4a1af50948088440e0",
+  "pdb": "/workspace/ReactivePresentationFoundation/artifacts/next-enums-composed-v206/actor/PresentationCore.pdb",
+  "pdbSha256": "2e7f4a24c980646d3888e8b61cb976d7677f52315776eb088bf381f6f5505dd5",
+  "mvid": "a5443bf3-b7c0-4356-86d6-83d9a65a7c64",
+  "matchingPdb": true,
+  "pdbId": "0ee95727-5d06-4aa2-b714-a88734105ba7",
+  "scopeSha256": "1b43239d5e4f43be296a2b2da325628b65bc6ed2e8dcbbc0c7f6e3ecc49f3c0a",
+  "rows": [
+    {
+      "type": "System.Windows.Diagnostics.VisualTreeChangeType",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.DragAction",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/DragAction.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.DragDropEffects",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/DragDropEffects.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.DragDropKeyStates",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/DragDropKeyStates.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Ink.RecognitionConfidence",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Ink.StylusTip",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Interop.D3DResourceType",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Interop.RenderMode",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Animation.EasingMode",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Animation.PathAnimationSource",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Animation.SlipBehavior",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Effects.EdgeProfile",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Effects.SamplingMode",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Effects.ShaderRenderMode",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Imaging.PngInterlaceOption",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Imaging.Rotation",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.Imaging.TiffCompressOption",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.Media.IntersectionDetail",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": []
+    },
+    {
+      "type": "System.Windows.SizeToContent",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/SizeToContent.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.TextTrimming",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/TextTrimming.cs"
+      ]
+    }
+  ]
+}
