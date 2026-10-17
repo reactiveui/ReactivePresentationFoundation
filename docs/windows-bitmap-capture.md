@@ -18,3 +18,5 @@ The [retained evidence capsule](validation/bitmap-windows-capture-2026-10-17/REA
 No captured DLL was loaded or executed during independent review. Retained runtime identities and receipts are internally consistent, but the runtime implementation binary closure was not retained. Compiler reference byte verification therefore does not establish byte verification of the runtime closure. The upload is locally supplied evidence, without remote attestation.
 
 Product acceptance still requires replaying the same corpus against RPF, comparing complete results including exception details and reference identity, and satisfying the existing acceptance gates. Until that work is reviewed, the thirteen bitmap rows remain HOLD. The archive's own `CAPTURED_REVIEW_REQUIRED` receipt is a historical capture status, not an acceptance decision.
+
+The [RPF implementation record](bitmap-size-options.md) now establishes exact declared API metadata, five exact availability cases, and the 304-row comparison with an explicit CoreLib newline projection. Raw comparison on the same Windows runtime remains the next proof for the historical behavior gate.

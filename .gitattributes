@@ -174,3 +174,7 @@ docs/validation/bitmap-windows-capture-2026-10-17/** -text -whitespace
 # Preserve internal Freezable factory validation and evidence.
 validation/FreezableDefaultFactoryV825/** -text -whitespace
 docs/validation/freezable-default-values-2026-10-17/** -text -whitespace
+
+# Preserve BitmapSizeOptions validation, resources, and retained evidence.
+validation/BitmapSizeOptionsImplementationV831/** -text -whitespace
+docs/validation/bitmap-size-options-2026-10-17/** -text -whitespace
