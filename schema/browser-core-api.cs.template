@@ -1,41 +1,3 @@
-namespace System.Windows
-{
-    /// <summary>Stores display scaling relative to 96 DPI.</summary>
-    public struct DpiScale
-    {
-        /// <summary>Initializes a scale from its horizontal and vertical factors.</summary>
-        /// <param name="dpiScaleX">The horizontal scale relative to 96 DPI.</param>
-        /// <param name="dpiScaleY">The vertical scale relative to 96 DPI.</param>
-        public DpiScale(double dpiScaleX, double dpiScaleY) { DpiScaleX = dpiScaleX; DpiScaleY = dpiScaleY; }
-        /// <summary>Gets the horizontal scale relative to 96 DPI.</summary>
-        public double DpiScaleX { get; }
-        /// <summary>Gets the vertical scale relative to 96 DPI.</summary>
-        public double DpiScaleY { get; }
-        /// <summary>Gets the vertical scale used to size text in device-independent units.</summary>
-        public double PixelsPerDip => DpiScaleY;
-        /// <summary>Gets the horizontal pixel density.</summary>
-        public double PixelsPerInchX => 96 * DpiScaleX;
-        /// <summary>Gets the vertical pixel density.</summary>
-        public double PixelsPerInchY => 96 * DpiScaleY;
-    }
-    /// <summary>Describes a display scaling transition.</summary>
-    public sealed class DpiChangedEventArgs : RoutedEventArgs
-    {
-        /// <summary>Initializes event data for a display scaling transition.</summary>
-        /// <param name="oldDpi">The scale before the transition.</param>
-        /// <param name="newDpi">The scale after the transition.</param>
-        /// <param name="routedEvent">The routed event associated with the transition.</param>
-        internal DpiChangedEventArgs(DpiScale oldDpi, DpiScale newDpi, RoutedEvent routedEvent) : base(routedEvent) { OldDpi = oldDpi; NewDpi = newDpi; }
-        /// <summary>Gets the display scale before the transition.</summary>
-        public DpiScale OldDpi { get; private set; }
-        /// <summary>Gets the display scale after the transition.</summary>
-        public DpiScale NewDpi { get; private set; }
-    }
-    /// <summary>Handles a display scaling transition.</summary>
-    /// <param name="sender">The object that raised the event.</param>
-    /// <param name="e">The display scaling transition data.</param>
-    public delegate void DpiChangedEventHandler(object sender, DpiChangedEventArgs e);
-}
 namespace System.Windows.Input
 {
     /// <summary>Provides information about an access-key input event.</summary>
@@ -87,6 +49,8 @@ namespace RPF.Presentation
         /// <param name="newDpi">The display scale after the transition.</param>
         /// <param name="routedEvent">The routed event associated with the transition.</param>
         /// <returns>Event data describing the display scaling transition.</returns>
-        public static System.Windows.DpiChangedEventArgs Create(System.Windows.DpiScale oldDpi, System.Windows.DpiScale newDpi, System.Windows.RoutedEvent routedEvent) => new(oldDpi, newDpi, routedEvent);
+#line 53 "../../../../../schema/browser-core-api.cs.template"
+        public static System.Windows.DpiChangedEventArgs Create(System.Windows.DpiScale oldDpi, System.Windows.DpiScale newDpi, System.Windows.RoutedEvent routedEvent) => new(oldDpi, newDpi, routedEvent, null);
+#line default
     }
 }
