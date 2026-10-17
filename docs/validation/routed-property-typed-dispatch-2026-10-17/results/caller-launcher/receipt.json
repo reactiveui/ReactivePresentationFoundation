@@ -1,0 +1,17 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/recovery-v1314-runners/RoutedPropertyTypedDispatchParityV1306/CallerHost/CallerHost.dll"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-17T18:11:27.3973392+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.1343007,
+  "TimeoutSeconds": 180,
+  "Stdout": "/tmp/recovery-v1314-results/RoutedPropertyTypedDispatchParityV1306/caller-launcher/stdout.log",
+  "Stderr": "/tmp/recovery-v1314-results/RoutedPropertyTypedDispatchParityV1306/caller-launcher/stderr.log",
+  "Error": null
+}

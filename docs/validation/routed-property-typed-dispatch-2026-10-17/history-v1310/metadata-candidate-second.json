@@ -1,0 +1,469 @@
+{
+  "source": "/tmp/recovery-v1310-actor/PresentationCore.dll",
+  "sha256": "813b472fe136c716859b34d85fd63158dc66f6f91d63c969e1d2fa6964bdaab7",
+  "mvid": "037e2c35-672c-45f0-b37c-289e49c7f289",
+  "extractionLimitations": [
+    "Canonical base-definition identity is unavailable: MetadataLoadContext does not support MethodInfo.GetBaseDefinition. Declared virtual/newslot/final/abstract flags are retained in the contract."
+  ],
+  "contract": {
+    "name": "System.Windows.RoutedPropertyChangedEventArgs\u00601",
+    "assembly": "PresentationCore",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.Windows.RoutedEventArgs",
+    "attributes": [
+      {
+        "type": "System.Runtime.CompilerServices.NullableAttribute",
+        "constructor": "System.Void .ctor(System.Byte)",
+        "arguments": [
+          {
+            "type": "System.Byte",
+            "value": 0
+          }
+        ],
+        "named": []
+      },
+      {
+        "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+        "constructor": "System.Void .ctor(System.Byte)",
+        "arguments": [
+          {
+            "type": "System.Byte",
+            "value": 1
+          }
+        ],
+        "named": []
+      }
+    ],
+    "generics": [
+      {
+        "Name": "T",
+        "GenericParameterPosition": 0,
+        "flags": "None",
+        "constraints": [],
+        "attributes": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "constructor": "System.Void .ctor(System.Byte)",
+            "arguments": [
+              {
+                "type": "System.Byte",
+                "value": 2
+              }
+            ],
+            "named": []
+          }
+        ]
+      }
+    ],
+    "interfaces": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "oldValue",
+            "Position": 0,
+            "type": "!0:T",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Nullable",
+              "write": "Nullable",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "newValue",
+            "Position": 1,
+            "type": "!0:T",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Nullable",
+              "write": "Nullable",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "oldValue",
+            "Position": 0,
+            "type": "!0:T",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Nullable",
+              "write": "Nullable",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "newValue",
+            "Position": 1,
+            "type": "!0:T",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Nullable",
+              "write": "Nullable",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "routedEvent",
+            "Position": 2,
+            "type": "System.Windows.RoutedEvent",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Nullable",
+              "write": "Nullable",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": [
+              {
+                "type": "System.Runtime.CompilerServices.NullableAttribute",
+                "constructor": "System.Void .ctor(System.Byte)",
+                "arguments": [
+                  {
+                    "type": "System.Byte",
+                    "value": 2
+                  }
+                ],
+                "named": []
+              }
+            ]
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "InvokeEventHandler",
+        "flags": "Family, Virtual, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "genericHandler",
+            "Position": 0,
+            "type": "System.Delegate",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "genericTarget",
+            "Position": 1,
+            "type": "System.Object",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_NewValue",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "constructor": "System.Void .ctor()",
+            "arguments": [],
+            "named": []
+          }
+        ],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "!0:T",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_OldValue",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "constructor": "System.Void .ctor()",
+            "arguments": [],
+            "named": []
+          }
+        ],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "!0:T",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [
+      {
+        "Name": "NewValue",
+        "type": "!0:T",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_NewValue",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [
+              {
+                "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "constructor": "System.Void .ctor()",
+                "arguments": [],
+                "named": []
+              }
+            ],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "!0:T",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Nullable",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "OldValue",
+        "type": "!0:T",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_OldValue",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [
+              {
+                "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "constructor": "System.Void .ctor()",
+                "arguments": [],
+                "named": []
+              }
+            ],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "!0:T",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Nullable",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "events": [],
+    "nestedTypes": []
+  }
+}

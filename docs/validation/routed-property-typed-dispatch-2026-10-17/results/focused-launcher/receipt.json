@@ -1,0 +1,26 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/recovery-v1314-runners/RoutedPropertyTypedDispatchParityV1306/FocusedTests/FocusedTests.dll",
+    "--coverage",
+    "--coverage-settings",
+    "/workspace/ReactivePresentationFoundation/validation/TemplateAttributesParityV924/coverage-settings.xml",
+    "--coverage-output-format",
+    "cobertura",
+    "--coverage-output",
+    "coverage.cobertura.xml",
+    "--results-directory",
+    "/tmp/recovery-v1314-results/RoutedPropertyTypedDispatchParityV1306/coverage"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-17T18:10:18.8494021+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 4.4699979,
+  "TimeoutSeconds": 180,
+  "Stdout": "/tmp/recovery-v1314-results/RoutedPropertyTypedDispatchParityV1306/focused-launcher/stdout.log",
+  "Stderr": "/tmp/recovery-v1314-results/RoutedPropertyTypedDispatchParityV1306/focused-launcher/stderr.log",
+  "Error": null
+}
