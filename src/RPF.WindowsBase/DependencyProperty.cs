@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Identifies a typed local value with a default and synchronous change callback.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.Markup.DependencyPropertyConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
 public sealed partial class DependencyProperty
 {
     /// <summary>Represents an unavailable dependency-property value.</summary>
