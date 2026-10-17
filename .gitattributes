@@ -42,3 +42,7 @@ validation/RibbonControlLengthActualV303/Frozen/** -text -whitespace
 # Retain the exact compiled cleanup source and its receipt-bound snapshot.
 validation/ClipboardNativeRetirementV344/Program.cs -text -whitespace
 docs/validation/clipboard-native-retirement-2026-10-17/evidence/source/Program.cs -text -whitespace
+
+# Preserve the reviewed metadata-only repair patch context.
+validation/Int32CollectionMetadataRepairV339/metadata-repair.patch -text -whitespace
+docs/validation/int32-collection-metadata-repair-2026-10-17/sources/metadata-repair.patch -text -whitespace

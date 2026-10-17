@@ -1,5 +1,9 @@
 # Int32Collection strict metadata V309 — FAIL / HOLD
 
+## Latest verified repair result (2026-10-17)
+
+The subsequent narrow source repair built successfully with zero warnings/errors. Its actual-body proof preserved all 52 methods byte-for-byte and semantically, with one explicit `IFormattable.ToString` parameter rename and two `NullableAttribute(1)`-only return Param row removals. Both strict metadata modes still fail, with exactly 54 raw/resolved `System.Windows.Freezable` owner identity leaves (`WindowsBase` canonical versus unsigned `RPF.WindowsBase` actual); no owner exception was added. Root's initial 182-difference receipt below is historical evidence from the earlier actor, not the latest result. See the [curated repair report](../../docs/validation/int32-collection-metadata-repair-2026-10-17/README.md) and its retained V345/V358 receipts.
+
 Root executed the repaired helper against the actual after actor at `/workspace/scratch/int32-parameters-v322/actor`. The strict net10 product build passed with 0 warnings and errors. The after assembly has the ten canonical parameter names, and the V314 actual-body proof passed. However, both strict metadata modes remain **FAIL**: `--compare` and `--compare-source` each report 182 differences with no owner exemption. The parent still has attribute/nullability differences and a physical Freezable owner mismatch (`RPF.WindowsBase` versus canonical `WindowsBase`); see the complete [actual extraction and comparison receipts](../../artifacts/int32-parameters-v322/actual-after.json) and [parameter evidence bundle](../../docs/validation/int32-collection-parameters-2026-10-17/README.md). Before the rename the corresponding modes had 198 differences. The reduction is not acceptance or an owner waiver. Genuine collection runtime parity remains blocked by Linux native DirectWrite dependencies. Existing converter acceptance is unchanged.
 
 ## Preparation record
