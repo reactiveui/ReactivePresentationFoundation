@@ -42,6 +42,8 @@ internal static class AdvancedApplicationProbe
         var entries = Named<global::System.Windows.Controls.ItemsControl>(window, "EntriesView");
         var summary = Named<global::System.Windows.Controls.ContentControl>(window, "SummaryView");
         var heading = Named<global::System.Windows.Controls.Label>(window, "Heading");
+        var inspectBindings = Named<global::System.Windows.Controls.Button>(window, "InspectBindings");
+        var bindingDiagnostics = Named<global::System.Windows.Controls.TextBlock>(window, "BindingDiagnosticsText");
         values.Add("initial-items=" + entries.Items.Count);
         values.Add("initial-preview-brush=" + (preview.Foreground is global::System.Windows.Media.SolidColorBrush accent && accent.Color == global::System.Windows.Media.Color.FromRgb(0x43, 0xb5, 0xcc)));
         _ = choice.Focus();
@@ -68,6 +70,11 @@ internal static class AdvancedApplicationProbe
         action.RaiseEvent(new global::System.Windows.RoutedEventArgs(global::System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         values.Add("added-items=" + entries.Items.Count);
         values.Add("summary=" + summary.Content);
+        inspectBindings.RaiseEvent(new global::System.Windows.RoutedEventArgs(global::System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        values.Add("editor-binding=" + (global::System.Windows.Data.BindingOperations.GetBinding(editor, global::System.Windows.Controls.TextBox.TextProperty) is { Mode: global::System.Windows.Data.BindingMode.TwoWay, UpdateSourceTrigger: global::System.Windows.Data.UpdateSourceTrigger.PropertyChanged }));
+        values.Add("preview-binding=" + global::System.Windows.Data.BindingOperations.IsDataBound(preview, global::System.Windows.Controls.TextBlock.TextProperty));
+        values.Add("action-binding=" + global::System.Windows.Data.BindingOperations.IsDataBound(action, global::System.Windows.UIElement.IsEnabledProperty));
+        values.Add("binding-diagnostics=" + bindingDiagnostics.Text);
         values.Add("implicit-style=" + (heading.Style is not null));
         var previous = preview.Foreground;
         window.Resources["Accent"] = new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Colors.Red);

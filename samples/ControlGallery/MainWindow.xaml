@@ -27,6 +27,9 @@
       <TextBlock x:Name="Preview" Text="{Binding Draft}" Foreground="{DynamicResource Accent}" Margin="0,10,0,10" />
       <CheckBox x:Name="EnabledChoice" Content="Enable action" Foreground="White" IsChecked="{Binding ActionEnabled, Mode=TwoWay}" />
       <Button x:Name="Action" Content="Add draft to collection" Style="{StaticResource ActionStyle}" IsEnabled="{Binding ActionEnabled}" Click="AddDraft" Margin="0,12,0,12" />
+      <Label Content="Live binding inspection" />
+      <TextBlock x:Name="BindingDiagnosticsText" Text="{Binding BindingDiagnostics}" Foreground="White" TextWrapping="Wrap" />
+      <Button x:Name="InspectBindings" Content="Refresh binding diagnostics" Style="{StaticResource ActionStyle}" Click="RefreshBindingDiagnostics" Margin="0,8,0,12" />
       <ContentControl x:Name="SummaryView" Content="{Binding Summary}" Foreground="White" />
       <UserControl x:Name="ReusableHost"><Border Padding="10" Background="#23485A"><TextBlock Text="UserControl composes ordinary WPF controls" Foreground="White" /></Border></UserControl>
      </StackPanel>
