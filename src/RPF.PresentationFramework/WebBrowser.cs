@@ -25,11 +25,11 @@ public sealed partial class WebBrowser
 
     /// <summary>Raises committed navigation outside engine processing.</summary>
     /// <param name="uri">The committed URI.</param>
-    internal void RaiseNavigated(Uri? uri) => Navigated?.Invoke(this, new(uri, this));
+    internal void RaiseNavigated(Uri? uri) => Navigated?.Invoke(this, new(uri, null, null, null, this, true));
 
     /// <summary>Raises load completion outside engine processing.</summary>
     /// <param name="uri">The loaded URI.</param>
-    internal void RaiseLoadCompleted(Uri? uri) => LoadCompleted?.Invoke(this, new(uri, this));
+    internal void RaiseLoadCompleted(Uri? uri) => LoadCompleted?.Invoke(this, new(uri, null, null, null, this, true));
 
     /// <summary>Records ownership when the view enters a window tree.</summary>
     protected override void OnVisualParentChanged()

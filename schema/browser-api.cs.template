@@ -173,16 +173,6 @@ namespace System.Windows.Navigation
     /// <param name="e">The navigation request, which can be canceled.</param>
     public delegate void NavigatingCancelEventHandler(object sender, NavigatingCancelEventArgs e);
 
-    /// <summary>Handles a committed navigation.</summary>
-    /// <param name="sender">The object that raised the event.</param>
-    /// <param name="e">The committed navigation data.</param>
-    public delegate void NavigatedEventHandler(object sender, NavigationEventArgs e);
-
-    /// <summary>Handles completed document loading.</summary>
-    /// <param name="sender">The object that raised the event.</param>
-    /// <param name="e">The completed navigation data.</param>
-    public delegate void LoadCompletedEventHandler(object sender, NavigationEventArgs e);
-
     /// <summary>Describes a navigation that may be canceled.</summary>
     public class NavigatingCancelEventArgs : System.ComponentModel.CancelEventArgs
     {
@@ -210,27 +200,6 @@ namespace System.Windows.Navigation
         public CustomContentState? ContentStateToSave { get; set; }
         /// <summary>Gets the history state targeted by the request, when available.</summary>
         public CustomContentState? TargetContentState => null;
-    }
-
-    /// <summary>Describes a committed navigation or completed load.</summary>
-    public class NavigationEventArgs : EventArgs
-    {
-        /// <summary>Initializes data for a committed navigation.</summary>
-        /// <param name="uri">The destination URI, when one is available.</param>
-        /// <param name="navigator">The object performing the navigation.</param>
-        internal NavigationEventArgs(Uri? uri, object navigator) { Uri = uri; Navigator = navigator; }
-        /// <summary>Gets the destination URI, when one is available.</summary>
-        public Uri? Uri { get; }
-        /// <summary>Gets the content associated with the navigation, when available.</summary>
-        public object? Content { get; }
-        /// <summary>Gets additional data associated with the navigation, when available.</summary>
-        public object? ExtraData { get; }
-        /// <summary>Gets the object that performed the navigation.</summary>
-        public object Navigator { get; }
-        /// <summary>Gets whether the navigation was initiated by this navigator.</summary>
-        public bool IsNavigationInitiator => true;
-        /// <summary>Gets the response associated with the navigation, when available.</summary>
-        public System.Net.WebResponse? WebResponse => null;
     }
 
     /// <summary>Represents application-defined history state.</summary>
