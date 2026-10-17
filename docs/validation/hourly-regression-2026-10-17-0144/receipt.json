@@ -1,0 +1,32 @@
+{
+  "title": "Hourly regression 2026-10-17 01:44 UTC",
+  "source_artifacts": "artifacts/hourly-regression-v10",
+  "configuration": {"build": "Release", "target_framework": "net10.0", "platform": "Linux", "completed_strict_consumer_rebuilds": 8, "warnings": 0, "errors": 0},
+  "interruption": {"initial_presentation_build_start_utc": "2026-10-17T01:02:22.294483119Z", "interruption_instant_captured": false, "presentation_build_resumed_utc": "2026-10-17T01:40:02.969169012Z", "earlier_completed_consumers_reused": ["RPF.Core.Tests", "RPF.WindowsBase.Tests"], "partial_build_log_retained": false, "tests_before_resume": false, "test_retries": 0},
+  "suite_totals": {"passed": 2884, "total": 2884, "failed": 0, "skipped": 0, "suites": 6, "executions_per_suite": 1},
+  "suites": {
+    "RPF.Core.Tests": {"passed": 34, "failed": 0, "skipped": 0},
+    "RPF.WindowsBase.Tests": {"passed": 716, "failed": 0, "skipped": 0},
+    "RPF.Presentation.Tests": {"passed": 1893, "failed": 0, "skipped": 0},
+    "RPF.Wpf.Skia.Tests": {"passed": 175, "failed": 0, "skipped": 0},
+    "RPF.Rendering.Skia.Tests": {"passed": 4, "failed": 0, "skipped": 0},
+    "RPF.Media.Tests": {"passed": 62, "failed": 0, "skipped": 0}
+  },
+  "examples": {
+    "ValueSerializer.Direct": {"exit_code": 0, "executions": 1, "output": "12.5\n"},
+    "DateTimeSerialization": {"exit_code": 0, "executions": 1, "output": "2026-10-16T12:34:56.1234567Z\n2026-10-16T12:34:56.1234567Z\n"}
+  },
+  "runtime_pin": {"files": 1009, "original_after_checks_passed": 1009, "root_after_checks_passed": 1009, "before_after_manifests_byte_identical": true, "manifest_paths": "absolute", "before_hashes": "pinned-before.sha256", "after_hashes": "pinned-after.sha256", "original_after_check": "pinned-after-check.txt", "root_after_check": "pinned-root-after-check.txt", "producer_copy_guard": "producer-copy-sha256.txt", "loaded_mvid_audit": false, "raw_latest_retained": true},
+  "run_window_utc": {"start": "2026-10-17T01:43:53.889481945Z", "end": "2026-10-17T01:44:31.675351182Z", "latest_entrypoint_start": "2026-10-17T01:44:31.472580896Z"},
+  "provenance": {
+    "consumer_begin_git_head_captured": false,
+    "root_observed_head_before_checks": "b42ddd52",
+    "later_evidence_documentation_commits": [{"head": "fb1d6b99", "time_utc": "2026-10-17T01:43:15Z"}, {"head": "0cddca9b", "time_utc": "2026-10-17T01:43:38Z"}],
+    "presentation_core_producer": {"name": "text-enums-composed-v189", "source_commit": "b42ddd52d5120c923ad9351bcb1b4ed4be1c726b", "strict_build_seconds": 33.62, "warnings": 0, "errors": 0, "receipts": "producers/text-enums-composed-v189"},
+    "system_xaml_producer": {"name": "xaml-writer-composed-v180", "source_commit": "cef4cf77a4ed104f5822d86ac431bce6a12e70ab", "strict_build_seconds": 12.62, "warnings": 0, "errors": 0, "receipts": "producers/xaml-writer-composed-v180"},
+    "other_producer_bytes": "pre-existing verified closure",
+    "producer_bytes_authority": "source/dependency/actor snapshot receipts and producer/copy hashes; Git HEAD alone is insufficient"
+  },
+  "scope_limits": ["net10.0 Linux only", "No Windows or all-target-framework result claimed", "No native UI execution claim", "Native Servo was not run", "No full functional parity claim", "New API and behavior certification remains separate from the existing-suite total", "Documentation task ran only a C# saved-TRX parsing utility; no product or consumer builds, tests or examples"],
+  "next_existing_suite_or_example_eligible_utc": "2026-10-17T02:44:32Z"
+}
