@@ -1,0 +1,47 @@
+{
+  "source": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV100/Oracle/Program.cs",
+    "sha256": "38235542831be8b8b5ec581e4cafcf7d73637b7d8c7269e1e26c8360bdf70b43"
+  },
+  "caller": {
+    "path": "/workspace/scratch/object-v100-canonical-build/XamlObjectReaderParity.IncrementalV100.dll",
+    "sha256": "7aa8b56b819db3c1bb39ebffa8d403f38813d49059061b56f3a7625c2ab8068b",
+    "mvid": "98b00809-debc-4613-8b07-c974f4bd7f14"
+  },
+  "pdb": {
+    "path": "/workspace/scratch/object-v100-canonical-build/XamlObjectReaderParity.IncrementalV100.pdb",
+    "sha256": "d13694e5f45e6022ed5980433508ed1054d6e23b15038b3a35249bcf05ec40f0",
+    "guid": "c48a3b04-ea32-470d-a590-44cd81693511",
+    "stamp": 3385989584
+  },
+  "documents": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV100/Oracle/Program.cs",
+      "sha256": "38235542831be8b8b5ec581e4cafcf7d73637b7d8c7269e1e26c8360bdf70b43"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV100/Oracle/obj/Debug/net10.0/Oracle.GlobalUsings.g.cs",
+      "sha256": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV100/Oracle/obj/Debug/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV100/Oracle/obj/Debug/net10.0/Oracle.AssemblyInfo.cs",
+      "sha256": "b2ba29e1085133cd8cae2b030c557a2e8a3721c16ae4b9eaae17e6b5add99563"
+    }
+  ],
+  "runtime": {
+    "readyToRun": "0",
+    "processors": "2",
+    "assemblies": [
+      {
+        "FullName": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Location": "/workspace/scratch/object-v100-canonical-build/System.Xaml.dll",
+        "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+        "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1"
+      }
+    ]
+  }
+}

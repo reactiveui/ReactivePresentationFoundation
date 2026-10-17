@@ -1,0 +1,38 @@
+failed AllFrozenCasesOrderedWithIndependentRuntimeAudit (3s 954ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: 2 parity differences: XamlObjectReaderParity.IncrementalV119/converter-serializer-services, XamlObjectReaderParity.IncrementalV119/descriptor-no-serializer
+    at Replay.Run(String fixture, String output, Boolean freeze, String supplemental) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/ActualV91/Shared/Replay.cs:46
+    at ObjectReaderContracts.AllFrozenCasesOrderedWithIndependentRuntimeAudit() in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/ActualV91/FocusedTests/ObjectReaderContracts.cs:23
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v125/attempt1/results/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v125/attempt1/results/ObjectReaderFocusedTestsV91-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v125/attempt1/runner/ObjectReaderFocusedTestsV91.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 6s 196ms
+
+  Code Coverage Summary:
+    Total - Line: 25.4%
+    Total - Block: N/A
+    XamlObjectReaderParity.IncrementalV81 - Line: 82.8%
+    XamlObjectReaderParity.IncrementalV81 - Block: N/A
+    XamlObjectReaderParity.IncrementalV84 - Line: 90.7%
+    XamlObjectReaderParity.IncrementalV84 - Block: N/A
+    XamlObjectReaderParity.IncrementalV83 - Line: 76.8%
+    XamlObjectReaderParity.IncrementalV83 - Block: N/A
+    XamlObjectReaderParity.CanonicalCaller - Line: 93.6%
+    XamlObjectReaderParity.CanonicalCaller - Block: N/A
+    XamlObjectReaderParity.IncrementalV82 - Line: 70.6%
+    XamlObjectReaderParity.IncrementalV82 - Block: N/A
+    System.Xaml - Line: 40.7%
+    System.Xaml - Block: N/A
+    XamlObjectReaderParity.IncrementalV119 - Line: 82.0%
+    XamlObjectReaderParity.IncrementalV119 - Block: N/A
+    RPF.Core - Line: 0.0%
+    RPF.Core - Block: N/A
+    RPF.WindowsBase - Line: 0.0%
+    RPF.WindowsBase - Block: N/A

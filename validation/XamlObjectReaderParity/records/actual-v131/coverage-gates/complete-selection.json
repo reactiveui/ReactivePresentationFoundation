@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.System.Xaml/XamlObjectReader.cs"
+    },
+    {
+      "path": "src/RPF.System.Xaml/XamlObjectNode.cs"
+    },
+    {
+      "path": "src/RPF.System.Xaml/XamlObjectGraph.cs"
+    },
+    {
+      "path": "src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs",
+      "ranges": [
+        {
+          "start": 16,
+          "end": 16
+        }
+      ]
+    }
+  ]
+}

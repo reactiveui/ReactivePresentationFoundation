@@ -1,0 +1,50 @@
+{
+  "name": "getter-throw",
+  "runtime": {
+    "framework": ".NET 10.0.12",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "Location": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/records/genuine-stage/System.Xaml.dll",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+    "loaded": [
+      {
+        "assembly": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+        "Location": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "mvid": "473d0ad3-441b-4fee-a00f-67c03eb1e2b3",
+        "sha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3"
+      },
+      {
+        "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Location": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/records/genuine-stage/System.Xaml.dll",
+        "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+        "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48"
+      }
+    ],
+    "readyToRun": "0",
+    "processors": "2"
+  },
+  "rows": [
+    {
+      "phase": "constructor",
+      "error": {
+        "type": "System.Xaml.XamlObjectReaderException",
+        "Message": "Get property \u0027{clr-namespace:;assembly=XamlObjectReaderParity.CanonicalCaller}ThrowHost.Text\u0027 threw an exception.",
+        "param": null,
+        "HResult": -2146233088,
+        "raw": "System.Xaml.XamlObjectReaderException: Get property \u0027{clr-namespace:;assembly=XamlObjectReaderParity.CanonicalCaller}ThrowHost.Text\u0027 threw an exception.\n ---\u003E System.InvalidOperationException: getter sentinel\n   at ThrowHost.get_Text() in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/Oracle/Program.cs:line 66\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n   --- End of inner exception stack trace ---\n   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.GetValue(Object obj, XamlMember property, Boolean failIfWriteOnly)\n   at MS.Internal.Xaml.Runtime.XamlRuntime.GetValue(Object obj, XamlMember property)\n   at System.Xaml.XamlObjectReader.MemberMarkupInfo.ForReadWriteProperty(Object source, XamlMember xamlProperty, SerializerContext context)\n   at System.Xaml.XamlObjectReader.MemberMarkupInfo.ForProperty(Object source, XamlMember property, SerializerContext context)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.AddRecordMembers(Object value, SerializerContext context, ParameterInfo[] methodParameters, XamlType xamlType)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.AddRecordMembers(Object value, SerializerContext context, TypeConverter converter)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.ForObjectInternal(Object value, SerializerContext context, TypeConverter converter)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.ForObject(Object value, SerializerContext context, TypeConverter instanceConverter, Boolean isRoot)\n   at System.Xaml.XamlObjectReader..ctor(Object instance, XamlSchemaContext schemaContext, XamlObjectReaderSettings settings)\n   at System.Xaml.XamlObjectReader..ctor(Object instance, XamlObjectReaderSettings settings)\n   at System.Xaml.XamlObjectReader..ctor(Object instance)\n   at Program.\u003CMain\u003E$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/Oracle/Program.cs:line 40",
+        "inner": {
+          "type": "System.InvalidOperationException",
+          "Message": "getter sentinel",
+          "param": null,
+          "HResult": -2146233079,
+          "raw": "System.InvalidOperationException: getter sentinel\n   at ThrowHost.get_Text() in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/Oracle/Program.cs:line 66\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)",
+          "inner": null
+        }
+      },
+      "events": [
+        "getter"
+      ]
+    }
+  ]
+}

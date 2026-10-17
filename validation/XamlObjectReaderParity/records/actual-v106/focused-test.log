@@ -1,0 +1,38 @@
+failed All142FrozenCasesOrderedWithIndependentRuntimeAudit (2s 481ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: 19 parity differences: Original/dictionary, Original/ctor-context, Original/ctor-context-settings, XamlObjectReaderParity.IncrementalV81/dictionary-scalar, XamlObjectReaderParity.IncrementalV82/keys-complex, XamlObjectReaderParity.IncrementalV83/dict-key-alias, XamlObjectReaderParity.IncrementalV83/dict-two, XamlObjectReaderParity.IncrementalV84/services, XamlObjectReaderParity.IncrementalV84/dict-key-different, XamlObjectReaderParity.IncrementalV100/future-name-null, XamlObjectReaderParity.IncrementalV100/future-name-empty, XamlObjectReaderParity.IncrementalV100/future-name-known, XamlObjectReaderParity.IncrementalV100/markup-null-argument, XamlObjectReaderParity.IncrementalV100/markup-object-argument, XamlObjectReaderParity.IncrementalV100/markup-mixed-arguments, XamlObjectReaderParity.IncrementalV100/private-protected-root, XamlObjectReaderParity.IncrementalV100/constructor-type-mismatch, XamlObjectReaderParity.IncrementalV100/dictionary-null-value, XamlObjectReaderParity.IncrementalV100/dictionary-markup-key
+    at Replay.Run(String fixture, String output, Boolean freeze, String supplemental) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/ActualV91/Shared/Replay.cs:46
+    at ObjectReaderContracts.All142FrozenCasesOrderedWithIndependentRuntimeAudit() in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/ActualV91/FocusedTests/ObjectReaderContracts.cs:23
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v106/attempt1/results/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v106/attempt1/results/ObjectReaderFocusedTestsV91-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v106/attempt1/runner/ObjectReaderFocusedTestsV91.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 3s 755ms
+
+  Code Coverage Summary:
+    Total - Line: 23.9%
+    Total - Block: N/A
+    XamlObjectReaderParity.IncrementalV81 - Line: 82.8%
+    XamlObjectReaderParity.IncrementalV81 - Block: N/A
+    XamlObjectReaderParity.IncrementalV84 - Line: 90.7%
+    XamlObjectReaderParity.IncrementalV84 - Block: N/A
+    XamlObjectReaderParity.IncrementalV83 - Line: 76.8%
+    XamlObjectReaderParity.IncrementalV83 - Block: N/A
+    XamlObjectReaderParity.CanonicalCaller - Line: 93.6%
+    XamlObjectReaderParity.CanonicalCaller - Block: N/A
+    XamlObjectReaderParity.IncrementalV100 - Line: 76.4%
+    XamlObjectReaderParity.IncrementalV100 - Block: N/A
+    XamlObjectReaderParity.IncrementalV82 - Line: 70.6%
+    XamlObjectReaderParity.IncrementalV82 - Block: N/A
+    System.Xaml - Line: 39.6%
+    System.Xaml - Block: N/A
+    RPF.Core - Line: 0.0%
+    RPF.Core - Block: N/A
+    RPF.WindowsBase - Line: 0.0%
+    RPF.WindowsBase - Block: N/A

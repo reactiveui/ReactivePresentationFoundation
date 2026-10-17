@@ -1,0 +1,385 @@
+{
+  "source": "10.0.13 canonical reference metadata only; no IL/body inspection",
+  "file": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+  "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+  "mvid": "e9e40c52-f02a-40d5-9238-3ae3f8f10550",
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "type": "System.Xaml.XamlObjectReader",
+  "typeAttributes": "Public, BeforeFieldInit",
+  "baseType": "System.Xaml.XamlReader",
+  "interfaces": [
+    "System.IDisposable"
+  ],
+  "customAttributes": [],
+  "constructors": [
+    {
+      "signature": "System.Void .ctor(System.Object)",
+      "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [
+        {
+          "Name": "instance",
+          "type": "System.Object",
+          "attributes": "None",
+          "Position": 0,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        }
+      ],
+      "returns": null,
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Void .ctor(System.Object, System.Xaml.XamlObjectReaderSettings)",
+      "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [
+        {
+          "Name": "instance",
+          "type": "System.Object",
+          "attributes": "None",
+          "Position": 0,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        {
+          "Name": "settings",
+          "type": "System.Xaml.XamlObjectReaderSettings",
+          "attributes": "None",
+          "Position": 1,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        }
+      ],
+      "returns": null,
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Void .ctor(System.Object, System.Xaml.XamlSchemaContext)",
+      "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [
+        {
+          "Name": "instance",
+          "type": "System.Object",
+          "attributes": "None",
+          "Position": 0,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        {
+          "Name": "schemaContext",
+          "type": "System.Xaml.XamlSchemaContext",
+          "attributes": "None",
+          "Position": 1,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        }
+      ],
+      "returns": null,
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Void .ctor(System.Object, System.Xaml.XamlSchemaContext, System.Xaml.XamlObjectReaderSettings)",
+      "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [
+        {
+          "Name": "instance",
+          "type": "System.Object",
+          "attributes": "None",
+          "Position": 0,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        {
+          "Name": "schemaContext",
+          "type": "System.Xaml.XamlSchemaContext",
+          "attributes": "None",
+          "Position": 1,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        },
+        {
+          "Name": "settings",
+          "type": "System.Xaml.XamlObjectReaderSettings",
+          "attributes": "None",
+          "Position": 2,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": []
+        }
+      ],
+      "returns": null,
+      "customAttributes": []
+    }
+  ],
+  "methods": [
+    {
+      "signature": "System.Object get_Instance()",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Object",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Boolean get_IsEof()",
+      "attributes": "Public, Virtual, HideBySig, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Boolean",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Xaml.XamlMember get_Member()",
+      "attributes": "Public, Virtual, HideBySig, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Xaml.XamlMember",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Xaml.NamespaceDeclaration get_Namespace()",
+      "attributes": "Public, Virtual, HideBySig, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Xaml.NamespaceDeclaration",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Xaml.XamlNodeType get_NodeType()",
+      "attributes": "Public, Virtual, HideBySig, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Xaml.XamlNodeType",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Xaml.XamlSchemaContext get_SchemaContext()",
+      "attributes": "Public, Virtual, HideBySig, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Xaml.XamlSchemaContext",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Xaml.XamlType get_Type()",
+      "attributes": "Public, Virtual, HideBySig, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Xaml.XamlType",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Object get_Value()",
+      "attributes": "Public, Virtual, HideBySig, SpecialName",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Object",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    },
+    {
+      "signature": "System.Boolean Read()",
+      "attributes": "Public, Virtual, HideBySig",
+      "implementation": "IL",
+      "callingConvention": "Standard, HasThis",
+      "parameters": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Boolean",
+        "attributes": "None",
+        "Position": -1,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "customAttributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": []
+      },
+      "customAttributes": []
+    }
+  ],
+  "properties": [
+    {
+      "Name": "Instance",
+      "type": "System.Object",
+      "attributes": "None",
+      "getter": "System.Object get_Instance()",
+      "setter": null,
+      "customAttributes": []
+    },
+    {
+      "Name": "IsEof",
+      "type": "System.Boolean",
+      "attributes": "None",
+      "getter": "System.Boolean get_IsEof()",
+      "setter": null,
+      "customAttributes": []
+    },
+    {
+      "Name": "Member",
+      "type": "System.Xaml.XamlMember",
+      "attributes": "None",
+      "getter": "System.Xaml.XamlMember get_Member()",
+      "setter": null,
+      "customAttributes": []
+    },
+    {
+      "Name": "Namespace",
+      "type": "System.Xaml.NamespaceDeclaration",
+      "attributes": "None",
+      "getter": "System.Xaml.NamespaceDeclaration get_Namespace()",
+      "setter": null,
+      "customAttributes": []
+    },
+    {
+      "Name": "NodeType",
+      "type": "System.Xaml.XamlNodeType",
+      "attributes": "None",
+      "getter": "System.Xaml.XamlNodeType get_NodeType()",
+      "setter": null,
+      "customAttributes": []
+    },
+    {
+      "Name": "SchemaContext",
+      "type": "System.Xaml.XamlSchemaContext",
+      "attributes": "None",
+      "getter": "System.Xaml.XamlSchemaContext get_SchemaContext()",
+      "setter": null,
+      "customAttributes": []
+    },
+    {
+      "Name": "Type",
+      "type": "System.Xaml.XamlType",
+      "attributes": "None",
+      "getter": "System.Xaml.XamlType get_Type()",
+      "setter": null,
+      "customAttributes": []
+    },
+    {
+      "Name": "Value",
+      "type": "System.Object",
+      "attributes": "None",
+      "getter": "System.Object get_Value()",
+      "setter": null,
+      "customAttributes": []
+    }
+  ],
+  "fields": [],
+  "events": []
+}

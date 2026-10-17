@@ -1,0 +1,23 @@
+[
+  {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV82/records/frozen-caller/XamlObjectReaderParity.IncrementalV82.dll",
+    "bytes": 28160,
+    "sha256": "c9584a3059caec73df5b2638ac8e4ae4a51c62e1dc5eb3f8c7d6c99f93562147",
+    "mvid": "1fa9df3f-9c47-4886-9dc9-96b1b510dfe8",
+    "assembly": "XamlObjectReaderParity.IncrementalV82, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV82/records/genuine-stage/System.Xaml.dll",
+    "bytes": 1390376,
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV82/records/genuine-stage/WindowsBase.dll",
+    "bytes": 2176808,
+    "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+    "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496",
+    "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+  }
+]

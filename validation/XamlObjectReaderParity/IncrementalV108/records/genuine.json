@@ -1,0 +1,5496 @@
+{
+  "runtime": {
+    "readyToRun": "0",
+    "processors": "2",
+    "assemblies": [
+      {
+        "FullName": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Location": "/workspace/scratch/object-v108-canonical-build/System.Xaml.dll",
+        "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+        "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1"
+      },
+      {
+        "FullName": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Location": "/workspace/scratch/object-v108-canonical-build/WindowsBase.dll",
+        "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+        "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "future-name-null",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "FutureHost",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "FutureHost"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "FutureHost",
+            "identity": 1,
+            "root": true
+          },
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "C",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Reference",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.Reference"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Named",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_PositionalParameters",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "__ReferenceID0"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "A",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "request"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "B",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Named",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "Named"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Named",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Name",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "__ReferenceID0"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "Named"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "child"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:__ReferenceID0",
+            "Name.get",
+            "second:__ReferenceID0",
+            "Name.get"
+          ]
+        }
+      ],
+      "events": [
+        "Name.get",
+        "first:__ReferenceID0",
+        "Name.get",
+        "second:__ReferenceID0",
+        "Name.get"
+      ]
+    },
+    {
+      "name": "future-name-empty",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "FutureHost",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "FutureHost"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "FutureHost",
+            "identity": 1,
+            "root": true
+          },
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "C",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Reference",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.Reference"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Named",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_PositionalParameters",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "__ReferenceID0"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "A",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "request"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "B",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Named",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "Named"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Named",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Name",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "__ReferenceID0"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "Named"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "child"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:",
+            "Name.get",
+            "second:",
+            "Name.get"
+          ]
+        }
+      ],
+      "events": [
+        "Name.get",
+        "first:",
+        "Name.get",
+        "second:",
+        "Name.get"
+      ]
+    },
+    {
+      "name": "future-name-known",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "FutureHost",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "FutureHost"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "FutureHost",
+            "identity": 1,
+            "root": true
+          },
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "C",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Reference",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.Reference"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Named",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_PositionalParameters",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "known"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "A",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "request"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "B",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FutureHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Named",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "Named"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Named",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Name",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "Named"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "known"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "Named"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "child"
+          },
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "Name.get",
+            "first:known",
+            "Name.get",
+            "second:known",
+            "Name.get"
+          ]
+        }
+      ],
+      "events": [
+        "Name.get",
+        "first:known",
+        "Name.get",
+        "second:known",
+        "Name.get"
+      ]
+    },
+    {
+      "name": "markup-null-argument",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "ArgumentExtension",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "ArgumentExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "ArgumentExtension",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Arguments",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullExtension",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.NullExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "markup-object-argument",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "ArgumentExtension",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "ArgumentExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "ArgumentExtension",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Arguments",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Poco",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "Poco"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Poco",
+            "identity": 2,
+            "root": false
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "Poco"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "poco"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "markup-mixed-arguments",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "MixedExtension",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "MixedExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "MixedExtension",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Arguments",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullExtension",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.NullExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Poco",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "Poco"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "Poco",
+            "identity": 2,
+            "root": false
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "Poco"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "poco"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "local-access-denied",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "LocalAccess",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "LocalAccess"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "LocalAccess",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "local-access-allowed",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "LocalAccess",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "LocalAccess"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "LocalAccess",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Read",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "LocalAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "read"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Write",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "LocalAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "write"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "protected-internal-default",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "FamilyAccess",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "FamilyAccess"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "FamilyAccess",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Visible",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FamilyAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "visible"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "protected-internal-local",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "FamilyAccess",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "FamilyAccess"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "FamilyAccess",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FamilyAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "family"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Visible",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FamilyAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "visible"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "protected-internal-root",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "FamilyAccess",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "FamilyAccess"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "FamilyAccess",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FamilyAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "family"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Visible",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "FamilyAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "visible"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "private-protected-root",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "PrivateFamilyAccess",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "PrivateFamilyAccess"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "PrivateFamilyAccess",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "PrivateFamilyAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "private-family"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Visible",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "PrivateFamilyAccess"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "visible"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "serializer-can-throw",
+      "rows": [
+        {
+          "error": {
+            "type": "System.Xaml.XamlObjectReaderException",
+            "Message": "Failed to convert \u0027CanThrowValue\u0027 to type \u0027System.String\u0027.",
+            "param": null,
+            "HResult": -2146233088,
+            "inner": {
+              "type": "System.InvalidOperationException",
+              "Message": "serializer can sentinel",
+              "param": null,
+              "HResult": -2146233079,
+              "inner": null,
+              "raw": "System.InvalidOperationException: serializer can sentinel\n   at CanThrowSerializer.CanConvertToString(Object value, IValueSerializerContext context) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs:line 118\n   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.CanConvertToString(IValueSerializerContext context, ValueSerializer serializer, Object instance)"
+            },
+            "raw": "System.Xaml.XamlObjectReaderException: Failed to convert \u0027CanThrowValue\u0027 to type \u0027System.String\u0027.\n ---\u003E System.InvalidOperationException: serializer can sentinel\n   at CanThrowSerializer.CanConvertToString(Object value, IValueSerializerContext context) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs:line 118\n   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.CanConvertToString(IValueSerializerContext context, ValueSerializer serializer, Object instance)\n   --- End of inner exception stack trace ---\n   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.CanConvertToString(IValueSerializerContext context, ValueSerializer serializer, Object instance)\n   at System.Xaml.XamlObjectReader.SerializerContext.CanRoundtripUsingValueSerializer(ValueSerializer valueSerializer, TypeConverter typeConverter, Object value)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.ForObject(Object value, SerializerContext context, TypeConverter instanceConverter, Boolean isRoot)\n   at System.Xaml.XamlObjectReader..ctor(Object instance, XamlSchemaContext schemaContext, XamlObjectReaderSettings settings)\n   at Program.\u003CMain\u003E$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs:line 73"
+          },
+          "events": [
+            "serializer.can"
+          ]
+        }
+      ],
+      "events": [
+        "serializer.can"
+      ]
+    },
+    {
+      "name": "serializer-convert-throw",
+      "rows": [
+        {
+          "error": {
+            "type": "System.Xaml.XamlObjectReaderException",
+            "Message": "Failed to convert \u0027ConvertThrowValue\u0027 to type \u0027System.String\u0027.",
+            "param": null,
+            "HResult": -2146233088,
+            "inner": {
+              "type": "System.InvalidOperationException",
+              "Message": "serializer convert sentinel",
+              "param": null,
+              "HResult": -2146233079,
+              "inner": null,
+              "raw": "System.InvalidOperationException: serializer convert sentinel\n   at ConvertThrowSerializer.ConvertToString(Object value, IValueSerializerContext context) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs:line 119\n   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.ConvertToString(IValueSerializerContext context, ValueSerializer serializer, Object instance)"
+            },
+            "raw": "System.Xaml.XamlObjectReaderException: Failed to convert \u0027ConvertThrowValue\u0027 to type \u0027System.String\u0027.\n ---\u003E System.InvalidOperationException: serializer convert sentinel\n   at ConvertThrowSerializer.ConvertToString(Object value, IValueSerializerContext context) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs:line 119\n   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.ConvertToString(IValueSerializerContext context, ValueSerializer serializer, Object instance)\n   --- End of inner exception stack trace ---\n   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.ConvertToString(IValueSerializerContext context, ValueSerializer serializer, Object instance)\n   at System.Xaml.XamlObjectReader.SerializerContext.ConvertToString(ValueSerializer valueSerializer, Object value)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.ForObject(Object value, SerializerContext context, TypeConverter instanceConverter, Boolean isRoot)\n   at System.Xaml.XamlObjectReader..ctor(Object instance, XamlSchemaContext schemaContext, XamlObjectReaderSettings settings)\n   at Program.\u003CMain\u003E$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs:line 73"
+          },
+          "events": [
+            "serializer.can",
+            "serializer.convert"
+          ]
+        }
+      ],
+      "events": [
+        "serializer.can",
+        "serializer.convert"
+      ]
+    },
+    {
+      "name": "constructor-type-mismatch",
+      "rows": [
+        {
+          "error": {
+            "type": "System.Xaml.XamlObjectReaderException",
+            "Message": "Unable to find a suitable constructor for the specified constructor arguments on type \u0027MismatchedArgument\u0027.",
+            "param": null,
+            "HResult": -2146233088,
+            "inner": null,
+            "raw": "System.Xaml.XamlObjectReaderException: Unable to find a suitable constructor for the specified constructor arguments on type \u0027MismatchedArgument\u0027.\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.GetConstructorInfo(Object value, XamlType valueXamlType, SerializerContext context, MemberInfo\u0026 member, ICollection\u0026 arguments, Boolean\u0026 isComplete)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.AddRecordConstructionMembers(Object value, XamlType valueXamlType, SerializerContext context, TypeConverter converter, Boolean\u0026 isComplete, ParameterInfo[]\u0026 methodParams)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.AddRecordMembers(Object value, SerializerContext context, TypeConverter converter)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.ForObjectInternal(Object value, SerializerContext context, TypeConverter converter)\n   at System.Xaml.XamlObjectReader.ObjectMarkupInfo.ForObject(Object value, SerializerContext context, TypeConverter instanceConverter, Boolean isRoot)\n   at System.Xaml.XamlObjectReader..ctor(Object instance, XamlSchemaContext schemaContext, XamlObjectReaderSettings settings)\n   at Program.\u003CMain\u003E$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs:line 73"
+          },
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "dictionary-null-value",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Dictionary",
+            "PreferredXamlNamespace": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+            "clr": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Items",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullExtension",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.NullExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "key"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "dictionary-markup-key",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "local",
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Dictionary",
+            "PreferredXamlNamespace": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+            "clr": "System.Collections.Generic.Dictionary\u00602[[MarkupKey, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Collections.Generic.Dictionary\u00602[[MarkupKey, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+            "identity": 1,
+            "root": true
+          },
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Items",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "String",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.String"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.String",
+            "scalar": "value"
+          },
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullExtension",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.NullExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Windows.Markup.NullExtension",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Initialization",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "value"
+          },
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupKey"
+          ]
+        }
+      ],
+      "events": [
+        "markup.convert:MarkupKey"
+      ]
+    },
+    {
+      "name": "nested-markup-conversion",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "ObjectHost",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "ObjectHost"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "ObjectHost",
+            "identity": 1,
+            "root": true
+          },
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Child",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "ObjectHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullExtension",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.NullExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Windows.Markup.NullExtension",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:MarkupValue"
+          ]
+        }
+      ],
+      "events": [
+        "markup.convert:MarkupValue"
+      ]
+    },
+    {
+      "name": "synthetic-members",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "SyntheticHost",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "SyntheticHost"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "SyntheticHost",
+            "identity": 1,
+            "root": true
+          },
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "First",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "SyntheticHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "first"
+          },
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Last",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "SyntheticHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "last"
+          },
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Ordinary",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "SyntheticHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "ordinary"
+          },
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "synthetic.get:First",
+            "synthetic.get:Last"
+          ]
+        }
+      ],
+      "events": [
+        "synthetic.get:First",
+        "synthetic.get:Last"
+      ]
+    },
+    {
+      "name": "content-peer-scalars",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "ContentPeers",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "ContentPeers"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "ContentPeers",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Alpha",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "ContentPeers"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "alpha"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Zeta",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "ContentPeers"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "zeta"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Content",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "ContentPeers"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "content"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "readonly-null-list",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullReadOnly",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "NullReadOnly"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "NullReadOnly",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "readonly-scalar",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "ScalarReadOnly",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "ScalarReadOnly"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "ScalarReadOnly",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "readonly-dictionary",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "DictionaryReadOnly",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "DictionaryReadOnly"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "DictionaryReadOnly",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Items",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "DictionaryReadOnly"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "GetObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Items",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "String",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.String"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.String",
+            "scalar": "value"
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "key"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Initialization",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "value"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "property-markup-conversion",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "PropertyMarkupHost",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "PropertyMarkupHost"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "PropertyMarkupHost",
+            "identity": 1,
+            "root": true
+          },
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Child",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "PropertyMarkupHost"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullExtension",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.NullExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Windows.Markup.NullExtension",
+            "identity": 2,
+            "root": false
+          },
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:Poco"
+          ]
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": [
+            "markup.convert:Poco"
+          ]
+        }
+      ],
+      "events": [
+        "markup.convert:Poco"
+      ]
+    },
+    {
+      "name": "dictionary-alias-equal",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "local",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Dictionary",
+            "PreferredXamlNamespace": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+            "clr": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[KeyedItem, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[KeyedItem, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Items",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "KeyedItem",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "KeyedItem"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "KeyedItem",
+            "identity": 2,
+            "root": false
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "KeyedItem"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "key"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "KeyedItem"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "item"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "dictionary-alias-unequal",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "local",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Dictionary",
+            "PreferredXamlNamespace": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+            "clr": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[KeyedItem, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[KeyedItem, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Items",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "KeyedItem",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "KeyedItem"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "KeyedItem",
+            "identity": 2,
+            "root": false
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "key"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "KeyedItem"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "other"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "KeyedItem"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "item"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    },
+    {
+      "name": "dictionary-alias-null",
+      "rows": [
+        {
+          "phase": "constructor",
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+          "prefix": "",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+          "prefix": "local",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "NamespaceDeclaration",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": "http://schemas.microsoft.com/winfx/2006/xaml",
+          "prefix": "x",
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "Dictionary",
+            "PreferredXamlNamespace": "clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib",
+            "clr": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[KeyedItem, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[KeyedItem, XamlObjectReaderParity.IncrementalV108, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+            "identity": 1,
+            "root": true
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "_Items",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "KeyedItem",
+            "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.IncrementalV108",
+            "clr": "KeyedItem"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": {
+            "type": "KeyedItem",
+            "identity": 2,
+            "root": false
+          },
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "KeyedItem"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartObject",
+          "eof": false,
+          "type": {
+            "Name": "NullExtension",
+            "PreferredXamlNamespace": "http://schemas.microsoft.com/winfx/2006/xaml",
+            "clr": "System.Windows.Markup.NullExtension"
+          },
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Key",
+            "IsDirective": true,
+            "IsAttachable": false,
+            "declaring": null
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "key"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "StartMember",
+          "eof": false,
+          "type": null,
+          "member": {
+            "Name": "Text",
+            "IsDirective": false,
+            "IsAttachable": false,
+            "declaring": "KeyedItem"
+          },
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "Value",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": {
+            "type": "System.String",
+            "scalar": "item"
+          },
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndMember",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": true,
+          "node": "EndObject",
+          "eof": false,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        },
+        {
+          "read": false,
+          "node": "None",
+          "eof": true,
+          "type": null,
+          "member": null,
+          "ns": null,
+          "prefix": null,
+          "value": null,
+          "instance": null,
+          "events": []
+        }
+      ],
+      "events": []
+    }
+  ]
+}

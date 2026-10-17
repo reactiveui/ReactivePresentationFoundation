@@ -1,0 +1,37 @@
+[
+  {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/records/frozen-caller/XamlObjectReaderParity.CanonicalCaller.dll",
+    "bytes": 43520,
+    "sha256": "f07a52ac10d6d50344de388b128601ef8cda3c5f82a56ff3cba7482c3ec16a5c",
+    "mvid": "dc5006c6-c1c0-434c-a055-1b340ece5efe",
+    "assembly": "XamlObjectReaderParity.CanonicalCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/System.Xaml.dll",
+    "bytes": 1390376,
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/WindowsBase.dll",
+    "bytes": 2176808,
+    "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+    "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496",
+    "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/xaml-schema-composed-v66/actor/System.Xaml.dll",
+    "bytes": 130560,
+    "sha256": "197b4c4fb2615625d4297f7e61f17fcc4606c5962e8ca7df647cf67cb8dba162",
+    "mvid": "6a7b636d-3983-4424-a2e6-6fbe5fc607b7",
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+  },
+  {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+    "bytes": 69416,
+    "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+    "mvid": "e9e40c52-f02a-40d5-9238-3ae3f8f10550",
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+  }
+]

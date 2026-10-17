@@ -10,6 +10,11 @@ namespace System.Xaml.Internal;
 /// <summary>Adapts supported conversion without sharing user-owned serializer state.</summary>
 internal static partial class ValueSerializerRuntime
 {
+    /// <summary>Adapts a schema-selected converter for object-reader serializer services.</summary>
+    /// <param name="converter">The schema converter, or null when none is available.</param>
+    /// <returns>A qualified converter adapter, or null when string round-tripping is unsupported.</returns>
+    internal static ValueSerializer? GetConverterSerializer(TypeConverter? converter) => converter is null ? null : AdaptConverter(converter);
+
     /// <summary>Preserves string identity and null without consulting object formatting.</summary>
     private sealed class StringValueSerializer : ValueSerializer
     {

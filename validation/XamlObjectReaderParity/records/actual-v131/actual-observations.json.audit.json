@@ -1,0 +1,297 @@
+{
+  "manifestSha256": "53943d9b9ea9cae8febd2119189ffcb47af5d48757cdbc40b44983399d5773af",
+  "supplemental": "/workspace/scratch/object-v119-supplemental",
+  "actualCallDirectory": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity",
+  "restoredDirectory": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner",
+  "loaded": [
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "mvid": "473d0ad3-441b-4fee-a00f-67c03eb1e2b3"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/ObjectReaderFocusedTestsV91.dll",
+      "mvid": "74ba11a2-52e5-41ba-a429-f2ca6350d171"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll",
+      "mvid": "d09c03d8-9dd7-4bc8-9795-6a8fbd245662"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/TUnit.Core.dll",
+      "mvid": "3e57f5d4-d87d-4697-9be2-65ee3729b474"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.DiagnosticSource.dll",
+      "mvid": "841ff29b-88fa-4a34-ad7c-22a0518f12ba"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll",
+      "mvid": "a758f80c-2d13-4f43-921b-d5208ab116f6"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll",
+      "mvid": "654a021f-2cac-4853-b5be-1a2520cb6516"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll",
+      "mvid": "68628877-ade4-43e3-8cc5-52e8aaba3c85"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll",
+      "mvid": "9d969116-d697-4b38-a822-ba68dacdcd84"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.InteropServices.dll",
+      "mvid": "f5c9ec47-d4e9-45bd-8aab-a3ee53ac8b93"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll",
+      "mvid": "67d97a0b-fa77-4ce1-a6e2-48c8d5595af9"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.Testing.Platform.dll",
+      "mvid": "692920e1-6e69-4e34-b812-035fea7ae2eb"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Linq.dll",
+      "mvid": "0c47fcc5-1037-4665-85c5-fa36145a3eb4"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.dll",
+      "mvid": "8cb0a575-ae05-4699-863b-76f40e55970f"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.Testing.Extensions.MSBuild.dll",
+      "mvid": "361e4738-5590-49ac-a419-28c29d28e189"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/TUnit.Engine.dll",
+      "mvid": "d6d0f59d-8113-44bf-8081-d129bdd1ddc9"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.Testing.Extensions.TrxReport.dll",
+      "mvid": "b6950376-49cc-4123-ab1c-81b5b0a41686"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.Testing.Extensions.Telemetry.dll",
+      "mvid": "f90d3658-5f84-4437-abf5-dc3e43e5a208"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.Testing.Extensions.CodeCoverage.dll",
+      "mvid": "7bbad604-c091-4da5-b74a-f39672d7ba46"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.CodeCoverage.Core.dll",
+      "mvid": "c911efdf-fc07-4a1d-800f-c601a14c9168"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.CodeCoverage.Instrumentation.dll",
+      "mvid": "c358c621-4edc-463a-9728-ec19f5373fc7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.CodeCoverage.Instrumentation.Core.dll",
+      "mvid": "3efea9f1-c448-4e3e-bc8b-4376214ba4c4"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/netstandard.dll",
+      "mvid": "8a61d1f7-74f8-4519-89de-e6e9e149f534"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/Microsoft.Win32.Primitives.dll",
+      "mvid": "c16a24a6-5b85-4b76-9e5f-fe11541f822e"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.RegularExpressions.dll",
+      "mvid": "78e14fad-6ed0-42cb-a9a6-671d698c64a6"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.Testing.Extensions.TrxReport.Abstractions.dll",
+      "mvid": "406b9239-8e94-48e8-b519-c6d81f480c9e"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Http.dll",
+      "mvid": "7b69cb30-9a48-4f04-a129-0acd0e744fd6"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Process.dll",
+      "mvid": "a69c8ffa-545c-4a84-b0eb-2de999559c6b"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.Primitives.dll",
+      "mvid": "976066d5-5cf4-4fa1-a842-9082f15425a0"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipes.dll",
+      "mvid": "f71d7519-232d-4b7d-bb01-fa0b2f8286f2"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Sockets.dll",
+      "mvid": "8bb2d881-c274-4c7b-b8c1-4644de0326e5"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Primitives.dll",
+      "mvid": "b1b1def9-01af-4f4d-a04a-d047ab0161cf"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Tracing.dll",
+      "mvid": "44565e30-55a3-45bf-930b-38c1d545f6df"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.ThreadPool.dll",
+      "mvid": "9ad97afa-384f-4feb-b3a6-a4ad304d6f90"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Thread.dll",
+      "mvid": "4943ed22-79f3-4e8e-a8e8-50ebc2e1cb25"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/Microsoft.CodeCoverage.Interprocess.dll",
+      "mvid": "88ee1fae-3b9a-4f14-adab-23bdc7f1d8e7"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Numerics.Vectors.dll",
+      "mvid": "873916ac-725b-4ebf-9d2f-25aaa61297d4"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Channels.dll",
+      "mvid": "4ee2991e-5089-4518-8122-66b7d7ab631e"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.TraceSource.dll",
+      "mvid": "e3c3e641-f637-41ba-8584-36a9f40ba961"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.TextWriterTraceListener.dll",
+      "mvid": "99ed697b-89d3-4e9c-a9b2-853fb01c62d2"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Tasks.Parallel.dll",
+      "mvid": "80499e94-7d69-41b0-a7d4-c8dee7690c1f"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Immutable.dll",
+      "mvid": "418c9e73-9da1-4475-a7e7-b717ef02cc54"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll",
+      "mvid": "f7399ae9-5bf7-4783-8ef3-ec8782011439"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll",
+      "mvid": "7e88dc3d-14e8-41f2-8db6-fad6c8c73ca9"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encoding.Extensions.dll",
+      "mvid": "ddf5a62a-2e27-4912-b032-cdeb135cb8d7"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipelines.dll",
+      "mvid": "08a9666a-386c-4754-83b3-29dd88183f40"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Metadata.dll",
+      "mvid": "e99854c8-c73f-46a4-ac2d-f3171b15d097"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.MemoryMappedFiles.dll",
+      "mvid": "4e202392-8ed8-429d-981d-05a932f0eb57"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Compression.dll",
+      "mvid": "869f18c7-6524-4b87-9d47-b079a7842d67"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/System.Xaml.dll",
+      "mvid": "d879f4d6-42f8-4960-bee2-8a348310ba71"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/WindowsBase.dll",
+      "mvid": "bb447406-83b5-46ba-9319-c971bf2d3519"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/RPF.WindowsBase.dll",
+      "mvid": "ed9e3509-7fb2-4e91-84a3-dbf9cf0d511c"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/RPF.Core.dll",
+      "mvid": "00666149-ab35-45ed-b397-bb98f6b59b2d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/XamlObjectReaderParity.CanonicalCaller.dll",
+      "mvid": "dc5006c6-c1c0-434c-a055-1b340ece5efe"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Uri.dll",
+      "mvid": "5d7948fe-0c3c-4dff-a9c0-becebb4c8687"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.TypeConverter.dll",
+      "mvid": "f7897326-1449-4cb0-b631-92d1a3bc675b"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.Loader.dll",
+      "mvid": "231f8af0-e352-4342-a0e5-b4c0e183e680"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encodings.Web.dll",
+      "mvid": "d06de2a2-2cdf-4c71-b4a7-ebef3ccd7918"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.ILGeneration.dll",
+      "mvid": "c0ebd2d6-8af3-4b72-8ac3-b0ab9cb856f0"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.Lightweight.dll",
+      "mvid": "b3dcd80c-7164-4526-9d2f-a7ce31000417"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Primitives.dll",
+      "mvid": "1b734a47-7df6-4ff5-bb77-1a3af0017577"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.NonGeneric.dll",
+      "mvid": "320e98b5-da83-46db-a2de-6214d9e63b34"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ObjectModel.dll",
+      "mvid": "074b7056-4e01-4227-a584-d282a61e1b21"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Xml.ReaderWriter.dll",
+      "mvid": "d1fb9dbc-3b3b-4b88-9174-82bfc06e4b8b"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Xml.dll",
+      "mvid": "88aee87d-df85-4b76-9dff-f7af9c9416cf"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.StackTrace.dll",
+      "mvid": "803d3969-faf9-43c0-ac77-bee95568cf85"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/XamlObjectReaderParity.IncrementalV81.dll",
+      "mvid": "9fe7dcbf-6a22-4963-a521-7eb72ed3170f"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/XamlObjectReaderParity.IncrementalV82.dll",
+      "mvid": "7d901dee-3b2a-4f34-802a-e0eae95f76f8"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/XamlObjectReaderParity.IncrementalV83.dll",
+      "mvid": "f33a9202-fd46-40b1-ad57-630397af9290"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/XamlObjectReaderParity.IncrementalV84.dll",
+      "mvid": "f1b881de-d911-4e1e-8d4d-eed2fe05b15a"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Specialized.dll",
+      "mvid": "44eaeeb5-0703-44c3-9afe-429adfab0f49"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v131/attempt1/runner/XamlObjectReaderParity.IncrementalV119.dll",
+      "mvid": "026cf1ab-a475-43a4-8fc5-9e0ad3ed143f"
+    }
+  ],
+  "note": "In-flight loaded path/MVID audited; independent launcher verifies pristine bytes/SHA before instrumentation and after collector restoration."
+}

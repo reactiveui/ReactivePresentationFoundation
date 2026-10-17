@@ -1,0 +1,311 @@
+{
+  "name": "close-after",
+  "runtime": {
+    "framework": ".NET 10.0.12",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "Location": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/records/genuine-stage/System.Xaml.dll",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+    "loaded": [
+      {
+        "assembly": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+        "Location": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+        "mvid": "473d0ad3-441b-4fee-a00f-67c03eb1e2b3",
+        "sha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3"
+      },
+      {
+        "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Location": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/records/genuine-stage/System.Xaml.dll",
+        "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+        "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48"
+      }
+    ],
+    "readyToRun": "0",
+    "processors": "2"
+  },
+  "rows": [
+    {
+      "phase": "constructed",
+      "read": null,
+      "node": "None",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-0",
+      "read": true,
+      "node": "NamespaceDeclaration",
+      "eof": false,
+      "ns": {
+        "Prefix": "",
+        "Namespace": "clr-namespace:;assembly=XamlObjectReaderParity.CanonicalCaller"
+      },
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-1",
+      "read": true,
+      "node": "StartObject",
+      "eof": false,
+      "ns": null,
+      "type": {
+        "Name": "Poco",
+        "PreferredXamlNamespace": "clr-namespace:;assembly=XamlObjectReaderParity.CanonicalCaller",
+        "clr": "Poco, XamlObjectReaderParity.CanonicalCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+      },
+      "member": null,
+      "value": null,
+      "instance": {
+        "type": "Poco",
+        "id": 1,
+        "root": true
+      },
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-2",
+      "read": true,
+      "node": "StartMember",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": {
+        "Name": "Number",
+        "IsDirective": false,
+        "IsAttachable": false,
+        "declaring": "Poco",
+        "ns": "clr-namespace:;assembly=XamlObjectReaderParity.CanonicalCaller"
+      },
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-3",
+      "read": true,
+      "node": "Value",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": {
+        "type": "System.String",
+        "scalar": "7"
+      },
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-4",
+      "read": true,
+      "node": "EndMember",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-5",
+      "read": true,
+      "node": "StartMember",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": {
+        "Name": "Text",
+        "IsDirective": false,
+        "IsAttachable": false,
+        "declaring": "Poco",
+        "ns": "clr-namespace:;assembly=XamlObjectReaderParity.CanonicalCaller"
+      },
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-6",
+      "read": true,
+      "node": "Value",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": {
+        "type": "System.String",
+        "scalar": "hello"
+      },
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-7",
+      "read": true,
+      "node": "EndMember",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-8",
+      "read": true,
+      "node": "EndObject",
+      "eof": false,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-9",
+      "read": false,
+      "node": "None",
+      "eof": true,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-again",
+      "read": false,
+      "node": "None",
+      "eof": true,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "Read-again",
+      "success": true,
+      "events": []
+    },
+    {
+      "phase": "Close-after",
+      "success": true,
+      "events": []
+    },
+    {
+      "phase": "closed-after",
+      "read": null,
+      "node": "None",
+      "eof": true,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "read-after-close",
+      "read": false,
+      "node": "None",
+      "eof": true,
+      "ns": null,
+      "type": null,
+      "member": null,
+      "value": null,
+      "instance": null,
+      "schema": {
+        "type": "System.Xaml.XamlSchemaContext",
+        "sameProvided": false,
+        "sameAgain": true
+      },
+      "events": []
+    },
+    {
+      "phase": "Read-after-close",
+      "success": true,
+      "events": []
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "source": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs",
+    "sha256": "380d3e2acbdfc60bfcde883f9eb83fd346e8fed6f51b815add2608e6ea7bd666"
+  },
+  "caller": {
+    "path": "/workspace/scratch/object-v108-canonical-build/XamlObjectReaderParity.IncrementalV108.dll",
+    "sha256": "2a24b1af290e5b15dbafca7e790a22ce5983bfe3b24d3668f6ac3f9343f5972c",
+    "mvid": "66292fcb-a446-48c1-ae93-1fcf2b4e5011"
+  },
+  "pdb": {
+    "path": "/workspace/scratch/object-v108-canonical-build/XamlObjectReaderParity.IncrementalV108.pdb",
+    "sha256": "566bfe6c4d98301643eda558e15b2c009e85d237248955a3c73219f0451fc043",
+    "guid": "b66ad037-7e83-4fc8-bef6-879f1600cea2",
+    "stamp": 3331511257
+  },
+  "documents": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/Program.cs",
+      "sha256": "380d3e2acbdfc60bfcde883f9eb83fd346e8fed6f51b815add2608e6ea7bd666"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/obj/Debug/net10.0/Oracle.GlobalUsings.g.cs",
+      "sha256": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/obj/Debug/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/IncrementalV108/Oracle/obj/Debug/net10.0/Oracle.AssemblyInfo.cs",
+      "sha256": "79d5c9a48f40c119295760a306d07f7bbbb0ca30d93f37c2b826415b3288f582"
+    }
+  ],
+  "runtime": {
+    "readyToRun": "0",
+    "processors": "2",
+    "assemblies": [
+      {
+        "FullName": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "Location": "/workspace/scratch/object-v108-canonical-build/System.Xaml.dll",
+        "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+        "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1"
+      },
+      {
+        "FullName": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Location": "/workspace/scratch/object-v108-canonical-build/WindowsBase.dll",
+        "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+        "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496"
+      }
+    ]
+  }
+}

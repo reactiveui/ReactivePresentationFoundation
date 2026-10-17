@@ -1,0 +1,30 @@
+failed All142FrozenCasesOrderedWithIndependentRuntimeAudit (238ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] FileLoadException: Could not load file or assembly '/workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v101/attempt1/runner/WindowsBase.dll'. The located assembly's manifest definition does not match the assembly reference. (0x80131040)
+    at System.Runtime.Loader.AssemblyLoadContext.<LoadFromPath>g____PInvoke|5_0(IntPtr __ptrNativeAssemblyBinder_native, UInt16* __ilPath_native, UInt16* __niPath_native, ObjectHandleOnStack __retAssembly_native)
+    at System.Runtime.Loader.AssemblyLoadContext.<LoadFromPath>g____PInvoke|5_0(IntPtr __ptrNativeAssemblyBinder_native, UInt16* __ilPath_native, UInt16* __niPath_native, ObjectHandleOnStack __retAssembly_native)
+    at System.Runtime.Loader.AssemblyLoadContext.LoadFromPath(IntPtr ptrNativeAssemblyBinder, String ilPath, String niPath, ObjectHandleOnStack retAssembly)
+    at System.Runtime.Loader.AssemblyLoadContext.InternalLoadFromPath(String assemblyPath, String nativeImagePath)
+    at System.Runtime.Loader.AssemblyLoadContext.LoadFromAssemblyPath(String assemblyPath)
+    at System.Reflection.Assembly.LoadFrom(String assemblyFile)
+    at ObjectReaderContracts.All142FrozenCasesOrderedWithIndependentRuntimeAudit() in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/ActualV91/FocusedTests/ObjectReaderContracts.cs:11
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v101/attempt1/results/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v101/attempt1/results/ObjectReaderFocusedTestsV91-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/object-reader-actual-v101/attempt1/runner/ObjectReaderFocusedTestsV91.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 2s 111ms
+
+  Code Coverage Summary:
+    Total - Line: 0.0%
+    Total - Block: N/A
+    System.Xaml - Line: 0.0%
+    System.Xaml - Block: N/A
+Unhandled exception. System.InvalidOperationException: Observation/audit missing.
+   at Guard.Require(Boolean ok, String message) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/ActualV91/Shared/Guard.cs:line 12
+   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlObjectReaderParity/ActualV91/Launcher/Program.cs:line 12
