@@ -23,7 +23,7 @@ For the distinction between declaration-shape counts and raw assembly identity, 
 
 For custom APIs, start with [inheritance and extensibility](../api-extensibility.md), [value serializers](../guides/value-serializers.md), [DateTime serialization](../guides/date-time-serialization.md), [constructor metadata](../constructor-arguments.md), [dependency-property invalidation](../dependency-property-invalidation.md) and the [inheritance-ordered API work list](../api-parity-worklist.md).
 
-For dispatcher and markup foundations, see [synchronization contexts](../dispatcher-synchronization-context.md), [explicit frames](../dispatcher-frames.md), [data-context event payloads](../framework-element-data-context.md), [XAML name resolution](../xaml-name-resolver.md), [Reference](../reference-extension.md), and [FrameworkContentElement.Name](../framework-content-element-name.md).
+For dispatcher and markup foundations, see [synchronization contexts](../dispatcher-synchronization-context.md), [explicit frames](../dispatcher-frames.md), [data-context event payloads](../framework-element-data-context.md), [XAML name resolution](../xaml-name-resolver.md), [Reference](../reference-extension.md), [XML XAML reading](../xaml-xml-reader.md), and [FrameworkContentElement.Name](../framework-content-element-name.md).
 
 For specific dispatcher, markup, resource and event contracts:
 

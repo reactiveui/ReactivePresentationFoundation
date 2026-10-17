@@ -1,0 +1,25 @@
+{
+  "scope": "Read-only dependency design snapshot; these files were not modified or built by this work.",
+  "sources": {
+    "src/RPF.System.Xaml/XamlReader.cs": "4737851bf1ede7c5591c482e314ef91c6a5c15be2862c76f84c83dfaaed4c42d",
+    "src/RPF.System.Xaml/XamlSubreader.cs": "8b5041c89adf16b68dc71366e34a2c1280135007b02ac1a5899a7116de5ec599",
+    "src/RPF.System.Xaml/XamlReaderSettings.cs": "d37a616d64e6d71253f59fb086faeb7ccbd692dd4fb6a9a0ebbb02edc1205b22",
+    "src/RPF.System.Xaml/XamlXmlReaderSettings.cs": "870a2dcc4a07fe27e8f1ef01a25557958375f5162150e467a4870dcb984aaa85",
+    "src/RPF.System.Xaml/XamlSchemaContext.cs": "041f35e566fac9e00e228c045b1c61b18dfebe4ad044f2572b344ae6f6ff45c0",
+    "src/RPF.System.Xaml/XamlSchemaContext.Namespaces.cs": "4f306b477f246703c1b4df739e4d267d4697b5057ae03d6db3ab9be7734ab2da",
+    "src/RPF.System.Xaml/XamlType.cs": "85590ab07d554d4a31ebab4f278b978d2def00a6e57bdaa03be54774bee65ed1",
+    "src/RPF.System.Xaml/XamlType.Reflection.cs": "703b554673594649ee414b7d2d422a2512d02c2853cdc330f5cdbc7edd4ac538",
+    "src/RPF.System.Xaml/XamlMember.cs": "6eda0eae5b26b76ed722ac80f73bb43a8fc65ff76f176325174072e674ffcda4",
+    "src/RPF.System.Xaml/XamlMember.Reflection.cs": "10a2532c5cc5be7342ee49b8017602df8df7ffd845673e49aeb9bf97a4633fb2",
+    "src/RPF.System.Xaml/XamlLanguage.cs": "430a02cb728529732a1bff183c8e887a05e2c5bd8d6488c0d6b2c4847a1dae64",
+    "src/RPF.System.Xaml/XamlBufferNode.cs": "3ed5676a8a692381c0d5818b9212f0ff2370356a1b0d025daf8a4fd2e6c80ee0",
+    "src/RPF.System.Xaml/XamlParseException.cs": "57e2a4e760491638d36806f668d96be71a6846513e54184619079d80baee962a",
+    "src/RPF.System.Xaml/Schema/XamlTypeName.cs": "461d0bc51c92e8d42d197a12624f0b7b60d40bbb3f39b8c76d1c2d469b9b59e7"
+  },
+  "acceptedActor": {
+    "artifacts/xaml-schema-composed-v66/actor/System.Xaml.dll": "197b4c4fb2615625d4297f7e61f17fcc4606c5962e8ca7df647cf67cb8dba162",
+    "artifacts/xaml-schema-composed-v66/actor/System.Xaml.pdb": "480e8a5bc69e3b5dcc2ef9d9d3058f502b3d5ee5bcc1aa3de6c2c9e640f88669",
+    "artifacts/xaml-schema-composed-v66/actor/WindowsBase.dll": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640",
+    "artifacts/xaml-schema-composed-v66/actor/RPF.WindowsBase.dll": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16"
+  }
+}

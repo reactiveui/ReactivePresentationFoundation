@@ -1,0 +1,32 @@
+failed All113FrozenRowsOrderedAndIndependentRuntimeAudit (177ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Original or additive Error-only V2 frozen caller DLL/PDB/MVID mismatch.
+    at Guard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Guard.cs:20
+    at Guard.Frozen(String dir) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Guard.cs:25
+    at XmlReaderContracts.All113FrozenRowsOrderedAndIndependentRuntimeAudit() in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/XmlReaderContracts.cs:15
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/xml-reader-actual-v99/attempt1/results/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/artifacts/xml-reader-actual-v99/attempt1/results/XmlReaderFocusedTestsV87-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/xml-reader-actual-v99/attempt1/runner/XmlReaderFocusedTestsV87.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 841ms
+
+  Code Coverage Summary:
+    Total - Line: 0.0%
+    Total - Block: N/A
+    XamlXmlReaderParity.Canonical - Line: 0.0%
+    XamlXmlReaderParity.Canonical - Block: N/A
+    System.Xaml - Line: 0.0%
+    System.Xaml - Block: N/A
+    RPF.Core - Line: 0.0%
+    RPF.Core - Block: N/A
+    RPF.WindowsBase - Line: 0.0%
+    RPF.WindowsBase - Block: N/A
+Unhandled exception. System.InvalidOperationException: Collector observation/audit missing.
+   at Guard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Guard.cs:line 20
+   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Launcher/Program.cs:line 36

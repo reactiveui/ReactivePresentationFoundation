@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.System.Xaml/XamlXmlReader.cs"
+    },
+    {
+      "path": "src/RPF.System.Xaml/XamlXmlParser.cs"
+    },
+    {
+      "path": "src/RPF.System.Xaml/XamlXmlParser.Markup.cs"
+    },
+    {
+      "path": "src/RPF.System.Xaml/XamlUnexpectedParseException.cs"
+    },
+    {
+      "path": "src/RPF.System.Xaml/XamlParseException.cs",
+      "ranges": [
+        {
+          "start": 37,
+          "end": 40
+        }
+      ]
+    }
+  ]
+}

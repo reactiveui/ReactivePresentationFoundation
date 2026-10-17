@@ -1,0 +1,46 @@
+{
+  "scope": "Isolated genuine public API canonical collection. Actual candidate harness not executed.",
+  "scenarioCount": 54,
+  "preservedV108": 50,
+  "added": 4,
+  "combinedOriginal113": 167,
+  "replaces": "IncrementalV108",
+  "oldInputsPreservedModuloAssemblyIdentity": true,
+  "allChildrenExitedZero": true,
+  "noTimeouts": true,
+  "allObservationsParsed": true,
+  "managedExceptionObservations": [
+    "document/compat-missing-requires",
+    "document/compat-unbound-ignorable",
+    "document/compat-unbound-requires",
+    "document/compat-unknown-wrapper",
+    "document/generic-malformed",
+    "document/markup-close-extra",
+    "document/markup-empty",
+    "document/markup-empty-name",
+    "document/markup-empty-value",
+    "document/markup-open-unmatched",
+    "document/markup-positional-after-named",
+    "document/markup-quote-unmatched"
+  ],
+  "newScenarios": [
+    "document/xml-without-line-info",
+    "document/owner-qualified-nondotted-attribute",
+    "document/ignore-uids-property-name",
+    "document/ignore-uids-property-other"
+  ],
+  "genuineRuntime": {
+    "Version": "10.0.12",
+    "framework": ".NET 10.0.12",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "readyToRun": "0",
+    "processors": "2"
+  },
+  "actor": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/IncrementalV119/Canonical/bin/Release/net10.0/System.Xaml.dll",
+    "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+    "mvid": "82506485-7970-479a-9c5a-1a8506ccd7a1",
+    "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "fileVersion": "10.0.1226.42308"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "Original canonical caller gzip/PDB bytes, SHA, MVID and original genuine report identity; pinned source/input/record/runtime bytes",
+  "success": true,
+  "verified": {
+    ".dll": {
+      "sha256": "61b60c691f8af870cf19bbf419d6846ba9c1ef8e42f00b902915f9caaa3f7400",
+      "mvid": "0c7f0578-186b-42d1-88b5-7fc5e21983bc",
+      "gzipByteComparison": true
+    },
+    ".pdb": {
+      "sha256": "c547801a6a8f3d36d3d414bfcc750528548cf05fd274dbcce7901d2882aa19ad",
+      "mvid": null,
+      "gzipByteComparison": true
+    }
+  }
+}

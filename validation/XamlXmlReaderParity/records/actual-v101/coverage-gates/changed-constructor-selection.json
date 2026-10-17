@@ -1,0 +1,13 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.System.Xaml/XamlParseException.cs",
+      "ranges": [
+        {
+          "start": 37,
+          "end": 40
+        }
+      ]
+    }
+  ]
+}

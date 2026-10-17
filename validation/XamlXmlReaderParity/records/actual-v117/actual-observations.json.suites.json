@@ -1,0 +1,19 @@
+{
+  "scope": "All suites execute in this one unfiltered test process; later suites continue after earlier behavior failures.",
+  "processId": 345716,
+  "expectedCases": 163,
+  "suites": [
+    {
+      "name": "canonical",
+      "cases": 113,
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "supplemental-v108",
+      "cases": 50,
+      "passed": false,
+      "error": "System.InvalidOperationException: 1 frozen parity failures: document/property-namespace-empty: observation\n   at Replay.Run(String callerPath, String expectedPath, String streamsPath, String output, String canonicalDirectory, String bindingManifest, Boolean supplemental) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Replay.cs:line 54\n   at XmlReaderContracts.All113FrozenRowsOrderedAndIndependentRuntimeAudit() in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/XmlReaderContracts.cs:line 38"
+    }
+  ]
+}

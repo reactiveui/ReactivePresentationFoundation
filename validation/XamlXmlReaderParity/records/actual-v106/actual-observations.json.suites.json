@@ -1,0 +1,19 @@
+{
+  "scope": "All suites execute in this one unfiltered test process; later suites continue after earlier behavior failures.",
+  "processId": 340889,
+  "expectedCases": 153,
+  "suites": [
+    {
+      "name": "canonical",
+      "cases": 113,
+      "passed": true,
+      "error": null
+    },
+    {
+      "name": "supplemental-v104",
+      "cases": 40,
+      "passed": false,
+      "error": "System.InvalidOperationException: 16 frozen parity failures: document/generic-malformed: observation, document/property-namespace: observation, document/markup-empty: observation, document/markup-close-extra: observation, document/markup-open-unmatched: observation, document/markup-quote-unmatched: observation, document/markup-positional-after-named: observation, document/markup-empty-name: observation, document/markup-empty-value: observation, document/markup-child-error: observation, document/compat-supported-clr: observation, document/compat-missing-requires: observation, document/compat-unbound-requires: observation, document/compat-unknown-wrapper: observation, document/compat-unbound-ignorable: observation, document/fragment-two-roots: observation\n   at Replay.Run(String callerPath, String expectedPath, String streamsPath, String output, String canonicalDirectory, String bindingManifest, Boolean supplemental) in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Replay.cs:line 54\n   at XmlReaderContracts.All113FrozenRowsOrderedAndIndependentRuntimeAudit() in /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/XmlReaderContracts.cs:line 38"
+    }
+  ]
+}

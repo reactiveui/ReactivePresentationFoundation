@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/FocusedTests.csproj (in 286 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/FocusedTests.csproj]
+/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Replay.cs(23,10): warning TUnit0055: Overwriting the Console writer can break TUnit logging [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/FocusedTests.csproj]
+/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Replay.cs(25,14): warning TUnit0055: Overwriting the Console writer can break TUnit logging [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/FocusedTests.csproj]
+  FocusedTests -> /workspace/ReactivePresentationFoundation/artifacts/xml-reader-actual-v99/attempt1/runner/XmlReaderFocusedTestsV87.dll
+
+Build succeeded.
+
+/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Replay.cs(23,10): warning TUnit0055: Overwriting the Console writer can break TUnit logging [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/FocusedTests.csproj]
+/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/Shared/Replay.cs(25,14): warning TUnit0055: Overwriting the Console writer can break TUnit logging [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/ActualV87/FocusedTests/FocusedTests.csproj]
+    2 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.96

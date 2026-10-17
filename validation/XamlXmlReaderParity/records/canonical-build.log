@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/Oracle/Oracle.csproj (in 611 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/Oracle/Oracle.csproj]
+/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/Oracle/Program.cs(167,46): error CS0266: Cannot implicitly convert type 'System.Xml.XmlReader' to 'Program.TrackingXml'. An explicit conversion exists (are you missing a cast?) [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/Oracle/Oracle.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/Oracle/Program.cs(167,46): error CS0266: Cannot implicitly convert type 'System.Xml.XmlReader' to 'Program.TrackingXml'. An explicit conversion exists (are you missing a cast?) [/workspace/ReactivePresentationFoundation/validation/XamlXmlReaderParity/Oracle/Oracle.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:12.33

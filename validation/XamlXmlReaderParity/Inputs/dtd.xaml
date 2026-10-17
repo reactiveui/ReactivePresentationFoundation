@@ -1,0 +1,1 @@
+<!DOCTYPE Root [<!ENTITY a 'entity'>]><Root xmlns='clr-namespace:OracleTypes;assembly=XamlXmlReaderParity.Canonical' Title='&a;'/>

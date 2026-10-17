@@ -29,6 +29,16 @@ public class XamlParseException : XamlException
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="XamlParseException"/> class with source coordinates.</summary>
+    /// <param name="message">The parser grammar error.</param>
+    /// <param name="innerException">The underlying parsing error, if any.</param>
+    /// <param name="lineNumber">The source line number.</param>
+    /// <param name="linePosition">The source line position.</param>
+    internal XamlParseException(string message, Exception innerException, int lineNumber, int linePosition)
+        : base(message, innerException, lineNumber, linePosition)
+    {
+    }
+
     /// <summary>Initializes a new instance of the <see cref="XamlParseException"/> class from serialized exception data.</summary>
     /// <param name="info">The serialized exception data.</param>
     /// <param name="context">The serialization context.</param>

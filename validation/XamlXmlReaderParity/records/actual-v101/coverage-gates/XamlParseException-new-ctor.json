@@ -1,0 +1,43 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/xml-reader-actual-v101/attempt1/results/coverage.cobertura.xml",
+  "reportSha256": "7FB0FF8DBA270388757244D2EEFA8BBD44D404A796840E50CFBADC6FCE283941",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/XamlParseException.cs",
+      "sourceSha256": "D053DAFBD02CFC1BD559C09A305932E71E4BBF4270072A1573708B363F0ED55E",
+      "ranges": [
+        {
+          "start": 37,
+          "end": 40
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 38,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 40,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}
