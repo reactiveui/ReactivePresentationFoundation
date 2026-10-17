@@ -1,0 +1,5717 @@
+{
+  "canonicalPe": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+  "canonicalPeSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "purpose": "Independent raw ECMA-335 provenance; coded tokens only identify canonical rows, decoded exact identities remain strict comparison contract.",
+  "rows": [
+    {
+      "type": "System.Windows.BaseValueSource",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Unknown",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Default",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Inherited",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "DefaultStyle",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "DefaultStyleTrigger",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Style",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TemplateTrigger",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "StyleTrigger",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ImplicitStyleReference",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ParentTemplate",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "09000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ParentTemplateTrigger",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "0a000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Local",
+          "flags": 32854,
+          "signatureBlob": "061118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "0b000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.ColumnSpaceDistribution",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "061120",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "061120",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Between",
+          "flags": 32854,
+          "signatureBlob": "061120",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.FigureHorizontalAnchor",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "PageLeft",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PageCenter",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PageRight",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ContentLeft",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ContentCenter",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ContentRight",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ColumnLeft",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ColumnCenter",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ColumnRight",
+          "flags": 32854,
+          "signatureBlob": "061170",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.FigureUnitType",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Auto",
+          "flags": 32854,
+          "signatureBlob": "06117c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Pixel",
+          "flags": 32854,
+          "signatureBlob": "06117c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Column",
+          "flags": 32854,
+          "signatureBlob": "06117c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Content",
+          "flags": 32854,
+          "signatureBlob": "06117c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Page",
+          "flags": 32854,
+          "signatureBlob": "06117c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.FigureVerticalAnchor",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "PageTop",
+          "flags": 32854,
+          "signatureBlob": "06118080",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PageCenter",
+          "flags": 32854,
+          "signatureBlob": "06118080",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PageBottom",
+          "flags": 32854,
+          "signatureBlob": "06118080",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ContentTop",
+          "flags": 32854,
+          "signatureBlob": "06118080",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ContentCenter",
+          "flags": 32854,
+          "signatureBlob": "06118080",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ContentBottom",
+          "flags": 32854,
+          "signatureBlob": "06118080",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ParagraphTop",
+          "flags": 32854,
+          "signatureBlob": "06118080",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.FrameworkPropertyMetadataOptions",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772213,
+          "valueBlob": "01000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AffectsMeasure",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AffectsArrange",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentMeasure",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentArrange",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AffectsRender",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "10000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Inherits",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "20000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OverridesInheritanceBehavior",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "40000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "NotDataBindable",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "80000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "BindsTwoWayByDefault",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00010000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Journal",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00040000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SubPropertiesDoNotAffectRender",
+          "flags": 32854,
+          "signatureBlob": "0611809c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00080000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.GridUnitType",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Auto",
+          "flags": 32854,
+          "signatureBlob": "061180ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Pixel",
+          "flags": 32854,
+          "signatureBlob": "061180ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Star",
+          "flags": 32854,
+          "signatureBlob": "061180ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.HorizontalAlignment",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772203,
+          "valueBlob": "010000000000010054557053797374656d2e57696e646f77732e526561646162696c6974792c2050726573656e746174696f6e436f72652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350b526561646162696c69747900000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "061180b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Center",
+          "flags": 32854,
+          "signatureBlob": "061180b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "061180b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Stretch",
+          "flags": 32854,
+          "signatureBlob": "061180b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.InheritanceBehavior",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Default",
+          "flags": 32854,
+          "signatureBlob": "061180bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SkipToAppNow",
+          "flags": 32854,
+          "signatureBlob": "061180bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SkipToAppNext",
+          "flags": 32854,
+          "signatureBlob": "061180bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SkipToThemeNow",
+          "flags": 32854,
+          "signatureBlob": "061180bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SkipToThemeNext",
+          "flags": 32854,
+          "signatureBlob": "061180bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SkipAllNow",
+          "flags": 32854,
+          "signatureBlob": "061180bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SkipAllNext",
+          "flags": 32854,
+          "signatureBlob": "061180bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.LineStackingStrategy",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "BlockLineHeight",
+          "flags": 32854,
+          "signatureBlob": "061180c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "MaxHeight",
+          "flags": 32854,
+          "signatureBlob": "061180c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.MessageBoxButton",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "OK",
+          "flags": 32854,
+          "signatureBlob": "061180dc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OKCancel",
+          "flags": 32854,
+          "signatureBlob": "061180dc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AbortRetryIgnore",
+          "flags": 32854,
+          "signatureBlob": "061180dc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "YesNoCancel",
+          "flags": 32854,
+          "signatureBlob": "061180dc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "YesNo",
+          "flags": 32854,
+          "signatureBlob": "061180dc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "RetryCancel",
+          "flags": 32854,
+          "signatureBlob": "061180dc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CancelTryContinue",
+          "flags": 32854,
+          "signatureBlob": "061180dc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.MessageBoxImage",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Error",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "10000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Hand",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "10000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Stop",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "10000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Question",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "20000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Exclamation",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "30000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Warning",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "30000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Asterisk",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "40000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Information",
+          "flags": 32854,
+          "signatureBlob": "061180e0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "40000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.MessageBoxOptions",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772213,
+          "valueBlob": "01000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061180e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "DefaultDesktopOnly",
+          "flags": 32854,
+          "signatureBlob": "061180e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000200"
+          },
+          "attributes": []
+        },
+        {
+          "name": "RightAlign",
+          "flags": 32854,
+          "signatureBlob": "061180e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000800"
+          },
+          "attributes": []
+        },
+        {
+          "name": "RtlReading",
+          "flags": 32854,
+          "signatureBlob": "061180e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00001000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ServiceNotification",
+          "flags": 32854,
+          "signatureBlob": "061180e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00002000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.MessageBoxResult",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OK",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Cancel",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Abort",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Retry",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Ignore",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Yes",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "No",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TryAgain",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "0a000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Continue",
+          "flags": 32854,
+          "signatureBlob": "061180e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "0b000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.PowerLineStatus",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Offline",
+          "flags": 32854,
+          "signatureBlob": "061180f8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Online",
+          "flags": 32854,
+          "signatureBlob": "061180f8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Unknown",
+          "flags": 32854,
+          "signatureBlob": "061180f8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "ff000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.ReasonSessionEnding",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0605",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Logoff",
+          "flags": 32854,
+          "signatureBlob": "06118104",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "00"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Shutdown",
+          "flags": 32854,
+          "signatureBlob": "06118104",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "01"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.ResizeMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772203,
+          "valueBlob": "010000000000010054557053797374656d2e57696e646f77732e526561646162696c6974792c2050726573656e746174696f6e436f72652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350b526561646162696c69747900000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "NoResize",
+          "flags": 32854,
+          "signatureBlob": "06118110",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CanMinimize",
+          "flags": 32854,
+          "signatureBlob": "06118110",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CanResize",
+          "flags": 32854,
+          "signatureBlob": "06118110",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CanResizeWithGrip",
+          "flags": 32854,
+          "signatureBlob": "06118110",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.ResourceDictionaryLocation",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SourceAssembly",
+          "flags": 32854,
+          "signatureBlob": "06118118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ExternalAssembly",
+          "flags": 32854,
+          "signatureBlob": "06118118",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.ShutdownMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0605",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "OnLastWindowClose",
+          "flags": 32854,
+          "signatureBlob": "06118140",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "00"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OnMainWindowClose",
+          "flags": 32854,
+          "signatureBlob": "06118140",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "01"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OnExplicitShutdown",
+          "flags": 32854,
+          "signatureBlob": "06118140",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "02"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.VerticalAlignment",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772203,
+          "valueBlob": "010000000000010054557053797374656d2e57696e646f77732e526561646162696c6974792c2050726573656e746174696f6e436f72652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350b526561646162696c69747900000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Top",
+          "flags": 32854,
+          "signatureBlob": "061181c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Center",
+          "flags": 32854,
+          "signatureBlob": "061181c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Bottom",
+          "flags": 32854,
+          "signatureBlob": "061181c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Stretch",
+          "flags": 32854,
+          "signatureBlob": "061181c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.WindowStartupLocation",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772203,
+          "valueBlob": "010000000000010054557053797374656d2e57696e646f77732e526561646162696c6974792c2050726573656e746174696f6e436f72652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350b526561646162696c69747900000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Manual",
+          "flags": 32854,
+          "signatureBlob": "061181e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CenterScreen",
+          "flags": 32854,
+          "signatureBlob": "061181e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CenterOwner",
+          "flags": 32854,
+          "signatureBlob": "061181e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.WindowState",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Normal",
+          "flags": 32854,
+          "signatureBlob": "061181e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Minimized",
+          "flags": 32854,
+          "signatureBlob": "061181e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Maximized",
+          "flags": 32854,
+          "signatureBlob": "061181e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.WindowStyle",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061181ec",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SingleBorderWindow",
+          "flags": 32854,
+          "signatureBlob": "061181ec",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ThreeDBorderWindow",
+          "flags": 32854,
+          "signatureBlob": "061181ec",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ToolWindow",
+          "flags": 32854,
+          "signatureBlob": "061181ec",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.WrapDirection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061181f0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "061181f0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "061181f0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Both",
+          "flags": 32854,
+          "signatureBlob": "061181f0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Shell.JumpItemRejectionReason",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061181f8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "InvalidItem",
+          "flags": 32854,
+          "signatureBlob": "061181f8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "NoRegisteredHandler",
+          "flags": 32854,
+          "signatureBlob": "061181f8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "RemovedByUser",
+          "flags": 32854,
+          "signatureBlob": "061181f8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Shell.NonClientFrameEdges",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772213,
+          "valueBlob": "01000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118210",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "06118210",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Top",
+          "flags": 32854,
+          "signatureBlob": "06118210",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "06118210",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Bottom",
+          "flags": 32854,
+          "signatureBlob": "06118210",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Shell.ResizeGripDirection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopLeft",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Top",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopRight",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "BottomRight",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Bottom",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "BottomLeft",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "06118214",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Shell.TaskbarItemProgressState",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "0611821c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Indeterminate",
+          "flags": 32854,
+          "signatureBlob": "0611821c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Normal",
+          "flags": 32854,
+          "signatureBlob": "0611821c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Error",
+          "flags": 32854,
+          "signatureBlob": "0611821c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Paused",
+          "flags": 32854,
+          "signatureBlob": "0611821c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Navigation.JournalEntryPosition",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Back",
+          "flags": 32854,
+          "signatureBlob": "06118268",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Current",
+          "flags": 32854,
+          "signatureBlob": "06118268",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Forward",
+          "flags": 32854,
+          "signatureBlob": "06118268",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Navigation.JournalOwnership",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Automatic",
+          "flags": 32854,
+          "signatureBlob": "06118270",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OwnsJournal",
+          "flags": 32854,
+          "signatureBlob": "06118270",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "UsesParentJournal",
+          "flags": 32854,
+          "signatureBlob": "06118270",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Navigation.NavigationMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0605",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "New",
+          "flags": 32854,
+          "signatureBlob": "06118290",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "00"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Back",
+          "flags": 32854,
+          "signatureBlob": "06118290",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "01"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Forward",
+          "flags": 32854,
+          "signatureBlob": "06118290",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "02"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Refresh",
+          "flags": 32854,
+          "signatureBlob": "06118290",
+          "constant": {
+            "type": "Byte",
+            "valueBlob": "03"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Navigation.NavigationUIVisibility",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Automatic",
+          "flags": 32854,
+          "signatureBlob": "061182a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Visible",
+          "flags": 32854,
+          "signatureBlob": "061182a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Hidden",
+          "flags": 32854,
+          "signatureBlob": "061182a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Markup.XamlWriterMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Expression",
+          "flags": 32854,
+          "signatureBlob": "06118358",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Value",
+          "flags": 32854,
+          "signatureBlob": "06118358",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Markup.XamlWriterState",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Starting",
+          "flags": 32854,
+          "signatureBlob": "0611835c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Finished",
+          "flags": 32854,
+          "signatureBlob": "0611835c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Markup.Localizer.BamlLocalizerError",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "DuplicateUid",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "DuplicateElement",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "IncompleteElementPlaceholder",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "InvalidCommentingXml",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "InvalidLocalizationAttributes",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "InvalidLocalizationComments",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "InvalidUid",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "MismatchedElements",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SubstitutionAsPlaintext",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "UidMissingOnChildElement",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "09000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "UnknownFormattingTag",
+          "flags": 32854,
+          "signatureBlob": "06118384",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "0a000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Input.KeyboardNavigationMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Continue",
+          "flags": 32854,
+          "signatureBlob": "061183b8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Once",
+          "flags": 32854,
+          "signatureBlob": "061183b8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Cycle",
+          "flags": 32854,
+          "signatureBlob": "061183b8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061183b8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Contained",
+          "flags": 32854,
+          "signatureBlob": "061183b8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Local",
+          "flags": 32854,
+          "signatureBlob": "061183b8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Documents.LogicalDirection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Backward",
+          "flags": 32854,
+          "signatureBlob": "06118440",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Forward",
+          "flags": 32854,
+          "signatureBlob": "06118440",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Documents.TextPointerContext",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118498",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Text",
+          "flags": 32854,
+          "signatureBlob": "06118498",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "EmbeddedElement",
+          "flags": 32854,
+          "signatureBlob": "06118498",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ElementStart",
+          "flags": 32854,
+          "signatureBlob": "06118498",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ElementEnd",
+          "flags": 32854,
+          "signatureBlob": "06118498",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Documents.Serialization.WritingProgressChangeLevel",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061184e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "FixedDocumentSequenceWritingProgress",
+          "flags": 32854,
+          "signatureBlob": "061184e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "FixedDocumentWritingProgress",
+          "flags": 32854,
+          "signatureBlob": "061184e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "FixedPageWritingProgress",
+          "flags": 32854,
+          "signatureBlob": "061184e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Data.BindingMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "TwoWay",
+          "flags": 32854,
+          "signatureBlob": "06118558",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OneWay",
+          "flags": 32854,
+          "signatureBlob": "06118558",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OneTime",
+          "flags": 32854,
+          "signatureBlob": "06118558",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "OneWayToSource",
+          "flags": 32854,
+          "signatureBlob": "06118558",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Default",
+          "flags": 32854,
+          "signatureBlob": "06118558",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Data.BindingStatus",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Unattached",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Inactive",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Active",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Detached",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AsyncRequestPending",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PathError",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "UpdateTargetError",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "UpdateSourceError",
+          "flags": 32854,
+          "signatureBlob": "06118560",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Data.RelativeSourceMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "PreviousData",
+          "flags": 32854,
+          "signatureBlob": "061185c0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TemplatedParent",
+          "flags": 32854,
+          "signatureBlob": "061185c0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Self",
+          "flags": 32854,
+          "signatureBlob": "061185c0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "FindAncestor",
+          "flags": 32854,
+          "signatureBlob": "061185c0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Data.UpdateSourceTrigger",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Default",
+          "flags": 32854,
+          "signatureBlob": "061185c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PropertyChanged",
+          "flags": 32854,
+          "signatureBlob": "061185c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "LostFocus",
+          "flags": 32854,
+          "signatureBlob": "061185c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Explicit",
+          "flags": 32854,
+          "signatureBlob": "061185c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.CalendarMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Month",
+          "flags": 32854,
+          "signatureBlob": "06118610",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Year",
+          "flags": 32854,
+          "signatureBlob": "06118610",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Decade",
+          "flags": 32854,
+          "signatureBlob": "06118610",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.CalendarSelectionMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "SingleDate",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SingleRange",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "MultipleRange",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.CharacterCasing",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Normal",
+          "flags": 32854,
+          "signatureBlob": "06118620",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Lower",
+          "flags": 32854,
+          "signatureBlob": "06118620",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Upper",
+          "flags": 32854,
+          "signatureBlob": "06118620",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.ClickMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Release",
+          "flags": 32854,
+          "signatureBlob": "06118630",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Press",
+          "flags": 32854,
+          "signatureBlob": "06118630",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Hover",
+          "flags": 32854,
+          "signatureBlob": "06118630",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridClipboardCopyMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118694",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ExcludeHeader",
+          "flags": 32854,
+          "signatureBlob": "06118694",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "IncludeHeader",
+          "flags": 32854,
+          "signatureBlob": "06118694",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridEditAction",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Cancel",
+          "flags": 32854,
+          "signatureBlob": "061186a8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Commit",
+          "flags": 32854,
+          "signatureBlob": "061186a8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridEditingUnit",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Cell",
+          "flags": 32854,
+          "signatureBlob": "061186ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Row",
+          "flags": 32854,
+          "signatureBlob": "061186ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridGridLinesVisibility",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "All",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Horizontal",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Vertical",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridHeadersVisibility",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772213,
+          "valueBlob": "01000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Column",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Row",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "All",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridLengthUnitType",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Auto",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Pixel",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SizeToCells",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SizeToHeader",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Star",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridRowDetailsVisibilityMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Collapsed",
+          "flags": 32854,
+          "signatureBlob": "061186d8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Visible",
+          "flags": 32854,
+          "signatureBlob": "061186d8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "VisibleWhenSelected",
+          "flags": 32854,
+          "signatureBlob": "061186d8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridSelectionMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Single",
+          "flags": 32854,
+          "signatureBlob": "061186e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Extended",
+          "flags": 32854,
+          "signatureBlob": "061186e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridSelectionUnit",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Cell",
+          "flags": 32854,
+          "signatureBlob": "061186e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "FullRow",
+          "flags": 32854,
+          "signatureBlob": "061186e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CellOrRowHeader",
+          "flags": 32854,
+          "signatureBlob": "061186e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DatePickerFormat",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Long",
+          "flags": 32854,
+          "signatureBlob": "06118708",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Short",
+          "flags": 32854,
+          "signatureBlob": "06118708",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Dock",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "06118714",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Top",
+          "flags": 32854,
+          "signatureBlob": "06118714",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "06118714",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Bottom",
+          "flags": 32854,
+          "signatureBlob": "06118714",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.ExpandDirection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Down",
+          "flags": 32854,
+          "signatureBlob": "06118724",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Up",
+          "flags": 32854,
+          "signatureBlob": "06118724",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "06118724",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "06118724",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.FlowDocumentReaderViewingMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Page",
+          "flags": 32854,
+          "signatureBlob": "06118734",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TwoPage",
+          "flags": 32854,
+          "signatureBlob": "06118734",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Scroll",
+          "flags": 32854,
+          "signatureBlob": "06118734",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.GridResizeBehavior",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "BasedOnAlignment",
+          "flags": 32854,
+          "signatureBlob": "0611874c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CurrentAndNext",
+          "flags": 32854,
+          "signatureBlob": "0611874c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PreviousAndCurrent",
+          "flags": 32854,
+          "signatureBlob": "0611874c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "PreviousAndNext",
+          "flags": 32854,
+          "signatureBlob": "0611874c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.GridResizeDirection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Auto",
+          "flags": 32854,
+          "signatureBlob": "06118750",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Columns",
+          "flags": 32854,
+          "signatureBlob": "06118750",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Rows",
+          "flags": 32854,
+          "signatureBlob": "06118750",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.GridViewColumnHeaderRole",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Normal",
+          "flags": 32854,
+          "signatureBlob": "06118768",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Floating",
+          "flags": 32854,
+          "signatureBlob": "06118768",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Padding",
+          "flags": 32854,
+          "signatureBlob": "06118768",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.InkCanvasClipboardFormat",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "InkSerializedFormat",
+          "flags": 32854,
+          "signatureBlob": "061187a8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Text",
+          "flags": 32854,
+          "signatureBlob": "061187a8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Xaml",
+          "flags": 32854,
+          "signatureBlob": "061187a8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.InkCanvasEditingMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061187ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Ink",
+          "flags": 32854,
+          "signatureBlob": "061187ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "GestureOnly",
+          "flags": 32854,
+          "signatureBlob": "061187ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "InkAndGesture",
+          "flags": 32854,
+          "signatureBlob": "061187ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Select",
+          "flags": 32854,
+          "signatureBlob": "061187ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "EraseByPoint",
+          "flags": 32854,
+          "signatureBlob": "061187ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "EraseByStroke",
+          "flags": 32854,
+          "signatureBlob": "061187ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.InkCanvasSelectionHitResult",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopLeft",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Top",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopRight",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "BottomRight",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Bottom",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "BottomLeft",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Selection",
+          "flags": 32854,
+          "signatureBlob": "061187c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "09000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.MediaState",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Manual",
+          "flags": 32854,
+          "signatureBlob": "06118820",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Play",
+          "flags": 32854,
+          "signatureBlob": "06118820",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Close",
+          "flags": 32854,
+          "signatureBlob": "06118820",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Pause",
+          "flags": 32854,
+          "signatureBlob": "06118820",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Stop",
+          "flags": 32854,
+          "signatureBlob": "06118820",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.MenuItemRole",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "TopLevelItem",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopLevelHeader",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SubmenuItem",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SubmenuHeader",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Orientation",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772203,
+          "valueBlob": "010000000000010054557053797374656d2e57696e646f77732e526561646162696c6974792c2050726573656e746174696f6e436f72652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350b526561646162696c69747900000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Horizontal",
+          "flags": 32854,
+          "signatureBlob": "06118838",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Vertical",
+          "flags": 32854,
+          "signatureBlob": "06118838",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.OverflowMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "AsNeeded",
+          "flags": 32854,
+          "signatureBlob": "0611883c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Always",
+          "flags": 32854,
+          "signatureBlob": "0611883c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Never",
+          "flags": 32854,
+          "signatureBlob": "0611883c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.PageRangeSelection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "AllPages",
+          "flags": 32854,
+          "signatureBlob": "06118848",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "UserPages",
+          "flags": 32854,
+          "signatureBlob": "06118848",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CurrentPage",
+          "flags": 32854,
+          "signatureBlob": "06118848",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SelectedPages",
+          "flags": 32854,
+          "signatureBlob": "06118848",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.PanningMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "HorizontalOnly",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "VerticalOnly",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Both",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "HorizontalFirst",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "VerticalFirst",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.ScrollBarVisibility",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Disabled",
+          "flags": 32854,
+          "signatureBlob": "06118874",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Auto",
+          "flags": 32854,
+          "signatureBlob": "06118874",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Hidden",
+          "flags": 32854,
+          "signatureBlob": "06118874",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Visible",
+          "flags": 32854,
+          "signatureBlob": "06118874",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.ScrollUnit",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Pixel",
+          "flags": 32854,
+          "signatureBlob": "06118884",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Item",
+          "flags": 32854,
+          "signatureBlob": "06118884",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.SelectionMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Single",
+          "flags": 32854,
+          "signatureBlob": "061188a0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Multiple",
+          "flags": 32854,
+          "signatureBlob": "061188a0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Extended",
+          "flags": 32854,
+          "signatureBlob": "061188a0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.SelectiveScrollingOrientation",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Horizontal",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Vertical",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Both",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.SpellingReform",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "PreAndPostreform",
+          "flags": 32854,
+          "signatureBlob": "061188bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Prereform",
+          "flags": 32854,
+          "signatureBlob": "061188bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Postreform",
+          "flags": 32854,
+          "signatureBlob": "061188bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.StickyNoteType",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Text",
+          "flags": 32854,
+          "signatureBlob": "061188c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Ink",
+          "flags": 32854,
+          "signatureBlob": "061188c8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.StretchDirection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "UpOnly",
+          "flags": 32854,
+          "signatureBlob": "061188cc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "DownOnly",
+          "flags": 32854,
+          "signatureBlob": "061188cc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Both",
+          "flags": 32854,
+          "signatureBlob": "061188cc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.UndoAction",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118918",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Merge",
+          "flags": 32854,
+          "signatureBlob": "06118918",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Undo",
+          "flags": 32854,
+          "signatureBlob": "06118918",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Redo",
+          "flags": 32854,
+          "signatureBlob": "06118918",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Clear",
+          "flags": 32854,
+          "signatureBlob": "06118918",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Create",
+          "flags": 32854,
+          "signatureBlob": "06118918",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.ValidationErrorEventAction",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Added",
+          "flags": 32854,
+          "signatureBlob": "06118928",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Removed",
+          "flags": 32854,
+          "signatureBlob": "06118928",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.ValidationStep",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "RawProposedValue",
+          "flags": 32854,
+          "signatureBlob": "06118938",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ConvertedProposedValue",
+          "flags": 32854,
+          "signatureBlob": "06118938",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "UpdatedValue",
+          "flags": 32854,
+          "signatureBlob": "06118938",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CommittedValue",
+          "flags": 32854,
+          "signatureBlob": "06118938",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.VirtualizationCacheLengthUnit",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Pixel",
+          "flags": 32854,
+          "signatureBlob": "06118950",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Item",
+          "flags": 32854,
+          "signatureBlob": "06118950",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Page",
+          "flags": 32854,
+          "signatureBlob": "06118950",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.VirtualizationMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Standard",
+          "flags": 32854,
+          "signatureBlob": "06118954",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Recycling",
+          "flags": 32854,
+          "signatureBlob": "06118954",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.AutoToolTipPlacement",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118968",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopLeft",
+          "flags": 32854,
+          "signatureBlob": "06118968",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "BottomRight",
+          "flags": 32854,
+          "signatureBlob": "06118968",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.GeneratorDirection",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Forward",
+          "flags": 32854,
+          "signatureBlob": "061189c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Backward",
+          "flags": 32854,
+          "signatureBlob": "061189c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.GeneratorStatus",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "NotStarted",
+          "flags": 32854,
+          "signatureBlob": "061189cc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "GeneratingContainers",
+          "flags": 32854,
+          "signatureBlob": "061189cc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ContainersGenerated",
+          "flags": 32854,
+          "signatureBlob": "061189cc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Error",
+          "flags": 32854,
+          "signatureBlob": "061189cc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.PlacementMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772203,
+          "valueBlob": "010000000000010054557053797374656d2e57696e646f77732e526561646162696c6974792c2050726573656e746174696f6e436f72652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350b526561646162696c69747900000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Absolute",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Relative",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Bottom",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Center",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "AbsolutePoint",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "RelativePoint",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Mouse",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "MousePoint",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "09000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Top",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "0a000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Custom",
+          "flags": 32854,
+          "signatureBlob": "061189fc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "0b000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.PopupAnimation",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118a04",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Fade",
+          "flags": 32854,
+          "signatureBlob": "06118a04",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Slide",
+          "flags": 32854,
+          "signatureBlob": "06118a04",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Scroll",
+          "flags": 32854,
+          "signatureBlob": "06118a04",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.PopupPrimaryAxis",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118a08",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Horizontal",
+          "flags": 32854,
+          "signatureBlob": "06118a08",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Vertical",
+          "flags": 32854,
+          "signatureBlob": "06118a08",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.ScrollEventType",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "EndScroll",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "First",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "LargeDecrement",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "LargeIncrement",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Last",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SmallDecrement",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SmallIncrement",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "06000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ThumbPosition",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "07000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ThumbTrack",
+          "flags": 32854,
+          "signatureBlob": "06118a24",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "08000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.TickBarPlacement",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": 32854,
+          "signatureBlob": "06118a48",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Top",
+          "flags": 32854,
+          "signatureBlob": "06118a48",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": 32854,
+          "signatureBlob": "06118a48",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Bottom",
+          "flags": 32854,
+          "signatureBlob": "06118a48",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.Primitives.TickPlacement",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118a4c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopLeft",
+          "flags": 32854,
+          "signatureBlob": "06118a4c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "BottomRight",
+          "flags": 32854,
+          "signatureBlob": "06118a4c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Both",
+          "flags": 32854,
+          "signatureBlob": "06118a4c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Annotations.AnnotationAction",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Added",
+          "flags": 32854,
+          "signatureBlob": "06118bd0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Removed",
+          "flags": 32854,
+          "signatureBlob": "06118bd0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Modified",
+          "flags": 32854,
+          "signatureBlob": "06118bd0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Annotations.Storage.StoreContentAction",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Added",
+          "flags": 32854,
+          "signatureBlob": "06118c10",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Deleted",
+          "flags": 32854,
+          "signatureBlob": "06118c10",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    }
+  ]
+}

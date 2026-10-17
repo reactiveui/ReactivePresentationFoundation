@@ -1,0 +1,983 @@
+{
+  "canonicalPe": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+  "canonicalPeSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "purpose": "Independent raw ECMA-335 provenance. Signature coded tokens refer to this canonical PE; strong profile compares their decoded exact identities, not token numbers across modules.",
+  "rows": [
+    {
+      "type": "System.Windows.Controls.CalendarMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Month",
+          "flags": 32854,
+          "signatureBlob": "06118610",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Year",
+          "flags": 32854,
+          "signatureBlob": "06118610",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Decade",
+          "flags": 32854,
+          "signatureBlob": "06118610",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.CalendarSelectionMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "SingleDate",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SingleRange",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "MultipleRange",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118618",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridClipboardCopyMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118694",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "ExcludeHeader",
+          "flags": 32854,
+          "signatureBlob": "06118694",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "IncludeHeader",
+          "flags": 32854,
+          "signatureBlob": "06118694",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridEditAction",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Cancel",
+          "flags": 32854,
+          "signatureBlob": "061186a8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Commit",
+          "flags": 32854,
+          "signatureBlob": "061186a8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridEditingUnit",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Cell",
+          "flags": 32854,
+          "signatureBlob": "061186ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Row",
+          "flags": 32854,
+          "signatureBlob": "061186ac",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridGridLinesVisibility",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "All",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Horizontal",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Vertical",
+          "flags": 32854,
+          "signatureBlob": "061186b0",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridHeadersVisibility",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [
+        {
+          "constructorKind": "MemberReference",
+          "constructorToken": 167772213,
+          "valueBlob": "01000000"
+        }
+      ],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Column",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Row",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "All",
+          "flags": 32854,
+          "signatureBlob": "061186b4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridLengthUnitType",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Auto",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Pixel",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SizeToCells",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SizeToHeader",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Star",
+          "flags": 32854,
+          "signatureBlob": "061186c4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridRowDetailsVisibilityMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Collapsed",
+          "flags": 32854,
+          "signatureBlob": "061186d8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Visible",
+          "flags": 32854,
+          "signatureBlob": "061186d8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "VisibleWhenSelected",
+          "flags": 32854,
+          "signatureBlob": "061186d8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridSelectionMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Single",
+          "flags": 32854,
+          "signatureBlob": "061186e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Extended",
+          "flags": 32854,
+          "signatureBlob": "061186e4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DataGridSelectionUnit",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Cell",
+          "flags": 32854,
+          "signatureBlob": "061186e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "FullRow",
+          "flags": 32854,
+          "signatureBlob": "061186e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "CellOrRowHeader",
+          "flags": 32854,
+          "signatureBlob": "061186e8",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.DatePickerFormat",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Long",
+          "flags": 32854,
+          "signatureBlob": "06118708",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Short",
+          "flags": 32854,
+          "signatureBlob": "06118708",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.FlowDocumentReaderViewingMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Page",
+          "flags": 32854,
+          "signatureBlob": "06118734",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TwoPage",
+          "flags": 32854,
+          "signatureBlob": "06118734",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Scroll",
+          "flags": 32854,
+          "signatureBlob": "06118734",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.GridViewColumnHeaderRole",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Normal",
+          "flags": 32854,
+          "signatureBlob": "06118768",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Floating",
+          "flags": 32854,
+          "signatureBlob": "06118768",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Padding",
+          "flags": 32854,
+          "signatureBlob": "06118768",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.MenuItemRole",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "TopLevelItem",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "TopLevelHeader",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SubmenuItem",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "SubmenuHeader",
+          "flags": 32854,
+          "signatureBlob": "0611882c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.OverflowMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "AsNeeded",
+          "flags": 32854,
+          "signatureBlob": "0611883c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Always",
+          "flags": 32854,
+          "signatureBlob": "0611883c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Never",
+          "flags": 32854,
+          "signatureBlob": "0611883c",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.PanningMode",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "HorizontalOnly",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "VerticalOnly",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Both",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "HorizontalFirst",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "04000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "VerticalFirst",
+          "flags": 32854,
+          "signatureBlob": "06118850",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "05000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.ScrollUnit",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "Pixel",
+          "flags": 32854,
+          "signatureBlob": "06118884",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Item",
+          "flags": 32854,
+          "signatureBlob": "06118884",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.SelectiveScrollingOrientation",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Horizontal",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Vertical",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Both",
+          "flags": 32854,
+          "signatureBlob": "061188a4",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "03000000"
+          },
+          "attributes": []
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Controls.SpellingReform",
+      "typeFlags": 257,
+      "methods": 0,
+      "attributes": [],
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": 1542,
+          "signatureBlob": "0608",
+          "constant": null,
+          "attributes": []
+        },
+        {
+          "name": "PreAndPostreform",
+          "flags": 32854,
+          "signatureBlob": "061188bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "00000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Prereform",
+          "flags": 32854,
+          "signatureBlob": "061188bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "01000000"
+          },
+          "attributes": []
+        },
+        {
+          "name": "Postreform",
+          "flags": 32854,
+          "signatureBlob": "061188bc",
+          "constant": {
+            "type": "Int32",
+            "valueBlob": "02000000"
+          },
+          "attributes": []
+        }
+      ]
+    }
+  ]
+}

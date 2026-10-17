@@ -1,0 +1,2775 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].fields[1].constant",
+      "expected": 0,
+      "actual": 999
+    }
+  ]
+}
+literal-value: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].fields[1].Name",
+      "expected": "Month",
+      "actual": "MutatedLiteral"
+    }
+  ]
+}
+literal-name: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].fields[1].Attributes",
+      "expected": 32854,
+      "actual": 0
+    }
+  ]
+}
+field-flags: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].Attributes",
+      "expected": 257,
+      "actual": 0
+    }
+  ]
+}
+type-flags: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].enumUnderlyingType.name",
+      "expected": "System.Int32",
+      "actual": "System.Byte"
+    }
+  ]
+}
+underlying-type: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].fields[3].type.name",
+      "expected": "System.Int32",
+      "actual": "System.Byte"
+    }
+  ]
+}
+underlying-field-type: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.fields[3].signature.name",
+      "expected": "System.Int32",
+      "actual": "System.Byte"
+    }
+  ]
+}
+raw-field-signature: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[6].attributes",
+      "expectedCount": 1,
+      "actualCount": 0
+    }
+  ]
+}
+flags-attribute: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[6].metadataSignatures.attributeConstructors[0].name",
+      "expected": ".ctor",
+      "actual": "MutatedConstructor"
+    }
+  ]
+}
+raw-attribute-constructor: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].baseType.name",
+      "expected": "System.Enum",
+      "actual": "System.ValueType"
+    }
+  ]
+}
+base-type: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].interfaces[0]",
+      "expected": {
+        "kind": "named",
+        "name": "System.IComparable",
+        "assembly": {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b03f5f7f11d50a3a",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "actual": null
+    }
+  ]
+}
+null-interface: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].interfaceMappings[0].body.name",
+      "expected": "CompareTo",
+      "actual": "MutatedBody"
+    }
+  ]
+}
+interface-mapping: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+reference-version: exact intended mutation/rejection PASS
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[4].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[4].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[4].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[5].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[4].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[5].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[0].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[1].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[2].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[3].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[4].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[5].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[6].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].fields[4].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[4].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[7].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[8].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[9].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[10].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[11].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[12].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[13].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[14].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[15].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[4].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].fields[5].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[4].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[5].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[16].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[17].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].fields[3].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[3].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[18].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].fields[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].fields[1].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].fields[2].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].identity.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[0].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[1].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[2].signature.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    },
+    {
+      "path": "$.rows[19].owner.version",
+      "expected": "10.0.0.0",
+      "actual": "9.9.9.9"
+    }
+  ]
+}
+assembly-version: exact intended mutation/rejection PASS
+missing-row: exact intended mutation/rejection PASS
+duplicate-row: exact intended mutation/rejection PASS
+missing-field: exact intended mutation/rejection PASS
+scope-provenance: exact intended mutation/rejection PASS
+{
+  "mode": "--compare-source",
+  "result": "PASS",
+  "sourceDeclaredOwnerExempt": true,
+  "differences": []
+}
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[0].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[0].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[0].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[0].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].fields[3].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.fields[3].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[1].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[2].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[3].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[3].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[3].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[3].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[3].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[4].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[4].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[4].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[4].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[4].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].fields[3].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].metadataSignatures.fields[3].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[5].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].fields[3].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].metadataSignatures.fields[3].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[6].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].fields[3].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].fields[4].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[3].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].metadataSignatures.fields[4].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[7].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[8].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[9].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[9].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[9].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[9].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[9].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[9].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[10].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[11].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[11].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[11].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[11].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[11].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[12].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[13].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].fields[3].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].metadataSignatures.fields[3].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[14].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[15].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].fields[3].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].fields[4].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].fields[5].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[3].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[4].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].metadataSignatures.fields[5].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[16].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[17].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[17].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[17].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[17].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[17].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[17].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].fields[3].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].metadataSignatures.fields[3].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[18].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].fields[0].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].fields[1].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].fields[2].type.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].identity.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[0].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[1].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].metadataSignatures.fields[2].signature.assembly.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    },
+    {
+      "path": "$.rows[19].owner.name",
+      "expected": "PresentationFramework",
+      "actual": "FrameworkEnumV224SourceProbe"
+    }
+  ]
+}
+source-owner: foreign source exemption PASS; actual has NO exemption and rejects PASS

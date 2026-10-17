@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "shortNameDeclarationMatches": 0,
+  "namespaceIndependent": true,
+  "search": "rg over all src C# files, any visibility enum/class/struct/interface/record declaration and any of the exact 20 selected simple names; bin/obj excluded",
+  "retainedOutput": "selected-simple-name-declaration-search.txt",
+  "outputBytes": 0
+}

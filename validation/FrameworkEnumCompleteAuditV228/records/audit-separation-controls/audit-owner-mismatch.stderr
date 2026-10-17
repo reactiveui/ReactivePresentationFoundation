@@ -1,0 +1,3 @@
+System.IO.InvalidDataException: Audit row owner/identity must equal declared physical owner.
+   at Gate.AuditCompare(String expectedFile, String actualFile) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 81
+   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 43

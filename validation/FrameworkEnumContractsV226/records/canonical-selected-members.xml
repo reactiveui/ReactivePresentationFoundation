@@ -1,0 +1,371 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <assembly>
+    <name>PresentationFramework</name>
+  </assembly>
+  <members>
+    <member name="T:System.Windows.Controls.VirtualizationMode">
+      <summary>Specifies the method the <see cref="T:System.Windows.Controls.VirtualizingStackPanel" /> uses to manage virtualizing its child items.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.VirtualizationMode.Standard">
+      <summary>Create and discard the item containers.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.VirtualizationMode.Recycling">
+      <summary>Reuse the item containers.</summary>
+    </member>
+    <member name="T:System.Windows.Data.BindingStatus">
+      <summary>Describes the status of a binding.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.Unattached">
+      <summary>The binding has not yet been attached to its target property.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.Inactive">
+      <summary>The binding has not been activated.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.Active">
+      <summary>The binding has been successfully activated. This means that the binding has been attached to its binding target (target) property and has located the binding source (source), resolved the <see langword="Path" /> and/or <see langword="XPath" />, and begun transferring values.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.Detached">
+      <summary>The binding has been detached from its target property.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.AsyncRequestPending">
+      <summary>The binding is waiting for an asynchronous operation to complete.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.PathError">
+      <summary>The binding was unable to resolve the source path.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.UpdateTargetError">
+      <summary>The binding could not successfully return a source value to update the target value. For more information, see <see cref="P:System.Windows.Data.BindingBase.FallbackValue" />.</summary>
+    </member>
+    <member name="F:System.Windows.Data.BindingStatus.UpdateSourceError">
+      <summary>The binding was unable to send the value to the source property.</summary>
+    </member>
+    <member name="T:System.Windows.Documents.Serialization.WritingProgressChangeLevel">
+      <summary>Specifies the scope of a <see cref="E:System.Windows.Documents.Serialization.SerializerWriter.WritingProgressChanged" /> event.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.Serialization.WritingProgressChangeLevel.None">
+      <summary>The output progress is unspecified.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.Serialization.WritingProgressChangeLevel.FixedDocumentSequenceWritingProgress">
+      <summary>The output progress of a multiple document sequence.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.Serialization.WritingProgressChangeLevel.FixedDocumentWritingProgress">
+      <summary>The output progress of a single document.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.Serialization.WritingProgressChangeLevel.FixedPageWritingProgress">
+      <summary>The output progress of a single page.</summary>
+    </member>
+    <member name="T:System.Windows.Documents.TextPointerContext">
+      <summary>Determines the category of content that is adjacent to a <see cref="T:System.Windows.Documents.TextPointer" /> in a specified <see cref="T:System.Windows.Documents.LogicalDirection" />.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.TextPointerContext.None">
+      <summary>The <see cref="T:System.Windows.Documents.TextPointer" /> is adjacent to the beginning or end of content.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.TextPointerContext.Text">
+      <summary>The <see cref="T:System.Windows.Documents.TextPointer" /> is adjacent to text.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.TextPointerContext.EmbeddedElement">
+      <summary>The <see cref="T:System.Windows.Documents.TextPointer" /> is adjacent to an embedded <see cref="T:System.Windows.UIElement" /> or <see cref="T:System.Windows.ContentElement" />.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.TextPointerContext.ElementStart">
+      <summary>The <see cref="T:System.Windows.Documents.TextPointer" /> is adjacent to the opening tag of a <see cref="T:System.Windows.Documents.TextElement" />.</summary>
+    </member>
+    <member name="F:System.Windows.Documents.TextPointerContext.ElementEnd">
+      <summary>The <see cref="T:System.Windows.Documents.TextPointer" /> is adjacent to the closing tag of a <see cref="T:System.Windows.Documents.TextElement" />.</summary>
+    </member>
+    <member name="T:System.Windows.FigureHorizontalAnchor">
+      <summary>Describes a position reference for a figure in a horizontal direction.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.PageLeft">
+      <summary>Anchor the figure to the left of the page area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.PageCenter">
+      <summary>Anchor the figure in the center of the page area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.PageRight">
+      <summary>Anchor the figure to the right of the page area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.ContentLeft">
+      <summary>Anchor the figure to the left of the page content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.ContentCenter">
+      <summary>Anchor the figure in the center of the page content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.ContentRight">
+      <summary>Anchor the figure to the right of the page content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.ColumnLeft">
+      <summary>Anchor the figure to the left of the column content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.ColumnCenter">
+      <summary>Anchor the figure in the center of the column content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureHorizontalAnchor.ColumnRight">
+      <summary>Anchor the figure to the right of the column content area.</summary>
+    </member>
+    <member name="T:System.Windows.FigureVerticalAnchor">
+      <summary>Describes the point of reference of a figure in the vertical direction.</summary>
+    </member>
+    <member name="F:System.Windows.FigureVerticalAnchor.PageTop">
+      <summary>Anchor the figure to the top of the page area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureVerticalAnchor.PageCenter">
+      <summary>Anchor the figure to the center of the page area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureVerticalAnchor.PageBottom">
+      <summary>Anchor the figure to the bottom of the page area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureVerticalAnchor.ContentTop">
+      <summary>Anchor the figure to the top of the page content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureVerticalAnchor.ContentCenter">
+      <summary>Anchor the figure to the center of the page content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureVerticalAnchor.ContentBottom">
+      <summary>Anchor the figure to the bottom of the page content area.</summary>
+    </member>
+    <member name="F:System.Windows.FigureVerticalAnchor.ParagraphTop">
+      <summary>Anchor the figure to the top of the current paragraph.</summary>
+    </member>
+    <member name="T:System.Windows.InheritanceBehavior">
+      <summary>Indicates the current mode of lookup for property value inheritance, resource lookup, and RelativeSource FindAncestor lookup. A RelativeSource FindAncestor lookup occurs when a binding uses a <see cref="T:System.Windows.Data.RelativeSource" /> that has its <see cref="P:System.Windows.Data.RelativeSource.Mode" /> property set to the <see cref="F:System.Windows.Data.RelativeSourceMode.FindAncestor" /> value.</summary>
+    </member>
+    <member name="F:System.Windows.InheritanceBehavior.Default">
+      <summary>Property value inheritance lookup will query the current element and continue walking up the element tree to the page root. A resource lookup will query through the current element and further.</summary>
+    </member>
+    <member name="F:System.Windows.InheritanceBehavior.SkipToAppNow">
+      <summary>Property value inheritance lookup will not query the current element or any further. A resource lookup will not query the current element but will skip over to the application and then the theme dictionaries, rather than walking up the element tree toward the page root. A RelativeSource FindAncestor lookup will not query the current element or any further.</summary>
+    </member>
+    <member name="F:System.Windows.InheritanceBehavior.SkipToAppNext">
+      <summary>Property value inheritance lookup will query the current element but not any further. A resource lookup will query the current element and will then skip over to the application and theme dictionaries, rather than walking up the element tree toward the page root.</summary>
+    </member>
+    <member name="F:System.Windows.InheritanceBehavior.SkipToThemeNow">
+      <summary>Property value inheritance lookup will not query the current element or any further. A resource lookup will not query the current element but will skip over to the theme dictionaries, rather than walking up the element tree toward the page root, or checking application dictionaries. A RelativeSource FindAncestor lookup will not query the current element or any further.</summary>
+    </member>
+    <member name="F:System.Windows.InheritanceBehavior.SkipToThemeNext">
+      <summary>Property value inheritance lookup will query the current element but not any further. A resource lookup will query the current element and will then skip over to the theme dictionaries, rather than walking up the element tree toward the page root, or checking application dictionaries.</summary>
+    </member>
+    <member name="F:System.Windows.InheritanceBehavior.SkipAllNow">
+      <summary>Property value inheritance lookup, resource lookup, or RelativeSource FindAncestor lookup will not query the current element or any further.</summary>
+    </member>
+    <member name="F:System.Windows.InheritanceBehavior.SkipAllNext">
+      <summary>Property value inheritance lookup or resource lookup will query the current element but not any further. A resource lookup will query the current element but not any further.</summary>
+    </member>
+    <member name="T:System.Windows.Input.KeyboardNavigationMode">
+      <summary>Specifies the possible values for changes in focus when logical and directional navigation occurs.</summary>
+    </member>
+    <member name="F:System.Windows.Input.KeyboardNavigationMode.Continue">
+      <summary>Each element receives keyboard focus, as long as it is a navigation stop.  Navigation leaves the containing element when an edge is reached.</summary>
+    </member>
+    <member name="F:System.Windows.Input.KeyboardNavigationMode.Once">
+      <summary>The container and all of its child elements as a whole receive focus only once. Either the first tree child or the or the last focused element in the group receives focus.</summary>
+    </member>
+    <member name="F:System.Windows.Input.KeyboardNavigationMode.Cycle">
+      <summary>Depending on the direction of the navigation, the focus returns to the first or the last item when the end or the beginning of the container is reached.  Focus cannot leave the container using logical navigation.</summary>
+    </member>
+    <member name="F:System.Windows.Input.KeyboardNavigationMode.None">
+      <summary>No keyboard navigation is allowed inside this container.</summary>
+    </member>
+    <member name="F:System.Windows.Input.KeyboardNavigationMode.Contained">
+      <summary>Depending on the direction of the navigation, focus returns to the first or the last item when the end or the beginning of the container is reached, but does not move past the beginning or end of the container.</summary>
+    </member>
+    <member name="F:System.Windows.Input.KeyboardNavigationMode.Local">
+      <summary>Tab Indexes are considered on local subtree only inside this container and behave like <see cref="F:System.Windows.Input.KeyboardNavigationMode.Continue" /> after that.</summary>
+    </member>
+    <member name="T:System.Windows.LineStackingStrategy">
+      <summary>Describes a mechanism by which a line box is determined for each line.</summary>
+    </member>
+    <member name="F:System.Windows.LineStackingStrategy.BlockLineHeight">
+      <summary>The stack height is determined by the block element line-height property value.</summary>
+    </member>
+    <member name="F:System.Windows.LineStackingStrategy.MaxHeight">
+      <summary>The stack height is the smallest value that containing all the inline elements on that line when those elements are properly aligned.</summary>
+    </member>
+    <member name="T:System.Windows.Markup.XamlWriterState">
+      <summary>Describes possible writing states for a custom XAML writer.</summary>
+    </member>
+    <member name="F:System.Windows.Markup.XamlWriterState.Starting">
+      <summary>The <see cref="T:System.Windows.Markup.XamlWriter" /> has started its operation.</summary>
+    </member>
+    <member name="F:System.Windows.Markup.XamlWriterState.Finished">
+      <summary>The <see cref="T:System.Windows.Markup.XamlWriter" /> has completed its operation.</summary>
+    </member>
+    <member name="T:System.Windows.MessageBoxButton">
+      <summary>Specifies the buttons that are displayed on a message box. Used as an argument of the <see cref="Overload:System.Windows.MessageBox.Show" /> method.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxButton.OK">
+      <summary>The message box displays an OK button.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxButton.OKCancel">
+      <summary>The message box displays OK and Cancel buttons.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxButton.AbortRetryIgnore">
+      <summary>The message box displays Abort, Retry, and Ignore buttons.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxButton.YesNoCancel">
+      <summary>The message box displays Yes, No, and Cancel buttons.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxButton.YesNo">
+      <summary>The message box displays Yes and No buttons.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxButton.RetryCancel">
+      <summary>The message box displays Retry and Cancel** buttons.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxButton.CancelTryContinue">
+      <summary>The message box displays Cancel, Retry, and Continue buttons.</summary>
+    </member>
+    <member name="T:System.Windows.MessageBoxImage">
+      <summary>Specifies the icon that is displayed by a message box.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.None">
+      <summary>The message box contains no symbols.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Error">
+      <summary>The message box contains a symbol consisting of white X in a circle with a red background.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Hand">
+      <summary>The message box contains a symbol consisting of a white X in a circle with a red background.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Stop">
+      <summary>The message box contains a symbol consisting of white X in a circle with a red background.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Question">
+      <summary>The message box contains a symbol consisting of a question mark in a circle. The question mark message icon is no longer recommended because it does not clearly represent a specific type of message and because the phrasing of a message as a question could apply to any message type. In addition, users can confuse the question mark symbol with a help information symbol. Therefore, do not use this question mark symbol in your message boxes. The system continues to support its inclusion only for backward compatibility.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Exclamation">
+      <summary>The message box contains a symbol consisting of an exclamation point in a triangle with a yellow background.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Warning">
+      <summary>The message box contains a symbol consisting of an exclamation point in a triangle with a yellow background.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Asterisk">
+      <summary>The message box contains a symbol consisting of a lowercase letter i in a circle.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxImage.Information">
+      <summary>The message box contains a symbol consisting of a lowercase letter i in a circle.</summary>
+    </member>
+    <member name="T:System.Windows.MessageBoxOptions">
+      <summary>Specifies special display options for a message box.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxOptions.None">
+      <summary>No options are set.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxOptions.DefaultDesktopOnly">
+      <summary>The message box is displayed on the default desktop of the interactive window station. Specifies that the message box is displayed from a .NET Windows Service application in order to notify the user of an event.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxOptions.RightAlign">
+      <summary>The message box text and title bar caption are right-aligned.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxOptions.RtlReading">
+      <summary>All text, buttons, icons, and title bars are displayed right-to-left.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxOptions.ServiceNotification">
+      <summary>The message box is displayed on the currently active desktop even if a user is not logged on to the computer. Specifies that the message box is displayed from a .NET Windows Service application in order to notify the user of an event.</summary>
+    </member>
+    <member name="T:System.Windows.MessageBoxResult">
+      <summary>Specifies which message box button that a user clicks. <see cref="T:System.Windows.MessageBoxResult" /> is returned by the <see cref="Overload:System.Windows.MessageBox.Show" /> method.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.None">
+      <summary>The message box returns no result.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.OK">
+      <summary>The result value of the message box is OK.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.Cancel">
+      <summary>The result value of the message box is Cancel.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.Abort">
+      <summary>The result value of the message box is Abort (usually sent from a button labeled Abort).</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.Retry">
+      <summary>The result value of the message box is Retry (usually sent from a button labeled Retry).</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.Ignore">
+      <summary>The result value of the message box is Ignore (usually sent from a button labeled Ignore).</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.Yes">
+      <summary>The result value of the message box is Yes.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.No">
+      <summary>The result value of the message box is No.</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.TryAgain">
+      <summary>The result value of the message box is TryAgain (usually sent from a button labeled Try Again).</summary>
+    </member>
+    <member name="F:System.Windows.MessageBoxResult.Continue">
+      <summary>The result value of the message box is Continue (usually sent from a button labeled Continue).</summary>
+    </member>
+    <member name="T:System.Windows.Navigation.JournalEntryPosition">
+      <summary>Specifies the position in navigation history of a piece of content with respect to current content. <see cref="T:System.Windows.Navigation.JournalEntryPosition" /> is used by <see cref="T:System.Windows.Navigation.JournalEntryUnifiedViewConverter" />.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.JournalEntryPosition.Back">
+      <summary>Content is in back navigation history relative to current content.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.JournalEntryPosition.Current">
+      <summary>Content is the current content.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.JournalEntryPosition.Forward">
+      <summary>Content is in forward navigation history with respect to current content.</summary>
+    </member>
+    <member name="T:System.Windows.Navigation.JournalOwnership">
+      <summary>Specifies whether a <see cref="T:System.Windows.Controls.Frame" /> uses its own journal. <see cref="T:System.Windows.Navigation.JournalOwnership" /> is used by the <see cref="P:System.Windows.Controls.Frame.JournalOwnership" /> property.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.JournalOwnership.Automatic">
+      <summary>Whether or not this <see cref="T:System.Windows.Controls.Frame" /> will create and use its own journal depends on its parent.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.JournalOwnership.OwnsJournal">
+      <summary>The <see cref="T:System.Windows.Controls.Frame" /> maintains its own journal.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.JournalOwnership.UsesParentJournal">
+      <summary>The <see cref="T:System.Windows.Controls.Frame" /> uses the journal of the next available navigation host up the content tree, if available. Otherwise, navigation history is not maintained for the <see cref="T:System.Windows.Controls.Frame" />.</summary>
+    </member>
+    <member name="T:System.Windows.Navigation.NavigationUIVisibility">
+      <summary>Specifies whether a <see cref="T:System.Windows.Controls.Frame" /> displays its navigation chrome. <see cref="T:System.Windows.Navigation.NavigationUIVisibility" /> is used by the <see cref="P:System.Windows.Controls.Frame.NavigationUIVisibility" /> property.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.NavigationUIVisibility.Automatic">
+      <summary>The navigation chrome is visible when a <see cref="T:System.Windows.Controls.Frame" /> uses its own journal (see <see cref="P:System.Windows.Controls.Frame.JournalOwnership" />).</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.NavigationUIVisibility.Visible">
+      <summary>The navigation chrome is visible.</summary>
+    </member>
+    <member name="F:System.Windows.Navigation.NavigationUIVisibility.Hidden">
+      <summary>The navigation chrome is not visible.</summary>
+    </member>
+    <member name="T:System.Windows.PowerLineStatus">
+      <summary>Indicates whether the system power is online, or that the system power status is unknown.</summary>
+    </member>
+    <member name="F:System.Windows.PowerLineStatus.Offline">
+      <summary>The system power is not on.</summary>
+    </member>
+    <member name="F:System.Windows.PowerLineStatus.Online">
+      <summary>The system power is on.</summary>
+    </member>
+    <member name="F:System.Windows.PowerLineStatus.Unknown">
+      <summary>The status of the system power cannot be determined.</summary>
+    </member>
+    <member name="T:System.Windows.ReasonSessionEnding">
+      <summary>Specifies the reason for which the user's session is ending. Used by the <see cref="P:System.Windows.SessionEndingCancelEventArgs.ReasonSessionEnding" /> property.</summary>
+    </member>
+    <member name="F:System.Windows.ReasonSessionEnding.Logoff">
+      <summary>The session is ending because the user is logging off.</summary>
+    </member>
+    <member name="F:System.Windows.ReasonSessionEnding.Shutdown">
+      <summary>The session is ending because the user is shutting down Windows.</summary>
+    </member>
+    <member name="T:System.Windows.ResizeMode">
+      <summary>Specifies whether a window can be resized and, if so, how it can be resized. Used by the <see cref="P:System.Windows.Window.ResizeMode" /> property.</summary>
+    </member>
+    <member name="F:System.Windows.ResizeMode.NoResize">
+      <summary>A window cannot be resized. The Minimize and Maximize buttons are not displayed in the title bar.</summary>
+    </member>
+    <member name="F:System.Windows.ResizeMode.CanMinimize">
+      <summary>A window can only be minimized and restored. The Minimize and Maximize buttons are both shown, but only the Minimize button is enabled.</summary>
+    </member>
+    <member name="F:System.Windows.ResizeMode.CanResize">
+      <summary>A window can be resized. The Minimize and Maximize buttons are both shown and enabled.</summary>
+    </member>
+    <member name="F:System.Windows.ResizeMode.CanResizeWithGrip">
+      <summary>A window can be resized. The Minimize and Maximize buttons are both shown and enabled. A resize grip appears in the bottom-right corner of the window.</summary>
+    </member>
+  </members>
+</doc>

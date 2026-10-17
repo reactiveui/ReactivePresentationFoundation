@@ -1,0 +1,83 @@
+{
+  "result": "PASS",
+  "controlCount": 11,
+  "controls": [
+    {
+      "name": "complete-audit-explicitly-not-final",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "expectedMessage": "AUDIT_COMPLETE_REQUIRES_STRICT_COMPARE",
+      "result": "PASS"
+    },
+    {
+      "name": "final-rejects-complete-audit",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Wrong format or scope provenance.",
+      "result": "PASS"
+    },
+    {
+      "name": "final-rejects-partial-audit",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Wrong format or scope provenance.",
+      "result": "PASS"
+    },
+    {
+      "name": "partial-audit-reports-failure",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "expectedMessage": "\u0022expectedTypes\u0022: 95",
+      "result": "PASS"
+    },
+    {
+      "name": "duplicate-audit-row",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Duplicate audit rows.",
+      "result": "PASS"
+    },
+    {
+      "name": "false-missing-partition",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Audit rows/missing partition",
+      "result": "PASS"
+    },
+    {
+      "name": "foreign-audit-row",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Audit rows/missing partition",
+      "result": "PASS"
+    },
+    {
+      "name": "false-audit-marker",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Audit rows/missing partition",
+      "result": "PASS"
+    },
+    {
+      "name": "audit-owner-mismatch",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Audit row owner/identity",
+      "result": "PASS"
+    },
+    {
+      "name": "audit-profile-mismatch",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Audit provenance required.",
+      "result": "PASS"
+    },
+    {
+      "name": "audit-expected-hash-pin",
+      "expectedExit": 2,
+      "actualExit": 2,
+      "expectedMessage": "Audit requires hash-pinned canonical JSON.",
+      "result": "PASS"
+    }
+  ]
+}

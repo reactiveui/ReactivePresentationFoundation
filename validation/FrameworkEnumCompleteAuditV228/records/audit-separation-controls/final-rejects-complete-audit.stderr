@@ -1,0 +1,4 @@
+System.IO.InvalidDataException: Wrong format or scope provenance.
+   at Gate.Validate(JsonNode document) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 136
+   at Gate.Compare(String[] args) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 155
+   at Gate.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/FrameworkEnumCompleteAuditV228/Program.cs:line 42

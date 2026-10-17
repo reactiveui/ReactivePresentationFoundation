@@ -1,0 +1,10 @@
+{
+  "canonicalPe": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+  "canonicalPeSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "typeCount": 95,
+  "fieldRows": 508,
+  "namedLiterals": 413,
+  "zeroOwnedMethods": true,
+  "independentEcma335Enumeration": true,
+  "exactlyMatchesV224Discovery": true
+}

@@ -1,0 +1,2 @@
+src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll: OK
+src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.pdb: OK

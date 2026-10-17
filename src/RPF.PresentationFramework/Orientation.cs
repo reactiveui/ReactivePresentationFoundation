@@ -4,6 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides orientation behavior.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public enum Orientation
 {
     /// <inheritdoc/>

@@ -4,6 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides vertical alignment behavior.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public enum VerticalAlignment
 {
     /// <inheritdoc/>

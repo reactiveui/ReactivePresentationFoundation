@@ -4,7 +4,8 @@
 namespace System.Windows;
 
 /// <summary>Specifies the condition that shuts down an application.</summary>
-public enum ShutdownMode
+[global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2313", Justification = "Canonical WPF metadata specifies Byte enum storage.")]
+public enum ShutdownMode : byte
 {
     /// <summary>Shuts down when the last window closes.</summary>
     OnLastWindowClose,

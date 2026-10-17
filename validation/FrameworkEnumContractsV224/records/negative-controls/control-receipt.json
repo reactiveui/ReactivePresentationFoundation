@@ -1,0 +1,359 @@
+{
+  "profile": "framework-enums-v224",
+  "result": "PASS",
+  "negativeControlCount": 19,
+  "controls": [
+    {
+      "fixture": "literal-value.json.gz",
+      "fixtureJsonSha256": "014b2f0183ea2bcf7fc4ffacc64bf965e362bcccc53ad47c1165beb573b55531",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].fields[1].constant"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "literal-name.json.gz",
+      "fixtureJsonSha256": "ca894165540cf5144695c8942247d48c4f20f3baca6e4a2c1e1e4d3f1084b043",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].fields[1].Name"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "field-flags.json.gz",
+      "fixtureJsonSha256": "368b9734ce8aec078a5eb289f40dae557f7528a360ac24a96e49cb3f95e349bb",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].fields[1].Attributes"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "type-flags.json.gz",
+      "fixtureJsonSha256": "143e45773f165234fc108bb546da70f797c6bc4c898ac2ba591edafcbaea88e1",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].Attributes"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "underlying-type.json.gz",
+      "fixtureJsonSha256": "92f6780f61001d1fd3bc474e96e5e23b1c63b66398b201a980cfef63dacab172",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].enumUnderlyingType.name"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "underlying-field-type.json.gz",
+      "fixtureJsonSha256": "5c8cda3abbcaf0bc21474238b0d885244d60a42d1a2b24c6bffcd8541d714570",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].fields[0].type.name"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "raw-field-signature.json.gz",
+      "fixtureJsonSha256": "26bff957aae17892094b33dde67b33ff587c3cea858efe80727057e88890974a",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].metadataSignatures.fields[0].signature.name"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "flags-attribute.json.gz",
+      "fixtureJsonSha256": "e4907da0fc7ac3b45fc2b4392e0ec33386a989bd861dd9f62e1237b0872bd9c6",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[6].attributes"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "raw-attribute-constructor.json.gz",
+      "fixtureJsonSha256": "1aa2dd62da053cb18b3282de0191d2a79eb0077e8966b5c7a1fa896f7b5d16df",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[6].metadataSignatures.attributeConstructors[0].name"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "base-type.json.gz",
+      "fixtureJsonSha256": "880f288df3815f6222f186c41d00bcc2e59841b1eee0a4c39bfd2f55a7f7ab0a",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].baseType.name"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "null-interface.json.gz",
+      "fixtureJsonSha256": "6fa8717d14ef9cbba3da6727699ccdff33dc62e05028c40411e3183452a09470",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].interfaces[0]"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "interface-mapping.json.gz",
+      "fixtureJsonSha256": "2eaf20939c266cfd41c1ca0b7e12425cfa161957891d46e26702dbbd26c2e952",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].interfaceMappings[0].body.name"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "reference-version.json.gz",
+      "fixtureJsonSha256": "196aeffad623bc310b76a1036acb1d38306af5ab45a691a317e741aa3f45754b",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].metadataSignatures.baseType.referenceAssembly.version"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "assembly-version.json.gz",
+      "fixtureJsonSha256": "d4d32b36311c0a43c00dd9cb6dc5178d90e43dc0eecf474c738b55851ffdef83",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.declaredAssembly.version",
+        "$.rows[0].fields[1].type.assembly.version",
+        "$.rows[0].fields[2].type.assembly.version",
+        "$.rows[0].fields[3].type.assembly.version",
+        "$.rows[0].identity.assembly.version",
+        "$.rows[0].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[0].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[0].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[0].owner.version",
+        "$.rows[1].fields[1].type.assembly.version",
+        "$.rows[1].fields[2].type.assembly.version",
+        "$.rows[1].fields[3].type.assembly.version",
+        "$.rows[1].fields[4].type.assembly.version",
+        "$.rows[1].identity.assembly.version",
+        "$.rows[1].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[1].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[1].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[1].metadataSignatures.fields[4].signature.assembly.version",
+        "$.rows[1].owner.version",
+        "$.rows[2].fields[1].type.assembly.version",
+        "$.rows[2].fields[2].type.assembly.version",
+        "$.rows[2].fields[3].type.assembly.version",
+        "$.rows[2].identity.assembly.version",
+        "$.rows[2].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[2].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[2].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[2].owner.version",
+        "$.rows[3].fields[1].type.assembly.version",
+        "$.rows[3].fields[2].type.assembly.version",
+        "$.rows[3].identity.assembly.version",
+        "$.rows[3].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[3].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[3].owner.version",
+        "$.rows[4].fields[1].type.assembly.version",
+        "$.rows[4].fields[2].type.assembly.version",
+        "$.rows[4].identity.assembly.version",
+        "$.rows[4].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[4].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[4].owner.version",
+        "$.rows[5].fields[1].type.assembly.version",
+        "$.rows[5].fields[2].type.assembly.version",
+        "$.rows[5].fields[3].type.assembly.version",
+        "$.rows[5].fields[4].type.assembly.version",
+        "$.rows[5].identity.assembly.version",
+        "$.rows[5].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[5].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[5].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[5].metadataSignatures.fields[4].signature.assembly.version",
+        "$.rows[5].owner.version",
+        "$.rows[6].fields[1].type.assembly.version",
+        "$.rows[6].fields[2].type.assembly.version",
+        "$.rows[6].fields[3].type.assembly.version",
+        "$.rows[6].fields[4].type.assembly.version",
+        "$.rows[6].identity.assembly.version",
+        "$.rows[6].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[6].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[6].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[6].metadataSignatures.fields[4].signature.assembly.version",
+        "$.rows[6].owner.version",
+        "$.rows[7].fields[1].type.assembly.version",
+        "$.rows[7].fields[2].type.assembly.version",
+        "$.rows[7].fields[3].type.assembly.version",
+        "$.rows[7].fields[4].type.assembly.version",
+        "$.rows[7].fields[5].type.assembly.version",
+        "$.rows[7].identity.assembly.version",
+        "$.rows[7].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[7].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[7].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[7].metadataSignatures.fields[4].signature.assembly.version",
+        "$.rows[7].metadataSignatures.fields[5].signature.assembly.version",
+        "$.rows[7].owner.version",
+        "$.rows[8].fields[1].type.assembly.version",
+        "$.rows[8].fields[2].type.assembly.version",
+        "$.rows[8].fields[3].type.assembly.version",
+        "$.rows[8].identity.assembly.version",
+        "$.rows[8].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[8].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[8].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[8].owner.version",
+        "$.rows[9].fields[1].type.assembly.version",
+        "$.rows[9].fields[2].type.assembly.version",
+        "$.rows[9].identity.assembly.version",
+        "$.rows[9].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[9].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[9].owner.version",
+        "$.rows[10].fields[1].type.assembly.version",
+        "$.rows[10].fields[2].type.assembly.version",
+        "$.rows[10].fields[3].type.assembly.version",
+        "$.rows[10].identity.assembly.version",
+        "$.rows[10].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[10].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[10].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[10].owner.version",
+        "$.rows[11].fields[1].type.assembly.version",
+        "$.rows[11].fields[2].type.assembly.version",
+        "$.rows[11].identity.assembly.version",
+        "$.rows[11].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[11].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[11].owner.version",
+        "$.rows[12].fields[1].type.assembly.version",
+        "$.rows[12].fields[2].type.assembly.version",
+        "$.rows[12].fields[3].type.assembly.version",
+        "$.rows[12].identity.assembly.version",
+        "$.rows[12].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[12].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[12].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[12].owner.version",
+        "$.rows[13].fields[1].type.assembly.version",
+        "$.rows[13].fields[2].type.assembly.version",
+        "$.rows[13].fields[3].type.assembly.version",
+        "$.rows[13].identity.assembly.version",
+        "$.rows[13].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[13].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[13].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[13].owner.version",
+        "$.rows[14].fields[1].type.assembly.version",
+        "$.rows[14].fields[2].type.assembly.version",
+        "$.rows[14].fields[3].type.assembly.version",
+        "$.rows[14].fields[4].type.assembly.version",
+        "$.rows[14].identity.assembly.version",
+        "$.rows[14].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[14].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[14].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[14].metadataSignatures.fields[4].signature.assembly.version",
+        "$.rows[14].owner.version",
+        "$.rows[15].fields[1].type.assembly.version",
+        "$.rows[15].fields[2].type.assembly.version",
+        "$.rows[15].fields[3].type.assembly.version",
+        "$.rows[15].identity.assembly.version",
+        "$.rows[15].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[15].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[15].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[15].owner.version",
+        "$.rows[16].fields[1].type.assembly.version",
+        "$.rows[16].fields[2].type.assembly.version",
+        "$.rows[16].fields[3].type.assembly.version",
+        "$.rows[16].fields[4].type.assembly.version",
+        "$.rows[16].fields[5].type.assembly.version",
+        "$.rows[16].fields[6].type.assembly.version",
+        "$.rows[16].identity.assembly.version",
+        "$.rows[16].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[16].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[16].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[16].metadataSignatures.fields[4].signature.assembly.version",
+        "$.rows[16].metadataSignatures.fields[5].signature.assembly.version",
+        "$.rows[16].metadataSignatures.fields[6].signature.assembly.version",
+        "$.rows[16].owner.version",
+        "$.rows[17].fields[1].type.assembly.version",
+        "$.rows[17].fields[2].type.assembly.version",
+        "$.rows[17].identity.assembly.version",
+        "$.rows[17].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[17].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[17].owner.version",
+        "$.rows[18].fields[1].type.assembly.version",
+        "$.rows[18].fields[2].type.assembly.version",
+        "$.rows[18].fields[3].type.assembly.version",
+        "$.rows[18].fields[4].type.assembly.version",
+        "$.rows[18].identity.assembly.version",
+        "$.rows[18].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[18].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[18].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[18].metadataSignatures.fields[4].signature.assembly.version",
+        "$.rows[18].owner.version",
+        "$.rows[19].fields[1].type.assembly.version",
+        "$.rows[19].fields[2].type.assembly.version",
+        "$.rows[19].fields[3].type.assembly.version",
+        "$.rows[19].identity.assembly.version",
+        "$.rows[19].metadataSignatures.fields[1].signature.assembly.version",
+        "$.rows[19].metadataSignatures.fields[2].signature.assembly.version",
+        "$.rows[19].metadataSignatures.fields[3].signature.assembly.version",
+        "$.rows[19].owner.version"
+      ],
+      "rejection": "metadata differences",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "missing-row.json.gz",
+      "fixtureJsonSha256": "61ed6c7fc27be736ddc2fa50b15b4c71a4ed00992ed41fda27a1a7bbc89f5c7d",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows"
+      ],
+      "rejection": "Output requires the exact authoritative profile unique scoped type identities.",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "duplicate-row.json.gz",
+      "fixtureJsonSha256": "cea7952b6c9e9aba21ecd8c0b29087a07942f8a6f01acfff87f3ee77ec02dea9",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows"
+      ],
+      "rejection": "Output requires the exact authoritative profile unique scoped type identities.",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "missing-field.json.gz",
+      "fixtureJsonSha256": "ad19efdabbe6b42d46dfb7cabcad8b586fc1713e441bcf51bd3777f59a4cea74",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.rows[0].fields"
+      ],
+      "rejection": "Declared member row count differs from immutable profile inventory: System.Windows.Controls.CalendarMode",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    },
+    {
+      "fixture": "scope-provenance.json.gz",
+      "fixtureJsonSha256": "639200c6813da7c9e15515ce375d6d06ebddde98a98aed43e566a97c80c9ae8f",
+      "result": "EXPECTED_REJECTION_PASS",
+      "intendedMutationPaths": [
+        "$.scopeSha256"
+      ],
+      "rejection": "Wrong format or scope provenance.",
+      "baseline": "hash-pinned canonical metadata; no synthetic baseline"
+    }
+  ],
+  "canonicalHashBoundary": "Modified expected metadata rejected before comparison, even if both sides match.",
+  "sourceOwnerBoundary": "Foreign-name source probe exempt only in --compare-source; --compare has NO owner exemption. Same-name owner version and raw AssemblyRef version mutations reject in both modes."
+}

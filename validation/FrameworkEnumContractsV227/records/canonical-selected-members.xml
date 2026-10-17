@@ -1,0 +1,155 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <assembly>
+    <name>PresentationFramework</name>
+  </assembly>
+  <members>
+    <member name="T:System.Windows.ResourceDictionaryLocation">
+      <summary>Specifies the locations where theme resource dictionaries are located.</summary>
+    </member>
+    <member name="F:System.Windows.ResourceDictionaryLocation.None">
+      <summary>No theme dictionaries exist.</summary>
+    </member>
+    <member name="F:System.Windows.ResourceDictionaryLocation.SourceAssembly">
+      <summary>Theme dictionaries exist in the assembly that defines the types being themed.</summary>
+    </member>
+    <member name="F:System.Windows.ResourceDictionaryLocation.ExternalAssembly">
+      <summary>Theme dictionaries exist in assemblies external to the one defining the types being themed. They are named based on the original assembly with the theme name appended to it; for example, PresentationFramework.Luna.dll. These dictionaries share the same version and key as the original assembly.</summary>
+    </member>
+    <member name="T:System.Windows.Shell.JumpItemRejectionReason">
+      <summary>Describes why a <see cref="T:System.Windows.Shell.JumpItem" /> could not be added to the Jump List by the Windows shell.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.JumpItemRejectionReason.None">
+      <summary>The reason is not specified.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.JumpItemRejectionReason.InvalidItem">
+      <summary>The <see cref="T:System.Windows.Shell.JumpItem" /> references an invalid file path, or the operating system does not support Jump Lists.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.JumpItemRejectionReason.NoRegisteredHandler">
+      <summary>The application is not registered to handle the file name extension of the <see cref="T:System.Windows.Shell.JumpItem" />.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.JumpItemRejectionReason.RemovedByUser">
+      <summary>The item was previously in the Jump List but was removed by the user.</summary>
+    </member>
+    <member name="T:System.Windows.Shell.NonClientFrameEdges">
+      <summary>Specifies constants that indicate which edges of the window frame are not owned by the client.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.NonClientFrameEdges.None">
+      <summary>All edges are owned by the client (value = 0).</summary>
+    </member>
+    <member name="F:System.Windows.Shell.NonClientFrameEdges.Left">
+      <summary>The left edge is not owned by the client (value = 1).</summary>
+    </member>
+    <member name="F:System.Windows.Shell.NonClientFrameEdges.Top">
+      <summary>The top edge is not owned by the client (value = 2).</summary>
+    </member>
+    <member name="F:System.Windows.Shell.NonClientFrameEdges.Right">
+      <summary>The right edge is not owned by the client (value = 4).</summary>
+    </member>
+    <member name="F:System.Windows.Shell.NonClientFrameEdges.Bottom">
+      <summary>The bottom edge is not owned by the client (value = 8).</summary>
+    </member>
+    <member name="T:System.Windows.Shell.ResizeGripDirection">
+      <summary>Specifies constants that indicate the direction of the resize grip behavior on an input element.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.None">
+      <summary>No resize behavior is specified.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.TopLeft">
+      <summary>The window resizes from its top-left corner.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.Top">
+      <summary>The window resizes from its top edge.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.TopRight">
+      <summary>The window resizes from its top-right corner.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.Right">
+      <summary>The window resizes from its right edge.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.BottomRight">
+      <summary>The window resizes from its bottom-right corner.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.Bottom">
+      <summary>The window resizes from its bottom edge.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.BottomLeft">
+      <summary>The window resizes from its bottom-left corner.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.ResizeGripDirection.Left">
+      <summary>The windows resizes from its left edge.</summary>
+    </member>
+    <member name="T:System.Windows.Shell.TaskbarItemProgressState">
+      <summary>Specifies the state of the progress indicator in the Windows taskbar.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.TaskbarItemProgressState.None">
+      <summary>No progress indicator is displayed in the taskbar button.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.TaskbarItemProgressState.Indeterminate">
+      <summary>A pulsing green indicator is displayed in the taskbar button.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.TaskbarItemProgressState.Normal">
+      <summary>A green progress indicator is displayed in the taskbar button.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.TaskbarItemProgressState.Error">
+      <summary>A red progress indicator is displayed in the taskbar button.</summary>
+    </member>
+    <member name="F:System.Windows.Shell.TaskbarItemProgressState.Paused">
+      <summary>A yellow progress indicator is displayed in the taskbar button.</summary>
+    </member>
+    <member name="T:System.Windows.WindowStartupLocation">
+      <summary>Specifies the position that a <see cref="T:System.Windows.Window" /> will be shown in when it is first opened. Used by the <see cref="P:System.Windows.Window.WindowStartupLocation" /> property.</summary>
+    </member>
+    <member name="F:System.Windows.WindowStartupLocation.Manual">
+      <summary>The startup location of a <see cref="T:System.Windows.Window" /> is set from code, or defers to the default Windows location.</summary>
+    </member>
+    <member name="F:System.Windows.WindowStartupLocation.CenterScreen">
+      <summary>The startup location of a <see cref="T:System.Windows.Window" /> is the center of the screen that contains the mouse cursor.</summary>
+    </member>
+    <member name="F:System.Windows.WindowStartupLocation.CenterOwner">
+      <summary>The startup location of a <see cref="T:System.Windows.Window" /> is the center of the <see cref="T:System.Windows.Window" /> that owns it, as specified by the <see cref="P:System.Windows.Window.Owner" /> property.</summary>
+    </member>
+    <member name="T:System.Windows.WindowState">
+      <summary>Specifies whether a window is minimized, maximized, or restored. Used by the <see cref="P:System.Windows.Window.WindowState" /> property.</summary>
+    </member>
+    <member name="F:System.Windows.WindowState.Normal">
+      <summary>The window is restored.</summary>
+    </member>
+    <member name="F:System.Windows.WindowState.Minimized">
+      <summary>The window is minimized.</summary>
+    </member>
+    <member name="F:System.Windows.WindowState.Maximized">
+      <summary>The window is maximized.</summary>
+    </member>
+    <member name="T:System.Windows.WindowStyle">
+      <summary>Specifies the type of border that a <see cref="T:System.Windows.Window" /> has. Used by the <see cref="P:System.Windows.Window.WindowStyle" /> property.</summary>
+    </member>
+    <member name="F:System.Windows.WindowStyle.None">
+      <summary>Only the client area is visible - the title bar and border are not shown. A <see cref="T:System.Windows.Navigation.NavigationWindow" /> with a <see cref="P:System.Windows.Window.WindowStyle" /> of <see cref="F:System.Windows.WindowStyle.None" /> will still display the navigation user interface (UI).</summary>
+    </member>
+    <member name="F:System.Windows.WindowStyle.SingleBorderWindow">
+      <summary>A window with a single border. This is the default value.</summary>
+    </member>
+    <member name="F:System.Windows.WindowStyle.ThreeDBorderWindow">
+      <summary>A window with a 3-D border.</summary>
+    </member>
+    <member name="F:System.Windows.WindowStyle.ToolWindow">
+      <summary>A fixed tool window.</summary>
+    </member>
+    <member name="T:System.Windows.WrapDirection">
+      <summary>Specifies the allowable directions that content can wrap around an object.</summary>
+    </member>
+    <member name="F:System.Windows.WrapDirection.None">
+      <summary>Content that does not flow around the object.</summary>
+    </member>
+    <member name="F:System.Windows.WrapDirection.Left">
+      <summary>Content that only flows around the left side of the object.</summary>
+    </member>
+    <member name="F:System.Windows.WrapDirection.Right">
+      <summary>Content that only flows around the right side of the object.</summary>
+    </member>
+    <member name="F:System.Windows.WrapDirection.Both">
+      <summary>Content that flows around both sides of the object.</summary>
+    </member>
+  </members>
+</doc>

@@ -4,30 +4,31 @@
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Specifies the anchor used to position a transient surface.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public enum PlacementMode
 {
     /// <summary>Uses screen coordinates.</summary>
-    Absolute,
+    Absolute = 0,
     /// <summary>Uses target-relative coordinates.</summary>
-    Relative,
+    Relative = 1,
     /// <summary>Anchors below the target.</summary>
-    Bottom,
+    Bottom = 2,
     /// <summary>Centers over the target.</summary>
-    Center,
+    Center = 3,
     /// <summary>Anchors to the target's right edge.</summary>
-    Right,
-    /// <summary>Anchors below the pointer.</summary>
-    Mouse,
-    /// <summary>Uses a target-relative point.</summary>
-    RelativePoint,
+    Right = 4,
     /// <summary>Uses an absolute screen point.</summary>
-    AbsolutePoint,
+    AbsolutePoint = 5,
+    /// <summary>Uses a target-relative point.</summary>
+    RelativePoint = 6,
+    /// <summary>Anchors below the pointer.</summary>
+    Mouse = 7,
     /// <summary>Uses the pointer position.</summary>
-    MousePoint,
+    MousePoint = 8,
     /// <summary>Anchors to the target's left edge.</summary>
-    Left,
+    Left = 9,
     /// <summary>Anchors above the target.</summary>
-    Top,
+    Top = 10,
     /// <summary>Uses a custom placement callback.</summary>
-    Custom,
+    Custom = 11,
 }

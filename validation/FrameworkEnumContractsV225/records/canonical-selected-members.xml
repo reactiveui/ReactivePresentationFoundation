@@ -1,0 +1,341 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<doc>
+  <assembly>
+    <name>PresentationFramework</name>
+  </assembly>
+  <members>
+    <member name="T:System.Windows.Annotations.AnnotationAction">
+      <summary>Specifies the actions that occur with <see cref="T:System.Windows.Annotations.Annotation" /> author, anchor, and cargo resources.</summary>
+    </member>
+    <member name="F:System.Windows.Annotations.AnnotationAction.Added">
+      <summary>The component was added to the annotation.</summary>
+    </member>
+    <member name="F:System.Windows.Annotations.AnnotationAction.Removed">
+      <summary>The component was removed from the annotation.</summary>
+    </member>
+    <member name="F:System.Windows.Annotations.AnnotationAction.Modified">
+      <summary>The component was modified within the annotation.</summary>
+    </member>
+    <member name="T:System.Windows.Annotations.Storage.StoreContentAction">
+      <summary>Specifies the actions performed on an <see cref="T:System.Windows.Annotations.Annotation" /> in an <see cref="T:System.Windows.Annotations.Storage.AnnotationStore" />.</summary>
+    </member>
+    <member name="F:System.Windows.Annotations.Storage.StoreContentAction.Added">
+      <summary>The <see cref="T:System.Windows.Annotations.Annotation" /> was added to the store.</summary>
+    </member>
+    <member name="F:System.Windows.Annotations.Storage.StoreContentAction.Deleted">
+      <summary>The <see cref="T:System.Windows.Annotations.Annotation" /> was deleted from the store.</summary>
+    </member>
+    <member name="T:System.Windows.BaseValueSource">
+      <summary>Identifies the property system source of a particular dependency property value.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.Unknown">
+      <summary>Source is not known. This is the default value.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.Default">
+      <summary>Source is the default value, as defined by property metadata.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.Inherited">
+      <summary>Source is a value through property value inheritance.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.DefaultStyle">
+      <summary>Source is from a setter in the default style. The default style comes from the current theme.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.DefaultStyleTrigger">
+      <summary>Source is from a trigger in the default style. The default style comes from the current theme.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.Style">
+      <summary>Source is from a style setter of a non-theme style.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.TemplateTrigger">
+      <summary>Source is a trigger-based value in a template that is from a non-theme style.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.StyleTrigger">
+      <summary>Source is a trigger-based value of a non-theme style.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.ImplicitStyleReference">
+      <summary>Source is an implicit style reference (style was based on detected type or based type). This value is only returned for the Style property itself, not for properties that are set through setters or triggers of such a style.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.ParentTemplate">
+      <summary>Source is based on a parent template being used by an element.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.ParentTemplateTrigger">
+      <summary>Source is a trigger-based value from a parent template that created the element.</summary>
+    </member>
+    <member name="F:System.Windows.BaseValueSource.Local">
+      <summary>Source is a locally set value.</summary>
+    </member>
+    <member name="T:System.Windows.ColumnSpaceDistribution">
+      <summary>Describes how to distribute space in columnated flow content.</summary>
+    </member>
+    <member name="F:System.Windows.ColumnSpaceDistribution.Left">
+      <summary>Space is distributed before the first column.</summary>
+    </member>
+    <member name="F:System.Windows.ColumnSpaceDistribution.Right">
+      <summary>Space is distributed after the last column.</summary>
+    </member>
+    <member name="F:System.Windows.ColumnSpaceDistribution.Between">
+      <summary>Space is distributed evenly between all columns.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.InkCanvasClipboardFormat">
+      <summary>Specifies the formats that an <see cref="T:System.Windows.Controls.InkCanvas" /> will accept from the Clipboard.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasClipboardFormat.InkSerializedFormat">
+      <summary>Indicates that the <see cref="T:System.Windows.Controls.InkCanvas" /> accepts Ink Serialized Format (ISF).</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasClipboardFormat.Text">
+      <summary>Indicates that the <see cref="T:System.Windows.Controls.InkCanvas" /> accepts text.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasClipboardFormat.Xaml">
+      <summary>Indicates that the <see cref="T:System.Windows.Controls.InkCanvas" /> accepts "Extensible Application Markup Language" (XAML) format.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.InkCanvasEditingMode">
+      <summary>Specifies the editing mode for the <see cref="T:System.Windows.Controls.InkCanvas" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasEditingMode.None">
+      <summary>Indicates that no action is taken when the pen sends data to the <see cref="T:System.Windows.Controls.InkCanvas" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasEditingMode.Ink">
+      <summary>Indicates that ink appears on the <see cref="T:System.Windows.Controls.InkCanvas" /> when the pen sends data to it.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasEditingMode.GestureOnly">
+      <summary>Indicates that the <see cref="T:System.Windows.Controls.InkCanvas" /> responds to gestures, and does not receive ink.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasEditingMode.InkAndGesture">
+      <summary>Indicates that the <see cref="T:System.Windows.Controls.InkCanvas" /> responds to gestures, and receives ink.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasEditingMode.Select">
+      <summary>Indicates that the pen selects strokes and elements on the <see cref="T:System.Windows.Controls.InkCanvas" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasEditingMode.EraseByPoint">
+      <summary>Indicates that the pen erases part of a stroke when the pen intersects the stroke.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasEditingMode.EraseByStroke">
+      <summary>Indicates that the pen erases an entire stroke when the pen intersects the stroke.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.InkCanvasSelectionHitResult">
+      <summary>Identifies the various parts of a selection adorner on an <see cref="T:System.Windows.Controls.InkCanvas" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.None">
+      <summary>No part of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.TopLeft">
+      <summary>The upper left handle of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.Top">
+      <summary>The upper middle handle of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.TopRight">
+      <summary>The upper right handle of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.Right">
+      <summary>The middle handle on the right edge of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.BottomRight">
+      <summary>The lower right handle of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.Bottom">
+      <summary>The lower middle handle of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.BottomLeft">
+      <summary>The lower left handle of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.Left">
+      <summary>The middle handle on the left edge of the selection adorner.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.InkCanvasSelectionHitResult.Selection">
+      <summary>The area within the bounds of the selection adorner.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.PageRangeSelection">
+      <summary>Specifies whether all the pages or only a limited range will be processed by an operation, usually printing.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.PageRangeSelection.AllPages">
+      <summary>All pages.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.PageRangeSelection.UserPages">
+      <summary>A user-specified range of pages.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.PageRangeSelection.CurrentPage">
+      <summary>The current page.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.PageRangeSelection.SelectedPages">
+      <summary>The selected pages.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.Primitives.AutoToolTipPlacement">
+      <summary>Describes the means by which the automatic <see cref="T:System.Windows.Controls.ToolTip" /> is positioned on a <see cref="T:System.Windows.Controls.Slider" /> control.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.AutoToolTipPlacement.None">
+      <summary>No automatic <see cref="T:System.Windows.Controls.ToolTip" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.AutoToolTipPlacement.TopLeft">
+      <summary>For a horizontal <see cref="T:System.Windows.Controls.Slider" /> show the automatic <see cref="T:System.Windows.Controls.ToolTip" /> at the top edge of the <see cref="T:System.Windows.Controls.Primitives.Thumb" />. For a vertical <see cref="T:System.Windows.Controls.Slider" /> show the automatic <see cref="T:System.Windows.Controls.ToolTip" /> at the left edge of the <see cref="T:System.Windows.Controls.Primitives.Thumb" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.AutoToolTipPlacement.BottomRight">
+      <summary>For a horizontal <see cref="T:System.Windows.Controls.Slider" /> show the automatic <see cref="T:System.Windows.Controls.ToolTip" /> at the bottom edge of the <see cref="T:System.Windows.Controls.Primitives.Thumb" />. For a vertical <see cref="T:System.Windows.Controls.Slider" /> show the automatic <see cref="T:System.Windows.Controls.ToolTip" /> at the right edge of the <see cref="T:System.Windows.Controls.Primitives.Thumb" />.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.Primitives.GeneratorDirection">
+      <summary>Specifies the direction in which item generation will occur. <see cref="T:System.Windows.Controls.Primitives.GeneratorDirection" /> is used by <see cref="Overload:System.Windows.Controls.Primitives.IItemContainerGenerator.StartAt" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.GeneratorDirection.Forward">
+      <summary>Specifies to generate items in a forward direction.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.GeneratorDirection.Backward">
+      <summary>Specifies to generate items in a backward direction.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.Primitives.GeneratorStatus">
+      <summary>Used by <see cref="T:System.Windows.Controls.ItemContainerGenerator" /> to indicate the status of its item generation.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.GeneratorStatus.NotStarted">
+      <summary>The generator has not tried to generate content.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.GeneratorStatus.GeneratingContainers">
+      <summary>The generator is generating containers.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.GeneratorStatus.ContainersGenerated">
+      <summary>The generator has finished generating containers.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.GeneratorStatus.Error">
+      <summary>The generator has finished generating containers, but encountered one or more errors.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.Primitives.PopupAnimation">
+      <summary>Describes how a <see cref="T:System.Windows.Controls.Primitives.Popup" /> control animates when it opens.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.PopupAnimation.None">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Popup" /> control appears without animation.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.PopupAnimation.Fade">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Popup" /> control gradually appears, or fades in. This effect is created by increasing the opacity of the <see cref="T:System.Windows.Controls.Primitives.Popup" /> window over time.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.PopupAnimation.Slide">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Popup" /> control slides down or up into place. By default, a <see cref="T:System.Windows.Controls.Primitives.Popup" /> slides down. However, if the screen does not provide enough room for the <see cref="T:System.Windows.Controls.Primitives.Popup" /> to slide down, it slides up instead.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.PopupAnimation.Scroll">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Popup" /> control scrolls from the upper-left corner of its parent. If the screen does not provide enough room to allow the <see cref="T:System.Windows.Controls.Primitives.Popup" /> default behavior, the <see cref="T:System.Windows.Controls.Primitives.Popup" /> scrolls from the lower-right corner instead.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.Primitives.ScrollEventType">
+      <summary>Describes the behavior that caused a <see cref="E:System.Windows.Controls.Primitives.ScrollBar.Scroll" /> event for a <see cref="T:System.Windows.Controls.Primitives.ScrollBar" /> control.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.EndScroll">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> was dragged to a new position and is now no longer being dragged by the user.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.First">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> moved to the <see cref="P:System.Windows.Controls.Primitives.RangeBase.Minimum" /> position of the <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />. For a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the CTRL+HOME keys are pressed. This movement corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.ScrollToTopCommand" /> in a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" /> and a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.ScrollToLeftEndCommand" /> in a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.LargeDecrement">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> moved a specified distance, as determined by the value of <see cref="P:System.Windows.Controls.Primitives.RangeBase.LargeChange" />, to the left for a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" /> or upward for a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />. For a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the page button that is above the <see cref="T:System.Windows.Controls.Primitives.Thumb" /> is pressed, or when the PAGE UP key is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.PageUpCommand" />. For a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the page button to the left of the <see cref="T:System.Windows.Controls.Primitives.Thumb" /> is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.PageLeftCommand" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.LargeIncrement">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> moved a specified distance, as determined by the value of <see cref="P:System.Windows.Controls.Primitives.RangeBase.LargeChange" />, to the right for a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" /> or downward for a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />. For a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the page button that is below the <see cref="T:System.Windows.Controls.Primitives.Thumb" /> is pressed, or when the PAGE DOWN key is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.PageDownCommand" />. For a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the page button to the right of the <see cref="T:System.Windows.Controls.Primitives.Thumb" /> is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.PageRightCommand" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.Last">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> moved to the <see cref="P:System.Windows.Controls.Primitives.RangeBase.Maximum" /> position of the <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />. For a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the CTRL+END keys are pressed. This movement corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.ScrollToEndCommand" /> in a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" /> and a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.ScrollToRightEndCommand" /> in a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.SmallDecrement">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> moved a small distance, as determined by the value of <see cref="P:System.Windows.Controls.Primitives.RangeBase.SmallChange" />, to the left for a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" /> or upward for a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />. For a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the upper <see cref="T:System.Windows.Controls.Primitives.RepeatButton" /> is pressed or when the UP ARROW key is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.LineUpCommand" />. For a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the left <see cref="T:System.Windows.Controls.Primitives.RepeatButton" /> is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.LineLeftCommand" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.SmallIncrement">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> moved a small distance, as determined by the value of <see cref="P:System.Windows.Controls.Primitives.RangeBase.SmallChange" />, to the right for a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" /> or downward for a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />. For a vertical <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the lower <see cref="T:System.Windows.Controls.Primitives.RepeatButton" /> is pressed or when the DOWN ARROW key is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.LineDownCommand" />. For a horizontal <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />, this movement occurs when the right <see cref="T:System.Windows.Controls.Primitives.RepeatButton" /> is pressed, and corresponds to a <see cref="F:System.Windows.Controls.Primitives.ScrollBar.LineRightCommand" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.ThumbPosition">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> moved to a new position because the user selected Scroll Here in the shortcut menu of the <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />. This movement corresponds to the <see cref="F:System.Windows.Controls.Primitives.ScrollBar.ScrollHereCommand" />. To view the shortcut menu, right-click the mouse when the pointer is over the <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.ScrollEventType.ThumbTrack">
+      <summary>The <see cref="T:System.Windows.Controls.Primitives.Thumb" /> was dragged and caused a <see cref="E:System.Windows.UIElement.MouseMove" /> event. A <see cref="E:System.Windows.Controls.Primitives.ScrollBar.Scroll" /> event of this <see cref="T:System.Windows.Controls.Primitives.ScrollEventType" /> may occur more than one time when the <see cref="T:System.Windows.Controls.Primitives.Thumb" /> is dragged in the <see cref="T:System.Windows.Controls.Primitives.ScrollBar" />.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.Primitives.TickBarPlacement">
+      <summary>Specifies the placement of a <see cref="T:System.Windows.Controls.Primitives.TickBar" /> with respect to the <see cref="T:System.Windows.Controls.Primitives.Track" /> of a <see cref="T:System.Windows.Controls.Slider" /> control.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickBarPlacement.Left">
+      <summary>The tick bar is positioned to the left of the <see cref="T:System.Windows.Controls.Primitives.Track" /> of the <see cref="T:System.Windows.Controls.Slider" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickBarPlacement.Top">
+      <summary>The tick bar is positioned above the <see cref="T:System.Windows.Controls.Primitives.Track" /> of the <see cref="T:System.Windows.Controls.Slider" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickBarPlacement.Right">
+      <summary>The tick bar is positioned to the right of the <see cref="T:System.Windows.Controls.Primitives.Track" /> of the <see cref="T:System.Windows.Controls.Slider" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickBarPlacement.Bottom">
+      <summary>The tick bar is positioned below the <see cref="T:System.Windows.Controls.Primitives.Track" /> of the <see cref="T:System.Windows.Controls.Slider" />.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.Primitives.TickPlacement">
+      <summary>Specifies the position of tick marks in a <see cref="T:System.Windows.Controls.Slider" /> control with respect to the <see cref="T:System.Windows.Controls.Primitives.Track" /> that the control implements.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickPlacement.None">
+      <summary>No tick marks appear.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickPlacement.TopLeft">
+      <summary>Tick marks appear above the <see cref="T:System.Windows.Controls.Primitives.Track" /> for a horizontal <see cref="T:System.Windows.Controls.Slider" />, or to the left of the <see cref="T:System.Windows.Controls.Primitives.Track" /> for a vertical <see cref="T:System.Windows.Controls.Slider" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickPlacement.BottomRight">
+      <summary>Tick marks appear below the <see cref="T:System.Windows.Controls.Primitives.Track" /> for a horizontal <see cref="T:System.Windows.Controls.Slider" />, or to the right of the <see cref="T:System.Windows.Controls.Primitives.Track" /> for a vertical <see cref="T:System.Windows.Controls.Slider" />.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.Primitives.TickPlacement.Both">
+      <summary>Tick marks appear above and below the <see cref="T:System.Windows.Controls.Primitives.Track" /> bar for a horizontal <see cref="T:System.Windows.Controls.Slider" />, or to the left and right of the <see cref="T:System.Windows.Controls.Primitives.Track" /> for a vertical <see cref="T:System.Windows.Controls.Slider" />.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.StickyNoteType">
+      <summary>Specifies whether a <see cref="T:System.Windows.Controls.StickyNoteControl" /> accepts text or ink.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.StickyNoteType.Text">
+      <summary>A text sticky note.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.StickyNoteType.Ink">
+      <summary>An ink sticky note.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.UndoAction">
+      <summary>How the undo stack caused or is affected by a text change.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.UndoAction.None">
+      <summary>This change will not affect the undo stack at all.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.UndoAction.Merge">
+      <summary>This change will merge into the previous undo unit.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.UndoAction.Undo">
+      <summary>This change is the result of a call to Undo()</summary>
+    </member>
+    <member name="F:System.Windows.Controls.UndoAction.Redo">
+      <summary>This change is the result of a call to Redo()</summary>
+    </member>
+    <member name="F:System.Windows.Controls.UndoAction.Clear">
+      <summary>This change will clear the undo stack.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.UndoAction.Create">
+      <summary>This change will create a new undo unit.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.ValidationErrorEventAction">
+      <summary>Describes whether a <see cref="T:System.Windows.Controls.ValidationError" /> object has been added or cleared.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.ValidationErrorEventAction.Added">
+      <summary>A new <see cref="T:System.Windows.Controls.ValidationError" /> object has been detected.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.ValidationErrorEventAction.Removed">
+      <summary>An existing <see cref="T:System.Windows.Controls.ValidationError" /> object has been cleared.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.ValidationStep">
+      <summary>Specifies when a <see cref="T:System.Windows.Controls.ValidationRule" /> runs.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.ValidationStep.RawProposedValue">
+      <summary>Runs the <see cref="T:System.Windows.Controls.ValidationRule" /> before any conversion occurs.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.ValidationStep.ConvertedProposedValue">
+      <summary>Runs the <see cref="T:System.Windows.Controls.ValidationRule" /> after the value is converted.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.ValidationStep.UpdatedValue">
+      <summary>Runs the <see cref="T:System.Windows.Controls.ValidationRule" /> after the source is updated.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.ValidationStep.CommittedValue">
+      <summary>Runs the <see cref="T:System.Windows.Controls.ValidationRule" /> after the value has been committed to the source.</summary>
+    </member>
+    <member name="T:System.Windows.Controls.VirtualizationCacheLengthUnit">
+      <summary>Specifies the type of unit that is used by the <see cref="P:System.Windows.Controls.VirtualizingPanel.CacheLength" /> attached property.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.VirtualizationCacheLengthUnit.Pixel">
+      <summary>The <see cref="P:System.Windows.Controls.VirtualizingPanel.CacheLength" /> is measured in terms of device-independent units (1/96th inch per unit).</summary>
+    </member>
+    <member name="F:System.Windows.Controls.VirtualizationCacheLengthUnit.Item">
+      <summary>The <see cref="P:System.Windows.Controls.VirtualizingPanel.CacheLength" /> is measured in terms of the items that are displayed in the panel.</summary>
+    </member>
+    <member name="F:System.Windows.Controls.VirtualizationCacheLengthUnit.Page">
+      <summary>The <see cref="P:System.Windows.Controls.VirtualizingPanel.CacheLength" /> is measured in terms of a page, which is equal to the size of the panel's viewport.</summary>
+    </member>
+  </members>
+</doc>
