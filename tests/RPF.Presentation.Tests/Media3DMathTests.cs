@@ -22,6 +22,9 @@ public sealed class Media3DMathTests
     /// <summary>The exact French representation of the independently specified point.</summary>
     private const string FrenchPointRepresentation = "1,5;-2,25;3,125";
 
+    /// <summary>The exact invariant representation of the independently specified point.</summary>
+    private const string InvariantPointRepresentation = "1.5,-2.25,3.125";
+
     /// <summary>The independently selected TinyVectorX fixture value.</summary>
     private const double TinyVectorX = 3e-300;
 
@@ -289,7 +292,7 @@ public sealed class Media3DMathTests
 
         await Assert.That(point.ToString(System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))).IsEqualTo(FrenchPointRepresentation);
 
-        await Assert.That(point.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo("1.5,-2.25,3.125");
+        await Assert.That(point.ToString(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo(InvariantPointRepresentation);
 
         var converter = TypeDescriptor.GetConverter(typeof(Point3D));
 
@@ -297,7 +300,9 @@ public sealed class Media3DMathTests
 
         var french = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
 
-        await Assert.That(converter.ConvertFrom(null, french, FrenchPointRepresentation)).IsEqualTo(point);
+        await Assert.That(converter.ConvertFrom(null, french, InvariantPointRepresentation)).IsEqualTo(point);
+
+        await Assert.That(() => converter.ConvertFrom(null, french, FrenchPointRepresentation)).Throws<FormatException>();
 
         await Assert.That(converter.ConvertTo(null, french, point, typeof(string))).IsEqualTo(FrenchPointRepresentation);
 
