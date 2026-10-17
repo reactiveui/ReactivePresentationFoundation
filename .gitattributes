@@ -146,3 +146,8 @@ docs/validation/point4d-conversion-2026-10-17/** -text -whitespace
 # Preserve Vector3D converter validation and scoped evidence.
 validation/Vector3DConverterParityV774/** -text -whitespace
 docs/validation/vector3d-conversion-2026-10-17/** -text -whitespace
+
+# Preserve DoubleCollection verification and shared collection replay sources.
+validation/DoubleCollectionParityV778/** -text -whitespace
+validation/CollectionActorHostV796/** -text -whitespace
+docs/validation/double-collection-2026-10-17/** -text -whitespace
