@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net9.0": {
+      "RPF.Input.Manipulations": {
+        "type": "Direct",
+        "requested": "[0.1.0-preview.0.525, )",
+        "resolved": "0.1.0-preview.0.525",
+        "contentHash": "Pf0q1RcnnFBCNPLOEqiYCfM/YqTxaFsSpGSfbtEWnnfAUnVTtdZ7g9D+//M4Z1Dg9OStOxGhwoT0aY8BLiSzJg=="
+      }
+    }
+  }
+}

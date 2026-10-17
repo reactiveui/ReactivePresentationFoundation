@@ -1,0 +1,16 @@
+{
+  "Executable": "dotnet",
+  "Arguments": [
+    "restore",
+    "Consumer.csproj",
+    "--configfile",
+    "/workspace/scratch/manipulations-consumer-v389-run01/NuGet.Config",
+    "--force",
+    "--no-cache",
+    "--disable-parallel",
+    "-p:NuGetAudit=false"
+  ],
+  "WorkingDirectory": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net10.0",
+  "Packages": "/workspace/scratch/manipulations-consumer-v389-run01/packages",
+  "Config": "/workspace/scratch/manipulations-consumer-v389-run01/NuGet.Config"
+}

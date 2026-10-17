@@ -1,0 +1,12 @@
+{
+  "Executable": "dotnet",
+  "Arguments": [
+    "msbuild",
+    "Consumer.csproj",
+    "-nologo",
+    "-preprocess:/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-version-net8.0/expanded-project.xml"
+  ],
+  "WorkingDirectory": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-version-net8.0",
+  "Packages": "/workspace/scratch/manipulations-consumer-v389-run01/packages",
+  "Config": "/workspace/scratch/manipulations-consumer-v389-run01/NuGet.Config"
+}

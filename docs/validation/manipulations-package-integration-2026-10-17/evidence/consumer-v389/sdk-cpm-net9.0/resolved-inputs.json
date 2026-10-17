@@ -1,0 +1,42 @@
+{
+  "Directories": [
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525"
+  ],
+  "Files": {
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/.nupkg.metadata": "680451fc4b6b036120e94fd268fb125baa25184698c064e49eb1602bd9aeba5e",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/LICENSE": "2aa4882af31d8f61f7bf9eee176efdb74aba7b0095db75ac4112b605163a49d5",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/README.md": "56ae8843e4ac23f0dfbe7b55ad7b409e94aac37c6fe03df79b78271ed9f29688",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net10.0/System.Windows.Input.Manipulations.dll": "c0bfc314958a4aa9dffa3e0e9143029b85fc618423ce597ccea0061d36798cf0",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net10.0/System.Windows.Input.Manipulations.xml": "1ebf2bf87aadff75e12e3aec82571a167d3401ed932efb63956a479e996719cf",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net11.0/System.Windows.Input.Manipulations.dll": "d801a198150e25e4b7a914c1c4dae3309f881eb4ace45e9c144e07139e99faed",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net11.0/System.Windows.Input.Manipulations.xml": "1ebf2bf87aadff75e12e3aec82571a167d3401ed932efb63956a479e996719cf",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net8.0/System.Windows.Input.Manipulations.dll": "a9a83571fae77c21237d2581361411be1eb34ed29e2ad43d4a164d4df6148776",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net8.0/System.Windows.Input.Manipulations.xml": "1ebf2bf87aadff75e12e3aec82571a167d3401ed932efb63956a479e996719cf",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net9.0/System.Windows.Input.Manipulations.dll": "485c84c17e921c881e613410d2560b710febea757dc40ba51b0fa3b5a45bdd6c",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/lib/net9.0/System.Windows.Input.Manipulations.xml": "1ebf2bf87aadff75e12e3aec82571a167d3401ed932efb63956a479e996719cf",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/licenses/DOTNET-WPF-LICENSE.txt": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/licenses/NOTICE.txt": "9a026a38e1df4101904ba346356d212219759d61a59842a037cdb337112d6566",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/rpf-icon.png": "28ff0476c9f5340a17f83dad5b4a9e5e4936cc067d52c97b05fd099248562e7a",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/rpf.input.manipulations.0.1.0-preview.0.525.nupkg": "2f0a67a12045df4dfc58210913ef031485050011f4d25c029381a9c44f0e9865",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/rpf.input.manipulations.0.1.0-preview.0.525.nupkg.sha512": "ddad06884d5f64874e742d131dd92efb917b5d11d14c467c87ac30c5be39e0b3",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.input.manipulations/0.1.0-preview.0.525/rpf.input.manipulations.nuspec": "2b697219f766c11a55f620c0f7d4c767804430a3ca7866a0de1771e6ab4ff14e",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/.nupkg.metadata": "308f8479a23b55b8c39936901067ca36d21f8e30305fe28e683bda2c17ad2b6b",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/LICENSE": "2aa4882af31d8f61f7bf9eee176efdb74aba7b0095db75ac4112b605163a49d5",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/README.md": "b598c62d7db06e7923e600ee9f91fe5be80cfafbf0eef70ebe2716b4199f2a73",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/Sdk/DesktopNativeAssets.targets": "cc0172496d315c5f25709a8e6cdc64c4115ced5c1367c7cae0abab557c20d9de",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/Sdk/Sdk.props": "0bb35860e87ca45f3235edf9f83bcd08a5f433ba96f1c160d265eb4b3f71e462",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/Sdk/Sdk.targets": "233e801cd2dfa702706d95d4d68b036f9ff65e5d45333ba274f8bc9eda8320d7",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/Sdk/WpfBootstrap.cs": "356cea168d7de494dd5e5ce02c4fe7f92de15d29b7707818e1941995cf4bdc44",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/Sdk/rpf-icon.ico": "46054082f3f6b95b1765ed2bad8491741ab8ff01753c7e9bdf8a3e79b01b9c89",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/rpf-icon.png": "28ff0476c9f5340a17f83dad5b4a9e5e4936cc067d52c97b05fd099248562e7a",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/rpf.sdk.0.1.0-preview.0.525.nupkg": "d479eb96a25e06e62047cb23a27972b815ce2b9ba4c98238113eaec779a3f3b2",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/rpf.sdk.0.1.0-preview.0.525.nupkg.sha512": "db498d978e8f48cac5b26f1915d412d4ada95b3a7d9a4742d34cc587a2009324",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/rpf.sdk.nuspec": "ccc93463c918d21cc0e2baa15b7b31f02ed9a927f93b6fda800f275e170b6397",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/tools/net10.0/RPF.Xaml.Compiler.deps.json": "a8b696228388ea985da2ab34be3df088b41adf177f5dadd64927042321d95c4a",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/tools/net10.0/RPF.Xaml.Compiler.dll": "dbe1d050f2d908ee6a7915b07022d03da887356605c05e2d483dc13441ed1e52",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/tools/net10.0/RPF.Xaml.Compiler.pdb": "ae59643382d185d595251880337eda3e27bd5a0d73510a3c16b2492d48d701cf",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/tools/net10.0/RPF.Xaml.Compiler.runtimeconfig.json": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f",
+    "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/tools/net10.0/RPF.Xaml.Compiler.xml": "a5bbad697d53fb1d6ed6fbc2bd0d04e5852e83c8ca9e315ae91bf12082108d4c"
+  }
+}

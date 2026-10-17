@@ -1,0 +1,17 @@
+{
+  "Executable": "dotnet",
+  "Arguments": [
+    "publish",
+    "Consumer.csproj",
+    "--no-restore",
+    "--no-build",
+    "-c",
+    "Release",
+    "-o",
+    "/workspace/scratch/manipulations-consumer-v389-run01/direct-net8.0/publish",
+    "-bl:publish.binlog"
+  ],
+  "WorkingDirectory": "/workspace/scratch/manipulations-consumer-v389-run01/direct-net8.0",
+  "Packages": "/workspace/scratch/manipulations-consumer-v389-run01/packages",
+  "Config": "/workspace/scratch/manipulations-consumer-v389-run01/NuGet.Config"
+}

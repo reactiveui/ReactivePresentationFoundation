@@ -1,0 +1,10 @@
+{
+  "code": 1,
+  "exception": "System.IO.InvalidDataException: Unexpected or duplicate manipulations DLL entry: Tools/net8.0/System.Windows.Input.Manipulations.DLL.\n   at RPF.Tools.InspectPackages.ManipulationsPackageInspector.Validate(ZipArchive archive, String id) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 343\n   at RPF.Tools.InspectPackages.PackagePayloadInspector.Validate(ZipArchive archive, String id, String version, Boolean allowPartialNative, List\u00601 nativeReports) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 288\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 83\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args)\n   at RPF.Tools.InspectPackages.\u003CMain\u003E(String[] args)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span\u00601 copyOfArgs, BindingFlags invokeAttr)",
+  "consoleEvidence": "CLI stdout/stderr remain with the normal TUnit logging; console text is not captured or asserted here.",
+  "fixedProcessPath": "/workspace/ReactivePresentationFoundation/validation/ManipulationsPackageIntegrationV388/Focused/bin/Release/net11.0/Focused",
+  "kernelExecutable": "/workspace/ReactivePresentationFoundation/validation/ManipulationsPackageIntegrationV388/Focused/bin/Release/net11.0/Focused",
+  "protocol": [],
+  "verifierKernelParentLineage": [],
+  "detail": null
+}

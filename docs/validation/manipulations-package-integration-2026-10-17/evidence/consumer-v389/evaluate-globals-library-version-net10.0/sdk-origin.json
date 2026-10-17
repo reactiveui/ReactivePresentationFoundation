@@ -1,0 +1,28 @@
+{
+  "Id": "RPF.Sdk",
+  "Version": "0.1.0-preview.0.525",
+  "Path": "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525",
+  "Origin": {
+    "Library": "RPF.Sdk/0.1.0-preview.0.525",
+    "Sha512": null,
+    "Hashes": {
+      "Archive": "/workspace/scratch/manipulations-consumer-v389-run01/packages/rpf.sdk/0.1.0-preview.0.525/rpf.sdk.0.1.0-preview.0.525.nupkg",
+      "Sha256": "d479eb96a25e06e62047cb23a27972b815ce2b9ba4c98238113eaec779a3f3b2",
+      "ArchiveSha512": "4/E8G2woGFJgF3RZeXvrd2QHQ/NvHwx2qj5XMyh6soFgVuivMn9ro3KXwmfSKCvfIxuTgWDDfE0swAhW6xCADg==",
+      "ContentSha512": "4/E8G2woGFJgF3RZeXvrd2QHQ/NvHwx2qj5XMyh6soFgVuivMn9ro3KXwmfSKCvfIxuTgWDDfE0swAhW6xCADg=="
+    },
+    "Metadata": {
+      "version": 2,
+      "contentHash": "4/E8G2woGFJgF3RZeXvrd2QHQ/NvHwx2qj5XMyh6soFgVuivMn9ro3KXwmfSKCvfIxuTgWDDfE0swAhW6xCADg==",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/packages"
+    },
+    "SourceArchive": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Sdk.0.1.0-preview.0.525.nupkg",
+    "SourceArchiveSha256": "d479eb96a25e06e62047cb23a27972b815ce2b9ba4c98238113eaec779a3f3b2"
+  },
+  "EvaluationOnly": true,
+  "GlobalProperties": [
+    "-p:TargetFramework=net10.0-windows",
+    "-p:UseWPF=true",
+    "-p:RPFBackend=Portable"
+  ]
+}

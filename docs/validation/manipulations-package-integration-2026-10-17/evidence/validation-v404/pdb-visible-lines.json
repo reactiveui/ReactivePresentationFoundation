@@ -1,0 +1,56 @@
+{
+  "report": "/workspace/scratch/manipulations-package-integration-v404/results/coverage.cobertura.xml",
+  "sha256": "9F681939946E608A89B2812AF20BF59451BC783CDDE5372071873F5B3F6A176C",
+  "allVisibleSelectedPdbStartLinesReported": true,
+  "actors": [
+    {
+      "source": "tools/InspectPackages.cs",
+      "actor": "/workspace/scratch/manipulations-toolchain-v393/inspector/InspectPackages.dll",
+      "Mvid": "84e76f69-1664-49aa-b200-3d0e35cd27ee",
+      "pdbSha256": "ECC68DFECA7FC18EB6ACF52EB084485E5220004AB8856F63702F8D035AE30DA6",
+      "selectedVisiblePdbStartLines": [
+        288,
+        322,
+        324,
+        327,
+        334,
+        336,
+        341,
+        343,
+        347,
+        349,
+        352,
+        568,
+        570,
+        571,
+        580,
+        582,
+        611,
+        619,
+        620,
+        625,
+        628
+      ],
+      "omitted": []
+    },
+    {
+      "source": "tools/Release.cs",
+      "actor": "/workspace/scratch/manipulations-toolchain-v393/release/Release.dll",
+      "Mvid": "77bd1ded-f24b-4740-afe1-f0ea62839556",
+      "pdbSha256": "DF548C388540351DECFF3A34C937FBDA28CC576E83FC01FAA7C22222DAD818B4",
+      "selectedVisiblePdbStartLines": [
+        145,
+        359,
+        361,
+        364,
+        365,
+        367,
+        370,
+        371,
+        377
+      ],
+      "omitted": []
+    }
+  ],
+  "limitation": "Sequence-point completeness supplements the separate 98% line AND branch gate; it is not itself a coverage threshold result."
+}

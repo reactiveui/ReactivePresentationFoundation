@@ -1,0 +1,13 @@
+RPF.Ribbon|0.1.0-preview.0.525|
+RPF.PresentationFramework|0.1.0-preview.0.525|
+RPF.Reactive|0.1.0-preview.0.525|
+RPF.System.Xaml|0.1.0-preview.0.525|
+RPF.Input.Manipulations|0.1.0-preview.0.525|
+RPF.WindowsBase.Facade|0.1.0-preview.0.525|
+RPF.Wpf.Skia|0.1.0-preview.0.525|
+RPF.Platform.Rust|0.1.0-preview.0.525|
+RPF.Media.Rust|0.1.0-preview.0.525|
+RPF.Viewport.Rust|0.1.0-preview.0.525|
+RPF.Wpf.Compatibility|0.1.0-preview.0.525|
+RPF.Baml|0.1.0-preview.0.525|
+RPF.Browser.Servo|0.1.0-preview.0.525|

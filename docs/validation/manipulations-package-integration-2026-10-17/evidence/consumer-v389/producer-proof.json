@@ -1,0 +1,90 @@
+{
+  "Status": "MANIPULATIONS_PRODUCER_PROOF_PASS",
+  "Manifest": "/workspace/scratch/manipulations-producer-v405/producer.json",
+  "ManifestSha256": "59c0f36682a2885f2259628e9d73db25a45f4bf02dcec25238f8dc0d6a699d52",
+  "ManifestContent": {
+    "Source": "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/Manipulator2D.cs",
+    "SourceSha256": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+    "Artifacts": [
+      {
+        "TargetFramework": "net8.0",
+        "AssemblyPath": "/workspace/scratch/manipulations-producer-v405/net8.0/System.Windows.Input.Manipulations.dll",
+        "AssemblySha256": "a9a83571fae77c21237d2581361411be1eb34ed29e2ad43d4a164d4df6148776",
+        "PdbSha256": "e62c71e5edb49c0b3f0f546b8f8f36e4ca7a67b40fbf1b0a4510288a6e77423d"
+      },
+      {
+        "TargetFramework": "net9.0",
+        "AssemblyPath": "/workspace/scratch/manipulations-producer-v405/net9.0/System.Windows.Input.Manipulations.dll",
+        "AssemblySha256": "485c84c17e921c881e613410d2560b710febea757dc40ba51b0fa3b5a45bdd6c",
+        "PdbSha256": "924b33c25a3951836b0603e49f2981948793f5b2122aac3f1eebff660fab4e55"
+      },
+      {
+        "TargetFramework": "net10.0",
+        "AssemblyPath": "/workspace/scratch/manipulations-producer-v405/net10.0/System.Windows.Input.Manipulations.dll",
+        "AssemblySha256": "c0bfc314958a4aa9dffa3e0e9143029b85fc618423ce597ccea0061d36798cf0",
+        "PdbSha256": "bd55a4b1e68653049a8ae3a44e9a096d03394e3ce87971f83dbeed87335b2ab8"
+      },
+      {
+        "TargetFramework": "net11.0",
+        "AssemblyPath": "/workspace/scratch/manipulations-producer-v405/net11.0/System.Windows.Input.Manipulations.dll",
+        "AssemblySha256": "d801a198150e25e4b7a914c1c4dae3309f881eb4ace45e9c144e07139e99faed",
+        "PdbSha256": "aecb87d37e8c4a27a6ce660e5741f61077a5588f395cdf201e05b6237e9e4b96"
+      }
+    ]
+  },
+  "FourActualDllPdbPairs": {
+    "net8.0": {
+      "Path": "/workspace/scratch/manipulations-producer-v405/net8.0/System.Windows.Input.Manipulations.dll",
+      "Sha256": "a9a83571fae77c21237d2581361411be1eb34ed29e2ad43d4a164d4df6148776",
+      "Pdb": "/workspace/scratch/manipulations-producer-v405/net8.0/System.Windows.Input.Manipulations.pdb",
+      "PdbSha256": "e62c71e5edb49c0b3f0f546b8f8f36e4ca7a67b40fbf1b0a4510288a6e77423d",
+      "Mvid": "54a17214-3589-48c8-b57d-270d3c184deb",
+      "SourceDocuments": {
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/Manipulator2D.cs": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net8.0/RPF.Input.Manipulations.GlobalUsings.g.cs": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net8.0/.NETCoreApp,Version=v8.0.AssemblyAttributes.cs": "ae41ca1e67556e4b0622d82a2122a04f17722c0c19d3b2f1fbcab8a2aaf16d2e",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net8.0/RPF.Input.Manipulations.AssemblyInfo.cs": "fcaa27ce425e6e6ccd20a776ba7c8085341161a62bd954ac0be17831e25b35dd"
+      }
+    },
+    "net9.0": {
+      "Path": "/workspace/scratch/manipulations-producer-v405/net9.0/System.Windows.Input.Manipulations.dll",
+      "Sha256": "485c84c17e921c881e613410d2560b710febea757dc40ba51b0fa3b5a45bdd6c",
+      "Pdb": "/workspace/scratch/manipulations-producer-v405/net9.0/System.Windows.Input.Manipulations.pdb",
+      "PdbSha256": "924b33c25a3951836b0603e49f2981948793f5b2122aac3f1eebff660fab4e55",
+      "Mvid": "d3bd844f-deff-4a33-9672-425ae7da8249",
+      "SourceDocuments": {
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/Manipulator2D.cs": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net9.0/RPF.Input.Manipulations.GlobalUsings.g.cs": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net9.0/.NETCoreApp,Version=v9.0.AssemblyAttributes.cs": "0be1a8399fbefa553e3202c44c7fb653cf774b73b6633960d3f702df47a494b2",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net9.0/RPF.Input.Manipulations.AssemblyInfo.cs": "fcaa27ce425e6e6ccd20a776ba7c8085341161a62bd954ac0be17831e25b35dd"
+      }
+    },
+    "net10.0": {
+      "Path": "/workspace/scratch/manipulations-producer-v405/net10.0/System.Windows.Input.Manipulations.dll",
+      "Sha256": "c0bfc314958a4aa9dffa3e0e9143029b85fc618423ce597ccea0061d36798cf0",
+      "Pdb": "/workspace/scratch/manipulations-producer-v405/net10.0/System.Windows.Input.Manipulations.pdb",
+      "PdbSha256": "bd55a4b1e68653049a8ae3a44e9a096d03394e3ce87971f83dbeed87335b2ab8",
+      "Mvid": "18c55b53-5438-4b75-a1c1-d9d0fd4c95bd",
+      "SourceDocuments": {
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/Manipulator2D.cs": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.GlobalUsings.g.cs": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net10.0/RPF.Input.Manipulations.AssemblyInfo.cs": "fcaa27ce425e6e6ccd20a776ba7c8085341161a62bd954ac0be17831e25b35dd"
+      }
+    },
+    "net11.0": {
+      "Path": "/workspace/scratch/manipulations-producer-v405/net11.0/System.Windows.Input.Manipulations.dll",
+      "Sha256": "d801a198150e25e4b7a914c1c4dae3309f881eb4ace45e9c144e07139e99faed",
+      "Pdb": "/workspace/scratch/manipulations-producer-v405/net11.0/System.Windows.Input.Manipulations.pdb",
+      "PdbSha256": "aecb87d37e8c4a27a6ce660e5741f61077a5588f395cdf201e05b6237e9e4b96",
+      "Mvid": "cfb770eb-aa7b-4a85-97f7-6ed377bc5b00",
+      "SourceDocuments": {
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/Manipulator2D.cs": "16c1adc7b9d3405280bf98cb6bb05dac907643cbe4ab61b6be197bad1e381326",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net11.0/RPF.Input.Manipulations.GlobalUsings.g.cs": "2d9a52dbcace719bfe3cf377de41707cc310e1bcc62fa042d126cfa1fca57b65",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net11.0/.NETCoreApp,Version=v11.0.AssemblyAttributes.cs": "18171b35badd46ad63a98f1233df58d31ff1b4aa1f27b9c2a507fcd513dda70f",
+        "/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/obj/Release/net11.0/RPF.Input.Manipulations.AssemblyInfo.cs": "fcaa27ce425e6e6ccd20a776ba7c8085341161a62bd954ac0be17831e25b35dd"
+      }
+    }
+  },
+  "Scope": "Narrow actual four-TFM Manipulations DLL/PDB/source-SHA256 and actual nupkg-byte proof. No whole-product prepack source provenance is inferred."
+}

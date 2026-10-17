@@ -55,6 +55,7 @@ internal static class InspectPackages
             with(comparer: StringComparer.Ordinal),
             "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
             "RPF.Ribbon",
+            "RPF.Input.Manipulations",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", NativePackageInspector.NativePackageId,
             "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", SdkPackageId,
@@ -284,6 +285,7 @@ internal static class InspectPackages
             }
 
             ValidateManagedAssemblies(archive, id);
+            ManipulationsPackageInspector.Validate(archive, id);
             if (id != SdkPackageId)
             {
                 return;
@@ -306,6 +308,48 @@ internal static class InspectPackages
 
                 ManagedAssemblyInspector.Validate(entry, packageId);
             }
+        }
+    }
+
+    /// <summary>Requires the four canonical managed assets of the BCL-only manipulations package.</summary>
+    internal static class ManipulationsPackageInspector
+    {
+        /// <summary>Checks the complete DLL entry set, including duplicate and misplaced assets.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="id">Package ID.</param>
+        internal static void Validate(ZipArchive archive, string id)
+        {
+            if (id != "RPF.Input.Manipulations")
+            {
+                return;
+            }
+
+            var expected = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "lib/net8.0/System.Windows.Input.Manipulations.dll",
+                "lib/net9.0/System.Windows.Input.Manipulations.dll",
+                "lib/net10.0/System.Windows.Input.Manipulations.dll",
+                "lib/net11.0/System.Windows.Input.Manipulations.dll",
+            };
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (!expected.Remove(entry.FullName))
+                {
+                    throw new InvalidDataException($"Unexpected or duplicate manipulations DLL entry: {entry.FullName}.");
+                }
+            }
+
+            if (expected.Count == 0)
+            {
+                return;
+            }
+
+            throw new InvalidDataException("Manipulations package must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
         }
     }
 
@@ -521,6 +565,12 @@ internal static class InspectPackages
             using var pe = new PEReader(copy);
             var metadata = pe.GetMetadataReader();
             var assembly = metadata.GetString(metadata.GetAssemblyDefinition().Name);
+            if (packageId == "RPF.Input.Manipulations")
+            {
+                ValidateManipulations(entry, metadata, assembly);
+                return;
+            }
+
             if (packageId == "RPF.Ribbon")
             {
                 ValidateRibbon(entry, metadata, assembly);
@@ -559,6 +609,24 @@ internal static class InspectPackages
         /// <returns>Whether the assembly belongs to the supported first-party set.</returns>
         private static bool IsSupportedAssemblyName(string assembly) =>
             assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml";
+
+        /// <summary>Requires the canonical manipulations assembly identity.</summary>
+        /// <param name="entry">Managed DLL archive entry to inspect.</param>
+        /// <param name="metadata">Managed metadata read from the DLL.</param>
+        /// <param name="assembly">Assembly name declared by the DLL.</param>
+        private static void ValidateManipulations(ZipArchiveEntry entry, MetadataReader metadata, string assembly)
+        {
+            var definition = metadata.GetAssemblyDefinition();
+            if (assembly == "System.Windows.Input.Manipulations" && definition.Version == new Version(10, 0, 0, 0) &&
+                metadata.GetString(definition.Culture).Length == 0 &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == "00000000000000000400000000000000" &&
+                (definition.Flags & System.Reflection.AssemblyFlags.PublicKey) != 0)
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unexpected manipulations assembly identity: {entry.FullName}.");
+        }
 
         /// <summary>Requires the canonical Ribbon assembly identity and payload path.</summary>
         /// <param name="entry">Ribbon DLL archive entry to inspect.</param>

@@ -23,6 +23,7 @@ MinVer derives package versions from `v`-prefixed Git tags and commit height, wi
 | RPF.PresentationCore | Visuals, drawing contracts and input/events |
 | RPF.PresentationFramework | Application, window, layout, templates and binding |
 | [RPF.Ribbon](../src/RPF.Ribbon/README.md) | Explicitly referenced RibbonControlLength, RibbonControlLengthConverter and RibbonControlLengthUnitType contracts under System.Windows.Controls.Ribbon; Ribbon controls and UI remain unsupported |
+| [RPF.Input.Manipulations](../src/RPF.Input.Manipulations/README.md) | BCL-only Manipulator2D value contract in the canonical System.Windows.Input.Manipulations assembly; manipulation/inertia processors, events and gesture handling remain unsupported |
 | RPF.Wpf.Compatibility | Isolated assembly loading for unchanged WPF references |
 | RPF.WindowsBase.Facade | WindowsBase type forwarding to the portable engine |
 | RPF.Baml / RPF.System.Xaml | Compiled resource loading and component connection contracts |

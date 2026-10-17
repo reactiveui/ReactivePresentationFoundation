@@ -10,6 +10,8 @@ The BAML parser and hydrator are independently implemented. No Microsoft WPF par
 
 `src/RPF.Ribbon` contains adaptations of the .NET Foundation's `dotnet/wpf` RibbonControlLength, RibbonControlLengthConverter and RibbonControlLengthUnitType source. Its upstream MIT license and source attribution are retained in `src/RPF.Ribbon/DOTNET-WPF-LICENSE.txt` and `src/RPF.Ribbon/NOTICE.txt` and included in the package.
 
+`src/RPF.Input.Manipulations` contains adaptations of the .NET Foundation's `dotnet/wpf` Manipulator2D source, the used finite-validation and argument-range exception paths, and the English finite-value resource. Its upstream MIT license and source attribution are retained in `src/RPF.Input.Manipulations/DOTNET-WPF-LICENSE.txt` and `src/RPF.Input.Manipulations/NOTICE.txt` and packaged under `licenses/`. Retained upstream guidance and provenance are recorded in `validation/ManipulationsCohortV371/README.md`.
+
 The native window and clipboard dependency notices, source evidence, selected licenses, and outstanding distribution reviews are documented in [native-window-licensing.md](native-window-licensing.md). The separately deployed external Servo engine is outside this package notice inventory.
 
 The public-key metadata used for compatibility assembly identities is documented in `build/keys/README.md`; public signing does not represent a Microsoft signature or provenance.

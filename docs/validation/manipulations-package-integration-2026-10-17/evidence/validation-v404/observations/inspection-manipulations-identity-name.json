@@ -1,0 +1,10 @@
+{
+  "code": 1,
+  "exception": "System.IO.InvalidDataException: Unexpected manipulations assembly identity: lib/net8.0/System.Windows.Input.Manipulations.dll.\n   at RPF.Tools.InspectPackages.ManagedAssemblyInspector.ValidateManipulations(ZipArchiveEntry entry, MetadataReader metadata, String assembly) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 628\n   at RPF.Tools.InspectPackages.ManagedAssemblyInspector.Validate(ZipArchiveEntry entry, String packageId) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 570\n   at RPF.Tools.InspectPackages.PackagePayloadInspector.ValidateManagedAssemblies(ZipArchive archive, String packageId) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 309\n   at RPF.Tools.InspectPackages.PackagePayloadInspector.Validate(ZipArchive archive, String id, String version, Boolean allowPartialNative, List\u00601 nativeReports) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 287\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 83\n   at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args)\n   at RPF.Tools.InspectPackages.\u003CMain\u003E(String[] args)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span\u00601 copyOfArgs, BindingFlags invokeAttr)",
+  "consoleEvidence": "CLI stdout/stderr remain with the normal TUnit logging; console text is not captured or asserted here.",
+  "fixedProcessPath": "/workspace/ReactivePresentationFoundation/validation/ManipulationsPackageIntegrationV388/Focused/bin/Release/net11.0/Focused",
+  "kernelExecutable": "/workspace/ReactivePresentationFoundation/validation/ManipulationsPackageIntegrationV388/Focused/bin/Release/net11.0/Focused",
+  "protocol": [],
+  "verifierKernelParentLineage": [],
+  "detail": null
+}

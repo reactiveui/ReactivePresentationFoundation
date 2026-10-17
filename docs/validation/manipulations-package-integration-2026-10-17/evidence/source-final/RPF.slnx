@@ -1,0 +1,52 @@
+<Solution>
+  <Folder Name="/tools/">
+    <Project Path="tools/RPF.BuildTools/RPF.BuildTools.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/RPF.Control.Benchmarks/RPF.Control.Benchmarks.csproj" />
+    <Project Path="benchmarks/RPF.Interaction.Benchmarks/RPF.Interaction.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <Project Path="src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
+    <Project Path="src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <Project Path="src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
+    <Project Path="src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <Project Path="src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <Project Path="src/RPF.Linux.DBus/RPF.Linux.DBus.csproj" />
+    <Project Path="src/RPF.Media.Rust/RPF.Media.Rust.csproj" />
+    <Project Path="src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj" />
+    <Project Path="src/RPF.Baml/RPF.Baml.csproj" />
+    <Project Path="src/RPF.Browser.Servo/RPF.Browser.Servo.csproj" />
+    <Project Path="src/RPF.Core/RPF.Core.csproj" />
+    <Project Path="src/RPF.Native/RPF.Native.csproj" />
+    <Project Path="src/RPF.Sdk/RPF.Sdk.csproj" />
+    <Project Path="src/RPF.Rendering/RPF.Rendering.csproj" />
+    <Project Path="src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Project Path="src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <Project Path="src/RPF.Ribbon/RPF.Ribbon.csproj" />
+    <Project Path="src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
+    <Project Path="src/RPF.Reactive/RPF.Reactive.csproj" />
+    <Project Path="src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" />
+    <Project Path="src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RPF.Platform.Rust.Tests/RPF.Platform.Rust.Tests.csproj" />
+    <Project Path="tests/RPF.Linux.DBus.Tests/RPF.Linux.DBus.Tests.csproj" />
+    <Project Path="tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj" />
+    <Project Path="tests/RPF.Media.Tests/RPF.Media.Tests.csproj" />
+    <Project Path="tests/RPF.Wpf.Compatibility.Tests/RPF.Wpf.Compatibility.Tests.csproj" />
+    <Project Path="tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj" />
+    <Project Path="samples/OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
+    <Project Path="tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj" />
+    <Project Path="tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj" />
+    <Project Path="tests/RPF.Browser.Servo.Tests/RPF.Browser.Servo.Tests.csproj" />
+    <Project Path="tests/RPF.Core.Tests/RPF.Core.Tests.csproj" />
+    <Project Path="tests/RPF.Dashboard.Tests/RPF.Dashboard.Tests.csproj" />
+    <Project Path="tests/RPF.Native.Tests/RPF.Native.Tests.csproj" />
+    <Project Path="tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" />
+    <Project Path="tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj" />
+    <Project Path="tests/RPF.Reactive.Tests/RPF.Reactive.Tests.csproj" />
+    <Project Path="tests/RPF.Rendering.Skia.Tests/RPF.Rendering.Skia.Tests.csproj" />
+  </Folder>
+</Solution>

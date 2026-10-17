@@ -28,7 +28,7 @@ managed runtime, using an isolated virtual display and the XTest runtime library
 
 Packing requires all twelve core/window libraries and all six adapters, validates
 source fingerprints, binary hashes and architecture, and copies verified inputs
-into an isolated package snapshot. It produces twenty NuGet packages with managed
+into an isolated package snapshot. It produces twenty-one NuGet packages with managed
 .NET 8–11 runtime assets and compiler tooling for .NET 10/11. All six hosts build,
 publish and run the TUnit and unchanged-source sample fixtures against that exact
 package set. Signing waits for every gate to finish successfully. This workflow
@@ -37,6 +37,8 @@ verification currently covers Windows x64 and Linux x64, with macOS and ARM64
 execution pending. External Servo engine binaries are not bundled; the current
 verified integration engine is Linux x64. Mobile and WebAssembly experiments are
 outside this desktop release matrix.
+
+The [Manipulations package integration record](validation/manipulations-package-integration-2026-10-17/README.md) retains the actual twenty-one-package version-525 Linux partial-native pack, 50/50 CLI cases and the complete sixty-case consumer/evaluation profile. Its 100% line/branch result covers selected changed tool code only. The pack used dirty integration source at recorded HEAD `388b28294157256545a5d814bfa822e905642d17`; it is not a commit-only provenance or signing/release claim. Windows/full SDK, complete native assets, signing/trust and publication gates remain HOLD.
 
 ## Certum and NuGet configuration
 
@@ -66,7 +68,7 @@ The copied `setup-ssign` action installs checksum-verified, pinned ssign and jsi
 downloads. `tools/Release.cs` creates a private temporary Linux runtime directory,
 signs first-party PE payloads and packages sequentially using the Certum remote
 session and an RFC3161 timestamp, verifies every package against the configured
-certificate, and removes the session cache even on failure. The twenty identities and their planned
+certificate, and removes the session cache even on failure. The twenty-one identities and their planned
 version are checked before signing, publication, and release creation.
 
 When enabled, publication downloads the immutable `signed-nuget` artifact and verifies the full
@@ -94,7 +96,7 @@ After the package verification/signing gates, the workflow builds the VS Code an
 Rider plugins from the same pinned source SHA at the planned release version.
 The [plugin release helper](../tools/PluginRelease.cs) validates their package
 identities, version metadata, bundled host and canonical branding before signing.
-The compiler is bundled tooling and has no separate NuGet release identity. The twenty-package set includes the optional `RPF.Ribbon` value/converter/enum package; this does not establish Ribbon UI support.
+The compiler is bundled tooling and has no separate NuGet release identity. The twenty-one-package set includes the optional `RPF.Ribbon` value/converter/enum package and the BCL-only `RPF.Input.Manipulations` Manipulator2D package. Ribbon UI and manipulation/inertia processors remain outside their implemented scope.
 
 The plugin job uses the existing Certum secret names and PKCS11 module supplied
 by `setup-ssign`. It publishes a separate `signed-plugins` artifact:

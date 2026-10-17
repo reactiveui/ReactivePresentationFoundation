@@ -1,0 +1,15 @@
+{
+  "Executable": "dotnet",
+  "Arguments": [
+    "msbuild",
+    "Consumer.csproj",
+    "-nologo",
+    "-preprocess:/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-version-net9.0/expanded-project.xml",
+    "-p:TargetFramework=net9.0-windows",
+    "-p:UseWPF=true",
+    "-p:RPFBackend=Portable"
+  ],
+  "WorkingDirectory": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-version-net9.0",
+  "Packages": "/workspace/scratch/manipulations-consumer-v389-run01/packages",
+  "Config": "/workspace/scratch/manipulations-consumer-v389-run01/NuGet.Config"
+}

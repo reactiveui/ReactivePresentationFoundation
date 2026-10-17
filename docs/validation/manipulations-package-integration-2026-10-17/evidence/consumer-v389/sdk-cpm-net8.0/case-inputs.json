@@ -1,0 +1,9 @@
+{
+  "global.json": "9edb5177b9c2113899b772504bab84ea3c2c0dadb5a2defb45760bbc0f69cb56",
+  "NuGet.Config": "ef398c93336b94e744c66b4a841735fef4be40b115f96fdb18b1b0e7de413011",
+  "Directory.Build.props": "400b35829b2a391f4048da02e1108b98db09431b2947e806a184743bd1b33c3a",
+  "Program.cs": "fa9508e40633a581f7e2069971f1fa03b713f9cd8abbfbccb8cd53976a03ca55",
+  "Directory.Packages.props": "a7b3bd83799e0e92ad4d74a78b49a8bc34d0ae8dc3c86d1bd397b90799d38d50",
+  "Consumer.csproj": "67b3f5fe47519e158e39311220b062c909bdf3d534f9b71bd93de197dfb09605",
+  "Directory.Build.targets": "400b35829b2a391f4048da02e1108b98db09431b2947e806a184743bd1b33c3a"
+}

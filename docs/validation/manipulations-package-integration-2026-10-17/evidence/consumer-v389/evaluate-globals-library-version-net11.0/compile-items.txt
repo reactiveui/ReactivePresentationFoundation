@@ -1,0 +1,1 @@
+/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-version-net11.0/Program.cs

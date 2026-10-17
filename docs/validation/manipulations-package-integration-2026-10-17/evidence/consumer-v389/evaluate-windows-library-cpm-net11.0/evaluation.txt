@@ -1,0 +1,7 @@
+Backend=WindowsWpf
+RequestedBackend=WindowsWpf
+UseWPF=true
+TFM=net11.0-windows
+PortableWpf=
+OutputType=Library
+CPM=true

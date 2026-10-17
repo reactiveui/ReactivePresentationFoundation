@@ -25,6 +25,7 @@
     <Project Path="src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Project Path="src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <Project Path="src/RPF.Ribbon/RPF.Ribbon.csproj" />
+    <Project Path="src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
     <Project Path="src/RPF.Reactive/RPF.Reactive.csproj" />
     <Project Path="src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" />
     <Project Path="src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />

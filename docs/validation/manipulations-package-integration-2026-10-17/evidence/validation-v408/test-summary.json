@@ -1,0 +1,12 @@
+{
+  "source": "/workspace/scratch/manipulations-package-integration-v408",
+  "summary": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "timedOut": 0,
+    "flaky": 0
+  }
+}

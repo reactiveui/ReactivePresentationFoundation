@@ -1,0 +1,37 @@
+# RPF.System.Xaml
+
+Portable XAML/component-connection contracts under the System.Xaml assembly identity.
+
+RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+
+## Use
+
+Use through `RPF.Sdk` and the presentation packages. Existing code can retain supported `System.Windows.Markup` contracts, including generated component connection infrastructure.
+
+Add `<PackageReference Include="RPF.System.Xaml" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
+
+## Requirements and limits
+
+This package is not Microsoft's full System.Xaml implementation. The first-party XML XAML compiler is delivered inside RPF.Sdk; compiled resource loading is handled separately by RPF.Baml.
+
+## Consumer documentation
+
+- [ValueSerializer base conversion contracts](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/guides/value-serializer-base-contracts.md)
+
+- [TypeExtension resolution, caching and descriptors](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/type-extension.md)
+- [StaticExtension fields, properties, enums and descriptors](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/static-extension.md)
+- [NullExtension values and provider bypass](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/null-extension.md)
+- [ArrayExtension items, typed results and callbacks](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/array-extension.md)
+- [Namespace declarations and resolver services](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-namespaces.md)
+- [Attachable member identifiers](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/attachable-member-identifier.md)
+- [Attached-property services](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/attached-property-services.md)
+- [XAML node types](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-node-type.md)
+- [XAML object event arguments](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-object-event-args.md)
+- [XAML exception family](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-exception-family.md)
+- [XAML writer settings](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/xaml-writer-settings.md)
+- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
+- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
+- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
+
+The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
+

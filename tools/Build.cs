@@ -597,7 +597,7 @@ namespace RPF.Tools
                 "RPF.Reactive",
                 "RPF.WindowsBase",
                 "RPF.PresentationCore",
-                "RPF.PresentationFramework", "RPF.Ribbon",
+                "RPF.PresentationFramework", "RPF.Ribbon", "RPF.Input.Manipulations",
                 "RPF.WindowsBase.Facade",
                 "RPF.System.Xaml",
                 "RPF.Baml",

@@ -1,0 +1,10 @@
+{
+  "Status": "PASS",
+  "Target": "net8.0",
+  "Mode": "sdk-cpm",
+  "Compiled": true,
+  "Executed": true,
+  "PublishedExecuted": true,
+  "ProductAcceptance": "HOLD",
+  "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+}

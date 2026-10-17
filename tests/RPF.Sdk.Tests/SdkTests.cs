@@ -79,6 +79,7 @@ public sealed partial class SdkTests
     {
         var result = await EvaluateAsync(string.Empty);
         await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).DoesNotContain("RPF.Input.Manipulations");
     }
 
     /// <summary>Ensures portable WinForms integration emits a compatibility warning.</summary>
@@ -143,6 +144,7 @@ public sealed partial class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net8.0-windows");
         await Assert.That(result.Output).DoesNotContain("RPF.PresentationFramework");
+        await Assert.That(result.Output).DoesNotContain("RPF.Input.Manipulations");
     }
 
     /// <summary>Ensures Windows designer evaluations retain native WPF.</summary>
@@ -180,6 +182,7 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade");
         await Assert.That(result.Output).Contains("RPF.System.Xaml");
+        await Assert.That(result.Output).Contains("RPF.Input.Manipulations|RPF_SOURCE_VERSION|");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Skia");
         await Assert.That(result.Output).DoesNotContain("RPF.Baml");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Compatibility");
@@ -231,6 +234,7 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).Contains("RPF.Baml||1.2.3");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade||1.2.3");
         await Assert.That(result.Output).Contains("RPF.System.Xaml||1.2.3");
+        await Assert.That(result.Output).Contains("RPF.Input.Manipulations||1.2.3");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|");
     }
 

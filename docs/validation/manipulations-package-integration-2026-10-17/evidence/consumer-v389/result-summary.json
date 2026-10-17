@@ -1,0 +1,912 @@
+{
+  "Status": "IMMUTABLE_INPUTS_PASS",
+  "MatrixStatus": "COMPLETE_60_CASE_PROFILE",
+  "Scope": "Twelve compiled/run/published/run package cases and forty-eight SDK evaluation-only cases. Narrow producer proof only; no whole-product source-to-pack, native Windows, whole SDK suite, signing or release claim.",
+  "ProductAcceptance": "HOLD",
+  "RequiredCaseCount": 60,
+  "CompletedCaseCount": 60,
+  "ExactProductPackageCount": 21,
+  "MissingCases": [],
+  "ResultGroups": [
+    {
+      "status": "EVALUATED_ONLY",
+      "count": 48
+    },
+    {
+      "status": "PASS",
+      "count": 12
+    }
+  ],
+  "ActualCases": [
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-cpm-net8.0/receipt.json",
+      "Sha256": "ae4bf6c2bc0932fab79d1124e2c3ce5d0b98c44ec71667fcb0324c846307b9d4",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net8.0",
+        "Mode": "sdk-cpm",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net10.0/receipt.json",
+      "Sha256": "a7452433105587898959dedbc463dce1baba72c7877dd58db2d3847df6d55124",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net10.0",
+        "Mode": "sdk-version",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/direct-net11.0/receipt.json",
+      "Sha256": "2d79c7644415e0eaaa42a54e130a281612d010adbfe8e318cdae744d99d28854",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net11.0",
+        "Mode": "direct",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net11.0/receipt.json",
+      "Sha256": "0f8d96b4f8e3dfcbc8dc38a8fe61be7105128466a1f92bca7e582fde2d5b08a1",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net11.0",
+        "Mode": "sdk-version",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-cpm-net9.0/receipt.json",
+      "Sha256": "10f9a38e2ea7101b0923d1bda7e53ea27ad6de71f420467dce61e2861156bb21",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net9.0",
+        "Mode": "sdk-cpm",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/direct-net8.0/receipt.json",
+      "Sha256": "58a3431789751b267e7090b91b87575e6ebc16273978db0d022d44d8ce422eec",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net8.0",
+        "Mode": "direct",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-cpm-net11.0/receipt.json",
+      "Sha256": "187a28b829f0fa1d995e7914d00f694b64d2a8a909fb138d2349ccad6cd2c746",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net11.0",
+        "Mode": "sdk-cpm",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/direct-net9.0/receipt.json",
+      "Sha256": "f5b759a15500799fef6ead900e4a9a253d6561997f55829bbe1098997e8bce33",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net9.0",
+        "Mode": "direct",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-cpm-net10.0/receipt.json",
+      "Sha256": "c44672da9221d82299afe06f59557e07ccb58e376eeb0f7d3667a4a808fce383",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net10.0",
+        "Mode": "sdk-cpm",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net9.0/receipt.json",
+      "Sha256": "fea468209b4e772ef15ddee466a673a01a28e6ca3c9abeb3568df3778e52d431",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net9.0",
+        "Mode": "sdk-version",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/direct-net10.0/receipt.json",
+      "Sha256": "06f3d974e9da16a72264258781ec2141367c9ab172e58e8df6a168dc604015ee",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net10.0",
+        "Mode": "direct",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net8.0/receipt.json",
+      "Sha256": "6034996668e9f41d80c54397b684e69c45fef8d63d78469a83776708677dc627",
+      "Receipt": {
+        "Status": "PASS",
+        "Target": "net8.0",
+        "Mode": "sdk-version",
+        "Compiled": true,
+        "Executed": true,
+        "PublishedExecuted": true,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual lean BCL-only package consumer; separate 17,088-case genuine behavior evidence and whole SDK/native/signing/release gates are outside this proof."
+      }
+    }
+  ],
+  "EvaluationCases": [
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-version-net10.0/receipt.json",
+      "Sha256": "87899643f25130f49fe9567c013fc817ba383b007d4262b5588ed282a159703c",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-cpm-net11.0/receipt.json",
+      "Sha256": "f477b2cbd86848bc78d0397c901f4b0ef006ca01656e15ed57389d2830fbefb6",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-version-net8.0/receipt.json",
+      "Sha256": "695855b96b104e54dd9ea74869d5056a2316555f8495775924c5dd1f6174597c",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-version-net11.0/receipt.json",
+      "Sha256": "4cc5e4ad2a041be85210e299ddcd4b27c35234435b5d457fd4358ea3bfccc270",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-version-net8.0/receipt.json",
+      "Sha256": "4d81f44bb6c1debf6f7f614f22712cd6c255e361f91afe1365ba0673a9b9d52f",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-version-net11.0/receipt.json",
+      "Sha256": "1165f9e6fd74fb2da6457f7c2e7dd0c817eb520878af6ca3c4ef74745253b46d",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-cpm-net11.0/receipt.json",
+      "Sha256": "3f2e31a6fb04abf9255de4a63011a0d95500ec393d83c1fd3167d973a052af35",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-cpm-net11.0/receipt.json",
+      "Sha256": "7e4f4685c79b1fea655ff8de1734c37d4f8f9bffad0662cee6333613464f54a4",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-version-net9.0/receipt.json",
+      "Sha256": "22aa75596c0e90cf2a18dbe82d393d0377527deb005f18122f327d2dc2f753d8",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-version-net11.0/receipt.json",
+      "Sha256": "5e7dfef7938afdd4e9e8e3c711e27061c598a1e087f6d34eb90b8de7309e4b70",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-version-net9.0/receipt.json",
+      "Sha256": "6b531096d4a89279692d9783031129b3d74a6df354f41a3d513154f7f5dcda91",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-version-net8.0/receipt.json",
+      "Sha256": "4dab3482514d0e8e413c3bc7ab8711b03d929a2a5c43ca10ca5fcd613c1cabe1",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-version-net8.0/receipt.json",
+      "Sha256": "0e5dbe7c85f046ddeffdca428906809dbc1fe9338a208cfd381b45261b12d31a",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-cpm-net8.0/receipt.json",
+      "Sha256": "12c2b75ef29f41c4dd4a031781e8eb719ee0a0e70c313fd1ad03cf0624b9542b",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-cpm-net9.0/receipt.json",
+      "Sha256": "9ed3f80ac6c90dc7cab6ad2ad48108c03c57bcb0a7f17d92d032530adf724c5f",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-version-net8.0/receipt.json",
+      "Sha256": "36b97f227212741e190cec6c58b5aeca2193a61102b76f268a8cfefc5597eb2b",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-cpm-net8.0/receipt.json",
+      "Sha256": "cce4609ff8f2a7312947704cb778b5d0b7a14d7a24314485b28bb7b347ac9a36",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-cpm-net9.0/receipt.json",
+      "Sha256": "f310769bcb1a50670fe57e9dd6f40853bf7798d5f3a97a3eb10375b20d58e5ec",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-cpm-net10.0/receipt.json",
+      "Sha256": "8e9e07dd34cac0030ef7ca1840b317d08436afd6638471bf5ed591b3c8be66de",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-cpm-net10.0/receipt.json",
+      "Sha256": "864741726ecb8f3d0af898c7a48db2283418bbafb4e1f8e3957e40525df60f21",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-version-net10.0/receipt.json",
+      "Sha256": "fc403775cbc7936dfbc37905afaf9c9227a98a887f74e7290870b355fb50cb12",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-cpm-net8.0/receipt.json",
+      "Sha256": "e37e351921d600c5c474cdc1ee58fd3447215e19ca087846718c83b9a94dc79f",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-version-net11.0/receipt.json",
+      "Sha256": "ddc6ef676bc74db08f31ab73ff78716d0017b9261ada3e53bd32693cd93f7aea",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-cpm-net8.0/receipt.json",
+      "Sha256": "02b005e4e5f71d3ad27acc0d634e3c8bdf886299bae5594603993ec7b6e30e16",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-version-net9.0/receipt.json",
+      "Sha256": "0668795defd19825fb83d82d89e03ce9c790a779e1a0b308c07962dbbc6ea839",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-cpm-net8.0/receipt.json",
+      "Sha256": "1dc1b588787036f89c633994c55717f1901285ba606199cbcba119b1a67d541b",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-cpm-net9.0/receipt.json",
+      "Sha256": "1eda78b5fbe9fbe889810658463c01e3a3efdb7ab095d9fed5e3393ac2d13160",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-version-net10.0/receipt.json",
+      "Sha256": "4e7fc0f5c7eac8dd9ac5dad6c3cb3709c08a17a594d33cf3a87ab98f21eb2bdc",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-version-net10.0/receipt.json",
+      "Sha256": "974348b2495c5cfe47653b1bc135ec9dbfaeeb15a26f47eaf43530110f051dfe",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-version-net9.0/receipt.json",
+      "Sha256": "4d46a4094b72f058c71e4cb307d7ded602f40687aa962dfc0d7fe6a3adc48317",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-version-net11.0/receipt.json",
+      "Sha256": "1e5e4114ac36c7864efc9faaa2fdce29e396663827821620e4470940bb243449",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-version-net9.0/receipt.json",
+      "Sha256": "137d651a4e035a656644568d5edb38d4d5eeed605078c302beda5ebc423f80d3",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-version-net10.0/receipt.json",
+      "Sha256": "5cd47162a3f08b5dc77d33c0536cdf6815928483a0868244770250c1451c6b6e",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-cpm-net11.0/receipt.json",
+      "Sha256": "336f361c1ab9d77a600351f7663203cbb03c5f632012aad124812ea07cfc6547",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-cpm-net10.0/receipt.json",
+      "Sha256": "c939499e8e955e9abea8a45d46ca8cbca372d42466a0e37cb5fce3aaa5957739",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-cpm-net10.0/receipt.json",
+      "Sha256": "a7f93dcee4b13806e364d7289d16b503b6555a1f05d89c0c5e6153ceffc8647f",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-cpm-net10.0/receipt.json",
+      "Sha256": "74ca38b127cd3376716d3c46d6956febc535f868b95f5fe488945a46e5b1f7a8",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-cpm-net9.0/receipt.json",
+      "Sha256": "f404cb513c4ec632e62652dbf0a19fcbe4b550708a92f58505cc86022adab38a",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-library-version-net10.0/receipt.json",
+      "Sha256": "2043277b1707288de2724a78ceb01d38f960ba60128064996b1cffb6df030989",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "globals",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-cpm-net9.0/receipt.json",
+      "Sha256": "325d3031d0836e591074348d3309b8853c00188e8609dfda4030683b5915befb",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-app-cpm-net10.0/receipt.json",
+      "Sha256": "dff6f9d5fb23d76390b90dcdc57985a600550cc4510c5ffc19870880e4ac62e8",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net10.0",
+        "Mode": "portable",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-library-cpm-net11.0/receipt.json",
+      "Sha256": "03bf7317cb1e853fd62fac91fefb03be1419c274b42ff17cca220269201852bd",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "windows",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-cpm-net8.0/receipt.json",
+      "Sha256": "d851d66966a03f9b78becac10b5dd6d2c34b39c7580932ef5aed9e8927fa5467",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-portable-library-version-net11.0/receipt.json",
+      "Sha256": "4e374473c2a4f727acca487107797ca864ff821e6a0c96853565e8ea8d48eab0",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "portable",
+        "Shape": "library",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-cpm-net11.0/receipt.json",
+      "Sha256": "9d5cf335452f45f53c8b5e29e35803b98d062bd6855213bb842b42bdad13a728",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net11.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-windows-app-cpm-net9.0/receipt.json",
+      "Sha256": "848cc2e319e570d006b0693b8810930fbf91966b6a5aa6a1c2ea1240455fe4da",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "windows",
+        "Shape": "app",
+        "CentralPackageManagement": true,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-version-net8.0/receipt.json",
+      "Sha256": "e3bf2b857a668c18f8325eb63581af0af4bf8e17f013b5b5d9be1b8696936f48",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net8.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    },
+    {
+      "Path": "/workspace/scratch/manipulations-consumer-v389-run01/evaluate-globals-app-version-net9.0/receipt.json",
+      "Sha256": "2d11988a34f0b64355962a35e1e665464724486ee7cd9dc6e187e3fa35eb9933",
+      "Receipt": {
+        "Status": "EVALUATED_ONLY",
+        "Target": "net9.0",
+        "Mode": "globals",
+        "Shape": "app",
+        "CentralPackageManagement": false,
+        "Compiled": false,
+        "Executed": false,
+        "ProductAcceptance": "HOLD",
+        "Scope": "Actual packaged SDK app/library selection and metadata only. Bootstrap compilation, Windows WPF compilation/design-time/runtime and whole SDK integration remain uncompiled and unexecuted."
+      }
+    }
+  ]
+}

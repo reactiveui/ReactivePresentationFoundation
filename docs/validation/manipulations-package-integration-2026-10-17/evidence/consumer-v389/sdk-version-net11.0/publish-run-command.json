@@ -1,0 +1,12 @@
+{
+  "Executable": "dotnet",
+  "Arguments": [
+    "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net11.0/publish/V389.Consumer.dll",
+    "d801a198150e25e4b7a914c1c4dae3309f881eb4ace45e9c144e07139e99faed",
+    "cfb770eb-aa7b-4a85-97f7-6ed377bc5b00",
+    "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net11.0/publish/runtime-receipt.json"
+  ],
+  "WorkingDirectory": "/workspace/scratch/manipulations-consumer-v389-run01/sdk-version-net11.0",
+  "Packages": "/workspace/scratch/manipulations-consumer-v389-run01/packages",
+  "Config": "/workspace/scratch/manipulations-consumer-v389-run01/NuGet.Config"
+}
