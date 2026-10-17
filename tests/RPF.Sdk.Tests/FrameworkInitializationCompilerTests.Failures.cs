@@ -266,7 +266,8 @@ public sealed partial class FrameworkInitializationCompilerTests
             try { view.InitializeComponent(); } catch (Exception error) { first = error; }
             if (!Journal.ReadySawUnset || Journal.RootEnds != 1 || !view.IsInitialized) return false;
             return {{missing.ToString().ToLowerInvariant()}}
-                ? first is KeyNotFoundException && view.Box.Background is null
+                ? first is global::System.Windows.ResourceReferenceKeyNotFoundException failure &&
+                    Equals(failure.Key, "Missing") && view.Box.Background is null
                 : first is null && ReferenceEquals(view.Box.Background, view.Resources["Accent"]);
             """;
         const string support = """

@@ -12,7 +12,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     /// <summary>Stores the raster height in device-independent units at 96 DPI.</summary>
     private const int Height = 800;
 
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
     /// <summary>Owns the portable CPU image surface.</summary>
     private readonly global::SkiaSharp.SKSurface _surface = global::SkiaSharp.SKSurface.Create(new global::SkiaSharp.SKImageInfo(Width, Height));
 
@@ -48,7 +48,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     /// <summary>Initializes reusable raster state outside measured work.</summary>
     internal DashboardBenchmarkProbe()
     {
-#if !RPF_PORTABLE_PROBE
+#if !RPF_PORTABLE
         using var drawing = _scene.RenderOpen();
         drawing.DrawRectangle(_brush, null, new(0, 0, Width, Height));
 #endif
@@ -59,7 +59,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     internal static void PrepareViewport(global::System.Windows.Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         window.Width = Width;
         window.Height = Height;
 #else
@@ -73,7 +73,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     internal static void FlushBindings(global::System.Windows.Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         window.Dispatcher.Pump();
 #else
         BindingFrame.Continue = true;
@@ -87,7 +87,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     internal static void Initialize(App app)
     {
         ArgumentNullException.ThrowIfNull(app);
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         global::RPFBootstrap.Initialize();
         global::RPF.Presentation.PresentationRuntime.ActivateApplication(app);
 #endif
@@ -98,7 +98,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     internal void Render(global::System.Windows.FrameworkElement window)
     {
         ArgumentNullException.ThrowIfNull(window);
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         _surface.Canvas.Clear(global::SkiaSharp.SKColors.Transparent);
         _renderer.Render(window, _surface.Canvas);
         _surface.Canvas.Flush();
@@ -113,7 +113,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     /// <param name="path">The PNG output path.</param>
     internal void Save(string path)
     {
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         using var image = _surface.Snapshot();
         using var encoded = image.Encode(global::SkiaSharp.SKEncodedImageFormat.Png, 100);
         using var output = global::System.IO.File.Create(path);
@@ -129,7 +129,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     /// <summary>Releases the native raster surface when applicable.</summary>
     public void Dispose()
     {
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         _surface.Dispose();
 #endif
     }

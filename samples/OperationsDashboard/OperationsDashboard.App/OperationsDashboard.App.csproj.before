@@ -16,6 +16,10 @@
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../LayoutControlLab/LayoutProbeControl.cs;../../LayoutControlLab/LayoutSceneGeometry.cs;../../LayoutControlLab/IContentLayoutProbe.cs;../../LayoutControlLab/ContentLayoutProbe.cs;../../LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/HeaderedLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/HeaderedContentLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
     <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />
@@ -32,7 +36,6 @@
   </ItemGroup>
   <PropertyGroup>
     <DefineConstants Condition="'$(RPFAdvancedProbeSource)' != ''">$(DefineConstants);RPF_DASHBOARD_BENCHMARK</DefineConstants>
-    <DefineConstants Condition="'$(RPFBackend)' == 'Portable'">$(DefineConstants);RPF_PORTABLE_PROBE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(RPFAdvancedProbeSource)" Condition="'$(RPFAdvancedProbeSource)' != ''" />

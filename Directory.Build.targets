@@ -19,13 +19,13 @@
   </ItemGroup>
   <Target Name="RPFGenerateWpfEventApi" BeforeTargets="CoreCompile" Condition="'$(GenerateWpfApi)' == 'true' and ('$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase' or '$(MSBuildProjectName)' == 'RPF.WindowsBase.Tests' or '$(MSBuildProjectName)' == 'RPF.PresentationCore' or '$(MSBuildProjectName)' == 'RPF.PresentationFramework' or '$(MSBuildProjectName)' == 'RPF.Ribbon')">
     <PropertyGroup>
-      <RPFGeneratedWpfEventApi>$(IntermediateOutputPath)WpfEventApi.g.cs</RPFGeneratedWpfEventApi>
+      <RPFGeneratedWpfEventApi>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)WpfEventApi.g.cs', '$(MSBuildProjectDirectory)'))</RPFGeneratedWpfEventApi>
       <RPFWpfGeneratorDirectory>$(MSBuildThisFileDirectory)artifacts/generators/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)</RPFWpfGeneratorDirectory>
     </PropertyGroup>
     <MakeDir Directories="$(RPFWpfGeneratorDirectory)" />
     <!-- File-based app caches use the source path, so isolate that path as well as outputs. -->
     <Copy SourceFiles="$(MSBuildThisFileDirectory)tools/GenerateWpfEventApi.cs" DestinationFolder="$(RPFWpfGeneratorDirectory)" SkipUnchangedFiles="true" />
-    <Exec Command="dotnet run --file &quot;$(RPFWpfGeneratorDirectory)/GenerateWpfEventApi.cs&quot; --artifacts-path &quot;$(RPFWpfGeneratorDirectory)/artifacts&quot; -- &quot;$(MSBuildThisFileDirectory)schema/wpf-events.json&quot; &quot;$(MSBuildProjectName)&quot; &quot;$(MSBuildProjectDirectory)/$(RPFGeneratedWpfEventApi)&quot;" />
+    <Exec Command="dotnet run --file &quot;$(RPFWpfGeneratorDirectory)/GenerateWpfEventApi.cs&quot; --artifacts-path &quot;$(RPFWpfGeneratorDirectory)/artifacts&quot; -- &quot;$(MSBuildThisFileDirectory)schema/wpf-events.json&quot; &quot;$(MSBuildProjectName)&quot; &quot;$(RPFGeneratedWpfEventApi)&quot;" />
     <ItemGroup>
       <Compile Include="$(RPFGeneratedWpfEventApi)" />
     </ItemGroup>

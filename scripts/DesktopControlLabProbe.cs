@@ -39,7 +39,7 @@ internal static class DesktopControlLabProbe
     internal static void Capture(FrameworkElement visual, int width, int height, string path)
     {
         visual.UpdateLayout();
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         using var bitmap = new SkiaSharp.SKBitmap(width, height);
         using var canvas = new SkiaSharp.SKCanvas(bitmap);
         canvas.Clear(SkiaSharp.SKColors.White);

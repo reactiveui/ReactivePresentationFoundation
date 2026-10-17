@@ -742,14 +742,36 @@ namespace RPF.Tools
             return Path.Combine(output, "OperationsDashboard.App", "OperationsDashboard.App.csproj");
         }
 
-        /// <summary>Preserves the dashboard's linked interaction window in the native source closure.</summary>
+        /// <summary>Preserves the dashboard's linked sample sources in the native source closure.</summary>
         private void CopyDashboardLinkedSources()
         {
-            var source = Full("samples/DesktopControlLab");
-            var output = Full("artifacts/native-baselines/DesktopControlLab");
+            CopyDashboardLinkedSources(
+                "DesktopControlLab",
+                ["MainWindow.*", "InteractionWindow.xaml*", "MediaViewportLabWindow*.cs"]);
+            CopyDashboardLinkedSources(
+                "LayoutControlLab",
+                [
+                    "LayoutProbeControl.cs",
+                    "LayoutSceneGeometry.cs",
+                    "IContentLayoutProbe.cs",
+                    "ContentLayoutProbe.cs",
+                    "UserLayoutProbe.cs",
+                    "ItemsLayoutProbe.cs",
+                    "HeaderedLayoutProbe.cs",
+                    "HeaderedContentLayoutProbe.cs",
+                ]);
+        }
+
+        /// <summary>Copies one linked sample source set into the independent dashboard baseline.</summary>
+        /// <param name="sampleName">The linked sample directory name.</param>
+        /// <param name="patterns">The top-level file patterns to copy.</param>
+        private void CopyDashboardLinkedSources(string sampleName, IEnumerable<string> patterns)
+        {
+            var source = Full($"samples/{sampleName}");
+            var output = Full($"artifacts/native-baselines/{sampleName}");
             ResetPublishedOutput(output);
             _ = Directory.CreateDirectory(output);
-            foreach (var pattern in new[] { "MainWindow.*", "InteractionWindow.xaml*", "MediaViewportLabWindow*.cs" })
+            foreach (var pattern in patterns)
             {
                 foreach (var file in Directory.EnumerateFiles(source, pattern, SearchOption.TopDirectoryOnly))
                 {

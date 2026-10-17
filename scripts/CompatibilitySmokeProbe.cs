@@ -121,7 +121,7 @@ internal static class CompatibilitySmokeProbe
 
     private static global::System.Windows.Point Position(global::System.Windows.FrameworkElement child, global::System.Windows.FrameworkElement parent)
     {
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         return new(child.Bounds.X, child.Bounds.Y);
 #else
         return child.TransformToAncestor(parent).Transform(new global::System.Windows.Point(0, 0));
@@ -141,7 +141,7 @@ internal static class CompatibilitySmokeProbe
 
     private static void Capture(global::System.Windows.Window window, string report)
     {
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         using var bitmap = new global::SkiaSharp.SKBitmap(480, 360);
         using var canvas = new global::SkiaSharp.SKCanvas(bitmap);
         canvas.Clear(global::SkiaSharp.SKColors.White);
