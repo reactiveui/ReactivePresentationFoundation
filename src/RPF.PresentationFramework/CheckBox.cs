@@ -9,6 +9,12 @@ public class CheckBox : Primitives.ToggleButton
     /// <summary>Reserves horizontal space for the indicator.</summary>
     private const double IndicatorSpace = 20;
 
+    /// <summary>The Windows default selection accent used by the portable theme.</summary>
+    private static readonly Brush SelectionAccent = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#0078D4"));
+
+    /// <summary>The checked-state outline sharing the selection accent.</summary>
+    private static readonly Pen SelectionOutline = new(SelectionAccent, 1);
+
     /// <summary>Initializes the default check box text and indicator brushes.</summary>
     static CheckBox()
     {
@@ -58,18 +64,43 @@ public class CheckBox : Primitives.ToggleButton
             return;
         }
 
-        const double indeterminateHeight = 2;
         const double indicatorSize = 14;
         const double indicatorInset = 3;
-        const double markInset = 6;
-        const double markSize = 8;
         var indicatorBrush = ToggleIndicatorPalette.Select(Foreground, Background);
-        drawingContext.DrawRectangle(Background, new(indicatorBrush, 1), new(indicatorInset, indicatorInset, indicatorSize, indicatorSize));
         if (IsChecked == false)
         {
+            drawingContext.DrawRectangle(Background, new(indicatorBrush, 1), new(indicatorInset, indicatorInset, indicatorSize, indicatorSize));
             return;
         }
 
-        drawingContext.DrawRectangle(indicatorBrush, null, new(markInset, markInset, markSize, IsChecked == true ? markSize : indeterminateHeight));
+        drawingContext.DrawRectangle(SelectionAccent, SelectionOutline, new(indicatorInset, indicatorInset, indicatorSize, indicatorSize));
+        if (IsChecked is null)
+        {
+            const double indeterminateInset = 6;
+            const double indeterminateTop = 9;
+            const double indeterminateWidth = 8;
+            const double indeterminateHeight = 2;
+            drawingContext.DrawRectangle(Brushes.White, null, new(indeterminateInset, indeterminateTop, indeterminateWidth, indeterminateHeight));
+            return;
+        }
+
+        DrawCheckMark(drawingContext);
+    }
+
+    /// <summary>Composes a crisp white check without requiring platform font glyphs.</summary>
+    /// <param name="drawingContext">The drawing command collector.</param>
+    private static void DrawCheckMark(DrawingContext drawingContext)
+    {
+        const int segmentCount = 7;
+        const int lowerArmEnd = 2;
+        const double startX = 6;
+        const double startY = 8;
+        const double upperArmCoordinateSum = 12;
+        const double segmentSize = 2;
+        for (var offset = 0; offset < segmentCount; offset++)
+        {
+            var y = offset <= lowerArmEnd ? startY + offset : upperArmCoordinateSum - offset;
+            drawingContext.DrawRectangle(Brushes.White, null, new(startX + offset, y, segmentSize, segmentSize));
+        }
     }
 }

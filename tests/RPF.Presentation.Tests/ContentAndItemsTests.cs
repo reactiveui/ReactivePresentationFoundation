@@ -17,6 +17,9 @@ public sealed class ContentAndItemsTests
     /// <summary>The item and drawing pair count.</summary>
     private const int PairCount = 2;
 
+    /// <summary>The checked box plus seven font-independent glyph segments.</summary>
+    private const int CheckedIndicatorCommandCount = 8;
+
     /// <summary>The observed checked-state count.</summary>
     private const int StateCount = 4;
 
@@ -241,7 +244,7 @@ public sealed class ContentAndItemsTests
         box.IsChecked = true;
         using var checkedDrawing = new DrawingContext();
         box.RenderDrawing(checkedDrawing);
-        await Assert.That(checkedDrawing.Commands.Count).IsEqualTo(PairCount);
+        await Assert.That(checkedDrawing.Commands.Count).IsEqualTo(CheckedIndicatorCommandCount);
     }
 
     /// <summary>Verifies source items are visible through Items and direct mutation is rejected.</summary>
