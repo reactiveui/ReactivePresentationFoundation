@@ -17,6 +17,9 @@ public partial class Application : Threading.DispatcherObject
     /// <summary>Stores the registered windows.</summary>
     private readonly WindowCollection _windows = new();
 
+    /// <summary>Reserves constructor ordering without invoking a partly constructed application.</summary>
+    private readonly Threading.DispatcherOperation _startupOperation;
+
     /// <summary>Stores the main window.</summary>
     private Window _mainWindow;
 
@@ -25,6 +28,12 @@ public partial class Application : Threading.DispatcherObject
 
     /// <summary>Records the single admitted blocking or external host.</summary>
     private bool _hostStarted;
+
+    /// <summary>Stores the application startup subscribers.</summary>
+    private StartupEventHandler _startup;
+
+    /// <summary>Stores the explicitly supplied host window until queued startup.</summary>
+    private Window _startupWindow;
 
     /// <summary>Stores the application exit subscribers.</summary>
     private ExitEventHandler _exit;
@@ -47,10 +56,31 @@ public partial class Application : Threading.DispatcherObject
 
         if (CurrentOrNull is null)
         {
+            // RPF publishes applications after construction. Reserve the original queue
+            // sequence now, but keep startup ineligible during derived construction.
+            _startupOperation = Dispatcher.BeginInvoke(StartupCallback, Threading.DispatcherPriority.Inactive);
             return;
         }
 
         throw new InvalidOperationException("Only one Application instance may be created in an application domain.");
+    }
+
+    /// <summary>Occurs when the application starts.</summary>
+    [SuppressMessage("Design", "RCS1159", Justification = "Pinned WPF metadata requires the canonical StartupEventHandler delegate identity.")]
+    [SuppressMessage("Design", "SST2304", Justification = "Pinned WPF metadata requires the canonical StartupEventHandler delegate identity.")]
+    public event StartupEventHandler Startup
+    {
+        add
+        {
+            VerifyAccess();
+            _startup += value;
+        }
+
+        remove
+        {
+            VerifyAccess();
+            _startup -= value;
+        }
     }
 
     /// <summary>Occurs when the application exits.</summary>
@@ -361,13 +391,17 @@ public partial class Application : Threading.DispatcherObject
         _hostStarted = true;
     }
 
-    /// <summary>Publishes under the installed host context and queues default startup work.</summary>
+    /// <summary>Publishes under the installed host context and admits reserved startup work.</summary>
     /// <param name="window">The optional explicitly supplied startup window.</param>
     internal void StartHost(Window window)
     {
         _mainWindow ??= window;
+        _startupWindow = window;
         RPF.Presentation.PresentationRuntime.ActivateApplication(this);
-        _ = Dispatcher.BeginInvoke(() => PrepareMainWindow(window), Threading.DispatcherPriority.Send);
+
+        // Activation notifications must complete before startup becomes eligible.
+        // Priority changes preserve the constructor's original FIFO sequence.
+        _startupOperation.Priority = Threading.DispatcherPriority.Send;
     }
 
     /// <summary>Pumps each registered window once on the application thread.</summary>
@@ -454,6 +488,15 @@ public partial class Application : Threading.DispatcherObject
         Shutdown();
     }
 
+    /// <summary>Raises the application startup event on the owner dispatcher.</summary>
+    /// <param name="e">The event data passed to the startup subscribers.</param>
+    protected virtual void OnStartup(StartupEventArgs e)
+    {
+        VerifyAccess();
+        var handler = _startup;
+        handler?.Invoke(this, e);
+    }
+
     /// <summary>Raises the application exit event on the owner dispatcher.</summary>
     /// <param name="e">The exit event data.</param>
     protected virtual void OnExit(ExitEventArgs e)
@@ -478,6 +521,24 @@ public partial class Application : Threading.DispatcherObject
         }
 
         return false;
+    }
+
+    /// <summary>Raises startup once before resolving or showing default content.</summary>
+    private void StartupCallback()
+    {
+        if (_shutdown)
+        {
+            return;
+        }
+
+        var args = new StartupEventArgs();
+        OnStartup(args);
+        if (!args.PerformDefaultAction)
+        {
+            return;
+        }
+
+        PrepareMainWindow(_startupWindow);
     }
 
     /// <summary>Resolves and shows startup content during actual dispatcher processing.</summary>
