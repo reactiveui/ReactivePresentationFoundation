@@ -1,0 +1,56 @@
+# Environment maintenance and retained evidence (2026-10-17)
+
+This supplement records the retained byte archives and the evidence needed to verify or restore them. The archives are currently stored outside the repository under `/tmp`; they are not copied into this documentation bundle. `/tmp` is temporary storage, so copy an archive to durable storage before the host or temporary filesystem is retired if its contents must remain available.
+
+## Retained archives
+
+| Retained archive | Archive SHA256 | Decompressed tar-stream SHA256 | Archive root |
+| --- | --- | --- | --- |
+| `/tmp/rpf-retired-v545/v524-original-full-bytes.tar.gz` | `e2a1a6e5408f1e9d69ed9a3570f38df7a9252d556fda1cd6aee91db668777c98` | `4eb6dc103788f4506026419a3ccf5375e6b2e434dd371deb502590946a2abf74` | `rpf-manipulations-v524-result-original-full-bytes/` |
+| `/tmp/rpf-retired-v572/v547-original-full-bytes.tar.gz` | `08e79c8dccbdaf6db260cdb307b02463efab97905caf49d3feef364f82a52e06` | `ad8cc6d12a2cc4e8ae857bbf98fa827cbb15d1cf624efd4086348cbce8c79e2a` | `rpf-manipulations-v547-result-original-full-bytes/` |
+| `/tmp/rpf-retired-v607/v579-snapshot-parent-expanded.tar.gz` | `743c25cea3c7473f7ec21ef0a8b7a58ad69af49e844f5bb886d15e859b3a9f3` | `70c82122916d1e1ec8a37d416d3fa9c74063a06ed4f9062a1d3e13eb2c9180c9` | Four top-level entries (no enclosing root directory) |
+| `/tmp/manipulations-full-v485/retained-controls/controls.tar.gz` | `d0142d0194a3938bcea98d5ff8d6c81203f1ffd4d3555a26d16fce0e23f7bcce` | `2e5023c7d188759d477b9f5b983f6f20fcba41ec98381669c0fea693eefba5f9` | `controls/` |
+
+The original and restored tar-stream receipts for each archive agree with the values above. The v547 archive SHA256 was read from the archive and independently checked against its receipt; its decompressed stream hash matches both its original and restored receipts. For v579, the archive passed `gzip -t` and `cmp`; the original and restored tar-stream SHA256 receipts are `/tmp/rpf-retired-v607/original-stream.sha256` and `/tmp/rpf-retired-v607/restored-stream.sha256`.
+
+The v579 restoration recorded all eight checks as true with an empty errors object. Its failed inertia comparison and per-file coverage result remain failures; archive retention does not recast either as passed. Only the result-original full-bytes tree and the three `*.candidate.json.parent-expanded.inline.json` files (inertia, manipulation, and supplement) from `/dev/shm/rpf-manipulations-v579-result-original-full-bytes` were retired into the archive. Original failure manifests, restoration and audit records, candidate and raw reports, and child-expanded evidence remain at their current paths. Because the v579 archive has four top-level entries rather than one enclosing directory, restore it into a fresh parent directory; copy it to durable storage if it must outlive `/tmp`.
+
+## Verify and restore
+
+Run the following from a POSIX shell. The checks fail closed if an archive is absent or differs from the recorded bytes. Extraction goes into fresh temporary parent directories; archives with a single enclosing directory preserve it, while v579 places four entries directly in the extraction directory. Keep the printed directory paths if you need to find the restored trees later.
+
+```sh
+set -eu
+
+v524=/tmp/rpf-retired-v545/v524-original-full-bytes.tar.gz
+v547=/tmp/rpf-retired-v572/v547-original-full-bytes.tar.gz
+controls=/tmp/manipulations-full-v485/retained-controls/controls.tar.gz
+
+check_archive() {
+    archive=$1
+    expected_gzip=$2
+    expected_tar=$3
+    test "$(sha256sum "$archive" | cut -d ' ' -f 1)" = "$expected_gzip"
+    test "$(gzip -dc "$archive" | sha256sum | cut -d ' ' -f 1)" = "$expected_tar"
+}
+
+check_archive "$v524" e2a1a6e5408f1e9d69ed9a3570f38df7a9252d556fda1cd6aee91db668777c98 4eb6dc103788f4506026419a3ccf5375e6b2e434dd371deb502590946a2abf74
+check_archive "$v547" 08e79c8dccbdaf6db260cdb307b02463efab97905caf49d3feef364f82a52e06 ad8cc6d12a2cc4e8ae857bbf98fa827cbb15d1cf624efd4086348cbce8c79e2a
+check_archive "$controls" d0142d0194a3938bcea98d5ff8d6c81203f1ffd4d3555a26d16fce0e23f7bcce 2e5023c7d188759d477b9f5b983f6f20fcba41ec98381669c0fea693eefba5f9
+
+v524_restore=$(mktemp -d "${TMPDIR:-/tmp}/rpf-v524-restore.XXXXXX")
+v547_restore=$(mktemp -d "${TMPDIR:-/tmp}/rpf-v547-restore.XXXXXX")
+controls_restore=$(mktemp -d "${TMPDIR:-/tmp}/rpf-controls-restore.XXXXXX")
+tar -xzf "$v524" -C "$v524_restore"
+tar -xzf "$v547" -C "$v547_restore"
+tar -xzf "$controls" -C "$controls_restore"
+printf 'v524 restored under: %s\nv547 restored under: %s\ncontrols restored under: %s\n' "$v524_restore" "$v547_restore" "$controls_restore"
+```
+
+For a read-only listing without extraction, use `tar -tzf /path/to/archive`. Extract into a fresh parent directory, especially for v579, whose entries have no enclosing root directory.
+
+## Storage and fixture identity notes
+
+The frozen-fixture check recorded 425 byte-identical immutable fixtures with 2,118,194,040 logical bytes across the matched files. The v514 and v574 logical fixture paths now share inodes. This describes deduplication within the current filesystem; it does not establish independent physical storage or an additional backup copy. The check record is `/tmp/manipulations-v578-frozen-hardlinks.txt`; the associated after-check log is `/tmp/manipulations-v578-frozen-after-check.log`.
+
+Historical failure manifests remain unchanged. Their continued presence records prior outcomes; this supplement does not revise their interpretation or treat a checksum as proof that a historical test succeeded.
