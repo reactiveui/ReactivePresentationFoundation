@@ -1,6 +1,23 @@
 # Runtime build report follow-up
 
-The `CP_dashboard-runtime-reports` branch contains external build/runtime observations. It is inspected through its remote-tracking ref without checking out or merging that branch. Fixes belong on `main`. A report's tested source, publication time and environment determine what it can establish; publication after a fix does not verify that fix when the report tested older source.
+The `CP_dashboard-runtime-reports` branch contains external build/runtime observations. It is inspected through the fetched `FETCH_HEAD` without checking out or merging that branch. Fetching a named branch alone does not update its remote-tracking ref. Fixes belong on `main`. A report's tested source, publication time and environment determine what it can establish; publication after a fix does not verify that fix when the report tested older source.
+
+## Latest checkout-path follow-up
+
+The [latest retained report](../validation/DashboardBuildReports/2026-10-17-8b6583be-checkout/LiveTestingErrors.md), published in commit `963560938ed2ed1e277e5e853e17fa67742e0e1a` at 2026-10-17 00:07:52 UTC, tests frozen source `8b6583bece7e3c14a5207acadf3a745a97022ac7`. Its [commit metadata](../validation/DashboardBuildReports/2026-10-17-8b6583be-checkout/report-commit.txt) preserves the original `+01:00` timestamp. Root fetched it at 01:39 UTC. Linux passed the full Release build with zero warnings/errors, fresh pack (19/19), dashboard publish and the TUnit probe (1/1; four windows and 54 checks). Windows completed checkout but failed the clean-checkout guard because three pairs of tracked evidence paths differ only by case. It ran no builds or tests; Windows product behavior remains unassessed at that source.
+
+The path correction gives three existing evidence files distinct names: `validation/DesignerSerializationOptionsParity/records/Metadata-build.txt` becomes `Metadata-project-build.txt`, and `validation/MatrixConversionParity/records/final-Metadata-build.txt` and its `.gz` companion become `final-Metadata-project-build.txt` and `final-Metadata-project-build.txt.gz`. Root independently verified all three as `R100` renames with identical old/new blob IDs; the [staged rename receipt](../validation/DashboardBuildReports/2026-10-17-8b6583be-checkout/rename-index.txt) records preserved evidence contents.
+
+The read-only [checkout-path checker](../tools/CheckCheckoutPaths.cs) inspects the Git index by default, or a frozen tree with `--tree COMMIT`:
+
+```sh
+dotnet run --file tools/CheckCheckoutPaths.cs
+dotnet run --file tools/CheckCheckoutPaths.cs -- --tree COMMIT
+```
+
+Root's strict checker run on Linux reproduced the [three original collisions](../validation/DashboardBuildReports/2026-10-17-8b6583be-checkout/pre-fix-collisions.txt) in pre-fix commit `b42ddd52`, returning [exit 1](../validation/DashboardBuildReports/2026-10-17-8b6583be-checkout/pre-fix-exit.txt) without compiler diagnostics. The staged rename index then passed, returning exit 0 with [35,643 tracked paths checked and no collisions](../validation/DashboardBuildReports/2026-10-17-8b6583be-checkout/index-check.txt). The [checker source SHA256](../validation/DashboardBuildReports/2026-10-17-8b6583be-checkout/checker-source.sha256) pins the verified helper.
+
+This is a read-only Git-path gate run on Linux. Its scope is case-insensitive file and directory collisions, including conflicting file/directory prefixes. It does not validate every Windows filename rule or inspect untracked files or unstaged worktree changes. A fresh Windows checkout and Windows product validation after the rename remain unverified. The latest report supplies no new external Servo-engine evidence.
 
 ## Retained reports at 2026-10-16 21:34 UTC
 
@@ -44,9 +61,9 @@ The latest user notice, received at approximately 22:29 UTC, places the next com
 A read-only check can run while remaining on `main`:
 
 ```sh
-git fetch origin refs/heads/CP_dashboard-runtime-reports:refs/remotes/origin/CP_dashboard-runtime-reports
-git log -8 --format='%H %cI %s' refs/remotes/origin/CP_dashboard-runtime-reports
-git show refs/remotes/origin/CP_dashboard-runtime-reports:docs/runtime-issues/LiveTestingErrors.md
+git fetch origin CP_dashboard-runtime-reports
+git log -8 --format='%H %cI %s' FETCH_HEAD
+git show FETCH_HEAD:docs/runtime-issues/LiveTestingErrors.md
 ```
 
 Compare the branch head and report blobs with the retained provenance. If unchanged, record no new evidence. If changed, retain the exact new report and its commit/blob/SHA256, tested source/tree, hosts, SDK, target frameworks, commands and outcomes before triage. Distinguish source corrections, independently verified local results and unresolved external observations. Keep original failures visible and ask the reporting host for missing raw evidence when causal investigation requires it.
