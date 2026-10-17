@@ -6,7 +6,7 @@
 namespace System.Windows;
 
 /// <summary>Provides application behavior.</summary>
-public class Application : Threading.DispatcherObject
+public partial class Application : Threading.DispatcherObject
 {
     /// <summary>Stores the current.</summary>
     private static Application _current;
