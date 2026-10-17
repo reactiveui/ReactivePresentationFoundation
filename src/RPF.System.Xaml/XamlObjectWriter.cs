@@ -127,6 +127,9 @@ public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
     public void Clear()
     {
         ThrowIfDisposed();
+        _deferredNodes = null;
+        _deferredScopes.Clear();
+        _deferredLoader = null;
         _frames.Clear();
         _fixups.Clear();
         _services.Clear();

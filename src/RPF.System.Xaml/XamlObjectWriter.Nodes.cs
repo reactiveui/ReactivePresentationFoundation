@@ -15,6 +15,11 @@ public partial class XamlObjectWriter
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(xamlType);
+        if (CaptureDeferredNode(XamlNodeType.StartObject, xamlType))
+        {
+            return;
+        }
+
         CheckValueBoundary();
         if (Current is not null && Current.Member is null)
         {
@@ -44,6 +49,11 @@ public partial class XamlObjectWriter
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(namespaceDeclaration);
+        if (CaptureDeferredNode(XamlNodeType.NamespaceDeclaration, namespaceDeclaration))
+        {
+            return;
+        }
+
         CheckValueBoundary();
         if (Current is not null && Current.Member is null)
         {
@@ -62,12 +72,18 @@ public partial class XamlObjectWriter
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(property);
+        if (CaptureDeferredNode(XamlNodeType.StartMember, property))
+        {
+            return;
+        }
+
         CheckValueBoundary();
         ValidateStartMember(property);
         var frame = Current;
         PrepareMember(frame, property);
         frame.Member = property;
         frame.HasValue = false;
+        BeginDeferredMember(property);
     }
 
     /// <summary>Writes a scalar member value.</summary>
@@ -75,6 +91,11 @@ public partial class XamlObjectWriter
     public override void WriteValue(object value)
     {
         ThrowIfDisposed();
+        if (CaptureDeferredNode(XamlNodeType.Value, value))
+        {
+            return;
+        }
+
         ValidateValue(value);
         Current.Value = value;
         Current.HasValue = true;

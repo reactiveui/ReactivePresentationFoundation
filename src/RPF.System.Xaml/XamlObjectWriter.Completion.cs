@@ -16,6 +16,11 @@ public partial class XamlObjectWriter
     public override void WriteEndObject()
     {
         ThrowIfDisposed();
+        if (CaptureDeferredNode(XamlNodeType.EndObject, null))
+        {
+            return;
+        }
+
         CheckValueBoundary();
         ValidateEndObject();
         var frame = Current;

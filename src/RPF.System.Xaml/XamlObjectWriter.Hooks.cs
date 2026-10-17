@@ -53,6 +53,11 @@ public partial class XamlObjectWriter
 
         try
         {
+            if (_deferredNodes is not null && !_deferredComplete)
+            {
+                throw WriterError("Cannot close an incomplete deferred member subtree.");
+            }
+
             while (Current is not null)
             {
                 CheckValueBoundary();

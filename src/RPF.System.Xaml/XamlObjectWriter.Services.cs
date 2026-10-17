@@ -24,9 +24,6 @@ public partial class XamlObjectWriter
         /// <summary>The destination member for the value operation.</summary>
         private readonly XamlMember _member;
 
-        /// <summary>The separately exposed child writer factory.</summary>
-        private readonly WriterFactoryService _factory;
-
         /// <summary>The handlers waiting for name scope completion.</summary>
         private EventHandler _scopeComplete;
 
@@ -39,7 +36,6 @@ public partial class XamlObjectWriter
             _writer = writer;
             _target = target;
             _member = member;
-            _factory = new(writer);
         }
 
         /// <inheritdoc/>
@@ -86,7 +82,7 @@ public partial class XamlObjectWriter
             ArgumentNullException.ThrowIfNull(serviceType);
             if (serviceType == typeof(IXamlObjectWriterFactory))
             {
-                return _factory;
+                return new WriterFactoryService(_writer);
             }
 
             return serviceType.IsInstanceOfType(this) ? this : null;
@@ -123,17 +119,38 @@ public partial class XamlObjectWriter
     /// <summary>Exposes child writer creation independently of value operation services.</summary>
     private sealed class WriterFactoryService : IXamlObjectWriterFactory
     {
-        /// <summary>The writer supplying the schema and parent settings.</summary>
-        private readonly XamlObjectWriter _writer;
+        /// <summary>The schema shared by child writers.</summary>
+        private readonly XamlSchemaContext _schemaContext;
+
+        /// <summary>The parent settings at the time the service was requested.</summary>
+        private readonly XamlObjectWriterSettings _parentSettings;
+
+        /// <summary>The namespace context retained independently of the parent writer.</summary>
+        private readonly Dictionary<string, string> _parentNamespaces;
 
         /// <summary>Initializes a new instance of the <see cref="WriterFactoryService"/> class.</summary>
         /// <param name="writer">The parent writer.</param>
-        internal WriterFactoryService(XamlObjectWriter writer) => _writer = writer;
+        internal WriterFactoryService(XamlObjectWriter writer)
+        {
+            _schemaContext = writer._schemaContext;
+            _parentSettings = new(writer._settings);
+            _parentNamespaces = new(writer._namespaces, StringComparer.Ordinal);
+        }
 
         /// <inheritdoc/>
-        public XamlObjectWriter GetXamlObjectWriter(XamlObjectWriterSettings settings) => new(_writer._schemaContext, settings);
+        public XamlObjectWriter GetXamlObjectWriter(XamlObjectWriterSettings settings)
+        {
+            var writer = new XamlObjectWriter(_schemaContext, settings);
+            writer._namespaces.Clear();
+            foreach (var pair in _parentNamespaces)
+            {
+                writer._namespaces.Add(pair.Key, pair.Value);
+            }
+
+            return writer;
+        }
 
         /// <inheritdoc/>
-        public XamlObjectWriterSettings GetParentSettings() => new(_writer._settings);
+        public XamlObjectWriterSettings GetParentSettings() => new(_parentSettings);
     }
 }

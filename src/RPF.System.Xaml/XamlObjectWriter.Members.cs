@@ -11,6 +11,11 @@ public partial class XamlObjectWriter
     public override void WriteEndMember()
     {
         ThrowIfDisposed();
+        if (CaptureDeferredNode(XamlNodeType.EndMember, null))
+        {
+            return;
+        }
+
         ValidateEndMember();
         var frame = Current;
         if (frame.HasValue)
@@ -27,6 +32,11 @@ public partial class XamlObjectWriter
     public override void WriteGetObject()
     {
         ThrowIfDisposed();
+        if (CaptureDeferredNode(XamlNodeType.GetObject, null))
+        {
+            return;
+        }
+
         CheckValueBoundary();
         ValidateGetObject();
         var parent = Current;
