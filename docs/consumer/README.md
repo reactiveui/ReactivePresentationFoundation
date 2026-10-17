@@ -50,6 +50,7 @@ For specific dispatcher, markup, resource and event contracts:
 - Resources: [resource lookup annotations](../resource-lookup-annotations.md), [lookup failures and stored null values](../resource-reference-exception.md), and [dynamic resource expressions, lookup and invalidation](../dynamic-resources.md).
 - Freezables: [typed collections](../freezable-collection.md), [inheritance contexts and ownership](../freezable-inheritance-contexts.md), and [clone callbacks](../freezable-clone-callbacks.md). Binding/resource-expression mentoring through Freezable contexts remains unimplemented; each guide retains its scoped acceptance limits.
 - Markup-extension receivers: [XAML receiver dispatch and assignment](../xaml-markup-receiver.md), with separate validation limits for style and template activation.
+- Type-converter receivers: [bounded scalar dispatch](../xaml-type-converter-receivers.md), excluding initialization, all directives and dictionary receiver handling. Setter, style and trigger activation remain outside its scope.
 - Routed events: [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), [event arguments](../routed-event-arguments.md), [class handlers](../class-event-handlers.md), and [RoutedEventConverter lookup through XAML context services](../routed-event-converter.md). Converter acceptance does not establish EventSetter or style-engine acceptance.
 - Content and input: [content parent association](../content-operations.md), [keyboard and mouse wheel event registration](../input-event-registration.md), [ContentElement routed-event delivery](../content-element-routing.md), and [ContentElement keyboard focus](../content-element-focus.md).
 
@@ -79,6 +80,8 @@ The latest [03:13 UTC hourly report](../validation/hourly-regression-2026-10-17-
 [Data grid lengths](../data-grid-length.md) covers the value type, converter and bounded [17 October actual-assembly validation](../validation/data-grid-length-2026-10-17/README.md); it does not establish DataGrid control implementation.
 
 [Virtualization cache lengths](../virtualization-cache-length.md) covers the before/after value and converter, with bounded [17 October actual-assembly validation](../validation/virtualization-cache-length-2026-10-17/README.md); it does not establish a complete virtualization control.
+
+[CalendarDateRange](../calendar-date-range.md) covers the date-range primitive, bound coercion and change notifications; it does not establish Calendar control or date-picker implementation.
 
 The [Freezable default-value guide](../freezable-default-values.md) explains per-owner defaults, first-change promotion, and clone/freeze behavior.
 
