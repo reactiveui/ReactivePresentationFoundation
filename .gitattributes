@@ -182,3 +182,7 @@ docs/validation/bitmap-size-options-2026-10-17/** -text -whitespace
 # Preserve GeneralTransform3DCollection validation and evidence.
 validation/GeneralTransform3DCollectionParityV820/** -text -whitespace
 docs/validation/general-transform3d-collection-2026-10-17/** -text -whitespace
+
+# Preserve GeneralTransform3DGroup validation and evidence.
+validation/GeneralTransform3DGroupParityV821/** -text -whitespace
+docs/validation/general-transform3d-group-2026-10-17/** -text -whitespace

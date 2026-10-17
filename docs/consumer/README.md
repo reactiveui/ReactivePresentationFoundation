@@ -83,3 +83,5 @@ The [Freezable default-value guide](../freezable-default-values.md) explains per
 The [bitmap size options guide](../bitmap-size-options.md) covers dimension and rotation factories and their current validation scope.
 
 The [GeneralTransform3DCollection guide](../general-transform3d-collection.md) covers child ownership, cloning, and freezing.
+
+The [GeneralTransform3DGroup guide](../general-transform3d-group.md) covers ordered composition, inverse transforms, and default child collections.
