@@ -1,0 +1,2 @@
+# Preserve pinned upstream guidance bytes, including original whitespace.
+Guidance/** -text -whitespace
