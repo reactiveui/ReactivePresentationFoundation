@@ -53,6 +53,12 @@ foreach (var item in schema.RootElement.GetProperty("delegates").EnumerateArray(
         continue;
     }
 
+    var oblivious = item.TryGetProperty("nullable", out var nullable) && nullable.GetString() == "disable";
+    if (oblivious)
+    {
+        _ = output.Append("#nullable disable\n");
+    }
+
     _ = output.Append(NamespaceDeclaration).Append(item.GetProperty(NamespacePropertyName).GetString()).Append("\n{\n    /// <summary>Handles a routed event.</summary>\n")
         .Append("    /// <param name=\"sender\">The event sender.</param>\n")
         .Append("    /// <param name=\"e\">The event arguments.</param>\n");
@@ -63,6 +69,10 @@ foreach (var item in schema.RootElement.GetProperty("delegates").EnumerateArray(
 
     _ = output.Append("    public delegate void ")
         .Append(item.GetProperty("name").GetString()).Append("(object sender, ").Append(item.GetProperty("eventArguments").GetString()).Append(" e);\n}\n");
+    if (oblivious)
+    {
+        _ = output.Append("#nullable enable\n");
+    }
 }
 
 foreach (var item in schema.RootElement.GetProperty("classes").EnumerateArray())

@@ -6,8 +6,6 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(CornerRadius))]
 [assembly: TypeForwardedTo(typeof(PropertyPath))]
 [assembly: TypeForwardedTo(typeof(Thickness))]
-[assembly: TypeForwardedTo(typeof(RoutedPropertyChangedEventArgs<>))]
-[assembly: TypeForwardedTo(typeof(RoutedPropertyChangedEventHandler<>))]
 [assembly: TypeForwardedTo(typeof(Clipboard))]
 [assembly: TypeForwardedTo(typeof(DataFormats))]
 [assembly: TypeForwardedTo(typeof(DataObject))]
