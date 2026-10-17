@@ -100,3 +100,9 @@ validation/ManipulationsActualPromotionV623/** -text -whitespace
 validation/ManipulationSharedImplementationV451/** -text -whitespace
 validation/InertiaProcessorImplementationV452/** -text -whitespace
 validation/ManipulationProcessorImplementationV453/** -text -whitespace
+
+# Preserve exact validated Foundation diagnostic source and receipt bytes.
+validation/FoundationActualCarrierClosureV629/** -text -whitespace
+validation/FoundationExternalRoutesV425/** -text -whitespace
+validation/FoundationDependencyClosureAnalysisV617/** -text -whitespace
+docs/validation/foundation-carrier-closure-2026-10-17/** -text -whitespace
