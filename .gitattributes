@@ -55,6 +55,7 @@ validation/TextBufferMetadataV340/records/*.json -text -whitespace
 
 # Preserve original Manipulations guidance and strict-helper authority snapshots.
 validation/ManipulationsCohortV371/Guidance/** -text -whitespace
+validation/AddingNewItemEventArgsParityV1376/Guidance/** -text -whitespace
 validation/ManipulatorMetadataV375/records/** -text -whitespace
 
 # Preserve exact source capsules and raw verification evidence for Manipulations.
