@@ -21,26 +21,4 @@ namespace System.Windows.Controls
         public event EventHandler? DropDownClosed;
     }
 
-    /// <summary>Reports removed and added selected items.</summary>
-    public class SelectionChangedEventArgs : RoutedEventArgs
-    {
-        /// <summary>Initializes a selection change.</summary>
-        /// <param name="id">The routed event identity.</param>
-        /// <param name="removedItems">The previous selection.</param>
-        /// <param name="addedItems">The new selection.</param>
-        public SelectionChangedEventArgs(RoutedEvent id, System.Collections.IList removedItems, System.Collections.IList addedItems)
-            : base(id)
-        {
-            ArgumentNullException.ThrowIfNull(removedItems);
-            ArgumentNullException.ThrowIfNull(addedItems);
-            RemovedItems = removedItems;
-            AddedItems = addedItems;
-        }
-
-        /// <summary>Gets the removed items.</summary>
-        public System.Collections.IList RemovedItems { get; }
-
-        /// <summary>Gets the added items.</summary>
-        public System.Collections.IList AddedItems { get; }
-    }
 }

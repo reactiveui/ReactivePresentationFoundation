@@ -91,7 +91,6 @@
   }
 ],
   "delegates": [
-    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "SelectionChangedEventHandler", "eventArguments": "global::System.Windows.Controls.SelectionChangedEventArgs" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows", "name": "RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows", "name": "RoutedPropertyChangedEventHandler<T>", "eventArguments": "global::System.Windows.RoutedPropertyChangedEventArgs<T>", "typeParameter": "T" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
