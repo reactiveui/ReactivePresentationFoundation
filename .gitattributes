@@ -201,3 +201,11 @@ validation/GeneratorPositionParityV1455/Guidance/** -text -whitespace
 validation/RequestBringIntoViewEventArgsParityV1456/Guidance/** -text -whitespace
 validation/ScrollChangedEventArgsParityV1457/Guidance/** -text -whitespace
 validation/ItemsChangedEventArgsParityV1458/Guidance/** -text -whitespace
+
+# Preserve canonical navigation and DPI reference sources verbatim.
+validation/FragmentNavigationEventArgsParityV1478/Guidance/** -text -whitespace
+validation/NavigationProgressEventArgsParityV1479/Guidance/** -text -whitespace
+validation/NavigationEventArgsParityV1480/Guidance/** -text -whitespace
+validation/NavigationFailedEventArgsParityV1481/Guidance/** -text -whitespace
+validation/DpiScaleParityV1482/Guidance/** -text -whitespace
+validation/DpiChangedEventArgsParityV1483/Guidance/** -text -whitespace
