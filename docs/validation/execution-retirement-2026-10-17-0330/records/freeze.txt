@@ -1,0 +1,3 @@
+TARGET artifacts/hourly-regression-v10/pinned: 1009 files; 1462253677 logical bytes
+BEFORE_SHA256=ca8569c7f5c65ee84e3da8b8730f7b7544be08b35570bbd27ab1986f8128cdc6
+Frozen immutable expectations; exact historical binary replay will be retired. Review consumer evidence and this manifest before delete.

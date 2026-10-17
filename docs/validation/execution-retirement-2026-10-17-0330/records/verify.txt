@@ -1,0 +1,2 @@
+All guards passed: retire 1009 files; 1462253677 logical bytes. Durable records, retained siblings and v9/v11 checksums unchanged.
+Verification only: no deletion performed.
