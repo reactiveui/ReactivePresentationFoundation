@@ -10,14 +10,15 @@ namespace RPF.WindowsBase.Tests;
 public sealed partial class DependencyPropertyReadOnlyApplicationTests
 {
     /// <summary>Registers through the selected public entry point.</summary>
+    /// <param name="name">The property name shared by a registration attempt and its retry.</param>
     /// <param name="attached">Whether to use attached registration.</param>
     /// <param name="metadata">The observed metadata.</param>
     /// <param name="validator">The real default validator.</param>
     /// <returns>The original authorization key.</returns>
-    private static DependencyPropertyKey Register(bool attached, PropertyMetadata metadata, ValidateValueCallback validator)
+    private static DependencyPropertyKey Register(string name, bool attached, PropertyMetadata metadata, ValidateValueCallback validator)
         => attached
-            ? DependencyProperty.RegisterAttachedReadOnly("AttachedApplication", typeof(int), typeof(Owner), metadata, validator)
-            : DependencyProperty.RegisterReadOnly("DirectApplication", typeof(int), typeof(Owner), metadata, validator);
+            ? DependencyProperty.RegisterAttachedReadOnly(name, typeof(int), typeof(Owner), metadata, validator)
+            : DependencyProperty.RegisterReadOnly(name, typeof(int), typeof(Owner), metadata, validator);
 
     /// <summary>Gets the trace at the selected failure boundary.</summary>
     /// <param name="failValidation">Whether validation is reached.</param>

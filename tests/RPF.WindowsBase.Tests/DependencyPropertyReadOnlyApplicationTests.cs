@@ -20,10 +20,10 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
     public Task ReadOnlyAuthorityPrecedesApplicationAndSurvivesOverride(bool attached)
     {
         var ordinary = new ApplicationMetadata();
-        var normal = DependencyProperty.Register("OrdinaryApplication", typeof(int), typeof(Owner), ordinary);
+        var normal = DependencyProperty.Register($"OrdinaryApplication_{attached}", typeof(int), typeof(Owner), ordinary);
         Check(!ordinary.ObservedReadOnly && !normal.ReadOnly, "Ordinary registration must remain writable during and after application.");
         var metadata = new ApplicationMetadata();
-        var key = Register(attached, metadata, metadata.Validate);
+        var key = Register($"SuccessfulApplication_{attached}", attached, metadata, metadata.Validate);
         var property = key.DependencyProperty;
         Check(metadata.ObservedReadOnly && property.ReadOnly, "The existing key must establish read-only authority before OnApply.");
         Check(ReferenceEquals(metadata.AppliedProperty, property) && metadata.TargetType is null, "Initial application must receive the returned identity and a null override target.");
@@ -55,6 +55,7 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
     [Arguments(true, true)]
     public Task FailedRegistrationKeepsAuthorityPrivateAndAllowsMetadataRetry(bool attached, bool failValidation)
     {
+        var name = $"FailedApplication_{attached}_{failValidation}";
         var expected = new InvalidOperationException("The original registration callback failed.");
         var metadata = new ApplicationMetadata();
         if (failValidation)
@@ -66,7 +67,7 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
             metadata.ApplicationAction = () => throw expected;
         }
 
-        var error = Capture(() => _ = Register(attached, metadata, metadata.Validate));
+        var error = Capture(() => _ = Register(name, attached, metadata, metadata.Validate));
         Check(ReferenceEquals(error, expected), "Registration must preserve the exact callback exception.");
         var failedProperty = metadata.AppliedProperty ?? throw new InvalidOperationException("Application did not receive a property.");
         Check(failedProperty.ReadOnly && !metadata.Sealed, "A failed private identity remains read-only while its metadata stays retryable.");
@@ -75,7 +76,7 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
         metadata.ApplicationAction = null;
         metadata.ValidationAction = null;
         metadata.Trace.Clear();
-        var key = Register(attached, metadata, metadata.Validate);
+        var key = Register(name, attached, metadata, metadata.Validate);
         Check(!ReferenceEquals(key.DependencyProperty, failedProperty) && key.DependencyProperty.ReadOnly, "A retry must return a fresh authorized identity, rather than expose the failed key.");
         var defaults = DependencyProperty.CaptureApplicableDefaults(typeof(Owner));
         Check(defaults.ContainsKey(key.DependencyProperty) && !defaults.ContainsKey(failedProperty), "Only the successfully validated retry may enter the registration inventory.");
