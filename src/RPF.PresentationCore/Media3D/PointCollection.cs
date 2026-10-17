@@ -5,14 +5,9 @@ namespace System.Windows.Media;
 
 /// <summary>Provides an owned, freezable collection of Point values.</summary>
 [System.ComponentModel.TypeConverter(typeof(PointCollectionConverter))]
+[System.Windows.Markup.ValueSerializer(typeof(System.Windows.Media.Converters.PointCollectionValueSerializer))]
 public sealed class PointCollection : Freezable, IList<Point>, System.Collections.IList, IFormattable
 {
-    /// <summary>Stores the number of components in a parsed value.</summary>
-    private const int ComponentCount = 2;
-
-    /// <summary>Stores the supported invariant parsing delimiters.</summary>
-    private static readonly char[] ParseSeparators = [' ', ',', '\t', '\r', '\n'];
-
     /// <summary>Stores the owned values.</summary>
     private readonly List<Point> _items;
 
@@ -92,19 +87,17 @@ public sealed class PointCollection : Freezable, IList<Point>, System.Collection
     /// <returns>A collection containing the parsed values.</returns>
     public static PointCollection Parse(string source)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        var tokens = source.Split(ParseSeparators, StringSplitOptions.RemoveEmptyEntries);
-        if (tokens.Length % ComponentCount != 0)
+        var result = new PointCollection();
+        var text = source ?? string.Empty;
+        var index = 0;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
         {
-            throw new FormatException("The collection contains an incomplete value.");
+            index++;
         }
 
-        var result = new PointCollection(tokens.Length / ComponentCount);
-        for (var index = 0; index < tokens.Length; index += ComponentCount)
+        while (index < text.Length)
         {
-            result.Add(new(
-                double.Parse(tokens[index], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture),
-                double.Parse(tokens[index + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture)));
+            result.Add(new(MediaCollectionTokens.Read(text, ref index), MediaCollectionTokens.Read(text, ref index)));
         }
 
         return result;

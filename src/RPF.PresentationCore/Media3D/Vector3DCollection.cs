@@ -5,17 +5,9 @@ namespace System.Windows.Media.Media3D;
 
 /// <summary>Provides an owned, freezable collection of Vector3D values.</summary>
 [System.ComponentModel.TypeConverter(typeof(Vector3DCollectionConverter))]
+[System.Windows.Markup.ValueSerializer(typeof(System.Windows.Media.Media3D.Converters.Vector3DCollectionValueSerializer))]
 public sealed class Vector3DCollection : Freezable, IList<Vector3D>, System.Collections.IList, IFormattable
 {
-    /// <summary>Stores the number of components in a parsed value.</summary>
-    private const int ComponentCount = 3;
-
-    /// <summary>Identifies the final component of a three-dimensional value.</summary>
-    private const int ZComponentIndex = ComponentCount - 1;
-
-    /// <summary>Stores the supported invariant parsing delimiters.</summary>
-    private static readonly char[] ParseSeparators = [' ', ',', '\t', '\r', '\n'];
-
     /// <summary>Stores the owned values.</summary>
     private readonly List<Vector3D> _items;
 
@@ -95,20 +87,20 @@ public sealed class Vector3DCollection : Freezable, IList<Vector3D>, System.Coll
     /// <returns>A collection containing the parsed values.</returns>
     public static Vector3DCollection Parse(string source)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        var tokens = source.Split(ParseSeparators, StringSplitOptions.RemoveEmptyEntries);
-        if (tokens.Length % ComponentCount != 0)
+        var result = new Vector3DCollection();
+        var text = source ?? string.Empty;
+        var index = 0;
+        while (index < text.Length && char.IsWhiteSpace(text[index]))
         {
-            throw new FormatException("The collection contains an incomplete value.");
+            index++;
         }
 
-        var result = new Vector3DCollection(tokens.Length / ComponentCount);
-        for (var index = 0; index < tokens.Length; index += ComponentCount)
+        while (index < text.Length)
         {
             result.Add(new(
-                double.Parse(tokens[index], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture),
-                double.Parse(tokens[index + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture),
-                double.Parse(tokens[index + ZComponentIndex], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture)));
+                System.Windows.Media.MediaCollectionTokens.Read(text, ref index),
+                System.Windows.Media.MediaCollectionTokens.Read(text, ref index),
+                System.Windows.Media.MediaCollectionTokens.Read(text, ref index)));
         }
 
         return result;
