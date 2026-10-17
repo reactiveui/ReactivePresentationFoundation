@@ -281,7 +281,7 @@ internal static class InspectPackages
                 NativePackageInspector.ValidateAssets(archive, nativeDefinition.Value, allowPartialNative, nativeReports);
             }
 
-            ValidateManagedAssemblies(archive);
+            ValidateManagedAssemblies(archive, id);
             if (id != SdkPackageId)
             {
                 return;
@@ -292,7 +292,7 @@ internal static class InspectPackages
 
         /// <summary>Checks that managed DLL payloads have approved assembly identities.</summary>
         /// <param name="archive">Package archive to inspect.</param>
-        private static void ValidateManagedAssemblies(ZipArchive archive)
+        private static void ValidateManagedAssemblies(ZipArchive archive, string packageId)
         {
             foreach (var entry in archive.Entries)
             {
@@ -301,7 +301,7 @@ internal static class InspectPackages
                     continue;
                 }
 
-                ManagedAssemblyInspector.Validate(entry);
+                ManagedAssemblyInspector.Validate(entry, packageId);
             }
         }
     }
@@ -508,7 +508,7 @@ internal static class InspectPackages
     {
         /// <summary>Rejects DLLs whose assembly identity is outside the supported first-party set.</summary>
         /// <param name="entry">Managed DLL archive entry to inspect.</param>
-        internal static void Validate(ZipArchiveEntry entry)
+        internal static void Validate(ZipArchiveEntry entry, string packageId)
         {
             using var stream = entry.Open();
             using var copy = new MemoryStream();
@@ -519,6 +519,25 @@ internal static class InspectPackages
             var assembly = metadata.GetString(metadata.GetAssemblyDefinition().Name);
             if (assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml")
             {
+                return;
+            }
+
+            if (assembly == "System.Windows.Extensions" && packageId == "RPF.System.Xaml")
+            {
+                var framework = entry.FullName.Split('/')[1];
+                var expected = framework switch
+                {
+                    "net8.0" => "234216D125B119D4B83C8FEDF76B9B766C74FC4F185BEEB0A7DE1D49DC54ACCE",
+                    "net9.0" => "17AFA41D3FDE99F68302FCA083D26F37C072892A93F885A5165C912A27C5DCCE",
+                    "net10.0" or "net11.0" => "54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9",
+                    _ => throw new InvalidDataException($"Unreviewed Extensions framework {framework}."),
+                };
+                var hash = Convert.ToHexString(global::System.Security.Cryptography.SHA256.HashData(copy.ToArray()));
+                if (entry.FullName != $"lib/{framework}/System.Windows.Extensions.dll" || hash != expected)
+                {
+                    throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {hash}.");
+                }
+
                 return;
             }
 

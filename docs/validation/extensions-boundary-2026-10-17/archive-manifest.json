@@ -1,0 +1,277 @@
+{
+  "scope": "Exact original retained evidence and observed product inputs. Build integration snapshots are pending acceptance; matrix source identities are independently pinned by the original manifest.",
+  "files": [
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-deps-repaired-manifest.json",
+      "stored": "records/coverage-deps-repaired-manifest.json.gz",
+      "originalSha256": "42d66aa513356c79bec8b374d640bc32bedf437b18e7f629379e8eb0a91935a5",
+      "originalLength": 48044,
+      "storedSha256": "aef2ba313e5f27f848d546387e756f067a9545a18cff6fce05d1513e167550e9",
+      "storedLength": 9232
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-deps-repaired-observations.json",
+      "stored": "records/coverage-deps-repaired-observations.json.gz",
+      "originalSha256": "f0b8beffe162a406da98dd8e832862cf8b15c97a7885041e930a689b89b9860b",
+      "originalLength": 209221,
+      "storedSha256": "a497a6b4a4221594bd765edc126e0c04e9a9e9ceac47b184146a60aee3eba4a9",
+      "storedLength": 8607
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-deps-repaired-observations.json.audit.json",
+      "stored": "records/coverage-deps-repaired-observations.json.audit.json.gz",
+      "originalSha256": "acd011eaf2d7a648917848d3e983f9d80e6d995f03c18818203ff9ff89bbd188",
+      "originalLength": 27682,
+      "storedSha256": "8369214041b946a2f2eac0a1dbae3059e9b2048e175fc4771f5bf7827c2420b1",
+      "storedLength": 3388
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-deps-repaired-restoration.json",
+      "stored": "records/coverage-deps-repaired-restoration.json.gz",
+      "originalSha256": "991f89c2dcf6cd112dabf852befbd43f9b6047ed6d614ac874da83ae2e1971d9",
+      "originalLength": 26436,
+      "storedSha256": "b9f8b890fe7abb8e37b02f1345cf7f013fe3b5491b0a0a9aba9ab977e7d3318f",
+      "storedLength": 6860
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/tunit-deps-repaired/coverage.cobertura.xml",
+      "stored": "records/coverage.cobertura.xml.gz",
+      "originalSha256": "9cbfcec0cab48a4290a89ac8ae7cc2ec03b3d666b9b402ec48e89e316b3b0f04",
+      "originalLength": 64199,
+      "storedSha256": "a299d948eb05109e26ea592829a7c0a3ebf7a1517f6e2b4fcf982d7f9912e177",
+      "storedLength": 2907
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/policy-whole.json",
+      "stored": "records/policy-whole.json.gz",
+      "originalSha256": "48bdaa6df002e577b776f90b917984e2b5f4606cbf6a4a41fe750fbb47725137",
+      "originalLength": 8060,
+      "storedSha256": "914206e0bca46e18fed4fc45e8dd105cc7fe0402b1bbb4f61e7f9843fbcd2689",
+      "storedLength": 782
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/task-whole.json",
+      "stored": "records/task-whole.json.gz",
+      "originalSha256": "7ee20f4c5f180e48e572561b9a1f8e03c07c5a3222c52be510b5047cf9d9d4f1",
+      "originalLength": 14089,
+      "storedSha256": "242c22f3446b71781da4fac2af595362cb991e5a214bed3f72928ae003a6a1b5",
+      "storedLength": 937
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/global-new-code.json",
+      "stored": "records/global-new-code.json.gz",
+      "originalSha256": "a23934d22535b1409bd0f8c0c4019b58285f8bc7905ab6c1151ca76bb4555a68",
+      "originalLength": 22635,
+      "storedSha256": "6cdd95f1bf035ad1ab3b88d998ffa656075abb94d1a9546793ccb3b3e7eb40e3",
+      "storedLength": 1342
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-deps-repaired-stdout.txt",
+      "stored": "records/coverage-deps-repaired-stdout.txt",
+      "originalSha256": "cadb2dfcff8ebbb6288fdd4ef128a05b9177a61a9ed5623809825f536c747c2e",
+      "originalLength": 757,
+      "storedSha256": "cadb2dfcff8ebbb6288fdd4ef128a05b9177a61a9ed5623809825f536c747c2e",
+      "storedLength": 757
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-deps-repaired-stderr.txt",
+      "stored": "records/coverage-deps-repaired-stderr.txt",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalLength": 0,
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "storedLength": 0
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-stdout.txt",
+      "stored": "records/coverage-stdout.txt",
+      "originalSha256": "e447b5c1152f1fcaf741beb1e55ee3338d9199d1b61ba1a422bdb72d2cbc3711",
+      "originalLength": 189,
+      "storedSha256": "e447b5c1152f1fcaf741beb1e55ee3338d9199d1b61ba1a422bdb72d2cbc3711",
+      "storedLength": 189
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-stderr.txt",
+      "stored": "records/coverage-stderr.txt",
+      "originalSha256": "319e97184d9c2060bccecc2262f6f230b52aaaf9e71dba50100e05fd025899c7",
+      "originalLength": 119,
+      "storedSha256": "319e97184d9c2060bccecc2262f6f230b52aaaf9e71dba50100e05fd025899c7",
+      "storedLength": 119
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/results/coverage-restoration.json",
+      "stored": "records/coverage-restoration.json.gz",
+      "originalSha256": "353818b4a58f8081af88f6952633e23197f0036cb9e79cbe6de5c2d3877382fb",
+      "originalLength": 26396,
+      "storedSha256": "f60c665910e34e8fc9f76a95df502bd19a95f91fb0fc21e91b326fe73fb10dba",
+      "storedLength": 6853
+    },
+    {
+      "source": "/workspace/scratch/extensions-v222/fixture-deps-repaired/manifest.json",
+      "stored": "records/fixture-manifest.json.gz",
+      "originalSha256": "84fabb7ac080f4ab55517a96c4611abcbc101fc605c26500d327af0caf6e8ca2",
+      "originalLength": 4930,
+      "storedSha256": "c0eb94ec914d2967a895e6644ec58597ad808c2fb2c3aeb07f8b1e8284f7a52d",
+      "storedLength": 1466
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-loader-v214/compatibility-build.log",
+      "stored": "records/extensions-loader-v214/compatibility-build.log",
+      "originalSha256": "796a3c437d2bb4a59eaeffca9e80e96fa081d60fe606ec15f37b5bb869af76ea",
+      "originalLength": 669,
+      "storedSha256": "796a3c437d2bb4a59eaeffca9e80e96fa081d60fe606ec15f37b5bb869af76ea",
+      "storedLength": 669
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-task-v218/build.log",
+      "stored": "records/extensions-task-v218/build.log",
+      "originalSha256": "ed9d3a09de58d3a983e71c24a6641850fa6cf3b626344a0e5b8644d977b5d34d",
+      "originalLength": 687,
+      "storedSha256": "ed9d3a09de58d3a983e71c24a6641850fa6cf3b626344a0e5b8644d977b5d34d",
+      "storedLength": 687
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-four-tfm-v222/build.log",
+      "stored": "records/extensions-four-tfm-v222/build.log",
+      "originalSha256": "ade18ff6b3a0decd7d733c2e365b89f57977ebc5b9715689368e3d75e6a43250",
+      "originalLength": 1103,
+      "storedSha256": "ade18ff6b3a0decd7d733c2e365b89f57977ebc5b9715689368e3d75e6a43250",
+      "storedLength": 1103
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-four-tfm-v222/pack.log",
+      "stored": "records/extensions-four-tfm-v222/pack.log",
+      "originalSha256": "446124cf27dbbba2dbe33855bffd238bd4f7cceda79529d97317b33473313743",
+      "originalLength": 123,
+      "storedSha256": "446124cf27dbbba2dbe33855bffd238bd4f7cceda79529d97317b33473313743",
+      "storedLength": 123
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-four-tfm-v222/sources-before.sha256",
+      "stored": "records/extensions-four-tfm-v222/sources-before.sha256",
+      "originalSha256": "7cee3b117e8785cea9e8a49a9c2381c9be8fbce8a3996cac0ec88c50f9a5ad64",
+      "originalLength": 14483,
+      "storedSha256": "7cee3b117e8785cea9e8a49a9c2381c9be8fbce8a3996cac0ec88c50f9a5ad64",
+      "storedLength": 14483
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-four-tfm-v222/sources-after-check.txt",
+      "stored": "records/extensions-four-tfm-v222/sources-after-check.txt",
+      "originalSha256": "274d580ea5a49ef47c7e7bff7f864fbd081accd5e2e36c43eafa0a9cc3e0ee16",
+      "originalLength": 6547,
+      "storedSha256": "274d580ea5a49ef47c7e7bff7f864fbd081accd5e2e36c43eafa0a9cc3e0ee16",
+      "storedLength": 6547
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-four-tfm-v222/inputs-before.sha256",
+      "stored": "records/extensions-four-tfm-v222/inputs-before.sha256",
+      "originalSha256": "2ba2cb5b2a2fc4af9b92fe191acfd6daabcce5b0429d074fc406f41a9b1da452",
+      "originalLength": 604,
+      "storedSha256": "2ba2cb5b2a2fc4af9b92fe191acfd6daabcce5b0429d074fc406f41a9b1da452",
+      "storedLength": 604
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/extensions-four-tfm-v222/inputs-after-check.txt",
+      "stored": "records/extensions-four-tfm-v222/inputs-after-check.txt",
+      "originalSha256": "011634f43e8ff9ff7019d25d3cf987d26b40c795184a558396cee4a1d7e3734a",
+      "originalLength": 232,
+      "storedSha256": "011634f43e8ff9ff7019d25d3cf987d26b40c795184a558396cee4a1d7e3734a",
+      "storedLength": 232
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/ExtensionsOwnerPolicy.cs",
+      "stored": "source/src/RPF.Wpf.Compatibility/ExtensionsOwnerPolicy.cs",
+      "originalSha256": "3a99610b5b848413adcc2854d775725699551706a098f4453ce677c87ec68863",
+      "originalLength": 8431,
+      "storedSha256": "3a99610b5b848413adcc2854d775725699551706a098f4453ce677c87ec68863",
+      "storedLength": 8431
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs",
+      "stored": "source/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs",
+      "originalSha256": "808dd52d2c67472d91b4e6d6acf89ce3ddba799ba2de3383e7644ac49f8182a8",
+      "originalLength": 2661,
+      "storedSha256": "808dd52d2c67472d91b4e6d6acf89ce3ddba799ba2de3383e7644ac49f8182a8",
+      "storedLength": 2661
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs",
+      "stored": "source/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs",
+      "originalSha256": "e55564f0ff27099698e3233f9d7dbf06d8242314890cc0f54b0d235bc106fbb5",
+      "originalLength": 2678,
+      "storedSha256": "e55564f0ff27099698e3233f9d7dbf06d8242314890cc0f54b0d235bc106fbb5",
+      "storedLength": 2678
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/ValidateExtensionsOwner.cs",
+      "stored": "source/build/tasks/SystemWindowsExtensionsOwner/ValidateExtensionsOwner.cs",
+      "originalSha256": "83e6b418f855290a1abdabe3ca7b226e0d9f03377b7e0dd8f4f5ec17d31ed0f3",
+      "originalLength": 10576,
+      "storedSha256": "83e6b418f855290a1abdabe3ca7b226e0d9f03377b7e0dd8f4f5ec17d31ed0f3",
+      "storedLength": 10576
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj",
+      "stored": "source/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj",
+      "originalSha256": "15c679307d9213fbb1d4f64e06cad51b559000b41ff89e8b9cf85818c4366af6",
+      "originalLength": 486,
+      "storedSha256": "15c679307d9213fbb1d4f64e06cad51b559000b41ff89e8b9cf85818c4366af6",
+      "storedLength": 486
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/Directory.Build.props",
+      "stored": "source/build/tasks/SystemWindowsExtensionsOwner/Directory.Build.props",
+      "originalSha256": "2f66648ee5adf5ebb749cc9c7bfd0ba64a46294efdf283c63b307fae51083fa7",
+      "originalLength": 345,
+      "storedSha256": "2f66648ee5adf5ebb749cc9c7bfd0ba64a46294efdf283c63b307fae51083fa7",
+      "storedLength": 345
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/Directory.Build.targets",
+      "stored": "source/build/tasks/SystemWindowsExtensionsOwner/Directory.Build.targets",
+      "originalSha256": "17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea",
+      "originalLength": 12,
+      "storedSha256": "17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea",
+      "storedLength": 12
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/build/SystemWindowsExtensions.Official.props",
+      "stored": "source/build/SystemWindowsExtensions.Official.props",
+      "originalSha256": "4a9ef141057571cc9a4deadd920a54a54caf89153be0155a207132cfee37229b",
+      "originalLength": 951,
+      "storedSha256": "4a9ef141057571cc9a4deadd920a54a54caf89153be0155a207132cfee37229b",
+      "storedLength": 951
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/build/SystemWindowsExtensions.Official.targets",
+      "stored": "source/build/SystemWindowsExtensions.Official.targets",
+      "originalSha256": "7fed7de07ea09996566a94eb99afc1d61ff2f4dff6a226456311f1a3004c9e70",
+      "originalLength": 8125,
+      "storedSha256": "7fed7de07ea09996566a94eb99afc1d61ff2f4dff6a226456311f1a3004c9e70",
+      "storedLength": 8125
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/buildTransitive/RPF.System.Xaml.targets",
+      "stored": "source/src/RPF.System.Xaml/buildTransitive/RPF.System.Xaml.targets",
+      "originalSha256": "1505a1db4544f4ec6f8e74c7f103da24ba9fca4602ee1aee71b45ba16443d589",
+      "originalLength": 3791,
+      "storedSha256": "1505a1db4544f4ec6f8e74c7f103da24ba9fca4602ee1aee71b45ba16443d589",
+      "storedLength": 3791
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/RPF.System.Xaml.csproj",
+      "stored": "source/src/RPF.System.Xaml/RPF.System.Xaml.csproj",
+      "originalSha256": "9a35d2074e0c2bc788fd667fe5913f30f1f98226861dcdfa259b6c9bf0d94f99",
+      "originalLength": 547,
+      "storedSha256": "9a35d2074e0c2bc788fd667fe5913f30f1f98226861dcdfa259b6c9bf0d94f99",
+      "storedLength": 547
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/Directory.Packages.props",
+      "stored": "source/Directory.Packages.props",
+      "originalSha256": "2261526ab47a5a370d950a316ddac71578afd28b28748072d8d9e5a58006e9da",
+      "originalLength": 1610,
+      "storedSha256": "2261526ab47a5a370d950a316ddac71578afd28b28748072d8d9e5a58006e9da",
+      "storedLength": 1610
+    }
+  ]
+}

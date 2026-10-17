@@ -9,3 +9,6 @@ validation/FrameworkEnumContractsV226/StyleRepairV230/source-repair.diff -whites
 # These Git report excerpts retain original patch and commit-message bytes.
 validation/DashboardBuildReports/2026-10-17-478f97a3/already-committed-qualification.patch -whitespace
 validation/DashboardBuildReports/2026-10-17-478f97a3/report-commit.txt -whitespace
+
+# Preserve the source-boundary receipt's exact captured Git patch context.
+docs/validation/extensions-boundary-2026-10-17/source/product-inputs-versus-head.patch -whitespace

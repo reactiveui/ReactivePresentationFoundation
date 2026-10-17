@@ -34,6 +34,11 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
                 ?? throw new FileNotFoundException("The portable WPF runtime dependency is missing.", $"{name}.dll");
         }
 
+        if (string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase))
+        {
+            ExtensionsOwnerPolicy.Verify(applicationPath, path!, assemblyName);
+        }
+
         return path is null ? null : LoadFromAssemblyPath(path);
     }
 
@@ -46,5 +51,8 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
     /// <summary>Identifies dependencies that must never bind to Microsoft WPF.</summary>
     /// <param name="name">The assembly name.</param>
     /// <returns>Whether this is a portable runtime dependency.</returns>
-    private static bool IsPortableRuntime(string name) => name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" || name.StartsWith("RPF.", StringComparison.Ordinal);
+    private static bool IsPortableRuntime(string name) =>
+        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" ||
+        string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase) ||
+        name.StartsWith("RPF.", StringComparison.Ordinal);
 }

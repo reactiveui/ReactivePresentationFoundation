@@ -1,0 +1,535 @@
+{
+  "provenance": "Extracted without modification from retained coverage-deps-repaired-manifest.json; runtime DLLs are not copied.",
+  "msBuildRuntime": "/workspace/toolchains/dotnet/sdk/10.0.401",
+  "msBuildClosure": [
+    {
+      "path": "/workspace/scratch/extensions-v222/actor/RPF.System.Xaml.Build.dll",
+      "identity": "RPF.System.Xaml.Build, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "sha256": "E286B44DA34C28FB1D3F8C46EB974FD568AAB431CDB0F927FD80481ABADD6749",
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "8.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "Microsoft.Build.Utilities.Core",
+          "version": "15.1.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "Microsoft.Build.Framework",
+          "version": "15.1.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Text.Json",
+          "version": "8.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "System.Collections",
+          "version": "8.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "8.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Linq",
+          "version": "8.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/extensions-v222/runner/Microsoft.Build.Framework.dll",
+      "identity": "Microsoft.Build.Framework, Version=15.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "sha256": "AC2BF8C81AB154DAF8B6E51BA33519EAE45D72097978DE0B01E4E147F1F42DC5",
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading.Overlapped",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Text.RegularExpressions",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.Tracing",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.Immutable",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Linq",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.IO.Pipes",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.Process",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Text.Encoding.Extensions",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "Microsoft.Win32.Registry",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Runtime.Loader",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.Concurrent",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading.ThreadPool",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "Microsoft.Win32.Primitives",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.DiagnosticSource",
+          "version": "10.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "Microsoft.NET.StringTools",
+          "version": "1.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Security.Principal.Windows",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.FileVersionInfo",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Text.Encoding.CodePages",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Console",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading.Tasks.Parallel",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.TraceSource",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.Specialized",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.StackTrace",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/extensions-v222/runner/Microsoft.Build.Utilities.Core.dll",
+      "identity": "Microsoft.Build.Utilities.Core, Version=15.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "sha256": "01150DD50747F21ECB759045EDED99E05ECBCC4FE0F67FD55F9958C0DCB2B96C",
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Text.RegularExpressions",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "Microsoft.Build.Framework",
+          "version": "15.1.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "Microsoft.Win32.Registry",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.Immutable",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.NonGeneric",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.Process",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "System.Diagnostics.TraceSource",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Linq",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "Microsoft.Win32.Primitives",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Console",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/extensions-v222/runner/Microsoft.NET.StringTools.dll",
+      "identity": "Microsoft.NET.StringTools, Version=1.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "sha256": "7984346191CFAC244583BB9D042813C740DD6A7A7FD397193B65851174AD2B6C",
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.Concurrent",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Linq",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/extensions-v222/runner/System.Configuration.ConfigurationManager.dll",
+      "identity": "System.Configuration.ConfigurationManager, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "sha256": "FB79B247E71717C6F9A225EEB9E203CD7E9574C470AFFA0EFB69A34126D312DE",
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.TraceSource",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.Specialized",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ComponentModel",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Collections.NonGeneric",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.Process",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Net.WebClient",
+          "version": "10.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "System.Text.RegularExpressions",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.TextWriterTraceListener",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.EventLog",
+          "version": "10.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "System.Security.Cryptography.ProtectedData",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "token": "CC7B13FFCD2DDD51"
+        },
+        {
+          "name": "System.Net.Primitives",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Text.Encoding.Extensions",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Runtime.Serialization.Formatters",
+          "version": "8.1.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Xml.XmlSerializer",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/extensions-v222/runner/System.Diagnostics.EventLog.dll",
+      "identity": "System.Diagnostics.EventLog, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "sha256": "D8244224634B60281CFE48125B9103F83CA14FB0709EF7F08D5D3163A2CE6014",
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Diagnostics.TraceSource",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Security.Principal.Windows",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        }
+      ]
+    },
+    {
+      "path": "/workspace/scratch/extensions-v222/runner/System.Security.Cryptography.ProtectedData.dll",
+      "identity": "System.Security.Cryptography.ProtectedData, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "sha256": "76FE2CA05760CFE7848D06A07D6D1DAA9D874BBABA4408C227C8BEE429C1765F",
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "B03F5F7F11D50A3A"
+        }
+      ]
+    }
+  ]
+}

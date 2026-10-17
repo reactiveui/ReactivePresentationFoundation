@@ -1,0 +1,49 @@
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 5439cd1c..97b5cdf6 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -16,6 +16,7 @@
+     <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.1" />
+     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+     <PackageVersion Include="System.Configuration.ConfigurationManager" Version="10.0.13" />
++    <PackageVersion Include="System.Windows.Extensions" Version="[10.0.13]" />
+     <PackageVersion Include="SkiaSharp" Version="4.153.1" />
+     <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.153.1" />
+     <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.2.1.301" />
+diff --git a/src/RPF.System.Xaml/RPF.System.Xaml.csproj b/src/RPF.System.Xaml/RPF.System.Xaml.csproj
+index c44742d6..592533c9 100644
+--- a/src/RPF.System.Xaml/RPF.System.Xaml.csproj
++++ b/src/RPF.System.Xaml/RPF.System.Xaml.csproj
+@@ -5,4 +5,6 @@
+     <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
+   </PropertyGroup>
+   <Import Project="../../build/WpfAssemblyIdentity.props" />
++  <Import Project="../../build/SystemWindowsExtensions.Official.props" />
++  <Import Project="../../build/SystemWindowsExtensions.Official.targets" />
+ </Project>
+diff --git a/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs b/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs
+index 3b503c32..ae6c752f 100644
+--- a/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs
++++ b/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs
+@@ -34,6 +34,11 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
+                 ?? throw new FileNotFoundException("The portable WPF runtime dependency is missing.", $"{name}.dll");
+         }
+ 
++        if (string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase))
++        {
++            ExtensionsOwnerPolicy.Verify(applicationPath, path!, assemblyName);
++        }
++
+         return path is null ? null : LoadFromAssemblyPath(path);
+     }
+ 
+@@ -46,5 +51,8 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
+     /// <summary>Identifies dependencies that must never bind to Microsoft WPF.</summary>
+     /// <param name="name">The assembly name.</param>
+     /// <returns>Whether this is a portable runtime dependency.</returns>
+-    private static bool IsPortableRuntime(string name) => name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" || name.StartsWith("RPF.", StringComparison.Ordinal);
++    private static bool IsPortableRuntime(string name) =>
++        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" ||
++        string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase) ||
++        name.StartsWith("RPF.", StringComparison.Ordinal);
+ }

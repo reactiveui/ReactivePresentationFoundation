@@ -1,0 +1,78 @@
+{
+  "Status": "DRAFT: no actual product package, build, or consumer acceptance is represented here.",
+  "PackageId": "System.Windows.Extensions",
+  "Version": "10.0.13",
+  "Author": "Microsoft",
+  "Source": "https://api.nuget.org/v3-flatcontainer/system.windows.extensions/10.0.13/system.windows.extensions.10.0.13.nupkg",
+  "PackageSha256": "5848e2f105227e8877f9152e012bb84f8454bc4d929b608ddad4106f03aa8de6",
+  "Repository": "https://github.com/dotnet/dotnet",
+  "Commit": "4099f83977f4d29604a9aeb971fb0a7bc1d5f699",
+  "Identity": "System.Windows.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+  "RedistributionOwner": "RPF.System.Xaml; no additional package ID",
+  "LicenseExpression": "MIT",
+  "LicenseSha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+  "LicenseRetainedFrom": "validation/XamlAmbientAccessParity/records/runtime-LICENSE.TXT",
+  "LicenseSource": "https://github.com/dotnet/runtime/blob/main/LICENSE.TXT",
+  "Assets": [
+    {
+      "OriginalEntry": "runtimes/win/lib/net8.0/System.Windows.Extensions.dll",
+      "DistributedEntry": "lib/net8.0/System.Windows.Extensions.dll",
+      "Sha256": "234216d125b119d4b83c8fedf76b9b766c74fc4f185beeb0a7de1d49dc54acce"
+    },
+    {
+      "OriginalEntry": "runtimes/win/lib/net8.0/System.Windows.Extensions.xml",
+      "DistributedEntry": "lib/net8.0/System.Windows.Extensions.xml",
+      "Sha256": "b374ba201871c8fe5ef0d65aef70a53d434535f526e9d06782746eb19ae76271"
+    },
+    {
+      "OriginalEntry": "runtimes/win/lib/net9.0/System.Windows.Extensions.dll",
+      "DistributedEntry": "lib/net9.0/System.Windows.Extensions.dll",
+      "Sha256": "17afa41d3fde99f68302fca083d26f37c072892a93f885a5165c912a27c5dcce"
+    },
+    {
+      "OriginalEntry": "runtimes/win/lib/net9.0/System.Windows.Extensions.xml",
+      "DistributedEntry": "lib/net9.0/System.Windows.Extensions.xml",
+      "Sha256": "b374ba201871c8fe5ef0d65aef70a53d434535f526e9d06782746eb19ae76271"
+    },
+    {
+      "OriginalEntry": "runtimes/win/lib/net10.0/System.Windows.Extensions.dll",
+      "DistributedEntry": "lib/net10.0/System.Windows.Extensions.dll",
+      "Sha256": "54163aef0b78412550c50ffe0826e53b6f39dd3cc718d1eb9d16b73c27fd75f9"
+    },
+    {
+      "OriginalEntry": "runtimes/win/lib/net10.0/System.Windows.Extensions.xml",
+      "DistributedEntry": "lib/net10.0/System.Windows.Extensions.xml",
+      "Sha256": "b374ba201871c8fe5ef0d65aef70a53d434535f526e9d06782746eb19ae76271"
+    },
+    {
+      "OriginalEntry": "runtimes/win/lib/net10.0/System.Windows.Extensions.dll",
+      "DistributedEntry": "lib/net11.0/System.Windows.Extensions.dll",
+      "Sha256": "54163aef0b78412550c50ffe0826e53b6f39dd3cc718d1eb9d16b73c27fd75f9"
+    },
+    {
+      "OriginalEntry": "runtimes/win/lib/net10.0/System.Windows.Extensions.xml",
+      "DistributedEntry": "lib/net11.0/System.Windows.Extensions.xml",
+      "Sha256": "b374ba201871c8fe5ef0d65aef70a53d434535f526e9d06782746eb19ae76271"
+    }
+  ],
+  "UpstreamEntries": [
+    {
+      "OriginalEntry": "THIRD-PARTY-NOTICES.TXT",
+      "Sha256": "6d15e10a101c6bfff2ab4429ed061bf76c456fc4b23ad6b03e0d0f8377148a21"
+    },
+    {
+      "OriginalEntry": "PACKAGE.md",
+      "Sha256": "9c17e86dcc44bfc66f3541659d6ca72e1776124bc7063b3d848f247f8966257c"
+    },
+    {
+      "OriginalEntry": "System.Windows.Extensions.nuspec",
+      "Sha256": "b7804da4e4595b2ba9cbae5fc9ea12f3c42097f6eb3e6daf4bc8f7907463f8c4"
+    },
+    {
+      "OriginalEntry": ".signature.p7s",
+      "Sha256": "702245014d1bcf373893cfefaaf3d11e26c7355b29d6772b63daae377042487d"
+    }
+  ],
+  "Servicing": "Exact 10.0.13 pin. Updates require original-package and per-TFM hash updates, official signature/provenance verification, full metadata/forwarder inventory, public behavior replay and closure/isolation validation. No binary rewriting or Microsoft provenance claim for RPF-authored code.",
+  "Boundary": "Original Windows annotations and full managed DLL bytes are preserved. Measured Linux managed XamlAccessLevel factories/properties do not establish Microsoft support or portability for SoundPlayer, X509 dialogs, Drawing forwarders, native UI, macOS, trimming, ReadyToRun, single-file or NativeAOT."
+}

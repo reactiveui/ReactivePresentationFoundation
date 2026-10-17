@@ -2785,3 +2785,9 @@ end_of_line = crlf
 # TUnit instantiates test classes per test, so they must remain instance classes and
 # cannot be marked static — even when a partial declaration happens to hold only static
 # members (the instance [Test] methods live in sibling partial files).
+
+# This file contains only an assembly TypeForwardedTo attribute. Its metadata-only
+# reference retains the upstream Windows annotation; no member exists on which to
+# attach SuppressMessage for the scoped CA1416 pragma.
+[src/RPF.System.Xaml/XamlAccessLevel.Forwarder.cs]
+dotnet_diagnostic.SST1426.severity = none
