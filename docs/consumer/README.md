@@ -29,6 +29,7 @@ For specific dispatcher, markup, resource and event contracts:
 
 - Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), [thread lookup](../dispatcher-thread-lookup.md), [Run](../dispatcher-run.md), [queued shutdown](../dispatcher-begin-invoke-shutdown.md), and [queue and execution hooks](../dispatcher-hooks.md).
 - Input values: [input enum contracts](../input-enum-contracts.md).
+- Media values: [media enum contracts](../media-enum-contracts.md).
 - XAML foundations: [schema contexts and language catalog](../xaml-schema-context.md), [XamlType reflection and converters](../xaml-type.md), [XamlMember and directives](../xaml-members-directives.md), [invocation](../xaml-invocation.md), [type names and definitions](../xaml-type-names-definitions.md), [reader and loader](../xaml-reader-loader.md), [attachable member identifiers](../attachable-member-identifier.md), [attached-property services](../attached-property-services.md), [node types](../xaml-node-type.md), [node streams and buffers](../xaml-node-pipeline.md), [background XAML readers](../xaml-background-reader.md), and [object event arguments](../xaml-object-event-args.md). The combined
   [schema foundation validation record](../../validation/XamlSchemaFoundationParity/README.md)
   explains the cohort scope and evidence.

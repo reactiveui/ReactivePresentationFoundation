@@ -1,0 +1,6 @@
+{
+  "engine": "InputEnumContractsParity/Program.cs",
+  "inheritedSha256": "5b55f17a048554f65b19b35f56bdc7a9c81190c52d17f4b6677937ac6ca802ca",
+  "inheritedComparator": "Validate, Compare, RewriteOwner, Normalize, Diff and raw metadata extraction retained; profile/format/path/inventory pins rebound; attribute mutation targets rebound to scoped Flags enum index 13; missing-field guard rebound to first scoped type.",
+  "noOldFilesModified": true
+}
