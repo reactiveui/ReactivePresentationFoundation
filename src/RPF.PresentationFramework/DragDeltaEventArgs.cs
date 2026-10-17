@@ -5,24 +5,42 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Controls.Primitives;
 
+#nullable disable annotations
+
 /// <summary>Describes a DragDelta drag notification.</summary>
 public class DragDeltaEventArgs : RoutedEventArgs
 {
+    /// <summary>The horizontal change during the drag.</summary>
+    private readonly double _horizontalChange;
+
+    /// <summary>The vertical change during the drag.</summary>
+    private readonly double _verticalChange;
+
     /// <summary>Initializes a new instance of the <see cref="DragDeltaEventArgs"/> class.</summary>
     /// <param name="horizontalChange">The horizontalChange value.</param>
     /// <param name="verticalChange">The verticalChange value.</param>
+    [SuppressMessage("Style", "SST2241", Justification = "Preserves the canonical constructor and explicit payload getter metadata.")]
     public DragDeltaEventArgs(double horizontalChange, double verticalChange)
         : base(Thumb.DragDeltaEvent)
     {
-        HorizontalChange = horizontalChange;
-        VerticalChange = verticalChange;
+        _horizontalChange = horizontalChange;
+        _verticalChange = verticalChange;
     }
 
     /// <summary>Gets the horizontalChange value.</summary>
-    public double HorizontalChange { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "Explicit getters preserve canonical metadata without compiler-generated accessor attributes.")]
+    public double HorizontalChange => _horizontalChange;
 
     /// <summary>Gets the verticalChange value.</summary>
-    public double VerticalChange { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "Explicit getters preserve canonical metadata without compiler-generated accessor attributes.")]
+    public double VerticalChange => _verticalChange;
+
+    /// <inheritdoc/>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
+    {
+        DragDeltaEventHandler handler = (DragDeltaEventHandler)genericHandler;
+        handler(genericTarget, this);
+    }
 }
 
 /// <summary>Handles a drag notification.</summary>

@@ -5,24 +5,42 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Controls.Primitives;
 
+#nullable disable annotations
+
 /// <summary>Describes a DragStarted drag notification.</summary>
 public class DragStartedEventArgs : RoutedEventArgs
 {
+    /// <summary>The horizontal offset at the start of the drag.</summary>
+    private readonly double _horizontalOffset;
+
+    /// <summary>The vertical offset at the start of the drag.</summary>
+    private readonly double _verticalOffset;
+
     /// <summary>Initializes a new instance of the <see cref="DragStartedEventArgs"/> class.</summary>
     /// <param name="horizontalOffset">The horizontalOffset value.</param>
     /// <param name="verticalOffset">The verticalOffset value.</param>
+    [SuppressMessage("Style", "SST2241", Justification = "Preserves the canonical constructor and explicit payload getter metadata.")]
     public DragStartedEventArgs(double horizontalOffset, double verticalOffset)
         : base(Thumb.DragStartedEvent)
     {
-        HorizontalOffset = horizontalOffset;
-        VerticalOffset = verticalOffset;
+        _horizontalOffset = horizontalOffset;
+        _verticalOffset = verticalOffset;
     }
 
     /// <summary>Gets the horizontalOffset value.</summary>
-    public double HorizontalOffset { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "Explicit getters preserve canonical metadata without compiler-generated accessor attributes.")]
+    public double HorizontalOffset => _horizontalOffset;
 
     /// <summary>Gets the verticalOffset value.</summary>
-    public double VerticalOffset { get; }
+    [SuppressMessage("Style", "SST1420", Justification = "Explicit getters preserve canonical metadata without compiler-generated accessor attributes.")]
+    public double VerticalOffset => _verticalOffset;
+
+    /// <inheritdoc/>
+    protected override void InvokeEventHandler(Delegate genericHandler, object genericTarget)
+    {
+        DragStartedEventHandler handler = (DragStartedEventHandler)genericHandler;
+        handler(genericTarget, this);
+    }
 }
 
 /// <summary>Handles a drag notification.</summary>
