@@ -134,13 +134,14 @@ namespace RPF.Tools
             string[] expected =
             [
                 "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
+                "RPF.Ribbon",
                 "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
                 "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
             ];
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly nineteen first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly twenty first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -366,7 +367,8 @@ namespace RPF.Tools
             }
 
             var managed = path.StartsWith("lib/", StringComparison.Ordinal) || path.StartsWith("tools/", StringComparison.Ordinal);
-            return managed && (name.StartsWith("RPF.", StringComparison.Ordinal) || name is "WindowsBase.dll" or "PresentationCore.dll" or "PresentationFramework.dll" or "System.Xaml.dll");
+            return managed && (name.StartsWith("RPF.", StringComparison.Ordinal) ||
+                name is "WindowsBase.dll" or "PresentationCore.dll" or "PresentationFramework.dll" or "System.Xaml.dll" or "System.Windows.Controls.Ribbon.dll");
         }
 
         /// <summary>Checks the explicit first-party Windows native library list.</summary>

@@ -23,6 +23,7 @@ public sealed class ReleaseTests
     private static readonly string[] PackageIds =
     [
         "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
+        "RPF.Ribbon",
         "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
         "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
     ];
@@ -111,7 +112,7 @@ public sealed class ReleaseTests
     /// <param name="expected">The expected refusal text.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("missing", "exactly nineteen")]
+    [Arguments("missing", "exactly twenty")]
     [Arguments(VersionCommand, "identity or version")]
     [Arguments("duplicate", "identity or version")]
     public async Task InvalidPackageSetsFailBeforeCredentials(string kind, string expected)

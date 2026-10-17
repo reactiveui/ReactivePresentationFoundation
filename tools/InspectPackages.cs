@@ -5,6 +5,7 @@
 using System.IO.Compression;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.Security.Cryptography;
 using System.Xml.Linq;
 
 namespace RPF.Tools;
@@ -53,6 +54,7 @@ internal static class InspectPackages
         [
             with(comparer: StringComparer.Ordinal),
             "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
+            "RPF.Ribbon",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", NativePackageInspector.NativePackageId,
             "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", SdkPackageId,
@@ -292,6 +294,7 @@ internal static class InspectPackages
 
         /// <summary>Checks that managed DLL payloads have approved assembly identities.</summary>
         /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="packageId">Package ID owning the managed payloads.</param>
         private static void ValidateManagedAssemblies(ZipArchive archive, string packageId)
         {
             foreach (var entry in archive.Entries)
@@ -508,6 +511,7 @@ internal static class InspectPackages
     {
         /// <summary>Rejects DLLs whose assembly identity is outside the supported first-party set.</summary>
         /// <param name="entry">Managed DLL archive entry to inspect.</param>
+        /// <param name="packageId">Package ID owning the managed DLL.</param>
         internal static void Validate(ZipArchiveEntry entry, string packageId)
         {
             using var stream = entry.Open();
@@ -517,7 +521,13 @@ internal static class InspectPackages
             using var pe = new PEReader(copy);
             var metadata = pe.GetMetadataReader();
             var assembly = metadata.GetString(metadata.GetAssemblyDefinition().Name);
-            if (assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml")
+            if (packageId == "RPF.Ribbon")
+            {
+                ValidateRibbon(entry, metadata, assembly);
+                return;
+            }
+
+            if (IsSupportedAssemblyName(assembly))
             {
                 return;
             }
@@ -532,16 +542,41 @@ internal static class InspectPackages
                     "net10.0" or "net11.0" => "54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9",
                     _ => throw new InvalidDataException($"Unreviewed Extensions framework {framework}."),
                 };
-                var hash = Convert.ToHexString(global::System.Security.Cryptography.SHA256.HashData(copy.ToArray()));
-                if (entry.FullName != $"lib/{framework}/System.Windows.Extensions.dll" || hash != expected)
+                var hash = SHA256.HashData(copy.ToArray());
+                if (entry.FullName != $"lib/{framework}/System.Windows.Extensions.dll" || !CryptographicOperations.FixedTimeEquals(hash, Convert.FromHexString(expected)))
                 {
-                    throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {hash}.");
+                    throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {Convert.ToHexString(hash)}.");
                 }
 
                 return;
             }
 
             throw new InvalidDataException($"Unexpected managed payload {assembly}.");
+        }
+
+        /// <summary>Identifies the supported first-party assembly names.</summary>
+        /// <param name="assembly">Assembly name declared by the DLL.</param>
+        /// <returns>Whether the assembly belongs to the supported first-party set.</returns>
+        private static bool IsSupportedAssemblyName(string assembly) =>
+            assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml";
+
+        /// <summary>Requires the canonical Ribbon assembly identity and payload path.</summary>
+        /// <param name="entry">Ribbon DLL archive entry to inspect.</param>
+        /// <param name="metadata">Managed metadata read from the DLL.</param>
+        /// <param name="assembly">Assembly name declared by the DLL.</param>
+        private static void ValidateRibbon(ZipArchiveEntry entry, MetadataReader metadata, string assembly)
+        {
+            var definition = metadata.GetAssemblyDefinition();
+            var framework = entry.FullName.Split('/')[1];
+            if (assembly == "System.Windows.Controls.Ribbon" && definition.Version == new Version(10, 0, 0, 0) &&
+                metadata.GetString(definition.Culture).Length == 0 &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == "00000000000000000400000000000000" &&
+                entry.FullName == $"lib/{framework}/System.Windows.Controls.Ribbon.dll")
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unexpected Ribbon assembly identity or payload path: {entry.FullName}.");
         }
     }
 

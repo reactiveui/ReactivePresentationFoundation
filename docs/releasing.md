@@ -28,7 +28,7 @@ managed runtime, using an isolated virtual display and the XTest runtime library
 
 Packing requires all twelve core/window libraries and all six adapters, validates
 source fingerprints, binary hashes and architecture, and copies verified inputs
-into an isolated package snapshot. It produces eighteen NuGet packages with managed
+into an isolated package snapshot. It produces twenty NuGet packages with managed
 .NET 8–11 runtime assets and compiler tooling for .NET 10/11. All six hosts build,
 publish and run the TUnit and unchanged-source sample fixtures against that exact
 package set. Signing waits for every gate to finish successfully. This workflow
@@ -66,7 +66,7 @@ The copied `setup-ssign` action installs checksum-verified, pinned ssign and jsi
 downloads. `tools/Release.cs` creates a private temporary Linux runtime directory,
 signs first-party PE payloads and packages sequentially using the Certum remote
 session and an RFC3161 timestamp, verifies every package against the configured
-certificate, and removes the session cache even on failure. The eighteen identities and their planned
+certificate, and removes the session cache even on failure. The twenty identities and their planned
 version are checked before signing, publication, and release creation.
 
 When enabled, publication downloads the immutable `signed-nuget` artifact and verifies the full
@@ -94,7 +94,7 @@ After the package verification/signing gates, the workflow builds the VS Code an
 Rider plugins from the same pinned source SHA at the planned release version.
 The [plugin release helper](../tools/PluginRelease.cs) validates their package
 identities, version metadata, bundled host and canonical branding before signing.
-The compiler is bundled tooling, not a nineteenth NuGet release identity.
+The compiler is bundled tooling and has no separate NuGet release identity. The twenty-package set includes the optional `RPF.Ribbon` value/converter/enum package; this does not establish Ribbon UI support.
 
 The plugin job uses the existing Certum secret names and PKCS11 module supplied
 by `setup-ssign`. It publishes a separate `signed-plugins` artifact:

@@ -1,0 +1,86 @@
+diff --git a/tests/RPF.Sdk.Tests/ReleaseTests.cs b/tests/RPF.Sdk.Tests/ReleaseTests.cs
+index 83fdf9e4..a1bbec9d 100644
+--- a/tests/RPF.Sdk.Tests/ReleaseTests.cs
++++ b/tests/RPF.Sdk.Tests/ReleaseTests.cs
+@@ -25,0 +26 @@ public sealed class ReleaseTests
++        "RPF.Ribbon",
+@@ -114 +115 @@ public sealed class ReleaseTests
+-    [Arguments("missing", "exactly nineteen")]
++    [Arguments("missing", "exactly twenty")]
+diff --git a/tools/Build.cs b/tools/Build.cs
+index 12fb2155..8379b9ce 100644
+--- a/tools/Build.cs
++++ b/tools/Build.cs
+@@ -600 +600 @@ namespace RPF.Tools
+-                "RPF.PresentationFramework",
++                "RPF.PresentationFramework", "RPF.Ribbon",
+@@ -616 +615,0 @@ namespace RPF.Tools
+-
+diff --git a/tools/InspectPackages.cs b/tools/InspectPackages.cs
+index 2e546957..298c13d8 100644
+--- a/tools/InspectPackages.cs
++++ b/tools/InspectPackages.cs
+@@ -7,0 +8 @@ using System.Reflection.PortableExecutable;
++using System.Security.Cryptography;
+@@ -55,0 +57 @@ internal static class InspectPackages
++            "RPF.Ribbon",
+@@ -294,0 +297 @@ internal static class InspectPackages
++        /// <param name="packageId">Package ID owning the managed payloads.</param>
+@@ -510,0 +514 @@ internal static class InspectPackages
++        /// <param name="packageId">Package ID owning the managed DLL.</param>
+@@ -520 +524,7 @@ internal static class InspectPackages
+-            if (assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml")
++            if (packageId == "RPF.Ribbon")
++            {
++                ValidateRibbon(entry, metadata, assembly);
++                return;
++            }
++
++            if (IsSupportedAssemblyName(assembly))
+@@ -535,2 +545,2 @@ internal static class InspectPackages
+-                var hash = Convert.ToHexString(global::System.Security.Cryptography.SHA256.HashData(copy.ToArray()));
+-                if (entry.FullName != $"lib/{framework}/System.Windows.Extensions.dll" || hash != expected)
++                var hash = SHA256.HashData(copy.ToArray());
++                if (entry.FullName != $"lib/{framework}/System.Windows.Extensions.dll" || !CryptographicOperations.FixedTimeEquals(hash, Convert.FromHexString(expected)))
+@@ -538 +548 @@ internal static class InspectPackages
+-                    throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {hash}.");
++                    throw new InvalidDataException($"Unapproved genuine Extensions payload {entry.FullName}: {Convert.ToHexString(hash)}.");
+@@ -545,0 +556,25 @@ internal static class InspectPackages
++
++        /// <summary>Identifies the supported first-party assembly names.</summary>
++        /// <param name="assembly">Assembly name declared by the DLL.</param>
++        /// <returns>Whether the assembly belongs to the supported first-party set.</returns>
++        private static bool IsSupportedAssemblyName(string assembly) =>
++            assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml";
++
++        /// <summary>Requires the canonical Ribbon assembly identity and payload path.</summary>
++        /// <param name="entry">Ribbon DLL archive entry to inspect.</param>
++        /// <param name="metadata">Managed metadata read from the DLL.</param>
++        /// <param name="assembly">Assembly name declared by the DLL.</param>
++        private static void ValidateRibbon(ZipArchiveEntry entry, MetadataReader metadata, string assembly)
++        {
++            var definition = metadata.GetAssemblyDefinition();
++            var framework = entry.FullName.Split('/')[1];
++            if (assembly == "System.Windows.Controls.Ribbon" && definition.Version == new Version(10, 0, 0, 0) &&
++                metadata.GetString(definition.Culture).Length == 0 &&
++                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == "00000000000000000400000000000000" &&
++                entry.FullName == $"lib/{framework}/System.Windows.Controls.Ribbon.dll")
++            {
++                return;
++            }
++
++            throw new InvalidDataException($"Unexpected Ribbon assembly identity or payload path: {entry.FullName}.");
++        }
+diff --git a/tools/Release.cs b/tools/Release.cs
+index 3f8ccd7a..d072a7bd 100644
+--- a/tools/Release.cs
++++ b/tools/Release.cs
+@@ -136,0 +137 @@ namespace RPF.Tools
++                "RPF.Ribbon",
+@@ -143 +144 @@ namespace RPF.Tools
+-                throw new InvalidDataException("Release requires exactly nineteen first-party NuGet packages.");
++                throw new InvalidDataException("Release requires exactly twenty first-party NuGet packages.");
+@@ -369 +370,2 @@ namespace RPF.Tools
+-            return managed && (name.StartsWith("RPF.", StringComparison.Ordinal) || name is "WindowsBase.dll" or "PresentationCore.dll" or "PresentationFramework.dll" or "System.Xaml.dll");
++            return managed && (name.StartsWith("RPF.", StringComparison.Ordinal) ||
++                name is "WindowsBase.dll" or "PresentationCore.dll" or "PresentationFramework.dll" or "System.Xaml.dll" or "System.Windows.Controls.Ribbon.dll");

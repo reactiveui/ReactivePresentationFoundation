@@ -597,7 +597,7 @@ namespace RPF.Tools
                 "RPF.Reactive",
                 "RPF.WindowsBase",
                 "RPF.PresentationCore",
-                "RPF.PresentationFramework",
+                "RPF.PresentationFramework", "RPF.Ribbon",
                 "RPF.WindowsBase.Facade",
                 "RPF.System.Xaml",
                 "RPF.Baml",
@@ -613,7 +613,6 @@ namespace RPF.Tools
                 "RPF.Browser.Servo",
                 "RPF.Sdk"
             }
-
             )
             {
                 await Run(DotNet, ["pack", $"src/{name}/{name}.csproj", "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers,
