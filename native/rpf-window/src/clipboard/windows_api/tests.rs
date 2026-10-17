@@ -385,8 +385,12 @@ fn open_diagnostic_distinguishes_caller_opener_content_owner_and_session() {
     let owner = RefCell::new(None);
     let mut api = WindowsClipboard::new(&owner, API);
     api.owner().unwrap();
-    assert_eq!(api.open_failure_diagnostic(), "caller_process=242, caller_thread=142, caller_session=Ok(3), caller={hwnd=0x2a,thread=142,process=242,lookup_win32=None}, sampled_opener={hwnd=0x2b,thread=143,process=243,lookup_win32=None}, sampled_content_owner={hwnd=0x2c,thread=144,process=244,lookup_win32=None}, open_attempts=11, requested_wait_ms=100");
-    STATE.with(|state| assert_eq!(state.borrow().events, ["create", "open_window", "window_identity", "clipboard_owner", "window_identity", "window_identity", "process_id", "thread_id", "session_id"]));
+    STATE.with(|state| state.borrow_mut().busy = 1);
+    assert_eq!(api.open(), Err(5));
+    // Changing the opener after the failure must not change the recorded identity.
+    STATE.with(|state| state.borrow_mut().sampled_opener = 99);
+    assert_eq!(api.open_failure_diagnostic(), "caller_process=242, caller_thread=142, caller_session=Ok(3), caller={hwnd=0x2a,thread=142,process=242,lookup_win32=None}, failed_openers=[win32=5,opener={hwnd=0x2b,thread=143,process=243,lookup_win32=None}], sampled_content_owner={hwnd=0x2c,thread=144,process=244,lookup_win32=None}, open_attempts=11, requested_wait_ms=100");
+    STATE.with(|state| assert_eq!(state.borrow().events, ["create", "open", "error", "open_window", "window_identity", "clipboard_owner", "window_identity", "window_identity", "process_id", "thread_id", "session_id"]));
 }
 
 #[test]
@@ -400,8 +404,10 @@ fn open_diagnostic_preserves_unknown_and_failed_observations_without_inventing_o
     let owner = RefCell::new(None);
     let mut api = WindowsClipboard::new(&owner, API);
     api.owner().unwrap();
-    assert_eq!(api.open_failure_diagnostic(), "caller_process=242, caller_thread=142, caller_session=Err(87), caller={hwnd=0x2a,thread=0,process=0,lookup_win32=Some(1400)}, sampled_opener={hwnd=0x0,identity=unavailable}, sampled_content_owner={hwnd=0x0,identity=unavailable}, open_attempts=11, requested_wait_ms=100");
-    STATE.with(|state| assert_eq!(state.borrow().events, ["create", "open_window", "clipboard_owner", "window_identity", "error", "process_id", "thread_id", "session_id", "error"]));
+    STATE.with(|state| state.borrow_mut().busy = 1);
+    assert_eq!(api.open(), Err(5));
+    assert_eq!(api.open_failure_diagnostic(), "caller_process=242, caller_thread=142, caller_session=Err(87), caller={hwnd=0x2a,thread=0,process=0,lookup_win32=Some(1400)}, failed_openers=[win32=5,opener={hwnd=0x0,identity=unavailable}], sampled_content_owner={hwnd=0x0,identity=unavailable}, open_attempts=11, requested_wait_ms=100");
+    STATE.with(|state| assert_eq!(state.borrow().events, ["create", "open", "error", "open_window", "clipboard_owner", "window_identity", "error", "process_id", "thread_id", "session_id", "error"]));
 }
 
 #[test]
@@ -420,7 +426,7 @@ fn exhausted_open_reports_once_preserves_error_and_does_not_mutate_clipboard() {
         let state = state.borrow();
         assert_eq!(state.events.iter().filter(|event| **event == "open").count(), 11);
         assert_eq!(state.events.iter().filter(|event| **event == "sleep").count(), 10);
-        assert_eq!(state.events.iter().filter(|event| **event == "open_window").count(), 1);
+        assert_eq!(state.events.iter().filter(|event| **event == "open_window").count(), 11);
         assert_eq!(state.events.iter().filter(|event| **event == "session_id").count(), 1);
         assert!(!state.events.iter().any(|event| ["empty", "allocate", "close", "impersonate"].contains(event)));
         assert!(state.transferred.is_empty());
@@ -436,4 +442,57 @@ fn successful_or_non_open_failure_does_not_sample_open_diagnostics() {
         assert_eq!(publish(API, &owner, &records()).is_err(), failure.is_some());
         STATE.with(|state| assert!(!state.borrow().events.iter().any(|event| ["open_window", "clipboard_owner", "window_identity", "process_id", "thread_id", "session_id"].contains(event))));
     }
+}
+
+#[test]
+fn failed_opener_history_is_ordered_bounded_and_preserves_original_errors() {
+    reset(Some("open"));
+    let owner = RefCell::new(None);
+    let mut api = WindowsClipboard::new(&owner, API);
+    api.owner().unwrap();
+    for attempt in 0..windows_transaction::OPEN_RETRIES + 2 {
+        STATE.with(|state| {
+            let mut state = state.borrow_mut();
+            state.sampled_opener = 43 + attempt;
+            state.missing_identity = attempt == 1;
+        });
+        assert_eq!(api.open(), Err(123));
+        // Identity lookup errors cannot replace the failed OpenClipboard error.
+        if attempt == 1 {
+            assert_eq!(api.failed_openers[1], "win32=123,opener={hwnd=0x2c,thread=0,process=0,lookup_win32=Some(1400)}");
+        }
+    }
+    assert_eq!(api.failed_openers.len(), windows_transaction::OPEN_RETRIES + 1);
+    assert_eq!(api.failed_openers[0], "win32=123,opener={hwnd=0x2b,thread=143,process=243,lookup_win32=None}");
+    assert_eq!(api.failed_openers[10], "win32=123,opener={hwnd=0x35,thread=153,process=253,lookup_win32=None}");
+    STATE.with(|state| {
+        let state = state.borrow();
+        assert_eq!(state.events.iter().filter(|event| **event == "open_window").count(), 12);
+        assert!(!state.events.contains(&"clipboard_owner"));
+        assert!(!state.events.contains(&"session_id"));
+        let mut events = state.events[1..].iter().copied();
+        for attempt in 0..12 {
+            assert_eq!(events.next(), Some("open"));
+            assert_eq!(events.next(), Some("error"));
+            assert_eq!(events.next(), Some("open_window"));
+            assert_eq!(events.next(), Some("window_identity"));
+            if attempt == 1 { assert_eq!(events.next(), Some("error")); }
+        }
+        assert_eq!(events.next(), None);
+    });
+}
+
+#[test]
+fn transient_open_failure_samples_before_sleep_without_exhaustion_diagnostics() {
+    reset(None);
+    STATE.with(|state| state.borrow_mut().busy = 1);
+    let owner = RefCell::new(None);
+    assert_eq!(publish(API, &owner, &[]), Ok(()));
+    STATE.with(|state| {
+        let state = state.borrow();
+        assert_eq!(&state.events[..6], ["create", "open", "error", "open_window", "sleep", "open"]);
+        assert!(!state.events.contains(&"clipboard_owner"));
+        assert!(!state.events.contains(&"session_id"));
+        assert_eq!(state.events.iter().filter(|event| **event == "open_window").count(), 1);
+    });
 }

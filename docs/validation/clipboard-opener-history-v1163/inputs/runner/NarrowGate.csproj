@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><Compile Include="NarrowGate.cs" /></ItemGroup></Project>

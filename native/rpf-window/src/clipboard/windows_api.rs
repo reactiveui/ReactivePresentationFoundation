@@ -55,11 +55,12 @@ pub(super) struct WindowsClipboard<'a> {
     owners: &'a RefCell<Option<Owner>>,
     api: WinApi,
     window: Handle,
+    failed_openers: Vec<String>,
 }
 
 impl<'a> WindowsClipboard<'a> {
     pub fn new(owners: &'a RefCell<Option<Owner>>, api: WinApi) -> Self {
-        Self { owners, api, window: std::ptr::null_mut() }
+        Self { owners, api, window: std::ptr::null_mut(), failed_openers: Vec::new() }
     }
 
     fn result(&self, value: i32) -> Result<(), u32> {
@@ -75,17 +76,19 @@ impl<'a> WindowsClipboard<'a> {
     }
 
     fn open_failure_diagnostic(&self) -> String {
-        // These are sequential, racy observations after the final failed open.
+        // Content owner and caller are sampled only after exhaustion. Opener identities
+        // were captured immediately after each failed open, before the retry wait.
+        // All observations are racy and do not establish the cause of an open failure.
         // A NULL opener is inconclusive: OpenClipboard(NULL) has no window to report.
         // Clipboard content ownership is distinct from holding the clipboard open.
-        let opener = self.window_identity(unsafe { (self.api.open_window)() });
         let content_owner = self.window_identity(unsafe { (self.api.clipboard_owner)() });
         let caller = self.window_identity(self.window);
         let process = unsafe { (self.api.current_process_id)() };
         let thread = unsafe { (self.api.current_thread_id)() };
         let mut session = 0;
         let session = self.result(unsafe { (self.api.process_session_id)(process, &mut session) }).map(|()| session);
-        format!("caller_process={process}, caller_thread={thread}, caller_session={session:?}, caller={caller}, sampled_opener={opener}, sampled_content_owner={content_owner}, open_attempts={}, requested_wait_ms={}",
+        format!("caller_process={process}, caller_thread={thread}, caller_session={session:?}, caller={caller}, failed_openers=[{}], sampled_content_owner={content_owner}, open_attempts={}, requested_wait_ms={}",
+            self.failed_openers.join("; "),
             windows_transaction::OPEN_RETRIES + 1, windows_transaction::OPEN_RETRIES as u64 * windows_transaction::RETRY_DELAY_MS)
     }
 }
@@ -123,7 +126,17 @@ impl ClipboardApi for WindowsClipboard<'_> {
         Ok(())
     }
 
-    fn open(&mut self) -> Result<(), u32> { self.result(unsafe { (self.api.open)(self.window) }) }
+    fn open(&mut self) -> Result<(), u32> {
+        let result = self.result(unsafe { (self.api.open)(self.window) });
+        if let Err(error) = result {
+            // Save OpenClipboard's error before any diagnostic syscall can replace it.
+            let opener = self.window_identity(unsafe { (self.api.open_window)() });
+            if self.failed_openers.len() <= windows_transaction::OPEN_RETRIES {
+                self.failed_openers.push(format!("win32={error},opener={opener}"));
+            }
+        }
+        result
+    }
     fn wait(&mut self, milliseconds: u64) { unsafe { (self.api.sleep)(milliseconds as u32); } }
     fn empty(&mut self) -> Result<(), u32> { self.result(unsafe { (self.api.empty)() }) }
 

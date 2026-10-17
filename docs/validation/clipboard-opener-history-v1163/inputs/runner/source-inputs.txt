@@ -1,0 +1,8 @@
+native/rpf-window/src/clipboard.rs
+native/rpf-window/src/clipboard/windows_transaction.rs
+native/rpf-window/src/clipboard/windows_api.rs
+native/rpf-window/src/clipboard/windows_packet.rs
+native/rpf-window/src/clipboard/windows_sys.rs
+native/rpf-window/src/clipboard/windows_api/tests.rs
+native/rpf-window/Cargo.toml
+native/rpf-window/Cargo.lock

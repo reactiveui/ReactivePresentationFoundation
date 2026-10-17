@@ -1,5 +1,11 @@
 # Runtime build report follow-up
 
+## Current Windows clipboard diagnostic follow-up — 2026-10-17
+
+The [latest frozen report and opener-history dossier](validation/clipboard-opener-history-v1163/README.md) retain publication `25bb8809b150c464ebedf595c509641eb9dc2b88`, testing `cbc57dd30d25160787386a8fefc1f29821768635`. Both hosts built and packed 21 fresh `.584` packages with zero warnings/errors. Linux passed with 55 report lines. Windows `RichTextBox.Copy()` still failed at Open / Win32 5 / native STATUS -6 and exited normally with code 1 in 5.59 seconds. STATUS -6 is an operation result. The content-owner sample does not identify the opener or establish that AnyDesk caused the failure.
+
+The subsequent Rust change records an ordered history of actual opener samples for every failed Open attempt, bounded at 11, preserving the original error before diagnostic queries. Retry timing remains 11 attempts and 100 ms requested wait. Root's exact-module Rust 1.99/LLVM 23 harness passed 27 tests: 178/178 pre-test module lines and 44/44 branches, including 40/40 changed diagnostic lines and 12/12 branches. Canonical Cargo/full clipboard TLS and forwarding coverage, and native Windows replay, remain unverified. The Windows incident remains OPEN / runtime acceptance HOLD; historical V738 receipts are unchanged.
+
 ## Windows clipboard repair follow-up — 2026-10-17
 
 The 06:32 UTC dashboard publication (`eedc44fc4206c5a09c59795917650bdb17a603e5`) reports the 17 CodeAnalysis qualifications resolved; the five earlier external Servo engine failures remain open. The historical sections below retain their original source-bound observations.
