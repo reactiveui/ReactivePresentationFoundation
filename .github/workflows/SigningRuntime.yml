@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   ssign-runtime:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -54,7 +54,7 @@ jobs:
         run: dotnet run tools/PluginRelease.cs -- self-test artifacts/plugin-signing-fixture 0.1.0
 
   signing-runtime:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     container:
       image: ghcr.io/reactiveui/certum-signer:latest
