@@ -17,6 +17,7 @@ This cleanup changes no product source or behavior and does not rerun historical
 ## Durable records
 
 - Complete immutable [before inventory](records/before.json.gz) and [after inventory](records/after.json.gz), compressed with gzip timestamp zero. Their uncompressed SHA-256 values are recorded below.
+- [Final completion receipt](records/receipt.json), the readable machine receipt recording the completed deletion and its final counts and hashes.
 - [Deletion-start marker](records/deletion-started.json), consumer review, and build/freeze/verification/deletion logs.
 - [Bundle SHA-256 manifest](records.sha256), covering this README and each retained record.
 
