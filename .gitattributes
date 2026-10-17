@@ -52,3 +52,7 @@ validation/TextBufferParityV341/Guidance/** -text -whitespace
 validation/TextBufferMetadataV340/records/*.txt -text -whitespace
 docs/validation/text-buffer-contracts-2026-10-17/inputs/guidance/** -text -whitespace
 validation/TextBufferMetadataV340/records/*.json -text -whitespace
+
+# Preserve original Manipulations guidance and strict-helper authority snapshots.
+validation/ManipulationsCohortV371/Guidance/** -text -whitespace
+validation/ManipulatorMetadataV375/records/** -text -whitespace

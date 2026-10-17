@@ -1,0 +1,76 @@
+{
+  "origin": "genuine",
+  "method": "Run",
+  "actor": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/manipulator-v376-genuine-001/frozen-runtime/System.Windows.Input.Manipulations.dll",
+    "bytes": 141136,
+    "sha256": "f5382c746f519157a90306b0dac265bf6c00179c4f3117ff9b76c35556c574e7",
+    "managed": true,
+    "name": "System.Windows.Input.Manipulations",
+    "version": "10.0.0.0",
+    "publicKey": "00000000000000000400000000000000",
+    "mvid": "6d15e6db-4e7b-4013-9317-6d3f569d8802",
+    "referenceAssembly": false,
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "System.Runtime.InteropServices",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b03f5f7f11d50a3a"
+      }
+    ]
+  },
+  "caller": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/manipulator-v376-genuine-001/frozen-caller/ManipulatorReferenceCaller.dll",
+    "bytes": 38400,
+    "sha256": "013ba37f2cb073a65d6fcec8412e1060f903e8d99e3144b931d4dbbad2e5d617",
+    "managed": true,
+    "name": "ManipulatorReferenceCaller",
+    "version": "1.0.0.0",
+    "publicKey": "",
+    "mvid": "be8befd1-7333-48f7-adaa-6290123decb2",
+    "referenceAssembly": false,
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b77a5c561934e089"
+      },
+      {
+        "name": "System.Linq",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "System.Text.Json",
+        "version": "10.0.0.0",
+        "publicKeyOrToken": "cc7b13ffcd2ddd51"
+      }
+    ]
+  },
+  "availabilityEstablished": true
+}
