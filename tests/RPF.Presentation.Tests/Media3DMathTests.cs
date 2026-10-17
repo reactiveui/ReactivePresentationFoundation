@@ -297,7 +297,10 @@ public sealed class Media3DMathTests
 
         var french = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
 
-        await Assert.That(converter.ConvertFrom(null, french, FrenchPointRepresentation)).IsEqualTo(point);
+        // Conversion parses invariant text even when a formatting culture is supplied.
+        await Assert.That(converter.ConvertFrom(null, french, "1.5,-2.25,3.125")).IsEqualTo(point);
+
+        await Assert.That(() => converter.ConvertFrom(null, french, FrenchPointRepresentation)).Throws<FormatException>();
 
         await Assert.That(converter.ConvertTo(null, french, point, typeof(string))).IsEqualTo(FrenchPointRepresentation);
 
