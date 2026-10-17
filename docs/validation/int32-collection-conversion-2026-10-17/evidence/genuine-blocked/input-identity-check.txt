@@ -1,0 +1,6 @@
+validation/ApiBaselineV134/capture/references/PresentationCore.dll: OK
+validation/ApiBaselineV134/capture/references/WindowsBase.dll: OK
+validation/ApiBaselineV134/capture/references/System.Xaml.dll: OK
+artifacts/resource-reference-exception/oracle/PresentationCore.dll: OK
+artifacts/resource-reference-exception/oracle/WindowsBase.dll: OK
+artifacts/resource-reference-exception/oracle/System.Xaml.dll: OK

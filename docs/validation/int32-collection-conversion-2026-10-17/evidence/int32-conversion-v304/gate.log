@@ -1,0 +1,3 @@
+/workspace/ReactivePresentationFoundation/validation/Int32CollectionConversionActualV294/Coverage/Gate.cs(90,25): error SYSLIB1045: Use 'GeneratedRegexAttribute' to generate the regular expression implementation at compile-time. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1045)
+
+The build failed. Fix the build errors and run again.

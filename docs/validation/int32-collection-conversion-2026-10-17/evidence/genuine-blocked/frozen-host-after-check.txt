@@ -1,0 +1,4 @@
+/workspace/scratch/int32-collection-conversion-v292-genuine/frozen-host/CallerHost.deps.json: OK
+/workspace/scratch/int32-collection-conversion-v292-genuine/frozen-host/CallerHost.dll: OK
+/workspace/scratch/int32-collection-conversion-v292-genuine/frozen-host/CallerHost.pdb: OK
+/workspace/scratch/int32-collection-conversion-v292-genuine/frozen-host/CallerHost.runtimeconfig.json: OK

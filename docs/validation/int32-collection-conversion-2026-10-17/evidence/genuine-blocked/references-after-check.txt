@@ -1,0 +1,3 @@
+/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/references/PresentationCore.dll: OK
+/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/references/WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/references/System.Xaml.dll: OK

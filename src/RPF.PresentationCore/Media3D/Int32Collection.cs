@@ -4,6 +4,8 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides an owned, freezable collection of int values.</summary>
+[System.ComponentModel.TypeConverterAttribute(typeof(Int32CollectionConverter))]
+[System.Windows.Markup.ValueSerializerAttribute(typeof(System.Windows.Media.Converters.Int32CollectionValueSerializer))]
 public sealed class Int32Collection : Freezable, IList<int>, System.Collections.IList, IFormattable
 {
     /// <summary>Stores the number of components in a parsed value.</summary>
