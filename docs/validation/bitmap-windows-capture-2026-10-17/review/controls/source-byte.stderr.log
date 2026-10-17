@@ -1,0 +1,4 @@
+Unhandled exception. System.IO.InvalidDataException: exact-commit build input: Program.cs
+   at Program.<<Main>$>g__Require|0_0(Boolean ok, String message) in /workspace/ReactivePresentationFoundation/validation/BitmapWindowsReviewV830/Program.cs:line 11
+   at ReceiptChecks.Check(String capture, String repo, Action`2 require, Func`2 read) in /workspace/ReactivePresentationFoundation/validation/BitmapWindowsReviewV830/ReceiptChecks.cs:line 44
+   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/BitmapWindowsReviewV830/Program.cs:line 20

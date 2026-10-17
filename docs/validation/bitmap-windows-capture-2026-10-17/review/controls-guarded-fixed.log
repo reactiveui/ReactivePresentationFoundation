@@ -1,0 +1,10 @@
+Control copies and evidence retained: /tmp/bitmap-review-controls-90a07d4a9bda487daf8c9f00b57d3500
+baseline: exit=0 expected=success GUARD=PASS outcome=PASS
+receipt-runtime: exit=134 expected=failure GUARD=PASS outcome=PASS
+output-hash: exit=134 expected=failure GUARD=PASS outcome=PASS
+source-byte: exit=134 expected=failure GUARD=PASS outcome=PASS
+command-timeout: exit=134 expected=failure GUARD=PASS outcome=PASS
+row-order-rehashed: exit=134 expected=failure GUARD=PASS outcome=PASS
+duplicate-property-rehashed: exit=134 expected=failure GUARD=PASS outcome=PASS
+pe-receipt-mvid-wrong: exit=134 expected=failure GUARD=PASS outcome=PASS
+pdb-source-altered: exit=134 expected=failure GUARD=PASS outcome=PASS

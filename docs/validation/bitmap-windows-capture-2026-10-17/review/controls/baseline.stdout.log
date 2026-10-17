@@ -1,0 +1,26 @@
+{
+  "status": "PROVENANCE_AND_CORPUS_STRUCTURE_VERIFIED",
+  "findings": [
+    {
+      "source": "Program.cs",
+      "pdbSha256": "25ccf802bb2295ffd79d08b0216fd7261010d303948e50f9d1e9f1dc0b9c48d4",
+      "exactCommit": "31ebb9a38d2808ad6df18bcfe4df8b3fb2863765"
+    },
+    {
+      "source": "Calls.cs",
+      "pdbSha256": "98c1899dcea75c9503064cff672998f75bea2ce7719f8ccfde5c00baae675c3d",
+      "exactCommit": "31ebb9a38d2808ad6df18bcfe4df8b3fb2863765"
+    },
+    {
+      "compilerReferenceVersions": {
+        "10.0.13": 19,
+        "10.0.12": 166,
+        "10.0.13-servicing.26504.104": 21
+      },
+      "canonicalStatus": "NOT_REQUESTED",
+      "canonicalExactPackVersionCompared": 0,
+      "canonicalMissing": []
+    }
+  ],
+  "limits": "No captured DLL execution. Runtime implementation closure was not retained; runtime identities alone are not byte verification. No behavioral RPF acceptance. Repository source comparison is raw bytes, without normalization."
+}

@@ -1,0 +1,13 @@
+{
+  "runner": "dotnet",
+  "arguments": [
+    "/workspace/ReactivePresentationFoundation/validation/BitmapWindowsReviewV830/bin/Release/net10.0/Verify.dll",
+    "/tmp/bitmap-review-controls-90a07d4a9bda487daf8c9f00b57d3500/command-timeout",
+    "/workspace/ReactivePresentationFoundation"
+  ],
+  "verifierSha256": "3801d0c3cb20eb62f54cd1f1b27bddb21d93f178caee7512fdf14215a4b3eabc",
+  "expectedGuard": "command unsuccessful",
+  "exitCode": 134,
+  "guardMatched": true,
+  "passed": true
+}
