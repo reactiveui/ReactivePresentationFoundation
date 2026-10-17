@@ -1,0 +1,73 @@
+{
+  "reference": [],
+  "candidate": [
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/products/RPF.Core.dll",
+        "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+        "bytes": 12800
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/products/RPF.WindowsBase.dll",
+        "sha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16",
+        "bytes": 164864
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/products/WindowsBase.dll",
+        "sha256": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640",
+        "bytes": 8192
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/products/PresentationCore.dll",
+        "sha256": "8d33ca1ff7b8d2c03d8f4b291f706ca213508cac8f9f905d4fe44896b8cb594c",
+        "bytes": 410624
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/products/PresentationFramework.dll",
+        "sha256": "6832910aa05bfdf76c7bece84e421d6685167a0b18ff6cf9950310cf2dec9fb9",
+        "bytes": 616448
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/products/System.Xaml.dll",
+        "sha256": "19e5e91978993fe9a01ad2dbef891fa7fbefa44f62ad47cf283f10160f9cf997",
+        "bytes": 202240
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/validation/ApiBaselineV134/capture/source-provenance.json",
+      "sha256": "2325f0512994f136a0131db981b780e83e9483ae77e70c8c02703eb4db180885",
+      "bytes": 303506
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/docs/wpf-control-compatibility.json",
+      "sha256": "134b3c6883b4c29a7cacedc7ab700df30bf6d17968bf73cc1b02d37e8a38dd8f",
+      "bytes": 264893
+    }
+  ],
+  "frameworkReferenceDirectory": "/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0",
+  "controlInventoryPath": "/workspace/ReactivePresentationFoundation/docs/wpf-control-compatibility.json"
+}
