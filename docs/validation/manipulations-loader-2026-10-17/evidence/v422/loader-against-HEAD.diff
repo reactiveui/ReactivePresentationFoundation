@@ -1,0 +1,7 @@
+diff --git a/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs b/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs
+index 11cb1be3..b4461573 100644
+--- a/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs
++++ b/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs
+@@ -55 +55 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
+-        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" or "System.Windows.Controls.Ribbon" ||
++        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" or "System.Windows.Controls.Ribbon" or "System.Windows.Input.Manipulations" ||

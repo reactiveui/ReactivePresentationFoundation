@@ -1,0 +1,13 @@
+/workspace/scratch/manipulations-loader-v415-tools/caller/ManipulationsLoaderCallerV390.deps.json: OK
+/workspace/scratch/manipulations-loader-v415-tools/caller/ManipulationsLoaderCallerV390.dll: OK
+/workspace/scratch/manipulations-loader-v415-tools/caller/ManipulationsLoaderCallerV390.pdb: OK
+/workspace/scratch/manipulations-loader-v415-tools/launcher/ManipulationsLoaderLauncherV390: OK
+/workspace/scratch/manipulations-loader-v415-tools/launcher/ManipulationsLoaderLauncherV390.deps.json: OK
+/workspace/scratch/manipulations-loader-v415-tools/launcher/ManipulationsLoaderLauncherV390.dll: OK
+/workspace/scratch/manipulations-loader-v415-tools/launcher/ManipulationsLoaderLauncherV390.pdb: OK
+/workspace/scratch/manipulations-loader-v415-tools/launcher/ManipulationsLoaderLauncherV390.runtimeconfig.json: OK
+/workspace/scratch/manipulations-loader-v415-tools/pack/ManipulationsLoaderPackV390: OK
+/workspace/scratch/manipulations-loader-v415-tools/pack/ManipulationsLoaderPackV390.deps.json: OK
+/workspace/scratch/manipulations-loader-v415-tools/pack/ManipulationsLoaderPackV390.dll: OK
+/workspace/scratch/manipulations-loader-v415-tools/pack/ManipulationsLoaderPackV390.pdb: OK
+/workspace/scratch/manipulations-loader-v415-tools/pack/ManipulationsLoaderPackV390.runtimeconfig.json: OK

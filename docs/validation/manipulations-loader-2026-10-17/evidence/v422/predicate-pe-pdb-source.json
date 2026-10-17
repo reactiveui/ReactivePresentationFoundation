@@ -1,0 +1,59 @@
+{
+  "assembly": "/workspace/scratch/manipulations-loader-v390/compatibility/RPF.Wpf.Compatibility.dll",
+  "sha256": "0EA3111FDBB40C28512DAE2D727C2435AA68C06A64FD03BB451EDDB8C40E3B1F",
+  "mvid": "563e8129-cae0-4b82-8077-0a7c2efdbbd9",
+  "pdb": "/workspace/scratch/manipulations-loader-v390/compatibility/RPF.Wpf.Compatibility.pdb",
+  "pdbSha256": "6A6C71834B9F614BC289025C603C1A1A4B0661FE19D97C90AF661E1F0B94C51F",
+  "pdbId": "D7362AF993A31A49A0F9BA3B9755AF7EB761C2CF",
+  "sourceDocuments": [
+    "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs"
+  ],
+  "completeDocumentScope": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs",
+      "sha256": "BF25ABBECA037FE02BD5B1E7DB3F60913C56068D4BFB0DB2CF1542D938B40AEA",
+      "embedded": false
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/ExtensionsOwnerPolicy.cs",
+      "sha256": "3A99610B5B848413ADCC2854D775725699551706A098F4453CE677C87EC68863",
+      "embedded": false
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs",
+      "sha256": "E55564F0FF27099698E3233F9D7DBF06D8242314890CC0F54B0D235BC106FBB5",
+      "embedded": false
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/obj/Release/net10.0/RPF.Wpf.Compatibility.GlobalUsings.g.cs",
+      "sha256": "A61741FA3E8916663DD018E8C2833C57CA3FFD193E34BD1C38B0DBCE88927F09",
+      "embedded": false
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "F79C1AD9A9FC76110B3655F5BFB5FF4E3168E9ADDCEFF05B937C0796F0EC34EB",
+      "embedded": false
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/obj/Release/net10.0/RPF.Wpf.Compatibility.AssemblyInfo.cs",
+      "sha256": "E81324B4D75C87DAC8565504CC8A219C6DB51D67E406DDB994FE289EA5C16FF8",
+      "embedded": false
+    }
+  ],
+  "method": "RPF.Wpf.Compatibility.CompatibilityLoadContext.IsPortableRuntime",
+  "methodToken": 100663300,
+  "ilSha256": "ED385E43729DC9B3E8201651EE1FE63873DB0E114B615F24D4AC699E963A0B3A",
+  "sequencePoints": [
+    {
+      "Offset": 0,
+      "StartLine": 55,
+      "StartColumn": 9,
+      "EndLine": 57,
+      "EndColumn": 58
+    }
+  ],
+  "selection": {
+    "start": 55,
+    "end": 57
+  }
+}

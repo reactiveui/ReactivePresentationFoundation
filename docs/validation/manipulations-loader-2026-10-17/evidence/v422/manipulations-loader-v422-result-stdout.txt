@@ -1,0 +1,31 @@
+
+  In process file artifacts produced:
+    - /workspace/scratch/manipulations-loader-v422-results/coverage.cobertura.xml
+    - /workspace/scratch/manipulations-loader-v422-results/ManipulationsLoaderFocusedV390-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/manipulations-loader-v422/runner/ManipulationsLoaderFocusedV390.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 4s 382ms
+
+  Code Coverage Summary:
+    Total - Line: 0.4%
+    Total - Block: N/A
+    RPF.Wpf.Compatibility - Line: 84.9%
+    RPF.Wpf.Compatibility - Block: N/A
+    System.Windows.Input.Manipulations - Line: 8.0%
+    System.Windows.Input.Manipulations - Block: N/A
+    ManipulationsLoaderCallerV390 - Line: 100.0%
+    ManipulationsLoaderCallerV390 - Block: N/A
+    PresentationCore - Line: 0.0%
+    PresentationCore - Block: N/A
+    PresentationFramework - Line: 0.0%
+    PresentationFramework - Block: N/A
+    System.Xaml - Line: 0.0%
+    System.Xaml - Block: N/A
+    System.Windows.Controls.Ribbon - Line: 0.0%
+    System.Windows.Controls.Ribbon - Block: N/A
+    RPF.Core - Line: 0.0%
+    RPF.Core - Block: N/A

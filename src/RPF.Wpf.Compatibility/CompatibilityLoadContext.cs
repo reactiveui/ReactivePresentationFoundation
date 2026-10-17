@@ -52,7 +52,7 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
     /// <param name="name">The assembly name.</param>
     /// <returns>Whether this is a portable runtime dependency.</returns>
     private static bool IsPortableRuntime(string name) =>
-        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" or "System.Windows.Controls.Ribbon" ||
+        name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" or "System.Windows.Controls.Ribbon" or "System.Windows.Input.Manipulations" ||
         string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase) ||
         name.StartsWith("RPF.", StringComparison.Ordinal);
 }

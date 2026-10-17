@@ -1,0 +1,585 @@
+{
+  "manifestSha256": "DE5C5101E657573C6BD1E04F23EE3C0C55C7D2923B7FADE8E73B4A5D49352997",
+  "loaded": [
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "mvid": "473d0ad3-441b-4fee-a00f-67c03eb1e2b3",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/ManipulationsLoaderFocusedV390.dll",
+      "mvid": "42a390d5-3ea4-49e4-b5e4-60be8babd635",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll",
+      "mvid": "d09c03d8-9dd7-4bc8-9795-6a8fbd245662",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/TUnit.Core.dll",
+      "mvid": "3e57f5d4-d87d-4697-9be2-65ee3729b474",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.DiagnosticSource.dll",
+      "mvid": "841ff29b-88fa-4a34-ad7c-22a0518f12ba",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll",
+      "mvid": "a758f80c-2d13-4f43-921b-d5208ab116f6",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll",
+      "mvid": "654a021f-2cac-4853-b5be-1a2520cb6516",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll",
+      "mvid": "68628877-ade4-43e3-8cc5-52e8aaba3c85",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll",
+      "mvid": "9d969116-d697-4b38-a822-ba68dacdcd84",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.InteropServices.dll",
+      "mvid": "f5c9ec47-d4e9-45bd-8aab-a3ee53ac8b93",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll",
+      "mvid": "67d97a0b-fa77-4ce1-a6e2-48c8d5595af9",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.Testing.Platform.dll",
+      "mvid": "692920e1-6e69-4e34-b812-035fea7ae2eb",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Linq.dll",
+      "mvid": "0c47fcc5-1037-4665-85c5-fa36145a3eb4",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.dll",
+      "mvid": "8cb0a575-ae05-4699-863b-76f40e55970f",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.Testing.Extensions.MSBuild.dll",
+      "mvid": "361e4738-5590-49ac-a419-28c29d28e189",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/TUnit.Engine.dll",
+      "mvid": "d6d0f59d-8113-44bf-8081-d129bdd1ddc9",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.Testing.Extensions.TrxReport.dll",
+      "mvid": "b6950376-49cc-4123-ab1c-81b5b0a41686",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.Testing.Extensions.Telemetry.dll",
+      "mvid": "f90d3658-5f84-4437-abf5-dc3e43e5a208",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.Testing.Extensions.CodeCoverage.dll",
+      "mvid": "7bbad604-c091-4da5-b74a-f39672d7ba46",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.CodeCoverage.Core.dll",
+      "mvid": "c911efdf-fc07-4a1d-800f-c601a14c9168",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.CodeCoverage.Instrumentation.dll",
+      "mvid": "c358c621-4edc-463a-9728-ec19f5373fc7",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.CodeCoverage.Instrumentation.Core.dll",
+      "mvid": "3efea9f1-c448-4e3e-bc8b-4376214ba4c4",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/netstandard.dll",
+      "mvid": "8a61d1f7-74f8-4519-89de-e6e9e149f534",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/Microsoft.Win32.Primitives.dll",
+      "mvid": "c16a24a6-5b85-4b76-9e5f-fe11541f822e",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.RegularExpressions.dll",
+      "mvid": "78e14fad-6ed0-42cb-a9a6-671d698c64a6",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.Testing.Extensions.TrxReport.Abstractions.dll",
+      "mvid": "406b9239-8e94-48e8-b519-c6d81f480c9e",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Http.dll",
+      "mvid": "7b69cb30-9a48-4f04-a129-0acd0e744fd6",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Process.dll",
+      "mvid": "a69c8ffa-545c-4a84-b0eb-2de999559c6b",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.Primitives.dll",
+      "mvid": "976066d5-5cf4-4fa1-a842-9082f15425a0",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipes.dll",
+      "mvid": "f71d7519-232d-4b7d-bb01-fa0b2f8286f2",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Sockets.dll",
+      "mvid": "8bb2d881-c274-4c7b-b8c1-4644de0326e5",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Primitives.dll",
+      "mvid": "b1b1def9-01af-4f4d-a04a-d047ab0161cf",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Tracing.dll",
+      "mvid": "44565e30-55a3-45bf-930b-38c1d545f6df",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.ThreadPool.dll",
+      "mvid": "9ad97afa-384f-4feb-b3a6-a4ad304d6f90",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Thread.dll",
+      "mvid": "4943ed22-79f3-4e8e-a8e8-50ebc2e1cb25",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/Microsoft.CodeCoverage.Interprocess.dll",
+      "mvid": "88ee1fae-3b9a-4f14-adab-23bdc7f1d8e7",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Numerics.Vectors.dll",
+      "mvid": "873916ac-725b-4ebf-9d2f-25aaa61297d4",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Channels.dll",
+      "mvid": "4ee2991e-5089-4518-8122-66b7d7ab631e",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.TraceSource.dll",
+      "mvid": "e3c3e641-f637-41ba-8584-36a9f40ba961",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.TextWriterTraceListener.dll",
+      "mvid": "99ed697b-89d3-4e9c-a9b2-853fb01c62d2",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Tasks.Parallel.dll",
+      "mvid": "80499e94-7d69-41b0-a7d4-c8dee7690c1f",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll",
+      "mvid": "f7399ae9-5bf7-4783-8ef3-ec8782011439",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.Loader.dll",
+      "mvid": "231f8af0-e352-4342-a0e5-b4c0e183e680",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encoding.Extensions.dll",
+      "mvid": "ddf5a62a-2e27-4912-b032-cdeb135cb8d7",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipelines.dll",
+      "mvid": "08a9666a-386c-4754-83b3-29dd88183f40",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Immutable.dll",
+      "mvid": "418c9e73-9da1-4475-a7e7-b717ef02cc54",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422/runner/RPF.Wpf.Compatibility.dll",
+      "mvid": "563e8129-cae0-4b82-8077-0a7c2efdbbd9",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.MemoryMappedFiles.dll",
+      "mvid": "4e202392-8ed8-429d-981d-05a932f0eb57",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll",
+      "mvid": "7e88dc3d-14e8-41f2-8db6-fad6c8c73ca9",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Metadata.dll",
+      "mvid": "e99854c8-c73f-46a4-ac2d-f3171b15d097",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encodings.Web.dll",
+      "mvid": "d06de2a2-2cdf-4c71-b4a7-ebef3ccd7918",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Uri.dll",
+      "mvid": "5d7948fe-0c3c-4dff-a9c0-becebb4c8687",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.ILGeneration.dll",
+      "mvid": "c0ebd2d6-8af3-4b72-8ac3-b0ab9cb856f0",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.Lightweight.dll",
+      "mvid": "b3dcd80c-7164-4526-9d2f-a7ce31000417",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Primitives.dll",
+      "mvid": "1b734a47-7df6-4ff5-bb77-1a3af0017577",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/001-default-portable-manipulations/System.Windows.Input.Manipulations.dll",
+      "mvid": "286c66a1-781b-4ad8-87be-f67e0660ace2",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/002-manipulations-local-full-canonical-request/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/002-manipulations-local-full-canonical-request/System.Windows.Input.Manipulations.dll",
+      "mvid": "286c66a1-781b-4ad8-87be-f67e0660ace2",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/003-manipulations-local-simple-request/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/003-manipulations-local-simple-request/System.Windows.Input.Manipulations.dll",
+      "mvid": "286c66a1-781b-4ad8-87be-f67e0660ace2",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/004-manipulations-resolver-mapped-only/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/004-manipulations-resolver-mapped-only/mapped/System.Windows.Input.Manipulations.dll",
+      "mvid": "286c66a1-781b-4ad8-87be-f67e0660ace2",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/005-manipulations-local-over-resolver-mapped/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/005-manipulations-local-over-resolver-mapped/System.Windows.Input.Manipulations.dll",
+      "mvid": "286c66a1-781b-4ad8-87be-f67e0660ace2",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/006-existing-local-WindowsBase/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/006-existing-local-WindowsBase/WindowsBase.dll",
+      "mvid": "bfb46b82-d10f-40f1-92af-6f27b55f8a61",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/007-existing-local-PresentationCore/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/007-existing-local-PresentationCore/PresentationCore.dll",
+      "mvid": "6644fec1-42a6-43da-9c5a-c6c055d79546",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/008-existing-local-PresentationFramework/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/008-existing-local-PresentationFramework/PresentationFramework.dll",
+      "mvid": "f313e824-f0bf-4fa5-baaf-51b8d210ff5b",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/009-existing-local-System.Xaml/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/009-existing-local-System.Xaml/System.Xaml.dll",
+      "mvid": "b4d35f55-af68-4fb5-8ef7-c26b4ffb3106",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/010-existing-local-System.Windows.Controls.Ribbon/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/010-existing-local-System.Windows.Controls.Ribbon/System.Windows.Controls.Ribbon.dll",
+      "mvid": "1efb8408-bc0b-4e89-a513-cd688e1f79d5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/011-existing-rpf-prefix/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/011-existing-rpf-prefix/RPF.Core.dll",
+      "mvid": "f6c01721-48dc-4577-8072-c140ff4428b2",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/012-existing-genuine-extensions/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/012-existing-genuine-extensions/System.Windows.Extensions.dll",
+      "mvid": "3715c380-7019-49f0-9ea5-9d5f13dd2b79",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/013-existing-genuine-extensions-ignore-case/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/013-existing-genuine-extensions-ignore-case/System.Windows.Extensions.dll",
+      "mvid": "3715c380-7019-49f0-9ea5-9d5f13dd2b79",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/014-missing-known-System.Windows.Input.Manipulations/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.StackTrace.dll",
+      "mvid": "803d3969-faf9-43c0-ac77-bee95568cf85",
+      "context": "Default"
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/015-missing-known-System.Windows.Controls.Ribbon/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/016-missing-known-WindowsBase/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/017-missing-known-PresentationCore/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/018-missing-known-PresentationFramework/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/019-missing-known-System.Xaml/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/020-missing-known-System.Windows.Extensions/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/021-missing-known-RPF.Core/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/022-ordinary-framework-fallback/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/023-unknown-missing/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/024-unknown-same-basename-file-is-insufficient/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/025-rpf-without-dot-is-unknown/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/026-rpf-prefix-is-ordinal/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/027-ribbon-prefix-is-not-owner/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/028-manipulations-prefix-is-not-owner/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/029-manipulations-case-is-ordinal/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/030-same-length-near-miss-XindowsBase/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/031-same-length-near-miss-WindoXsBase/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/032-same-length-near-miss-WindowsBasX/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/033-same-length-near-miss-XresentationCore/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/034-same-length-near-miss-PresentaXionCore/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/035-same-length-near-miss-PresentationCorX/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/036-same-length-near-miss-XresentationFramework/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/037-same-length-near-miss-PresentatiXnFramework/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/038-same-length-near-miss-PresentationFrameworX/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/039-same-length-near-miss-Xystem.Xaml/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/040-same-length-near-miss-SysteX.Xaml/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/041-same-length-near-miss-System.XamX/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/042-same-length-near-miss-Xystem.Windows.Controls.Ribbon/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/043-same-length-near-miss-System.Windows.Xontrols.Ribbon/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/044-same-length-near-miss-System.Windows.Controls.RibboX/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/045-same-length-near-miss-Xystem.Windows.Input.Manipulations/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/046-same-length-near-miss-System.Windows.InXut.Manipulations/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/047-same-length-near-miss-System.Windows.Input.ManipulationX/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    },
+    {
+      "path": "/workspace/scratch/manipulations-loader-v422-result-observations.json.working/048-reactiveui-default-policy/ManipulationsLoaderCallerV390.dll",
+      "mvid": "8396b168-6593-4d11-91af-9064c55185f5",
+      "context": null
+    }
+  ]
+}
