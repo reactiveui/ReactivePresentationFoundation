@@ -17,6 +17,12 @@ if (args.Length != 2)
     throw new ArgumentException("Expected write|read and a nonce.");
 }
 
+if (args[0] is "write-windowed" or "read-windowed")
+{
+    RunWindowed(args[0][..^"-windowed".Length], args[1]);
+    return;
+}
+
 var backend = new RustClipboardBackend();
 
 if (args[0] == "write")
@@ -57,6 +63,64 @@ else
 {
     throw new ArgumentException("Expected write|read.");
 }
+
+static void RunWindowed(string mode, string nonce)
+{
+    using var window = new ClipboardProbeWindow($"RPF core Wayland clipboard {mode}");
+    WriteLine("WINDOW_READY");
+    window.WaitForClick(TimeSpan.FromSeconds(ProbeTimeoutSeconds), TimeProvider.System);
+    var backend = new RustClipboardBackend();
+    if (mode == "write")
+    {
+        backend.SetDataObject(CreateDataObject(nonce), false);
+        WriteLine("READY");
+        if (Console.ReadLine() != "RELEASE")
+        {
+            throw new InvalidOperationException("The reader did not release clipboard ownership.");
+        }
+
+        return;
+    }
+
+    if (mode != "read")
+    {
+        throw new ArgumentException("Expected write-windowed or read-windowed.");
+    }
+
+    WriteRepresentations(backend, nonce);
+}
+
+static DataObject CreateDataObject(string nonce)
+{
+    var data = new DataObject();
+    foreach (var entry in ClipboardPayload.Create(nonce))
+    {
+        data.SetData(entry.Key, entry.Key == DataFormats.Bitmap || entry.Key == DataFormats.XamlPackage ? entry.Value : Encoding.UTF8.GetString(entry.Value), false);
+    }
+
+    return data;
+}
+
+static void WriteRepresentations(RustClipboardBackend backend, string nonce)
+{
+    var data = backend.GetDataObject();
+    foreach (var format in ClipboardPayload.Create(nonce).Keys)
+    {
+        var value = data.GetData(format, false);
+        var bytes = value switch
+        {
+            string text => Encoding.UTF8.GetBytes(text),
+            byte[] buffer => buffer,
+            _ => throw new InvalidOperationException($"Native clipboard is missing {format}."),
+        };
+        WriteLine($"{format}\t{Convert.ToBase64String(bytes)}");
+    }
+
+    VerifyStandardImage(ClipboardPayload.Create(nonce)["Bitmap"]);
+    WriteLine("STANDARD_IMAGE_OK");
+}
+
+static void WriteLine(string value) => Console.Out.WriteLineAsync(value).GetAwaiter().GetResult();
 
 static void VerifyStandardImage(byte[] fixture)
 {

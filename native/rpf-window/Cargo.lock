@@ -1504,6 +1504,7 @@ dependencies = [
  "image",
  "minifb",
  "raw-window-handle",
+ "rustix 1.1.5",
  "smithay-client-toolkit",
  "softbuffer",
  "wayland-client",

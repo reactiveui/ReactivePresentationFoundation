@@ -82,7 +82,7 @@ fn u32_at(bytes: &[u8], offset: &mut usize) -> Result<usize, ()> {
     *offset = end;
     Ok(value as usize)
 }
-fn records(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, ()> {
+pub(crate) fn records(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, ()> {
     let mut offset = 0;
     let count = u32_at(bytes, &mut offset)?;
     if count > 1024 {
@@ -107,7 +107,7 @@ fn records(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, ()> {
     }
     Ok(result)
 }
-fn encode(records: Vec<(String, Vec<u8>)>) -> Vec<u8> {
+pub(crate) fn encode(records: Vec<(String, Vec<u8>)>) -> Vec<u8> {
     let mut result = Vec::new();
     result.extend_from_slice(&(records.len() as u32).to_le_bytes());
     for (name, data) in records {
@@ -138,6 +138,16 @@ pub unsafe extern "C" fn rpf_clipboard_set(data: *const u8, length: u32, copy: u
     let Ok(records) = records(unsafe { std::slice::from_raw_parts(data, length as usize) }) else {
         return -1;
     };
+    #[cfg(target_os = "linux")]
+    if pure_wayland() {
+        return match crate::unix_window::set_wayland_clipboard(records) {
+            Ok(()) => 0,
+            Err(error) => {
+                eprintln!("Core Wayland clipboard publication failed: {error}");
+                -2
+            }
+        };
+    }
     #[cfg(target_os = "windows")]
     {
         match set_windows(&records) {
@@ -226,6 +236,16 @@ pub unsafe extern "C" fn rpf_clipboard_get(data: *mut *mut u8, length: *mut u32)
         *data = std::ptr::null_mut();
         *length = 0;
     }
+    #[cfg(target_os = "linux")]
+    if pure_wayland() {
+        return match crate::unix_window::get_wayland_clipboard() {
+            Ok(values) => return_bytes(encode(values), data, length),
+            Err(error) => {
+                eprintln!("Core Wayland clipboard retrieval failed: {error}");
+                -2
+            }
+        };
+    }
     let Ok(context) = context() else {
         return -2;
     };
@@ -273,7 +293,11 @@ pub unsafe extern "C" fn rpf_clipboard_get(data: *mut *mut u8, length: *mut u32)
             values.push((name, value));
         }
     }
-    let bytes = encode(values).into_boxed_slice();
+    return_bytes(encode(values), data, length)
+}
+
+fn return_bytes(bytes: Vec<u8>, data: *mut *mut u8, length: *mut u32) -> i32 {
+    let bytes = bytes.into_boxed_slice();
     if bytes.len() > u32::MAX as usize {
         return -2;
     }
@@ -299,6 +323,22 @@ pub unsafe extern "C" fn rpf_clipboard_get_image(data: *mut *mut u8, length: *mu
         *data = std::ptr::null_mut();
         *length = 0;
     }
+    #[cfg(target_os = "linux")]
+    if pure_wayland() {
+        let Ok(values) = crate::unix_window::get_wayland_clipboard() else {
+            return -2;
+        };
+        let Some((_, encoded)) = values.into_iter().find(|(name, _)| name == "Bitmap") else {
+            return -2;
+        };
+        let Ok(image) = RustImageData::from_bytes(&encoded) else {
+            return -2;
+        };
+        let Ok(rgba) = image.to_rgba8() else {
+            return -2;
+        };
+        return return_rgba_image(rgba, data, length);
+    }
     let Ok(context) = context() else {
         return -2;
     };
@@ -311,6 +351,14 @@ pub unsafe extern "C" fn rpf_clipboard_get_image(data: *mut *mut u8, length: *mu
     let Ok(rgba) = image.to_rgba8() else {
         return -2;
     };
+    return_rgba_image(rgba, data, length)
+}
+
+fn return_rgba_image(
+    rgba: image::RgbaImage,
+    data: *mut *mut u8,
+    length: *mut u32,
+) -> i32 {
     let (width, height) = rgba.dimensions();
     let Some(pixel_count) = (width as usize).checked_mul(height as usize) else {
         return -2;
@@ -346,6 +394,16 @@ pub unsafe extern "C" fn rpf_clipboard_free(data: *mut u8, length: u32) {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_clipboard_clear() -> i32 {
+    #[cfg(target_os = "linux")]
+    if pure_wayland() {
+        return match crate::unix_window::clear_wayland_clipboard() {
+            Ok(()) => 0,
+            Err(error) => {
+                eprintln!("Core Wayland clipboard clear failed: {error}");
+                -2
+            }
+        };
+    }
     let Ok(context) = context() else {
         return -2;
     };
@@ -353,6 +411,12 @@ pub extern "C" fn rpf_clipboard_clear() -> i32 {
         return -2;
     };
     if context.clear().is_ok() { 0 } else { -2 }
+}
+
+#[cfg(target_os = "linux")]
+fn pure_wayland() -> bool {
+    std::env::var_os("DISPLAY").is_none_or(|value| value.is_empty())
+        && std::env::var_os("WAYLAND_DISPLAY").is_some_and(|value| !value.is_empty())
 }
 
 #[cfg(test)]

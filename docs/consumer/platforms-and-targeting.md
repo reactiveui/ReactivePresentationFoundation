@@ -33,6 +33,19 @@ These are the six packaged native asset targets. Runtime tests on hosted runners
 
 Visual Studio on Windows retains the Microsoft WPF designer for Windows-targeted projects. Visual Studio 2026 was checked with the window and reusable UserControl fixtures. Open `samples/RPF.Samples.slnx` after packaging. Linux/macOS developers can build and run with VS Code, Rider or another editor. Build once to generate XAML members for subsequent code completion. The repository supplies [Rider and VS Code portable preview plugins](designers-and-mobile.md). Their rendering covers the portable subset; preview updates are separate from application hot reload, which is not established here.
 
+## Windows-only WPF boundaries
+
+Most WPF application behavior remains a portable compatibility target. APIs whose contract is the Windows operating-system object itself are deliberately Windows-only and should stay behind a Windows backend boundary:
+
+| Windows-only contract | Why it is not a literal portable-RPF target |
+| --- | --- |
+| `HwndHost`, `HwndSource`, `WindowInteropHelper`, Win32 message hooks and raw `HWND`/`MSG` integration | Linux and macOS do not expose Win32 window handles or the Windows message queue. Use an RPF provider or ordinary WPF controls in shared code, and isolate handle interop in a Windows-specific composition service. |
+| `WindowsFormsHost`, WinForms and ActiveX hosting | The hosted technologies and their lifetime/input contracts are Windows components. |
+| `D3DImage` Direct3D9 shared-surface interop | The surface, device-loss and synchronization contract is tied to Windows Direct3D. Portable rendering should use RPF image/media/viewport providers instead. |
+| WPF `WebBrowser.Document`, COM-visible `ObjectForScripting`, MSHTML and ActiveX behavior | Portable WebBrowser uses a provider and cannot supply Windows COM identity. Navigation, rendering and portable scripting remain compatibility work; see the [browser boundary](../browser-backend.md#wpf-api-boundary). |
+
+These exclusions do not make an entire application Windows-only. Prefer composition: keep view models, commands, XAML and portable controls shared, then inject the small Windows implementation only when `RPFBackend=WindowsWpf`. Do not replace a Windows identity with a portable object that merely has the same shape; fail with a specific diagnostic when Windows-only interop is requested on another operating system.
+
 ## Target frameworks and multiple TFMs
 
 Runtime packages include `net8.0`, `net9.0`, `net10.0` and `net11.0` assets. `RPF.Reactive` additionally includes the matching Windows TFMs for Microsoft WPF applications. The XAML compiler and SDK build-time tools remain `net10.0`: the compiler host requirement and application runtime TFM are separate choices. .NET 11 uses the pinned release-candidate SDK until a stable release is adopted. The reactive dependency graph does not provide a .NET Standard target; these packages require .NET 8 or newer.

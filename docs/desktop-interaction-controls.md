@@ -115,14 +115,14 @@ Use `ToolTipService` for automatic hover help:
 
 The same settings have `Get`/`Set` methods in C#. `ToolTipService.IsEnabled` controls automatic help; `ShowOnDisabled` allows explanatory content on disabled targets. `ToolTipService.GetIsOpen(element)` reports service-owned open state. The service schedules on the owning UI dispatcher and follows native host pointer input; assigning help does not itself simulate pointer motion.
 
-Portable native popup source includes Linux X11, Windows Win32 and macOS Cocoa paths. Their validation scopes differ:
+Portable native popup source includes Linux X11 and Wayland, Windows Win32 and macOS Cocoa paths. Their validation scopes differ:
 
 | Portable host | Current evidence |
 | --- | --- |
 | Linux X11 | Five native popup protocol tests passed under Xvfb; the SDK-only lab ran through the real Rust/X11 host and produced six programmatic scene captures. Physical input and WPF parity remain unverified. |
 | Windows Win32 | Windows GNU cross-target Rust checking and strict Clippy passed. Native execution and supported MSVC builds remain pending. |
 | macOS Cocoa | Rust type/lint checking passed for both Apple architectures with foreign Objective-C compilation bypassed in an isolated dependency copy. Apple SDK compilation, Objective-C ABI/linking and runtime execution remain pending. |
-| Wayland | Unsupported. |
+| Linux Wayland | Core `xdg_popup` surfaces use owner-relative logical coordinates, nested transient ownership and compositor repositioning. The focused WSLg integration test presents, repositions and closes a popup subtree; broader compositor and physical-input coverage remains pending. |
 
 The earlier full macOS cross-check was blocked without an Apple SDK; the later Rust-only checks do not replace a native macOS build. See [native popup validation](native-popups.md) for the detailed platform record. Unsupported hosts fail when opening a transient surface. The Microsoft WPF backend uses Microsoft's Windows implementation. Popup animation, full transparency behavior and accessibility/automation parity are outside this subset.
 
@@ -134,7 +134,7 @@ The earlier full macOS cross-check was blocked without an Apple SDK; the later R
 dotnet run --project samples/DesktopControlLab/DesktopControlLab.csproj -c Release -p:RPFBackend=Portable
 ```
 
-On Windows, select `-p:RPFBackend=WindowsWpf` to run the Microsoft WPF backend. Use a Linux X11 display for the portable capture commands below; the native Win32 and Cocoa paths have the validation limits listed above.
+On Windows, select `-p:RPFBackend=WindowsWpf` to run the Microsoft WPF backend. Use a Linux X11 or Wayland display for portable execution. The retained programmatic capture commands below were recorded on X11; the native Wayland, Win32 and Cocoa paths have the validation limits listed above.
 
 Hold the repeat button, compare press and release actions, clear masked input, drag the divider and open help or a message. The responsiveness and memory commands each stop after 120 scheduled updates. The memory run retains at most 24 activity rows. The background command queues at most 64 UI updates. Stop cancels the current run's pending results, and closing the window stops scheduled work.
 

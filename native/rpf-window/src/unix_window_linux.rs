@@ -3,6 +3,8 @@
 use super::LocalWindow;
 #[path = "wayland_popup.rs"]
 mod wayland_popup;
+#[path = "wayland_clipboard.rs"]
+mod wayland_clipboard;
 use crate::{
     events::{EventQueueRef, WindowEvent},
     popup::PopupConfiguration,
@@ -20,7 +22,7 @@ use std::{
     rc::Rc,
     sync::{
         OnceLock,
-        mpsc::{self, SyncSender},
+        mpsc::{self, RecvTimeoutError, SyncSender},
     },
 };
 
@@ -86,6 +88,8 @@ struct PopupPresented {
     pixels: Vec<u32>,
 }
 
+type ClipboardRecords = Vec<(String, Vec<u8>)>;
+
 struct AbortWorkerPanic;
 impl Drop for AbortWorkerPanic {
     fn drop(&mut self) {
@@ -134,6 +138,16 @@ enum Command {
     },
     Close {
         id: u64,
+        reply: SyncSender<Result<(), String>>,
+    },
+    WaylandClipboardSet {
+        values: ClipboardRecords,
+        reply: SyncSender<Result<(), String>>,
+    },
+    WaylandClipboardGet {
+        reply: SyncSender<Result<ClipboardRecords, String>>,
+    },
+    WaylandClipboardClear {
         reply: SyncSender<Result<(), String>>,
     },
     WaylandPopupCreateWindow {
@@ -226,11 +240,33 @@ fn worker() -> Result<&'static SyncSender<Command>, String> {
                     let _xlib = xlib;
                     let mut windows: HashMap<u64, Owned> = HashMap::new();
                     let mut wayland_popups: Option<wayland_popup::Manager> = None;
+                    let mut wayland_clipboard: Option<wayland_clipboard::Manager> = None;
                     // Drop before window resources during unwind, so borrowed
                     // handles on callers cannot race destruction after a panic.
                     let _abort_panic = AbortWorkerPanic;
                     let mut next_id = 1_u64;
-                    while let Ok(command) = receive.recv() {
+                    loop {
+                        let command = if wayland_clipboard.is_some() {
+                            match receive.recv_timeout(wayland_clipboard::idle_pump_interval()) {
+                                Ok(command) => command,
+                                Err(RecvTimeoutError::Timeout) => {
+                                    let failed = wayland_clipboard
+                                        .as_mut()
+                                        .and_then(|manager| manager.pump().err());
+                                    if let Some(error) = failed {
+                                        eprintln!("Core Wayland clipboard event pump failed: {error}");
+                                        wayland_clipboard = None;
+                                    }
+                                    continue;
+                                }
+                                Err(RecvTimeoutError::Disconnected) => break,
+                            }
+                        } else {
+                            let Ok(command) = receive.recv() else {
+                                break;
+                            };
+                            command
+                        };
                         match command {
                             #[cfg(test)]
                             Command::Ping { reply } => {
@@ -269,6 +305,19 @@ fn worker() -> Result<&'static SyncSender<Command>, String> {
                                 }
                                 .and_then(|window| {
                                     let handles = Handles::read(&window)?;
+                                    if let Handles::Wayland { display, .. } = handles {
+                                        let replace = wayland_clipboard
+                                            .as_ref()
+                                            .is_none_or(|manager| !manager.matches_display(display));
+                                        if replace {
+                                            match wayland_clipboard::Manager::new(display) {
+                                                Ok(manager) => wayland_clipboard = Some(manager),
+                                                Err(error) => eprintln!(
+                                                    "Core Wayland clipboard initialization failed: {error}"
+                                                ),
+                                            }
+                                        }
+                                    }
                                     let id = next_id;
                                     next_id =
                                         next_id.checked_add(1).ok_or("window id exhausted")?;
@@ -332,6 +381,27 @@ fn worker() -> Result<&'static SyncSender<Command>, String> {
                                     .remove(&id)
                                     .map(drop)
                                     .ok_or_else(|| "invalid OS window".to_owned());
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandClipboardSet { values, reply } => {
+                                let result = wayland_clipboard
+                                    .as_mut()
+                                    .ok_or_else(|| "core Wayland clipboard is unavailable".to_owned())
+                                    .and_then(|manager| manager.set(values));
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandClipboardGet { reply } => {
+                                let result = wayland_clipboard
+                                    .as_mut()
+                                    .ok_or_else(|| "core Wayland clipboard is unavailable".to_owned())
+                                    .and_then(wayland_clipboard::Manager::get);
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandClipboardClear { reply } => {
+                                let result = wayland_clipboard
+                                    .as_mut()
+                                    .ok_or_else(|| "core Wayland clipboard is unavailable".to_owned())
+                                    .and_then(wayland_clipboard::Manager::clear);
                                 let _ = reply.send(result);
                             }
                             Command::WaylandPopupCreateWindow {
@@ -573,6 +643,18 @@ pub(crate) fn close_wayland_popup(id: u64) -> Result<Vec<u64>, String> {
 
 pub(crate) fn close_wayland_popup_owner(owner: u64) -> Result<Vec<u64>, String> {
     request(|reply| Command::WaylandPopupCloseOwner { owner, reply })
+}
+
+pub(crate) fn set_wayland_clipboard(values: ClipboardRecords) -> Result<(), String> {
+    request(|reply| Command::WaylandClipboardSet { values, reply })
+}
+
+pub(crate) fn get_wayland_clipboard() -> Result<ClipboardRecords, String> {
+    request(|reply| Command::WaylandClipboardGet { reply })
+}
+
+pub(crate) fn clear_wayland_clipboard() -> Result<(), String> {
+    request(|reply| Command::WaylandClipboardClear { reply })
 }
 
 fn request<T>(command: impl FnOnce(SyncSender<Result<T, String>>) -> Command) -> Result<T, String> {

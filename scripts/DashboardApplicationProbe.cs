@@ -5,6 +5,8 @@ internal static class DashboardApplicationProbe
 {
     private static System.Windows.Threading.DispatcherTimer? _timer;
     private static DashboardProbeReadiness? _readiness;
+    private static System.Windows.Controls.Primitives.ButtonBase? _activationButton;
+    private static System.Windows.RoutedEventHandler? _activationHandler;
 
     [System.Runtime.CompilerServices.ModuleInitializer]
     internal static void Initialize()
@@ -22,13 +24,60 @@ internal static class DashboardApplicationProbe
         window.Closed += StopObserving;
         // Loaded and elapsed time do not guarantee the worker's telemetry has reached the UI queue.
         // Queue checks after ApplyFrame returns so smoke edits cannot reenter its notifications.
-        _readiness = new(window.ViewModel, () => _ = window.Dispatcher.BeginInvoke((Action)(() => Run(window))));
+        _readiness = new(window.ViewModel, () => Ready(window));
     }
 
     private static void StopObserving(object? sender, EventArgs args)
     {
         _readiness?.Dispose();
         _readiness = null;
+        RemoveActivationHandler();
+    }
+
+    private static void Ready(MainWindow window)
+    {
+        if (Environment.GetEnvironmentVariable("RPF_SMOKE_REQUIRE_POINTER") != "1")
+        {
+            _ = window.Dispatcher.BeginInvoke((Action)(() => Run(window)));
+            return;
+        }
+
+        _activationButton = Descendants(window)
+            .OfType<System.Windows.Controls.Primitives.ButtonBase>()
+            .Single(button => Equals(button.Content, "Pause live updates"));
+        _activationHandler = (_, _) =>
+        {
+            RemoveActivationHandler();
+            _ = window.Dispatcher.BeginInvoke((Action)(() => Run(window)));
+        };
+        _activationButton.Click += _activationHandler;
+    }
+
+    private static void RemoveActivationHandler()
+    {
+        if (_activationButton is not null && _activationHandler is not null)
+        {
+            _activationButton.Click -= _activationHandler;
+        }
+
+        _activationButton = null;
+        _activationHandler = null;
+    }
+
+    private static IEnumerable<System.Windows.DependencyObject> Descendants(System.Windows.DependencyObject element)
+    {
+        yield return element;
+        IEnumerable<System.Windows.DependencyObject> children = element switch
+        {
+            System.Windows.Controls.Panel panel => panel.Children.Cast<System.Windows.DependencyObject>(),
+            System.Windows.Controls.Border { Child: { } child } => [child],
+            System.Windows.Controls.ContentControl { Content: System.Windows.DependencyObject child } => [child],
+            _ => [],
+        };
+        foreach (var child in children)
+        {
+            foreach (var descendant in Descendants(child)) yield return descendant;
+        }
     }
 
     private static void Run(MainWindow window)
