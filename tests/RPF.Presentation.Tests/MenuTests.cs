@@ -122,6 +122,32 @@ public sealed class MenuTests
         await Assert.That(item.IsEnabled).IsFalse();
     }
 
+    /// <summary>Verifies a nested command binding receives menu context before any popup opens.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task NestedCommandBindingInheritsContextBeforePopupOpens()
+    {
+        var command = new TestCommand();
+        var leaf = new MenuItem { Header = "Command", CommandParameter = "nested" };
+        using var binding = leaf.SetBinding(nameof(MenuItem.Command), new(nameof(CommandContext.SharedCommand)));
+        var recent = new MenuItem { Header = RecentHeader };
+        _ = recent.Items.Add(leaf);
+        var file = new MenuItem { Header = "File" };
+        _ = file.Items.Add(recent);
+        var menu = new Menu();
+        _ = menu.Items.Add(file);
+        var panel = new DockPanel();
+        _ = panel.Children.Add(menu);
+        var window = new Window { Content = panel };
+        window.DataContext = new CommandContext(command);
+
+        menu.Measure(new(SurfaceWidth, HeaderHeight));
+
+        await Assert.That(leaf.Command).IsSameReferenceAs(command);
+        await Assert.That(file.IsSubmenuOpen).IsFalse();
+        await Assert.That(recent.IsSubmenuOpen).IsFalse();
+    }
+
     /// <summary>Verifies header dimensions exclude child rows and generated data uses real menu containers.</summary>
     /// <returns>The assertions.</returns>
     [Test]
@@ -1071,4 +1097,8 @@ public sealed class MenuTests
         /// <inheritdoc/>
         public Size Measure(string text, double fontSize) => new(text.Length * fontSize, fontSize);
     }
+
+    /// <summary>Supplies the shared command to a nested binding.</summary>
+    /// <param name="SharedCommand">The command exposed through inherited context.</param>
+    private sealed record CommandContext(ICommand SharedCommand);
 }

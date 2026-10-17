@@ -421,6 +421,8 @@ public partial class MenuItem : HeaderedItemsControl
         if (e.Property == DataContextProperty && _submenu is not null)
         {
             _submenu.DataContext = DataContext;
+            ItemPresentation.DataContext = DataContext;
+            RefreshItemContainers();
         }
 
         if (e.Property == IsSubmenuOpenProperty && !_synchronizing && _submenu is not null)

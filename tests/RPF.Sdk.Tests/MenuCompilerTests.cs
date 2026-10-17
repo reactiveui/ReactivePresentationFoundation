@@ -31,4 +31,29 @@ public sealed class MenuCompilerTests
         await Assert.That(statements).Contains(".SubmenuOpened +=");
         await Assert.That(statements).Contains(".SubmenuClosed +=");
     }
+
+    /// <summary>Compiles ordinary command bindings and their exact source parameters.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task SharedCommandBindingsAndParametersCompile()
+    {
+        const int ExpectedBindingSegments = 3;
+        const string CommandBinding = "SetBinding(\"Command\", new global::System.Windows.Data.Binding(\"SharedCommand\"));";
+        var source = XElement.Parse("""
+            <DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <Menu DockPanel.Dock="Top">
+                <MenuItem Header="File">
+                  <MenuItem Header="Open" Command="{Binding SharedCommand}" CommandParameter="menu" />
+                </MenuItem>
+              </Menu>
+              <Button Content="Open" Command="{Binding SharedCommand}" CommandParameter="button" />
+            </DockPanel>
+            """);
+        var emitter = new XamlEmitter(new("Commands.xaml"));
+        _ = emitter.Emit(source, null, false);
+        var statements = emitter.Statements.ToString();
+        await Assert.That(statements.Split(CommandBinding).Length).IsEqualTo(ExpectedBindingSegments);
+        await Assert.That(statements).Contains(".CommandParameter = \"menu\";");
+        await Assert.That(statements).Contains(".CommandParameter = \"button\";");
+    }
 }

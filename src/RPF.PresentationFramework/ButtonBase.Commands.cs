@@ -114,6 +114,10 @@ public partial class ButtonBase : ICommandSource
         try
         {
             subscription.Attach();
+            if (!ReferenceEquals(_commandSubscription, subscription))
+            {
+                subscription.Detach();
+            }
         }
         catch (Exception attachmentFailure)
         {
@@ -158,7 +162,11 @@ public partial class ButtonBase : ICommandSource
     }
 
     /// <summary>Updates coercion without overwriting an enabled binding or local value.</summary>
-    private void RefreshCommandState()
+    private void RefreshCommandState() => RefreshCommandState(remainingPasses: 1);
+
+    /// <summary>Bounds parameter changes made by a command query to one settling pass.</summary>
+    /// <param name="remainingPasses">The remaining synchronous settling allowance.</param>
+    private void RefreshCommandState(int remainingPasses)
     {
         VerifyAccess();
         if (_queryingCommand)
@@ -181,7 +189,16 @@ public partial class ButtonBase : ICommandSource
 
         if (version != _commandVersion)
         {
-            RefreshCommandState();
+            if (remainingPasses > 0)
+            {
+                RefreshCommandState(remainingPasses - 1);
+            }
+            else
+            {
+                _commandCanExecute = false;
+                CoerceValue(IsEnabledProperty);
+            }
+
             return;
         }
 
@@ -207,6 +224,12 @@ public partial class ButtonBase : ICommandSource
         /// <summary>Prevents removed subscriptions from delivering stale notifications.</summary>
         private int _disposed;
 
+        /// <summary>Records completion of the external add accessor, including a failing accessor.</summary>
+        private bool _attachmentCompleted;
+
+        /// <summary>Prevents reentrant remove accessors from removing the same handler twice.</summary>
+        private int _detached;
+
         /// <summary>Bounds a self-notifying eligibility query to one queued settling pass.</summary>
         private bool _deliveringNotification;
 
@@ -223,7 +246,8 @@ public partial class ButtonBase : ICommandSource
         /// <summary>Detaches the command notification handler exactly once.</summary>
         internal void Detach()
         {
-            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            Volatile.Write(ref _disposed, 1);
+            if (!_attachmentCompleted || Interlocked.Exchange(ref _detached, 1) != 0)
             {
                 return;
             }
@@ -232,7 +256,17 @@ public partial class ButtonBase : ICommandSource
         }
 
         /// <summary>Subscribes after the owner has published the subscription identity.</summary>
-        internal void Attach() => _command.CanExecuteChanged += OnCanExecuteChanged;
+        internal void Attach()
+        {
+            try
+            {
+                _command.CanExecuteChanged += OnCanExecuteChanged;
+            }
+            finally
+            {
+                _attachmentCompleted = true;
+            }
+        }
 
         /// <summary>Requeries synchronously on the owner thread or queues one worker notification.</summary>
         /// <param name="sender">The notifying command.</param>

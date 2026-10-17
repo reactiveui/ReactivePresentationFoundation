@@ -23,6 +23,12 @@ public sealed class ICommandButtonTests
     /// <summary>The worker notification count used to verify coalescing.</summary>
     private const int NotificationCount = 20;
 
+    /// <summary>The initial command query plus one settling query.</summary>
+    private const int SettlingQueryCount = 2;
+
+    /// <summary>The ordered parameters expected from the shared command sources.</summary>
+    private static readonly object?[] ExpectedSharedParameters = ["menu", AllowedParameter];
+
     /// <summary>The command source exposes the correct interface and executes after handled click events.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -365,6 +371,100 @@ public sealed class ICommandButtonTests
         await Assert.That(enabled).IsTrue();
     }
 
+    /// <summary>A command that continually mutates its parameter fails closed after one settling query.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SelfMutatingCommandQueryFailsClosedAfterOneSettlingPass()
+    {
+        var button = new Button();
+        var command = new RecordingCommand
+        {
+            Evaluate = _ =>
+            {
+                button.CommandParameter = button.CommandParameter is int value ? value + 1 : 1;
+                return true;
+            },
+        };
+        button.Command = command;
+        await Assert.That(command.Queries).IsEqualTo(SettlingQueryCount);
+        await Assert.That(button.IsEnabled).IsFalse();
+    }
+
+    /// <summary>A reentrant command add accessor cannot retain a retired button subscription.</summary>
+    /// <param name="throwAfterAdd">Whether the retired accessor also fails after insertion.</param>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ReentrantCommandAttachmentRemovesRetiredHandler(bool throwAfterAdd)
+    {
+        var button = new Button();
+        var replacement = new RecordingCommand();
+        var failure = new InvalidOperationException("attachment failure");
+        var original = new RecordingCommand
+        {
+            OnSubscribe = () => button.Command = replacement,
+            OnSubscribed = throwAfterAdd ? () => throw failure : null,
+        };
+        Exception? observed = null;
+        try
+        {
+            button.Command = original;
+        }
+        catch (InvalidOperationException exception)
+        {
+            observed = exception;
+        }
+
+        var current = ReferenceEquals(button.Command, replacement) && button.IsEnabled && replacement.Subscribers == 1;
+        var retired = original.Subscribers == 0;
+        button.Command = null;
+        await Assert.That(current).IsTrue();
+        await Assert.That(retired).IsTrue();
+        await Assert.That(replacement.Subscribers).IsEqualTo(0);
+        await Assert.That(ReferenceEquals(observed, throwAfterAdd ? failure : null)).IsTrue();
+    }
+
+    /// <summary>One ordinary command coordinates menu and button eligibility and preserves both parameters.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SharedCommandCoordinatesMenuAndButtonSources()
+    {
+        var command = new RecordingCommand
+        {
+            Evaluate = static parameter => parameter is AllowedParameter or "menu",
+        };
+        var menuItem = new MenuItem { Command = command, CommandParameter = "menu" };
+        var button = new Button { Command = command, CommandParameter = AllowedParameter };
+        var shared = ReferenceEquals(menuItem.Command, button.Command);
+
+        command.Allowed = false;
+        command.Evaluate = parameter => command.Allowed && parameter is AllowedParameter or "menu";
+        command.RaiseCanExecuteChanged();
+        var disabledTogether = !menuItem.IsEnabled && !button.IsEnabled;
+        menuItem.Arrange(new(0, 0, Extent, Extent));
+        menuItem.DispatchPointerPressed(new(1, 1));
+        menuItem.DispatchPointerReleased(new(1, 1));
+        Activate(button);
+        var disabledExecutions = command.ExecutedParameters.Count;
+
+        command.Allowed = true;
+        command.RaiseCanExecuteChanged();
+        var enabledTogether = menuItem.IsEnabled && button.IsEnabled;
+        menuItem.DispatchPointerPressed(new(1, 1));
+        menuItem.DispatchPointerReleased(new(1, 1));
+        Activate(button);
+        _ = Keyboard.Focus(null);
+
+        await Assert.That(shared).IsTrue();
+        await Assert.That(disabledTogether).IsTrue();
+        await Assert.That(disabledExecutions).IsEqualTo(0);
+        await Assert.That(enabledTogether).IsTrue();
+        await Assert.That(command.ExecutedParameters).IsEquivalentTo(
+            ExpectedSharedParameters,
+            TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
     /// <summary>A queued worker notification cannot retain a command source before its dispatcher pumps.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -425,7 +525,9 @@ public sealed class ICommandButtonTests
         {
             add
             {
+                OnSubscribe?.Invoke();
                 _handlers += value;
+                OnSubscribed?.Invoke();
                 if (!ThrowOnAdd)
                 {
                     return;
@@ -442,6 +544,12 @@ public sealed class ICommandButtonTests
 
         /// <summary>Gets or sets whether subscription deliberately fails after adding its handler.</summary>
         public bool ThrowOnAdd { get; set; }
+
+        /// <summary>Gets or sets a callback before a subscriber is inserted.</summary>
+        public Action? OnSubscribe { get; set; }
+
+        /// <summary>Gets or sets a callback after a subscriber is inserted.</summary>
+        public Action? OnSubscribed { get; set; }
 
         /// <summary>Gets or sets an optional parameter-dependent eligibility query.</summary>
         public Func<object?, bool>? Evaluate { get; set; }
