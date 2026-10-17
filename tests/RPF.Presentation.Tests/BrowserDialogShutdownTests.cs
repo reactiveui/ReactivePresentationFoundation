@@ -27,6 +27,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             }
 
             using var session = PresentationRuntime.StartExternalApplication(application);
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var secondary = mainWindowPolicy ? new Window { Content = browser } : null;
             secondary?.Show();
             var windowCount = application.Windows.Count;
@@ -70,6 +71,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             browser.AttachBackend(backend);
             var window = new Window { Content = attached ? browser : null };
             using var session = PresentationRuntime.StartExternalApplication(new Application { MainWindow = window, ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var dispatcher = window.Dispatcher;
             var host = (TestHost)window.NativeHost!;
             var phases = 0;

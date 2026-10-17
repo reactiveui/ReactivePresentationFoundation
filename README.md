@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [Application host admission guide](docs/application-host-admission.md) and [accepted validation record](docs/validation/application-host-admission-2026-10-17/README.md) cover the managed host foundation: strict build passed in 50.76 seconds with no warnings or errors, 79 tests passed with none skipped, and all 12 selected methods reached 108/108 lines and 52/52 branches (100%). The source-only archive is independently verified. This establishes managed host seams; native hosting and the Startup event remain pending, separately from the delivered foundation.
+
 The [Application Exit integration record](docs/validation/application-exit-2026-10-17/README.md) retains selected-member raw metadata equality, 12 passing portable lifecycle tests, a genuine-reference caller and 100% whole changed-method line/branch coverage. Its evidence archive is independently extracted and verified; whole-Application and OS lifecycle parity are outside this scope.
 
 The [Application SessionEnding guide](docs/application-session-ending.md) and [accepted validation record](docs/validation/application-session-ending-2026-10-17/README.md) cover event subscription and the protected raiser: six passing tests, raw metadata equality, an official-reference-compiled caller, 145 rejected mutations, and 10/10 lines plus 2/2 branches covered. The source-only evidence archive is independently verified; operating-system notifications remain outside acceptance.

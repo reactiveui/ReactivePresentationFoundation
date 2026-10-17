@@ -4,6 +4,8 @@
 
 Start with the workflow you need. These guides separate application setup from the dated implementation and validation evidence.
 
+The [Application host admission guide](../application-host-admission.md) and [accepted record](../validation/application-host-admission-2026-10-17/README.md) cover the managed host foundation: a strict build in 50.76 seconds with no warnings or errors, 79 passing tests with none skipped, and 100% coverage of all 12 selected methods (108/108 lines and 52/52 branches). The source-only archive is independently verified. Native hosting and the Startup event remain pending; the managed host foundation is delivered separately.
+
 The [Application Exit integration record](../validation/application-exit-2026-10-17/README.md) covers the bounded Exit event and shutdown paths: 12 passing tests, raw selected-member metadata equality and complete changed-method coverage. Its evidence archive is independently extracted and verified.
 
 The [Application SessionEnding guide](../application-session-ending.md) and [accepted record](../validation/application-session-ending-2026-10-17/README.md) cover the event and protected raiser: six passing tests, raw metadata equality, an official-reference-compiled caller, 145 rejected mutations, and 10/10 lines plus 2/2 branches covered. The source-only evidence archive is independently verified; operating-system notifications remain outside acceptance.

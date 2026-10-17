@@ -23,6 +23,9 @@ public partial class Application : Threading.DispatcherObject
     /// <summary>Stores whether application shutdown has started.</summary>
     private bool _shutdown;
 
+    /// <summary>Records the single admitted blocking or external host.</summary>
+    private bool _hostStarted;
+
     /// <summary>Stores the application exit subscribers.</summary>
     private ExitEventHandler _exit;
 
@@ -215,23 +218,31 @@ public partial class Application : Threading.DispatcherObject
 
     /// <summary>Performs the run operation.</summary>
     /// <returns>The operation result.</returns>
-    public int Run()
+    public int Run() => Run(null);
+
+    /// <summary>Runs the application with an optional startup window.</summary>
+    /// <param name="window">The optional window to show.</param>
+    /// <returns>The application exit code.</returns>
+    public int Run(Window window)
     {
         Dispatcher.VerifyAccess();
+        window?.VerifyAccess();
+        AdmitHost();
         var dispatcher = Dispatcher;
         var previousContext = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(new Threading.DispatcherSynchronizationContext(dispatcher));
         System.Runtime.ExceptionServices.ExceptionDispatchInfo failure = null;
         try
         {
-            PrepareMainWindow();
-            MainWindow.Show();
+            StartHost(window);
             while (!_shutdown)
             {
                 dispatcher.Pump();
-                PumpWindows();
-
-                Thread.Sleep(1);
+                if (!_shutdown)
+                {
+                    PumpWindows();
+                    Thread.Sleep(1);
+                }
             }
         }
         catch (Exception exception)
@@ -248,17 +259,6 @@ public partial class Application : Threading.DispatcherObject
 
         failure?.Throw();
         return _exitCode;
-    }
-
-    /// <summary>Performs the run operation.</summary>
-    /// <param name = "window">The window value.</param>
-    /// <returns>The operation result.</returns>
-    public int Run(Window window)
-    {
-        ArgumentNullException.ThrowIfNull(window);
-        Dispatcher.VerifyAccess();
-        MainWindow = window;
-        return Run();
     }
 
     /// <summary>Performs the shutdown operation.</summary>
@@ -329,23 +329,45 @@ public partial class Application : Threading.DispatcherObject
         ResourceDictionary.NotifyChanged();
     }
 
+    /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
+    /// <param name="cleanup">The independent cleanup operation.</param>
+    /// <param name="failure">The first captured failure, when any.</param>
+    internal static void CaptureCleanup(Action cleanup, ref System.Runtime.ExceptionServices.ExceptionDispatchInfo failure)
+    {
+        try
+        {
+            cleanup();
+        }
+        catch (Exception exception)
+        {
+            failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
     /// <summary>Checks the actual application owner without transferring dispatcher ownership.</summary>
     /// <param name="dispatcher">The admitted construction dispatcher.</param>
     /// <returns>Whether this application belongs to that exact dispatcher.</returns>
     internal bool IsOwnedBy(Threading.Dispatcher dispatcher) => ReferenceEquals(Dispatcher, dispatcher);
 
-    /// <summary>Resolves the startup window before a host starts pumping frames.</summary>
-    internal void PrepareMainWindow()
+    /// <summary>Rejects invalid hosts before their context or cleanup ownership changes.</summary>
+    internal void AdmitHost()
     {
         VerifyAccess();
-        RPF.Presentation.PresentationRuntime.ActivateApplication(this);
-        if (_mainWindow is not null)
+        if (_shutdown || Dispatcher.HasShutdownStarted || _hostStarted)
         {
-            return;
+            throw new InvalidOperationException("Application hosting requires a live application with no previous host.");
         }
 
-        var key = StartupUri?.OriginalString ?? throw new InvalidOperationException("StartupUri or MainWindow is required.");
-        MainWindow = _pages.TryGetValue(key, out var factory) ? factory() : throw new InvalidOperationException($"No compiled page is registered for '{key}'.");
+        _hostStarted = true;
+    }
+
+    /// <summary>Publishes under the installed host context and queues default startup work.</summary>
+    /// <param name="window">The optional explicitly supplied startup window.</param>
+    internal void StartHost(Window window)
+    {
+        _mainWindow ??= window;
+        RPF.Presentation.PresentationRuntime.ActivateApplication(this);
+        _ = Dispatcher.BeginInvoke(() => PrepareMainWindow(window), Threading.DispatcherPriority.Send);
     }
 
     /// <summary>Pumps each registered window once on the application thread.</summary>
@@ -458,19 +480,29 @@ public partial class Application : Threading.DispatcherObject
         return false;
     }
 
-    /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
-    /// <param name="cleanup">The independent cleanup operation.</param>
-    /// <param name="failure">The first captured failure, when any.</param>
-    private static void CaptureCleanup(Action cleanup, ref System.Runtime.ExceptionServices.ExceptionDispatchInfo failure)
+    /// <summary>Resolves and shows startup content during actual dispatcher processing.</summary>
+    /// <param name="window">The optional explicitly supplied startup window.</param>
+    private void PrepareMainWindow(Window window)
     {
-        try
+        if (_shutdown)
         {
-            cleanup();
+            return;
         }
-        catch (Exception exception)
+
+        window ??= _mainWindow;
+        if (window is null && StartupUri is { } uri)
         {
-            failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            var key = uri.OriginalString;
+            window = _pages.TryGetValue(key, out var factory) ? factory() : throw new InvalidOperationException($"No compiled page is registered for '{key}'.");
+            _mainWindow ??= window;
         }
+
+        if (_shutdown)
+        {
+            return;
+        }
+
+        window?.Show();
     }
 
     /// <summary>Completes a callback-induced shutdown only after browser pumping has returned.</summary>

@@ -10,10 +10,10 @@ public sealed class ApplicationSession : IDisposable
     private readonly Application _application;
 
     /// <summary>Stores the application UI dispatcher.</summary>
-    private readonly System.Windows.Threading.Dispatcher _dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+    private readonly System.Windows.Threading.Dispatcher _dispatcher;
 
     /// <summary>Stores the synchronization context to restore on shutdown.</summary>
-    private readonly SynchronizationContext? _previousContext = SynchronizationContext.Current;
+    private readonly SynchronizationContext? _previousContext;
 
     /// <summary>Stores the context used while the application runs.</summary>
     private readonly System.Windows.Threading.DispatcherSynchronizationContext _context;
@@ -26,6 +26,8 @@ public sealed class ApplicationSession : IDisposable
     internal ApplicationSession(Application application)
     {
         _application = application;
+        _dispatcher = application.Dispatcher;
+        _previousContext = SynchronizationContext.Current;
         _context = new(_dispatcher);
         Sequencer = new RPF.Threading.DispatcherSequencer(_dispatcher);
     }
@@ -49,8 +51,26 @@ public sealed class ApplicationSession : IDisposable
             return false;
         }
 
-        _dispatcher.Pump();
-        _application.PumpWindows();
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            _dispatcher.Pump();
+            if (!_application.IsShutdown)
+            {
+                _application.PumpWindows();
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (failure is not null)
+        {
+            Application.CaptureCleanup(Dispose, ref failure);
+            failure!.Throw();
+        }
+
         if (!_application.IsShutdown)
         {
             return true;
@@ -70,14 +90,10 @@ public sealed class ApplicationSession : IDisposable
             BrowserRuntimeRegistry.For(_dispatcher).VerifyNoPresentingDialogs(null);
         }
 
-        try
-        {
-            _application.Shutdown(exitCode);
-        }
-        finally
-        {
-            Dispose();
-        }
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        Application.CaptureCleanup(() => _application.Shutdown(exitCode), ref failure);
+        Application.CaptureCleanup(Dispose, ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Closes application windows and restores the previous UI context.</summary>
@@ -90,44 +106,24 @@ public sealed class ApplicationSession : IDisposable
         }
 
         BrowserRuntimeRegistry.For(_dispatcher).VerifyNoPresentingDialogs(null);
-        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        Volatile.Write(ref _disposed, 1);
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        Application.CaptureCleanup(() => _application.Shutdown(_application.ExitCode), ref failure);
+        Application.CaptureCleanup(_dispatcher.Pump, ref failure);
+        Application.CaptureCleanup(_dispatcher.InvokeShutdown, ref failure);
+        if (ReferenceEquals(SynchronizationContext.Current, _context))
         {
-            return;
+            SynchronizationContext.SetSynchronizationContext(_previousContext);
         }
 
-        try
-        {
-            _application.Shutdown(_application.ExitCode);
-        }
-        finally
-        {
-            try
-            {
-                _dispatcher.Pump();
-            }
-            finally
-            {
-                try
-                {
-                    _dispatcher.InvokeShutdown();
-                }
-                finally
-                {
-                    if (ReferenceEquals(SynchronizationContext.Current, _context))
-                    {
-                        SynchronizationContext.SetSynchronizationContext(_previousContext);
-                    }
-                }
-            }
-        }
+        failure?.Throw();
     }
 
-    /// <summary>Shows the resolved startup window without entering a blocking loop.</summary>
+    /// <summary>Installs the host context before activation and queues startup work.</summary>
     internal void Start()
     {
         _dispatcher.VerifyAccess();
-        _application.PrepareMainWindow();
         SynchronizationContext.SetSynchronizationContext(_context);
-        _application.MainWindow.Show();
+        _application.StartHost(null!);
     }
 }

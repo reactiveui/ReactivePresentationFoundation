@@ -19,6 +19,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             var owner = new Window();
             var application = new Application { MainWindow = owner, ShutdownMode = ShutdownMode.OnMainWindowClose };
             using var session = PresentationRuntime.StartExternalApplication(application);
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var main = new Window { Owner = owner };
             main.Show();
             application.MainWindow = main;
@@ -55,6 +56,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             var window = new Window();
             var application = new Application { MainWindow = window, ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using var session = PresentationRuntime.StartExternalApplication(application);
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var host = (TestHost)window.NativeHost!;
             window.Closing += (_, _) => application.ShutdownMode = ShutdownMode.OnLastWindowClose;
             browser.SetBrowserDialogHandler(_ =>

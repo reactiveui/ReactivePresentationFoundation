@@ -25,6 +25,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             var window = new Window { Content = browser };
             var application = new Application { MainWindow = window, ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using var session = PresentationRuntime.StartExternalApplication(application);
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var host = (TestHost)window.NativeHost!;
             var closing = 0;
             window.Closing += (_, _) => closing++;
@@ -63,6 +64,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             browser.AttachBackend(backend);
             var ancestor = new Window();
             using var session = PresentationRuntime.StartExternalApplication(new Application { MainWindow = ancestor, ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var parent = new Window { Owner = ancestor };
             parent.Show();
             var tabs = new TabControl { RetainsContent = true };
@@ -112,6 +114,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             var window = new Window { Content = attached ? browser : null };
             var application = new Application { MainWindow = window, ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using var session = PresentationRuntime.StartExternalApplication(application);
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var host = (TestHost)window.NativeHost!;
             var closing = 0;
             window.Closing += (_, _) => closing++;
@@ -159,6 +162,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             sibling.AttachBackend(siblingBackend);
             var window = new Window();
             using var session = PresentationRuntime.StartExternalApplication(new Application { MainWindow = window, ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             browser.SetBrowserDialogHandler(_ =>
             {
                 if (dispose)
@@ -203,6 +207,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             browser.AttachBackend(backend);
             var owner = new Window { Content = browser };
             using var session = PresentationRuntime.StartExternalApplication(new Application { MainWindow = owner, ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var unrelated = new Window();
             unrelated.Show();
             var responseWindow = new Window { Owner = owner };

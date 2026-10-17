@@ -27,4 +27,4 @@ The source-only [evidence archive](evidence.tar.gz) and [outer SHA-256 manifest]
 
 Original locations `/tmp/textbox-wrap-v1628-results`, `/tmp/recovery-v1642-results`, and the frozen source directories are provenance rather than portable replay destinations. Binaries, PDBs, signing keys and raw profiling files are excluded. Verify `sha256sum -c SHA256SUMS` beside the archive, extract into an independent directory, and verify its inner `SHA256SUMS`. Local binary pins describe the tested physical closure and are not bundled replay binaries. The seal procedure is `/workspace/scratch/seal-wrap-v1653.sh`; its independent extraction also compares the accepted four production sources byte-for-byte.
 
-Independent extraction verified every inner hash, actor\/runner\/tool\/runtime binary pin, and all four final production sources. No executable binary, PDB, signing key, raw profiling file or Python helper is present in the archive.
+Independent extraction verified every inner hash, actor/runner/tool/runtime binary pin, and all four final production sources. No executable binary, PDB, signing key, raw profiling file or Python helper is present in the archive.

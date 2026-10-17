@@ -27,6 +27,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             var secondWindow = new Window { Content = second };
             var app = new Application { MainWindow = firstWindow, ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using var session = PresentationRuntime.StartExternalApplication(app);
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             secondWindow.Show();
             var disposedBeforeHost = false;
             ((TestHost)firstWindow.NativeHost!).BeforeDispose = () => disposedBeforeHost = firstBackend.DisposeCount == 1;
@@ -53,6 +54,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             browser.AttachBackend(backend);
             var window = new Window { Content = browser };
             using var session = PresentationRuntime.StartExternalApplication(new Application { MainWindow = window });
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             window.Closing += static (_, args) => args.Cancel = true;
             window.Close();
             _ = session.Pump();

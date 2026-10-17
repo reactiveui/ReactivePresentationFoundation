@@ -44,15 +44,17 @@ public static class PresentationRuntime
     public static ApplicationSession StartExternalApplication(Application application)
     {
         ArgumentNullException.ThrowIfNull(application);
+        application.AdmitHost();
         var session = new ApplicationSession(application);
         try
         {
             session.Start();
             return session;
         }
-        catch
+        catch (Exception exception)
         {
-            session.Dispose();
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            Application.CaptureCleanup(session.Dispose, ref failure);
             throw;
         }
     }

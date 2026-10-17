@@ -22,6 +22,7 @@ public sealed partial class TUnitBrowserLifetimeTests
             browser.AttachBackend(backend);
             var window = new Window { Content = browser };
             using var session = PresentationRuntime.StartExternalApplication(new Application { MainWindow = window, ShutdownMode = ShutdownMode.OnExplicitShutdown });
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             window.Close();
             var beforeShutdown = runtime.ShutdownCount;
             session.Shutdown(0);

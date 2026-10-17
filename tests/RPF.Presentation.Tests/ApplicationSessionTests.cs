@@ -60,6 +60,7 @@ public sealed class ApplicationSessionTests
             var app = new Application { MainWindow = window };
             PresentationRuntime.HostFactory = new TestHostFactory();
             using var session = PresentationRuntime.StartExternalApplication(app);
+            _ = session.Pump(); // Complete deferred startup before shown-window lifetime assertions.
             var unloaded = false;
             window.Unloaded += (_, _) => unloaded = true;
             window.Close();
