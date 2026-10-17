@@ -12,6 +12,21 @@ namespace RPF.WindowsBase.Tests;
 [NotInParallel]
 public sealed class DependencyPropertyNameRegistryTests
 {
+    /// <summary>The fieldless registration name.</summary>
+    private const string FieldlessName = "Fieldless";
+
+    /// <summary>The owner registration name.</summary>
+    private const string OwnersName = "Owners";
+
+    /// <summary>The failed metadata registration name.</summary>
+    private const string FailuresName = "Failures";
+
+    /// <summary>The invalid registration name.</summary>
+    private const string InvalidRegistryName = "InvalidRegistry";
+
+    /// <summary>The derived initializer marker.</summary>
+    private const string DerivedInitialization = "derived";
+
     /// <summary>Invokes the internal lookup without mutating internal state.</summary>
     private static readonly Func<string, Type, DependencyProperty?> Lookup = typeof(DependencyProperty)
         .GetMethod("FromName", BindingFlags.NonPublic | BindingFlags.Static)!
@@ -25,18 +40,18 @@ public sealed class DependencyPropertyNameRegistryTests
     [Test]
     public async Task FieldlessRegistrationsResolveByExactOwnerAndName()
     {
-        var original = DependencyProperty.Register("Fieldless", typeof(int), typeof(OriginalOwner));
-        await Assert.That(ReferenceEquals(Lookup("Fieldless", typeof(DerivedOwner)), original)).IsTrue();
-        var shadow = DependencyProperty.Register("Fieldless", typeof(int), typeof(DerivedOwner));
-        await Assert.That(ReferenceEquals(Lookup("Fieldless", typeof(DerivedOwner)), shadow)).IsTrue();
-        await Assert.That(ReferenceEquals(Lookup("Fieldless", typeof(OriginalOwner)), original)).IsTrue();
+        var original = DependencyProperty.Register(FieldlessName, typeof(int), typeof(OriginalOwner));
+        await Assert.That(ReferenceEquals(Lookup(FieldlessName, typeof(DerivedOwner)), original)).IsTrue();
+        var shadow = DependencyProperty.Register(FieldlessName, typeof(int), typeof(DerivedOwner));
+        await Assert.That(ReferenceEquals(Lookup(FieldlessName, typeof(DerivedOwner)), shadow)).IsTrue();
+        await Assert.That(ReferenceEquals(Lookup(FieldlessName, typeof(OriginalOwner)), original)).IsTrue();
         await Assert.That(Lookup("fieldless", typeof(DerivedOwner))).IsNull();
         await Assert.That(Lookup(string.Empty, typeof(DerivedOwner))).IsNull();
         await Assert.That(Lookup("Missing", typeof(IDisposable))).IsNull();
         var objectProperty = DependencyProperty.RegisterAttached("ObjectRegistryTests1262", typeof(int), typeof(object));
         await Assert.That(ReferenceEquals(Lookup(objectProperty.Name, typeof(DerivedOwner)), objectProperty)).IsTrue();
-        await Assert.That(() => Lookup(null!, typeof(OriginalOwner))).Throws<ArgumentNullException>();
-        await Assert.That(() => Lookup("Fieldless", null!)).Throws<ArgumentNullException>();
+        await Assert.That(static () => Lookup(null!, typeof(OriginalOwner))).Throws<ArgumentNullException>();
+        await Assert.That(static () => Lookup(FieldlessName, null!)).Throws<ArgumentNullException>();
     }
 
     /// <summary>Only registration and AddOwner publish names; metadata alone never establishes ownership.</summary>
@@ -46,17 +61,17 @@ public sealed class DependencyPropertyNameRegistryTests
     {
         const int DefaultValue = 3;
         const int OverriddenValue = 7;
-        var property = DependencyProperty.Register("Owners", typeof(int), typeof(OriginalOwner), new(DefaultValue));
+        var property = DependencyProperty.Register(OwnersName, typeof(int), typeof(OriginalOwner), new(DefaultValue));
         property.OverrideMetadata(typeof(AdditionalOwner), new(OverriddenValue));
-        await Assert.That(Lookup("Owners", typeof(AdditionalOwner))).IsNull();
+        await Assert.That(Lookup(OwnersName, typeof(AdditionalOwner))).IsNull();
         _ = property.AddOwner(typeof(AdditionalOwner), null);
-        await Assert.That(ReferenceEquals(Lookup("Owners", typeof(AdditionalOwner)), property)).IsTrue();
+        await Assert.That(ReferenceEquals(Lookup(OwnersName, typeof(AdditionalOwner)), property)).IsTrue();
         await Assert.That(property.GetMetadata(typeof(AdditionalOwner)).DefaultValue).IsEqualTo(OverriddenValue);
         _ = property.AddOwner(typeof(MetadataOwner), new(OverriddenValue));
-        await Assert.That(ReferenceEquals(Lookup("Owners", typeof(MetadataOwner)), property)).IsTrue();
+        await Assert.That(ReferenceEquals(Lookup(OwnersName, typeof(MetadataOwner)), property)).IsTrue();
         await Assert.That(() => property.AddOwner(typeof(OriginalOwner))).Throws<ArgumentException>();
         await Assert.That(() => property.AddOwner(typeof(AdditionalOwner))).Throws<ArgumentException>();
-        var unused = new PropertyMetadata(DefaultValue);
+        PropertyMetadata unused = new(DefaultValue);
         await Assert.That(() => property.AddOwner(typeof(AdditionalOwner), unused)).Throws<ArgumentException>();
         unused.DefaultValue = OverriddenValue;
         await Assert.That(() => property.AddOwner(null!)).Throws<ArgumentNullException>();
@@ -67,19 +82,19 @@ public sealed class DependencyPropertyNameRegistryTests
     [Test]
     public async Task FailedMetadataLeavesNameUnpublished()
     {
-        var property = DependencyProperty.Register("Failures", typeof(int), typeof(OriginalOwner));
+        var property = DependencyProperty.Register(FailuresName, typeof(int), typeof(OriginalOwner));
         await Assert.That(() => property.AddOwner(typeof(AdditionalOwner), new("invalid"))).Throws<ArgumentException>();
-        await Assert.That(Lookup("Failures", typeof(AdditionalOwner))).IsNull();
+        await Assert.That(Lookup(FailuresName, typeof(AdditionalOwner))).IsNull();
         _ = property.AddOwner(typeof(AdditionalOwner), new(0));
-        await Assert.That(ReferenceEquals(Lookup("Failures", typeof(AdditionalOwner)), property)).IsTrue();
+        await Assert.That(ReferenceEquals(Lookup(FailuresName, typeof(AdditionalOwner)), property)).IsTrue();
         var readOnly = DependencyProperty.RegisterReadOnly("ReadOnlyRegistry", typeof(int), typeof(OriginalOwner), new(0)).DependencyProperty;
         _ = readOnly.AddOwner(typeof(AdditionalOwner));
         await Assert.That(ReferenceEquals(Lookup(readOnly.Name, typeof(AdditionalOwner)), readOnly)).IsTrue();
         await Assert.That(() => readOnly.AddOwner(typeof(MetadataOwner), new(0))).Throws<InvalidOperationException>();
         await Assert.That(Lookup(readOnly.Name, typeof(MetadataOwner))).IsNull();
-        await Assert.That(() => DependencyProperty.RegisterAttached("InvalidRegistry", typeof(int), typeof(OriginalOwner), new("invalid"))).Throws<ArgumentException>();
-        await Assert.That(Lookup("InvalidRegistry", typeof(OriginalOwner))).IsNull();
-        var valid = DependencyProperty.RegisterAttached("InvalidRegistry", typeof(int), typeof(OriginalOwner));
+        await Assert.That(static () => DependencyProperty.RegisterAttached(InvalidRegistryName, typeof(int), typeof(OriginalOwner), new("invalid"))).Throws<ArgumentException>();
+        await Assert.That(Lookup(InvalidRegistryName, typeof(OriginalOwner))).IsNull();
+        var valid = DependencyProperty.RegisterAttached(InvalidRegistryName, typeof(int), typeof(OriginalOwner));
         await Assert.That(ReferenceEquals(Lookup(valid.Name, typeof(OriginalOwner)), valid)).IsTrue();
     }
 
@@ -90,14 +105,14 @@ public sealed class DependencyPropertyNameRegistryTests
     {
         var derived = Lookup("Lazy", typeof(LazyDerived));
         await Assert.That(derived?.OwnerType).IsEqualTo(typeof(LazyDerived));
-        await Assert.That(Initializations.ToArray()).IsEquivalentTo(["derived"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(Initializations.ToArray()).IsEquivalentTo([DerivedInitialization], TUnit.Assertions.Enums.CollectionOrdering.Matching);
         var parent = Lookup("BaseOnly", typeof(LazyDerived));
         await Assert.That(parent?.OwnerType).IsEqualTo(typeof(LazyBase));
-        await Assert.That(Initializations.ToArray()).IsEquivalentTo(["derived", "base"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(Initializations.ToArray()).IsEquivalentTo([DerivedInitialization, "base"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
         var existing = DependencyProperty.Register("Existing", typeof(int), typeof(PreexistingOwner));
         await Assert.That(ReferenceEquals(Lookup("Existing", typeof(PreexistingOwner)), existing)).IsTrue();
         await Assert.That(Initializations[^1]).IsEqualTo("preexisting");
-        await Assert.That(() => Lookup("Missing", typeof(BrokenOwner))).Throws<TypeInitializationException>();
+        await Assert.That(static () => Lookup("Missing", typeof(BrokenOwner))).Throws<TypeInitializationException>();
     }
 
     /// <summary>Successful fieldless registrations remain reachable for the lifetime of the registry.</summary>
@@ -117,19 +132,19 @@ public sealed class DependencyPropertyNameRegistryTests
     private static WeakReference CreateWeakRegistration() => new(DependencyProperty.Register("RetainedRegistry", typeof(int), typeof(OriginalOwner)));
 
     /// <summary>Provides the original owner.</summary>
-    private class OriginalOwner : DependencyObject;
+    public class OriginalOwner : DependencyObject;
 
     /// <summary>Provides an inheriting owner.</summary>
-    private sealed class DerivedOwner : OriginalOwner;
+    public sealed class DerivedOwner : OriginalOwner;
 
     /// <summary>Provides an unrelated owner.</summary>
-    private sealed class AdditionalOwner : DependencyObject;
+    public sealed class AdditionalOwner : DependencyObject;
 
     /// <summary>Provides an owner with explicit metadata.</summary>
-    private sealed class MetadataOwner : DependencyObject;
+    public sealed class MetadataOwner : DependencyObject;
 
     /// <summary>Registers a base property only when lookup reaches the base type.</summary>
-    private class LazyBase : DependencyObject
+    public class LazyBase : DependencyObject
     {
         /// <summary>Initializes static members of the <see cref="LazyBase"/> class.</summary>
         static LazyBase()
@@ -140,27 +155,30 @@ public sealed class DependencyPropertyNameRegistryTests
     }
 
     /// <summary>Registers the first match without initializing its base type.</summary>
-    private sealed class LazyDerived : LazyBase
+    public sealed class LazyDerived : LazyBase
     {
         /// <summary>Initializes static members of the <see cref="LazyDerived"/> class.</summary>
         static LazyDerived()
         {
-            Initializations.Add("derived");
+            Initializations.Add(DerivedInitialization);
             _ = DependencyProperty.Register("Lazy", typeof(int), typeof(LazyDerived));
         }
     }
 
     /// <summary>Records initialization even when a property was already registered externally.</summary>
-    private sealed class PreexistingOwner : DependencyObject
+    public sealed class PreexistingOwner : DependencyObject
     {
         /// <summary>Initializes static members of the <see cref="PreexistingOwner"/> class.</summary>
         static PreexistingOwner() => Initializations.Add("preexisting");
     }
 
     /// <summary>Propagates initializer failure through lookup.</summary>
-    private sealed class BrokenOwner : DependencyObject
+    public sealed class BrokenOwner : DependencyObject
     {
         /// <summary>Initializes static members of the <see cref="BrokenOwner"/> class.</summary>
-        static BrokenOwner() => throw new InvalidOperationException("initializer");
+        static BrokenOwner() => FailInitialization();
+
+        /// <summary>Raises the deliberate type initialization failure.</summary>
+        private static void FailInitialization() => throw new InvalidOperationException("initializer");
     }
 }
