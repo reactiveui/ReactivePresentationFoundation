@@ -1,0 +1,5 @@
+Unhandled exception. System.InvalidOperationException: Fresh independently compiled runner required.
+   at Guard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Shared/Guard.cs:line 70
+   at Launcher.ValidateDirectories(Inputs input) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Program.cs:line 45
+   at Launcher.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Program.cs:line 11
+   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Program.cs:line 4

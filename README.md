@@ -147,3 +147,5 @@ See [diagnostics, fonts, loading and portable limits](docs/consumer/troubleshoot
 ## Repository tooling, verification and releases
 
 See [native/pack/inspect/test commands, sample map and release artifacts](docs/consumer/repository-and-releases.md). Full native release sets and local partial packages have different validation requirements; NuGet publication is an independent opt-in.
+
+The portable manipulation owner has [74 of 171 strict rows accepted in source](docs/validation/manipulation-pivot-2026-10-17/README.md): Manipulator2D, the inertia parameter/behavior quartet, and the manipulation parameter/pivot/flags cohort. The pivot evidence covers Linux/net10.0 strict metadata, 1,476 exact genuine-oracle rows and whole-new-file coverage; processor/event rows and new package or additional target-framework delivery remain outside this acceptance.

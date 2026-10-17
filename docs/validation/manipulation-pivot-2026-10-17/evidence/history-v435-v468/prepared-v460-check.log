@@ -1,0 +1,16 @@
+Coverage/Gate.cs: OK
+Directory.Build.props: OK
+Focused/Focused.csproj: OK
+Focused/PivotContracts.cs: OK
+FreezePack/FreezePack.csproj: OK
+FreezePack/Program.cs: OK
+Launcher/Launcher.csproj: OK
+Launcher/Program.cs: OK
+README.md: OK
+Shared/Frozen.cs: OK
+Shared/Guard.cs: OK
+Shared/Projection.cs: OK
+Shared/ScopeMetadata.cs: OK
+records/product-context-owners.txt: OK
+records/product-nonexecutable-owners.txt: OK
+records/product-source-owners.txt: OK

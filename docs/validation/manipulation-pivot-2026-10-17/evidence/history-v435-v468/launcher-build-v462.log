@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Launcher.csproj]
+/workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Shared/CoverageConfiguration.cs(11,46): error SYSLIB1045: Use 'GeneratedRegexAttribute' to generate the regular expression implementation at compile-time. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1045) [/workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Launcher.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Shared/CoverageConfiguration.cs(11,46): error SYSLIB1045: Use 'GeneratedRegexAttribute' to generate the regular expression implementation at compile-time. (https://learn.microsoft.com/dotnet/fundamentals/syslib-diagnostics/syslib1045) [/workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Launcher.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:03.79

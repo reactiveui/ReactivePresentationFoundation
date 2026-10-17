@@ -1,0 +1,2 @@
+src/RPF.Input.Manipulations/ManipulationParameters2D.cs
+src/RPF.Input.Manipulations/ManipulationPivot2D.cs

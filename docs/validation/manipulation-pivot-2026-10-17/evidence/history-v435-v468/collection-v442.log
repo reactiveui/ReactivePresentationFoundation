@@ -1,0 +1,5 @@
+Unhandled exception. System.InvalidOperationException: Complete exact ordered genuine replay and live actual-test lineage required; process exit alone insufficient. 
+   at Guard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Shared/Guard.cs:line 70
+   at Launcher.VerifyRestoration(Inputs input, Outputs output, Snapshot before, ProcessResult child, String manifestHash) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Program.cs:line 298
+   at Launcher.Run(String[] args) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Program.cs:line 21
+   at Program.<Main>$(String[] args) in /workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/Launcher/Program.cs:line 4

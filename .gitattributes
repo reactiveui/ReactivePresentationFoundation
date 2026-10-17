@@ -71,3 +71,9 @@ validation/ManipulationPivotParityV413/** -text -whitespace
 # Preserve compiler-source provenance and exact metadata probe receipts.
 validation/PackagingNestedForwarderProbeV406/** -text -whitespace
 docs/validation/packaging-nested-forwarder-probe-2026-10-17/evidence-v420/** -text -whitespace
+
+# Preserve exact pivot source capsules and verified collection evidence.
+docs/validation/manipulation-pivot-2026-10-17/evidence/** -text -whitespace
+validation/ManipulationPivotMetadataV427/** -text -whitespace
+validation/ManipulationPivotActualV430/** -text -whitespace
+validation/ManipulationPivotNanDiagnosisV443/** -text -whitespace

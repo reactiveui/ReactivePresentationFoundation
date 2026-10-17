@@ -1,0 +1,4686 @@
+{
+  "format": "canonical-manipulation-pivot-metadata-v427",
+  "profile": "manipulation-pivot",
+  "file": "/workspace/scratch/pivot-v435-producer/actor/System.Windows.Input.Manipulations.dll",
+  "sha256": "7e1556320239cc8c4f58232288808453e2dfcedc36a1255779c580cc0a937c4e",
+  "scopeSha256": "7173b1bc1eeae86f8be6b9a7fe5e9e83b39f4e57ee2ec237c1a21f5f9257d2dc",
+  "declaredAssembly": {
+    "name": "System.Windows.Input.Manipulations",
+    "version": "10.0.0.0",
+    "culture": "",
+    "publicKeyToken": "b77a5c561934e089",
+    "flags": 1,
+    "contentType": 0
+  },
+  "declaredPublicKey": "00000000000000000400000000000000",
+  "rows": [
+    {
+      "type": "System.Windows.Input.Manipulations.ManipulationParameters2D",
+      "owner": {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.ManipulationParameters2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 1048705,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Object",
+        "assembly": {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b03f5f7f11d50a3a",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [],
+      "attributes": [],
+      "genericParameters": [],
+      "constructors": [],
+      "methods": [],
+      "explicitMethods": [],
+      "interfaceMappings": [],
+      "metadataSignatures": {
+        "attributeConstructors": [],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Object",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          },
+          "referenceAssembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 0,
+            "contentType": 0
+          },
+          "referenceName": "System.Object"
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [],
+        "fields": [],
+        "properties": [],
+        "events": []
+      },
+      "events": [],
+      "properties": [],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+      "owner": {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 1048833,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.ManipulationParameters2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [],
+      "attributes": [],
+      "genericParameters": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "Attributes": 6278,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": null,
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_X",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_X",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_Y",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_Y",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "get_Radius",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Single",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [],
+          "genericParameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "set_Radius",
+          "Attributes": 2182,
+          "implementation": 0,
+          "callingConvention": 33,
+          "returns": {
+            "Position": -1,
+            "Name": null,
+            "type": {
+              "kind": "named",
+              "name": "System.Void",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "Attributes": 0,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "Attributes": 0,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullable": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": []
+            }
+          ],
+          "genericParameters": [],
+          "attributes": []
+        }
+      ],
+      "explicitMethods": [],
+      "interfaceMappings": [],
+      "metadataSignatures": {
+        "attributeConstructors": [],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Windows.Input.Manipulations.ManipulationParameters2D",
+          "assembly": {
+            "name": "System.Windows.Input.Manipulations",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b77a5c561934e089",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [
+          {
+            "name": "get_X",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_X",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_Y",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_Y",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": "get_Radius",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          },
+          {
+            "name": "set_Radius",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": [
+              {
+                "SequenceNumber": 1,
+                "attributeConstructors": []
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "genericParameters": [],
+            "attributeConstructors": [],
+            "parameterAttributes": []
+          }
+        ],
+        "fields": [],
+        "properties": [
+          {
+            "name": "X",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "Y",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          },
+          {
+            "name": "Radius",
+            "signature": {
+              "header": 40,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            },
+            "attributeConstructors": []
+          }
+        ],
+        "events": []
+      },
+      "events": [],
+      "properties": [
+        {
+          "Name": "X",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_X",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_X",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Y",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_Y",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_Y",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "Radius",
+          "type": {
+            "kind": "named",
+            "name": "System.Single",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "indexParameters": [],
+          "getter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "get_Radius",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Single",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "setter": {
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.ManipulationPivot2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "set_Radius",
+              "Attributes": 2182,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Void",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Single",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "NotNull",
+                    "write": "NotNull",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "attributes": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "System.Windows.Input.Manipulations.Manipulations2D",
+      "owner": {
+        "name": "System.Windows.Input.Manipulations",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b77a5c561934e089",
+        "flags": 1,
+        "contentType": 0
+      },
+      "identity": {
+        "kind": "named",
+        "name": "System.Windows.Input.Manipulations.Manipulations2D",
+        "assembly": {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b77a5c561934e089",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "Attributes": 257,
+      "baseType": {
+        "kind": "named",
+        "name": "System.Enum",
+        "assembly": {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "b03f5f7f11d50a3a",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "interfaces": [
+        {
+          "kind": "named",
+          "name": "System.IComparable",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        {
+          "kind": "named",
+          "name": "System.IConvertible",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        {
+          "kind": "named",
+          "name": "System.IFormattable",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          }
+        },
+        {
+          "kind": "named",
+          "name": "System.ISpanFormattable",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "type": {
+            "kind": "named",
+            "name": "System.FlagsAttribute",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "signature": "System.Void .ctor()",
+          "constructor": [],
+          "named": []
+        }
+      ],
+      "genericParameters": [],
+      "constructors": [],
+      "methods": [],
+      "explicitMethods": [],
+      "interfaceMappings": [
+        {
+          "kind": "ImplicitSignature",
+          "declaration": {
+            "name": "CompareTo",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IComparable",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "CompareTo",
+              "Attributes": 1478,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Int32",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "obj",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Object",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "body": {
+            "name": "CompareTo",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "CompareTo",
+              "Attributes": 486,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.Int32",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "target",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Object",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": [
+                {
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "signature": "System.Void .ctor(System.Byte)",
+                  "constructor": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.Byte",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "value": 2
+                    }
+                  ],
+                  "named": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "ImplicitSignature",
+          "declaration": {
+            "name": "GetTypeCode",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "GetTypeCode",
+              "Attributes": 1478,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.TypeCode",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "body": {
+            "name": "GetTypeCode",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "GetTypeCode",
+              "Attributes": 486,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.TypeCode",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [],
+              "genericParameters": [],
+              "attributes": []
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToBoolean",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Boolean",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToBoolean",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Boolean",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToByte",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Byte",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToByte",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Byte",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToChar",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Char",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToChar",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Char",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToDateTime",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.DateTime",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToDateTime",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.DateTime",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToDecimal",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Decimal",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToDecimal",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Decimal",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToDouble",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Double",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToDouble",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Double",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToInt16",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Int16",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToInt16",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Int16",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToInt32",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Int32",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToInt32",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Int32",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToInt64",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Int64",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToInt64",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Int64",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToSByte",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.SByte",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToSByte",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.SByte",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToSingle",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToSingle",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.Single",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "ImplicitSignature",
+          "declaration": {
+            "name": "ToString",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "ToString",
+              "Attributes": 1478,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.String",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "provider",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.IFormatProvider",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.Runtime.CompilerServices.NullableAttribute",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "signature": "System.Void .ctor(System.Byte)",
+                      "constructor": [
+                        {
+                          "type": {
+                            "kind": "named",
+                            "name": "System.Byte",
+                            "assembly": {
+                              "name": "System.Runtime",
+                              "version": "10.0.0.0",
+                              "culture": "",
+                              "publicKeyToken": "b03f5f7f11d50a3a",
+                              "flags": 1,
+                              "contentType": 0
+                            }
+                          },
+                          "value": 2
+                        }
+                      ],
+                      "named": []
+                    }
+                  ]
+                }
+              ],
+              "genericParameters": [],
+              "attributes": [
+                {
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "signature": "System.Void .ctor(System.Byte)",
+                  "constructor": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.Byte",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "value": 1
+                    }
+                  ],
+                  "named": []
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "ToString",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "ToString",
+              "Attributes": 486,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.String",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": true,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": []
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "provider",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.IFormatProvider",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.Runtime.CompilerServices.NullableAttribute",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "signature": "System.Void .ctor(System.Byte)",
+                      "constructor": [
+                        {
+                          "type": {
+                            "kind": "named",
+                            "name": "System.Byte",
+                            "assembly": {
+                              "name": "System.Runtime",
+                              "version": "10.0.0.0",
+                              "culture": "",
+                              "publicKeyToken": "b03f5f7f11d50a3a",
+                              "flags": 1,
+                              "contentType": 0
+                            }
+                          },
+                          "value": 2
+                        }
+                      ],
+                      "named": []
+                    }
+                  ]
+                }
+              ],
+              "genericParameters": [],
+              "attributes": [
+                {
+                  "type": {
+                    "kind": "named",
+                    "name": "System.ObsoleteAttribute",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "signature": "System.Void .ctor(System.String)",
+                  "constructor": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.String",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "value": "The provider argument is not used. Use ToString() instead."
+                    }
+                  ],
+                  "named": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToType",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 2,
+              "returns": {
+                "kind": "named",
+                "name": "System.Object",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Type",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToType",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 2,
+              "returns": {
+                "kind": "named",
+                "name": "System.Object",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.Type",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToUInt16",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.UInt16",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToUInt16",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.UInt16",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToUInt32",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.UInt32",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToUInt32",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.UInt32",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "ToUInt64",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IConvertible",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.UInt64",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.IConvertible.ToUInt64",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 1,
+              "returns": {
+                "kind": "named",
+                "name": "System.UInt64",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "ImplicitSignature",
+          "declaration": {
+            "name": "ToString",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.IFormattable",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "ToString",
+              "Attributes": 1478,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.String",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": [
+                  {
+                    "type": {
+                      "kind": "named",
+                      "name": "System.Runtime.CompilerServices.NullableAttribute",
+                      "assembly": {
+                        "name": "System.Runtime",
+                        "version": "10.0.0.0",
+                        "culture": "",
+                        "publicKeyToken": "b03f5f7f11d50a3a",
+                        "flags": 1,
+                        "contentType": 0
+                      }
+                    },
+                    "signature": "System.Void .ctor(System.Byte)",
+                    "constructor": [
+                      {
+                        "type": {
+                          "kind": "named",
+                          "name": "System.Byte",
+                          "assembly": {
+                            "name": "System.Runtime",
+                            "version": "10.0.0.0",
+                            "culture": "",
+                            "publicKeyToken": "b03f5f7f11d50a3a",
+                            "flags": 1,
+                            "contentType": 0
+                          }
+                        },
+                        "value": 1
+                      }
+                    ],
+                    "named": []
+                  }
+                ]
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "format",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.String",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                },
+                {
+                  "Position": 1,
+                  "Name": "formatProvider",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.IFormatProvider",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": []
+            }
+          },
+          "body": {
+            "name": "ToString",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "method": {
+              "Name": "ToString",
+              "Attributes": 486,
+              "implementation": 0,
+              "callingConvention": 33,
+              "returns": {
+                "Position": -1,
+                "Name": null,
+                "type": {
+                  "kind": "named",
+                  "name": "System.String",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                },
+                "Attributes": 0,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullable": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": [
+                  {
+                    "type": {
+                      "kind": "named",
+                      "name": "System.Runtime.CompilerServices.NullableAttribute",
+                      "assembly": {
+                        "name": "System.Runtime",
+                        "version": "10.0.0.0",
+                        "culture": "",
+                        "publicKeyToken": "b03f5f7f11d50a3a",
+                        "flags": 1,
+                        "contentType": 0
+                      }
+                    },
+                    "signature": "System.Void .ctor(System.Byte)",
+                    "constructor": [
+                      {
+                        "type": {
+                          "kind": "named",
+                          "name": "System.Byte",
+                          "assembly": {
+                            "name": "System.Runtime",
+                            "version": "10.0.0.0",
+                            "culture": "",
+                            "publicKeyToken": "b03f5f7f11d50a3a",
+                            "flags": 1,
+                            "contentType": 0
+                          }
+                        },
+                        "value": 1
+                      }
+                    ],
+                    "named": []
+                  }
+                ]
+              },
+              "parameters": [
+                {
+                  "Position": 0,
+                  "Name": "format",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.String",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.Diagnostics.CodeAnalysis.StringSyntaxAttribute",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "signature": "System.Void .ctor(System.String)",
+                      "constructor": [
+                        {
+                          "type": {
+                            "kind": "named",
+                            "name": "System.String",
+                            "assembly": {
+                              "name": "System.Runtime",
+                              "version": "10.0.0.0",
+                              "culture": "",
+                              "publicKeyToken": "b03f5f7f11d50a3a",
+                              "flags": 1,
+                              "contentType": 0
+                            }
+                          },
+                          "value": "EnumFormat"
+                        }
+                      ],
+                      "named": []
+                    }
+                  ]
+                },
+                {
+                  "Position": 1,
+                  "Name": "provider",
+                  "type": {
+                    "kind": "named",
+                    "name": "System.IFormatProvider",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "Attributes": 0,
+                  "HasDefaultValue": false,
+                  "defaultValue": null,
+                  "requiredModifiers": [],
+                  "optionalModifiers": [],
+                  "nullable": {
+                    "read": "Nullable",
+                    "write": "Nullable",
+                    "element": null,
+                    "generic": []
+                  },
+                  "attributes": []
+                }
+              ],
+              "genericParameters": [],
+              "attributes": [
+                {
+                  "type": {
+                    "kind": "named",
+                    "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "signature": "System.Void .ctor(System.Byte)",
+                  "constructor": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.Byte",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "value": 2
+                    }
+                  ],
+                  "named": []
+                },
+                {
+                  "type": {
+                    "kind": "named",
+                    "name": "System.ObsoleteAttribute",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "signature": "System.Void .ctor(System.String)",
+                  "constructor": [
+                    {
+                      "type": {
+                        "kind": "named",
+                        "name": "System.String",
+                        "assembly": {
+                          "name": "System.Runtime",
+                          "version": "10.0.0.0",
+                          "culture": "",
+                          "publicKeyToken": "b03f5f7f11d50a3a",
+                          "flags": 1,
+                          "contentType": 0
+                        }
+                      },
+                      "value": "The provider argument is not used. Use ToString(String) instead."
+                    }
+                  ],
+                  "named": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Inherited",
+          "inheritedFrom": {
+            "kind": "named",
+            "name": "System.Enum",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "declaration": {
+            "name": "TryFormat",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.ISpanFormattable",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 4,
+              "returns": {
+                "kind": "named",
+                "name": "System.Boolean",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "generic",
+                  "definition": {
+                    "kind": "named",
+                    "name": "System.Span\u00601",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "name": "System.Char",
+                      "assembly": {
+                        "name": "System.Runtime",
+                        "version": "10.0.0.0",
+                        "culture": "",
+                        "publicKeyToken": "b03f5f7f11d50a3a",
+                        "flags": 1,
+                        "contentType": 0
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "byref",
+                  "element": {
+                    "kind": "named",
+                    "name": "System.Int32",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  }
+                },
+                {
+                  "kind": "generic",
+                  "definition": {
+                    "kind": "named",
+                    "name": "System.ReadOnlySpan\u00601",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "name": "System.Char",
+                      "assembly": {
+                        "name": "System.Runtime",
+                        "version": "10.0.0.0",
+                        "culture": "",
+                        "publicKeyToken": "b03f5f7f11d50a3a",
+                        "flags": 1,
+                        "contentType": 0
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          },
+          "body": {
+            "name": "System.ISpanFormattable.TryFormat",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.Enum",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 4,
+              "returns": {
+                "kind": "named",
+                "name": "System.Boolean",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": [
+                {
+                  "kind": "generic",
+                  "definition": {
+                    "kind": "named",
+                    "name": "System.Span\u00601",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "name": "System.Char",
+                      "assembly": {
+                        "name": "System.Runtime",
+                        "version": "10.0.0.0",
+                        "culture": "",
+                        "publicKeyToken": "b03f5f7f11d50a3a",
+                        "flags": 1,
+                        "contentType": 0
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "byref",
+                  "element": {
+                    "kind": "named",
+                    "name": "System.Int32",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  }
+                },
+                {
+                  "kind": "generic",
+                  "definition": {
+                    "kind": "named",
+                    "name": "System.ReadOnlySpan\u00601",
+                    "assembly": {
+                      "name": "System.Runtime",
+                      "version": "10.0.0.0",
+                      "culture": "",
+                      "publicKeyToken": "b03f5f7f11d50a3a",
+                      "flags": 1,
+                      "contentType": 0
+                    }
+                  },
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "name": "System.Char",
+                      "assembly": {
+                        "name": "System.Runtime",
+                        "version": "10.0.0.0",
+                        "culture": "",
+                        "publicKeyToken": "b03f5f7f11d50a3a",
+                        "flags": 1,
+                        "contentType": 0
+                      }
+                    }
+                  ]
+                },
+                {
+                  "kind": "named",
+                  "name": "System.IFormatProvider",
+                  "assembly": {
+                    "name": "System.Runtime",
+                    "version": "10.0.0.0",
+                    "culture": "",
+                    "publicKeyToken": "b03f5f7f11d50a3a",
+                    "flags": 1,
+                    "contentType": 0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "metadataSignatures": {
+        "attributeConstructors": [
+          {
+            "name": ".ctor",
+            "declaringType": {
+              "kind": "named",
+              "name": "System.FlagsAttribute",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              },
+              "referenceAssembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 0,
+                "contentType": 0
+              },
+              "referenceName": "System.FlagsAttribute"
+            },
+            "signature": {
+              "header": 32,
+              "GenericParameterCount": 0,
+              "RequiredParameterCount": 0,
+              "returns": {
+                "kind": "named",
+                "name": "System.Void",
+                "assembly": {
+                  "name": "System.Runtime",
+                  "version": "10.0.0.0",
+                  "culture": "",
+                  "publicKeyToken": "b03f5f7f11d50a3a",
+                  "flags": 1,
+                  "contentType": 0
+                }
+              },
+              "parameters": []
+            }
+          }
+        ],
+        "baseType": {
+          "kind": "named",
+          "name": "System.Enum",
+          "assembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 1,
+            "contentType": 0
+          },
+          "referenceAssembly": {
+            "name": "System.Runtime",
+            "version": "10.0.0.0",
+            "culture": "",
+            "publicKeyToken": "b03f5f7f11d50a3a",
+            "flags": 0,
+            "contentType": 0
+          },
+          "referenceName": "System.Enum"
+        },
+        "interfaces": [],
+        "genericParameters": [],
+        "methods": [],
+        "fields": [
+          {
+            "name": "value__",
+            "signature": {
+              "kind": "named",
+              "name": "System.Int32",
+              "assembly": {
+                "name": "System.Runtime",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b03f5f7f11d50a3a",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 1542,
+            "constant": null
+          },
+          {
+            "name": "None",
+            "signature": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.Manipulations2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 32854,
+            "constant": {
+              "typeCode": "Int32",
+              "blobHex": "00000000"
+            }
+          },
+          {
+            "name": "TranslateX",
+            "signature": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.Manipulations2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 32854,
+            "constant": {
+              "typeCode": "Int32",
+              "blobHex": "01000000"
+            }
+          },
+          {
+            "name": "TranslateY",
+            "signature": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.Manipulations2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 32854,
+            "constant": {
+              "typeCode": "Int32",
+              "blobHex": "02000000"
+            }
+          },
+          {
+            "name": "Translate",
+            "signature": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.Manipulations2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 32854,
+            "constant": {
+              "typeCode": "Int32",
+              "blobHex": "03000000"
+            }
+          },
+          {
+            "name": "Scale",
+            "signature": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.Manipulations2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 32854,
+            "constant": {
+              "typeCode": "Int32",
+              "blobHex": "04000000"
+            }
+          },
+          {
+            "name": "Rotate",
+            "signature": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.Manipulations2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 32854,
+            "constant": {
+              "typeCode": "Int32",
+              "blobHex": "08000000"
+            }
+          },
+          {
+            "name": "All",
+            "signature": {
+              "kind": "named",
+              "name": "System.Windows.Input.Manipulations.Manipulations2D",
+              "assembly": {
+                "name": "System.Windows.Input.Manipulations",
+                "version": "10.0.0.0",
+                "culture": "",
+                "publicKeyToken": "b77a5c561934e089",
+                "flags": 1,
+                "contentType": 0
+              }
+            },
+            "attributeConstructors": [],
+            "Attributes": 32854,
+            "constant": {
+              "typeCode": "Int32",
+              "blobHex": "0F000000"
+            }
+          }
+        ],
+        "properties": [],
+        "events": []
+      },
+      "events": [],
+      "properties": [],
+      "fields": [
+        {
+          "Name": "value__",
+          "type": {
+            "kind": "named",
+            "name": "System.Int32",
+            "assembly": {
+              "name": "System.Runtime",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b03f5f7f11d50a3a",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 1542,
+          "constant": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        },
+        {
+          "Name": "None",
+          "type": {
+            "kind": "named",
+            "name": "System.Windows.Input.Manipulations.Manipulations2D",
+            "assembly": {
+              "name": "System.Windows.Input.Manipulations",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 32854,
+          "constant": 0,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        },
+        {
+          "Name": "TranslateX",
+          "type": {
+            "kind": "named",
+            "name": "System.Windows.Input.Manipulations.Manipulations2D",
+            "assembly": {
+              "name": "System.Windows.Input.Manipulations",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 32854,
+          "constant": 1,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        },
+        {
+          "Name": "TranslateY",
+          "type": {
+            "kind": "named",
+            "name": "System.Windows.Input.Manipulations.Manipulations2D",
+            "assembly": {
+              "name": "System.Windows.Input.Manipulations",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 32854,
+          "constant": 2,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        },
+        {
+          "Name": "Translate",
+          "type": {
+            "kind": "named",
+            "name": "System.Windows.Input.Manipulations.Manipulations2D",
+            "assembly": {
+              "name": "System.Windows.Input.Manipulations",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 32854,
+          "constant": 3,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        },
+        {
+          "Name": "Scale",
+          "type": {
+            "kind": "named",
+            "name": "System.Windows.Input.Manipulations.Manipulations2D",
+            "assembly": {
+              "name": "System.Windows.Input.Manipulations",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 32854,
+          "constant": 4,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        },
+        {
+          "Name": "Rotate",
+          "type": {
+            "kind": "named",
+            "name": "System.Windows.Input.Manipulations.Manipulations2D",
+            "assembly": {
+              "name": "System.Windows.Input.Manipulations",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 32854,
+          "constant": 8,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        },
+        {
+          "Name": "All",
+          "type": {
+            "kind": "named",
+            "name": "System.Windows.Input.Manipulations.Manipulations2D",
+            "assembly": {
+              "name": "System.Windows.Input.Manipulations",
+              "version": "10.0.0.0",
+              "culture": "",
+              "publicKeyToken": "b77a5c561934e089",
+              "flags": 1,
+              "contentType": 0
+            }
+          },
+          "Attributes": 32854,
+          "constant": 15,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": []
+        }
+      ]
+    }
+  ],
+  "scope": "Exactly 3 scoped manipulation pivot types, 18 declared public/protected member rows plus explicit interface contracts; PE metadata tables only, no IL/body inspection or Microsoft code execution."
+}

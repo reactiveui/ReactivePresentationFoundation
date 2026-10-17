@@ -1,0 +1,1159 @@
+{
+  "passed": true,
+  "processId": 556412,
+  "processStartTicks": 6301165,
+  "manifestSha256": "331ad5f360feed5092bbc896087db72d160f136a3f198ea1dd61c02ea5e3c426",
+  "inFlightSamples": 11,
+  "comparison": {
+    "pass": true,
+    "countProof": true,
+    "rows": 1476,
+    "returns": 1476,
+    "throws": 0,
+    "diagnosticStacksIgnored": 1444,
+    "differences": []
+  },
+  "failure": null,
+  "callerContextName": "PivotFrozenCallerV430-2a4a84aa6d294ca08234ecdec8894f15",
+  "coverageConfiguration": {
+    "path": "/workspace/ReactivePresentationFoundation/validation/ManipulationPivotActualV430/localCoverage.runsettings",
+    "sha256": "7231657ae5d37fba89e64bb1fb30fbab705e61e40717714d8164671852fb94d9",
+    "modulePathExclusion": "^(.*[\\\\/])?PivotReferenceCaller\\.dll$",
+    "selection": [
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.ApplicationInsights.dll",
+        "assembly": "Microsoft.ApplicationInsights",
+        "mvid": "bcf1683b-7056-470d-acdf-320c98769a42",
+        "sha256": "bf9a4b88c7f94267e1cc7ed0700c575d3eb3266ff25bcb76e4f40f1b0fba022d",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Core.dll",
+        "assembly": "Microsoft.CodeCoverage.Core",
+        "mvid": "c911efdf-fc07-4a1d-800f-c601a14c9168",
+        "sha256": "6a332099c9b4940dcb2876d507527988f5911bf68478089e73694b2d23b26a0c",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Instrumentation.Core.dll",
+        "assembly": "Microsoft.CodeCoverage.Instrumentation.Core",
+        "mvid": "3efea9f1-c448-4e3e-bc8b-4376214ba4c4",
+        "sha256": "b47729f86fe70c502b8c8525d800419928f2ea6ca8d4128cabf4c453d1a88022",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Instrumentation.dll",
+        "assembly": "Microsoft.CodeCoverage.Instrumentation",
+        "mvid": "c358c621-4edc-463a-9728-ec19f5373fc7",
+        "sha256": "2956072ce225f43c6f55ea13269e95a7499edc8bfce54131910f96f35c415b12",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Interprocess.dll",
+        "assembly": "Microsoft.CodeCoverage.Interprocess",
+        "mvid": "88ee1fae-3b9a-4f14-adab-23bdc7f1d8e7",
+        "sha256": "562d1db168d56d9068a8be0213e53c22915d595843733c8c0a8ffd4411df6092",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.DiaSymReader.dll",
+        "assembly": "Microsoft.DiaSymReader",
+        "mvid": "dd39da54-fede-44ae-b0ae-0b565dc6d709",
+        "sha256": "b954800a263122a383573c8698bb28629fb2af7fe3ef8a2621522a7fae979440",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.Extensions.DependencyModel.dll",
+        "assembly": "Microsoft.Extensions.DependencyModel",
+        "mvid": "39f89330-8fc6-4c7e-8ccc-a92ec694fbee",
+        "sha256": "2385bfbc9344e03acb2ff44f1ed21a3770fbafdf1ba4be2dbcacd42027b8c3bd",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.CodeCoverage.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage",
+        "mvid": "7bbad604-c091-4da5-b74a-f39672d7ba46",
+        "sha256": "d4c5b20901c33cbc7a162d6720754faafff94d39a37dccc0ad0261a464430504",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.MSBuild.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild",
+        "mvid": "361e4738-5590-49ac-a419-28c29d28e189",
+        "sha256": "828e7dc4e0206da2a9a58df26651acc2f28b7169509c5c26dcff3c991513fe09",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.Telemetry.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry",
+        "mvid": "f90d3658-5f84-4437-abf5-dc3e43e5a208",
+        "sha256": "c4f35fc45c100733d6f00f9aba87fe6c96481d3c43c416d32a4722fddd6e79e1",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.TrxReport.Abstractions.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.Abstractions",
+        "mvid": "406b9239-8e94-48e8-b519-c6d81f480c9e",
+        "sha256": "f57bc3dcd63c0dcd08db8d5e729836d156351a2d18041a5b7978a424e5b37142",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.TrxReport.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport",
+        "mvid": "b6950376-49cc-4123-ab1c-81b5b0a41686",
+        "sha256": "93db5ce5447c44a85a042037e85816b2ac95b6e39a42c3cb787b931966102019",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Platform.dll",
+        "assembly": "Microsoft.Testing.Platform",
+        "mvid": "692920e1-6e69-4e34-b812-035fea7ae2eb",
+        "sha256": "a3319a6bb4bdfb1df2e531765c5a48c2b48de1fe7cf4dcd932c9b82f114107da",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Microsoft.VisualStudio.CodeCoverage.Shim.dll",
+        "assembly": "Microsoft.VisualStudio.CodeCoverage.Shim",
+        "mvid": "c0b566e1-f590-4aff-a013-3c219c81b922",
+        "sha256": "30d1b68b025cde0f5653475b1602c02c5ef089cb43bdc035fc726ce7675c3711",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Mono.Cecil.Mdb.dll",
+        "assembly": "Mono.Cecil.Mdb",
+        "mvid": "9dc53c7b-822f-4197-a108-50938d356a48",
+        "sha256": "28cb367972bdc1cd43e4006306af2fd96d37f4ed4b239ee90e1dc7237a93af7f",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Mono.Cecil.Pdb.dll",
+        "assembly": "Mono.Cecil.Pdb",
+        "mvid": "e59581e3-0c5b-42dd-9587-38a892c10c56",
+        "sha256": "a332332633fbcb20e8d50e49b4db7bd1557721417122cf0c5f4c42f2332391d0",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Mono.Cecil.Rocks.dll",
+        "assembly": "Mono.Cecil.Rocks",
+        "mvid": "e6946c93-539f-4970-bacb-70a1ac369117",
+        "sha256": "bf992f3dce364ebcc3200fa7832ef07e20b4e2dbc3a8a6213ce44e3d239db984",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/Mono.Cecil.dll",
+        "assembly": "Mono.Cecil",
+        "mvid": "c414a22b-e4e3-4905-a6f8-4ca9c84317c4",
+        "sha256": "831dca77470d85cb6ffbea3072daa7a3df5b7c9fcfd9c3f43674a9be99d4bfcf",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/PivotFocusedV430.dll",
+        "assembly": "PivotFocusedV430",
+        "mvid": "23f5bf18-fb66-40c0-ab41-79bb78f82527",
+        "sha256": "730f363d919d39f22c4ab9676d15598f1a51267f6c89fb0a33d245a5220d9a3d",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/PivotReferenceCaller.dll",
+        "assembly": "PivotReferenceCaller",
+        "mvid": "a6d0d447-2bc1-4a98-95fa-b545e3c53c40",
+        "sha256": "e2bc0ea6d4cadec1b6f7461a1224bec554c4d75736b89f362bea39b2e2d884b7",
+        "excluded": true,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/System.Windows.Input.Manipulations.dll",
+        "assembly": "System.Windows.Input.Manipulations",
+        "mvid": "3a3f4506-66f8-40b0-a92b-fb3573380305",
+        "sha256": "7e1556320239cc8c4f58232288808453e2dfcedc36a1255779c580cc0a937c4e",
+        "excluded": false,
+        "actualProductActor": true
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/TUnit.Assertions.dll",
+        "assembly": "TUnit.Assertions",
+        "mvid": "dfce4197-e08e-4580-9aba-f11df4fa8799",
+        "sha256": "867ae8d7f99b0bdea29e64c50abd7fd1fdc5a2dd4355fa7a1bc128360ed9eb09",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/TUnit.Core.dll",
+        "assembly": "TUnit.Core",
+        "mvid": "3e57f5d4-d87d-4697-9be2-65ee3729b474",
+        "sha256": "aa45890944e65e1b723f5d15d65cb676e3324aee60b241592db12a609791ecbc",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/TUnit.Engine.dll",
+        "assembly": "TUnit.Engine",
+        "mvid": "d6d0f59d-8113-44bf-8081-d129bdd1ddc9",
+        "sha256": "fb96d139ba7fe2dcfcc24a1d5d0486e86589c30dc3c4b6ba23e78b922c7279e2",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/TUnit.dll",
+        "assembly": "TUnit",
+        "mvid": "dc7520a2-cd2f-42c8-a410-76f270ec6053",
+        "sha256": "3bcc0349ec59e31a5ee41f75593bd7cf3beff56a8b23da039cce1e64a06faeac",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/cs/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "487f163a-4003-478d-97f5-c7c5b8b61100",
+        "sha256": "09c58777f44bb1d00be8542f1fbfb31e05305eb5418847b52836ea376c17c83d",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/cs/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "b258f88d-857e-462a-9e3a-a2a125492992",
+        "sha256": "89eb97d173b9a1e449567ba443502542df77743f158c8fee41f6f2bdc3629638",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/cs/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "9ec63673-0eb4-46aa-9030-d3a67d2abb6d",
+        "sha256": "31b09f9bc213163bfa28978ac925e08bf75d0ae3c332c4b9941c21a5edb1bec3",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/cs/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "564931b1-8fe0-48f4-8fdd-eb0fec3d3ee7",
+        "sha256": "e89de88efd9c3dcd0178ca39cd0dd50ce18c4650ad5d482eb3d33498889e2eba",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/cs/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "b3796951-d8b3-4b98-822b-8460f09242d6",
+        "sha256": "ee849dcddda6b96cbb84f0cb0d00f2faefb9b9f3ae48dd1156b51ae98f604380",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/de/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "921cc689-7603-43e1-84ff-c14d6d568b5c",
+        "sha256": "762812a731d74b51724d60b5c1a75abf61159aff67363e0b803a0fa4059be968",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/de/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "1e800804-3ea9-40d9-99e5-8da70b11233d",
+        "sha256": "fcd8e6dda5bd53595685f1b4393a5e377b3a8ec5614f4db7ae3fd8f3970b01ad",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/de/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "f317667b-366d-4434-abaf-6591a49f5f3e",
+        "sha256": "305f8f8953f1a382113f974c188790bab193509aff87b515dfcd1d8064b093a8",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/de/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "d92d0d97-96f8-46c2-80dd-4b1dbfbbccd8",
+        "sha256": "a049ee0ce399ea1ab26e8452c2587f3ca272bbef9c88855e70451824f8c737aa",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/de/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "074ec5e8-4901-480d-8b2b-a1013fdd0df1",
+        "sha256": "54dc9bd2a5fe2cb080613014f938c0bf5f6a6a01ab3d009a513878bb7e863eca",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/es/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "39721b0d-2b3d-482c-bbc0-76e82518a98d",
+        "sha256": "f477a3a3b5e94f0ae6b839e508eb306903d8bdf72ff0075307e3bc59a109ead8",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/es/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "a3b91f9f-f93d-4925-ac26-58566e455023",
+        "sha256": "8a0534058fc1262117ddbcf3d38e0a4597770f966ce40113556359c0a428c379",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/es/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "b3589399-8762-4be1-b5b7-f952aafd2675",
+        "sha256": "be2c60c3513efed1807fde9e2d89c07a80f5efc52b2c8273498250323ec063a3",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/es/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "b93fcd66-0e31-41bc-8f71-5a6499901e0c",
+        "sha256": "a053290c9f15cffa458147910df221a9313604d0cfa4cb0be7196fe83d93518a",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/es/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "4816a7b5-3b43-4fcd-b283-ee3d24e7ad45",
+        "sha256": "2fc212a30af72cccb225128537955c28678b726c2209b81c43bc95f8fd036c34",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/fr/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "491c5f07-58a5-4670-90c4-8ffb11fbf372",
+        "sha256": "36e9341c1832457b8b8abf676782f4f360b85dc559608e44e3ed57d62f8a7012",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/fr/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "d2eebd44-6d75-4be7-be73-667d39f2e4b8",
+        "sha256": "03501f48b593ae0cfd4db74fd200049c0d43295b2697d00032aed88feb635292",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/fr/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "f8f90afc-ce32-40c7-81ea-0bc348f25f6a",
+        "sha256": "624a77a903f4456f742d2ae9be2f24443de123715f46bb71345aa26e2109e08a",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/fr/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "5d5681c8-5e87-4757-87bf-708cc31c101d",
+        "sha256": "8493c58590ea26394fc599ecf5c6c7b754150266020d99f18bb2e34b819c807c",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/fr/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "b8c3dc4b-a7a9-476d-942f-91749a9e1c20",
+        "sha256": "2574ae39d02056c9a56ca80a6f0b20619ae66f9bdea2dc1d9c78acec036d01ed",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/hu/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "58dea36a-2800-420b-99f0-2551131697a6",
+        "sha256": "0a808b1091b985825463a7e7205edf23c78479815b0116d21a5de1d13d384355",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/it/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "42611934-3453-4f12-9e95-462f7bce7c81",
+        "sha256": "35f01cb86c682e98d08be21e30a0293589d2145e6ee3c7e739fc0008ea5a26de",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/it/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "3dfdbe02-b461-4f9c-a289-51e8d78f42e9",
+        "sha256": "2f41fe8e1163b94573c80b732be76f263bdb66099fa0c0f8e94ead03a550eb49",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/it/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "6512e66a-7aba-428c-8081-3cb35fcf2449",
+        "sha256": "0ce2b9749100e058295b59f6cc12cb4b3c89da536ccbec88c3f3b3d43b1532e2",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/it/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "e70c202a-8256-42dc-a1a3-c384e3c874c6",
+        "sha256": "595df5ab8dcd5d4ff20f66023c282bc59d43461f03961d2a2c7689e1ed0fd94b",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/it/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "3dd756cb-a62a-408f-9754-784f47626e08",
+        "sha256": "821cb47f17a40d440f52a3c6cb258db90385cf420c5224484ced81b92f79b795",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ja/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "de737cb1-888b-4d6e-92f6-f03a7965f6aa",
+        "sha256": "35e8b0e21f0b3dd5856930d94c105fb1387104ff7daf9bb3e8aa6b25bc7506d2",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ja/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "29bb7668-bff2-4174-9bf7-c900a82b7d65",
+        "sha256": "cb70d4bfd21a2919440f67e86e712872dff435d870ca123b3f9684c0f63be856",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ja/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "804ae4ff-2ded-4e0a-ab05-e7a013d7a3f3",
+        "sha256": "2f1909e5e06cd214dc617d75330ca67e2a3c7245fdd8f3b446cc51b049d35f7f",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ja/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "2378b2e2-9337-4f3c-88ae-2ec954e753dc",
+        "sha256": "10744a07e28e1140d1201c5b0fae7d9d71a7e6d1dad2cf85a34d0eeebb6716d8",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ja/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "6d5ab3a0-8bbb-4111-aa3c-bc51e325d039",
+        "sha256": "dcece76d6c872cd65e597f7eefddebca4de8688e996263fed2d69d735452f0f0",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ko/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "5def71cd-97d1-46d1-bad7-4f0287d64405",
+        "sha256": "f57cd3b50a9687eb21de4fda39862117bb09001eae1c3d4d3edcd4e554a03c3b",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ko/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "b0dadad3-455d-48e2-a2ec-8260561859d7",
+        "sha256": "c028ce9285c9e4e65cd13f8eec21cc5b8fa144dba0f9514e3b6fc09c9476b185",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ko/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "38c993eb-a0d6-439b-96f6-adb7e20e55bf",
+        "sha256": "8be28bc62fa915a6f884520b105f9749ec1eaaaae13097291820a35b2e21f769",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ko/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "6d4ee0e4-fb41-48ac-907e-d41024bf49bc",
+        "sha256": "b2e282085e28a2153cfc97a6a27af2d0fd1d5adf4e9aafe2a97edcaee4ba0021",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ko/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "21fe34b3-056d-4ff7-b159-1c640ab9766d",
+        "sha256": "b825a9994bb95d7b1a37ea76f71adb33cca9a63c6e7a158021abdad944c889ed",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/nl/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "79dc841c-4698-4c9f-abb6-bed3d3108164",
+        "sha256": "6e1738939bd78d3d9532165974b1121767a1e4b456f62eca1419f7367fd6e9f8",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pl/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "354fb5f5-4eee-43e3-9d33-16f3fea6dc3a",
+        "sha256": "f7a5a6210956eed9f53768e4152b1ad1a765852912eaccf7e616796f0760e607",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pl/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "cfd3b686-a88b-46a2-8cbb-06bc325e3186",
+        "sha256": "1b356a67f1a6d3522658c0e19253c26336cb09f9b5f8b7fc174d0bae6d5a906f",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pl/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "473f4ca6-ffb3-4334-aa68-6a62d82c5499",
+        "sha256": "5f526e320e2ed6cea9e7436b3710da6fbcbed038a8b2f6567db47f2bfe965d25",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pl/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "57750df3-3ef9-4b4c-bf01-a8ef0a6f7a4f",
+        "sha256": "59cbef6b3486a533c79f469150ca13bb06df577629122edf691cd80c664ad9aa",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pl/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "1a8bcf65-9bd4-4075-ba49-93a20f0a8a0b",
+        "sha256": "9c565afdafa7f30bfb19ceb59375da9c9a9bf083362a65a961055029c2811b2d",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pt-BR/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "90e99bea-6a78-440a-8e42-ab1ad22bf6cc",
+        "sha256": "a42239715da91db5a5829e84456e662830cdde671423f36c2d2400ae62846589",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pt-BR/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "4231e079-0235-4109-8eec-3f9c67c69dda",
+        "sha256": "0fc5ebb3313d8151cae638e302e3feab7913f28c51aedcafcb0cb9a32d3fffc0",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pt-BR/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "3ae3c0d5-8157-4c19-9bb0-70f97c0a2175",
+        "sha256": "52d86a70478e014a9df2b9a87742881f15569f2cf422b755280239ae3cf698cc",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pt-BR/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "b0f44fe7-1203-4028-a761-bc54685f8d4e",
+        "sha256": "7a0346c1acc4d18f35f5037f2124bce70ebfc20c14beb7d19c2f82bb9bbdae5f",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pt-BR/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "1ee131c0-d768-4f67-b6a4-fc39b02f4c04",
+        "sha256": "cf2cc21f90f599f74db14ff684479378fee4b0ace77dbc2ecd03022586235366",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/pt-PT/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "6d1f2c6e-f3a7-4127-a83c-d282f2e7f7c5",
+        "sha256": "b39f58461b132337d6242168cd01af3c537e7c0f953f4dcddc455403edfd6918",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ru/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "bfa79716-f9d7-4100-9427-62d386fde3e9",
+        "sha256": "242a4a07651c31d2e269321f1f888c9b4d30fb1343b398983cdedcc42351fe81",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ru/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "6f3bc2e3-7b31-4fae-9d07-d1c4ca407c96",
+        "sha256": "f9327680fe76b9a1ce3464890416d0d62114454b0ab16bcd17b9fdf2a76e70c5",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ru/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "cf952894-a685-4ef3-a8ec-28e187630b5b",
+        "sha256": "f355955e1651665f500e6f1112e3cfba9dce61e86cb646b78ecdcefac9d3b652",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ru/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "52a7ca2a-e674-4ae8-8370-c4eb6e0feb67",
+        "sha256": "28780392b3d00c52d5ea076dfce5dbba5259ebaf248ebde54f82c13eb859646f",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/ru/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "f6d7f68a-fbdb-4e11-ac8b-23ddd91e3bef",
+        "sha256": "8cc183c808a547514a93a9938999aca13d7f126a9ba6469ff5f98d294be956e0",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/sv/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "d128235b-dc3d-40c7-aa94-3cbfedf8c906",
+        "sha256": "e27a89376dd66677251ad6094ca0ba345e8561016d7ad145d8a83ec8daf3c020",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/tr/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "c527adf8-5c7d-4daa-8491-5d20026bfff7",
+        "sha256": "bc1183896e6e6c4913122afe1243ab01dbe681f7312b9ff57652b4eb63fce354",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/tr/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "5da11bdd-25f4-4ca4-a43e-b2c2b3c1b2db",
+        "sha256": "b6ee86b4703400b80c6865cda1582333465184126e0ed66780cae92f642b452c",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/tr/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "bac44d6c-54ec-4b22-98bb-7ab426a60754",
+        "sha256": "60863acb3fc748fd994454f69a0323454850e4b0f252bfba898ea4d5a7245131",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/tr/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "5e4c4ef4-de70-4265-a807-639c7a63a77c",
+        "sha256": "68880515ab58e3aa6765f3e51de4835904536a4a0bd9ee766b970171c1abbc9a",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/tr/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "be209625-cc3f-4e81-b5f2-b6eed7b9ec4a",
+        "sha256": "575a0f0d5db2eb2ebcf405457cdc41e44852febcb8f862c814d15c54962b3dfc",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hans/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "d55afee5-f99d-4303-969b-5cddcc580cd8",
+        "sha256": "6e17231bd5f88d735ac120b2a997c2aba5cdde33af6e010f7f1aaa2f2c5b0616",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hans/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "808d7ad3-4a65-47bc-ad4a-2c08eb58482f",
+        "sha256": "86180329b340727d69b7969f0a6117750c369a3239fd611696f41cc0ea25a1f9",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hans/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "0be7fc04-05eb-4bf8-a43f-d95a08f8d3a1",
+        "sha256": "b81555fd20abcec4b5a66fe11115080eb89cd11a8a0b9858cf9b4bc0503c0479",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hans/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "6fa84405-8ce5-4aaa-95ed-26cee63a1f19",
+        "sha256": "793e495a0023e8c6f72d8bc8cdf8be5769d81234e27d4fb80675c99a62b8d957",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hans/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "95f964a0-8371-4e0f-953f-958dc32b79a8",
+        "sha256": "a6323cb66a3b0bf33d3cd3a8ef567126b49b7c777b7352230e52236d5fae4c99",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hant/Microsoft.Testing.Extensions.CodeCoverage.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.CodeCoverage.resources",
+        "mvid": "e78a3129-9c0e-4773-b37f-03ec3b2845cb",
+        "sha256": "6266635e05347a29d0d1ac14f49acbd0b8da708a9f02352490a45495c88924be",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hant/Microsoft.Testing.Extensions.MSBuild.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.MSBuild.resources",
+        "mvid": "2ca675a5-fe17-4d9b-8a3b-10ea9675acae",
+        "sha256": "e4fbe648379c0788eab6a3e1e1655ee108683ed8511923d3050cfa0a3bcd276b",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hant/Microsoft.Testing.Extensions.Telemetry.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.Telemetry.resources",
+        "mvid": "643a2a1b-ca5b-4299-846c-d46648081ebf",
+        "sha256": "68f0fac1b1f5a7815be0e27e8093f008643f2c46dabdea9eca8be3485075c406",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hant/Microsoft.Testing.Extensions.TrxReport.resources.dll",
+        "assembly": "Microsoft.Testing.Extensions.TrxReport.resources",
+        "mvid": "0790cda6-c8d2-4f29-a92c-a9d8df1b508b",
+        "sha256": "2908a201f4ed3f7152b2a710eac5e68ca9ce735215fe24c9f4f012fbcb2051af",
+        "excluded": false,
+        "actualProductActor": false
+      },
+      {
+        "path": "/tmp/pivot-v474/runner/zh-Hant/Microsoft.Testing.Platform.resources.dll",
+        "assembly": "Microsoft.Testing.Platform.resources",
+        "mvid": "a173f841-1b7d-4ba8-9574-b65211c72688",
+        "sha256": "ac2d2abbad624cd80ae79f7505c64e914850bcd68cc361b699d485327f0c68f8",
+        "excluded": false,
+        "actualProductActor": false
+      }
+    ],
+    "excludedHarnessModules": 1,
+    "excludedActualProductActors": 0
+  },
+  "loaded": [
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "mvid": "473d0ad3-441b-4fee-a00f-67c03eb1e2b3",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/PivotFocusedV430.dll",
+      "mvid": "23f5bf18-fb66-40c0-ab41-79bb78f82527",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll",
+      "mvid": "d09c03d8-9dd7-4bc8-9795-6a8fbd245662",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/TUnit.Core.dll",
+      "mvid": "3e57f5d4-d87d-4697-9be2-65ee3729b474",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.DiagnosticSource.dll",
+      "mvid": "841ff29b-88fa-4a34-ad7c-22a0518f12ba",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll",
+      "mvid": "a758f80c-2d13-4f43-921b-d5208ab116f6",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll",
+      "mvid": "654a021f-2cac-4853-b5be-1a2520cb6516",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll",
+      "mvid": "68628877-ade4-43e3-8cc5-52e8aaba3c85",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll",
+      "mvid": "9d969116-d697-4b38-a822-ba68dacdcd84",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.InteropServices.dll",
+      "mvid": "f5c9ec47-d4e9-45bd-8aab-a3ee53ac8b93",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll",
+      "mvid": "67d97a0b-fa77-4ce1-a6e2-48c8d5595af9",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Platform.dll",
+      "mvid": "692920e1-6e69-4e34-b812-035fea7ae2eb",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Linq.dll",
+      "mvid": "0c47fcc5-1037-4665-85c5-fa36145a3eb4",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.dll",
+      "mvid": "8cb0a575-ae05-4699-863b-76f40e55970f",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.MSBuild.dll",
+      "mvid": "361e4738-5590-49ac-a419-28c29d28e189",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/TUnit.Engine.dll",
+      "mvid": "d6d0f59d-8113-44bf-8081-d129bdd1ddc9",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.TrxReport.dll",
+      "mvid": "b6950376-49cc-4123-ab1c-81b5b0a41686",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.Telemetry.dll",
+      "mvid": "f90d3658-5f84-4437-abf5-dc3e43e5a208",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.CodeCoverage.dll",
+      "mvid": "7bbad604-c091-4da5-b74a-f39672d7ba46",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Core.dll",
+      "mvid": "c911efdf-fc07-4a1d-800f-c601a14c9168",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Instrumentation.dll",
+      "mvid": "c358c621-4edc-463a-9728-ec19f5373fc7",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Instrumentation.Core.dll",
+      "mvid": "3efea9f1-c448-4e3e-bc8b-4376214ba4c4",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/netstandard.dll",
+      "mvid": "8a61d1f7-74f8-4519-89de-e6e9e149f534",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/Microsoft.Win32.Primitives.dll",
+      "mvid": "c16a24a6-5b85-4b76-9e5f-fe11541f822e",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.RegularExpressions.dll",
+      "mvid": "78e14fad-6ed0-42cb-a9a6-671d698c64a6",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.Testing.Extensions.TrxReport.Abstractions.dll",
+      "mvid": "406b9239-8e94-48e8-b519-c6d81f480c9e",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll",
+      "mvid": "f7399ae9-5bf7-4783-8ef3-ec8782011439",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Xml.XDocument.dll",
+      "mvid": "439d2d46-709a-4970-b305-2a55385214d1",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Xml.Linq.dll",
+      "mvid": "e5c5fe9e-f4e4-4c33-affd-9dd0a0a619ca",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Xml.dll",
+      "mvid": "88aee87d-df85-4b76-9dff-f7af9c9416cf",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Uri.dll",
+      "mvid": "5d7948fe-0c3c-4dff-a9c0-becebb4c8687",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encoding.Extensions.dll",
+      "mvid": "ddf5a62a-2e27-4912-b032-cdeb135cb8d7",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Thread.dll",
+      "mvid": "4943ed22-79f3-4e8e-a8e8-50ebc2e1cb25",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ObjectModel.dll",
+      "mvid": "074b7056-4e01-4227-a584-d282a61e1b21",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.Lightweight.dll",
+      "mvid": "b3dcd80c-7164-4526-9d2f-a7ce31000417",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.ILGeneration.dll",
+      "mvid": "c0ebd2d6-8af3-4b72-8ac3-b0ab9cb856f0",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Primitives.dll",
+      "mvid": "1b734a47-7df6-4ff5-bb77-1a3af0017577",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Http.dll",
+      "mvid": "7b69cb30-9a48-4f04-a129-0acd0e744fd6",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Process.dll",
+      "mvid": "a69c8ffa-545c-4a84-b0eb-2de999559c6b",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.Primitives.dll",
+      "mvid": "976066d5-5cf4-4fa1-a842-9082f15425a0",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipes.dll",
+      "mvid": "f71d7519-232d-4b7d-bb01-fa0b2f8286f2",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Sockets.dll",
+      "mvid": "8bb2d881-c274-4c7b-b8c1-4644de0326e5",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Net.Primitives.dll",
+      "mvid": "b1b1def9-01af-4f4d-a04a-d047ab0161cf",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Tracing.dll",
+      "mvid": "44565e30-55a3-45bf-930b-38c1d545f6df",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.ThreadPool.dll",
+      "mvid": "9ad97afa-384f-4feb-b3a6-a4ad304d6f90",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/Microsoft.CodeCoverage.Interprocess.dll",
+      "mvid": "88ee1fae-3b9a-4f14-adab-23bdc7f1d8e7",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Numerics.Vectors.dll",
+      "mvid": "873916ac-725b-4ebf-9d2f-25aaa61297d4",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Channels.dll",
+      "mvid": "4ee2991e-5089-4518-8122-66b7d7ab631e",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.TraceSource.dll",
+      "mvid": "e3c3e641-f637-41ba-8584-36a9f40ba961",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.TextWriterTraceListener.dll",
+      "mvid": "99ed697b-89d3-4e9c-a9b2-853fb01c62d2",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.Tasks.Parallel.dll",
+      "mvid": "80499e94-7d69-41b0-a7d4-c8dee7690c1f",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Immutable.dll",
+      "mvid": "418c9e73-9da1-4475-a7e7-b717ef02cc54",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.Loader.dll",
+      "mvid": "231f8af0-e352-4342-a0e5-b4c0e183e680",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/System.Windows.Input.Manipulations.dll",
+      "mvid": "3a3f4506-66f8-40b0-a92b-fb3573380305",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.MemoryMappedFiles.dll",
+      "mvid": "4e202392-8ed8-429d-981d-05a932f0eb57",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll",
+      "mvid": "7e88dc3d-14e8-41f2-8db6-fad6c8c73ca9",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipelines.dll",
+      "mvid": "08a9666a-386c-4754-83b3-29dd88183f40",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/tmp/pivot-v474/runner/PivotReferenceCaller.dll",
+      "mvid": "a6d0d447-2bc1-4a98-95fa-b545e3c53c40",
+      "context": "PivotFrozenCallerV430-2a4a84aa6d294ca08234ecdec8894f15",
+      "collectible": true
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Xml.ReaderWriter.dll",
+      "mvid": "d1fb9dbc-3b3b-4b88-9174-82bfc06e4b8b",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Metadata.dll",
+      "mvid": "e99854c8-c73f-46a4-ac2d-f3171b15d097",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.StackTrace.dll",
+      "mvid": "803d3969-faf9-43c0-ac77-bee95568cf85",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encodings.Web.dll",
+      "mvid": "d06de2a2-2cdf-4c71-b4a7-ebef3ccd7918",
+      "context": "Default",
+      "collectible": false
+    },
+    {
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.NonGeneric.dll",
+      "mvid": "320e98b5-da83-46db-a2de-6214d9e63b34",
+      "context": "Default",
+      "collectible": false
+    }
+  ]
+}
