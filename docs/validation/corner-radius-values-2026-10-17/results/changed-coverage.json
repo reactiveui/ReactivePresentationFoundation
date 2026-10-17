@@ -1,0 +1,47 @@
+{
+  "reportPath": "/tmp/recovery-v1310-results/CornerRadiusValueParityV1307/coverage/coverage.cobertura.xml",
+  "reportSha256": "E2DD27B2A4E4024218E3A0C25D67D3440CD6FA64F2B62526A89C1CCEC0226A23",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/tmp/rpf-recovery-v1201/src/RPF.WindowsBase/CornerRadius.cs",
+      "sourceSha256": "59E02DE3E5FC67BE5B86A12F226768BFC1A8D578713A3A80DFB1BD3882A7B388",
+      "ranges": [
+        {
+          "start": 72,
+          "end": 72
+        },
+        {
+          "start": 76,
+          "end": 76
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 72,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 76,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

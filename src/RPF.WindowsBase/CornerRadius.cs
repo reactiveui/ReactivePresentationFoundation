@@ -69,13 +69,13 @@ public struct CornerRadius : IEquatable<CornerRadius>
 
     /// <inheritdoc/>
     [SuppressMessage("Design", "SST1482", Justification = "WPF geometry is a mutable value type; hash collections retain independent copied keys.")]
-    public override int GetHashCode() => _value.GetHashCode();
+    public override int GetHashCode() => TopLeft.GetHashCode() ^ TopRight.GetHashCode() ^ BottomLeft.GetHashCode() ^ BottomRight.GetHashCode();
 
     /// <inheritdoc/>
     [SuppressMessage("Performance", "SST1460", Justification = "Pinned WPF 10.0.13 ToString metadata has no IsReadOnly method attribute.")]
-    public override string ToString() => $"CornerRadius {{ TopLeft = {TopLeft}, TopRight = {TopRight}, BottomRight = {BottomRight}, BottomLeft = {BottomLeft} }}";
+    public override string ToString() => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{TopLeft},{TopRight},{BottomRight},{BottomLeft}");
 
-    /// <summary>Retains the existing RPF component equality and hashing during the mutable API change.</summary>
+    /// <summary>Retains the existing RPF component equality during the mutable API change.</summary>
     /// <param name="TopLeft">The top-left value.</param>
     /// <param name="TopRight">The top-right value.</param>
     /// <param name="BottomRight">The bottom-right value.</param>
