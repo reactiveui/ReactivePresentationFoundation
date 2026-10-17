@@ -30,6 +30,7 @@
     <PackageReference Include="RPF.Linux.DBus" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
   <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_PORTABLE</DefineConstants>
     <UseWPF>false</UseWPF>
     <RPFOriginalTargetFramework>$(TargetFramework)</RPFOriginalTargetFramework>
     <TargetFramework Condition="'$(RPFWindowsTarget)' == 'true'">$([System.String]::Copy('$(TargetFramework)').Split('-')[0])</TargetFramework>

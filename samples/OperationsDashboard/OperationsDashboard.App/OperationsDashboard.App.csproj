@@ -36,7 +36,6 @@
   </ItemGroup>
   <PropertyGroup>
     <DefineConstants Condition="'$(RPFAdvancedProbeSource)' != ''">$(DefineConstants);RPF_DASHBOARD_BENCHMARK</DefineConstants>
-    <DefineConstants Condition="'$(RPFBackend)' == 'Portable'">$(DefineConstants);RPF_PORTABLE_PROBE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(RPFAdvancedProbeSource)" Condition="'$(RPFAdvancedProbeSource)' != ''" />

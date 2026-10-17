@@ -113,6 +113,18 @@ public sealed partial class SdkTests
         var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("backend=Portable;wpf=false;tfm=net10.0;portable=true");
+        await Assert.That(result.Output).Contains("constants=").And.Contains("RPF_PORTABLE");
+    }
+
+    /// <summary>Ensures native WPF builds do not compile portable-only application branches.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task NativeWpfOmitsPortableCompilationSymbol()
+    {
+        var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>WindowsWpf</RPFBackend>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("backend=WindowsWpf");
+        await Assert.That(result.Output).DoesNotContain("RPF_PORTABLE");
     }
 
     /// <summary>Normalizes framework and platform properties supplied by CLI or inner builds.</summary>
@@ -336,6 +348,7 @@ public sealed partial class SdkTests
                     <Message Importance="high" Text="generated=$(RPFGeneratedFullPath)" />
                     <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
                     <Message Importance="high" Text="icon=$(ApplicationIcon);" />
+                    <Message Importance="high" Text="constants=$(DefineConstants)" />
                     <Message Importance="high" Text="original=$(RPFOriginalTargetFramework);windows=$(RPFWindowsTarget);platform=$(TargetPlatformIdentifier);platformversion=$(TargetPlatformVersion);supportedversion=$(SupportedOSPlatformVersion)" />
                   </Target>
                 </Project>

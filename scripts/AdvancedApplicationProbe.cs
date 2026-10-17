@@ -116,7 +116,7 @@ internal static class AdvancedApplicationProbe
     private static void Insert(global::System.Windows.Controls.TextBox editor, string text)
     {
         _ = editor.Focus();
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         editor.RaiseEvent(new global::System.Windows.Input.TextCompositionEventArgs(text) { RoutedEvent = global::System.Windows.UIElement.TextInputEvent });
 #else
         var composition = new global::System.Windows.Input.TextComposition(global::System.Windows.Input.InputManager.Current, editor, text);
@@ -126,7 +126,7 @@ internal static class AdvancedApplicationProbe
 
     private static void Backspace(global::System.Windows.Controls.TextBox editor)
     {
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         editor.RaiseEvent(new global::System.Windows.Input.KeyEventArgs(global::System.Windows.Input.Key.Back) { RoutedEvent = global::System.Windows.UIElement.KeyDownEvent });
 #else
         var source = global::System.Windows.PresentationSource.FromVisual(editor) ?? throw new global::System.InvalidOperationException("The editor is not attached to a native presentation source.");
@@ -176,7 +176,7 @@ internal static class AdvancedApplicationProbe
     {
         var width = (int)window.Width;
         var height = (int)window.Height;
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         using var bitmap = new global::SkiaSharp.SKBitmap(width, height);
         using var canvas = new global::SkiaSharp.SKCanvas(bitmap);
         canvas.Clear(global::SkiaSharp.SKColors.White);

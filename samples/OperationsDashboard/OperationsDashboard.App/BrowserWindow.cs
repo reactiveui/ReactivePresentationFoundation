@@ -4,7 +4,7 @@ namespace OperationsDashboard.App;
 public sealed class BrowserWindow : Window
 {
     private readonly List<BrowserPane> _panes = [];
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
     private readonly Dictionary<BrowserPane, Window> _popupWindows = [];
     private readonly Dictionary<BrowserPane, TabItem> _popupTabs = [];
     private readonly System.Windows.Threading.DispatcherTimer _popupTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
@@ -34,7 +34,7 @@ public sealed class BrowserWindow : Window
         Grid.SetRow(independent, 1);
         layout.Children.Add(independent);
         BrowserTabs = new TabControl { Name = "BrowserTabs", Margin = new Thickness(0, 8, 0, 0) };
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         BrowserTabs.RetainsContent = true;
 #endif
         for (var index = 1; index <= 3; index++)
@@ -47,7 +47,7 @@ public sealed class BrowserWindow : Window
         Grid.SetRow(BrowserTabs, 2);
         layout.Children.Add(BrowserTabs);
         Content = layout;
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         _popupTimer.Tick += PollBrowserPopups;
         Loaded += (_, _) => _popupTimer.Start();
         Closed += (_, _) =>
@@ -80,7 +80,7 @@ public sealed class BrowserWindow : Window
         return pane;
     }
 
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
     private void PollBrowserPopups(object? sender, EventArgs args)
     {
         foreach (var pane in _panes.ToArray())
@@ -162,7 +162,7 @@ public sealed class BrowserPane
         Browser = adoptedBrowser ?? new WebBrowser();
         Browser.Name = name;
         _started = adoptedBrowser is not null;
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         if (adoptedBrowser is not null)
         {
             RPF.Presentation.WebBrowserPopupExtensions.SetBrowserNewWindowPolicy(Browser, true);
@@ -191,7 +191,7 @@ public sealed class BrowserPane
         actions.Children.Add(CreateButton("Reload", Browser.Refresh));
         actions.Children.Add(CreateButton("Local fixture", LoadLocalFixture));
         actions.Children.Add(CreateButton("C# counter", IncrementCounter));
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         actions.Children.Add(CreateButton("Popups → window", () => EnablePopups(false)));
         actions.Children.Add(CreateButton("Popups → tab", () => EnablePopups(true)));
         actions.Children.Add(CreateButton("C# popup", OpenLocalPopup));
@@ -201,7 +201,7 @@ public sealed class BrowserPane
         actions.Children.Add(CreateButton("Laser / sound", () => Navigate("https://thorium.rocks/media/lasr/lasr.html")));
         Grid.SetRow(actions, 1);
         toolbar.Children.Add(actions);
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
         View.Children.Add(Browser);
         Panel.SetZIndex(toolbar, 1);
         View.Children.Add(toolbar);
@@ -240,7 +240,7 @@ public sealed class BrowserPane
     /// <summary>Gets the navigation and script status.</summary>
     public TextBlock Status { get; }
 
-#if RPF_PORTABLE_PROBE
+#if RPF_PORTABLE
     /// <summary>Gets whether this view hosts new children in retained tabs.</summary>
     public bool PopupsInTab { get; private set; }
 

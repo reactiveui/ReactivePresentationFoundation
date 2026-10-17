@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF>
- <DefineConstants Condition="'$(RPFBackend)' == 'Portable'">$(DefineConstants);RPF_PORTABLE_PROBE</DefineConstants></PropertyGroup>
+ </PropertyGroup>
  <ItemGroup><Compile Include="$(RPFAdvancedProbeSource)" Condition="'$(RPFAdvancedProbeSource)' != ''" /></ItemGroup>
 </Project>

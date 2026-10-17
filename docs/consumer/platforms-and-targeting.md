@@ -19,6 +19,8 @@ The current [SDK selection rules](../../src/RPF.Sdk/Sdk/Sdk.targets) are:
 
 Set `-p:RPFBackend=Portable` to use RPF on Windows or `-p:RPFBackend=WindowsWpf` to explicitly choose native WPF. Native WPF requires a Windows TFM and runs on Windows. Selecting it does not make it executable on Linux/macOS. Backend names are case-sensitive in the SDK validation.
 
+Portable WPF builds define the `RPF_PORTABLE` C# compilation symbol after backend selection. Use it only for implementation that must call portable-specific extension APIs; keep ordinary WPF application and control code shared. Native `WindowsWpf` builds do not define the symbol, including design-time builds that deliberately use Microsoft's WPF designer.
+
 | Deployment target | RID | Usual UI backend |
 | --- | --- | --- |
 | Windows x64 / Arm64 | `win-x64` / `win-arm64` | Microsoft WPF; Portable is optional |
