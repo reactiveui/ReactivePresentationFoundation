@@ -1,0 +1,39 @@
+{
+  "pass": true,
+  "path": "/workspace/scratch/clipboard-csv-v222-final/actor/PresentationCore.dll",
+  "sha256": "8B1698AD658756649C28708888E7AA2733A167AA1C81E461E87D61EC60C6520C",
+  "physicalOwner": "PresentationCore",
+  "field": {
+    "name": "System.Windows.DataFormats.CommaSeparatedValue",
+    "attributes": "Public, Static, InitOnly",
+    "type": "String",
+    "hasDefault": false,
+    "customAttributeCount": 0
+  },
+  "enumFields": [
+    {
+      "name": "Text",
+      "value": 0
+    },
+    {
+      "name": "UnicodeText",
+      "value": 1
+    },
+    {
+      "name": "Rtf",
+      "value": 2
+    },
+    {
+      "name": "Html",
+      "value": 3
+    },
+    {
+      "name": "CommaSeparatedValue",
+      "value": 4
+    },
+    {
+      "name": "Xaml",
+      "value": 5
+    }
+  ]
+}

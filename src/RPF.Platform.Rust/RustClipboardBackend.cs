@@ -87,7 +87,7 @@ public sealed class RustClipboardBackend : IClipboardBackend
     /// <param name="format">The format name.</param>
     /// <returns>Whether the payload is text.</returns>
     private static bool IsText(string format) => format == DataFormats.Text || format == DataFormats.UnicodeText
-        || format == DataFormats.Rtf || format == DataFormats.Html || format == DataFormats.Xaml;
+        || format == DataFormats.Rtf || format == DataFormats.Html || format == DataFormats.CommaSeparatedValue || format == DataFormats.Xaml;
 
     /// <summary>Reads a bounded payload from the native packet.</summary>
     /// <param name="reader">The packet reader.</param>

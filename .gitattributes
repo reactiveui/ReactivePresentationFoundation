@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Retain the exact upstream source and license bytes pinned by CSV validation.
+validation/ClipboardCsvParityV214/PublicSource/** -text -whitespace

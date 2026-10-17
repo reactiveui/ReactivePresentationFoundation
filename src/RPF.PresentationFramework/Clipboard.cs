@@ -111,7 +111,8 @@ public static class Clipboard
         TextDataFormat.UnicodeText => DataFormats.UnicodeText,
         TextDataFormat.Rtf => DataFormats.Rtf,
         TextDataFormat.Html => DataFormats.Html,
+        TextDataFormat.CommaSeparatedValue => DataFormats.CommaSeparatedValue,
         TextDataFormat.Xaml => DataFormats.Xaml,
-        _ => throw new ArgumentOutOfRangeException(nameof(format)),
+        _ => throw new System.ComponentModel.InvalidEnumArgumentException(nameof(format), (int)format, typeof(TextDataFormat)),
     };
 }

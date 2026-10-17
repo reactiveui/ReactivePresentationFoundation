@@ -1,0 +1,37 @@
+{
+  "reportPath": "/workspace/scratch/clipboard-csv-v222-final/results1/coverage.cobertura.xml",
+  "reportSha256": "FA6DB99D6A65F3D93B8D7867A4EC775391F126B9F8F286CEFBCFFF9898F1B258",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 1,
+    "total": 1,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/DataFormats.cs",
+      "sourceSha256": "9E2560AFA844ABA6254082616A742D2B682EECED5D288B9E2D0405497A2E4F0B",
+      "ranges": [
+        {
+          "start": 22,
+          "end": 22
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 22,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

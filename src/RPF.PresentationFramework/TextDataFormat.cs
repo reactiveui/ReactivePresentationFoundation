@@ -18,6 +18,9 @@ public enum TextDataFormat
     /// <summary>HTML fragment.</summary>
     Html,
 
+    /// <summary>Comma-separated values.</summary>
+    CommaSeparatedValue,
+
     /// <summary>XAML document.</summary>
     Xaml,
 }

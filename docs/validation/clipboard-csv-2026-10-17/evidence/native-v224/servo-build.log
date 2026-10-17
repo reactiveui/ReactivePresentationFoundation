@@ -1,0 +1,7 @@
+ Downloading crates ...
+  Downloaded libloading v0.9.0
+   Compiling cfg-if v1.0.5
+   Compiling libloading v0.9.0
+   Compiling rpf-servo v0.1.0 (/workspace/ReactivePresentationFoundation/native/rpf-servo)
+    Finished `release` profile [optimized] target(s) in 14.69s
+Built experimental RPF adapter for linux-x64. Servo engine is not bundled or verified by this command.

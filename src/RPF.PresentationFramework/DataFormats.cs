@@ -18,6 +18,9 @@ public static class DataFormats
     /// <summary>HTML fragment format.</summary>
     public static readonly string Html = "HTML Format";
 
+    /// <summary>Comma-separated value format.</summary>
+    public static readonly string CommaSeparatedValue = "Csv";
+
     /// <summary>XAML document format.</summary>
     public static readonly string Xaml = "Xaml";
 
