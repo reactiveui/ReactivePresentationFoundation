@@ -62,8 +62,11 @@ public partial class XamlObjectWriter
         if (value is MarkupExtension extension)
         {
             EndInitialization(frame);
-            value = ProvideValue(extension, frame, parent);
-            AttachObject(parent, frame, value);
+            value = ProvideValue(extension, frame, parent, out var handled);
+            if (!handled)
+            {
+                AttachObject(parent, frame, value);
+            }
         }
         else
         {
@@ -100,9 +103,17 @@ public partial class XamlObjectWriter
     /// <param name="extension">The extension to evaluate.</param>
     /// <param name="frame">The extension's object frame.</param>
     /// <param name="parent">The destination object, or null for the root.</param>
+    /// <param name="handled">Whether the receiver handled the assignment.</param>
     /// <returns>The provided value or delayed name fixup.</returns>
-    private object ProvideValue(MarkupExtension extension, ObjectFrame frame, ObjectFrame parent)
+    private object ProvideValue(MarkupExtension extension, ObjectFrame frame, ObjectFrame parent, out bool handled)
     {
+        var provider = WriterServiceProvider.Create(this, parent, parent?.Member);
+        handled = ReceiveMarkupExtension(extension, parent, provider);
+        if (handled)
+        {
+            return extension;
+        }
+
         if (parent is null && _settings.SkipProvideValueOnRoot)
         {
             return extension;
@@ -110,7 +121,6 @@ public partial class XamlObjectWriter
 
         try
         {
-            var provider = WriterServiceProvider.Create(this, parent, parent?.Member);
             var value = extension.ProvideValue(provider);
             if (value is NameFixup { Direct: false } fixup)
             {
