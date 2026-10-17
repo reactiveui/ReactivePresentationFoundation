@@ -81,6 +81,8 @@ public sealed class AdvancedApplicationTests
                 "focus-style=True", "focus-style-rollback=True",
                 "unicode-backspace=True",
                 "initial-preview-brush=True",
+                "editor-binding=True", "preview-binding=True", "action-binding=True",
+                "binding-diagnostics=Editor.Text TwoWay/PropertyChanged; Preview.Text bound=True; Action.IsEnabled bound=True; binding preserved=True",
             }
             : new[]
             {
