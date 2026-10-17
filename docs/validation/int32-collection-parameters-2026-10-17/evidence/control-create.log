@@ -1,0 +1,1 @@
+Wrote disposable executable negative control: Enumerator .ctor initial index -1 -> 0. Never execute or promote this binary.

@@ -1,0 +1,961 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].attributes",
+      "expectedCount": 3,
+      "actualCount": 5
+    },
+    {
+      "path": "$.rows[0].attributes[0].constructor[0].type.name",
+      "expected": "System.String",
+      "actual": "System.Byte"
+    },
+    {
+      "path": "$.rows[0].attributes[0].constructor[0].value",
+      "expected": "Item",
+      "actual": 1
+    },
+    {
+      "path": "$.rows[0].attributes[0].signature",
+      "expected": "System.Void .ctor(System.String)",
+      "actual": "System.Void .ctor(System.Byte)"
+    },
+    {
+      "path": "$.rows[0].attributes[0].type.name",
+      "expected": "System.Reflection.DefaultMemberAttribute",
+      "actual": "System.Runtime.CompilerServices.NullableContextAttribute"
+    },
+    {
+      "path": "$.rows[0].attributes[1].constructor[0].type.name",
+      "expected": "System.Type",
+      "actual": "System.Byte"
+    },
+    {
+      "path": "$.rows[0].attributes[1].constructor[0].value",
+      "expected": {
+        "kind": "named",
+        "name": "System.Windows.Media.Int32CollectionConverter",
+        "assembly": {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "31bf3856ad364e35",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "actual": 0
+    },
+    {
+      "path": "$.rows[0].attributes[1].signature",
+      "expected": "System.Void .ctor(System.Type)",
+      "actual": "System.Void .ctor(System.Byte)"
+    },
+    {
+      "path": "$.rows[0].attributes[1].type.assembly.name",
+      "expected": "System.ObjectModel",
+      "actual": "System.Runtime"
+    },
+    {
+      "path": "$.rows[0].attributes[1].type.name",
+      "expected": "System.ComponentModel.TypeConverterAttribute",
+      "actual": "System.Runtime.CompilerServices.NullableAttribute"
+    },
+    {
+      "path": "$.rows[0].attributes[2].constructor[0].type.name",
+      "expected": "System.Type",
+      "actual": "System.String"
+    },
+    {
+      "path": "$.rows[0].attributes[2].constructor[0].value",
+      "expected": {
+        "kind": "named",
+        "name": "System.Windows.Media.Converters.Int32CollectionValueSerializer",
+        "assembly": {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "culture": "",
+          "publicKeyToken": "31bf3856ad364e35",
+          "flags": 1,
+          "contentType": 0
+        }
+      },
+      "actual": "Item"
+    },
+    {
+      "path": "$.rows[0].attributes[2].signature",
+      "expected": "System.Void .ctor(System.Type)",
+      "actual": "System.Void .ctor(System.String)"
+    },
+    {
+      "path": "$.rows[0].attributes[2].type.assembly.name",
+      "expected": "System.ObjectModel",
+      "actual": "System.Runtime"
+    },
+    {
+      "path": "$.rows[0].attributes[2].type.name",
+      "expected": "System.Windows.Markup.ValueSerializerAttribute",
+      "actual": "System.Reflection.DefaultMemberAttribute"
+    },
+    {
+      "path": "$.rows[0].baseType.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].baseType.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].baseType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].constructors[2].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[1].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[1].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[2].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[2].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[4].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[4].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[5].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[5].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[6].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[6].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[6].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[7].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[7].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[7].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[8].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[8].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[8].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[9].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[9].parameters[1].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[9].parameters[1].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[10].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[10].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[10].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[13].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[13].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[13].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[14].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[14].parameters[1].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[14].parameters[1].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].parameters[1].Name",
+      "expected": "provider",
+      "actual": "formatProvider"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].parameters[1].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].parameters[1].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].returns.HasDefaultValue",
+      "expected": true,
+      "actual": false
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].returns.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].explicitMethods[15].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].interfaceMappings[4].body.method.parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].interfaceMappings[4].body.method.parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors",
+      "expectedCount": 3,
+      "actualCount": 5
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[0].declaringType.name",
+      "expected": "System.Reflection.DefaultMemberAttribute",
+      "actual": "System.Runtime.CompilerServices.NullableContextAttribute"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[0].declaringType.referenceName",
+      "expected": "System.Reflection.DefaultMemberAttribute",
+      "actual": "System.Runtime.CompilerServices.NullableContextAttribute"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[0].signature.parameters[0].name",
+      "expected": "System.String",
+      "actual": "System.Byte"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[1].declaringType.assembly.name",
+      "expected": "System.ObjectModel",
+      "actual": "System.Runtime"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[1].declaringType.name",
+      "expected": "System.ComponentModel.TypeConverterAttribute",
+      "actual": "System.Runtime.CompilerServices.NullableAttribute"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[1].declaringType.referenceAssembly.name",
+      "expected": "System.ObjectModel",
+      "actual": "System.Runtime"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[1].declaringType.referenceName",
+      "expected": "System.ComponentModel.TypeConverterAttribute",
+      "actual": "System.Runtime.CompilerServices.NullableAttribute"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[1].signature.parameters[0].name",
+      "expected": "System.Type",
+      "actual": "System.Byte"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[1].signature.parameters[0].referenceAssembly",
+      "expectedPresent": true,
+      "actualPresent": false,
+      "expected": {
+        "name": "System.Runtime",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b03f5f7f11d50a3a",
+        "flags": 0,
+        "contentType": 0
+      },
+      "actual": null
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[1].signature.parameters[0].referenceName",
+      "expectedPresent": true,
+      "actualPresent": false,
+      "expected": "System.Type",
+      "actual": null
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[2].declaringType.assembly.name",
+      "expected": "System.ObjectModel",
+      "actual": "System.Runtime"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[2].declaringType.name",
+      "expected": "System.Windows.Markup.ValueSerializerAttribute",
+      "actual": "System.Reflection.DefaultMemberAttribute"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[2].declaringType.referenceAssembly.name",
+      "expected": "System.ObjectModel",
+      "actual": "System.Runtime"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[2].declaringType.referenceName",
+      "expected": "System.Windows.Markup.ValueSerializerAttribute",
+      "actual": "System.Reflection.DefaultMemberAttribute"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[2].signature.parameters[0].name",
+      "expected": "System.Type",
+      "actual": "System.String"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[2].signature.parameters[0].referenceAssembly",
+      "expectedPresent": true,
+      "actualPresent": false,
+      "expected": {
+        "name": "System.Runtime",
+        "version": "10.0.0.0",
+        "culture": "",
+        "publicKeyToken": "b03f5f7f11d50a3a",
+        "flags": 0,
+        "contentType": 0
+      },
+      "actual": null
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.attributeConstructors[2].signature.parameters[0].referenceName",
+      "expectedPresent": true,
+      "actualPresent": false,
+      "expected": "System.Type",
+      "actual": null
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.referenceAssembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.referenceAssembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.baseType.referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.parameters[0].assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.parameters[0].assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.parameters[0].referenceAssembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.parameters[0].referenceAssembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[6].signature.parameters[0].referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].referenceAssembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].referenceAssembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[8].signature.parameters[0].referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[11].signature.returns.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[11].signature.returns.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[11].signature.returns.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[11].signature.returns.referenceAssembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[11].signature.returns.referenceAssembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[11].signature.returns.referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[12].signature.parameters[0].assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[12].signature.parameters[0].assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[12].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[12].signature.parameters[0].referenceAssembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[12].signature.parameters[0].referenceAssembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[12].signature.parameters[0].referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[13].signature.parameters[0].assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[13].signature.parameters[0].assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[13].signature.parameters[0].assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[13].signature.parameters[0].referenceAssembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[13].signature.parameters[0].referenceAssembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[13].signature.parameters[0].referenceAssembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[26].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[27].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[28].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[29].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[30].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[33].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[34].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[35].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[35].parameterAttributes",
+      "expectedCount": 2,
+      "actualCount": 3
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[35].parameterAttributes[0].SequenceNumber",
+      "expected": 1,
+      "actual": 0
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[35].parameterAttributes[0].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[35].parameterAttributes[1].SequenceNumber",
+      "expected": 2,
+      "actual": 1
+    },
+    {
+      "path": "$.rows[0].metadataSignatures.methods[37].parameterAttributes[0].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].methods[2].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[2].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].methods[3].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].methods[4].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[4].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[5].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[5].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[5].parameters[0].type.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].methods[5].parameters[0].type.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].methods[5].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].methods[7].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[7].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[8].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[8].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[8].returns.type.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].methods[8].returns.type.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].methods[8].returns.type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].methods[9].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[9].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[9].parameters[0].type.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].methods[9].parameters[0].type.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].methods[9].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].methods[10].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[10].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[10].parameters[0].type.assembly.name",
+      "expected": "WindowsBase",
+      "actual": "RPF.WindowsBase"
+    },
+    {
+      "path": "$.rows[0].methods[10].parameters[0].type.assembly.publicKeyToken",
+      "expected": "31bf3856ad364e35",
+      "actual": ""
+    },
+    {
+      "path": "$.rows[0].methods[10].parameters[0].type.assembly.version",
+      "expected": "10.0.0.0",
+      "actual": "0.0.0.0"
+    },
+    {
+      "path": "$.rows[0].methods[14].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[14].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[14].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[14].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[17].parameters[0].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[0].methods[17].parameters[0].nullable.read",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].methods[17].parameters[0].nullable.write",
+      "expected": "Unknown",
+      "actual": "Nullable"
+    },
+    {
+      "path": "$.rows[0].methods[17].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[17].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[18].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[0].methods[18].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[1].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].explicitMethods[0].attributes",
+      "expectedCount": 0,
+      "actualCount": 2
+    },
+    {
+      "path": "$.rows[1].explicitMethods[0].returns.nullable.read",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[1].explicitMethods[0].returns.nullable.write",
+      "expected": "Unknown",
+      "actual": "NotNull"
+    },
+    {
+      "path": "$.rows[1].explicitMethods[1].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].interfaceMappings[2].body.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[2].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 2
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[3].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].metadataSignatures.methods[4].attributeConstructors",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].methods[2].attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    },
+    {
+      "path": "$.rows[1].properties[0].getter.method.attributes",
+      "expectedCount": 0,
+      "actualCount": 1
+    }
+  ]
+}

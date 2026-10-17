@@ -1,0 +1,730 @@
+{
+  "status": "PREPARED SOURCE ONLY; no controls executed",
+  "source": "validation/Int32CollectionMetadataV309/Program.cs: ControlNames and Mutate",
+  "negativeControlCount": 89,
+  "controls": [
+    {
+      "fixture": "parameter-Add-value",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-Contains-value",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-IndexOf-value",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-Remove-value",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-Insert-value",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-CopyTo-index",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-CloneCore-source",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-CloneCurrentValueCore-source",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-GetAsFrozenCore-source",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parameter-GetCurrentValueAsFrozenCore-source",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "type-arity",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parent-type-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parent-base-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "typeconverter-attribute",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "valueserializer-attribute",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "constructor-parameter-name",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "constructor-parameter-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "constructor-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-Add-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-CloneCore-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-GetEnumerator-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-Parse-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-return-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-parameter-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-parameter-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "method-return-modifier",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "getter-Count-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "getter-Item-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "setter-Item-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "property-index-name",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "property-index-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "property-setter",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-type-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-base-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-arity",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-interface-identity",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-null-interface",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-interface-mapping",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-explicit-method-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-MoveNext-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-Reset-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-current-getter-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "nested-current-property-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parent-interface-identity",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parent-null-interface",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parent-interface-mapping",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "parent-explicit-method-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-method-header",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-return-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-parameter-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-attribute-constructor",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-nested-return-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "reference-name",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "reference-version",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "reference-culture",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "reference-public-key-token",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "reference-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "reference-content-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "reference-type-name",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "missing-row",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 2
+    },
+    {
+      "fixture": "duplicate-row",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 2
+    },
+    {
+      "fixture": "missing-member",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 2
+    },
+    {
+      "fixture": "duplicate-member",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 2
+    },
+    {
+      "fixture": "missing-nested-member",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 2
+    },
+    {
+      "fixture": "duplicate-nested-member",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 2
+    },
+    {
+      "fixture": "assembly-version",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "assembly-token",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "assembly-culture",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "assembly-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "generic-ICollection-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "generic-IEnumerable-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "generic-IEnumerator-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-generic-ICollection-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-generic-IEnumerable-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-generic-IEnumerator-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "mapping-ICollection-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "mapping-IEnumerable-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "mapping-IEnumerator-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "mapping-declaring-definition",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "mapping-declaring-owner-version",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-declaring-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-return-argument",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-reference-name",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-reference-version",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-reference-culture",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-reference-public-key-token",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-reference-flags",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-reference-content-type",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    },
+    {
+      "fixture": "raw-mapping-reference-type-name",
+      "modes": [
+        "--compare",
+        "--compare-source"
+      ],
+      "expectedExit": 1
+    }
+  ],
+  "additionalChecks": [
+    "canonical PE SHA256",
+    "canonical JSON twice, pinned hash and exact bytes",
+    "self compare in both modes",
+    "foreign coherent owner in both modes",
+    "11 unsupported scope/owner/profile/arity invocations",
+    "unpinned expected JSON in both modes",
+    "two unchanged trusted engine sections plus exact pinned V315 mapping-context patch and original engine snapshots",
+    "authoritative and copied scope hash plus exact compiled inventory",
+    "closed Int32 interface arguments and MemberRef declaring/return substitution with genuine raw AssemblyRef identities"
+  ]
+}

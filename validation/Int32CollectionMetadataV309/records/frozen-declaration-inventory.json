@@ -1,0 +1,426 @@
+{
+  "status": "SOURCE-ONLY INSPECTION; no build, PE metadata extraction or test execution",
+  "source": "validation/ApiBaselineV134/capture/audit/reference-declarations.jsonl.gz",
+  "sourceSha256": "ea36b6b98697215cf8974ef5f9cb226619b736bfba65139acb397ab0bc2c1022",
+  "types": [
+    {
+      "type": "System.Windows.Media.Int32Collection",
+      "owner": "PresentationCore",
+      "rows": 27,
+      "memberKinds": [
+        {
+          "kind": "constructor",
+          "rows": 3
+        },
+        {
+          "kind": "method",
+          "rows": 22
+        },
+        {
+          "kind": "property",
+          "rows": 2
+        }
+      ],
+      "metadataFlags": "Public, Sealed, BeforeFieldInit",
+      "baseType": "System.Windows.Freezable",
+      "interfaces": [
+        "System.Collections.ICollection",
+        "System.Collections.IEnumerable",
+        "System.Collections.IList",
+        "System.IFormattable",
+        "class System.Collections.Generic.ICollection`1<System.Int32>",
+        "class System.Collections.Generic.IEnumerable`1<System.Int32>",
+        "class System.Collections.Generic.IList`1<System.Int32>"
+      ],
+      "members": [
+        {
+          "kind": "constructor",
+          "name": ".ctor",
+          "metadataFlags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "parameters": [],
+          "signature": "public instance [none] Default[header=0x20] System.Void [None] .ctor() [required=0]"
+        },
+        {
+          "kind": "constructor",
+          "name": ".ctor",
+          "metadataFlags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "capacity",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [none] Default[header=0x20] System.Void [None] .ctor(System.Int32 capacity [None]) [required=1]"
+        },
+        {
+          "kind": "constructor",
+          "name": ".ctor",
+          "metadataFlags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "collection",
+              "type": "class System.Collections.Generic.IEnumerable`1<System.Int32>",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [none] Default[header=0x20] System.Void [None] .ctor(class System.Collections.Generic.IEnumerable`1<System.Int32> collection [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "CloneCore",
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "source",
+              "type": "class System.Windows.Freezable",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Void [None] CloneCore(class System.Windows.Freezable source [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "CloneCurrentValueCore",
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "source",
+              "type": "class System.Windows.Freezable",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Void [None] CloneCurrentValueCore(class System.Windows.Freezable source [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "GetAsFrozenCore",
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "source",
+              "type": "class System.Windows.Freezable",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Void [None] GetAsFrozenCore(class System.Windows.Freezable source [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "GetCurrentValueAsFrozenCore",
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "source",
+              "type": "class System.Windows.Freezable",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Void [None] GetCurrentValueAsFrozenCore(class System.Windows.Freezable source [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "CreateInstanceCore",
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "parameters": [],
+          "signature": "protected instance [Virtual] Default[header=0x20] class System.Windows.Freezable [None] CreateInstanceCore() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "Contains",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Boolean [None] Contains(System.Int32 value [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "Remove",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Boolean [None] Remove(System.Int32 value [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "IndexOf",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Int32 [None] IndexOf(System.Int32 value [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "get_Count",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+          "parameters": [],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Int32 [None] get_Count() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "get_Item",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "index",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Int32 [None] get_Item(System.Int32 index [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "Add",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Void [None] Add(System.Int32 value [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "Clear",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Void [None] Clear() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "CopyTo",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "array",
+              "type": "System.Int32[]",
+              "metadataFlags": "None"
+            },
+            {
+              "sequence": 2,
+              "name": "index",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Void [None] CopyTo(System.Int32[] array [None], System.Int32 index [None]) [required=2]"
+        },
+        {
+          "kind": "method",
+          "name": "Insert",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "index",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            },
+            {
+              "sequence": 2,
+              "name": "value",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Void [None] Insert(System.Int32 index [None], System.Int32 value [None]) [required=2]"
+        },
+        {
+          "kind": "method",
+          "name": "RemoveAt",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "index",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Void [None] RemoveAt(System.Int32 index [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "set_Item",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "index",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            },
+            {
+              "sequence": 2,
+              "name": "value",
+              "type": "System.Int32",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Void [None] set_Item(System.Int32 index [None], System.Int32 value [None]) [required=2]"
+        },
+        {
+          "kind": "method",
+          "name": "ToString",
+          "metadataFlags": "Public, Virtual, HideBySig",
+          "parameters": [],
+          "signature": "public instance [Virtual] Default[header=0x20] System.String [None] ToString() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "ToString",
+          "metadataFlags": "Public, HideBySig",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "provider",
+              "type": "class System.IFormatProvider",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public instance [none] Default[header=0x20] System.String [None] ToString(class System.IFormatProvider provider [None]) [required=1]"
+        },
+        {
+          "kind": "method",
+          "name": "Clone",
+          "metadataFlags": "Public, HideBySig",
+          "parameters": [],
+          "signature": "public instance [none] Default[header=0x20] class System.Windows.Media.Int32Collection [None] Clone() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "CloneCurrentValue",
+          "metadataFlags": "Public, HideBySig",
+          "parameters": [],
+          "signature": "public instance [none] Default[header=0x20] class System.Windows.Media.Int32Collection [None] CloneCurrentValue() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "GetEnumerator",
+          "metadataFlags": "Public, HideBySig",
+          "parameters": [],
+          "signature": "public instance [none] Default[header=0x20] valuetype System.Windows.Media.Int32Collection+Enumerator [None] GetEnumerator() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "Parse",
+          "metadataFlags": "Public, Static, HideBySig",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "source",
+              "type": "System.String",
+              "metadataFlags": "None"
+            }
+          ],
+          "signature": "public static [none] Default[header=0x00] class System.Windows.Media.Int32Collection [None] Parse(System.String source [None]) [required=1]"
+        },
+        {
+          "kind": "property",
+          "name": "Count",
+          "metadataFlags": "None",
+          "parameters": [],
+          "signature": "property System.Int32 Count() { get: public instance }"
+        },
+        {
+          "kind": "property",
+          "name": "Item",
+          "metadataFlags": "None",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "",
+              "type": "System.Int32",
+              "metadataFlags": "PropertySignature"
+            }
+          ],
+          "signature": "property System.Int32 Item(System.Int32) { get: public instance; set: public instance }"
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Media.Int32Collection+Enumerator",
+      "owner": "PresentationCore",
+      "rows": 4,
+      "memberKinds": [
+        {
+          "kind": "method",
+          "rows": 3
+        },
+        {
+          "kind": "property",
+          "rows": 1
+        }
+      ],
+      "metadataFlags": "NestedPublic, SequentialLayout, Sealed, BeforeFieldInit",
+      "baseType": "System.ValueType",
+      "interfaces": [
+        "System.Collections.IEnumerator",
+        "System.IDisposable",
+        "class System.Collections.Generic.IEnumerator`1<System.Int32>"
+      ],
+      "members": [
+        {
+          "kind": "method",
+          "name": "MoveNext",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Boolean [None] MoveNext() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "get_Current",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+          "parameters": [],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Int32 [None] get_Current() [required=0]"
+        },
+        {
+          "kind": "method",
+          "name": "Reset",
+          "metadataFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "parameters": [],
+          "signature": "public instance [Final, Virtual, VtableLayoutMask] Default[header=0x20] System.Void [None] Reset() [required=0]"
+        },
+        {
+          "kind": "property",
+          "name": "Current",
+          "metadataFlags": "None",
+          "parameters": [],
+          "signature": "property System.Int32 Current() { get: public instance }"
+        }
+      ]
+    }
+  ],
+  "typeCount": 2,
+  "rowCount": 31
+}

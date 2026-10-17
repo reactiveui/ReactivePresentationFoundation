@@ -33,3 +33,4 @@ docs/validation/xaml-object-writer-services-2026-10-17/provenance/services/Guida
 # Preserve the original, licensed Int32 collection conversion source guidance.
 validation/Int32CollectionConversionParityV287/Guidance/** -text -whitespace
 docs/validation/int32-collection-conversion-2026-10-17/inputs/guidance/** -text -whitespace
+validation/Int32CollectionParameterNamesV314/parameter-names.patch -text -whitespace

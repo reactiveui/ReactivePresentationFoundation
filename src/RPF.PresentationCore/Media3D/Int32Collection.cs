@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace System.Windows.Media;
 
 /// <summary>Provides an owned, freezable collection of int values.</summary>
@@ -105,13 +107,17 @@ public sealed class Int32Collection : Freezable, IList<int>, System.Collections.
     }
 
     /// <summary>Adds a value.</summary>
-    /// <param name="item">The value to add.</param>
-    public void Add(int item) => Insert(Count, item);
+    /// <param name="value">The value to add.</param>
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    public void Add(int value) => Insert(Count, value);
 
     /// <summary>Inserts a value at the supplied index.</summary>
     /// <param name="index">The zero-based insertion index.</param>
-    /// <param name="item">The value to insert.</param>
-    public void Insert(int index, int item)
+    /// <param name="value">The value to insert.</param>
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    public void Insert(int index, int value)
     {
         WritePreamble();
         if ((uint)index > (uint)_items.Count)
@@ -119,18 +125,20 @@ public sealed class Int32Collection : Freezable, IList<int>, System.Collections.
             throw new ArgumentOutOfRangeException(nameof(index));
         }
 
-        _items.Insert(index, item);
+        _items.Insert(index, value);
         _version++;
         WritePostscript();
     }
 
     /// <summary>Removes a value.</summary>
-    /// <param name="item">The value to remove.</param>
+    /// <param name="value">The value to remove.</param>
     /// <returns>Whether the value was present.</returns>
-    public bool Remove(int item)
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    public bool Remove(int value)
     {
         WritePreamble();
-        var index = _items.IndexOf(item);
+        var index = _items.IndexOf(value);
         if (index < 0)
         {
             return false;
@@ -160,30 +168,36 @@ public sealed class Int32Collection : Freezable, IList<int>, System.Collections.
     }
 
     /// <summary>Determines whether the value is present.</summary>
-    /// <param name="item">The value to find.</param>
+    /// <param name="value">The value to find.</param>
     /// <returns>Whether the value is present.</returns>
-    public bool Contains(int item)
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    public bool Contains(int value)
     {
         ReadPreamble();
-        return _items.Contains(item);
+        return _items.Contains(value);
     }
 
     /// <summary>Finds the first matching value.</summary>
-    /// <param name="item">The value to find.</param>
+    /// <param name="value">The value to find.</param>
     /// <returns>The first matching index, or negative one.</returns>
-    public int IndexOf(int item)
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    public int IndexOf(int value)
     {
         ReadPreamble();
-        return _items.IndexOf(item);
+        return _items.IndexOf(value);
     }
 
     /// <summary>Copies the values into an array.</summary>
     /// <param name="array">The destination array.</param>
-    /// <param name="arrayIndex">The starting destination index.</param>
-    public void CopyTo(int[] array, int arrayIndex)
+    /// <param name="index">The starting destination index.</param>
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    public void CopyTo(int[] array, int index)
     {
         ReadPreamble();
-        _items.CopyTo(array, arrayIndex);
+        _items.CopyTo(array, index);
     }
 
     /// <summary>Enumerates values while checking access and modifications.</summary>
@@ -249,31 +263,39 @@ public sealed class Int32Collection : Freezable, IList<int>, System.Collections.
     protected override Freezable CreateInstanceCore() => new Int32Collection();
 
     /// <inheritdoc/>
-    protected override void CloneCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    protected override void CloneCore(Freezable source)
     {
-        base.CloneCore(sourceFreezable);
-        CopyItems((Int32Collection)sourceFreezable);
+        base.CloneCore(source);
+        CopyItems((Int32Collection)source);
     }
 
     /// <inheritdoc/>
-    protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    protected override void CloneCurrentValueCore(Freezable source)
     {
-        base.CloneCurrentValueCore(sourceFreezable);
-        CopyItems((Int32Collection)sourceFreezable);
+        base.CloneCurrentValueCore(source);
+        CopyItems((Int32Collection)source);
     }
 
     /// <inheritdoc/>
-    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    protected override void GetAsFrozenCore(Freezable source)
     {
-        base.GetAsFrozenCore(sourceFreezable);
-        CopyItems((Int32Collection)sourceFreezable);
+        base.GetAsFrozenCore(source);
+        CopyItems((Int32Collection)source);
     }
 
     /// <inheritdoc/>
-    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    [SuppressMessage("Naming", "CA1725", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    [SuppressMessage("Naming", "SST1318", Justification = "Preserve the canonical WPF Int32Collection parameter name.")]
+    protected override void GetCurrentValueAsFrozenCore(Freezable source)
     {
-        base.GetCurrentValueAsFrozenCore(sourceFreezable);
-        CopyItems((Int32Collection)sourceFreezable);
+        base.GetCurrentValueAsFrozenCore(source);
+        CopyItems((Int32Collection)source);
     }
 
     /// <summary>Validates and unboxes a value from the non-generic collection interface.</summary>

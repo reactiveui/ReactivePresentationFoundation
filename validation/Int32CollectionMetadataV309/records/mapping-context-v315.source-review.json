@@ -1,0 +1,40 @@
+{
+  "status": "SOURCE INSPECTION ONLY; no build/extraction/control execution by repair agent",
+  "engineVersion": "v315-declaring-type-context",
+  "trustedSource": "validation/VirtualizationCacheLengthMetadataV264/Program.cs",
+  "trustedSnapshot": "records/Program.trusted-v264.cs.txt",
+  "beforeRepairSnapshot": "records/Program.before-mapping-context-v315.cs.txt",
+  "patch": "records/mapping-context-v315.patch.json",
+  "TrustedEngineFileHash": "84b677319a925279571eef27c32618efa7fad462e8bd2fe176d47419648d63e2",
+  "BeforeRepairFileHash": "d6ac24080ac0864a9560e19659f4c596b241fb52364b5c035ceb52f577ff5e01",
+  "MappingEngineHash": "a176dd4a5277dd9887d450e4f0ef2549d6feae2bb6959b295bb351dad6d0f019",
+  "MappingPatchHash": "f71e066a52e823ad661016a038fb2454651f9f8d4ae64f04099ea61e58f6eecf",
+  "sections": [
+    {
+      "label": "serialization",
+      "originalSha256": "27b16ef2aa919c11771c691c05c184b1fcaf32c921650a73b64d6db1efaa609e",
+      "beforeRepairSha256": "27b16ef2aa919c11771c691c05c184b1fcaf32c921650a73b64d6db1efaa609e",
+      "repairedSha256": "27b16ef2aa919c11771c691c05c184b1fcaf32c921650a73b64d6db1efaa609e",
+      "unchanged": true
+    },
+    {
+      "label": "normalization-and-diff",
+      "originalSha256": "5f7d6adbc05f4748535f56930ea7b16e96f5e002654f0c03103863d073e50692",
+      "beforeRepairSha256": "5f7d6adbc05f4748535f56930ea7b16e96f5e002654f0c03103863d073e50692",
+      "repairedSha256": "5f7d6adbc05f4748535f56930ea7b16e96f5e002654f0c03103863d073e50692",
+      "unchanged": true
+    },
+    {
+      "label": "pe-signatures-and-interface-mapping",
+      "originalSha256": "8481e7933a1ef94381319d9d42110580ab240c6f6efff62ca6ae65df83b1586b",
+      "beforeRepairSha256": "8481e7933a1ef94381319d9d42110580ab240c6f6efff62ca6ae65df83b1586b",
+      "repairedSha256": "a176dd4a5277dd9887d450e4f0ef2549d6feae2bb6959b295bb351dad6d0f019",
+      "unchanged": false
+    }
+  ],
+  "negativeControlCount": 89,
+  "originalControlsPreserved": 69,
+  "addedControls": 20,
+  "canonicalJsonHash": "PENDING root extraction, inspection, pin and rebuild",
+  "actualOwnerDebt": "Root Stage A Freezable assembly-owner debt remains strict and unwaived."
+}
