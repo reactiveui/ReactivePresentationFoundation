@@ -70,9 +70,13 @@ Value and conversion guides cover [DependencyPropertyConverter qualified-name co
 
 [Date-picker validation event arguments](docs/datepicker-validation-event-args.md) cover the event-data primitive without DatePicker control integration. [Selection change event arguments](docs/selection-changed-event-args.md) document the corrected existing generated payload and typed dispatch, without full Selector integration. The [dependency-property name registry](docs/dependency-property-name-registry.md) covers strong registration retention, owner aliases and name lookup as prerequisites; it does not establish the full style system.
 
+[Drag event arguments](docs/drag-event-arguments.md) cover payloads and typed dispatch without full Thumb input lifecycle acceptance. [Generic routed-property event arguments](docs/routed-property-typed-dispatch.md) cover payload metadata and typed dispatch, with defining-assembly ownership still pending.
+
 Resource and Freezable guides cover [dynamic resources](docs/dynamic-resources.md), [FreezableCollection<T>](docs/freezable-collection.md), [inheritance contexts](docs/freezable-inheritance-contexts.md), and [clone callbacks](docs/freezable-clone-callbacks.md). Their linked evidence defines the accepted behavior and coverage scope; Binding/resource-expression mentoring through Freezable contexts and complete WPF parity remain outside that acceptance. The [XAML markup-extension receiver guide](docs/xaml-markup-receiver.md) describes receiver dispatch and its separate validation limits.
 
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
+
+[XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. Saved ambient parent context and template activation remain separate, unaccepted work.
 
 [KeyInterop](docs/key-interop.md) supplies managed numeric virtual-key conversion, without keyboard-layout or text translation. [RoutedEventConverter](docs/routed-event-converter.md) resolves existing registered events through XAML context services; its acceptance does not establish EventSetter or style-engine acceptance. Both guides distinguish official-reference API checks from product execution evidence; genuine Windows WPF runtime behavior was not executed.
 

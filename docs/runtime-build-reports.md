@@ -1,5 +1,13 @@
 # Runtime build report follow-up
 
+## Latest external dashboard report — 2026-10-17 18:28 UTC
+
+The [retained report and provenance](validation/runtime-build-report-2026-10-17-1830/README.md) pin publication `55fe43d6a3ba8829c9bac079feaf95abeb3fafbb` to tested source `e5641bfb3255e053cb5856dcebe9753f9ce96a16`. Both hosts passed native and first-party Servo adapter helpers, full Release builds with zero warnings/errors, fresh packs of 21 `.606` packages, and dashboard publish. Consumed package and native-binary hashes matched the fresh outputs. Linux passed its single dashboard TUnit probe, with 55 positive report fields and a supplemental normal exit within six seconds.
+
+Windows failed the single dashboard TUnit probe after `RichTextBox.Copy()` returned Open / Win32 5 / native status -6. All 11 attempts within the requested 100 ms wait recorded opener HWND `0x0` and unavailable identity. The AnyDesk content-owner sample does not identify the opener. The process propagated exit 1 without hanging; successful dashboard completion remains unverified. The failure remains **OPEN / runtime acceptance HOLD**, with cause **UNKNOWN**; neither an environment cause nor a stale binary is established.
+
+The tested source includes opener-history diagnostic commit `63e7e17ae363ad4df76ab10e0cb475ddb85e1e48`; read-only comparison confirms the native clipboard diagnostic files are unchanged through `e5641bfb`. This report exercises those diagnostics but does not resolve the incident. A subsequent same-process UI-thread Win32-context preflight diagnostic is in progress and has no accepted runtime result. Later root parity changes are outside this report's tested source. The report covers the dashboard scenario, not the full test suite, physical input/audio, hardware GPU behavior, external Servo engine or desktop visual inspection. Earlier source-bound observations below remain historical.
+
 ## Current Windows clipboard diagnostic follow-up — 2026-10-17
 
 The [latest frozen report and opener-history dossier](validation/clipboard-opener-history-v1163/README.md) retain publication `25bb8809b150c464ebedf595c509641eb9dc2b88`, testing `cbc57dd30d25160787386a8fefc1f29821768635`. Both hosts built and packed 21 fresh `.584` packages with zero warnings/errors. Linux passed with 55 report lines. Windows `RichTextBox.Copy()` still failed at Open / Win32 5 / native STATUS -6 and exited normally with code 1 in 5.59 seconds. STATUS -6 is an operation result. The content-owner sample does not identify the opener or establish that AnyDesk caused the failure.
