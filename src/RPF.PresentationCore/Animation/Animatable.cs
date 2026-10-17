@@ -495,7 +495,19 @@ public abstract class Animatable : Freezable, IAnimatable
 
             if (_owner.TryGetTarget(out var owner))
             {
-                owner.InvalidateEffectiveValue(_property);
+                try
+                {
+                    owner.InvalidateEffectiveValue(_property);
+                }
+                catch (Exception exception)
+                {
+                    throw new AnimationException(
+                        Clock,
+                        _property,
+                        owner,
+                        AnimationExceptionResources.Format(_property.Name, owner.GetType().FullName, Clock.Timeline.GetType().FullName),
+                        exception);
+                }
             }
             else
             {
