@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "upstream": "validation/XamlConcreteReaderMetadata/Program.cs",
+  "upstreamSha256": "04c25af6552d736479d8fe9a218d7186de51b06c8e7d2a216f8536dc2dff282c",
+  "sections": [
+    {
+      "name": "serialization/identity/nullability/attributes/accessors",
+      "sha256": "27b16ef2aa919c11771c691c05c184b1fcaf32c921650a73b64d6db1efaa609e",
+      "byteIdentical": true,
+      "bytes": 7578
+    },
+    {
+      "name": "comparison/owner-boundary/normalization",
+      "sha256": "3ab839affcc34111e7b2279bec4aaa810c6e8ff6e4f17fedfa2e013636552bb3",
+      "byteIdentical": true,
+      "bytes": 3091
+    },
+    {
+      "name": "PE-signatures/AssemblyRefs/MethodImpl",
+      "sha256": "a7ec907cc156a341c07a7c5ebb28bbc15d82aaa03bb00fe5b519ba8d143327a9",
+      "byteIdentical": true,
+      "bytes": 14779
+    }
+  ]
+}

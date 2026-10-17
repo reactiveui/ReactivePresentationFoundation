@@ -1,0 +1,6 @@
+{
+  "result": "PASS",
+  "guardedFileCount": 203,
+  "changed": [],
+  "scope": "Existing original21, pipeline4 and concrete-reader3 metadata tools, scopes and retained records; bin/obj excluded."
+}
