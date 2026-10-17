@@ -1,0 +1,5 @@
+{
+  "FailedUtc": "2026-10-17T04:16:47.8531729Z",
+  "Error": "System.InvalidOperationException: Unreadable or truncated process link: /proc/448071/fd/19; retirement started: inspect partial state and evidence\n   at Program.\u003C\u003Ec__DisplayClass0_0.\u003C\u003CMain\u003E$\u003Eg__Require|0(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/ScratchRunnerRetirementV284/Program.cs:line 23\n   at Program.\u003C\u003Ec__DisplayClass0_0.\u003C\u003CMain\u003E$\u003Eg__ProcessGuard|15(PlatformDaemon[] expected) in /workspace/ReactivePresentationFoundation/validation/ScratchRunnerRetirementV284/Program.cs:line 152\n   at Program.\u003CMain\u003E$(String[] args) in /workspace/ReactivePresentationFoundation/validation/ScratchRunnerRetirementV284/Program.cs:line 213",
+  "Warning": "Partial retirement possible. Original inventory and deletion-started evidence retained. Do not re-audit and resume blindly."
+}

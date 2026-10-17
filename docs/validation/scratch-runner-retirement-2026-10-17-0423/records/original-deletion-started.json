@@ -1,0 +1,31 @@
+{
+  "InventorySha256": "7a53c2f893acf5e8a79203c2d786fdf91325a07b0f0ebd0a9a76cd519798a2d4",
+  "StartedUtc": "2026-10-17T04:16:20.796468Z",
+  "Targets": [
+    "/workspace/scratch/writer-services-v245/writer-runner",
+    "/workspace/scratch/writer-services-v245/services-runner",
+    "/workspace/scratch/writer-services-v251/writer-runner",
+    "/workspace/scratch/writer-services-v251/services-runner",
+    "/workspace/scratch/writer-services-v255/writer-runner",
+    "/workspace/scratch/writer-services-v257/services-runner",
+    "/workspace/scratch/writer-services-v269/writer-runner",
+    "/workspace/scratch/writer-services-v271/writer-runner"
+  ],
+  "PlatformDaemonsBefore": [
+    {
+      "Pid": 202,
+      "Uids": "0,0,0,0",
+      "StartTimeTicks": 1197,
+      "CommandLine": "/usr/local/bin/dockerd\u0000--host=unix:///var/run/docker.sock\u0000--pidfile=/run/codex-docker/dockerd.pid\u0000--exec-root=/run/codex-docker/exec-tui5ixs3\u0000--storage-driver=vfs\u0000--group=agent\u0000"
+    },
+    {
+      "Pid": 253,
+      "Uids": "0,0,0,0",
+      "StartTimeTicks": 1220,
+      "CommandLine": "containerd\u0000--config\u0000/run/codex-docker/exec-tui5ixs3/containerd/containerd.toml\u0000"
+    }
+  ],
+  "ProcessInspectionLimitation": "These two exact UID-0 platform daemons have unreadable cwd/exe/fd under the task UID. Only their UID, PID, start ticks and exact command line are verified. Their cwd/exe/open descriptors are NOT proven free of retiring paths; all other live processes require full inspection.",
+  "Files": 1134,
+  "LogicalBytes": 429017855
+}
