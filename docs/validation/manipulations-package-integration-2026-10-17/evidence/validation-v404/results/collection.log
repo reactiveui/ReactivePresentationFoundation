@@ -1,0 +1,32 @@
+failed InspectionRejectsManipulationsSetOwnerAndIdentityErrors(duplicate-package-id, Unexpected or duplicate package:) (172ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: duplicate-package-id did not fail for the expected CLI reason: System.IO.InvalidDataException: Unexpected managed payload System.Windows.Input.Manipulations.
+     at RPF.Tools.InspectPackages.ManagedAssemblyInspector.Validate(ZipArchiveEntry entry, String packageId) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 604
+     at RPF.Tools.InspectPackages.PackagePayloadInspector.ValidateManagedAssemblies(ZipArchive archive, String packageId) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 309
+     at RPF.Tools.InspectPackages.PackagePayloadInspector.Validate(ZipArchive archive, String id, String version, Boolean allowPartialNative, List`1 nativeReports) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 287
+     at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args) in /workspace/ReactivePresentationFoundation/tools/InspectPackages.cs:line 83
+     at RPF.Tools.InspectPackages.PackageInspectionRunner.RunAsync(String[] args)
+     at RPF.Tools.InspectPackages.<Main>(String[] args)
+     at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+     at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+    at InputsGuard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageIntegrationV388/Shared/InputsGuard.cs:13
+    at IntegrationTests.InspectionRejectsManipulationsSetOwnerAndIdentityErrors(String scenario, String diagnostic) in /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageIntegrationV388/Focused/IntegrationTests.cs:66
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/scratch/manipulations-package-integration-v404/results/coverage.cobertura.xml
+    - /workspace/scratch/manipulations-package-integration-v404/results/Focused-linux-net11.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageIntegrationV388/Focused/bin/Release/net11.0/Focused.dll (net11.0|x64)
+  total: 50
+  failed: 1
+  succeeded: 49
+  skipped: 0
+  duration: 11s 957ms
+
+  Code Coverage Summary:
+    Total - Line: 77.1%
+    Total - Block: N/A
+    InspectPackages - Line: 92.1%
+    InspectPackages - Block: N/A
+    Release - Line: 59.7%
+    Release - Block: N/A

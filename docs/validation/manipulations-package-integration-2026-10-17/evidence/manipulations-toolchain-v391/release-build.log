@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy
+/workspace/ReactivePresentationFoundation/tools/Release.cs(372,1): error SST1521: This line is 205 characters, over the maximum of 200 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1521.md)
+/workspace/ReactivePresentationFoundation/tools/Release.cs(357,9): error SST1442: Reduce the branching complexity of this method from 11 to at most 10 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1442.md)

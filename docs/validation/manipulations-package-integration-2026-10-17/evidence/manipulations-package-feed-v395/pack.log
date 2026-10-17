@@ -1,0 +1,433 @@
+Skipping native RID win-x64: No complete valid native artifact set for win-x64. Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/downloaded-native/native-win-x64/native-manifest.json Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/native/win-x64/native-manifest.json
+Skipping native RID win-arm64: No complete valid native artifact set for win-arm64. Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/downloaded-native/native-win-arm64/native-manifest.json Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/native/win-arm64/native-manifest.json
+Skipping native RID linux-arm64: No complete valid native artifact set for linux-arm64. Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/downloaded-native/native-linux-arm64/native-manifest.json Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/native/linux-arm64/native-manifest.json
+Skipping native RID osx-x64: No complete valid native artifact set for osx-x64. Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/downloaded-native/native-osx-x64/native-manifest.json Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/native/osx-x64/native-manifest.json
+Skipping native RID osx-arm64: No complete valid native artifact set for osx-arm64. Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/downloaded-native/native-osx-arm64/native-manifest.json Native provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/native/osx-arm64/native-manifest.json
+Skipping first-party Servo adapter RID win-x64: Adapter provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/servo-native/win-x64/servo-adapter-manifest.json
+Skipping first-party Servo adapter RID win-arm64: Adapter provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/servo-native/win-arm64/servo-adapter-manifest.json
+Skipping first-party Servo adapter RID linux-arm64: Adapter provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/servo-native/linux-arm64/servo-adapter-manifest.json
+Skipping first-party Servo adapter RID osx-x64: Adapter provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/servo-native/osx-x64/servo-adapter-manifest.json
+Skipping first-party Servo adapter RID osx-arm64: Adapter provenance manifest is missing: /workspace/ReactivePresentationFoundation/artifacts/servo-native/osx-arm64/servo-adapter-manifest.json
+Packing with 2/12 native libraries and 1/6 first-party Servo adapters. External Servo engines are not bundled.
+> dotnet publish src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/compiler --disable-build-servers -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj]
+  RPF.Xaml.Compiler -> /workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll
+  RPF.Xaml.Compiler -> /workspace/ReactivePresentationFoundation/artifacts/compiler/
+> dotnet pack src/RPF.Core/RPF.Core.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Core/RPF.Core.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Core.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Reactive/RPF.Reactive.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Reactive/RPF.Reactive.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net8.0/PresentationFramework.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net8.0/RPF.Reactive.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net9.0/PresentationFramework.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net9.0/RPF.Reactive.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net10.0/RPF.Reactive.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net11.0/PresentationFramework.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net11.0/RPF.Reactive.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net8.0-windows/RPF.Reactive.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net9.0-windows/RPF.Reactive.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net10.0-windows/RPF.Reactive.dll
+  RPF.Reactive -> /workspace/ReactivePresentationFoundation/src/RPF.Reactive/bin/Release/net11.0-windows/RPF.Reactive.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Reactive.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.WindowsBase/RPF.WindowsBase.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/RPF.WindowsBase.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.WindowsBase.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.PresentationCore/RPF.PresentationCore.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.PresentationCore.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net8.0/PresentationFramework.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net9.0/PresentationFramework.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net11.0/PresentationFramework.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.PresentationFramework.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Ribbon/RPF.Ribbon.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Ribbon/RPF.Ribbon.csproj::TargetFramework=net8.0]
+  RPF.Ribbon -> /workspace/ReactivePresentationFoundation/src/RPF.Ribbon/bin/Release/net8.0/System.Windows.Controls.Ribbon.dll
+  RPF.Ribbon -> /workspace/ReactivePresentationFoundation/src/RPF.Ribbon/bin/Release/net9.0/System.Windows.Controls.Ribbon.dll
+  RPF.Ribbon -> /workspace/ReactivePresentationFoundation/src/RPF.Ribbon/bin/Release/net10.0/System.Windows.Controls.Ribbon.dll
+  RPF.Ribbon -> /workspace/ReactivePresentationFoundation/src/RPF.Ribbon/bin/Release/net11.0/System.Windows.Controls.Ribbon.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Ribbon.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj::TargetFramework=net8.0]
+  RPF.Input.Manipulations -> /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/bin/Release/net8.0/System.Windows.Input.Manipulations.dll
+  RPF.Input.Manipulations -> /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/bin/Release/net9.0/System.Windows.Input.Manipulations.dll
+  RPF.Input.Manipulations -> /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/bin/Release/net10.0/System.Windows.Input.Manipulations.dll
+  RPF.Input.Manipulations -> /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/bin/Release/net11.0/System.Windows.Input.Manipulations.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Input.Manipulations.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net8.0/WindowsBase.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net9.0/WindowsBase.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net11.0/WindowsBase.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.WindowsBase.Facade.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.System.Xaml/RPF.System.Xaml.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/RPF.System.Xaml.csproj::TargetFramework=net8.0]
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.System.Xaml.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Baml/RPF.Baml.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Baml/RPF.Baml.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net8.0/PresentationFramework.dll
+  RPF.Baml -> /workspace/ReactivePresentationFoundation/src/RPF.Baml/bin/Release/net8.0/RPF.Baml.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net9.0/PresentationFramework.dll
+  RPF.Baml -> /workspace/ReactivePresentationFoundation/src/RPF.Baml/bin/Release/net9.0/RPF.Baml.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Baml -> /workspace/ReactivePresentationFoundation/src/RPF.Baml/bin/Release/net10.0/RPF.Baml.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net11.0/PresentationFramework.dll
+  RPF.Baml -> /workspace/ReactivePresentationFoundation/src/RPF.Baml/bin/Release/net11.0/RPF.Baml.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Baml.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net8.0/WindowsBase.dll
+  RPF.Wpf.Compatibility -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/bin/Release/net8.0/RPF.Wpf.Compatibility.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net9.0/WindowsBase.dll
+  RPF.Wpf.Compatibility -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/bin/Release/net9.0/RPF.Wpf.Compatibility.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll
+  RPF.Wpf.Compatibility -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/bin/Release/net10.0/RPF.Wpf.Compatibility.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net11.0/WindowsBase.dll
+  RPF.Wpf.Compatibility -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/bin/Release/net11.0/RPF.Wpf.Compatibility.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Wpf.Compatibility.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Rendering/RPF.Rendering.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Rendering/RPF.Rendering.csproj::TargetFramework=net8.0]
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net8.0/RPF.Rendering.dll
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net9.0/RPF.Rendering.dll
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net10.0/RPF.Rendering.dll
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net11.0/RPF.Rendering.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Rendering.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj::TargetFramework=net8.0]
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net8.0/RPF.Rendering.dll
+  RPF.Rendering.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering.Skia/bin/Release/net8.0/RPF.Rendering.Skia.dll
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net9.0/RPF.Rendering.dll
+  RPF.Rendering.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering.Skia/bin/Release/net9.0/RPF.Rendering.Skia.dll
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net10.0/RPF.Rendering.dll
+  RPF.Rendering.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering.Skia/bin/Release/net10.0/RPF.Rendering.Skia.dll
+  RPF.Rendering -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering/bin/Release/net11.0/RPF.Rendering.dll
+  RPF.Rendering.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Rendering.Skia/bin/Release/net11.0/RPF.Rendering.Skia.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Rendering.Skia.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Native/RPF.Native.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Native/RPF.Native.csproj::TargetFramework=net8.0]
+  RPF.Native -> /workspace/ReactivePresentationFoundation/src/RPF.Native/bin/Release/net8.0/RPF.Native.dll
+  RPF.Native -> /workspace/ReactivePresentationFoundation/src/RPF.Native/bin/Release/net9.0/RPF.Native.dll
+  RPF.Native -> /workspace/ReactivePresentationFoundation/src/RPF.Native/bin/Release/net10.0/RPF.Native.dll
+  RPF.Native -> /workspace/ReactivePresentationFoundation/src/RPF.Native/bin/Release/net11.0/RPF.Native.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Native.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net8.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net8.0/RPF.Wpf.Skia.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net9.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net9.0/RPF.Wpf.Skia.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net10.0/RPF.Wpf.Skia.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net11.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net11.0/RPF.Wpf.Skia.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Wpf.Skia.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Platform.Rust/RPF.Platform.Rust.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net8.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net8.0/RPF.Wpf.Skia.dll
+  RPF.Platform.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Platform.Rust/bin/Release/net8.0/RPF.Platform.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net9.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net9.0/RPF.Wpf.Skia.dll
+  RPF.Platform.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Platform.Rust/bin/Release/net9.0/RPF.Platform.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net10.0/RPF.Wpf.Skia.dll
+  RPF.Platform.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Platform.Rust/bin/Release/net10.0/RPF.Platform.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net11.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/bin/Release/net11.0/RPF.Wpf.Skia.dll
+  RPF.Platform.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Platform.Rust/bin/Release/net11.0/RPF.Platform.Rust.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Platform.Rust.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Linux.DBus/RPF.Linux.DBus.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Linux.DBus/RPF.Linux.DBus.csproj::TargetFramework=net8.0]
+  RPF.Linux.DBus -> /workspace/ReactivePresentationFoundation/src/RPF.Linux.DBus/bin/Release/net8.0/RPF.Linux.DBus.dll
+  RPF.Linux.DBus -> /workspace/ReactivePresentationFoundation/src/RPF.Linux.DBus/bin/Release/net9.0/RPF.Linux.DBus.dll
+  RPF.Linux.DBus -> /workspace/ReactivePresentationFoundation/src/RPF.Linux.DBus/bin/Release/net10.0/RPF.Linux.DBus.dll
+  RPF.Linux.DBus -> /workspace/ReactivePresentationFoundation/src/RPF.Linux.DBus/bin/Release/net11.0/RPF.Linux.DBus.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Linux.DBus.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Media.Rust/RPF.Media.Rust.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/RPF.Media.Rust.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.Media.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/bin/Release/net8.0/RPF.Media.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.Media.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/bin/Release/net9.0/RPF.Media.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.Media.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/bin/Release/net10.0/RPF.Media.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.Media.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/bin/Release/net11.0/RPF.Media.Rust.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Media.Rust.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.Viewport.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Viewport.Rust/bin/Release/net8.0/RPF.Viewport.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.Viewport.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Viewport.Rust/bin/Release/net9.0/RPF.Viewport.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.Viewport.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Viewport.Rust/bin/Release/net10.0/RPF.Viewport.Rust.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.Viewport.Rust -> /workspace/ReactivePresentationFoundation/src/RPF.Viewport.Rust/bin/Release/net11.0/RPF.Viewport.Rust.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Viewport.Rust.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Browser.Servo/RPF.Browser.Servo.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Browser.Servo/RPF.Browser.Servo.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net8.0/PresentationFramework.dll
+  RPF.Browser.Servo -> /workspace/ReactivePresentationFoundation/src/RPF.Browser.Servo/bin/Release/net8.0/RPF.Browser.Servo.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net9.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net9.0/PresentationFramework.dll
+  RPF.Browser.Servo -> /workspace/ReactivePresentationFoundation/src/RPF.Browser.Servo/bin/Release/net9.0/RPF.Browser.Servo.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Browser.Servo -> /workspace/ReactivePresentationFoundation/src/RPF.Browser.Servo/bin/Release/net10.0/RPF.Browser.Servo.dll
+  RPF.Core -> /workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net11.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net11.0/PresentationFramework.dll
+  RPF.Browser.Servo -> /workspace/ReactivePresentationFoundation/src/RPF.Browser.Servo/bin/Release/net11.0/RPF.Browser.Servo.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Browser.Servo.0.1.0-preview.0.525.nupkg'.
+> dotnet pack src/RPF.Sdk/RPF.Sdk.csproj -c Release -o /workspace/ReactivePresentationFoundation/artifacts/packages --disable-build-servers -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165 -p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/00fdf48684ff40dd892811104fe63165/servo -maxcpucount:2 -property:BuildInParallel=false
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.Sdk/RPF.Sdk.csproj]
+  RPF.Sdk -> /workspace/ReactivePresentationFoundation/src/RPF.Sdk/bin/Release/net10.0/RPF.Sdk.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Sdk.0.1.0-preview.0.525.nupkg'.
+Samples resolve RPF.Sdk and first-party packages at 0.1.0-preview.0.525.
