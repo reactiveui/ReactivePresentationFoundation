@@ -1,0 +1,258 @@
+{
+  "source": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+  "sha256": "BEA140C070282B1B9C42F8637218B88EC27B0ED1DE2DD72FB80F138612F8EFA5",
+  "contract": {
+    "name": "Negative.Type",
+    "attributes": "Public, Sealed, BeforeFieldInit",
+    "baseType": "System.ComponentModel.TypeConverter",
+    "interfaces": [],
+    "customAttributes": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "CanConvertFrom",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "context",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "sourceType",
+            "type": "System.Type",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "CanConvertTo",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "context",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "destinationType",
+            "type": "System.Type",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Boolean",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "ConvertFrom",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "context",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "culture",
+            "type": "System.Globalization.CultureInfo",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Object",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "Unknown",
+          "write": "Unknown",
+          "customAttributes": []
+        }
+      },
+      {
+        "Name": "ConvertTo",
+        "attributes": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "callingConvention": "Standard, HasThis",
+        "customAttributes": [],
+        "parameters": [
+          {
+            "Name": "context",
+            "type": "System.ComponentModel.ITypeDescriptorContext",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "culture",
+            "type": "System.Globalization.CultureInfo",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "value",
+            "type": "System.Object",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          },
+          {
+            "Name": "destinationType",
+            "type": "System.Type",
+            "attributes": "None",
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "optional": false,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "read": "Unknown",
+            "write": "Unknown",
+            "customAttributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "type": "System.Object",
+          "attributes": "None",
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "optional": false,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "read": "Unknown",
+          "write": "Unknown",
+          "customAttributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [],
+    "events": []
+  }
+}
