@@ -50,6 +50,8 @@ The [current declaration baseline](docs/api-parity-baseline-2026-10-16-current.m
 
 ## Consumer guide map
 
+The latest [03:13 UTC hourly producer/consumer receipt](docs/validation/hourly-regression-2026-10-17-0313/report.md) records 2,884 passing Linux .NET 10 tests and two successful samples against 1,021 pinned files, with source/input and producer/copy hash guards for the enum, CSV and official Extensions composition. Focused declaration/behavior receipts retain their separate scope.
+
 The optional [Linux D-Bus transport](docs/linux-dbus.md) supports session, system, and explicit-address connections for applications and headless libraries through `RPFEnableLinuxDbus=true`. See the [SDK options](docs/consumer/sdk-and-packages.md) and [console sample](samples/LinuxDbusProbe/README.md). This transport is a foundation for future AT-SPI2 integration; it does not expose an accessibility tree.
 
 Recent upstream contracts include [HeaderedContentControl layout](docs/guides/headered-content-layout-dispatch.md), [explicit-source nonvisual OneWay binding](docs/nonvisual-oneway-binding.md), [group descriptions](docs/group-descriptions.md), and the [collection-view interface](docs/collection-view-interface.md). Markup additions cover [TypeExtension](docs/type-extension.md), [StaticExtension](docs/static-extension.md), [NullExtension](docs/null-extension.md), and [ValueSerializer base contracts](docs/guides/value-serializer-base-contracts.md). The [runtime attribute audit](docs/validation/public-runtime-attributes/README.md) records further compatibility prerequisites. Each linked guide scopes its validation and remaining limits.

@@ -1,0 +1,44 @@
+# RECONSTRUCTED RECIPE from root's actual orchestration, not an original saved script.
+# Documentation only: do not execute before 2026-10-17T04:13:23Z.
+# Original run respected its eligibility guard >=2026-10-17T02:44:32Z.
+source /workspace/setup/activate.sh
+cd /workspace/ReactivePresentationFoundation
+export DOTNET_PROCESSOR_COUNT=2
+RAW=/workspace/ReactivePresentationFoundation/artifacts/hourly-regression-v11
+
+# Actual build invocation for each project, in the order listed below:
+# dotnet build PROJECT -c Release -f net10.0 -p:TargetFramework=net10.0 \
+#   -p:BuildProjectReferences=false -m:1 -p:UseSharedCompilation=false --disable-build-servers
+# src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj
+# src/RPF.Platform.Rust/RPF.Platform.Rust.csproj
+# src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj
+# tests/RPF.Core.Tests/RPF.Core.Tests.csproj
+# tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj
+# tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj
+# tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj
+# tests/RPF.Rendering.Skia.Tests/RPF.Rendering.Skia.Tests.csproj
+# tests/RPF.Media.Rust.Tests/RPF.Media.Rust.Tests.csproj (FAILED selection; never executed)
+# tests/RPF.Media.Tests/RPF.Media.Tests.csproj
+# samples/ValueSerializer.Direct/ValueSerializer.Direct.csproj
+# samples/DateTimeSerialization/DateTimeSerialization.csproj
+# Each command's stdout/stderr was captured in logs/ENTRY-build.log.
+# No --no-restore or -t:Rebuild flag was used.
+
+# Source and four build-input SHA-256 inventories were captured before builds;
+# sha256sum -c sources-before.sha256 and inputs-before.sha256 ran after builds
+# and after execution, with their outputs captured separately.
+# The eight successful consumer bin/Release/net10.0 trees were copied with cp -a
+# to $RAW/pinned/ENTRY. Root compared all present product DLL/PDB pairs for
+# nine producer assemblies against current outputs before pinning and required
+# exact genuine Extensions copies plus one deps runtime entry in six Xaml outputs.
+# Recursive pinned hashes were captured before execution and checked afterwards.
+
+# Exact suite invocation pattern, once per suite in this order:
+# Core, WindowsBase, Presentation, Wpf.Skia, Rendering.Skia, Media.
+# ENTRY is its full RPF.*.Tests project/assembly name.
+# dotnet "$RAW/pinned/$ENTRY/$ENTRY.dll" --report-trx --results-directory "$RAW/results/$ENTRY"
+# Samples, in order ValueSerializer.Direct then DateTimeSerialization, once each:
+# dotnet "$RAW/pinned/$ENTRY/$ENTRY.dll"
+# Each run's stdout/stderr was captured in logs/ENTRY-run.log.
+# times.tsv records the actual UTC start/end timestamps and exit codes.
+# No coverage, filter or list arguments; no test retries.
