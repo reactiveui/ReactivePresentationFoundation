@@ -1,0 +1,14 @@
+Root-verified committed-head read-only Pack guard preparation (v354)
+
+Repository HEAD: 5460f0d19a2b1709abe69ed0388159c98e239198
+Fixture: /workspace/scratch/ribbon-loader-v354-committed-head
+Fixture manifest records baseline c7e269c8373cd2f6a498ff1505fd42673c42209f and current HEAD above.
+
+validation/RibbonLoaderActualV320/Pack/Program.cs SHA-256:
+8538800477AF40EAB7A00E7D57FB1F9A7ACD8DC90909A2AF6674B09FE28AA3F1
+validation/RibbonLoaderActualV320/SourceFreeze.json SHA-256:
+AC7B37BC8F245D09AAB03CCD04B94771FB2B46FFAF57A4F2F5DEB7F68B161237
+validation/RibbonLoaderActualV320/records/pack-before-committed-replay.cs.txt SHA-256:
+BEB5ED1F3BB21848F372B558D70855746EA8A527E2C6CC50683F66471589FF45
+
+The committed-head invocation log is empty. Its exit code 0 is recorded by the root runner; it is not inferred from the empty file. This evidence records a read-only preparation guard check only. It is not a new product test or coverage capture; v333 actual-loader evidence remains unchanged.
