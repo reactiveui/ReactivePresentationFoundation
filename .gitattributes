@@ -67,3 +67,7 @@ validation/InertiaBehaviorMetadataV399/** -text -whitespace
 validation/ManipulationPivotScopeV401/** -text -whitespace
 validation/ManipulationPivotImplementationV410/** -text -whitespace
 validation/ManipulationPivotParityV413/** -text -whitespace
+
+# Preserve compiler-source provenance and exact metadata probe receipts.
+validation/PackagingNestedForwarderProbeV406/** -text -whitespace
+docs/validation/packaging-nested-forwarder-probe-2026-10-17/evidence-v420/** -text -whitespace

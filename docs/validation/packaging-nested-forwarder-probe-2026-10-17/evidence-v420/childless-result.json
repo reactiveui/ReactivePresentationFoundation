@@ -1,0 +1,2160 @@
+{
+  "Schema": "rpf.validation.packaging-nested-forwarder.v406",
+  "MigrationReceipt": false,
+  "Scope": "Two public outer forwards and their two canonical internal nested rows only",
+  "Pass": false,
+  "Failures": [
+    "Expected exactly four bounded carrier exports; observed 2.",
+    "System.IO.Packaging.Package\u002BPartOperation: canonical/actual row multiplicity 1/0.",
+    "System.IO.Packaging.PackUriHelper\u002BValidatedPartUri: canonical/actual row multiplicity 1/0."
+  ],
+  "Canonical": {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+    "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+    "Mvid": "0210c10e-3f40-4433-a8ae-b9ef829db0cb",
+    "Identity": {
+      "Name": "WindowsBase",
+      "Version": "10.0.0.0",
+      "Culture": "neutral",
+      "PublicKeyToken": "31bf3856ad364e35"
+    },
+    "DefinitionAssemblyFlags": 1,
+    "DefinitionPublicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9",
+    "Definitions": [],
+    "ExportedTypes": [
+      {
+        "Row": 1,
+        "Name": "System.Collections.ObjectModel.ObservableCollection\u00601",
+        "Namespace": "System.Collections.ObjectModel",
+        "SimpleName": "ObservableCollection\u00601",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 4,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 2,
+        "Name": "System.Collections.ObjectModel.ReadOnlyObservableCollection\u00601",
+        "Namespace": "System.Collections.ObjectModel",
+        "SimpleName": "ReadOnlyObservableCollection\u00601",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 4,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 3,
+        "Name": "System.Collections.Specialized.INotifyCollectionChanged",
+        "Namespace": "System.Collections.Specialized",
+        "SimpleName": "INotifyCollectionChanged",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 4,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 4,
+        "Name": "System.Collections.Specialized.NotifyCollectionChangedAction",
+        "Namespace": "System.Collections.Specialized",
+        "SimpleName": "NotifyCollectionChangedAction",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 4,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 5,
+        "Name": "System.Collections.Specialized.NotifyCollectionChangedEventArgs",
+        "Namespace": "System.Collections.Specialized",
+        "SimpleName": "NotifyCollectionChangedEventArgs",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 4,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 6,
+        "Name": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+        "Namespace": "System.Collections.Specialized",
+        "SimpleName": "NotifyCollectionChangedEventHandler",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 4,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 7,
+        "Name": "System.IO.FileFormatException",
+        "Namespace": "System.IO",
+        "SimpleName": "FileFormatException",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 8,
+        "Name": "System.IO.Packaging.CompressionOption",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "CompressionOption",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 9,
+        "Name": "System.IO.Packaging.EncryptionOption",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "EncryptionOption",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 10,
+        "Name": "System.IO.Packaging.Package",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "Package",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 11,
+        "Name": "System.IO.Packaging.Package\u002BPartOperation",
+        "Namespace": "",
+        "SimpleName": "PartOperation",
+        "Attributes": 0,
+        "IsForwarder": false,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "ExportedType",
+        "ImplementationRow": 10,
+        "ParentRow": 10,
+        "ParentName": "System.IO.Packaging.Package",
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 12,
+        "Name": "System.IO.Packaging.PackagePart",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackagePart",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 13,
+        "Name": "System.IO.Packaging.PackagePartCollection",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackagePartCollection",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 14,
+        "Name": "System.IO.Packaging.PackageProperties",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackageProperties",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 15,
+        "Name": "System.IO.Packaging.PackageRelationship",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackageRelationship",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 16,
+        "Name": "System.IO.Packaging.PackageRelationshipCollection",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackageRelationshipCollection",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 17,
+        "Name": "System.IO.Packaging.PackageRelationshipSelector",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackageRelationshipSelector",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 18,
+        "Name": "System.IO.Packaging.PackageRelationshipSelectorType",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackageRelationshipSelectorType",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 19,
+        "Name": "System.IO.Packaging.PackUriHelper",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackUriHelper",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 20,
+        "Name": "System.IO.Packaging.PackUriHelper\u002BValidatedPartUri",
+        "Namespace": "",
+        "SimpleName": "ValidatedPartUri",
+        "Attributes": 0,
+        "IsForwarder": false,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "ExportedType",
+        "ImplementationRow": 19,
+        "ParentRow": 19,
+        "ParentName": "System.IO.Packaging.PackUriHelper",
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 21,
+        "Name": "System.IO.Packaging.TargetMode",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "TargetMode",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 22,
+        "Name": "System.IO.Packaging.ZipPackage",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "ZipPackage",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 23,
+        "Name": "System.IO.Packaging.ZipPackagePart",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "ZipPackagePart",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 10,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 24,
+        "Name": "System.Security.Permissions.MediaPermission",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "MediaPermission",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 25,
+        "Name": "System.Security.Permissions.MediaPermissionAttribute",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "MediaPermissionAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 26,
+        "Name": "System.Security.Permissions.MediaPermissionAudio",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "MediaPermissionAudio",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 27,
+        "Name": "System.Security.Permissions.MediaPermissionImage",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "MediaPermissionImage",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 28,
+        "Name": "System.Security.Permissions.MediaPermissionVideo",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "MediaPermissionVideo",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 29,
+        "Name": "System.Security.Permissions.WebBrowserPermission",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "WebBrowserPermission",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 30,
+        "Name": "System.Security.Permissions.WebBrowserPermissionAttribute",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "WebBrowserPermissionAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 31,
+        "Name": "System.Security.Permissions.WebBrowserPermissionLevel",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "WebBrowserPermissionLevel",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 15,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        }
+      },
+      {
+        "Row": 32,
+        "Name": "System.Windows.Markup.AmbientAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "AmbientAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 33,
+        "Name": "System.Windows.Markup.ArrayExtension",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "ArrayExtension",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 34,
+        "Name": "System.Windows.Markup.ConstructorArgumentAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "ConstructorArgumentAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 35,
+        "Name": "System.Windows.Markup.ContentPropertyAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "ContentPropertyAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 36,
+        "Name": "System.Windows.Markup.ContentWrapperAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "ContentWrapperAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 37,
+        "Name": "System.Windows.Markup.DateTimeValueSerializer",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "DateTimeValueSerializer",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 38,
+        "Name": "System.Windows.Markup.DependsOnAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "DependsOnAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 39,
+        "Name": "System.Windows.Markup.DictionaryKeyPropertyAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "DictionaryKeyPropertyAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 40,
+        "Name": "System.Windows.Markup.IComponentConnector",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "IComponentConnector",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 41,
+        "Name": "System.Windows.Markup.INameScope",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "INameScope",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 42,
+        "Name": "System.Windows.Markup.IProvideValueTarget",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "IProvideValueTarget",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 43,
+        "Name": "System.Windows.Markup.IUriContext",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "IUriContext",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 44,
+        "Name": "System.Windows.Markup.IValueSerializerContext",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "IValueSerializerContext",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 45,
+        "Name": "System.Windows.Markup.IXamlTypeResolver",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "IXamlTypeResolver",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 46,
+        "Name": "System.Windows.Markup.MarkupExtension",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "MarkupExtension",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 47,
+        "Name": "System.Windows.Markup.MarkupExtensionReturnTypeAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "MarkupExtensionReturnTypeAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 48,
+        "Name": "System.Windows.Markup.NameScopePropertyAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "NameScopePropertyAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 49,
+        "Name": "System.Windows.Markup.NullExtension",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "NullExtension",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 50,
+        "Name": "System.Windows.Markup.RootNamespaceAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "RootNamespaceAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 51,
+        "Name": "System.Windows.Markup.RuntimeNamePropertyAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "RuntimeNamePropertyAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 52,
+        "Name": "System.Windows.Markup.StaticExtension",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "StaticExtension",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 53,
+        "Name": "System.Windows.Markup.TrimSurroundingWhitespaceAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "TrimSurroundingWhitespaceAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 54,
+        "Name": "System.Windows.Markup.TypeExtension",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "TypeExtension",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 55,
+        "Name": "System.Windows.Markup.UidPropertyAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "UidPropertyAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 56,
+        "Name": "System.Windows.Markup.UsableDuringInitializationAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "UsableDuringInitializationAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 57,
+        "Name": "System.Windows.Markup.ValueSerializer",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "ValueSerializer",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 58,
+        "Name": "System.Windows.Markup.ValueSerializerAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "ValueSerializerAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 4,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 59,
+        "Name": "System.Windows.Markup.WhitespaceSignificantCollectionAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "WhitespaceSignificantCollectionAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 60,
+        "Name": "System.Windows.Markup.XmlLangPropertyAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "XmlLangPropertyAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 61,
+        "Name": "System.Windows.Markup.XmlnsCompatibleWithAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "XmlnsCompatibleWithAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 62,
+        "Name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "XmlnsDefinitionAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      },
+      {
+        "Row": 63,
+        "Name": "System.Windows.Markup.XmlnsPrefixAttribute",
+        "Namespace": "System.Windows.Markup",
+        "SimpleName": "XmlnsPrefixAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        }
+      }
+    ],
+    "AssemblyRefs": [
+      {
+        "Row": 1,
+        "Identity": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 2,
+        "Identity": {
+          "Name": "System.Xaml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b77a5c561934e089",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 3,
+        "Identity": {
+          "Name": "System.Runtime.InteropServices",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 4,
+        "Identity": {
+          "Name": "System.ObjectModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 5,
+        "Identity": {
+          "Name": "System.ComponentModel.TypeConverter",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 6,
+        "Identity": {
+          "Name": "System.ComponentModel.Primitives",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 7,
+        "Identity": {
+          "Name": "System.Threading.Thread",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 8,
+        "Identity": {
+          "Name": "System.Threading",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 9,
+        "Identity": {
+          "Name": "System.ComponentModel",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 10,
+        "Identity": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 11,
+        "Identity": {
+          "Name": "System.Security.Cryptography.Xml",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "cc7b13ffcd2ddd51",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 12,
+        "Identity": {
+          "Name": "System.Security.Cryptography",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 13,
+        "Identity": {
+          "Name": "System.Collections",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 14,
+        "Identity": {
+          "Name": "System.Diagnostics.TraceSource",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 15,
+        "Identity": {
+          "Name": "System.Security.Permissions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "cc7b13ffcd2ddd51",
+        "RawHashValue": ""
+      }
+    ]
+  },
+  "Carrier": {
+    "Path": "/workspace/scratch/packaging-forward-v426/childless-carrier/RPF.Validation.PackagingForwardProbe.dll",
+    "Sha256": "0c8fb901fd6cf3e25816cc3dd27b3a901d9c565b5aabfad8008d59cd1cfe49ad",
+    "Mvid": "6fe5a276-2c80-4826-929d-7df37bb4ca79",
+    "Identity": {
+      "Name": "RPF.Validation.PackagingForwardProbe",
+      "Version": "1.0.0.0",
+      "Culture": "neutral",
+      "PublicKeyToken": "null"
+    },
+    "DefinitionAssemblyFlags": 0,
+    "DefinitionPublicKey": "",
+    "Definitions": [],
+    "ExportedTypes": [
+      {
+        "Row": 1,
+        "Name": "System.IO.Packaging.Package",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "Package",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 2,
+        "Name": "System.IO.Packaging.PackUriHelper",
+        "Namespace": "System.IO.Packaging",
+        "SimpleName": "PackUriHelper",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 2,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      }
+    ],
+    "AssemblyRefs": [
+      {
+        "Row": 1,
+        "Identity": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 2,
+        "Identity": {
+          "Name": "System.IO.Packaging",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      }
+    ]
+  },
+  "CompilerReference": {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.IO.Packaging.dll",
+    "Sha256": "2878ec5c616b17180d999d2e098674f0bc75abf63a720d1a88215f535f31f4a4",
+    "Mvid": "d6b6dbfc-f4ec-43a6-9002-afa8c81ef0cb",
+    "Identity": {
+      "Name": "System.IO.Packaging",
+      "Version": "10.0.0.0",
+      "Culture": "neutral",
+      "PublicKeyToken": "b03f5f7f11d50a3a"
+    },
+    "DefinitionAssemblyFlags": 113,
+    "DefinitionPublicKey": "002400000480000094000000060200000024000052534131000400000100010007d1fa57c4aed9f0a32e84aa0faefd0de9e8fd6aec8f87fb03766c834c99921eb23be79ad9d5dcc1dd9ad236132102900b723cf980957fc4e177108fc607774f29e8320e92ea05ece4e821c0a5efe8f1645c4c0c93c1ab99285d622caa652c1dfad63d745d6f2de5f17e5eaf0fc4963d261c8a12436518206dc093344d5ad293",
+    "Definitions": [
+      {
+        "Row": 5,
+        "Name": "System.IO.Packaging.Package",
+        "Attributes": 1048705,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 13,
+        "Name": "System.IO.Packaging.PackUriHelper",
+        "Attributes": 1048961,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      }
+    ],
+    "ExportedTypes": [],
+    "AssemblyRefs": [
+      {
+        "Row": 1,
+        "Identity": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 2,
+        "Identity": {
+          "Name": "System.Collections",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      }
+    ]
+  },
+  "Runtime": {
+    "Path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-portable-inputs-v420/packaging/net10.0/System.IO.Packaging.dll",
+    "Sha256": "9bb8a5a10d002364469cfdf98487504549aef7510646c1e4c3afc9f2d786f9f6",
+    "Mvid": "8219b673-fd9b-4a01-9357-f5c88528011a",
+    "Identity": {
+      "Name": "System.IO.Packaging",
+      "Version": "10.0.0.0",
+      "Culture": "neutral",
+      "PublicKeyToken": "b03f5f7f11d50a3a"
+    },
+    "DefinitionAssemblyFlags": 1,
+    "DefinitionPublicKey": "002400000480000094000000060200000024000052534131000400000100010007d1fa57c4aed9f0a32e84aa0faefd0de9e8fd6aec8f87fb03766c834c99921eb23be79ad9d5dcc1dd9ad236132102900b723cf980957fc4e177108fc607774f29e8320e92ea05ece4e821c0a5efe8f1645c4c0c93c1ab99285d622caa652c1dfad63d745d6f2de5f17e5eaf0fc4963d261c8a12436518206dc093344d5ad293",
+    "Definitions": [
+      {
+        "Row": 13,
+        "Name": "System.IO.Packaging.Package",
+        "Attributes": 1048705,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 24,
+        "Name": "System.IO.Packaging.PackUriHelper",
+        "Attributes": 385,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 42,
+        "Name": "System.IO.Packaging.Package\u002BPartOperation",
+        "Attributes": 261,
+        "Visibility": 5,
+        "ParentRow": 13,
+        "ParentName": "System.IO.Packaging.Package"
+      },
+      {
+        "Row": 43,
+        "Name": "System.IO.Packaging.Package\u002B\u003C\u003Ec__DisplayClass15_0",
+        "Attributes": 1048835,
+        "Visibility": 3,
+        "ParentRow": 13,
+        "ParentName": "System.IO.Packaging.Package"
+      },
+      {
+        "Row": 47,
+        "Name": "System.IO.Packaging.PackUriHelper\u002BValidatedPartUri",
+        "Attributes": 1048837,
+        "Visibility": 5,
+        "ParentRow": 24,
+        "ParentName": "System.IO.Packaging.PackUriHelper"
+      }
+    ],
+    "ExportedTypes": [],
+    "AssemblyRefs": [
+      {
+        "Row": 1,
+        "Identity": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 2,
+        "Identity": {
+          "Name": "System.Runtime.InteropServices",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 3,
+        "Identity": {
+          "Name": "System.Collections",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 4,
+        "Identity": {
+          "Name": "System.IO.Compression",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b77a5c561934e089"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b77a5c561934e089",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 5,
+        "Identity": {
+          "Name": "System.Xml.ReaderWriter",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 6,
+        "Identity": {
+          "Name": "System.Memory",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "cc7b13ffcd2ddd51",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 7,
+        "Identity": {
+          "Name": "System.Threading",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      }
+    ]
+  },
+  "PermissionsObservation": {
+    "Path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-portable-inputs-v420/permissions/net10.0/System.Security.Permissions.dll",
+    "Sha256": "ed5da0f65bf1f2440e74abb1ee74f515fe566cd88673e51e2c8458cb3616edc8",
+    "Mvid": "cc6848fa-fa92-4f25-a573-de8d905cd030",
+    "Identity": {
+      "Name": "System.Security.Permissions",
+      "Version": "10.0.0.0",
+      "Culture": "neutral",
+      "PublicKeyToken": "cc7b13ffcd2ddd51"
+    },
+    "DefinitionAssemblyFlags": 1,
+    "DefinitionPublicKey": "00240000048000009400000006020000002400005253413100040000010001004b86c4cb78549b34bab61a3b1800e23bfeb5b3ec390074041536a7e3cbd97f5f04cf0f857155a8928eaa29ebfd11cfbbad3ba70efea7bda3226c6a8d370a4cd303f714486b6ebc225985a638471e6ef571cc92a4613c00b8fa65d61ccee0cbe5f36330c9a01f4183559f1bef24cc2917c6d913e3a541333a1d05d9bed22b38cb",
+    "Definitions": [
+      {
+        "Row": 96,
+        "Name": "System.Security.Permissions.MediaPermissionAudio",
+        "Attributes": 257,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 97,
+        "Name": "System.Security.Permissions.MediaPermissionVideo",
+        "Attributes": 257,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 98,
+        "Name": "System.Security.Permissions.MediaPermissionImage",
+        "Attributes": 257,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 99,
+        "Name": "System.Security.Permissions.MediaPermission",
+        "Attributes": 1048833,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 100,
+        "Name": "System.Security.Permissions.MediaPermissionAttribute",
+        "Attributes": 1048833,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 132,
+        "Name": "System.Security.Permissions.WebBrowserPermissionLevel",
+        "Attributes": 257,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 133,
+        "Name": "System.Security.Permissions.WebBrowserPermission",
+        "Attributes": 1048833,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      },
+      {
+        "Row": 134,
+        "Name": "System.Security.Permissions.WebBrowserPermissionAttribute",
+        "Attributes": 1048833,
+        "Visibility": 1,
+        "ParentRow": null,
+        "ParentName": null
+      }
+    ],
+    "ExportedTypes": [
+      {
+        "Row": 1,
+        "Name": "System.Security.IPermission",
+        "Namespace": "System.Security",
+        "SimpleName": "IPermission",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 2,
+        "Name": "System.Security.ISecurityEncodable",
+        "Namespace": "System.Security",
+        "SimpleName": "ISecurityEncodable",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 3,
+        "Name": "System.Security.IStackWalk",
+        "Namespace": "System.Security",
+        "SimpleName": "IStackWalk",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 4,
+        "Name": "System.Security.Permissions.CodeAccessSecurityAttribute",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "CodeAccessSecurityAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 5,
+        "Name": "System.Security.Permissions.PermissionState",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "PermissionState",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 6,
+        "Name": "System.Security.Permissions.SecurityAction",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "SecurityAction",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 7,
+        "Name": "System.Security.Permissions.SecurityAttribute",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "SecurityAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 8,
+        "Name": "System.Security.Permissions.SecurityPermissionAttribute",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "SecurityPermissionAttribute",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 9,
+        "Name": "System.Security.Permissions.SecurityPermissionFlag",
+        "Namespace": "System.Security.Permissions",
+        "SimpleName": "SecurityPermissionFlag",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 10,
+        "Name": "System.Security.PermissionSet",
+        "Namespace": "System.Security",
+        "SimpleName": "PermissionSet",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 11,
+        "Name": "System.Security.Policy.Evidence",
+        "Namespace": "System.Security.Policy",
+        "SimpleName": "Evidence",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 5,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.AccessControl",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 12,
+        "Name": "System.Security.Policy.EvidenceBase",
+        "Namespace": "System.Security.Policy",
+        "SimpleName": "EvidenceBase",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 5,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Security.AccessControl",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "Row": 13,
+        "Name": "System.Security.SecurityElement",
+        "Namespace": "System.Security",
+        "SimpleName": "SecurityElement",
+        "Attributes": 2097152,
+        "IsForwarder": true,
+        "TypeDefinitionId": 0,
+        "ImplementationKind": "AssemblyReference",
+        "ImplementationRow": 1,
+        "ParentRow": null,
+        "ParentName": null,
+        "Target": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        }
+      }
+    ],
+    "AssemblyRefs": [
+      {
+        "Row": 1,
+        "Identity": {
+          "Name": "System.Runtime",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 2,
+        "Identity": {
+          "Name": "System.Runtime.InteropServices",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 3,
+        "Identity": {
+          "Name": "System.Windows.Extensions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "cc7b13ffcd2ddd51"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "cc7b13ffcd2ddd51",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 4,
+        "Identity": {
+          "Name": "System.Collections.NonGeneric",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 5,
+        "Identity": {
+          "Name": "System.Security.AccessControl",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 6,
+        "Identity": {
+          "Name": "System.Threading",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 7,
+        "Identity": {
+          "Name": "System.Security.Cryptography",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 8,
+        "Identity": {
+          "Name": "System.Collections",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 9,
+        "Identity": {
+          "Name": "System.Text.RegularExpressions",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 10,
+        "Identity": {
+          "Name": "System.Data.Common",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 11,
+        "Identity": {
+          "Name": "System.ComponentModel.Primitives",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      },
+      {
+        "Row": 12,
+        "Identity": {
+          "Name": "System.Threading.Thread",
+          "Version": "10.0.0.0",
+          "Culture": "neutral",
+          "PublicKeyToken": "b03f5f7f11d50a3a"
+        },
+        "RawFlags": 0,
+        "RawPublicKeyOrToken": "b03f5f7f11d50a3a",
+        "RawHashValue": ""
+      }
+    ]
+  }
+}
