@@ -7,7 +7,8 @@ Its public-key token is `31bf3856ad364e35`.
 
 `microsoft-ecma-public.snk` contains the public-key metadata blob from the same
 official reference pack's `System.Xaml.dll`. Its token is `b77a5c561934e089`;
-the System.Xaml compatibility assembly retains that distinct identity.
+the System.Xaml and System.Windows.Controls.Ribbon compatibility assemblies retain
+that distinct identity.
 
 The portable WPF compatibility assemblies use public signing to preserve the
 assembly identities referenced by existing Microsoft WPF binaries. Public signing

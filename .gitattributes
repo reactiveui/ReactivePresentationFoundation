@@ -34,3 +34,7 @@ docs/validation/xaml-object-writer-services-2026-10-17/provenance/services/Guida
 validation/Int32CollectionConversionParityV287/Guidance/** -text -whitespace
 docs/validation/int32-collection-conversion-2026-10-17/inputs/guidance/** -text -whitespace
 validation/Int32CollectionParameterNamesV314/parameter-names.patch -text -whitespace
+
+# Preserve the original Ribbon guidance and immutable genuine capture bytes.
+validation/RibbonControlLengthParityV295/Guidance/** -text -whitespace
+validation/RibbonControlLengthActualV303/Frozen/** -text -whitespace

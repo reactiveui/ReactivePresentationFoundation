@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateWpfApi>true</GenerateWpfApi>
+    <AssemblyName>System.Windows.Controls.Ribbon</AssemblyName>
+    <PackageId>RPF.Ribbon</PackageId>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

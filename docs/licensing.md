@@ -8,6 +8,8 @@ Reactive Presentation Foundation's independently implemented source is available
 
 The BAML parser and hydrator are independently implemented. No Microsoft WPF parser/runtime implementation or unrelated upstream dependency code is included. Microsoft SDK-built BAML test fixtures are identified in `tests/RPF.Baml.Tests/Fixtures/README.md`.
 
+`src/RPF.Ribbon` contains adaptations of the .NET Foundation's `dotnet/wpf` RibbonControlLength, RibbonControlLengthConverter and RibbonControlLengthUnitType source. Its upstream MIT license and source attribution are retained in `src/RPF.Ribbon/DOTNET-WPF-LICENSE.txt` and `src/RPF.Ribbon/NOTICE.txt` and included in the package.
+
 The native window and clipboard dependency notices, source evidence, selected licenses, and outstanding distribution reviews are documented in [native-window-licensing.md](native-window-licensing.md). The separately deployed external Servo engine is outside this package notice inventory.
 
 The public-key metadata used for compatibility assembly identities is documented in `build/keys/README.md`; public signing does not represent a Microsoft signature or provenance.

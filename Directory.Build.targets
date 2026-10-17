@@ -17,7 +17,7 @@
   <ItemGroup Condition="'$(RPFTestProbeSource)' != ''">
     <Compile Include="$(RPFTestProbeSource)" />
   </ItemGroup>
-  <Target Name="RPFGenerateWpfEventApi" BeforeTargets="CoreCompile" Condition="'$(GenerateWpfApi)' == 'true' and ('$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase' or '$(MSBuildProjectName)' == 'RPF.WindowsBase.Tests' or '$(MSBuildProjectName)' == 'RPF.PresentationCore' or '$(MSBuildProjectName)' == 'RPF.PresentationFramework')">
+  <Target Name="RPFGenerateWpfEventApi" BeforeTargets="CoreCompile" Condition="'$(GenerateWpfApi)' == 'true' and ('$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase' or '$(MSBuildProjectName)' == 'RPF.WindowsBase.Tests' or '$(MSBuildProjectName)' == 'RPF.PresentationCore' or '$(MSBuildProjectName)' == 'RPF.PresentationFramework' or '$(MSBuildProjectName)' == 'RPF.Ribbon')">
     <PropertyGroup>
       <RPFGeneratedWpfEventApi>$(IntermediateOutputPath)WpfEventApi.g.cs</RPFGeneratedWpfEventApi>
       <RPFWpfGeneratorDirectory>$(MSBuildThisFileDirectory)artifacts/generators/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)</RPFWpfGeneratorDirectory>

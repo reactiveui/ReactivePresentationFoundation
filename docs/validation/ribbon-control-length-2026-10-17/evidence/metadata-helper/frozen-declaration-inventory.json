@@ -1,0 +1,106 @@
+{
+  "status": "SOURCE-ONLY INSPECTION; no build, metadata extraction or test execution",
+  "source": "validation/ApiBaselineV134/capture/audit/reference-declarations.jsonl.gz",
+  "sourceSha256": "ea36b6b98697215cf8974ef5f9cb226619b736bfba65139acb397ab0bc2c1022",
+  "types": [
+    {
+      "type": "System.Windows.Controls.Ribbon.RibbonControlLength",
+      "owner": "System.Windows.Controls.Ribbon",
+      "rows": 20,
+      "memberKinds": [
+        {
+          "kind": "constructor",
+          "rows": 2
+        },
+        {
+          "kind": "method",
+          "rows": 12
+        },
+        {
+          "kind": "property",
+          "rows": 6
+        }
+      ],
+      "metadataFlags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+      "baseType": "System.ValueType",
+      "enumFields": []
+    },
+    {
+      "type": "System.Windows.Controls.Ribbon.RibbonControlLengthConverter",
+      "owner": "System.Windows.Controls.Ribbon",
+      "rows": 5,
+      "memberKinds": [
+        {
+          "kind": "constructor",
+          "rows": 1
+        },
+        {
+          "kind": "method",
+          "rows": 4
+        }
+      ],
+      "metadataFlags": "Public, BeforeFieldInit",
+      "baseType": "System.ComponentModel.TypeConverter",
+      "enumFields": []
+    },
+    {
+      "type": "System.Windows.Controls.Ribbon.RibbonControlLengthUnitType",
+      "owner": "System.Windows.Controls.Ribbon",
+      "rows": 5,
+      "memberKinds": [
+        {
+          "kind": "field",
+          "rows": 5
+        }
+      ],
+      "metadataFlags": "Public, Sealed",
+      "baseType": "System.Enum",
+      "enumFields": [
+        {
+          "name": "value__",
+          "type": "System.Int32",
+          "metadataFlags": "Public, SpecialName, RTSpecialName",
+          "constant": null
+        },
+        {
+          "name": "Auto",
+          "type": "valuetype System.Windows.Controls.Ribbon.RibbonControlLengthUnitType",
+          "metadataFlags": "Public, Static, Literal, HasDefault",
+          "constant": {
+            "typeCode": "Int32",
+            "blobHex": "00000000"
+          }
+        },
+        {
+          "name": "Item",
+          "type": "valuetype System.Windows.Controls.Ribbon.RibbonControlLengthUnitType",
+          "metadataFlags": "Public, Static, Literal, HasDefault",
+          "constant": {
+            "typeCode": "Int32",
+            "blobHex": "02000000"
+          }
+        },
+        {
+          "name": "Pixel",
+          "type": "valuetype System.Windows.Controls.Ribbon.RibbonControlLengthUnitType",
+          "metadataFlags": "Public, Static, Literal, HasDefault",
+          "constant": {
+            "typeCode": "Int32",
+            "blobHex": "01000000"
+          }
+        },
+        {
+          "name": "Star",
+          "type": "valuetype System.Windows.Controls.Ribbon.RibbonControlLengthUnitType",
+          "metadataFlags": "Public, Static, Literal, HasDefault",
+          "constant": {
+            "typeCode": "Int32",
+            "blobHex": "03000000"
+          }
+        }
+      ]
+    }
+  ],
+  "typeCount": 3,
+  "rowCount": 30
+}

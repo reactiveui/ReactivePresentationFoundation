@@ -1,0 +1,1534 @@
+{
+  "result": "PASS",
+  "canonicalPeSha256": "42a2ea8057eb03957bdc53fb12f9824a2570c55dbcf6111f37fb7dc4bbfab448",
+  "canonicalJsonSha256": "bad996963f10b1a996e6bc1856a74bf6675d0238091470a490a96c3d7d689015",
+  "canonicalTwiceByteIdentical": true,
+  "scopeSha256": "7ddd3df65f4920afc56badaa1bf0fd617b78df03bf1715fd7340c72fb7d35e48",
+  "typeCount": 3,
+  "memberRows": 30,
+  "negativeControlCount": 71,
+  "controlNames": [
+    "changed-default",
+    "type-arity",
+    "struct-readonly-attribute",
+    "struct-layout-flags",
+    "struct-base-type",
+    "typeconverter-attribute",
+    "return-readonly-modifier",
+    "getter-IsAbsolute",
+    "getter-IsAuto",
+    "getter-IsStar",
+    "getter-Value",
+    "getter-RibbonControlLengthUnitType",
+    "getter-Auto",
+    "getter-method-flags",
+    "property-setter",
+    "constructor-parameter-name",
+    "constructor-parameter-flags",
+    "constructor-value-type",
+    "constructor-unit-type",
+    "constructor-flags",
+    "equals-typed-flags",
+    "equals-object-flags",
+    "hash-flags",
+    "tostring-flags",
+    "equality-flags",
+    "inequality-flags",
+    "operator-parameter-name",
+    "converter-base-type",
+    "converter-type-flags",
+    "converter-constructor-flags",
+    "converter-CanConvertFrom-flags",
+    "converter-CanConvertTo-flags",
+    "converter-ConvertFrom-flags",
+    "converter-ConvertTo-flags",
+    "converter-destination-type-identity",
+    "converter-parameter-name",
+    "converter-parameter-flags",
+    "culture-ConvertFrom-name",
+    "culture-ConvertFrom-flags",
+    "culture-ConvertFrom-type",
+    "culture-ConvertTo-name",
+    "culture-ConvertTo-flags",
+    "culture-ConvertTo-type",
+    "enum-type-flags",
+    "enum-base-type",
+    "enum-underlying-type",
+    "enum-underlying-flags",
+    "enum-Auto-value",
+    "enum-Pixel-value",
+    "enum-Item-value",
+    "enum-Star-value",
+    "enum-literal-flags",
+    "enum-field-name",
+    "interface-mapping",
+    "null-interface",
+    "raw-method-header",
+    "raw-return-type",
+    "raw-attribute-constructor",
+    "raw-enum-field-type",
+    "reference-name",
+    "reference-version",
+    "reference-culture",
+    "reference-public-key-token",
+    "reference-flags",
+    "reference-content-type",
+    "reference-type-name",
+    "missing-row",
+    "duplicate-row",
+    "missing-member",
+    "duplicate-member",
+    "assembly-version"
+  ],
+  "controlsIndependentlyReinvokedInBothModes": true,
+  "ownerExemptions": false,
+  "unsupportedArgumentCount": 11,
+  "expectedHashPinControl": "PASS in both modes",
+  "invocations": [
+    {
+      "label": "canonical-1",
+      "arguments": [],
+      "exitCode": 0
+    },
+    {
+      "label": "canonical-2",
+      "arguments": [],
+      "exitCode": 0
+    },
+    {
+      "label": "self-compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-2.stdout"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "self-source-compare",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-2.stdout"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "negative-controls",
+      "arguments": [
+        "--negative-fixtures",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls"
+      ],
+      "exitCode": 0
+    },
+    {
+      "label": "changed-default--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/changed-default.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "changed-default--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/changed-default.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "type-arity--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/type-arity.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "type-arity--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/type-arity.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "struct-readonly-attribute--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/struct-readonly-attribute.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "struct-readonly-attribute--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/struct-readonly-attribute.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "struct-layout-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/struct-layout-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "struct-layout-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/struct-layout-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "struct-base-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/struct-base-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "struct-base-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/struct-base-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "typeconverter-attribute--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/typeconverter-attribute.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "typeconverter-attribute--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/typeconverter-attribute.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "return-readonly-modifier--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/return-readonly-modifier.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "return-readonly-modifier--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/return-readonly-modifier.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-IsAbsolute--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-IsAbsolute.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-IsAbsolute--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-IsAbsolute.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-IsAuto--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-IsAuto.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-IsAuto--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-IsAuto.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-IsStar--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-IsStar.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-IsStar--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-IsStar.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-Value--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-Value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-Value--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-Value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-RibbonControlLengthUnitType--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-RibbonControlLengthUnitType.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-RibbonControlLengthUnitType--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-RibbonControlLengthUnitType.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-Auto--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-Auto.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-Auto--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-Auto.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-method-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-method-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "getter-method-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/getter-method-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "property-setter--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/property-setter.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "property-setter--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/property-setter.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-parameter-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-parameter-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-parameter-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-parameter-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-parameter-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-parameter-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-parameter-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-parameter-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-value-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-value-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-value-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-value-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-unit-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-unit-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-unit-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-unit-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "constructor-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "equals-typed-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/equals-typed-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "equals-typed-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/equals-typed-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "equals-object-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/equals-object-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "equals-object-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/equals-object-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "hash-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/hash-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "hash-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/hash-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "tostring-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/tostring-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "tostring-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/tostring-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "equality-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/equality-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "equality-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/equality-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "inequality-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/inequality-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "inequality-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/inequality-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "operator-parameter-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/operator-parameter-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "operator-parameter-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/operator-parameter-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-base-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-base-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-base-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-base-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-type-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-type-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-type-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-type-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-constructor-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-constructor-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-constructor-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-constructor-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-CanConvertFrom-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-CanConvertFrom-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-CanConvertFrom-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-CanConvertFrom-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-CanConvertTo-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-CanConvertTo-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-CanConvertTo-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-CanConvertTo-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-ConvertFrom-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-ConvertFrom-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-ConvertFrom-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-ConvertFrom-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-ConvertTo-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-ConvertTo-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-ConvertTo-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-ConvertTo-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-destination-type-identity--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-destination-type-identity.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-destination-type-identity--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-destination-type-identity.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-parameter-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-parameter-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-parameter-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-parameter-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-parameter-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-parameter-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "converter-parameter-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/converter-parameter-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertFrom-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertFrom-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertFrom-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertFrom-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertFrom-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertFrom-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertFrom-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertFrom-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertFrom-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertFrom-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertFrom-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertFrom-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertTo-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertTo-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertTo-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertTo-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertTo-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertTo-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertTo-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertTo-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertTo-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertTo-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "culture-ConvertTo-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/culture-ConvertTo-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-type-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-type-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-type-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-type-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-base-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-base-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-base-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-base-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-underlying-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-underlying-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-underlying-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-underlying-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-underlying-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-underlying-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-underlying-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-underlying-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Auto-value--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Auto-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Auto-value--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Auto-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Pixel-value--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Pixel-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Pixel-value--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Pixel-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Item-value--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Item-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Item-value--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Item-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Star-value--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Star-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-Star-value--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-Star-value.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-literal-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-literal-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-literal-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-literal-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-field-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-field-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "enum-field-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/enum-field-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "interface-mapping--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/interface-mapping.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "interface-mapping--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/interface-mapping.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "null-interface--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/null-interface.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "null-interface--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/null-interface.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-method-header--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-method-header.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-method-header--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-method-header.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-return-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-return-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-return-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-return-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-attribute-constructor--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-attribute-constructor.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-attribute-constructor--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-attribute-constructor.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-enum-field-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-enum-field-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "raw-enum-field-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/raw-enum-field-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-version--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-version.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-version--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-version.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-culture--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-culture.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-culture--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-culture.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-public-key-token--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-public-key-token.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-public-key-token--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-public-key-token.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-flags--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-flags--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-flags.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-content-type--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-content-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-content-type--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-content-type.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-type-name--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-type-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "reference-type-name--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/reference-type-name.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "missing-row--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/missing-row.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "missing-row--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/missing-row.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "duplicate-row--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/duplicate-row.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "duplicate-row--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/duplicate-row.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "missing-member--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/missing-member.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "missing-member--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/missing-member.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "duplicate-member--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/duplicate-member.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "duplicate-member--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/duplicate-member.json"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "assembly-version--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/assembly-version.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "assembly-version--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/assembly-version.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "foreign-owner--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/source-owner.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "foreign-owner--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/source-owner.json"
+      ],
+      "exitCode": 1
+    },
+    {
+      "label": "unsupported-0",
+      "arguments": [
+        "--types",
+        "System.Windows.Controls.Ribbon.RibbonControlLength"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-1",
+      "arguments": [
+        "--scope",
+        "all"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-2",
+      "arguments": [
+        "--owner",
+        "PresentationFramework"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-3",
+      "arguments": [
+        "--profile",
+        "virtualization-cache-length"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-4",
+      "arguments": [
+        "--profile",
+        "all"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-5",
+      "arguments": [
+        "--profile",
+        "ribbon-control-length",
+        "--types",
+        "System.Windows.Controls.Ribbon.RibbonControlLength"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-6",
+      "arguments": [
+        "--profile",
+        "ribbon-control-length",
+        "--owner",
+        "PresentationFramework"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-7",
+      "arguments": [
+        "--profile",
+        "ribbon-control-length",
+        "--scope",
+        "all"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-8",
+      "arguments": [
+        "--profile"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-9",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unsupported-10",
+      "arguments": [
+        "--negative-fixtures",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-1.stdout"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unpinned-expected--compare",
+      "arguments": [
+        "--compare",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-parameter-name.json",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-2.stdout"
+      ],
+      "exitCode": 2
+    },
+    {
+      "label": "unpinned-expected--compare-source",
+      "arguments": [
+        "--compare-source",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/controls/constructor-parameter-name.json",
+        "/workspace/scratch/ribbon-length-metadata-v299-preparation/canonical-2.stdout"
+      ],
+      "exitCode": 2
+    }
+  ],
+  "limitation": "Metadata helper preparation only. No product builds/tests, actual extraction or behavioral parity claim."
+}

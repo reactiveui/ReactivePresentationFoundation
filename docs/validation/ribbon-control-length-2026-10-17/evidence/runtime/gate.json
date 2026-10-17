@@ -1,0 +1,243 @@
+{
+  "pass": true,
+  "policy": "Single full unfiltered Cobertura retained unchanged; \u003E=98% lines AND branches over the aggregate of both whole new Ribbon files, and separately for each file. Entire collection root counts are context only. Paired source checksums and complete executable sequence-start lines required. Enum N/A requires zero owned methods proven from the actual PE and paired PDB.",
+  "coverage": "/workspace/scratch/ribbon-length-v327/results/coverage.cobertura.xml",
+  "coverageSha256": "f004603f122f1411400753e1472ff8292ce5aed8ebff5005528c3da70b86dcb1",
+  "dll": "/workspace/scratch/ribbon-length-v327/actor/System.Windows.Controls.Ribbon.dll",
+  "dllSha256": "c2326f22626cdfdf6dce01f3188d0e19c774e144c4dc21e1e3cb2918a7e663bc",
+  "pdbPath": "/workspace/scratch/ribbon-length-v327/actor/System.Windows.Controls.Ribbon.pdb",
+  "pdbSha256": "140b92975d79bc446a103b68fb8f6f00ee1ed80461a35c063a75c4d38ba50262",
+  "mvid": "27619d2d-a51c-49d1-a3ac-5d059748dca1",
+  "global": {
+    "scope": "both-whole-new-Ribbon-files",
+    "pass": true,
+    "globalLines": 76,
+    "globalCovered": 76,
+    "globalBranches": 66,
+    "globalBranchesCovered": 66
+  },
+  "entireCollectionContext": {
+    "enforced": false,
+    "globalLines": 30577,
+    "globalCovered": 198,
+    "globalBranches": 18969,
+    "globalBranchesCovered": 158
+  },
+  "areas": [
+    {
+      "owner": "src/RPF.Ribbon/RibbonControlLength.cs",
+      "scope": "whole-file",
+      "pass": true,
+      "lines": 25,
+      "coveredLines": 25,
+      "branches": 22,
+      "coveredBranches": 22,
+      "pdbExecutableStartLines": [
+        33,
+        35,
+        42,
+        44,
+        47,
+        49,
+        52,
+        54,
+        59,
+        60,
+        61,
+        64,
+        67,
+        70,
+        73,
+        76,
+        79,
+        86,
+        93,
+        98,
+        103,
+        106,
+        109
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [],
+      "methods": [
+        {
+          "name": ".ctor",
+          "rva": 8272,
+          "visibleSequencePoints": 2
+        },
+        {
+          "name": ".ctor",
+          "rva": 8284,
+          "visibleSequencePoints": 9
+        },
+        {
+          "name": "get_Auto",
+          "rva": 8386,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "get_IsAbsolute",
+          "rva": 8404,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "get_IsAuto",
+          "rva": 8441,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "get_IsStar",
+          "rva": 8452,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "get_Value",
+          "rva": 8463,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "get_RibbonControlLengthUnitType",
+          "rva": 8489,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "op_Equality",
+          "rva": 8497,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "op_Inequality",
+          "rva": 8533,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "Equals",
+          "rva": 8572,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "Equals",
+          "rva": 8614,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "GetHashCode",
+          "rva": 8628,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "ToString",
+          "rva": 8644,
+          "visibleSequencePoints": 1
+        }
+      ]
+    },
+    {
+      "owner": "src/RPF.Ribbon/RibbonControlLengthConverter.cs",
+      "scope": "whole-file",
+      "pass": true,
+      "lines": 51,
+      "coveredLines": 51,
+      "branches": 44,
+      "coveredBranches": 44,
+      "pdbExecutableStartLines": [
+        41,
+        46,
+        51,
+        53,
+        56,
+        58,
+        62,
+        63,
+        69,
+        71,
+        73,
+        75,
+        78,
+        80,
+        81,
+        85,
+        94,
+        96,
+        99,
+        101,
+        104,
+        106,
+        109,
+        119,
+        120,
+        122,
+        125,
+        126,
+        127,
+        128,
+        130,
+        132,
+        134,
+        135,
+        137,
+        139,
+        140,
+        142,
+        144,
+        145,
+        147,
+        149,
+        150,
+        152,
+        154,
+        155,
+        158,
+        161
+      ],
+      "missingPdbLines": [],
+      "uncoveredLines": [],
+      "methods": [
+        {
+          "name": "CanConvertFrom",
+          "rva": 8664,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "CanConvertTo",
+          "rva": 8702,
+          "visibleSequencePoints": 1
+        },
+        {
+          "name": "ConvertFrom",
+          "rva": 8740,
+          "visibleSequencePoints": 6
+        },
+        {
+          "name": "ConvertTo",
+          "rva": 8824,
+          "visibleSequencePoints": 8
+        },
+        {
+          "name": "Format",
+          "rva": 9012,
+          "visibleSequencePoints": 7
+        },
+        {
+          "name": "Parse",
+          "rva": 9160,
+          "visibleSequencePoints": 25
+        }
+      ]
+    }
+  ],
+  "enumProof": {
+    "owner": "src/RPF.Ribbon/RibbonControlLengthUnitType.cs",
+    "notApplicable": true,
+    "peOwnedMethods": 0,
+    "pdbOwnedMethods": 0,
+    "executableStartLines": [],
+    "sourceSha256": "e58f0ebde6bf79086900ff74a686a72fa49bf6809f77c006215c20a6cc16e896",
+    "pdbDocumentCount": 1
+  },
+  "sources": {
+    "src/RPF.Ribbon/RibbonControlLength.cs": "5582aec75e6dfd90c8ba612de2a5a3fb03bce385d3488b5399bf2375972e5331",
+    "src/RPF.Ribbon/RibbonControlLengthConverter.cs": "939474e82713b85331c1dab4fce19533c23ddde09c6e879e567574b0371090e3",
+    "src/RPF.Ribbon/RibbonControlLengthUnitType.cs": "e58f0ebde6bf79086900ff74a686a72fa49bf6809f77c006215c20a6cc16e896"
+  }
+}
