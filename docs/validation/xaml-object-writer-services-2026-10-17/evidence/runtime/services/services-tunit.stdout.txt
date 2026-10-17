@@ -1,0 +1,23 @@
+
+  In process file artifacts produced:
+    - /workspace/scratch/writer-services-v289/results/services/coverage.cobertura.xml
+    - /workspace/scratch/writer-services-v289/results/services/XamlServicesFocusedV198-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/writer-services-v289/services-runner/XamlServicesFocusedV198.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 5s 756ms
+
+  Code Coverage Summary:
+    Total - Line: 30.1%
+    Total - Block: N/A
+    XamlServicesParity.CanonicalV178 - Line: 69.8%
+    XamlServicesParity.CanonicalV178 - Block: N/A
+    System.Xaml - Line: 48.8%
+    System.Xaml - Block: N/A
+    RPF.Core - Line: 0.0%
+    RPF.Core - Block: N/A
+    RPF.WindowsBase - Line: 0.0%
+    RPF.WindowsBase - Block: N/A

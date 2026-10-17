@@ -1,0 +1,159 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+#nullable disable
+using System.Windows.Markup;
+
+namespace System.Xaml;
+
+/// <summary>Builds an object graph from a stream of XAML nodes.</summary>
+public partial class XamlObjectWriter : XamlWriter, IXamlLineInfoConsumer
+{
+    /// <summary>The schema context shared with the caller.</summary>
+    private readonly XamlSchemaContext _schemaContext;
+
+    /// <summary>The independent settings snapshot.</summary>
+    private readonly XamlObjectWriterSettings _settings;
+
+    /// <summary>The open object frames in node order.</summary>
+    private readonly List<ObjectFrame> _frames = new();
+
+    /// <summary>The namespace mappings visible to value services.</summary>
+    private readonly Dictionary<string, string> _namespaces = [with(comparer: StringComparer.Ordinal)];
+
+    /// <summary>The root scope and optional external scope adapter.</summary>
+    private readonly WriterNameScope _nameScope;
+
+    /// <summary>The assignments waiting for name resolution.</summary>
+    private readonly List<NameFixup> _fixups = new();
+
+    /// <summary>The service providers waiting for scope completion.</summary>
+    private readonly List<WriterServiceProvider> _services = new();
+
+    /// <summary>The namespace snapshot preceding pending declarations.</summary>
+    private Dictionary<string, string> _pendingNamespaceRestore;
+
+    /// <summary>The last successfully published scalar or object result.</summary>
+    private object _result;
+
+    /// <summary>The root instance exposed to value services.</summary>
+    private object _root;
+
+    /// <summary>Whether a root has started since the last clear.</summary>
+    private bool _hasRoot;
+
+    /// <summary>The current source line supplied by the caller.</summary>
+    private int _lineNumber;
+
+    /// <summary>The current source position supplied by the caller.</summary>
+    private int _linePosition;
+
+    /// <summary>Initializes a new instance of the <see cref="XamlObjectWriter"/> class.</summary>
+    /// <param name="schemaContext">The schema context.</param>
+    public XamlObjectWriter(XamlSchemaContext schemaContext)
+        : this(schemaContext, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="XamlObjectWriter"/> class.</summary>
+    /// <param name="schemaContext">The schema context.</param>
+    /// <param name="settings">Settings copied by this writer.</param>
+    public XamlObjectWriter(XamlSchemaContext schemaContext, XamlObjectWriterSettings settings)
+    {
+        _schemaContext = schemaContext ?? throw new ArgumentNullException(nameof(schemaContext));
+        _settings = settings is null ? new() : new(settings);
+        _nameScope = new(_settings.ExternalNameScope, _settings.RegisterNamesOnExternalNamescope);
+        ResetNamespaces();
+    }
+
+    /// <summary>Gets the last value published by the writer.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1420", Justification = "The explicit getter preserves canonical metadata without a compiler-generated accessor attribute.")]
+    public virtual object Result
+    {
+        get => _result;
+    }
+
+    /// <summary>Gets the namescope associated with the root object.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2201", Justification = "The canonical RootNameScope getter throws NullReferenceException before a root is started.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2409", Justification = "The canonical RootNameScope getter throws NullReferenceException before a root is started.")]
+    public INameScope RootNameScope
+    {
+        get
+        {
+            ThrowIfDisposed();
+            if (!_hasRoot)
+            {
+                throw new NullReferenceException();
+            }
+
+            return _nameScope;
+        }
+    }
+
+    /// <summary>Gets the schema context.</summary>
+    public override XamlSchemaContext SchemaContext
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return _schemaContext;
+        }
+    }
+
+    /// <summary>Gets whether this writer accepts source line information.</summary>
+    public bool ShouldProvideLineInfo
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return true;
+        }
+    }
+
+    /// <summary>Gets the innermost open object frame.</summary>
+    private ObjectFrame Current => _frames.Count == 0 ? null : _frames[^1];
+
+    /// <summary>Sets the source coordinates used in subsequent errors.</summary>
+    /// <param name="lineNumber">The line number.</param>
+    /// <param name="linePosition">The position within the line.</param>
+    public void SetLineInfo(int lineNumber, int linePosition)
+    {
+        ThrowIfDisposed();
+        _lineNumber = lineNumber;
+        _linePosition = linePosition;
+    }
+
+    /// <summary>Resets the current node stream while retaining the published result.</summary>
+    public void Clear()
+    {
+        ThrowIfDisposed();
+        _frames.Clear();
+        _fixups.Clear();
+        _services.Clear();
+        _nameScope.Clear();
+        _root = null;
+        _hasRoot = false;
+        _lineNumber = 0;
+        _linePosition = 0;
+        ResetNamespaces();
+    }
+
+    /// <summary>Rejects operations after successful disposal.</summary>
+    private void ThrowIfDisposed()
+    {
+        if (!IsDisposed)
+        {
+            return;
+        }
+
+        throw new ObjectDisposedException("System.Xaml.XamlObjectWriter");
+    }
+
+    /// <summary>Restores the initial namespace scope.</summary>
+    private void ResetNamespaces()
+    {
+        _pendingNamespaceRestore = null;
+        _namespaces.Clear();
+        _namespaces.Add("xml", "http://www.w3.org/XML/1998/namespace");
+    }
+}

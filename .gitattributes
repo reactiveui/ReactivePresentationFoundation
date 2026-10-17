@@ -20,3 +20,12 @@ validation/DataGridLengthParityV239/FrozenV244/** -text -whitespace
 # Preserve hash-pinned virtualization length sources and frozen caller inputs.
 validation/VirtualizationCacheLengthParityV253/Upstream/** -text -whitespace
 validation/VirtualizationCacheLengthParityV253/FrozenV264/** -text -whitespace
+
+# Preserve immutable XAML oracle bytes and independently pinned source diffs.
+validation/XamlObjectWriterActualV198/Frozen/** -text -whitespace
+validation/XamlServicesActualV198/Frozen/** -text -whitespace
+validation/XamlXmlMarkupParityV263/FrozenV270/** -text -whitespace
+validation/XamlServicesParity/Guidance/** -text -whitespace
+validation/XamlXmlMarkupActualV270/records/*.diff -text -whitespace
+docs/validation/xaml-object-writer-services-2026-10-17/inputs/xml-scope/*.diff -text -whitespace
+docs/validation/xaml-object-writer-services-2026-10-17/provenance/services/Guidance/** -text -whitespace

@@ -1,0 +1,65 @@
+{
+  "launcherProcessId": 446421,
+  "launchedProcessId": 446433,
+  "bootId": "2ce5b25f-1aa7-439b-af55-87b5b0afbbe6",
+  "manifestSha256": "2210c942252673ee89c6f5b170cd753087ed1c236b7fc0970d72880dee6401a3",
+  "processes": [
+    {
+      "Id": 446433,
+      "ParentId": 446421,
+      "StartTicks": 5152919,
+      "ParentStartTicks": null,
+      "ObservedUtc": "2026-10-17T04:11:17.6682453+00:00",
+      "KernelStat": "446433 (dotnet) S 446421 446411 446411 0 -1 4194560 54863 68658 0 0 864 93 526 89 20 0 20 0 5152919 68549484544 42895 18446744073709551615 93973104612720 93973104629552 140731007952080 0 0 0 0 4096 214270 0 0 0 17 4 0 0 0 0 0 93973104638872 93973104639052 93974171484160 140731007954538 140731007954879 140731007954879 140731007958996 0\n",
+      "Arguments": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/scratch/writer-services-v289/services-runner/XamlServicesFocusedV198.dll",
+        "--results-directory",
+        "/workspace/scratch/writer-services-v289/results/services",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "/workspace/scratch/writer-services-v289/results/services/coverage.cobertura.xml"
+      ],
+      "Executable": "/workspace/toolchains/dotnet/dotnet",
+      "Manifest": "/workspace/scratch/writer-services-v289/receipts/services-manifest.json",
+      "Output": "/workspace/scratch/writer-services-v289/receipts/services-audit.json"
+    },
+    {
+      "Id": 446481,
+      "ParentId": 446433,
+      "StartTicks": 5153522,
+      "ParentStartTicks": 5152919,
+      "ObservedUtc": "2026-10-17T04:11:17.4348312+00:00",
+      "KernelStat": "446481 (dotnet) S 446433 446411 446411 0 -1 4194560 68560 0 0 0 523 88 0 0 20 0 19 0 5153522 68578041856 58900 18446744073709551615 93851996644720 93851996661552 140724394390288 0 0 0 0 4096 148734 0 0 0 17 0 0 0 0 0 0 93851996670872 93851996671052 93852242698240 140724394395921 140724394396308 140724394396308 140724394401748 0\n",
+      "Arguments": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "exec",
+        "/workspace/scratch/writer-services-v289/services-runner/XamlServicesFocusedV198.dll",
+        "--results-directory",
+        "/workspace/scratch/writer-services-v289/results/services",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "/workspace/scratch/writer-services-v289/results/services/coverage.cobertura.xml",
+        "--internal-testhostcontroller-pid",
+        "446433"
+      ],
+      "Executable": "/workspace/toolchains/dotnet/dotnet",
+      "Manifest": "/workspace/scratch/writer-services-v289/receipts/services-manifest.json",
+      "Output": "/workspace/scratch/writer-services-v289/receipts/services-audit.json"
+    }
+  ],
+  "artifacts": {
+    "/workspace/scratch/writer-services-v289/receipts/services-audit.json": "7c4bfa2d801d964b9af7bd6ff1b32cb5deb91f456ca9b79d6db6dc77f33eedee",
+    "/workspace/scratch/writer-services-v289/receipts/services-audit.json.actual.json": "973f9d625a18e4b1a8755e9a0242db514c78479d30387fa07cfa4f0935083461",
+    "/workspace/scratch/writer-services-v289/receipts/services-audit.json.comparison.json": "4dd1a7ae4ae737d11ef29cbfc0f5c8449b9fd07ab8bd96098c1eea5a3e2072fb"
+  },
+  "diagnostics": {
+    "446481": "System.UnauthorizedAccessException: Access to the path \u0027/proc/446481/environ\u0027 is denied.\n ---\u003E System.IO.IOException: Permission denied\n   --- End of inner exception stack trace ---\n   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64\u0026 fileLength, UnixFileMode\u0026 filePermissions, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable\u00601 unixCreateMode)\n   at Launcher.ReadProcess(Int32 id, Dictionary\u00602 diagnostics) in /workspace/ReactivePresentationFoundation/validation/XamlServicesActualV198/Launcher/Program.cs:line 222 kernelStat=446481 (dotnet) Z 446433 446411 446411 0 -1 4227340 68658 0 0 0 526 88 0 0 20 0 6 0 5153522 0 0 18446744073709551615 0 0 0 0 0 0 0 4096 148734 0 0 0 17 0 0 0 0 0 0 0 0 0 0 0 0 0 0",
+    "446433": "System.UnauthorizedAccessException: Access to the path \u0027/proc/446433/environ\u0027 is denied.\n ---\u003E System.IO.IOException: Permission denied\n   --- End of inner exception stack trace ---\n   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64\u0026 fileLength, UnixFileMode\u0026 filePermissions, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable\u00601 unixCreateMode)\n   at Launcher.ReadProcess(Int32 id, Dictionary\u00602 diagnostics) in /workspace/ReactivePresentationFoundation/validation/XamlServicesActualV198/Launcher/Program.cs:line 222 kernelStat=446433 (dotnet) Z 446421 446411 446411 0 -1 4227340 54900 68658 0 0 865 94 526 89 20 0 2 0 5152919 0 0 18446744073709551615 0 0 0 0 0 0 0 4096 214270 0 0 0 17 4 0 0 0 0 0 0 0 0 0 0 0 0 0"
+  },
+  "scope": "Launcher captured live kernel PID/PPID/start-time chains, command arguments and only the two receipt environment bindings. Missing or reused process identities fail closed."
+}

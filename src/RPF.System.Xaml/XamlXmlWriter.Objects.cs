@@ -8,6 +8,9 @@ namespace System.Xaml;
 /// <summary>Implements object transitions and existing collection frames.</summary>
 public partial class XamlXmlWriter
 {
+    /// <summary>The suffix omitted from markup extension names.</summary>
+    private const string ExtensionSuffix = "Extension";
+
     /// <summary>Writes the beginning of an object.</summary>
     /// <param name="type">The object's XAML type.</param>
     public override void WriteStartObject(XamlType type)
@@ -15,14 +18,41 @@ public partial class XamlXmlWriter
         CheckDisposed();
         ArgumentNullException.ThrowIfNull(type);
         CheckObjectStart();
+        XmlObjectFrame pendingOwner = null;
         if (_objects.Count != 0)
         {
-            StartMemberContent(_objects.Peek());
+            XmlObjectFrame owner = _objects.Peek();
+            if (CanBufferMarkupExtension(owner, type))
+            {
+                pendingOwner = owner;
+            }
+            else
+            {
+                // A completed curly value becomes literal content when another object follows it.
+                owner.ValueObject = null;
+                StartMemberContent(owner);
+            }
         }
 
         XmlObjectFrame frame = CreateObject(type);
-        string name = type.UnderlyingType == typeof(System.Windows.Markup.NullExtension) ? nameof(XamlLanguage.Null) : type.Name;
-        _output.WriteStartElement(frame.Prefix, name, frame.Namespace);
+        if (type.IsMarkupExtension)
+        {
+            foreach (KeyValuePair<string, string> declaration in frame.Declarations)
+            {
+                if (declaration.Value == frame.Namespace)
+                {
+                    frame.Prefix = declaration.Key;
+                    break;
+                }
+            }
+        }
+
+        frame.PendingOwner = pendingOwner;
+        if (pendingOwner is null)
+        {
+            WriteObjectElement(frame);
+        }
+
         _objects.Push(frame);
         _namespaces.Clear();
         _rootStarted = true;
@@ -66,7 +96,23 @@ public partial class XamlXmlWriter
         }
 
         XmlObjectFrame frame = _objects.Peek();
-        if (!frame.IsGetObject)
+        if (frame.PendingOwner is not null)
+        {
+            string name = GetObjectName(frame.Type);
+            string qualifiedName = frame.Prefix.Length == 0 ? name : $"{frame.Prefix}:{name}";
+            var memberArguments = new List<string>(frame.PendingMembers.Count);
+            foreach ((XamlMember member, string value, bool isMarkup) in frame.PendingMembers)
+            {
+                string argument = isMarkup ? value : QuoteMarkupArgument(value);
+                memberArguments.Add(member == XamlLanguage.PositionalParameters ? argument : $"{GetMarkupMemberName(frame, member)}={argument}");
+            }
+
+            string arguments = string.Join(", ", memberArguments);
+            frame.PendingOwner.Value = arguments.Length == 0 ? $"{{{qualifiedName}}}" : $"{{{qualifiedName} {arguments}}}";
+            frame.PendingOwner.ValueIsMarkup = true;
+            frame.PendingOwner.ValueObject = frame;
+        }
+        else if (!frame.IsGetObject)
         {
             StartObjectContent(frame);
             _output.WriteEndElement();
@@ -81,6 +127,56 @@ public partial class XamlXmlWriter
         {
             _objects.Peek().HasValue = true;
         }
+    }
+
+    /// <summary>Gets the XML and curly-form name of a XAML type.</summary>
+    /// <param name="type">The type to name.</param>
+    /// <returns>The type name with the optional extension suffix omitted.</returns>
+    private static string GetObjectName(XamlType type)
+    {
+        string name = type.UnderlyingType == typeof(System.Windows.Markup.NullExtension) ? nameof(XamlLanguage.Null) : type.Name;
+        return type.IsMarkupExtension && name.EndsWith(ExtensionSuffix, StringComparison.Ordinal)
+            ? name[..^ExtensionSuffix.Length]
+            : name;
+    }
+
+    /// <summary>Checks whether a nested extension can use attribute syntax.</summary>
+    /// <param name="owner">The object owning the active member.</param>
+    /// <param name="type">The nested object's type.</param>
+    /// <returns>Whether the extension can be buffered.</returns>
+    private bool CanBufferMarkupExtension(XmlObjectFrame owner, XamlType type) =>
+        !owner.ContentStarted && !owner.MemberElement && !owner.HasValue &&
+        owner.Member != owner.Type.ContentProperty && _namespaces.Count == 0 &&
+        owner.Member != XamlLanguage.Items && TryGetAttributePrefix(owner, out _) && type.IsMarkupExtension &&
+        owner.Scope.ContainsValue(type.PreferredXamlNamespace);
+
+    /// <summary>Writes the element representation of an object.</summary>
+    /// <param name="frame">The object to begin.</param>
+    private void WriteObjectElement(XmlObjectFrame frame)
+    {
+        _output.WriteStartElement(frame.Prefix, GetObjectName(frame.Type), frame.Namespace);
+    }
+
+    /// <summary>Commits an extension that can no longer use attribute syntax.</summary>
+    /// <param name="frame">The speculative extension frame.</param>
+    private void CommitPendingObject(XmlObjectFrame frame)
+    {
+        XmlObjectFrame owner = frame.PendingOwner;
+        frame.PendingOwner = null;
+        StartMemberContent(owner);
+        WriteObjectElement(frame);
+        var replay = new XmlObjectFrame(frame.Type, frame.Namespace, frame.Prefix, frame.Scope, frame.Declarations);
+        foreach ((XamlMember member, string value, bool isMarkup) in frame.PendingMembers)
+        {
+            replay.Member = member;
+            replay.Value = value;
+            replay.ValueIsMarkup = isMarkup;
+            WriteCompletedMember(replay);
+            replay.EndMember();
+        }
+
+        frame.ContentStarted = replay.ContentStarted;
+        frame.PendingMembers.Clear();
     }
 
     /// <summary>Checks whether an object may begin at the current node position.</summary>

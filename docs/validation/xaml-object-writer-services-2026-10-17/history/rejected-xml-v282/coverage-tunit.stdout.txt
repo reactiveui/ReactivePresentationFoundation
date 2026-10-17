@@ -1,0 +1,36 @@
+failed AllUnchanged265AndIndependent94InOneProcess (1s 981ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Combined parity failed; all independent complete receipts retained.
+    at Guard.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/ActualV116/Shared/Guard.cs:36
+    at Contracts.AllUnchanged265AndIndependent94InOneProcess() in /workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/Focused/Contracts.cs:45
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/scratch/xml-markup-v282/results/tunit/coverage.cobertura.xml
+    - /workspace/scratch/xml-markup-v282/results/tunit/XmlMarkupFocusedV270-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/scratch/xml-markup-v278/runner/XmlMarkupFocusedV270.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 4s 184ms
+
+  Code Coverage Summary:
+    Total - Line: 4.2%
+    Total - Block: N/A
+    PresentationCore - Line: 0.0%
+    PresentationCore - Block: N/A
+    XamlXmlMarkupReferenceCallerV263 - Line: 90.3%
+    XamlXmlMarkupReferenceCallerV263 - Block: N/A
+    System.Xaml - Line: 20.3%
+    System.Xaml - Block: N/A
+    XamlXmlWriterParity.GenericSupplementV167 - Line: 60.4%
+    XamlXmlWriterParity.GenericSupplementV167 - Block: N/A
+    PresentationFramework - Line: 0.0%
+    PresentationFramework - Block: N/A
+    RPF.Core - Line: 0.0%
+    RPF.Core - Block: N/A
+    RPF.WindowsBase - Line: 0.0%
+    RPF.WindowsBase - Block: N/A
+    XamlXmlWriterParity.CanonicalV105 - Line: 80.1%
+    XamlXmlWriterParity.CanonicalV105 - Block: N/A

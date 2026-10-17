@@ -1,0 +1,105 @@
+{
+  "launcherProcessId": 444052,
+  "launcherStartTicks": 5102531,
+  "launcherProcess": {
+    "Id": 444052,
+    "ParentId": 443984,
+    "StartTicks": 5102531,
+    "ParentStartTicks": 0,
+    "ObservedUtc": "2026-10-17T04:02:53.3654743+00:00",
+    "KernelStat": "444052 (dotnet) R 443984 443984 443984 0 -1 4194560 413702 153990 0 0 449 514 1357 137 20 0 14 0 5102531 68083359744 34967 18446744073709551615 94597492348272 94597492365104 140727089924656 0 0 0 0 4096 214270 0 0 0 17 1 0 0 0 0 0 94597492374424 94597492374604 94598518865920 140727089929667 140727089930370 140727089930370 140727089934292 0\n",
+    "Arguments": [
+      "dotnet",
+      "/workspace/scratch/xml-markup-v282/launcher/XmlMarkupLauncherV270.dll",
+      "/workspace/scratch/writer-services-v275/services-actor",
+      "/workspace/scratch/xml-markup-v278/runner",
+      "/workspace/artifacts/xamlxmlwriter-v171-fixture-final",
+      "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupParityV263/FrozenV270",
+      "/workspace/ReactivePresentationFoundation",
+      "/workspace/ReactivePresentationFoundation/validation/XamlXmlWriterParity/SupplementV167",
+      "/workspace/scratch/xml-markup-v282/results/coverage",
+      "--coverage",
+      "--coverage-output-format",
+      "cobertura",
+      "--coverage-output",
+      "/workspace/scratch/xml-markup-v282/results/tunit/coverage.cobertura.xml",
+      "--results-directory",
+      "/workspace/scratch/xml-markup-v282/results/tunit"
+    ],
+    "Executable": "/workspace/toolchains/dotnet/dotnet",
+    "Manifest": null,
+    "Output": null
+  },
+  "launchedProcessId": 444061,
+  "launchedStartTicks": 5102655,
+  "bootId": "2ce5b25f-1aa7-439b-af55-87b5b0afbbe6",
+  "manifestSha256": "a576c340b9ed9d3f379ec4288ea48a5943bc27b554462ad22bd560ed626f2aca",
+  "processes": [
+    {
+      "Id": 444061,
+      "ParentId": 444052,
+      "StartTicks": 5102655,
+      "ParentStartTicks": 5102531,
+      "ObservedUtc": "2026-10-17T04:02:53.3192446+00:00",
+      "KernelStat": "444061 (dotnet) S 444052 443984 443984 0 -1 4194560 66626 87323 0 0 889 78 466 58 20 0 20 0 5102655 68549468160 55676 18446744073709551615 94177764611440 94177764628272 140724685581680 0 0 0 0 4096 214270 0 0 0 17 1 0 0 0 0 0 94177764637592 94177764637772 94178135105536 140724685586075 140724685586383 140724685586383 140724685590484 0\n",
+      "Arguments": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/scratch/xml-markup-v278/runner/XmlMarkupFocusedV270.dll",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "/workspace/scratch/xml-markup-v282/results/tunit/coverage.cobertura.xml",
+        "--results-directory",
+        "/workspace/scratch/xml-markup-v282/results/tunit"
+      ],
+      "Executable": "/workspace/toolchains/dotnet/dotnet",
+      "Manifest": "/workspace/scratch/xml-markup-v282/results/coverage-manifest.json",
+      "Output": "/workspace/scratch/xml-markup-v282/results/coverage-observations"
+    },
+    {
+      "Id": 444104,
+      "ParentId": 444061,
+      "StartTicks": 5103279,
+      "ParentStartTicks": 5102655,
+      "ObservedUtc": "2026-10-17T04:02:53.1455324+00:00",
+      "KernelStat": "444104 (dotnet) S 444061 443984 443984 0 -1 4194560 87257 0 0 0 464 56 0 0 20 0 21 0 5103279 68731478016 62512 18446744073709551615 94059555620208 94059555637040 140733815492320 0 0 0 0 4096 148734 0 0 0 17 2 0 0 0 0 0 94059555646360 94059555646540 94059833356288 140733815495006 140733815495360 140733815495360 140733815500756 0\n",
+      "Arguments": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "exec",
+        "/workspace/scratch/xml-markup-v278/runner/XmlMarkupFocusedV270.dll",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "/workspace/scratch/xml-markup-v282/results/tunit/coverage.cobertura.xml",
+        "--results-directory",
+        "/workspace/scratch/xml-markup-v282/results/tunit",
+        "--internal-testhostcontroller-pid",
+        "444061"
+      ],
+      "Executable": "/workspace/toolchains/dotnet/dotnet",
+      "Manifest": "/workspace/scratch/xml-markup-v282/results/coverage-manifest.json",
+      "Output": "/workspace/scratch/xml-markup-v282/results/coverage-observations"
+    }
+  ],
+  "artifacts": {
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.audit.json": "43f2708a09ec989a0a1807833644345f52589c0ce9b24179d1a668b1c8c4e05d",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.combined.json": "0aa5f71d394af8799921e22ed1d25a0b0fb7cc0baf7a33ab1756e84972e369ce",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json": "98433ad49d844cf5e4e9d3b2d91921f5c0cd9bcd754b963ab3c82507d94af02d",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json.actual.json": "a5587cbe598ad6ba43a1f2757d45fba30e0fe6b88f6dd2ded3b5fcd281dac92e",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json.supplement.json": "259c061864f21935bdc3e591a6f64406d3182f7bffead43f11819001ae9aecd1",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json.supplement.json.actual.json": "4dcbbd8019ea4e964af089c2379391d387f76a1d00c2a9963b16a1d0be632e0b",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json.supplement.json.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json.combined.json": "8992a5396b5d19cde643d55165a0cc9f1dcf0ae752b89ed262a5218f6e4ae09d",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.old265.json.case-proof.json": "5d5c7d94fc8660649cbb22ee64f783a24561d8e47a60ae0088728c62eef53d8b",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.markup94.json": "b1622f5282779ab0be6e1b2a328e068f12d8ab00659672ad7d110178f8ea5b19",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.markup94.json.actual.json": "a0c5dad50b33fb2e9f358bab7ccb2911eaddc849875d6707dd349be4f16880cf",
+    "/workspace/scratch/xml-markup-v282/results/coverage-observations.markup94.json.stdout.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "diagnostics": {
+    "444104": "System.UnauthorizedAccessException: Access to the path \u0027/proc/444104/environ\u0027 is denied.\n ---\u003E System.IO.IOException: Permission denied\n   --- End of inner exception stack trace ---\n   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64\u0026 fileLength, UnixFileMode\u0026 filePermissions, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable\u00601 unixCreateMode)\n   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)\n   at Program.\u003C\u003CMain\u003E$\u003Eg__ReadProcess|0_10(Int32 id, Dictionary\u00602 diagnostics) in /workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/Launcher/Program.cs:line 90 kernelStat=444104 (dotnet) Z 444061 443984 443984 0 -1 4227340 87323 0 0 0 466 56 0 0 20 0 2 0 5103279 0 0 18446744073709551615 0 0 0 0 0 0 0 4096 148734 0 0 0 17 2 0 0 0 0 0 0 0 0 0 0 0 0 512"
+  },
+  "scope": "Parent captured live kernel PID/PPID/start-tick chains, raw stat, executable and arguments; environment retains only XML receipt manifest/output bindings. Actual audited runner identity is verified independently against complete observation hashes."
+}

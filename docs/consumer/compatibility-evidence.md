@@ -6,6 +6,8 @@ The entries below preserve the implementation receipts previously collected in t
 
 The [17 October bounded execution-retirement receipt](../validation/execution-retirement-2026-10-17-0240/README.md) records retirement of 1,348 obsolete hourly-v3, ContentFocus-v3 and XAML-v41 generated files (2,011,564,259 logical bytes). Complete before/after inventories preserve the surviving evidence, v9 host dependencies and all v10 pinned files. Exact historical binary replay from the retired copies is no longer available; retained results and source hashes remain historical evidence.
 
+The [17 October writer/services/XML receipt](../validation/xaml-object-writer-services-2026-10-17/README.md) records a strict actual .NET 10 System.Xaml build, exact replay of 200 writer and 151 services observations, and 359 XML writer cases. Separate source-guided supplements are labeled independently. All selected new-file/changed-span line and branch gates pass at 100%; metadata passes 85 selected writer/settings/factory/services rows with no owner exemption. See [object writing](../xaml-object-writer.md), [services](../xaml-services.md) and [XML writing](../xaml-xml-writer.md) for behavior and limits. This is a composed managed scope, with native Windows, all-TFM, packaging and whole-WPF acceptance remaining separate.
+
 ## Application, binding, ownership and custom control contracts
 
 ### Additional contract slices integrated on 16 October 2026

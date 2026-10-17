@@ -62,6 +62,10 @@ The portable attribute compiler recognizes event hookups for `Click`, `KeyDown`,
 
 Portable rendering uses CPU Skia frames with bounded, grapheme-aware font fallback shared by measurement and drawing. On Ubuntu, install `fonts-dejavu-core` and `fonts-dejavu-extra` for regular, bold, italic and bold-italic text, plus the Noto fallback fonts described in [text and documents](text-and-documents.md). Set the matching `RPF_FONT_*_PATH` variables when supplying font files directly. Characters absent from the installed fonts can still display missing-glyph boxes. Complete Unicode coverage and WPF text-metric parity remain further work.
 
+## Runtime XAML node pipelines
+
+For managed runtime node processing, use the [object writer](../xaml-object-writer.md) to construct graphs, [XAML services](../xaml-services.md) for Parse/Load/Save/Transform, and the [XML writer](../xaml-xml-writer.md) to serialize nodes, including the recorded markup-extension forms. These APIs have [bounded actual-product validation](../validation/xaml-object-writer-services-2026-10-17/README.md); their presence does not expand the portable compiler's supported markup or establish arbitrary WPF graph support.
+
 ## Runtime binding and compiled XAML
 
 Portable XAML is compiled into generated C# initialization code. A `{Binding ...}` expression still creates a runtime binding with source subscriptions and property transfer; this does not provide typed compiled bindings. `x:Bind`/`x:DataType` compiled binding syntax is not supplied. Use supported ordinary bindings and converters, or implement explicit typed application code where needed.

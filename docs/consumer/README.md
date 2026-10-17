@@ -11,6 +11,8 @@ Start with the workflow you need. These guides separate application setup from t
 | [Build and publish](build-and-publish.md) | Running, per-RID publishing, framework-dependent/self-contained output and symbols |
 | [SDK and packages](sdk-and-packages.md) | Public SDK options, automatic dependency graph, central versions and vendor replacements |
 | [Controls and XAML](controls-and-xaml.md) | Layout, controls, events, runtime bindings, collections, resources, styles and templates |
+| [XAML object writing](../xaml-object-writer.md) | Graph construction, settings, callbacks, names and scoped writer services |
+| [XAML services](../xaml-services.md) | Parse, Load, Save and Transform overloads, stream ownership and failure behavior |
 | [XAML XML writing](../xaml-xml-writer.md) | Node writing, output ownership, namespaces and the verified compatibility scope |
 | [Duplicate XAML member errors](../xaml-duplicate-member-exception.md) | XamlDuplicateMemberException construction, stored member/type references, messages and serialization contract |
 | [Reactive programming](reactive-programming.md) | Composition-based property storage, observables, UI thread ownership, ISequencer, dispatcher exceptions and leaf animation |

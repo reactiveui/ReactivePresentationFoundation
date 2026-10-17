@@ -1,0 +1,12 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].methods[6].Attributes",
+      "expected": 452,
+      "actual": 388
+    }
+  ]
+}

@@ -8,6 +8,27 @@ namespace System.Xaml;
 /// <summary>Retains the lexical scope and pending member of an open object.</summary>
 internal sealed class XmlObjectFrame
 {
+    /// <summary>The scalar extension members awaiting a lexical representation.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "The XML writer exclusively owns this internal state carrier.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2322", Justification = "The XML writer owns and mutates this buffered member list.")]
+    internal readonly List<(XamlMember Member, string Value, bool IsMarkup)> PendingMembers = new();
+
+    /// <summary>The owner while an extension may still become an attribute.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "The XML writer exclusively owns this internal state carrier.")]
+    internal XmlObjectFrame PendingOwner;
+
+    /// <summary>The XML prefix chosen for the object before its first XML callback.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "The XML writer exclusively owns and selects this internal state carrier's object prefix.")]
+    internal string Prefix;
+
+    /// <summary>Whether the buffered value is extension syntax.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "The XML writer exclusively owns this internal state carrier.")]
+    internal bool ValueIsMarkup;
+
+    /// <summary>The completed object represented by a pending markup value.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1401", Justification = "The XML writer exclusively owns this internal state carrier.")]
+    internal XmlObjectFrame ValueObject;
+
     /// <summary>Initializes a new instance of the <see cref="XmlObjectFrame"/> class.</summary>
     /// <param name="type">The object type.</param>
     /// <param name="ns">The selected namespace.</param>
@@ -37,9 +58,6 @@ internal sealed class XmlObjectFrame
 
     /// <summary>Gets the namespace chosen through the public type callback.</summary>
     internal string Namespace { get; }
-
-    /// <summary>Gets the XML prefix chosen for the object.</summary>
-    internal string Prefix { get; }
 
     /// <summary>Gets a value indicating whether this frame retrieves an existing collection.</summary>
     internal bool IsGetObject { get; }
@@ -82,6 +100,8 @@ internal sealed class XmlObjectFrame
     {
         Member = null;
         Value = null;
+        ValueIsMarkup = false;
+        ValueObject = null;
         MemberScope.Clear();
         MemberDeclarations.Clear();
         HasValue = false;

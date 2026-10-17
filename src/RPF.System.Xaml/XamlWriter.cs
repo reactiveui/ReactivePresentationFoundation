@@ -111,7 +111,7 @@ public abstract class XamlWriter : IDisposable
             case XamlNodeType.None:
                 break;
             default:
-                throw new NotImplementedException("The XAML node kind is not supported.");
+                throw new NotImplementedException("Missing case in Default processing of XamlNodes.");
         }
     }
 

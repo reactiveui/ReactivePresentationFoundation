@@ -1,0 +1,12 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[1].metadataSignatures.methods[2].signature.returns.referenceAssembly.name",
+      "expected": "System.Windows.Extensions",
+      "actual": "System.Xaml"
+    }
+  ]
+}

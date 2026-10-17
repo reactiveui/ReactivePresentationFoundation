@@ -1,0 +1,1689 @@
+[
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterActualV198/READY.md",
+    "retained": "history/pre-final-docs/XamlObjectWriterActualV198/READY.md",
+    "bytes": 11252,
+    "sha256": "1524ee0fa61741598c2732c61aac42fbbdf778d07fffcf5c9922dba83b701e56",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesActualV198/READY.md",
+    "retained": "history/pre-final-docs/XamlServicesActualV198/READY.md",
+    "bytes": 13670,
+    "sha256": "6696a3d5e9372a88eb27fb7d03562606676e2bb6aebb327253b40d64b734398a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/READY.md",
+    "retained": "history/pre-final-docs/XamlXmlMarkupActualV270/READY.md",
+    "bytes": 12616,
+    "sha256": "a84869b21beb3c210d03021e2fb3d3c8f01a9e49213e2d09e0c96b9253a5746c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/README.md",
+    "retained": "history/pre-final-docs/XamlWriterServicesStrongMetadataV197/README.md",
+    "bytes": 4545,
+    "sha256": "73aa703a00099a214c17c184c5e1fb94891af69450751cbb7ddd427a55c87067",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/actor-before.sha256",
+    "retained": "evidence/build/writer-services-v289/actor-before.sha256",
+    "bytes": 6180,
+    "sha256": "b51d57fa504488bb339e2a17d3683e1b973f99c8f2d5dec50f12df922c757f1d",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/build.log",
+    "retained": "evidence/build/writer-services-v289/build.log",
+    "bytes": 635,
+    "sha256": "407b9797929b75ec81b18b292b49948eedf84b59c7d9841cfc314b8392c3183b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/coverage-gate.log",
+    "retained": "evidence/build/writer-services-v289/coverage-gate.log",
+    "bytes": 200,
+    "sha256": "9c1b9ae188fa3db9d55923c2243dc6a1ec70d10cad00851dc81960bf172ecfca",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/metadata-actual.json",
+    "retained": "evidence/build/writer-services-v289/metadata-actual.json.gz",
+    "bytes": 358355,
+    "sha256": "877ab0cc220d66f80e7725344d9a82c06b7fede6e2d8ae26057749786378369d",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/metadata-comparison.json",
+    "retained": "evidence/build/writer-services-v289/metadata-comparison.json",
+    "bytes": 105,
+    "sha256": "8cc01ad02c03eb39301a70c61a728d5c05f7889083534f314798ad64b13a9cdb",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/services-collection.log",
+    "retained": "evidence/build/writer-services-v289/services-collection.log",
+    "bytes": 123,
+    "sha256": "6f70dda8bab5905f0535be25988ac381b3f4d8522fc32dec4160a883fb34c76a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/services-coverage-gate.log",
+    "retained": "evidence/build/writer-services-v289/services-coverage-gate.log",
+    "bytes": 105,
+    "sha256": "04f6fbf2c44969fe10959c92b6d0cd5da55dd458b591fb0f47ea5d2d1f421d37",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/services-focused-build.log",
+    "retained": "evidence/build/writer-services-v289/services-focused-build.log",
+    "bytes": 602,
+    "sha256": "6815165e2d30aa3de8d1caaa2efa01add59dde8e09d039f7d6a46a0246602fee",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/sources-after-check.txt",
+    "retained": "evidence/build/writer-services-v289/sources-after-check.txt",
+    "bytes": 7419,
+    "sha256": "074ba7083c1dc9b76060f83033c083b468420683d825ba9ed6fe3c2c01586ab8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/sources-before.sha256",
+    "retained": "evidence/build/writer-services-v289/sources-before.sha256",
+    "bytes": 16409,
+    "sha256": "c19541b5575d9aa1c3b35c65d0bd4c65f53a511c21a08e3fc0b70078471f0076",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/writer-collection.log",
+    "retained": "evidence/build/writer-services-v289/writer-collection.log",
+    "bytes": 153,
+    "sha256": "a5e323f75a0377b361426287dc271ca05645baedade87356e8d8215b5e62b55a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v289/writer-focused-build.log",
+    "retained": "evidence/build/writer-services-v289/writer-focused-build.log",
+    "bytes": 608,
+    "sha256": "70c2241aaf8f78cd9594e04a0797a744928247ffc798b4e4c46d45de0ea64830",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v289/collection.log",
+    "retained": "evidence/build/xml-markup-v289/collection.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v289/focused-build.log",
+    "retained": "evidence/build/xml-markup-v289/focused-build.log",
+    "bytes": 586,
+    "sha256": "7a80ae24e4e6d2091d8859663af13864f4d708e1083d67db7ec4df35ef36253c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v289/gate-build.log",
+    "retained": "evidence/build/xml-markup-v289/gate-build.log",
+    "bytes": 588,
+    "sha256": "8b6baabbb79f11780fb021147afbd7b97fa67977de3dd754e1f315a97f0afa52",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v289/gate.log",
+    "retained": "evidence/build/xml-markup-v289/gate.log",
+    "bytes": 457,
+    "sha256": "2fd6f2a3210e02452bc7846c4e0210f6035cfdf663409bd18fbd61df1e2204c3",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v289/launcher-build.log",
+    "retained": "evidence/build/xml-markup-v289/launcher-build.log",
+    "bytes": 592,
+    "sha256": "f26d1d2364dc14cf29ae0f38a7efee9f8079d000608eadf4ec3ae435f394b41f",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v292/collection.log",
+    "retained": "evidence/build/xml-markup-v292/collection.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v292/focused-build.log",
+    "retained": "evidence/build/xml-markup-v292/focused-build.log",
+    "bytes": 586,
+    "sha256": "59788294ecc4086f1f7a8a4b4c0c45f1f322af01f10abef59efc937abbfbe66c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v292/gate.log",
+    "retained": "evidence/build/xml-markup-v292/gate.log",
+    "bytes": 83,
+    "sha256": "136ba1965a24460c4da0388822d4715db19cd63ffaf60e524e2acdcda435cfdb",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-audit.json",
+    "retained": "evidence/runtime/services/services-audit.json.gz",
+    "bytes": 17318,
+    "sha256": "7c4bfa2d801d964b9af7bd6ff1b32cb5deb91f456ca9b79d6db6dc77f33eedee",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-audit.json.actual.json",
+    "retained": "evidence/runtime/services/services-audit.json.actual.json.gz",
+    "bytes": 348566,
+    "sha256": "973f9d625a18e4b1a8755e9a0242db514c78479d30387fa07cfa4f0935083461",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-audit.json.collector.stdout.txt",
+    "retained": "evidence/runtime/services/services-audit.json.collector.stdout.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-audit.json.comparison.json",
+    "retained": "evidence/runtime/services/services-audit.json.comparison.json.gz",
+    "bytes": 706970,
+    "sha256": "4dd1a7ae4ae737d11ef29cbfc0f5c8449b9fd07ab8bd96098c1eea5a3e2072fb",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-coverage-gate.json",
+    "retained": "evidence/runtime/services/services-coverage-gate.json",
+    "bytes": 14920,
+    "sha256": "0addce78e91c4d5bfbc4a021edbc65470fd7753a43643cc7e32dfe7a7686b225",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-manifest.json",
+    "retained": "evidence/runtime/services/services-manifest.json.gz",
+    "bytes": 258132,
+    "sha256": "2210c942252673ee89c6f5b170cd753087ed1c236b7fc0970d72880dee6401a3",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-process-tree.json",
+    "retained": "evidence/runtime/services/services-process-tree.json",
+    "bytes": 5928,
+    "sha256": "09d79c0c069a54c7cbd249a3b6540da94adc28b0646c8e0575656a124ab77446",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-restoration.json",
+    "retained": "evidence/runtime/services/services-restoration.json.gz",
+    "bytes": 242793,
+    "sha256": "9c597b9661cf1ff17dad91a820b75915b97527504368376bbc6492261ddfae7a",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-tunit.stderr.txt",
+    "retained": "evidence/runtime/services/services-tunit.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/services-tunit.stdout.txt",
+    "retained": "evidence/runtime/services/services-tunit.stdout.txt",
+    "bytes": 788,
+    "sha256": "2309de13d18049800a414620f32fd231e3e32a3e0428087be8c78572ab22b8ee",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-audit.json",
+    "retained": "evidence/runtime/writer/writer-audit.json",
+    "bytes": 12933,
+    "sha256": "ef9167fe929e4da9df0b543675ccfbae8fc58a91402433ddf368d3d510874a3b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-audit.json.candidate.json",
+    "retained": "evidence/runtime/writer/writer-audit.json.candidate.json.gz",
+    "bytes": 362963,
+    "sha256": "f34c7ae5b0062c8fb8eb67ba01d54cf69e0509c1e0e13bfdb10ccfcb4c905bbf",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-audit.json.candidate.json.provenance.json",
+    "retained": "evidence/runtime/writer/writer-audit.json.candidate.json.provenance.json.gz",
+    "bytes": 28718,
+    "sha256": "a2fa8f8f1e712e8523a7988c18fabb45311c617c5a2d240503e7f6f2155b0553",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-audit.json.frozen-verification.json",
+    "retained": "evidence/runtime/writer/writer-audit.json.frozen-verification.json",
+    "bytes": 271,
+    "sha256": "4bb181338ca019fd8564572f853443333c539d2ef0ce6a07b925b1fb187be24c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-coverage-gate.json",
+    "retained": "evidence/runtime/writer/writer-coverage-gate.json.gz",
+    "bytes": 33694,
+    "sha256": "623ee3ad018b837be005386b29fb8b1dd70dc35bdacff88ed6b3152c171cd051",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-manifest.json",
+    "retained": "evidence/runtime/writer/writer-manifest.json.gz",
+    "bytes": 66911,
+    "sha256": "e8ac0137508a10ae92d08f99c855baa4000fbe5349ab17cd6a01046bb5ce3b1e",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-process-tree.json",
+    "retained": "evidence/runtime/writer/writer-process-tree.json",
+    "bytes": 4876,
+    "sha256": "70787fad1af7b1d7adedd8b74bb9c4fac82c29f4f7440cc03cf43be5a509fd57",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-restoration.json",
+    "retained": "evidence/runtime/writer/writer-restoration.json.gz",
+    "bytes": 50207,
+    "sha256": "c708f93a71e728475e9baf765303703a1e2d22675af82102bddad4d4b98e1b99",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-tunit.stderr.txt",
+    "retained": "evidence/runtime/writer/writer-tunit.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/receipts/writer-tunit.stdout.txt",
+    "retained": "evidence/runtime/writer/writer-tunit.stdout.txt",
+    "bytes": 680,
+    "sha256": "e3daeca72f412455a297b9eb12cafee5e75702c17101061af9e1b5b903e77397",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-gate.json",
+    "retained": "evidence/runtime/xml/coverage-gate.json.gz",
+    "bytes": 33665,
+    "sha256": "0227228659b32cf20139b8d7f1e82acad1e0901f5f320405481f6587ae145f34",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-manifest.json",
+    "retained": "evidence/runtime/xml/coverage-manifest.json.gz",
+    "bytes": 152053,
+    "sha256": "8044b13675d866a067f6d1b047ba313bb1faeecd39d260e1ba88ce76434c3359",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.audit.json",
+    "retained": "evidence/runtime/xml/coverage-observations.audit.json",
+    "bytes": 12603,
+    "sha256": "fd9efe3a9f63e32b5ec3bd9ed471801b34d3bd30998387042377caae53ec8f85",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.combined.json",
+    "retained": "evidence/runtime/xml/coverage-observations.combined.json",
+    "bytes": 274,
+    "sha256": "bcd913e49b8525532758e505ec987eaab06ab8472999afaf63ca6c55155511ee",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.markup94.json",
+    "retained": "evidence/runtime/xml/coverage-observations.markup94.json.gz",
+    "bytes": 85834,
+    "sha256": "62e2f363a0094568bb8f9b714522636608be91921c2468f680af7346045a28e9",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.markup94.json.actual.json",
+    "retained": "evidence/runtime/xml/coverage-observations.markup94.json.actual.json.gz",
+    "bytes": 30902,
+    "sha256": "40354747b05a76c4a8fb4a6484a02862b5c90d9b22b8e01222c96e0ce73edf3c",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.markup94.json.stdout.txt",
+    "retained": "evidence/runtime/xml/coverage-observations.markup94.json.stdout.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.gz",
+    "bytes": 517905,
+    "sha256": "6dc3660d16ff8ced75a6c461d4fa3705cb84c68e349dec32726fce6717b5f558",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json.actual.json",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.actual.json.gz",
+    "bytes": 740132,
+    "sha256": "766daebb5f314fdcb8a9c0bb5af37751d92b061c3e8f80299bb913593ed5deb5",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json.case-proof.json",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.case-proof.json.gz",
+    "bytes": 1623353,
+    "sha256": "352ae7fa4d2954add2d6aa8daec28d2f22d7a7cac242cce6c8771f731e03d8c7",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json.combined.json",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.combined.json",
+    "bytes": 323,
+    "sha256": "b340991913c04a6791ebd2c751bef6fc4d70114550fc4659c7501d61275c82f8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json.stdout.txt",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.stdout.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json.supplement.json",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.supplement.json",
+    "bytes": 9498,
+    "sha256": "136a2d607ce45dd5fcad3755fc6dddd9e5df0ea7c54a0b7be724ced47ee5fe17",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json.supplement.json.actual.json",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.supplement.json.actual.json.gz",
+    "bytes": 66474,
+    "sha256": "aa385a6f2547c15a7c84c16a9d34f62451398fffbae3194e5c20f67e436e6ab9",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.old265.json.supplement.json.stdout.txt",
+    "retained": "evidence/runtime/xml/coverage-observations.old265.json.supplement.json.stdout.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-observations.source-guided.json",
+    "retained": "evidence/runtime/xml/coverage-observations.source-guided.json",
+    "bytes": 382,
+    "sha256": "00f3e0d29d4977869dcff31a354297567c6143e6ffaacc09ba7436ede9cb6c7a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-process-tree.json",
+    "retained": "evidence/runtime/xml/coverage-process-tree.json",
+    "bytes": 8079,
+    "sha256": "30ebb83cb03aa28df7dbafc0c746f66b660e025bc873318ce51bc8564b7ea8e9",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-restoration.json",
+    "retained": "evidence/runtime/xml/coverage-restoration.json.gz",
+    "bytes": 100740,
+    "sha256": "6822fb48f92d8335fa013e2ed200a7309fd453e6c9527f5d4b3472eba0809cad",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-tunit.stderr.txt",
+    "retained": "evidence/runtime/xml/coverage-tunit.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/coverage-tunit.stdout.txt",
+    "retained": "evidence/runtime/xml/coverage-tunit.stdout.txt",
+    "bytes": 1119,
+    "sha256": "226498569020f18ad2e7561a19d813c695d1aa6f71cde3c2731249953db97878",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/results/writer/XamlObjectWriterFocusedV198-linux-net10.0.tunit-report.json",
+    "retained": "evidence/runtime/writer/XamlObjectWriterFocusedV198-linux-net10.0.tunit-report.json",
+    "bytes": 9391,
+    "sha256": "4d0bc5dd81fe96e3e255fe5e25dc94f75628e9fadc66e7658468a47629ec3cfd",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/writer-services-v289/results/services/XamlServicesFocusedV198-linux-net10.0.tunit-report.json",
+    "retained": "evidence/runtime/services/XamlServicesFocusedV198-linux-net10.0.tunit-report.json",
+    "bytes": 7933,
+    "sha256": "7b5a3e07ddb6acce2fe813bc875d54fd0cc62a8399ac632b9daff380d1e55de8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v292/results/tunit/XmlMarkupFocusedV270-linux-net10.0.tunit-report.json",
+    "retained": "evidence/runtime/xml/XmlMarkupFocusedV270-linux-net10.0.tunit-report.json",
+    "bytes": 4414,
+    "sha256": "a79186b59c21957fd636bd342a58c79edd7162fafd78bdab3f7d8c2a0c5dd352",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/profiles/writer-services.scope.json",
+    "retained": "inputs/metadata/writer-services.scope.json",
+    "bytes": 468,
+    "sha256": "9982dc8480bae4a8bdc9f141efe33c5e3e20025bf0053219687713baae802b31",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/canonical.json",
+    "retained": "inputs/metadata/canonical.json.gz",
+    "bytes": 358390,
+    "sha256": "22e8874d2a7fe390c36f06461df6c06cd89f921dd13e3c9930dcebe973b59aae",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/helper-build-final.log",
+    "retained": "inputs/metadata/helper-build-final.log",
+    "bytes": 569,
+    "sha256": "0da12fbedab9c18a6625eba06359c9d46da678c3176bb249fedd90cb2cc8f8ce",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-physical-owner--compare-source.stderr",
+    "retained": "evidence/metadata-helper/access-level-physical-owner--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-physical-owner--compare-source.stdout",
+    "retained": "evidence/metadata-helper/access-level-physical-owner--compare-source.stdout",
+    "bytes": 264,
+    "sha256": "97891124675bccfc105eda243d4f671fbe58788526794188ff651d8219731c6a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-physical-owner--compare.stderr",
+    "retained": "evidence/metadata-helper/access-level-physical-owner--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-physical-owner--compare.stdout",
+    "retained": "evidence/metadata-helper/access-level-physical-owner--compare.stdout",
+    "bytes": 257,
+    "sha256": "45e44222ccbadd7d216ec5243961c7e5c971a5457e5af198beb42ac5d6ab51ca",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-raw-owner--compare-source.stderr",
+    "retained": "evidence/metadata-helper/access-level-raw-owner--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-raw-owner--compare-source.stdout",
+    "retained": "evidence/metadata-helper/access-level-raw-owner--compare-source.stdout",
+    "bytes": 302,
+    "sha256": "e8957f2a641768a13433a70ea8c2f590ee6fdf3abababe1c4b1013a043d4c7b6",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-raw-owner--compare.stderr",
+    "retained": "evidence/metadata-helper/access-level-raw-owner--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/access-level-raw-owner--compare.stdout",
+    "retained": "evidence/metadata-helper/access-level-raw-owner--compare.stdout",
+    "bytes": 295,
+    "sha256": "f6deb8382da1fdad152256d5bd35014cfd1c2b0b2200c4678bf8896ac17c725e",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/accessor-attributes--compare-source.stderr",
+    "retained": "evidence/metadata-helper/accessor-attributes--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/accessor-attributes--compare-source.stdout",
+    "retained": "evidence/metadata-helper/accessor-attributes--compare-source.stdout",
+    "bytes": 238,
+    "sha256": "4c8321012c032b1b28447589cdf8809f9561a54884483eb307d8257f00b45e9b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/accessor-attributes--compare.stderr",
+    "retained": "evidence/metadata-helper/accessor-attributes--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/accessor-attributes--compare.stdout",
+    "retained": "evidence/metadata-helper/accessor-attributes--compare.stdout",
+    "bytes": 231,
+    "sha256": "a6e2864f6c43015f89806fe394239333369635031bd3a094285ccb244043af8e",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/assembly-version--compare-source.stderr",
+    "retained": "evidence/metadata-helper/assembly-version--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/assembly-version--compare-source.stdout",
+    "retained": "evidence/metadata-helper/assembly-version--compare-source.stdout",
+    "bytes": 22140,
+    "sha256": "604542a45a45a29e753446ec36b4a943791ce3b1094da4d427546e6498e6f5cf",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/assembly-version--compare.stderr",
+    "retained": "evidence/metadata-helper/assembly-version--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/assembly-version--compare.stdout",
+    "retained": "evidence/metadata-helper/assembly-version--compare.stdout",
+    "bytes": 22133,
+    "sha256": "bfea5f3bad538522ee22ffd58e70f35dbf31fb4017dcdc275f388e743c08e9a2",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/canonical-1.stderr",
+    "retained": "evidence/metadata-helper/canonical-1.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/canonical-1.stdout",
+    "retained": "evidence/metadata-helper/canonical-1.stdout",
+    "bytes": 358390,
+    "sha256": "22e8874d2a7fe390c36f06461df6c06cd89f921dd13e3c9930dcebe973b59aae",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/canonical-2.stderr",
+    "retained": "evidence/metadata-helper/canonical-2.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/canonical-2.stdout",
+    "retained": "evidence/metadata-helper/canonical-2.stdout",
+    "bytes": 358390,
+    "sha256": "22e8874d2a7fe390c36f06461df6c06cd89f921dd13e3c9930dcebe973b59aae",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/changed-default--compare-source.stderr",
+    "retained": "evidence/metadata-helper/changed-default--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/changed-default--compare-source.stdout",
+    "retained": "evidence/metadata-helper/changed-default--compare-source.stdout",
+    "bytes": 479,
+    "sha256": "319e62361df666ed13b3ea890ffe0b8d673d2fccfdc61036acd55d618e8c50fc",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/changed-default--compare.stderr",
+    "retained": "evidence/metadata-helper/changed-default--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/changed-default--compare.stdout",
+    "retained": "evidence/metadata-helper/changed-default--compare.stdout",
+    "bytes": 472,
+    "sha256": "723a60b6ebdd50a3744184eb963960500764d8edb0f70ca062eb787e19900508",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/access-level-physical-owner.json",
+    "retained": "evidence/metadata-helper/controls/access-level-physical-owner.json.gz",
+    "bytes": 358375,
+    "sha256": "fe338e69327f03be15493f5f3db112299ea67ea7d60cb0d1771079349c6fab48",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/access-level-raw-owner.json",
+    "retained": "evidence/metadata-helper/controls/access-level-raw-owner.json.gz",
+    "bytes": 358375,
+    "sha256": "5503b8ef69025ac8242eb87503129e2b0d9b5db2b8298add59922b75ed5f1c08",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/accessor-attributes.json",
+    "retained": "evidence/metadata-helper/controls/accessor-attributes.json.gz",
+    "bytes": 358389,
+    "sha256": "88b7d11228704bda5b5481be9402c718307855fa5bad672bf20d40fbfc13e60f",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/assembly-version.json",
+    "retained": "evidence/metadata-helper/controls/assembly-version.json.gz",
+    "bytes": 358244,
+    "sha256": "38dd694333f0299cfd15c4980da831b10c4f530c09b46fd35368722e6160ac81",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/changed-default.json",
+    "retained": "evidence/metadata-helper/controls/changed-default.json.gz",
+    "bytes": 358394,
+    "sha256": "2e2bb976c708ff7e7419e542b0d93f07d98b8257e25054dbcc45b471f0b786ec",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/control-receipt.json",
+    "retained": "evidence/metadata-helper/controls/control-receipt.json.gz",
+    "bytes": 42703,
+    "sha256": "59554929a093a953312825898a94890f193a2a957bad6b8276ff90fda8efd4c4",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/duplicate-row.json",
+    "retained": "evidence/metadata-helper/controls/duplicate-row.json.gz",
+    "bytes": 449340,
+    "sha256": "1b70f057c98e63af89fe8a1a506e586de993530727d2cfb3c5107751c30baac4",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/factory-return.json",
+    "retained": "evidence/metadata-helper/controls/factory-return.json.gz",
+    "bytes": 358383,
+    "sha256": "5331fef6c47b348651feaf8de192d4b461332c26e3f77546da991d9c943eedcf",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/interface-mapping.json",
+    "retained": "evidence/metadata-helper/controls/interface-mapping.json.gz",
+    "bytes": 358370,
+    "sha256": "2ada5f61e32c28384c8d512c7eac2b75bf18343a97db7add907a19081e3f5f19",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/missing-row.json",
+    "retained": "evidence/metadata-helper/controls/missing-row.json.gz",
+    "bytes": 267438,
+    "sha256": "042ae13135309878cee06e9fb2a5e6af123786563b1d46dee641ada4a29fcc9b",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/null-interface.json",
+    "retained": "evidence/metadata-helper/controls/null-interface.json.gz",
+    "bytes": 358076,
+    "sha256": "160bcf1174b908e891aa413b253380679f171cfbe9a4b4bcd68c18ea25e21d03",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/reference-version.json",
+    "retained": "evidence/metadata-helper/controls/reference-version.json.gz",
+    "bytes": 358388,
+    "sha256": "78f4d2fd2eaf0602f91f040e4b8016b065aead02c7ea25a9b289fbef6e5a6c02",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/services-parameter-flags.json",
+    "retained": "evidence/metadata-helper/controls/services-parameter-flags.json.gz",
+    "bytes": 358390,
+    "sha256": "d63d2eb6f2fa1a16456133179fb59b1c66d31f4976495328c6b65d2b3e761dc8",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/services-parameter-name.json",
+    "retained": "evidence/metadata-helper/controls/services-parameter-name.json.gz",
+    "bytes": 358385,
+    "sha256": "973eecd6b8318344b431fa0cd1fd4498d3f36698ce315ca1b07c7daa61fcf9e6",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/settings-accessor-association.json",
+    "retained": "evidence/metadata-helper/controls/settings-accessor-association.json.gz",
+    "bytes": 358381,
+    "sha256": "3c3fce1dcc6878ab490f79cf15243bc4fd1c3b19a91dc7f1ab128d6bf6de57ec",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/source-owner.json",
+    "retained": "evidence/metadata-helper/controls/source-owner.json.gz",
+    "bytes": 359549,
+    "sha256": "2f566d38eff0adba0e5040aefcd0051200a0136a360f98f74c5239aaf97ad6e8",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/controls/writer-hook-flags.json",
+    "retained": "evidence/metadata-helper/controls/writer-hook-flags.json.gz",
+    "bytes": 358389,
+    "sha256": "0265a5ee3392eda324b55449d6bb98c26e277389dfc3d4095d2c7d5037cf401e",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/duplicate-row--compare-source.stderr",
+    "retained": "evidence/metadata-helper/duplicate-row--compare-source.stderr",
+    "bytes": 551,
+    "sha256": "f20b41b2a65bbf75a7f6694535edd1062c8dca7477becd71dac828a0a259a47c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/duplicate-row--compare-source.stdout",
+    "retained": "evidence/metadata-helper/duplicate-row--compare-source.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/duplicate-row--compare.stderr",
+    "retained": "evidence/metadata-helper/duplicate-row--compare.stderr",
+    "bytes": 551,
+    "sha256": "f20b41b2a65bbf75a7f6694535edd1062c8dca7477becd71dac828a0a259a47c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/duplicate-row--compare.stdout",
+    "retained": "evidence/metadata-helper/duplicate-row--compare.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/engine-preservation.json",
+    "retained": "evidence/metadata-helper/engine-preservation.json",
+    "bytes": 1095,
+    "sha256": "c0d6837b1ec288f8322e9d6d82398773d13a5bbc100646bb54db973c1c219161",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/factory-return--compare-source.stderr",
+    "retained": "evidence/metadata-helper/factory-return--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/factory-return--compare-source.stdout",
+    "retained": "evidence/metadata-helper/factory-return--compare-source.stdout",
+    "bytes": 274,
+    "sha256": "78326a4734ad3ecdb2e1b70217cc30027db94cce933f0dae7dd3772201db3037",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/factory-return--compare.stderr",
+    "retained": "evidence/metadata-helper/factory-return--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/factory-return--compare.stdout",
+    "retained": "evidence/metadata-helper/factory-return--compare.stdout",
+    "bytes": 267,
+    "sha256": "073cc2aba2282aa45ed0fd68ce2ce55662f428f2f726561f981b74ebb72b576f",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/foreign-owner--compare-source.stderr",
+    "retained": "evidence/metadata-helper/foreign-owner--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/foreign-owner--compare-source.stdout",
+    "retained": "evidence/metadata-helper/foreign-owner--compare-source.stdout",
+    "bytes": 23868,
+    "sha256": "c1b5e86aa6fabc2e6cd395bf2591325456c3e8a5831e2390cd82d1976dd87a09",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/foreign-owner--compare.stderr",
+    "retained": "evidence/metadata-helper/foreign-owner--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/foreign-owner--compare.stdout",
+    "retained": "evidence/metadata-helper/foreign-owner--compare.stdout",
+    "bytes": 23861,
+    "sha256": "7b66deac11d7fde8c04131c4e47c95abe9cf54b32df26a60bfd21c80fbddf0a4",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/interface-mapping--compare-source.stderr",
+    "retained": "evidence/metadata-helper/interface-mapping--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/interface-mapping--compare-source.stdout",
+    "retained": "evidence/metadata-helper/interface-mapping--compare-source.stdout",
+    "bytes": 259,
+    "sha256": "a64256f62286df8939a4a9ce4dc56e71f8d6aa10f9ea8ba481b0cc8efd8ad626",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/interface-mapping--compare.stderr",
+    "retained": "evidence/metadata-helper/interface-mapping--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/interface-mapping--compare.stdout",
+    "retained": "evidence/metadata-helper/interface-mapping--compare.stdout",
+    "bytes": 252,
+    "sha256": "94fba6d745272b007005d367a02db1887d2c7d393e0ab7b39ee2083e29581558",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/missing-row--compare-source.stderr",
+    "retained": "evidence/metadata-helper/missing-row--compare-source.stderr",
+    "bytes": 551,
+    "sha256": "f20b41b2a65bbf75a7f6694535edd1062c8dca7477becd71dac828a0a259a47c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/missing-row--compare-source.stdout",
+    "retained": "evidence/metadata-helper/missing-row--compare-source.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/missing-row--compare.stderr",
+    "retained": "evidence/metadata-helper/missing-row--compare.stderr",
+    "bytes": 551,
+    "sha256": "f20b41b2a65bbf75a7f6694535edd1062c8dca7477becd71dac828a0a259a47c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/missing-row--compare.stdout",
+    "retained": "evidence/metadata-helper/missing-row--compare.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/negative-controls.stderr",
+    "retained": "evidence/metadata-helper/negative-controls.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/negative-controls.stdout",
+    "retained": "evidence/metadata-helper/negative-controls.stdout",
+    "bytes": 96821,
+    "sha256": "ac4fbcd96ea59a7846bc04ac26b6065cfe90b3ccb9370bf1264f5c78cba3ee62",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/null-interface--compare-source.stderr",
+    "retained": "evidence/metadata-helper/null-interface--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/null-interface--compare-source.stdout",
+    "retained": "evidence/metadata-helper/null-interface--compare-source.stdout",
+    "bytes": 504,
+    "sha256": "bb925d213df3718413a56928d83750874801ec8e5515c62e7b165340424fcd69",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/null-interface--compare.stderr",
+    "retained": "evidence/metadata-helper/null-interface--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/null-interface--compare.stdout",
+    "retained": "evidence/metadata-helper/null-interface--compare.stdout",
+    "bytes": 497,
+    "sha256": "e5278deac6932a0ef446e6cdb7aee2fa19077880ccab664ace9038859b4c1b98",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/reference-version--compare-source.stderr",
+    "retained": "evidence/metadata-helper/reference-version--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/reference-version--compare-source.stdout",
+    "retained": "evidence/metadata-helper/reference-version--compare-source.stdout",
+    "bytes": 284,
+    "sha256": "0411348471ba909c21fd78c50377ca31fcdfae4099f3c515a92c526c5c600455",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/reference-version--compare.stderr",
+    "retained": "evidence/metadata-helper/reference-version--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/reference-version--compare.stdout",
+    "retained": "evidence/metadata-helper/reference-version--compare.stdout",
+    "bytes": 277,
+    "sha256": "0538a8d51abe0a32be3244a883a837b8d04668d8fc386365c7f518ac671a1826",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/reproduction-receipt.json",
+    "retained": "evidence/metadata-helper/reproduction-receipt.json.gz",
+    "bytes": 17842,
+    "sha256": "1506e9829a3b20d1cadcaac3fc75f3cd57a0c583013211e2c20f16001149b55a",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/self-compare.stderr",
+    "retained": "evidence/metadata-helper/self-compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/self-compare.stdout",
+    "retained": "evidence/metadata-helper/self-compare.stdout",
+    "bytes": 105,
+    "sha256": "8cc01ad02c03eb39301a70c61a728d5c05f7889083534f314798ad64b13a9cdb",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/self-source-compare.stderr",
+    "retained": "evidence/metadata-helper/self-source-compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/self-source-compare.stdout",
+    "retained": "evidence/metadata-helper/self-source-compare.stdout",
+    "bytes": 112,
+    "sha256": "3602efe32839a401b8ef58167e1a02d4a8495c3abe16c91155c5d192985f7221",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-flags--compare-source.stderr",
+    "retained": "evidence/metadata-helper/services-parameter-flags--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-flags--compare-source.stdout",
+    "retained": "evidence/metadata-helper/services-parameter-flags--compare-source.stdout",
+    "bytes": 231,
+    "sha256": "af30a074872711cd82d4a789f437741b3d43068a75786daa65bb71e34df77f2f",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-flags--compare.stderr",
+    "retained": "evidence/metadata-helper/services-parameter-flags--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-flags--compare.stdout",
+    "retained": "evidence/metadata-helper/services-parameter-flags--compare.stdout",
+    "bytes": 224,
+    "sha256": "41f3a347adea0bc0f91be5ed0ba205ea68347b1e8674c4bc8fd5c0bc47e173ef",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-name--compare-source.stderr",
+    "retained": "evidence/metadata-helper/services-parameter-name--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-name--compare-source.stdout",
+    "retained": "evidence/metadata-helper/services-parameter-name--compare-source.stdout",
+    "bytes": 244,
+    "sha256": "ebb5543e303b47d79b72a4bfe2b291136112228b658e874b7c17b40e5e642885",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-name--compare.stderr",
+    "retained": "evidence/metadata-helper/services-parameter-name--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/services-parameter-name--compare.stdout",
+    "retained": "evidence/metadata-helper/services-parameter-name--compare.stdout",
+    "bytes": 237,
+    "sha256": "f057369228329c45bab8134cc9fe638632e6ad71d84580a5a553b9a276d2a14a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/settings-accessor-association--compare-source.stderr",
+    "retained": "evidence/metadata-helper/settings-accessor-association--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/settings-accessor-association--compare-source.stdout",
+    "retained": "evidence/metadata-helper/settings-accessor-association--compare-source.stdout",
+    "bytes": 250,
+    "sha256": "f7a1530bbdbc2b5d5ec898aecab41c87217f5564537cd04fc45d8bdacdc876d5",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/settings-accessor-association--compare.stderr",
+    "retained": "evidence/metadata-helper/settings-accessor-association--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/settings-accessor-association--compare.stdout",
+    "retained": "evidence/metadata-helper/settings-accessor-association--compare.stdout",
+    "bytes": 243,
+    "sha256": "d6ba860824cada8215169ba8f8167450e9c317c63def85e6b309b83e5d719bbf",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unpinned-expected.stderr",
+    "retained": "evidence/metadata-helper/unpinned-expected.stderr",
+    "bytes": 382,
+    "sha256": "867a0625206ef480b7c96926f8e94830070ca216a87fc7097a0d134c26703ab1",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unpinned-expected.stdout",
+    "retained": "evidence/metadata-helper/unpinned-expected.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-0.stderr",
+    "retained": "evidence/metadata-helper/unsupported-0.stderr",
+    "bytes": 250,
+    "sha256": "bc8a4dc2f1320fe3bbd38d0bafee4a5e98bd32fd27b5038c958460f626e3f36a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-0.stdout",
+    "retained": "evidence/metadata-helper/unsupported-0.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-1.stderr",
+    "retained": "evidence/metadata-helper/unsupported-1.stderr",
+    "bytes": 250,
+    "sha256": "bc8a4dc2f1320fe3bbd38d0bafee4a5e98bd32fd27b5038c958460f626e3f36a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-1.stdout",
+    "retained": "evidence/metadata-helper/unsupported-1.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-2.stderr",
+    "retained": "evidence/metadata-helper/unsupported-2.stderr",
+    "bytes": 250,
+    "sha256": "bc8a4dc2f1320fe3bbd38d0bafee4a5e98bd32fd27b5038c958460f626e3f36a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-2.stdout",
+    "retained": "evidence/metadata-helper/unsupported-2.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-3.stderr",
+    "retained": "evidence/metadata-helper/unsupported-3.stderr",
+    "bytes": 250,
+    "sha256": "bc8a4dc2f1320fe3bbd38d0bafee4a5e98bd32fd27b5038c958460f626e3f36a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-3.stdout",
+    "retained": "evidence/metadata-helper/unsupported-3.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-4.stderr",
+    "retained": "evidence/metadata-helper/unsupported-4.stderr",
+    "bytes": 250,
+    "sha256": "bc8a4dc2f1320fe3bbd38d0bafee4a5e98bd32fd27b5038c958460f626e3f36a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/unsupported-4.stdout",
+    "retained": "evidence/metadata-helper/unsupported-4.stdout",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/writer-hook-flags--compare-source.stderr",
+    "retained": "evidence/metadata-helper/writer-hook-flags--compare-source.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/writer-hook-flags--compare-source.stdout",
+    "retained": "evidence/metadata-helper/writer-hook-flags--compare-source.stdout",
+    "bytes": 219,
+    "sha256": "97bb9b61a49de753cb9e4a6e0d12221f6a902141ae8626b296b2345f969d2c18",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/writer-hook-flags--compare.stderr",
+    "retained": "evidence/metadata-helper/writer-hook-flags--compare.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlWriterServicesStrongMetadataV197/records/preparation-v197-final-2/writer-hook-flags--compare.stdout",
+    "retained": "evidence/metadata-helper/writer-hook-flags--compare.stdout",
+    "bytes": 212,
+    "sha256": "deb3de46682516f5acad624bcc9046685f2eed883d9f374f77ab34eced80257f",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/HANDOFF.md",
+    "retained": "provenance/writer/HANDOFF.md",
+    "bytes": 12795,
+    "sha256": "4a38196d7dec7c93560fdbc3f0aaaf6f9dd9f44e5374c84ccda8ad3b94c8c3eb",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/Implementation-HANDOFF.md",
+    "retained": "provenance/writer/Implementation-HANDOFF.md",
+    "bytes": 7179,
+    "sha256": "0f57587d738cbb9e26f55234e32b2d89fca30a6b3973ba686abf192222e9cd2c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/Settings-HANDOFF.md",
+    "retained": "provenance/writer/Settings-HANDOFF.md",
+    "bytes": 3485,
+    "sha256": "501ef8b85982e4786e7f3176c3fded8f383bdadc4a5c789bc84975b28a86003d",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/genuine-final.json.gz",
+    "retained": "provenance/writer/records/genuine-final.json.gz",
+    "bytes": 12016,
+    "sha256": "56ad7805101f33e3dac228346db62f93d76b7bdeeb0a89e98b9bcc2cc4d75f85",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/frozen-caller-identity.json",
+    "retained": "provenance/writer/records/frozen-caller-identity.json",
+    "bytes": 7196,
+    "sha256": "1f8c72b5f93a442944080e68c2fc3b2a10fcfb677cc0a511cc7f0cf6d54ca145",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/runtime-pre.sha256",
+    "retained": "provenance/writer/records/runtime-pre.sha256",
+    "bytes": 2999,
+    "sha256": "9636cbed67c6d6115b0485efeb9da82874c80706cfac140d322d2e21de7e1ffa",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/runtime-post-check.log",
+    "retained": "provenance/writer/records/runtime-post-check.log",
+    "bytes": 2069,
+    "sha256": "852c0f39445ad24eb85604b73a0d5212813a222cdab324329c0867b7d355b97d",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/loaded-runtime-pre.sha256",
+    "retained": "provenance/writer/records/loaded-runtime-pre.sha256",
+    "bytes": 5957,
+    "sha256": "1143cb769df9417f80d320f3eed402214576707e8a03ef2c30ad13354f25179c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/loaded-runtime-post-check.log",
+    "retained": "provenance/writer/records/loaded-runtime-post-check.log",
+    "bytes": 3725,
+    "sha256": "49e2465fa5a38c791ed13542b9f45a47473a12fc8d123ee6acdb38faf89d0b1b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/caller-build.log",
+    "retained": "provenance/writer/records/caller-build.log",
+    "bytes": 579,
+    "sha256": "8333e1da5aee6c03da573708f50dc57823e79b4a9ddb2cc500e173567c3d685b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/replay-comparison.json",
+    "retained": "provenance/writer/records/replay-comparison.json",
+    "bytes": 271,
+    "sha256": "4bb181338ca019fd8564572f853443333c539d2ef0ce6a07b925b1fb187be24c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/genuine-final.json.provenance.json.gz",
+    "retained": "provenance/writer/records/genuine-final.json.provenance.json.gz",
+    "bytes": 3508,
+    "sha256": "73681bdb5454b35e504be9e7e3d09a253904921556c91ef0a9da33e32121da1e",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/controls/summary.json",
+    "retained": "provenance/writer/records/controls/summary.json",
+    "bytes": 1818,
+    "sha256": "0b2fb41ae099cd70952c242f679116d42e372a42a976e6d1eef06a6514f15958",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterParity/records/controls/recursive-raw-only.result.json",
+    "retained": "provenance/writer/records/controls/recursive-raw-only.result.json",
+    "bytes": 271,
+    "sha256": "4bb181338ca019fd8564572f853443333c539d2ef0ce6a07b925b1fb187be24c",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/DESIGN-HANDOFF.md",
+    "retained": "provenance/services/DESIGN-HANDOFF.md",
+    "bytes": 11383,
+    "sha256": "cb0eb5c3f0e35f65dbb6793df2f224a02be97a9b110e3b843f32a6cd062d70a1",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/REPRODUCE.md",
+    "retained": "provenance/services/REPRODUCE.md",
+    "bytes": 2421,
+    "sha256": "382b6b800da8538aa39da455973faa5eb6fddcb92b24599e035fc20dd6fa7000",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/genuine-final.json.gz",
+    "retained": "provenance/services/records/genuine-final.json.gz",
+    "bytes": 14281,
+    "sha256": "a22e4d8aa32600a0448c8a2809d41923a90e58775c208a8edcb0026ca84f132f",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/frozen-caller-identity.json",
+    "retained": "provenance/services/records/frozen-caller-identity.json",
+    "bytes": 6512,
+    "sha256": "921460ca3e177fa519db78ff8ee209c3be3259c6b2d310238404d397c76ac1a8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/runtime-pre.sha256",
+    "retained": "provenance/services/records/runtime-pre.sha256",
+    "bytes": 3728,
+    "sha256": "6b714724d0d56bccea7f55b34df0270a23250918bcfb79d58636c4108e30dd91",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/runtime-post-check.log",
+    "retained": "provenance/services/records/runtime-post-check.log",
+    "bytes": 2488,
+    "sha256": "694ecede2b0576afd8a050f61b8a371a812dc24bdfcc188c1df96dfe64382e4b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/loaded-runtime-pre.sha256",
+    "retained": "provenance/services/records/loaded-runtime-pre.sha256",
+    "bytes": 5931,
+    "sha256": "86dd5ddd3b1e279d9314a67d922efa23bd2e71d04624bc72521989a028602a93",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/loaded-runtime-post-check.log",
+    "retained": "provenance/services/records/loaded-runtime-post-check.log",
+    "bytes": 3699,
+    "sha256": "0ecf67845f672c43571cb12a52240e559e9dbf6a8ff4815dbfc9dcc587707ba4",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/caller-build.log",
+    "retained": "provenance/services/records/caller-build.log",
+    "bytes": 567,
+    "sha256": "c2bffb129af10ca5802c43c12d77c57b06a0bd0f9573869491b5c9826c4755be",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/replay-comparison.json",
+    "retained": "provenance/services/records/replay-comparison.json",
+    "bytes": 254,
+    "sha256": "e129751dcaee49f4d42f7d7c99f95ceaa9fdab100e5d830686b57630b6036abc",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/genuine-provenance.json",
+    "retained": "provenance/services/records/genuine-provenance.json",
+    "bytes": 2266,
+    "sha256": "9ceb2a314bab65904ff634dd28575aa94d50aa736a74bee7ca42666fc5160577",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/records/controls/summary.json",
+    "retained": "provenance/services/records/controls/summary.json",
+    "bytes": 1685,
+    "sha256": "2c5f6ecb108bb08de2bf35d8ee92cacc127b427d111db0ccfe6ff3bf24655976",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/Guidance/LICENSE.TXT",
+    "retained": "provenance/services/Guidance/LICENSE.TXT",
+    "bytes": 1115,
+    "sha256": "ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/Guidance/PROVENANCE.md",
+    "retained": "provenance/services/Guidance/PROVENANCE.md",
+    "bytes": 1632,
+    "sha256": "e23025ff1fa168052254454b4e0961d7b10f2813d8526aebfc697f59be0801f6",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/Guidance/Strings.upstream.resx",
+    "retained": "provenance/services/Guidance/Strings.upstream.resx",
+    "bytes": 60173,
+    "sha256": "b4606bda783d255fc7686ef4017360da9ec72784206b9c7918cf942642027b2a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesParity/Guidance/XamlServices.upstream.cs.txt",
+    "retained": "provenance/services/Guidance/XamlServices.upstream.cs.txt",
+    "bytes": 6487,
+    "sha256": "096beb9377ea4be3066722fedf524daf35dc32c0ce5ea47ee2b4476bc6914ca0",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterActualV198/Frozen/expected-case-ids.json",
+    "retained": "inputs/frozen/writer/expected-case-ids.json",
+    "bytes": 5042,
+    "sha256": "3ed9f5ae3d1f56d944f2f4070845b63455d111ba6c1263d31f4066243f10691a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlObjectWriterActualV198/Frozen/frozen-caller-identity.json",
+    "retained": "inputs/frozen/writer/frozen-caller-identity.json",
+    "bytes": 7196,
+    "sha256": "1f8c72b5f93a442944080e68c2fc3b2a10fcfb677cc0a511cc7f0cf6d54ca145",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesActualV198/Frozen/manifest.json",
+    "retained": "inputs/frozen/services/manifest.json",
+    "bytes": 6666,
+    "sha256": "f9f7c4252f53b4ce362d77774322eabc5449d138f8514db608bd7b432ddfd4d0",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesActualV198/Frozen/expected-case-ids.json",
+    "retained": "inputs/frozen/services/expected-case-ids.json",
+    "bytes": 3850,
+    "sha256": "57859f0ae8f4b16b9c247e7d3e2f7069f13168d4515f45737af93c34a51bdfa9",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlServicesActualV198/Frozen/identity.json",
+    "retained": "inputs/frozen/services/identity.json",
+    "bytes": 6512,
+    "sha256": "921460ca3e177fa519db78ff8ee209c3be3259c6b2d310238404d397c76ac1a8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupParityV263/FrozenV270/manifest.json",
+    "retained": "inputs/frozen/xml94/manifest.json",
+    "bytes": 11908,
+    "sha256": "180808025049260e9bab903fe126007b59021a01fddf84d2490bf03caa0c8274",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupParityV263/FrozenV270/expected.json",
+    "retained": "inputs/frozen/xml94/expected.json.gz",
+    "bytes": 27805,
+    "sha256": "05f7536803fbfa42e869460690b54be34101b26b51493d5f955a65a97d5befbf",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/artifacts/xamlxmlwriter-v171-fixture-final/manifest.json",
+    "retained": "inputs/frozen/xml265/manifest.json",
+    "bytes": 12598,
+    "sha256": "f9c96d96a377e2110b3f44c8243e317869ff40d8be7397d9f290385020e58126",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/caller-build.log",
+    "retained": "provenance/xml94/original-capture/caller-build.log",
+    "bytes": 778,
+    "sha256": "bc58206fec2492f040cb1f588a19ba168cb266b097b5bd9944496b2a2d4bd834",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/genuine-full.json",
+    "retained": "provenance/xml94/original-capture/genuine-full.json.gz",
+    "bytes": 38051,
+    "sha256": "ea0a4c13a89f769c8c8a193a6a6c6c15dabb33061bfa654646a28d9d920d1fb9",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/genuine-full.stderr.log",
+    "retained": "provenance/xml94/original-capture/genuine-full.stderr.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/host-build.log",
+    "retained": "provenance/xml94/original-capture/host-build.log",
+    "bytes": 738,
+    "sha256": "1e47f78ff4e089d3d54cdacb5d3d99619f3f0753997ca9e6bc3e519f10e442f4",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/official-after-check.txt",
+    "retained": "provenance/xml94/original-capture/official-after-check.txt",
+    "bytes": 6135,
+    "sha256": "2e9925b35da5ee04dad1f7e1ee0b41ba0e71a667afcc6acabafd8dfa23f17eee",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/official-before.sha256",
+    "retained": "provenance/xml94/original-capture/official-before.sha256",
+    "bytes": 10785,
+    "sha256": "b93f942a89b7c44ae50e4e982e09f9ff59ae0ddc0f06106c34cf5c35dbb28d56",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/product-xml-v274.diff",
+    "retained": "provenance/xml94/original-capture/product-xml-v274.diff",
+    "bytes": 9591,
+    "sha256": "d4ae4f37758fb85177d9e329bcadaee62a8585f13332d8e448498beb33cf3703",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/product-xml.diff",
+    "retained": "provenance/xml94/original-capture/product-xml.diff",
+    "bytes": 8910,
+    "sha256": "28ddd558a96f4092f4944fc36080da764f92081037915b065323a5db9267cd99",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/sources-after-check.txt",
+    "retained": "provenance/xml94/original-capture/sources-after-check.txt",
+    "bytes": 438,
+    "sha256": "eb6eda6cf9afde9db8c069d0709e743e537b1c246caea9ef34d89d7218adda0b",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/xml-markup-v263/sources-before.sha256",
+    "retained": "provenance/xml94/original-capture/sources-before.sha256",
+    "bytes": 872,
+    "sha256": "be1dac00ce444978ff4984ce1d9a968c8207a2b347b11ec250fd53a4ecac2be6",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/records/product-pins-v288.json",
+    "retained": "inputs/xml-scope/product-pins-v288.json",
+    "bytes": 2140,
+    "sha256": "77b29eda338a2adea9f10d5a5c35bd017bf066070e784bcefaa1f638a9cf32bf",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/records/product-xml-v288.diff",
+    "retained": "inputs/xml-scope/product-xml-v288.diff",
+    "bytes": 21140,
+    "sha256": "1156ca3a8f28d2b56609759e8e4bed05d1c1a3f6795c5b6e89112f001822112d",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/records/product-pins-v270-historical.json",
+    "retained": "inputs/xml-scope/product-pins-v270-historical.json",
+    "bytes": 635,
+    "sha256": "7ca5a48eff117b31e43010713963466d33abb9c35499cf8a41551862e3cd261a",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/records/product-xml-v274.diff",
+    "retained": "inputs/xml-scope/product-xml-v274.diff",
+    "bytes": 9591,
+    "sha256": "d4ae4f37758fb85177d9e329bcadaee62a8585f13332d8e448498beb33cf3703",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/records/product-xml.diff",
+    "retained": "inputs/xml-scope/product-xml.diff",
+    "bytes": 8910,
+    "sha256": "28ddd558a96f4092f4944fc36080da764f92081037915b065323a5db9267cd99",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/validation/XamlXmlMarkupActualV270/records/lineage-repair-v278.json",
+    "retained": "inputs/xml-scope/lineage-repair-v278.json",
+    "bytes": 3161,
+    "sha256": "d160f5489ec0d475fc181f44372a6eb11f849a5cdba6b9168cb0d3101449affd",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v282/results/coverage-observations.combined.json",
+    "retained": "history/rejected-xml-v282/coverage-observations.combined.json",
+    "bytes": 276,
+    "sha256": "0aa5f71d394af8799921e22ed1d25a0b0fb7cc0baf7a33ab1756e84972e369ce",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v282/results/coverage-observations.markup94.json",
+    "retained": "history/rejected-xml-v282/coverage-observations.markup94.json.gz",
+    "bytes": 87257,
+    "sha256": "b1622f5282779ab0be6e1b2a328e068f12d8ab00659672ad7d110178f8ea5b19",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v282/results/coverage-observations.audit.json",
+    "retained": "history/rejected-xml-v282/coverage-observations.audit.json",
+    "bytes": 12603,
+    "sha256": "43f2708a09ec989a0a1807833644345f52589c0ce9b24179d1a668b1c8c4e05d",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v282/results/coverage-restoration.json",
+    "retained": "history/rejected-xml-v282/coverage-restoration.json.gz",
+    "bytes": 100629,
+    "sha256": "a9c9ec071e24255c1c7316ff94682f3ea09598a131cb9a607bd41b2679731fca",
+    "compressed": true
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v282/results/coverage-process-tree.json",
+    "retained": "history/rejected-xml-v282/coverage-process-tree.json",
+    "bytes": 8071,
+    "sha256": "47a118c30040bb69d4153dc35959331d8fc0f2f6a00856e60cfa174d9321e339",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v282/results/coverage-tunit.stdout.txt",
+    "retained": "history/rejected-xml-v282/coverage-tunit.stdout.txt",
+    "bytes": 1754,
+    "sha256": "d09ae5bf9002d5a3612924d0a7a9dfa8c0ca190e45c31f437c86b926d86e4942",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/scratch/xml-markup-v282/results/coverage-tunit.stderr.txt",
+    "retained": "history/rejected-xml-v282/coverage-tunit.stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v295/build-net11.0.log",
+    "retained": "evidence/build/writer-services-v295/build-net11.0.log",
+    "bytes": 635,
+    "sha256": "76a4bed8d40fd46e0b6f8ff98e54e4a3a0eef9d6f66eaa166566ac753a7801e8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v295/build-net8.0.log",
+    "retained": "evidence/build/writer-services-v295/build-net8.0.log",
+    "bytes": 633,
+    "sha256": "1a097c5b58ddcb43916d65b575d800e07dd22ea698ca7aef8cadc153377f9cff",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v295/build-net9.0.log",
+    "retained": "evidence/build/writer-services-v295/build-net9.0.log",
+    "bytes": 633,
+    "sha256": "87bc5eb0cceb18811761f77d4a9b4842314bf8a681860e3b9e60b484cb8b7fff",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v295/sources-after-check.txt",
+    "retained": "evidence/build/writer-services-v295/sources-after-check.txt",
+    "bytes": 7419,
+    "sha256": "074ba7083c1dc9b76060f83033c083b468420683d825ba9ed6fe3c2c01586ab8",
+    "compressed": false
+  },
+  {
+    "source": "/workspace/ReactivePresentationFoundation/artifacts/writer-services-v295/sources-before.sha256",
+    "retained": "evidence/build/writer-services-v295/sources-before.sha256",
+    "bytes": 16409,
+    "sha256": "c19541b5575d9aa1c3b35c65d0bd4c65f53a511c21a08e3fc0b70078471f0076",
+    "compressed": false
+  }
+]

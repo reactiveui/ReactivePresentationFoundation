@@ -1,0 +1,11 @@
+{
+  "kind": "Documentation/evidence curation verification; no product build/test/harness execution",
+  "date": "2026-10-17",
+  "passed": true,
+  "retainedOriginalByteChecks": 241,
+  "scopedProductSourcesAndArchiveOwners": 22,
+  "externalFullCoverageReportsChecked": 3,
+  "newAndUpdatedGuideLocalLinksChecked": true,
+  "acceptedCountAndGateChecks": true,
+  "errors": []
+}

@@ -1,0 +1,12 @@
+{
+  "rows": 359,
+  "oldRows": 265,
+  "newRows": 94,
+  "processId": 447454,
+  "startTicks": 5174534,
+  "manifestSha256": "8044b13675d866a067f6d1b047ba313bb1faeecd39d260e1ba88ce76434c3359",
+  "oldFailure": null,
+  "newFailure": null,
+  "markupDifferences": 0,
+  "pass": true
+}

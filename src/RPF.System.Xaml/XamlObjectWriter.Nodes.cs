@@ -1,0 +1,117 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+#nullable disable
+namespace System.Xaml;
+
+/// <summary>Validates and starts object, member, scalar and namespace nodes.</summary>
+public partial class XamlObjectWriter
+{
+    /// <summary>Writes the beginning of an object.</summary>
+    /// <param name="xamlType">The object's schema type.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "The canonical writer override names this parameter xamlType while the canonical base uses type.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1318", Justification = "The canonical writer override names this parameter xamlType while the canonical base uses type.")]
+    public override void WriteStartObject(XamlType xamlType)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(xamlType);
+        CheckValueBoundary();
+        if (Current is not null && Current.Member is null)
+        {
+            throw WriterError(MissingMember($"StartObject '{xamlType}'"));
+        }
+
+        if (xamlType.IsUnknown)
+        {
+            throw WriterError($"Cannot create unknown type '{xamlType}'.");
+        }
+
+        _result = null;
+        if (Current is null)
+        {
+            _root = null;
+            _hasRoot = true;
+        }
+
+        var frame = new ObjectFrame(xamlType) { NamespaceRestore = _pendingNamespaceRestore ?? new Dictionary<string, string>(_namespaces, StringComparer.Ordinal) };
+        _pendingNamespaceRestore = null;
+        _frames.Add(frame);
+    }
+
+    /// <summary>Writes a namespace mapping.</summary>
+    /// <param name="namespaceDeclaration">The mapping.</param>
+    public override void WriteNamespace(NamespaceDeclaration namespaceDeclaration)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(namespaceDeclaration);
+        CheckValueBoundary();
+        if (Current is not null && Current.Member is null)
+        {
+            throw WriterError(MissingMember($"'{namespaceDeclaration.Prefix}'='{namespaceDeclaration.Namespace}' Namespace Declaration"));
+        }
+
+        _pendingNamespaceRestore ??= new Dictionary<string, string>(_namespaces, StringComparer.Ordinal);
+        _namespaces[namespaceDeclaration.Prefix] = namespaceDeclaration.Namespace;
+    }
+
+    /// <summary>Writes the beginning of a member.</summary>
+    /// <param name="property">The member.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "The canonical writer override names this parameter property while the canonical base uses xamlMember.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "SST1318", Justification = "The canonical writer override names this parameter property while the canonical base uses xamlMember.")]
+    public override void WriteStartMember(XamlMember property)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(property);
+        CheckValueBoundary();
+        ValidateStartMember(property);
+        var frame = Current;
+        PrepareMember(frame, property);
+        frame.Member = property;
+        frame.HasValue = false;
+    }
+
+    /// <summary>Writes a scalar member value.</summary>
+    /// <param name="value">The value, including null.</param>
+    public override void WriteValue(object value)
+    {
+        ThrowIfDisposed();
+        ValidateValue(value);
+        Current.Value = value;
+        Current.HasValue = true;
+        _result = null;
+    }
+
+    /// <summary>Validates the position of a scalar node.</summary>
+    /// <param name="value">The proposed scalar value.</param>
+    private void ValidateValue(object value)
+    {
+        if (Current?.HasValue != false)
+        {
+            throw WriterError($"XAML Node Stream: Value of '{value}' must follow a StartObject and StartMember.");
+        }
+
+        if (Current.Member is not null)
+        {
+            return;
+        }
+
+        throw WriterError(MissingMember($"Value of '{value}'"));
+    }
+
+    /// <summary>Validates the position of a member node.</summary>
+    /// <param name="property">The proposed member.</param>
+    private void ValidateStartMember(XamlMember property)
+    {
+        if (Current is null)
+        {
+            throw WriterError($"XAML Node Stream: Missing StartObject before StartMember '{property}'.");
+        }
+
+        if (Current.Member is null)
+        {
+            return;
+        }
+
+        throw WriterError(OpenMember($"StartMember '{property}'"));
+    }
+}

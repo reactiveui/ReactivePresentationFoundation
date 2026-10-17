@@ -1,0 +1,12 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[2].methods[1].returns.type.name",
+      "expected": "System.Xaml.XamlObjectWriter",
+      "actual": "System.Xaml.XamlWriter"
+    }
+  ]
+}

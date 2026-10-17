@@ -1,0 +1,12 @@
+{
+  "mode": "--compare-source",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[1].properties[0].setter.method.Name",
+      "expected": "set_AccessLevel",
+      "actual": "MUTATED"
+    }
+  ]
+}

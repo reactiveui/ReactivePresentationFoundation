@@ -1,0 +1,13 @@
+{
+  "sourceGuidedSupplement": true,
+  "frozenComparisonRows": 359,
+  "countedAsFrozenRows": false,
+  "publicWriterCallsOnly": true,
+  "cases": [
+    "schema-only-extension-positional-initialization",
+    "unannotated-constructor-positional-initialization",
+    "nested-initialization-commits-at-end-member",
+    "buffered-attachable-argument-default-namespace"
+  ],
+  "pass": true
+}

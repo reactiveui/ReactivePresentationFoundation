@@ -1,0 +1,12 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[1].properties[0].type.assembly.name",
+      "expected": "System.Windows.Extensions",
+      "actual": "System.Xaml"
+    }
+  ]
+}

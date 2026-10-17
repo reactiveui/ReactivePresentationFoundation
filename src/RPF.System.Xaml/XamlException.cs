@@ -110,5 +110,14 @@ public class XamlException : Exception
         base.GetObjectData(info, context);
 #pragma warning restore SYSLIB0051
     }
+
+    /// <summary>Attaches the source coordinates captured by a XAML reader or writer.</summary>
+    /// <param name="lineNumber">The source line number.</param>
+    /// <param name="linePosition">The position within the source line.</param>
+    internal void SetLineInfo(int lineNumber, int linePosition)
+    {
+        _lineNumber = lineNumber;
+        _linePosition = linePosition;
+    }
 }
 #nullable restore annotations

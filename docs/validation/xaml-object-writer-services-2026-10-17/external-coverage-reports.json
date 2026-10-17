@@ -1,0 +1,23 @@
+[
+  {
+    "path": "/workspace/scratch/writer-services-v289/results/writer/coverage.cobertura.xml",
+    "bytes": 1599702,
+    "sha256": "4c64c4215ee1e64fa9822149a0ca2163cdbc7c2d33cd9c30fc3bd8c43bc952cc",
+    "retainedInBundle": false,
+    "role": "Complete original unfiltered Cobertura; externally retained, never rewritten."
+  },
+  {
+    "path": "/workspace/scratch/writer-services-v289/results/services/coverage.cobertura.xml",
+    "bytes": 2622824,
+    "sha256": "6772799898e80ac1c044e4f2ae9e71c6530f7b4900195863dc18f4d6b1804ae6",
+    "retainedInBundle": false,
+    "role": "Complete original unfiltered Cobertura; externally retained, never rewritten."
+  },
+  {
+    "path": "/workspace/scratch/xml-markup-v292/results/tunit/coverage.cobertura.xml",
+    "bytes": 9206702,
+    "sha256": "a96c3d52c0b44c49c2714ab30b27d7a199961d28db6952aa7eb11fd984df27d6",
+    "retainedInBundle": false,
+    "role": "Complete original unfiltered Cobertura; externally retained, never rewritten."
+  }
+]

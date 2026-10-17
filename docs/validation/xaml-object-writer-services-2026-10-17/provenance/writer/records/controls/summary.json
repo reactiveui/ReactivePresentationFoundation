@@ -1,0 +1,90 @@
+{
+  "Pass": true,
+  "Count": 14,
+  "Controls": [
+    {
+      "Name": "missing-row",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "extra-row",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "duplicate-id",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "extra-field",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "error-type",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "error-message",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "error-hresult",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "error-param",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "inner-error",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "trace",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "result",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "state",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "line",
+      "ComparisonPass": false,
+      "ExpectedPass": false,
+      "ControlPass": true
+    },
+    {
+      "Name": "raw-only",
+      "ComparisonPass": true,
+      "ExpectedPass": true,
+      "ControlPass": true
+    }
+  ]
+}

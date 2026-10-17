@@ -1,0 +1,130 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+#nullable disable
+using System.ComponentModel;
+using System.Globalization;
+
+namespace System.Xaml;
+
+/// <summary>Converts scalar values and assigns ordinary object members.</summary>
+public partial class XamlObjectWriter
+{
+    /// <summary>Finds the converter declared by the initialization type or member.</summary>
+    /// <param name="member">The destination member.</param>
+    /// <param name="destination">The destination schema type.</param>
+    /// <returns>The declared converter, if available.</returns>
+    private static TypeConverter ValueConverter(XamlMember member, XamlType destination) =>
+        member == XamlLanguage.Initialization ? destination.TypeConverter?.ConverterInstance : member.TypeConverter?.ConverterInstance;
+
+    /// <summary>Applies an initialization value or completes a scalar assignment.</summary>
+    /// <param name="frame">The object whose member is completing.</param>
+    private void CompleteMemberValue(ObjectFrame frame)
+    {
+        var member = frame.Member;
+        if (member == XamlLanguage.Initialization)
+        {
+            frame.Instance = ConvertValue(frame, member, frame.Value, frame.Type);
+            frame.Created = true;
+            if (_frames.Count == 1)
+            {
+                _root = frame.Instance;
+            }
+
+            return;
+        }
+
+        var value = ConvertValue(frame, member, frame.Value, member.Type);
+        _result = value;
+        AssignMember(frame, member, value, null);
+    }
+
+    /// <summary>Converts a scalar through the destination's declared converter.</summary>
+    /// <param name="frame">The object receiving the value.</param>
+    /// <param name="member">The destination member.</param>
+    /// <param name="value">The original scalar value.</param>
+    /// <param name="destination">The destination schema type.</param>
+    /// <returns>The converted or original value.</returns>
+    private object ConvertValue(ObjectFrame frame, XamlMember member, object value, XamlType destination)
+    {
+        var type = destination.UnderlyingType;
+        if (value is null || type?.IsInstanceOfType(value) != false)
+        {
+            return value;
+        }
+
+        var converter = ValueConverter(member, destination);
+        if (converter is null)
+        {
+            return value;
+        }
+
+        var service = WriterServiceProvider.Create(this, frame, member);
+        return !_settings.IgnoreCanConvert && !converter.CanConvertFrom(service, value.GetType())
+            ? value
+            : ConvertScalar(converter, service, member, value);
+    }
+
+    /// <summary>Runs a scalar converter and reports failures with the destination member.</summary>
+    /// <param name="converter">The destination's declared converter.</param>
+    /// <param name="service">The context supplied to the converter.</param>
+    /// <param name="member">The destination member.</param>
+    /// <param name="value">The original scalar value.</param>
+    /// <returns>The converted value.</returns>
+    private object ConvertScalar(TypeConverter converter, WriterServiceProvider service, XamlMember member, object value)
+    {
+        try
+        {
+            return converter.ConvertFrom(service, CultureInfo.InvariantCulture, value);
+        }
+        catch (Exception error)
+        {
+            throw WriterError($"Failed to create a '{member.Name}' from the text '{value}'.", Unwrap(error));
+        }
+    }
+
+    /// <summary>Applies directives, event handlers and ordinary property values.</summary>
+    /// <param name="frame">The object receiving the assignment.</param>
+    /// <param name="member">The destination member.</param>
+    /// <param name="value">The value to assign.</param>
+    /// <param name="key">The dictionary entry key, if any.</param>
+    private void AssignMember(ObjectFrame frame, XamlMember member, object value, object key)
+    {
+        if (member.IsDirective)
+        {
+            AssignDirective(frame, member, value, key);
+            return;
+        }
+
+        if (value is string handler && member.IsEvent)
+        {
+            value = CreateEventHandler(member, handler);
+        }
+
+        if (OnSetValue(frame.Instance, member, value))
+        {
+            return;
+        }
+
+        try
+        {
+            member.Invoker.SetValue(frame.Instance, value);
+        }
+        catch (Exception error)
+        {
+            throw WriterError($"Set property '{member}' threw an exception.", Unwrap(error));
+        }
+    }
+
+    /// <summary>Creates an event delegate bound to the root object.</summary>
+    /// <param name="member">The destination event.</param>
+    /// <param name="name">The root instance method name.</param>
+    /// <returns>The bound event delegate.</returns>
+    private object CreateEventHandler(XamlMember member, string name)
+    {
+        var method = _root?.GetType().GetMethod(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            ?? throw WriterError($"Cannot find event handler '{name}' on '{_root?.GetType()}'.");
+
+        return method.CreateDelegate(member.Type.UnderlyingType, _root);
+    }
+}

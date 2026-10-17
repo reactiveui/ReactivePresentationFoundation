@@ -1,0 +1,12 @@
+{
+  "mode": "--compare",
+  "result": "FAIL",
+  "sourceDeclaredOwnerExempt": false,
+  "differences": [
+    {
+      "path": "$.rows[0].interfaceMappings[2].body.name",
+      "expected": "System.IDisposable.Dispose",
+      "actual": "MUTATED"
+    }
+  ]
+}
