@@ -1,0 +1,54 @@
+{
+  "title": "Hourly regression 2026-10-16 23:56 UTC",
+  "source_artifacts": "artifacts/hourly-regression-v9 (read-only)",
+  "configuration": {
+    "build": "Release",
+    "target_framework": "net10.0",
+    "platform": "Linux",
+    "consumer_rebuilds": 8,
+    "warnings": 0,
+    "errors": 0
+  },
+  "suite_totals": {"passed": 2884, "failed": 0, "skipped": 0, "suites": 6},
+  "suites": {
+    "RPF.Core.Tests": {"passed": 34, "failed": 0, "skipped": 0},
+    "RPF.WindowsBase.Tests": {"passed": 716, "failed": 0, "skipped": 0},
+    "RPF.Presentation.Tests": {"passed": 1893, "failed": 0, "skipped": 0},
+    "RPF.Wpf.Skia.Tests": {"passed": 175, "failed": 0, "skipped": 0},
+    "RPF.Rendering.Skia.Tests": {"passed": 4, "failed": 0, "skipped": 0},
+    "RPF.Media.Tests": {"passed": 62, "failed": 0, "skipped": 0}
+  },
+  "examples": {
+    "ValueSerializer.Direct": {"exit_code": 0, "output": "12.5"},
+    "DateTimeSerialization": {"exit_code": 0, "output": "matching ISO timestamps: 2026-10-16T12:34:56.1234567Z"}
+  },
+  "runtime_pin": {"files": 1009, "restored": 1009, "before_hashes": "pinned-before.sha256", "after_hashes": "pinned-after.sha256", "after_check": "pinned-after-check.txt", "producer_copy_guard": "producer-copy-sha256.txt"},
+  "run_window_utc": {"start": "2026-10-16T23:55:55.689736657Z", "end": "2026-10-16T23:56:18.839435587Z"},
+  "provenance": {
+    "git_head_during_build_and_execution": "16ea03a4",
+    "later_commit": "77a0ad3f",
+    "later_commit_time_utc": "2026-10-16T23:57:43Z",
+    "later_commit_after_final_run": true,
+    "tested_uncommitted_source_includes": "guarded compiled input-enum sources and readers before their later commits",
+    "system_xaml_producer": {"name": "xaml-readers-composed-v130", "strict_build_seconds": 10.15, "warnings": 0, "errors": 0},
+    "presentation_core_producer": {"name": "input-enums-composed-v127", "strict_build_seconds": 32.40, "warnings": 0, "errors": 0},
+    "other_producer_bytes": "pre-existing verified closure",
+    "binary_hash_guards": "producer-copy-sha256.txt",
+    "all_1009_pinned_files_before_after_identical": true,
+    "before_after_comparison_paths": "absolute paths"
+  },
+  "separate_focused_validations": [
+    {"name": "XML reader, 167 cases", "covered_lines": "606/609", "covered_branches": "499/504", "included_in_hourly_suite_total": false},
+    {"name": "Object reader, 178 cases", "covered_lines": "502/502", "covered_branches": "431/436", "included_in_hourly_suite_total": false}
+  ],
+  "pipeline166": {"rerun": false, "last_actual_run_utc": "2026-10-16T22:59:18Z", "next_eligible_utc": "2026-10-16T23:59:19Z", "newer_results": "data-only metadata passes; no test execution"},
+  "scope_limits": [
+    "net10.0 Linux consumer build and execution only",
+    "No Windows or all-target-framework result claimed",
+    "Native Servo was not run",
+    "No full functional parity claim",
+    "Focused XML and object reader validations are separate from the hourly total",
+    "No producer build performed by this documentation task"
+  ],
+  "next_existing_suite_or_example_eligible_utc": "2026-10-17T00:56:19Z"
+}
