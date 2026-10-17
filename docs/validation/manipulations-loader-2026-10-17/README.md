@@ -96,3 +96,5 @@ dotnet /workspace/scratch/manipulations-loader-v415-tools/launcher/Manipulations
 ```
 
 Finally use the existing `validation/ChangedCodeCoverage` gate with `--source-root /workspace/ReactivePresentationFoundation`, `--report NEW_EXTERNAL_RESULTS/coverage.cobertura.xml`, `--receipt NEW_EXTERNAL_RESULTS/predicate-receipt.json`, and `--manifest validation/ManipulationsLoaderActualV390/ChangedSpan.json`. Require both percentages to be at least 98%, then review the unfiltered reports, complete source/PE/PDB pairing, live lineage and pristine restoration receipts together. Linux `/proc` and the pinned .NET SDK `11.0.100-rc.2.26504.105` are prerequisites for this profile. The measured test target was net10.0 on Linux x64.
+
+Root subsequently ran the unchanged Pack tool and actual producer inputs against committed loader source at `60ffb8e6`. The fresh V431 postcommit replay passed with exit 0 and an empty `loader-against-HEAD.diff`; its source/PE/PDB guard and committed baseline/head receipt are retained in `evidence/v431-postcommit/`. This supplements the original V422 precommit runtime collection without claiming another test run or new coverage.
