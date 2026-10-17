@@ -81,3 +81,5 @@ validation/ManipulationPivotNanDiagnosisV443/** -text -whitespace
 # Preserve byte-exact native clipboard validation sources and raw evidence.
 docs/validation/windows-clipboard-repair-2026-10-17/evidence/** -text -whitespace
 validation/DashboardClipboardRepairV434/** -text -whitespace
+docs/validation/foundation-real-carriers-2026-10-17/evidence/** -text -whitespace
+validation/FoundationRealCarrierV551/** -text -whitespace

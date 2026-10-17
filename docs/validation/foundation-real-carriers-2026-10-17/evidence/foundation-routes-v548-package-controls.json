@@ -1,0 +1,242 @@
+{
+  "Schema": "rpf.foundation-reviewed-package-controls.v522",
+  "MigrationReceipt": false,
+  "Positive": "Closed five or eight archive/nuspec/asset provenance and unchanged legacy three declarations",
+  "NegativeControls": [
+    {
+      "Control": "closed-profile:0",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "closed-profile:1",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "closed-profile:2",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "closed-profile:3",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "closed-profile:4",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "closed-profile:5",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "provenance:6",
+      "ExpectedRejection": "Unreviewed package provenance declaration.",
+      "Rejection": "Unreviewed package provenance declaration."
+    },
+    {
+      "Control": "provenance:7",
+      "ExpectedRejection": "Unreviewed package provenance declaration.",
+      "Rejection": "Unreviewed package provenance declaration."
+    },
+    {
+      "Control": "fixed-digest:8",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "fixed-digest:9",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "eight-missing:System.Collections.Immutable",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "eight-digest:System.Collections.Immutable:11",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "eight-digest:System.Collections.Immutable:12",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net8.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net8.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net9.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net9.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net10.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net10.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net11.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-role:System.Collections.Immutable:net11.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Collections.Immutable"
+    },
+    {
+      "Control": "eight-missing:System.Formats.Nrbf",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "eight-digest:System.Formats.Nrbf:22",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "eight-digest:System.Formats.Nrbf:23",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net8.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net8.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net9.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net9.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net10.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net10.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net11.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-role:System.Formats.Nrbf:net11.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Formats.Nrbf"
+    },
+    {
+      "Control": "eight-missing:System.Reflection.Metadata",
+      "ExpectedRejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required.",
+      "Rejection": "Exactly the reviewed legacy three, closed five, or closed eight package profile required."
+    },
+    {
+      "Control": "eight-digest:System.Reflection.Metadata:33",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "eight-digest:System.Reflection.Metadata:34",
+      "ExpectedRejection": "Wrong reviewed five-package archive/nuspec digest.",
+      "Rejection": "Wrong reviewed five-package archive/nuspec digest."
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net8.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net8.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net9.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net9.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net10.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net10.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net11.0:True",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "eight-role:System.Reflection.Metadata:net11.0:False",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Reflection.Metadata"
+    },
+    {
+      "Control": "asset-role:43",
+      "ExpectedRejection": "Required reviewed package asset missing/duplicated:",
+      "Rejection": "Required reviewed package asset missing/duplicated: System.Drawing.Common"
+    },
+    {
+      "Control": "asset-role:44",
+      "ExpectedRejection": "Wrong reviewed package asset ownership/TFM.",
+      "Rejection": "Wrong reviewed package asset ownership/TFM."
+    },
+    {
+      "Control": "asset-role:45",
+      "ExpectedRejection": "Wrong reviewed package asset ownership/TFM.",
+      "Rejection": "Wrong reviewed package asset ownership/TFM."
+    },
+    {
+      "Control": "asset-role:46",
+      "ExpectedRejection": "Wrong explicit portable package asset TFM.",
+      "Rejection": "Wrong explicit portable package asset TFM."
+    }
+  ]
+}

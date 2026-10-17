@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><AssemblyName>RPF.Validation.FoundationRealCarrierConsumer</AssemblyName><DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes></PropertyGroup>
+<PropertyGroup Condition="'$(ConsumerTfm)' != ''"><TargetFramework>$(ConsumerTfm)</TargetFramework></PropertyGroup>
+</Project>
