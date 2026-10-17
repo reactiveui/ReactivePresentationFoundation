@@ -53,6 +53,8 @@ For specific dispatcher, markup, resource and event contracts:
 - Type-converter receivers: [bounded scalar dispatch](../xaml-type-converter-receivers.md), excluding initialization, all directives and dictionary receiver handling. Setter, style and trigger activation remain outside its scope.
 - Routed events: [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), [event arguments](../routed-event-arguments.md), [class handlers](../class-event-handlers.md), and [RoutedEventConverter lookup through XAML context services](../routed-event-converter.md). Converter acceptance does not establish EventSetter or style-engine acceptance.
 - Content and input: [content parent association](../content-operations.md), [keyboard and mouse wheel event registration](../input-event-registration.md), [ContentElement routed-event delivery](../content-element-routing.md), and [ContentElement keyboard focus](../content-element-focus.md).
+- Control event payloads: [date-picker validation event arguments](../datepicker-validation-event-args.md) cover the event-data primitive without DatePicker control integration; [selection change event arguments](../selection-changed-event-args.md) document the corrected existing generated payload and typed dispatch, without full Selector integration.
+- Dependency-property names: [registry retention, owner aliases and lookup](../dependency-property-name-registry.md) cover strongly retained registrations as prerequisites, without establishing the full style system.
 
 Each linked guide defines its own contract and validation limits; these navigation links do not revise the frozen historical snapshots below.
 
