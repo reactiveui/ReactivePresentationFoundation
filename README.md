@@ -66,6 +66,8 @@ Recent scoped contracts cover [attachable member identifiers](docs/attachable-me
 
 Further API contracts document [data synchronization callbacks and unavailable values](docs/data-synchronization-contracts.md) and the scoped namespace storage and lookup behavior of [XmlnsDictionary](docs/xmlns-dictionary.md). Each guide describes its own validation scope and limits.
 
+[KeyInterop](docs/key-interop.md) supplies managed numeric virtual-key conversion, without keyboard-layout or text translation. [RoutedEventConverter](docs/routed-event-converter.md) resolves existing registered events through XAML context services; its acceptance does not establish EventSetter or style-engine acceptance. Both guides distinguish official-reference API checks from product execution evidence; genuine Windows WPF runtime behavior was not executed.
+
 The [XAML schema foundation overview](validation/XamlSchemaFoundationParity/README.md) links the context, type, member, invocation, names, and reader guides and their accepted validation evidence.
 
 Further scoped guides cover [font size](docs/font-size-converter.md), [font style](docs/font-style-converter.md), [font weight](docs/font-weight-converter.md) and [font stretch converters](docs/font-stretch-converter.md), [XML-writer settings](docs/xaml-xml-writer-settings.md), [FigureLength](docs/figure-length.md) and [LengthConverter](docs/length-converter.md). The [18:45 hourly report](docs/validation/hourly-regression-2026-10-16-1845/report.md) preserves its 2,821 passing tests, one failure, two successful headless samples and separately verified focused correction.

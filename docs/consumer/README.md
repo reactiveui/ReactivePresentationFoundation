@@ -32,7 +32,7 @@ For dispatcher and markup foundations, see [synchronization contexts](../dispatc
 For specific dispatcher, markup, resource and event contracts:
 
 - Dispatcher: [processing scopes](../dispatcher-processing.md), [synchronous invocation](../dispatcher-invoke.md), [legacy delegate invocation](../dispatcher-legacy-invoke.md), [thread lookup](../dispatcher-thread-lookup.md), [Run](../dispatcher-run.md), [queued shutdown](../dispatcher-begin-invoke-shutdown.md), and [queue and execution hooks](../dispatcher-hooks.md).
-- Input values: [input enum contracts](../input-enum-contracts.md).
+- Input values: [input enum contracts](../input-enum-contracts.md) and [KeyInterop numeric virtual-key conversion](../key-interop.md), without keyboard-layout or text translation.
 - Media values: [media enum contracts](../media-enum-contracts.md) and [Int32Collection conversion and its validation limits](../int32-collection-conversion.md).
 - Presentation values: [layout, drag/drop, diagnostics, ink, interop, animation, effects, and imaging enum contracts](../presentation-enum-contracts.md).
 - Framework values: [95 PresentationFramework enum declarations and consumer migration requirements](../validation/framework-enum-contracts-2026-10-17/README.md).
@@ -48,7 +48,7 @@ For specific dispatcher, markup, resource and event contracts:
 - Conversion and layout: [Visibility](../visibility-enum.md), [ValueConversionAttribute](../value-conversion-attribute.md), [GridLength](../grid-length.md), [GridLengthConverter](../grid-length-converter.md), [BooleanToVisibilityConverter](../boolean-to-visibility-converter.md), [AlternationConverter](../alternation-converter.md), and [ExpressionConverter](../expression-converter.md), [FigureLength](../figure-length.md), and [LengthConverter](../length-converter.md).
 - Font converters: [size](../font-size-converter.md), [style](../font-style-converter.md), [weight](../font-weight-converter.md), and [stretch](../font-stretch-converter.md).
 - Resources: [resource lookup annotations](../resource-lookup-annotations.md) and [lookup failures and stored null values](../resource-reference-exception.md).
-- Routed events: [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), [event arguments](../routed-event-arguments.md), and [class handlers](../class-event-handlers.md).
+- Routed events: [handled-event routing](../handled-event-routing.md), [event registration](../routed-event-registration.md), [event arguments](../routed-event-arguments.md), [class handlers](../class-event-handlers.md), and [RoutedEventConverter lookup through XAML context services](../routed-event-converter.md). Converter acceptance does not establish EventSetter or style-engine acceptance.
 - Content and input: [content parent association](../content-operations.md), [keyboard and mouse wheel event registration](../input-event-registration.md), [ContentElement routed-event delivery](../content-element-routing.md), and [ContentElement keyboard focus](../content-element-focus.md).
 
 Each linked guide defines its own contract and validation limits; these navigation links do not revise the frozen historical snapshots below.
