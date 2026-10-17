@@ -1,0 +1,14 @@
+Documentation capsule inspection only; no builds or tests.
+run04: 1280
+history: 201
+root: 35
+source: 25
+fixture: 8
+v208: 11
+All extracted files passed their original-byte SHA256 manifests.
+Compressed context, producer observation and final guard match original bytes.
+V350 fixture and retained V208 source subset match original run04 context pins.
+No DLL, PDB or nupkg file is retained in any capsule.
+run04 receipts: 28
+run04 compiled-source proofs: 32
+run04 binlogs: 36

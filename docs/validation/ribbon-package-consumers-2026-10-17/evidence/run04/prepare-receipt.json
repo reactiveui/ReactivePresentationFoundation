@@ -1,0 +1,164 @@
+{
+  "Status": "PREPARED",
+  "ProductAcceptance": "HOLD",
+  "ExactPackageCount": 20,
+  "PackageIds": [
+    "RPF.Baml",
+    "RPF.Browser.Servo",
+    "RPF.Core",
+    "RPF.Linux.DBus",
+    "RPF.Media.Rust",
+    "RPF.Native",
+    "RPF.Platform.Rust",
+    "RPF.PresentationCore",
+    "RPF.PresentationFramework",
+    "RPF.Reactive",
+    "RPF.Rendering",
+    "RPF.Rendering.Skia",
+    "RPF.Ribbon",
+    "RPF.Sdk",
+    "RPF.System.Xaml",
+    "RPF.Viewport.Rust",
+    "RPF.WindowsBase",
+    "RPF.WindowsBase.Facade",
+    "RPF.Wpf.Compatibility",
+    "RPF.Wpf.Skia"
+  ],
+  "FeedCopied": false,
+  "Packages": [
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Baml.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Baml",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "9b717614f14b6c65761bcba66c6f634ecc3de6243e9cda245b40090894adaaaa"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Browser.Servo.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Browser.Servo",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "a96ba932b9362df3055e35ee3b7bb451e07e81926ec422a230fd631f607f3a8c"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Core.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Core",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "a4b546c6ecdde960f8762180ec3b1d0cc1b3037883d15f376cb8c8e6b87891ca"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Linux.DBus.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Linux.DBus",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "231cc866ce08a3dc599e4af1ffe7778f0e1bf57d818166dd161e19789f00ac64"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Media.Rust.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Media.Rust",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "c9824e71ea0a03103ee4f3af3888261c5c132d558d3509e2d9b6bea254abf866"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Native.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Native",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "f8229d54b77e65a223dbc7c0fc28ccc11ffd8327b3c331ea2c7fe78d51b3bbce"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Platform.Rust.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Platform.Rust",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "289a15ae290b6478f5c19b1c3eca1aec6f306de4cf7185d5efffbeeb0daf470c"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.PresentationCore.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.PresentationCore",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "5e6af0c736913fe35d306d57d971575ddd00971a939339b27049781fa5874aac"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.PresentationFramework.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.PresentationFramework",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "6780ab76b120df48a06e8556ff4c67b394374817338fd8a071a0861a200c5442"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Reactive.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Reactive",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "4a479a113ee18258f652668f6d7cd24c5629405523c2dac2f6bf934f79a612e3"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Rendering.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Rendering",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "03c86978cde75dcdcf09b225dc046085d660929a1c5f280b1c405c9de1b6d6a0"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Rendering.Skia.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Rendering.Skia",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "1b2bf7d7f42364c22e943334cc0d7f77f796482e2367f30b9a5e61bc5b097cdd"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Ribbon.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Ribbon",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "4691aac6c5212de6459caacfe62665f4b51853c8013d3a7c806d27af5832afe0"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Sdk.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Sdk",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "c7019910262db09cfc8e5bea3caa4d59ae1f5ae0d353ac88dbfbb63a87e63cd9"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.System.Xaml.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.System.Xaml",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "bf2462016df602d3512296e3b514964f0d66faef71789c34c221d17f49c182b5"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Viewport.Rust.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Viewport.Rust",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "a0ce05b20fce5ef3fad9177c35d372ddf3c17acaacf8915dab7e97ddfe482823"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.WindowsBase.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.WindowsBase",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "e52a82948988464d307559ec7e964d4dd67f40a8b450e330106e58d415ef4908"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.WindowsBase.Facade.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.WindowsBase.Facade",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "c619073513155743af313b7b5547ac1b46d5c6fbd2a115d142632bd1a0ac615e"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Wpf.Compatibility.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Wpf.Compatibility",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "ed09929d96a58a29887300641008067a9a9ed29b31a82b9861bb3be6071057aa"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/packages/RPF.Wpf.Skia.0.1.0-preview.0.515.nupkg",
+      "Id": "RPF.Wpf.Skia",
+      "Version": "0.1.0-preview.0.515",
+      "Sha256": "d3372da1c91e4e0e975be2dc5b4cc5b110075a4f41717e85b3ddf3d4cc0dad8a"
+    }
+  ],
+  "Driver": {
+    "Path": "/workspace/ReactivePresentationFoundation/validation/RibbonConsumerV350/Driver/bin/Release/net11.0/V350.Driver.dll",
+    "Sha256": "d86a688fc4ef6991734146bd4dee5f87a3135d5e42536d307808aae17dd8a454",
+    "Pdb": "/workspace/ReactivePresentationFoundation/validation/RibbonConsumerV350/Driver/bin/Release/net11.0/V350.Driver.pdb",
+    "PdbSha256": "cc46f1431d963ac564de7a5ff4d88e614b7eb22a16449be199c9c05504ebb36f",
+    "Mvid": "04a83b8b-b775-48a9-9ba6-56bb92f0aa63",
+    "SourceDocuments": {
+      "/workspace/ReactivePresentationFoundation/validation/RibbonConsumerV350/Driver/Program.cs": "95d1c2ca51f648dcf75557be8eafc8c7c3c21585d243a5f4a1b80fd6ac12b5fa",
+      "/workspace/ReactivePresentationFoundation/validation/RibbonConsumerV350/Driver/obj/Release/net11.0/Driver.GlobalUsings.g.cs": "2d9a52dbcace719bfe3cf377de41707cc310e1bcc62fa042d126cfa1fca57b65",
+      "/workspace/ReactivePresentationFoundation/validation/RibbonConsumerV350/Driver/obj/Release/net11.0/.NETCoreApp,Version=v11.0.AssemblyAttributes.cs": "18171b35badd46ad63a98f1233df58d31ff1b4aa1f27b9c2a507fcd513dda70f",
+      "/workspace/ReactivePresentationFoundation/validation/RibbonConsumerV350/Driver/obj/Release/net11.0/Driver.AssemblyInfo.cs": "723f33cac27712c3f0ee75e14a8e380e813470379645d2ca9c0d9be8a000f547"
+    }
+  },
+  "Scope": "Immutable actual feed and source inspection only; no consumer compile/run is implied"
+}
