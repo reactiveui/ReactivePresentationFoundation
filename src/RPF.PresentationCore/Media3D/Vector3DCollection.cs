@@ -4,6 +4,7 @@
 namespace System.Windows.Media.Media3D;
 
 /// <summary>Provides an owned, freezable collection of Vector3D values.</summary>
+[System.ComponentModel.TypeConverter(typeof(Vector3DCollectionConverter))]
 public sealed class Vector3DCollection : Freezable, IList<Vector3D>, System.Collections.IList, IFormattable
 {
     /// <summary>Stores the number of components in a parsed value.</summary>
