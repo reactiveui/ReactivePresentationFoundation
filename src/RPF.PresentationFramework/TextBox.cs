@@ -27,6 +27,11 @@ public class TextBox : Primitives.TextBoxBase
         new FrameworkPropertyMetadata(CharacterCasing.Normal, FrameworkPropertyMetadataOptions.None),
         static value => value is CharacterCasing.Normal or CharacterCasing.Lower or CharacterCasing.Upper);
 
+    /// <summary>Identifies whether text wraps at the available width.</summary>
+    public static readonly DependencyProperty TextWrappingProperty = TextBlock.TextWrappingProperty.AddOwner(
+        typeof(TextBox),
+        new FrameworkPropertyMetadata(TextWrapping.NoWrap, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     /// <summary>Defines the default inset between the border and editable text.</summary>
     private const double DefaultContentInset = 3;
 
@@ -36,11 +41,17 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Stores the selection highlight brush.</summary>
     private static readonly Brush SelectionBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#6E4682E6"));
 
+    /// <summary>Builds visual lines while retaining source offsets for editing.</summary>
+    private readonly TextBoxLineLayout _lineLayout = new();
+
     /// <summary>Stores the selection anchor.</summary>
     private int _anchor;
 
     /// <summary>Stores the active insertion offset.</summary>
     private int _caret;
+
+    /// <summary>Tracks whether a caret shared by two soft-wrapped lines belongs to the preceding line.</summary>
+    private bool _caretHasUpstreamAffinity;
 
     /// <summary>Initializes text chrome defaults independently of ancestor text brushes.</summary>
     static TextBox()
@@ -75,6 +86,9 @@ public class TextBox : Primitives.TextBoxBase
         }
     }
 
+    /// <summary>Gets or sets whether text wraps at the available width.</summary>
+    public TextWrapping TextWrapping { get => (TextWrapping)GetValue(TextWrappingProperty)!; set => SetValue(TextWrappingProperty, value); }
+
     /// <summary>Gets or sets the insertion offset.</summary>
     public int CaretIndex { get => _caret; set => Select(value, 0); }
 
@@ -108,6 +122,7 @@ public class TextBox : Primitives.TextBoxBase
         ArgumentOutOfRangeException.ThrowIfNegative(length);
         _anchor = Boundary(Math.Min(start, Text.Length), false);
         _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
+        _caretHasUpstreamAffinity = false;
         OnSelectionChanged(new());
         InvalidateVisual();
     }
@@ -136,16 +151,17 @@ public class TextBox : Primitives.TextBoxBase
     /// <returns>The content size.</returns>
     protected override Size MeasureCore(Size availableSize)
     {
+        var contentWidth = ContentWidth(availableSize.Width);
+        _lineLayout.Update(Text, TextWrapping, contentWidth, FontSize);
         var width = 0.0;
-        var lines = Text.Split('\n');
-        foreach (var line in lines)
+        foreach (var line in _lineLayout.Lines)
         {
-            width = Math.Max(width, TextServices.Measure(line.TrimEnd('\r'), FontSize).Width);
+            width = Math.Max(width, WidthOf(Text.AsSpan(line.Start, line.Length)));
         }
 
         return new(
             width + Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right,
-            (Math.Max(1, lines.Length) * LineHeight) + Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom);
+            (_lineLayout.Lines.Count * LineHeight) + Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom);
     }
 
     /// <summary>Draws text, selection and the focused caret.</summary>
@@ -161,26 +177,26 @@ public class TextBox : Primitives.TextBoxBase
             top,
             Math.Max(0, RenderSize.Width - left - BorderThickness.Right - Padding.Right),
             Math.Max(0, RenderSize.Height - top - BorderThickness.Bottom - Padding.Bottom)));
-        var offset = 0;
+        _lineLayout.Update(Text, TextWrapping, ContentWidth(RenderSize.Width), FontSize);
         var row = 0;
-        foreach (var raw in Text.Split('\n'))
+        for (var lineIndex = 0; lineIndex < _lineLayout.Lines.Count; lineIndex++)
         {
-            var line = raw.TrimEnd('\r');
-            var start = Math.Clamp(SelectionStart - offset, 0, line.Length);
-            var end = Math.Clamp(SelectionStart + SelectionLength - offset, 0, line.Length);
+            var visualLine = _lineLayout.Lines[lineIndex];
+            var line = Text.AsSpan(visualLine.Start, visualLine.Length);
+            var start = Math.Clamp(SelectionStart - visualLine.Start, 0, line.Length);
+            var end = Math.Clamp(SelectionStart + SelectionLength - visualLine.Start, 0, line.Length);
             var y = top + (row * LineHeight);
             if (end > start)
             {
                 drawingContext.DrawRectangle(SelectionBrush, null, new(left + WidthOf(line[..start]), y, WidthOf(line[start..end]), LineHeight));
             }
 
-            drawingContext.DrawText(line, Foreground, FontSize, new(left, y));
-            if (IsKeyboardFocused && _caret >= offset && _caret <= offset + line.Length)
+            drawingContext.DrawText(line.ToString(), Foreground, FontSize, new(left, y));
+            if (IsKeyboardFocused && IsCaretOnLine(lineIndex))
             {
-                drawingContext.DrawRectangle(Foreground, null, new(left + WidthOf(line[..(_caret - offset)]), y, 1, LineHeight));
+                drawingContext.DrawRectangle(Foreground, null, new(left + WidthOf(line[..(_caret - visualLine.Start)]), y, 1, LineHeight));
             }
 
-            offset += raw.Length + 1;
             row++;
         }
 
@@ -231,17 +247,20 @@ public class TextBox : Primitives.TextBoxBase
             return;
         }
 
+        if (HandleHorizontalKey(e, shift))
+        {
+            return;
+        }
+
         int? target = e.Key switch
         {
-            System.Windows.Input.Key.Left => HorizontalTarget(shift, false),
-            System.Windows.Input.Key.Right => HorizontalTarget(shift, true),
             System.Windows.Input.Key.Home => control ? 0 : LineStart(_caret),
             System.Windows.Input.Key.End => control ? Text.Length : LineEnd(_caret),
             _ => null,
         };
         if (target is { } position)
         {
-            MoveCaret(position, shift);
+            MoveCaret(position, shift, e.Key == System.Windows.Input.Key.End && !control && IsSoftBoundary(position));
             e.Handled = true;
             return;
         }
@@ -255,19 +274,14 @@ public class TextBox : Primitives.TextBoxBase
     {
         base.OnPointerPressed(position);
         _ = Focus();
-        var lines = Text.Split('\n');
         var top = BorderThickness.Top + Padding.Top;
         var left = BorderThickness.Left + Padding.Left;
-        var row = Math.Clamp((int)((position.Y - top) / LineHeight), 0, lines.Length - 1);
-        var offset = 0;
-        for (var index = 0; index < row; index++)
-        {
-            offset += lines[index].Length + 1;
-        }
-
-        var line = lines[row].TrimEnd('\r');
+        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        var row = Math.Clamp((int)((position.Y - top) / LineHeight), 0, _lineLayout.Lines.Count - 1);
+        var visualLine = _lineLayout.Lines[row];
+        var line = Text.AsSpan(visualLine.Start, visualLine.Length);
         var column = 0;
-        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(line))
+        foreach (var boundary in System.Globalization.StringInfo.ParseCombiningCharacters(line.ToString()))
         {
             if (WidthOf(line[..boundary]) <= position.X - left)
             {
@@ -280,7 +294,9 @@ public class TextBox : Primitives.TextBoxBase
             column = line.Length;
         }
 
-        Select(offset + column, 0);
+        Select(visualLine.Start + column, 0);
+        _caretHasUpstreamAffinity = column == visualLine.Length && !visualLine.EndsParagraph;
+        InvalidateVisual();
     }
 
     /// <summary>Updates selection and publishes text changes.</summary>
@@ -295,6 +311,7 @@ public class TextBox : Primitives.TextBoxBase
 
         _anchor = Boundary(Math.Min(_anchor, Text.Length), false);
         _caret = Boundary(Math.Min(_caret, Text.Length), false);
+        _caretHasUpstreamAffinity = false;
         OnTextChanged(new());
         OnSelectionChanged(new());
     }
@@ -302,7 +319,22 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Measures a text prefix.</summary>
     /// <param name="text">The text prefix.</param>
     /// <returns>The prefix width.</returns>
-    private double WidthOf(string text) => TextServices.Measure(text, FontSize).Width;
+    private double WidthOf(ReadOnlySpan<char> text) => TextServices.Measure(text.ToString(), FontSize).Width;
+
+    /// <summary>Computes the editable viewport width from the outer control width.</summary>
+    /// <param name="width">The outer width.</param>
+    /// <returns>The non-negative content width, or positive infinity.</returns>
+    private double ContentWidth(double width) => double.IsFinite(width)
+        ? Math.Max(0, width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right)
+        : double.PositiveInfinity;
+
+    /// <summary>Gets a stable width for caret navigation before and after arrangement.</summary>
+    /// <returns>The arranged content width, or positive infinity before layout.</returns>
+    private double InputLayoutWidth()
+    {
+        var chrome = Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right;
+        return RenderSize.Width > chrome ? ContentWidth(RenderSize.Width) : double.PositiveInfinity;
+    }
 
     /// <summary>Draws each border edge so asymmetric WPF thickness values remain observable.</summary>
     /// <param name="drawingContext">The drawing context.</param>
@@ -358,9 +390,11 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Moves the active caret and optionally retains the anchor.</summary>
     /// <param name="position">The safe offset.</param>
     /// <param name="extend">Whether to extend selection.</param>
-    private void MoveCaret(int position, bool extend)
+    /// <param name="upstreamAffinity">Whether a soft-wrap boundary belongs to the preceding visual line.</param>
+    private void MoveCaret(int position, bool extend, bool upstreamAffinity = false)
     {
         _caret = position;
+        _caretHasUpstreamAffinity = upstreamAffinity;
         if (!extend)
         {
             _anchor = position;
@@ -370,37 +404,74 @@ public class TextBox : Primitives.TextBoxBase
         InvalidateVisual();
     }
 
-    /// <summary>Finds an adjacent caret position or a collapsed selection edge.</summary>
+    /// <summary>Moves horizontally through source positions and both visual positions at a soft wrap.</summary>
     /// <param name="extend">Whether selection is extended.</param>
     /// <param name="forward">Whether navigation moves forward.</param>
-    /// <returns>The safe target offset.</returns>
-    private int HorizontalTarget(bool extend, bool forward)
+    private void MoveHorizontal(bool extend, bool forward)
     {
         if (!extend && SelectionLength > 0)
         {
-            return forward ? SelectionStart + SelectionLength : SelectionStart;
+            var edge = forward ? SelectionStart + SelectionLength : SelectionStart;
+            MoveCaret(edge, false, forward && IsSoftBoundary(edge));
+            return;
         }
 
-        return Boundary(Math.Clamp(_caret + (forward ? 1 : -1), 0, Text.Length), forward);
+        if (SelectionLength == 0 && TryMoveAcrossSoftBoundary(forward))
+        {
+            return;
+        }
+
+        var target = Boundary(Math.Clamp(_caret + (forward ? 1 : -1), 0, Text.Length), forward);
+        MoveCaret(target, extend, forward && IsSoftBoundary(target));
+    }
+
+    /// <summary>Handles a horizontal navigation key.</summary>
+    /// <param name="e">The key event.</param>
+    /// <param name="extend">Whether selection is extended.</param>
+    /// <returns>True when the key was handled.</returns>
+    private bool HandleHorizontalKey(KeyEventArgs e, bool extend)
+    {
+        if (e.Key is not (System.Windows.Input.Key.Left or System.Windows.Input.Key.Right))
+        {
+            return false;
+        }
+
+        MoveHorizontal(extend, e.Key == System.Windows.Input.Key.Right);
+        e.Handled = true;
+        return true;
+    }
+
+    /// <summary>Moves between two visual caret positions that share one source offset.</summary>
+    /// <param name="forward">Whether navigation moves forward.</param>
+    /// <returns>True when affinity changed without changing the source offset.</returns>
+    private bool TryMoveAcrossSoftBoundary(bool forward)
+    {
+        if (!IsSoftBoundary(_caret) || forward != _caretHasUpstreamAffinity)
+        {
+            return false;
+        }
+
+        _caretHasUpstreamAffinity = !forward;
+        InvalidateVisual();
+        return true;
     }
 
     /// <summary>Finds the beginning of the current line.</summary>
     /// <param name="position">The current offset.</param>
     /// <returns>The line start.</returns>
-    private int LineStart(int position) => position == 0 ? 0 : Text.LastIndexOf('\n', position - 1) + 1;
+    private int LineStart(int position)
+    {
+        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        return _lineLayout.Lines[FindVisualLine(position)].Start;
+    }
 
     /// <summary>Finds the end of the current line before its delimiter.</summary>
     /// <param name="position">The current offset.</param>
     /// <returns>The line end.</returns>
     private int LineEnd(int position)
     {
-        var end = Text.IndexOf('\n', position);
-        if (end < 0)
-        {
-            return Text.Length;
-        }
-
-        return end > 0 && Text[end - 1] == '\r' ? end - 1 : end;
+        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        return _lineLayout.Lines[FindVisualLine(position)].End;
     }
 
     /// <summary>Moves to an adjacent line at the same UTF-16 column.</summary>
@@ -408,13 +479,68 @@ public class TextBox : Primitives.TextBoxBase
     /// <param name="extend">Whether to extend selection.</param>
     private void MoveVertical(int direction, bool extend)
     {
-        var start = LineStart(_caret);
-        var column = _caret - start;
-        var end = LineEnd(_caret);
-        var delimiterLength = Text.AsSpan(end).StartsWith("\r\n", StringComparison.Ordinal) ? "\r\n".Length : 1;
-        var previous = start == 0 ? 0 : LineStart(start - 1);
-        var next = direction < 0 ? previous : Math.Min(Text.Length, end + delimiterLength);
-        MoveCaret(Boundary(Math.Min(LineEnd(next), next + column), false), extend);
+        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        var currentRow = FindVisualLine(_caret);
+        var current = _lineLayout.Lines[currentRow];
+        var targetRow = Math.Clamp(currentRow + direction, 0, _lineLayout.Lines.Count - 1);
+        var target = _lineLayout.Lines[targetRow];
+        var column = Math.Clamp(_caret - current.Start, 0, current.Length);
+        var position = Boundary(target.Start + Math.Min(column, target.Length), false);
+        MoveCaret(position, extend, position == target.End && !target.EndsParagraph);
+    }
+
+    /// <summary>Finds the visual line containing a caret offset.</summary>
+    /// <param name="position">The caret offset.</param>
+    /// <returns>The zero-based line index.</returns>
+    private int FindVisualLine(int position)
+    {
+        for (var index = 0; index < _lineLayout.Lines.Count; index++)
+        {
+            var line = _lineLayout.Lines[index];
+            if (position < line.End || (position == line.End && (line.EndsParagraph || _caretHasUpstreamAffinity)))
+            {
+                return index;
+            }
+        }
+
+        return _lineLayout.Lines.Count - 1;
+    }
+
+    /// <summary>Determines whether the supplied source offset joins two visual lines.</summary>
+    /// <param name="position">The source offset.</param>
+    /// <returns>True when the offset is a soft-wrap boundary.</returns>
+    private bool IsSoftBoundary(int position)
+    {
+        _lineLayout.Update(Text, TextWrapping, InputLayoutWidth(), FontSize);
+        foreach (var line in _lineLayout.Lines)
+        {
+            if (line.End == position && !line.EndsParagraph)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Determines whether the active caret belongs on one visual line.</summary>
+    /// <param name="lineIndex">The visual line index.</param>
+    /// <returns>True when the caret should render on the line.</returns>
+    private bool IsCaretOnLine(int lineIndex)
+    {
+        var line = _lineLayout.Lines[lineIndex];
+        if (_caret > line.Start && _caret < line.End)
+        {
+            return true;
+        }
+
+        if (_caret == line.End && (line.EndsParagraph || _caretHasUpstreamAffinity))
+        {
+            return true;
+        }
+
+        var beginsAtSoftWrap = lineIndex > 0 && _lineLayout.Lines[lineIndex - 1].End == line.Start && !_lineLayout.Lines[lineIndex - 1].EndsParagraph;
+        return _caret == line.Start && (!beginsAtSoftWrap || !_caretHasUpstreamAffinity);
     }
 
     /// <summary>Handles vertical navigation and editable keys.</summary>

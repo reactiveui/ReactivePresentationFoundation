@@ -36,7 +36,8 @@ public class TextBlock : FrameworkElement
         nameof(TextWrapping),
         typeof(TextWrapping),
         typeof(TextBlock),
-        new FrameworkPropertyMetadata(TextWrapping.NoWrap, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(TextWrapping.NoWrap, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is TextWrapping.WrapWithOverflow or TextWrapping.NoWrap or TextWrapping.Wrap);
 
     /// <summary>Stores the laid out lines.</summary>
     private readonly List<string> _lines = [];

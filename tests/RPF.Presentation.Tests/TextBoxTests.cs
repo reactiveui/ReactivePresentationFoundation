@@ -46,6 +46,33 @@ public sealed class TextBoxTests
     /// <summary>Places a pointer just beyond a deterministic character or line boundary.</summary>
     private const double PointerBoundaryOffset = 1.1;
 
+    /// <summary>The default left content inset from the one-pixel border and three-pixel padding.</summary>
+    private const double DefaultContentLeft = 4;
+
+    /// <summary>The default top content inset from the one-pixel border and three-pixel padding.</summary>
+    private const double DefaultContentTop = 4;
+
+    /// <summary>The default bottom content inset from the one-pixel border and three-pixel padding.</summary>
+    private const double DefaultContentBottom = 4;
+
+    /// <summary>The expected number of lines produced by the wrapping fixture.</summary>
+    private const int WrappedLineCount = 2;
+
+    /// <summary>The selection start used across the soft line boundary.</summary>
+    private const int WrappedSelectionStart = 2;
+
+    /// <summary>The selection length used across the soft line boundary.</summary>
+    private const int WrappedSelectionLength = 4;
+
+    /// <summary>The background and four border rectangle commands emitted before content.</summary>
+    private const int ChromeRectangleCount = 5;
+
+    /// <summary>The expected number of wrapped selection rectangles.</summary>
+    private const int WrappedSelectionRectangleCount = 2;
+
+    /// <summary>The source offset shared by both visual positions at the fixture's soft wrap.</summary>
+    private const int WrappedBoundaryOffset = 4;
+
     /// <summary>Stores the previous text measurement service.</summary>
     private ITextMeasurer? _previousMeasurer;
 
@@ -353,6 +380,117 @@ public sealed class TextBoxTests
             BorderLeft + PaddingLeft + (FontSize * PointerBoundaryOffset),
             BorderTop + PaddingTop + (FontSize * LineHeightRatioForTest * PointerBoundaryOffset)));
         await Assert.That(box.CaretIndex).IsEqualTo("abc\n".Length + 1);
+    }
+
+    /// <summary>TextBox owns the canonical WPF wrapping property with validated measure metadata.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task TextWrappingUsesSharedIdentityAndRejectsUndefinedValues()
+    {
+        var box = new TextBox();
+        var property = TextBox.TextWrappingProperty;
+        var metadata = (FrameworkPropertyMetadata)property.GetMetadata(typeof(TextBox));
+        await Assert.That(property).IsSameReferenceAs(TextBlock.TextWrappingProperty);
+        await Assert.That(metadata.DefaultValue).IsEqualTo(TextWrapping.NoWrap);
+        await Assert.That(metadata.AffectsMeasure).IsTrue();
+        await Assert.That(metadata.AffectsRender).IsFalse();
+        await Assert.That(box.TextWrapping).IsEqualTo(TextWrapping.NoWrap);
+        await Assert.That(() => box.TextWrapping = (TextWrapping)int.MaxValue).Throws<ArgumentException>();
+    }
+
+    /// <summary>Wrapped editable lines drive measure, drawing and pointer-to-source offset mapping.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task TextWrappingPreservesVisualLineSourceOffsets()
+    {
+        const double FontSize = 10;
+        const double Width = 48;
+        var box = new TextBox
+        {
+            Text = "abc def",
+            FontSize = FontSize,
+            TextWrapping = TextWrapping.Wrap,
+        };
+        box.Measure(new(Width, RenderHeight));
+        var wrappedHeight = box.DesiredSize.Height;
+        box.Arrange(new(0, 0, Width, RenderHeight));
+        box.Select(WrappedSelectionStart, WrappedSelectionLength);
+        using var drawing = new DrawingContext();
+        box.RenderDrawing(drawing);
+        var drawnLines = new List<TextDrawCommand>();
+        var rectangleCount = 0;
+        foreach (var command in drawing.Commands)
+        {
+            if (command is TextDrawCommand text)
+            {
+                drawnLines.Add(text);
+            }
+
+            if (command is RectangleDrawCommand)
+            {
+                rectangleCount++;
+            }
+        }
+
+        var selectionRectangles = rectangleCount - ChromeRectangleCount;
+        box.DispatchPointerPressed(new(DefaultContentLeft + (FontSize * PointerBoundaryOffset), DefaultContentTop + (FontSize * LineHeightRatioForTest * PointerBoundaryOffset)));
+
+        await Assert.That(wrappedHeight).IsEqualTo((FontSize * LineHeightRatioForTest * WrappedLineCount) + DefaultContentTop + DefaultContentBottom);
+        await Assert.That(drawnLines.Count).IsEqualTo(WrappedLineCount);
+        await Assert.That(drawnLines[0].Text).IsEqualTo("abc ");
+        await Assert.That(drawnLines[1].Text).IsEqualTo("def");
+        await Assert.That(selectionRectangles).IsEqualTo(WrappedSelectionRectangleCount);
+        await Assert.That(box.CaretIndex).IsEqualTo("abc ".Length + 1);
+    }
+
+    /// <summary>Horizontal navigation visits both visual caret positions at a soft wrap.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task SoftWrapBoundaryPreservesCaretAffinity()
+    {
+        const double FontSize = 10;
+        const double Width = 48;
+        var box = new TextBox
+        {
+            Text = "abc def",
+            FontSize = FontSize,
+            TextWrapping = TextWrapping.Wrap,
+        };
+        box.Measure(new(Width, RenderHeight));
+        box.Arrange(new(0, 0, Width, RenderHeight));
+        box.DispatchPointerPressed(new(Width, DefaultContentTop));
+        var upstreamIndex = box.CaretIndex;
+        var upstreamCaret = RenderCaret(box);
+        Press(box, System.Windows.Input.Key.Right);
+        var downstreamIndex = box.CaretIndex;
+        var downstreamCaret = RenderCaret(box);
+        Press(box, System.Windows.Input.Key.Right);
+        var advancedIndex = box.CaretIndex;
+
+        await Assert.That(upstreamIndex).IsEqualTo(WrappedBoundaryOffset);
+        await Assert.That(upstreamCaret.X).IsGreaterThan(downstreamCaret.X);
+        await Assert.That(upstreamCaret.Y).IsLessThan(downstreamCaret.Y);
+        await Assert.That(downstreamIndex).IsEqualTo(WrappedBoundaryOffset);
+        await Assert.That(advancedIndex).IsEqualTo(WrappedBoundaryOffset + 1);
+    }
+
+    /// <summary>Renders an editor and returns its focused caret rectangle.</summary>
+    /// <param name="box">The arranged editor.</param>
+    /// <returns>The caret rectangle.</returns>
+    private static Rect RenderCaret(TextBox box)
+    {
+        using var drawing = new DrawingContext();
+        box.RenderDrawing(drawing);
+        var caret = default(Rect);
+        foreach (var command in drawing.Commands)
+        {
+            if (command is RectangleDrawCommand rectangle)
+            {
+                caret = rectangle.Rect;
+            }
+        }
+
+        return caret;
     }
 
     /// <summary>Finds the first command of a requested drawing type.</summary>
