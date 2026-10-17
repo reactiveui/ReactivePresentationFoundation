@@ -8,6 +8,12 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies the WPF collection registration event data contract.</summary>
 public sealed class CollectionRegisteringEventArgsTests
 {
+    /// <summary>The expected number of constructor parameters.</summary>
+    private const int ExpectedConstructorParameterCount = 2;
+
+    /// <summary>The expected number of declared properties.</summary>
+    private const int ExpectedPropertyCount = 2;
+
     /// <summary>Nulls and arbitrary producer references pass through without enumeration.</summary>
     /// <param name="nullCollection">Whether the collection is null.</param>
     /// <param name="nullParent">Whether the parent is null.</param>
@@ -21,10 +27,13 @@ public sealed class CollectionRegisteringEventArgsTests
     {
         IEnumerable? collection = nullCollection ? null : new NeverEnumerated();
         object? parent = nullParent ? null : new object();
-        var constructor = typeof(CollectionRegisteringEventArgs).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(IEnumerable), typeof(object) }, null)!;
-        var value = (CollectionRegisteringEventArgs)constructor.Invoke(new object?[] { collection, parent });
-        await Assert.That(ReferenceEquals(value.Collection, collection)).IsTrue();
-        await Assert.That(value.Parent).IsSameReferenceAs(parent);
+        var constructor = typeof(CollectionRegisteringEventArgs).GetConstructor(
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            null,
+            [typeof(IEnumerable), typeof(object)],
+            null)!;
+        var value = (CollectionRegisteringEventArgs)constructor.Invoke([collection, parent]);
+
         await Assert.That(ReferenceEquals(value.Collection, collection)).IsTrue();
         await Assert.That(value.Parent).IsSameReferenceAs(parent);
     }
@@ -39,12 +48,13 @@ public sealed class CollectionRegisteringEventArgsTests
         await Assert.That(type.IsSealed).IsFalse();
         await Assert.That(type.BaseType).IsEqualTo(typeof(EventArgs));
         await Assert.That(type.GetConstructors().Length).IsEqualTo(0);
+
         var constructors = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic);
         await Assert.That(constructors.Length).IsEqualTo(1);
-        var constructor = constructors.Single();
+        var constructor = constructors[0];
         await Assert.That(constructor.IsAssembly).IsTrue();
         var parameters = constructor.GetParameters();
-        await Assert.That(parameters.Length).IsEqualTo(2);
+        await Assert.That(parameters.Length).IsEqualTo(ExpectedConstructorParameterCount);
         await Assert.That(parameters[0].Name).IsEqualTo("collection");
         await Assert.That(parameters[0].ParameterType).IsEqualTo(typeof(IEnumerable));
         await Assert.That(parameters[0].IsOptional).IsFalse();
@@ -52,21 +62,39 @@ public sealed class CollectionRegisteringEventArgsTests
         await Assert.That(parameters[1].ParameterType).IsEqualTo(typeof(object));
         await Assert.That(parameters[1].IsOptional).IsTrue();
         await Assert.That(parameters[1].DefaultValue).IsNull();
-        var properties = type.GetProperties(BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        await Assert.That(properties.Length).IsEqualTo(2);
+
+        var properties = type.GetProperties(
+            BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        await Assert.That(properties.Length).IsEqualTo(ExpectedPropertyCount);
         foreach (var property in properties)
         {
             await Assert.That(property.GetMethod!.IsPublic).IsTrue();
             await Assert.That(property.SetMethod).IsNull();
         }
 
-        var protectedMembers = type.GetMembers(BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic)
-            .OfType<MethodBase>().Count(member => member.IsFamily || member.IsFamilyOrAssembly || member.IsFamilyAndAssembly);
-        await Assert.That(protectedMembers).IsEqualTo(0);
+        var protectedMemberCount = 0;
+        var members = type.GetMembers(
+            BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic);
+        foreach (var member in members)
+        {
+            if (member is MethodBase method
+                && (method.IsFamily || method.IsFamilyOrAssembly || method.IsFamilyAndAssembly))
+            {
+                protectedMemberCount++;
+            }
+        }
+
+        await Assert.That(protectedMemberCount).IsEqualTo(0);
     }
 
+    /// <summary>Provides a collection producer that fails if the implementation enumerates it.</summary>
     private sealed class NeverEnumerated : IEnumerable
     {
-        public IEnumerator GetEnumerator() => throw new InvalidOperationException("Registration must preserve a lazy producer without enumeration.");
+        /// <summary>Throws because registration must preserve a lazy producer without enumeration.</summary>
+        /// <returns>An enumerator that is never returned.</returns>
+        public IEnumerator GetEnumerator()
+        {
+            throw new InvalidOperationException("Registration must preserve a lazy producer without enumeration.");
+        }
     }
 }

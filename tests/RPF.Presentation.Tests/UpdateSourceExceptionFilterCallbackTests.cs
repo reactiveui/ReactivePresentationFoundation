@@ -6,6 +6,21 @@ namespace RPF.Presentation.Tests;
 /// <summary>Exercises the standalone exception filter delegate contract.</summary>
 public sealed class UpdateSourceExceptionFilterCallbackTests
 {
+    /// <summary>The first successful callback position.</summary>
+    private const int FirstInvocation = 1;
+
+    /// <summary>The final successful callback position.</summary>
+    private const int LastInvocation = 2;
+
+    /// <summary>The callback position that throws.</summary>
+    private const int FailingInvocation = 3;
+
+    /// <summary>The expected successful multicast order.</summary>
+    private static readonly int[] ExpectedSuccessfulOrder = [FirstInvocation, LastInvocation];
+
+    /// <summary>The expected multicast order before an exception.</summary>
+    private static readonly int[] ExpectedFailingOrder = [FirstInvocation, FailingInvocation];
+
     /// <summary>Typed callbacks preserve arguments, return identity, and null values.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
@@ -17,18 +32,22 @@ public sealed class UpdateSourceExceptionFilterCallbackTests
         var observed = false;
         UpdateSourceExceptionFilterCallback callback = (actualExpression, actualException) =>
         {
-            observed = ReferenceEquals(expression, actualExpression) && ReferenceEquals(exception, actualException);
+            observed = ReferenceEquals(expression, actualExpression)
+                && ReferenceEquals(exception, actualException);
             return result;
         };
         var returned = callback(bindExpression: expression, exception: exception);
         await Assert.That(observed && ReferenceEquals(result, returned)).IsTrue();
+
+        var nullArgumentsObserved = false;
         callback = (actualExpression, actualException) =>
         {
-            observed = actualExpression is null && actualException is null;
-            return null!;
+            nullArgumentsObserved = actualExpression is null && actualException is null;
+            return ReturnNull();
         };
         returned = callback(bindExpression: null!, exception: null!);
-        await Assert.That(observed && returned is null).IsTrue();
+        await Assert.That(nullArgumentsObserved).IsTrue();
+        await Assert.That(returned).IsNull();
     }
 
     /// <summary>Multicast callbacks return the last result and stop on the original exception.</summary>
@@ -39,17 +58,44 @@ public sealed class UpdateSourceExceptionFilterCallbackTests
         var exception = new InvalidOperationException();
         var result = new object();
         var order = new List<int>();
-        UpdateSourceExceptionFilterCallback first = (_, e) => { order.Add(1); return e; };
-        UpdateSourceExceptionFilterCallback last = (_, _) => { order.Add(2); return result; };
+        UpdateSourceExceptionFilterCallback first = (_, e) =>
+        {
+            order.Add(FirstInvocation);
+            return e;
+        };
+        UpdateSourceExceptionFilterCallback last = (_, _) =>
+        {
+            order.Add(LastInvocation);
+            return result;
+        };
         var callback = first + last;
-        var returned = callback(new object(), exception);
-        await Assert.That(ReferenceEquals(returned, result) && order.SequenceEqual(new[] { 1, 2 })).IsTrue();
+        var sender = new object();
+        var returned = callback(sender, exception);
+        await Assert.That(ReferenceEquals(returned, result)).IsTrue();
+        await Assert.That(order.SequenceEqual(ExpectedSuccessfulOrder)).IsTrue();
+
         order.Clear();
-        UpdateSourceExceptionFilterCallback failing = (_, _) => { order.Add(3); throw exception; };
+        UpdateSourceExceptionFilterCallback failing = (_, _) =>
+        {
+            order.Add(FailingInvocation);
+            throw exception;
+        };
         callback = first + failing + last;
         Exception? caught = null;
-        try { callback(null!, exception); }
-        catch (InvalidOperationException error) { caught = error; }
-        await Assert.That(ReferenceEquals(caught, exception) && order.SequenceEqual(new[] { 1, 3 })).IsTrue();
+        try
+        {
+            _ = callback(null!, exception);
+        }
+        catch (InvalidOperationException error)
+        {
+            caught = error;
+        }
+
+        await Assert.That(ReferenceEquals(caught, exception)).IsTrue();
+        await Assert.That(order.SequenceEqual(ExpectedFailingOrder)).IsTrue();
     }
+
+    /// <summary>Returns the deliberately null callback result.</summary>
+    /// <returns>A null value through the delegate's non-nullable contract.</returns>
+    private static object ReturnNull() => null!;
 }
