@@ -12,3 +12,7 @@ validation/DashboardBuildReports/2026-10-17-478f97a3/report-commit.txt -whitespa
 
 # Preserve the source-boundary receipt's exact captured Git patch context.
 docs/validation/extensions-boundary-2026-10-17/source/product-inputs-versus-head.patch -whitespace
+
+# Preserve original hash-pinned DataGridLength sources and frozen caller inputs.
+validation/DataGridLengthParityV239/Upstream/** -text -whitespace
+validation/DataGridLengthParityV239/FrozenV244/** -text -whitespace
