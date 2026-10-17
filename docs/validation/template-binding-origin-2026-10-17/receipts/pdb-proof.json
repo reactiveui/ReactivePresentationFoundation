@@ -1,0 +1,270 @@
+{
+  "passed": true,
+  "reportSha256": "2C9ECC259D930EB82A3D87C7E5BB1F557B8551A2E34D7998EBE86C782D96A5E5",
+  "beforeSnapshotSha256": "30C322A33E57EE95BC74DBAC2874E54474DF2F2CE504DB915ED7E09029D6729F",
+  "restoredSnapshotSha256": "CF158BA8AF6DA99E969AE7E4FE7803EE497F0B4DAF953A3FA29F538EAE6AB092",
+  "artifacts": [
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationCore.dll.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationCore.dll",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "B3C29E123DB6E97224BC2611DFD37171C5EDC437C61ADF6323CE647F62CF664B",
+      "beforeOriginalSha256": "B3C29E123DB6E97224BC2611DFD37171C5EDC437C61ADF6323CE647F62CF664B",
+      "restoredSnapshotSha256": "B3C29E123DB6E97224BC2611DFD37171C5EDC437C61ADF6323CE647F62CF664B"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationCore.pdb.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationCore.pdb",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationCore.pdb",
+      "sha256": "26CC2110407089BEAC970B2477DEDD60B4CA0F9B8DEC137852BFF7D6F90E8D54",
+      "beforeOriginalSha256": "26CC2110407089BEAC970B2477DEDD60B4CA0F9B8DEC137852BFF7D6F90E8D54",
+      "restoredSnapshotSha256": "26CC2110407089BEAC970B2477DEDD60B4CA0F9B8DEC137852BFF7D6F90E8D54"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationFramework.dll.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "337DE06D1AF6F0C10803BF51439BFE6A29C4A6515AEFF8FD315DACB2E3341A88",
+      "beforeOriginalSha256": "337DE06D1AF6F0C10803BF51439BFE6A29C4A6515AEFF8FD315DACB2E3341A88",
+      "restoredSnapshotSha256": "337DE06D1AF6F0C10803BF51439BFE6A29C4A6515AEFF8FD315DACB2E3341A88"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationFramework.pdb.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.pdb",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/PresentationFramework.pdb",
+      "sha256": "A13E11FCFD6970B7A07783F52A201645AB9BAA65C1F3554D57C7240EB732B549",
+      "beforeOriginalSha256": "A13E11FCFD6970B7A07783F52A201645AB9BAA65C1F3554D57C7240EB732B549",
+      "restoredSnapshotSha256": "A13E11FCFD6970B7A07783F52A201645AB9BAA65C1F3554D57C7240EB732B549"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Core.dll.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "FB64B886F0AD2A6C78638ACA340A89EFB6E2B5EEC2EEFA7F4A968C0346F1B0D4",
+      "beforeOriginalSha256": "FB64B886F0AD2A6C78638ACA340A89EFB6E2B5EEC2EEFA7F4A968C0346F1B0D4",
+      "restoredSnapshotSha256": "FB64B886F0AD2A6C78638ACA340A89EFB6E2B5EEC2EEFA7F4A968C0346F1B0D4"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Core.pdb.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.pdb",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Core.pdb",
+      "sha256": "F8D0E4C25215018D0BA02C9BFDCF5EF44D4185A99D799F97035B4583521B3BB7",
+      "beforeOriginalSha256": "F8D0E4C25215018D0BA02C9BFDCF5EF44D4185A99D799F97035B4583521B3BB7",
+      "restoredSnapshotSha256": "F8D0E4C25215018D0BA02C9BFDCF5EF44D4185A99D799F97035B4583521B3BB7"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.WindowsBase.dll.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "E02FD9D7C280C52F0B81907D93981DE515AF6C687C09E4FCAD6375B6D345F095",
+      "beforeOriginalSha256": "E02FD9D7C280C52F0B81907D93981DE515AF6C687C09E4FCAD6375B6D345F095",
+      "restoredSnapshotSha256": "E02FD9D7C280C52F0B81907D93981DE515AF6C687C09E4FCAD6375B6D345F095"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.WindowsBase.pdb.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.pdb",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.WindowsBase.pdb",
+      "sha256": "5638C549B73CEE052C7A692F279AEB1E7B05716547EC77A438B50888A1946E6F",
+      "beforeOriginalSha256": "5638C549B73CEE052C7A692F279AEB1E7B05716547EC77A438B50888A1946E6F",
+      "restoredSnapshotSha256": "5638C549B73CEE052C7A692F279AEB1E7B05716547EC77A438B50888A1946E6F"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Xaml.Compiler.dll.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Xaml.Compiler.dll",
+      "sha256": "F13DB9F2B0BB464054EE06507FA414C9F45FFC85344053C3BEB433519C5FECAA",
+      "beforeOriginalSha256": "F13DB9F2B0BB464054EE06507FA414C9F45FFC85344053C3BEB433519C5FECAA",
+      "restoredSnapshotSha256": "F13DB9F2B0BB464054EE06507FA414C9F45FFC85344053C3BEB433519C5FECAA"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Xaml.Compiler.pdb.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.pdb",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Xaml.Compiler.pdb",
+      "sha256": "5EB02167225C2659A2BB4331358F1D2A028DB5CEF32B78B07C07F8822AE41259",
+      "beforeOriginalSha256": "5EB02167225C2659A2BB4331358F1D2A028DB5CEF32B78B07C07F8822AE41259",
+      "restoredSnapshotSha256": "5EB02167225C2659A2BB4331358F1D2A028DB5CEF32B78B07C07F8822AE41259"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/System.Xaml.dll.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.dll",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "5AFE75979CDB990AB6BFBA049AFF4049F948B7E8D9BD0FED5753E302247D26CE",
+      "beforeOriginalSha256": "5AFE75979CDB990AB6BFBA049AFF4049F948B7E8D9BD0FED5753E302247D26CE",
+      "restoredSnapshotSha256": "5AFE75979CDB990AB6BFBA049AFF4049F948B7E8D9BD0FED5753E302247D26CE"
+    },
+    {
+      "recordedOriginal": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/System.Xaml.pdb.orig",
+      "producer": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.pdb",
+      "runner": "/tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/System.Xaml.pdb",
+      "sha256": "88FA1ABFA43E4DF536F83CE755505676623BA0385C2194894285C67909162919",
+      "beforeOriginalSha256": "88FA1ABFA43E4DF536F83CE755505676623BA0385C2194894285C67909162919",
+      "restoredSnapshotSha256": "88FA1ABFA43E4DF536F83CE755505676623BA0385C2194894285C67909162919"
+    }
+  ],
+  "modules": [
+    {
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationCore.dll",
+      "pdb": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationCore.pdb",
+      "mvid": "58d52b00-5f14-430e-a99a-3dde61f07660",
+      "pdbGuid": "72cf9713-5a46-4418-bf98-87cf1d9b7a60",
+      "pdbStamp": 2963230470,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "1397CF72465A18A47F9887CF1D9B7A60064F9F306F29790ABA8D6F10DE9FCEE5"
+    },
+    {
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "pdb": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.pdb",
+      "mvid": "a0f99567-d9c1-479a-9f13-f75f955c6587",
+      "pdbGuid": "aec5c050-e024-435d-a42b-6083ace78b8b",
+      "pdbStamp": 3224243571,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "50C0C5AE24E05DF3A42B6083ACE78B8B730D2E4081227B4A8B559F3B941DE353"
+    },
+    {
+      "dll": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "pdb": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.pdb",
+      "mvid": "c5b37e66-b56c-4ef2-96f3-5eb2f704f92d",
+      "pdbGuid": "39e3c5c1-de91-4393-875f-dcdf1e5b1b8e",
+      "pdbStamp": 3781245543,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "C1C5E33991DE9353875FDCDF1E5B1B8E673A61E1D0A07A695FEB1C728E22FA6B"
+    },
+    {
+      "dll": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "pdb": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.pdb",
+      "mvid": "6c3292ac-eb9b-48c0-a004-8dfcb53301d7",
+      "pdbGuid": "c58a6712-6c8d-46c4-95c8-3ee3360af3c8",
+      "pdbStamp": 2247952563,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "12678AC58D6CC40695C83EE3360AF3C8B308FD0503548FC4CE59B1D6AD32ED53"
+    },
+    {
+      "dll": "/tmp/rpf-binding-v687/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll",
+      "pdb": "/tmp/rpf-binding-v687/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.pdb",
+      "mvid": "b6c7db37-a093-4335-ad5e-13f89377a403",
+      "pdbGuid": "252e589b-5841-4359-8480-8a9c564f19df",
+      "pdbStamp": 3133547996,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "9B582E254158591304808A9C564F19DFDC25C6BA11B73DBE0DBB5FB8ACA1D1E9"
+    },
+    {
+      "dll": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.dll",
+      "pdb": "/tmp/rpf-binding-v687/src/RPF.WindowsBase/bin/Release/net10.0/System.Xaml.pdb",
+      "mvid": "bf91789d-de97-4915-878c-f4175a786ab5",
+      "pdbGuid": "0eaa1e0e-dd32-4f7a-a982-90db8d0a3787",
+      "pdbStamp": 3774426889,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "0E1EAA0E32DD7ACF298290DB8D0A3787092FF960A375931F1774E9D4FAA85B44"
+    }
+  ],
+  "points": [
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "line": 80,
+      "method": "SetNamedBinding",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 46,
+      "endLine": 80
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "line": 86,
+      "method": "SetNamedBinding",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 65,
+      "endLine": 86
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "line": 114,
+      "method": "SetDependencyBinding",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 88,
+      "endLine": 114
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "line": 115,
+      "method": "SetDependencyBinding",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 98,
+      "endLine": 115
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "line": 116,
+      "method": "SetDependencyBinding",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 106,
+      "endLine": 116
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.cs",
+      "line": 346,
+      "method": "SetTemplateBinding",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 0,
+      "endLine": 346
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.cs",
+      "line": 353,
+      "method": "SetTemplateBinding",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 0,
+      "endLine": 353
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.cs",
+      "line": 379,
+      "method": "GetBindingExpression",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 17,
+      "endLine": 379
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/FrameworkElement.cs",
+      "line": 380,
+      "method": "GetBindingExpression",
+      "type": "System.Windows.FrameworkElement",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 30,
+      "endLine": 380
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/BindingExpression.cs",
+      "line": 123,
+      "method": "get_IsTemplateBinding",
+      "type": "System.Windows.Data.BindingExpression",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 0,
+      "endLine": 123
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/BindingExpression.cs",
+      "line": 123,
+      "method": "set_IsTemplateBinding",
+      "type": "System.Windows.Data.BindingExpression",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "ilOffset": 0,
+      "endLine": 123
+    },
+    {
+      "file": "/tmp/rpf-binding-v687/src/RPF.Xaml.Compiler/AttributeEmitter.cs",
+      "line": 568,
+      "method": "EmitTemplateBinding",
+      "type": "RPF.Xaml.Compiler.AttributeEmitter",
+      "dll": "/tmp/rpf-binding-v687/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll",
+      "ilOffset": 221,
+      "endLine": 568
+    }
+  ]
+}

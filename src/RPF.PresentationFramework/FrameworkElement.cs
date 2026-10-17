@@ -338,6 +338,20 @@ public partial class FrameworkElement : UIElement
     /// <returns>The active expression.</returns>
     public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding) => SetDependencyBinding(property, binding, true);
 
+    /// <summary>Attaches a compiler-lowered template expression while preserving its markup origin. This is an RPF compiler helper.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The lowered binding definition.</param>
+    /// <param name="templateBinding">Whether the original markup was a TemplateBinding extension.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(string property, Data.Binding binding, bool templateBinding) => SetNamedBinding(property, binding, true, templateBinding);
+
+    /// <summary>Attaches a compiler-lowered template expression while preserving its markup origin. This is an RPF compiler helper.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="binding">The lowered binding definition.</param>
+    /// <param name="templateBinding">Whether the original markup was a TemplateBinding extension.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding, bool templateBinding) => SetDependencyBinding(property, binding, true, templateBinding);
+
     /// <summary>Performs the update layout operation.</summary>
     public virtual void UpdateLayout()
     {
@@ -362,7 +376,8 @@ public partial class FrameworkElement : UIElement
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        return _bindings.GetValueOrDefault(dp);
+        var expression = _bindings.GetValueOrDefault(dp);
+        return expression is { IsTemplateBinding: false } ? expression : null;
     }
 
     /// <summary>Removes a binding from a dependency property.</summary>

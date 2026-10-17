@@ -67,8 +67,9 @@ public partial class FrameworkElement
     /// <param name="property">The CLR property name.</param>
     /// <param name="binding">The binding definition.</param>
     /// <param name="template">Whether the expression supplies a template value.</param>
+    /// <param name="templateBinding">Whether the expression represents a TemplateBinding extension.</param>
     /// <returns>The active expression.</returns>
-    private Data.BindingExpression SetNamedBinding(string property, Data.Binding binding, bool template)
+    private Data.BindingExpression SetNamedBinding(string property, Data.Binding binding, bool template, bool templateBinding = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(property);
         ArgumentNullException.ThrowIfNull(binding);
@@ -76,13 +77,13 @@ public partial class FrameworkElement
         var key = ResolveBindingProperty(property);
         if (key is DependencyProperty dependencyProperty)
         {
-            return SetDependencyBinding(dependencyProperty, binding, template);
+            return SetDependencyBinding(dependencyProperty, binding, template, templateBinding);
         }
 
         ReserveBinding(key);
         try
         {
-            return AdmitBinding(key, new(this, (Reflection.PropertyInfo)key, binding, template));
+            return AdmitBinding(key, new(this, (Reflection.PropertyInfo)key, binding, template) { IsTemplateBinding = templateBinding });
         }
         catch
         {
@@ -95,8 +96,9 @@ public partial class FrameworkElement
     /// <param name="property">The dependency property.</param>
     /// <param name="binding">The binding definition.</param>
     /// <param name="template">Whether the expression supplies a template value.</param>
+    /// <param name="templateBinding">Whether the expression represents a TemplateBinding extension.</param>
     /// <returns>The active expression.</returns>
-    private Data.BindingExpression SetDependencyBinding(DependencyProperty property, Data.Binding binding, bool template)
+    private Data.BindingExpression SetDependencyBinding(DependencyProperty property, Data.Binding binding, bool template, bool templateBinding = false)
     {
         ArgumentNullException.ThrowIfNull(property);
         ArgumentNullException.ThrowIfNull(binding);
@@ -109,7 +111,9 @@ public partial class FrameworkElement
         ReserveBinding(property);
         try
         {
-            return AdmitBinding(property, binding.CreateExpression(this, property, template));
+            var expression = binding.CreateExpression(this, property, template);
+            expression.IsTemplateBinding = templateBinding;
+            return AdmitBinding(property, expression);
         }
         catch
         {

@@ -1,0 +1,27 @@
+
+  In process file artifacts produced:
+    - /tmp/template-origin-v761/results/coverage.cobertura.xml
+    - /tmp/template-origin-v761/results/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-binding-v687/validation/TemplateBindingOriginV720/Focused/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 1s 550ms
+
+  Code Coverage Summary:
+    Total - Line: 9.7%
+    Total - Block: N/A
+    System.Xaml - Line: 0.0%
+    System.Xaml - Block: N/A
+    RPF.Xaml.Compiler - Line: 31.7%
+    RPF.Xaml.Compiler - Block: N/A
+    RPF.WindowsBase - Line: 26.8%
+    RPF.WindowsBase - Block: N/A
+    RPF.Core - Line: 66.1%
+    RPF.Core - Block: N/A
+    PresentationFramework - Line: 9.5%
+    PresentationFramework - Block: N/A
+    PresentationCore - Line: 3.3%
+    PresentationCore - Block: N/A

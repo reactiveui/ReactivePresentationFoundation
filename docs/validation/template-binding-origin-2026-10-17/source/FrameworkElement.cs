@@ -1,0 +1,1290 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Provides framework element behavior.</summary>
+public partial class FrameworkElement : UIElement
+{
+    /// <summary>Identifies the explanatory content property.</summary>
+    public static readonly DependencyProperty ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
+
+    /// <summary>Stores the data context property.</summary>
+    public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(
+        nameof(DataContext),
+        typeof(object),
+        typeof(FrameworkElement),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+
+    /// <summary>Identifies the style property.</summary>
+    public static readonly DependencyProperty StyleProperty = DependencyProperty.Register(nameof(Style), typeof(Style), typeof(FrameworkElement));
+
+    /// <summary>Identifies the margin property.</summary>
+    public static readonly DependencyProperty MarginProperty = DependencyProperty.Register(nameof(Margin), typeof(Thickness), typeof(FrameworkElement));
+
+    /// <summary>Identifies the width property.</summary>
+    public static readonly DependencyProperty WidthProperty = DependencyProperty.Register(nameof(Width), typeof(double), typeof(FrameworkElement), new(double.NaN), IsExplicitDimension);
+
+    /// <summary>Identifies the height property.</summary>
+    public static readonly DependencyProperty HeightProperty = DependencyProperty.Register(nameof(Height), typeof(double), typeof(FrameworkElement), new(double.NaN), IsExplicitDimension);
+
+    /// <summary>Identifies the horizontal alignment property.</summary>
+    public static readonly DependencyProperty HorizontalAlignmentProperty = DependencyProperty.Register(
+        nameof(HorizontalAlignment),
+        typeof(HorizontalAlignment),
+        typeof(FrameworkElement),
+        new(HorizontalAlignment.Stretch));
+
+    /// <summary>Identifies the vertical alignment property.</summary>
+    public static readonly DependencyProperty VerticalAlignmentProperty = DependencyProperty.Register(
+        nameof(VerticalAlignment),
+        typeof(VerticalAlignment),
+        typeof(FrameworkElement),
+        new(VerticalAlignment.Stretch));
+
+    /// <summary>Stores the bindings.</summary>
+    private readonly Dictionary<object, Data.BindingExpression?> _bindings = [];
+
+    /// <summary>Stores dynamic resource expressions.</summary>
+    private readonly Dictionary<DependencyProperty, object> _resourceReferences = [];
+
+    /// <summary>Stores live resources supplied by the parent template.</summary>
+    private readonly Dictionary<DependencyProperty, object> _templateResourceReferences = [];
+
+    /// <summary>Stores properties assigned by the current style.</summary>
+    private readonly HashSet<DependencyProperty> _styledProperties = [];
+
+    /// <summary>Stores properties assigned by active style triggers.</summary>
+    private readonly HashSet<DependencyProperty> _triggeredProperties = [];
+
+    /// <summary>Reuses the ordinary setter collection during resource refresh.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _styleSetterValues = [];
+
+    /// <summary>Reuses the active trigger collection during resource refresh.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _styleTriggerValues = [];
+
+    /// <summary>Reuses the style inheritance validation path.</summary>
+    private readonly HashSet<Style> _styleTraversal = [with(comparer: ReferenceEqualityComparer.Instance)];
+
+    /// <summary>Stores explicit names in this element's scope.</summary>
+    private readonly Dictionary<string, object> _names = [with(comparer: StringComparer.Ordinal)];
+
+    /// <summary>Prevents recursive resource refresh.</summary>
+    private bool _refreshingResources;
+
+    /// <summary>Tracks the first resource resolution before change subscriptions take over.</summary>
+    private bool _resourcesResolved;
+
+    /// <summary>Interrupts live expression traversal when a callback changes its entries.</summary>
+    private bool _resourceExpressionsChanged;
+
+    /// <summary>Stores the resource generation resolved on this UI thread.</summary>
+    private long _resourceVersion;
+
+    /// <summary>Tracks weak resource subscriptions.</summary>
+    private bool _resourceSubscription;
+
+    /// <summary>Stores the currently observed style.</summary>
+    private Style? _observedStyle;
+
+    /// <summary>Stores the composed trigger evaluator.</summary>
+    private StyleTriggerEvaluator? _triggerEvaluator;
+
+    /// <summary>Tracks condition changes while style values are being applied.</summary>
+    private bool _triggerRefreshPending;
+
+    /// <summary>Prevents nested condition settling loops.</summary>
+    private bool _settlingTriggers;
+
+    /// <summary>Stores subscribers to actual effective data context changes.</summary>
+    private DependencyPropertyChangedEventHandler? _dataContextChanged;
+
+    /// <summary>Occurs when the effective data context changes.</summary>
+    [SuppressMessage("Design", "RCS1159", Justification = "WPF requires DependencyPropertyChangedEventHandler with struct event arguments.")]
+    [SuppressMessage("Design", "SST2304", Justification = "WPF requires DependencyPropertyChangedEventHandler with struct event arguments.")]
+#nullable disable annotations
+    public event DependencyPropertyChangedEventHandler DataContextChanged
+#nullable restore annotations
+    {
+        add
+        {
+            VerifyAccess();
+            if (value is null)
+            {
+                return;
+            }
+
+            InitializeInheritedObservationStorage(DataContextProperty);
+            _dataContextChanged += value;
+        }
+
+        remove
+        {
+            VerifyAccess();
+            _dataContextChanged -= value;
+        }
+    }
+
+    /// <summary>Gets or sets explanatory content shown when the pointer rests over this element.</summary>
+    public object? ToolTip { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
+
+    /// <summary>Gets or sets the name.</summary>
+    public string Name { get => (string)GetValue(NameProperty)!; set => SetValue(NameProperty, value); }
+
+    /// <summary>Gets or sets the margin.</summary>
+    public Thickness Margin { get => (Thickness)GetValue(MarginProperty)!; set => SetValue(MarginProperty, value); }
+
+    /// <summary>Gets or sets the width.</summary>
+    public double Width { get => (double)GetValue(WidthProperty)!; set => SetValue(WidthProperty, value); }
+
+    /// <summary>Gets or sets the height.</summary>
+    public double Height { get => (double)GetValue(HeightProperty)!; set => SetValue(HeightProperty, value); }
+
+    /// <summary>Gets the actual width.</summary>
+    public double ActualWidth => RenderSize.Width;
+
+    /// <summary>Gets the actual height.</summary>
+    public double ActualHeight => RenderSize.Height;
+
+    /// <summary>Gets or sets the horizontal alignment.</summary>
+    public HorizontalAlignment HorizontalAlignment { get => (HorizontalAlignment)GetValue(HorizontalAlignmentProperty)!; set => SetValue(HorizontalAlignmentProperty, value); }
+
+    /// <summary>Gets or sets the vertical alignment.</summary>
+    public VerticalAlignment VerticalAlignment { get => (VerticalAlignment)GetValue(VerticalAlignmentProperty)!; set => SetValue(VerticalAlignmentProperty, value); }
+
+    /// <summary>Gets resources in this element's lookup scope.</summary>
+    [Markup.Ambient]
+    public ResourceDictionary Resources { get; } = [];
+
+    /// <summary>Gets or sets the explicit style.</summary>
+    public Style? Style
+    {
+        get => HasLocalValue(StyleProperty) ? GetValue(StyleProperty) as Style : TryFindResource(GetType()) as Style;
+        set => SetValue(StyleProperty, value);
+    }
+
+    /// <summary>Gets or sets the data context.</summary>
+    public object? DataContext
+    {
+        get => GetValue(DataContextProperty);
+        set
+        {
+            var previous = GetValue(DataContextProperty);
+            SetValue(DataContextProperty, value);
+            if (!Equals(previous, value))
+            {
+                return;
+            }
+
+            RefreshDataContextDependents();
+        }
+    }
+
+    /// <summary>Gets the element whose control template created this element, or null when no template owner exists.</summary>
+#nullable disable annotations
+    public DependencyObject TemplatedParent
+#nullable restore annotations
+    {
+        get => RawTemplatedParent;
+    }
+
+    /// <summary>Gets or sets the actual control origin used by template ownership services.</summary>
+    internal Control? RawTemplatedParent { get; set; }
+
+    /// <summary>Registers a name in this element's scope.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="scopedElement">The named object.</param>
+#nullable disable annotations
+    public void RegisterName(string name, object scopedElement)
+#nullable restore annotations
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(scopedElement);
+        VerifyAccess();
+        if (FindAttachedNameScope() is { } scope)
+        {
+            scope.RegisterName(name, scopedElement);
+            if (scope is not NameScope)
+            {
+                NotifyNamesChanged();
+            }
+
+            return;
+        }
+
+        _names.Add(name, scopedElement);
+        NotifyNamesChanged();
+    }
+
+    /// <summary>Finds a registered name or a named descendant.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The named object or null.</returns>
+#nullable disable annotations
+    public object FindName(string name)
+#nullable restore annotations
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        VerifyAccess();
+        if (FindAttachedNameScope() is { } scope)
+        {
+            return scope.FindName(name);
+        }
+
+        if (_names.TryGetValue(name, out var named))
+        {
+            return named;
+        }
+
+        if (string.Equals(Name, name, StringComparison.Ordinal))
+        {
+            return this;
+        }
+
+        foreach (var child in VisualChildren)
+        {
+            if (child is FrameworkElement element && NameScope.GetNameScope(element) is null && element.FindName(name) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Looks up a resource in this element, its ancestors, and the application.</summary>
+    /// <param name="resourceKey">The resource key.</param>
+    /// <returns>The resolved resource or null.</returns>
+#nullable disable annotations
+    public object TryFindResource(object resourceKey) => TryFindResource(resourceKey, out _);
+#nullable restore annotations
+
+    /// <summary>Looks up a required resource.</summary>
+    /// <param name="resourceKey">The resource key.</param>
+    /// <returns>The resolved resource.</returns>
+#nullable disable annotations
+    public object FindResource(object resourceKey)
+    {
+        var value = TryFindResource(resourceKey, out _, out var found);
+        return found ? value : throw new ResourceReferenceKeyNotFoundException($"Resource '{resourceKey}' was not found.", resourceKey);
+    }
+#nullable restore annotations
+
+    /// <summary>Assigns a live resource expression to a dependency property.</summary>
+    /// <param name="dependencyProperty">The dependency property.</param>
+    /// <param name="resourceKey">The resource key.</param>
+    public void SetResourceReference(DependencyProperty dependencyProperty, object resourceKey)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        VerifyAccess();
+        _resourceReferences[dependencyProperty] = resourceKey;
+        _resourceExpressionsChanged = true;
+        _resourcesResolved = false;
+        RefreshResources();
+    }
+
+    /// <summary>Assigns a live resource at parent template precedence.</summary>
+    /// <param name="dependencyProperty">The dependency property.</param>
+    /// <param name="resourceKey">The resource key.</param>
+    public void SetTemplateResourceReference(DependencyProperty dependencyProperty, object resourceKey)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        VerifyAccess();
+        _templateResourceReferences[dependencyProperty] = resourceKey;
+        _resourceExpressionsChanged = true;
+        _resourcesResolved = false;
+        RefreshResources();
+    }
+
+    /// <summary>Assigns a binding to a named CLR property.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetBinding(string property, Data.Binding binding) => SetNamedBinding(property, binding, false);
+
+    /// <summary>Attaches a supported binding definition to a dependency property.</summary>
+    /// <param name="dp">The target dependency property.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The installed expression through its common binding contract.</returns>
+    public Data.BindingExpressionBase SetBinding(DependencyProperty dp, Data.BindingBase binding)
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        ArgumentNullException.ThrowIfNull(binding);
+        VerifyAccess();
+        if (binding is not Data.Binding single)
+        {
+            throw new NotSupportedException("Only single-source Binding definitions are supported.");
+        }
+
+        return SetDependencyBinding(dp, single, false);
+    }
+
+    /// <summary>Attaches a single-source binding using a source property path.</summary>
+    /// <param name="dp">The target dependency property.</param>
+    /// <param name="path">The source property path.</param>
+    /// <returns>The installed single-source expression.</returns>
+    public Data.BindingExpression SetBinding(DependencyProperty dp, string path) => SetDependencyBinding(dp, new(path), false);
+
+    /// <summary>Assigns a named binding in the parent template attribute layer.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(string property, Data.Binding binding) => SetNamedBinding(property, binding, true);
+
+    /// <summary>Assigns a dependency property binding in the parent template attribute layer.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding) => SetDependencyBinding(property, binding, true);
+
+    /// <summary>Attaches a compiler-lowered template expression while preserving its markup origin. This is an RPF compiler helper.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The lowered binding definition.</param>
+    /// <param name="templateBinding">Whether the original markup was a TemplateBinding extension.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(string property, Data.Binding binding, bool templateBinding) => SetNamedBinding(property, binding, true, templateBinding);
+
+    /// <summary>Attaches a compiler-lowered template expression while preserving its markup origin. This is an RPF compiler helper.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="binding">The lowered binding definition.</param>
+    /// <param name="templateBinding">Whether the original markup was a TemplateBinding extension.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding, bool templateBinding) => SetDependencyBinding(property, binding, true, templateBinding);
+
+    /// <summary>Performs the update layout operation.</summary>
+    public virtual void UpdateLayout()
+    {
+        if (VisualParent is FrameworkElement parent)
+        {
+            parent.UpdateLayout();
+        }
+        else
+        {
+            var width = Width;
+            var height = Height;
+            var size = new Size(double.IsNaN(width) ? ActualWidth : width, double.IsNaN(height) ? ActualHeight : height);
+            Measure(size);
+            Arrange(new(0, 0, size.Width, size.Height));
+        }
+    }
+
+    /// <summary>Gets the binding for a dependency property.</summary>
+    /// <param name="dp">The property.</param>
+    /// <returns>The expression or null.</returns>
+    public Data.BindingExpression? GetBindingExpression(DependencyProperty dp)
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        var expression = _bindings.GetValueOrDefault(dp);
+        return expression is { IsTemplateBinding: false } ? expression : null;
+    }
+
+    /// <summary>Removes a binding from a dependency property.</summary>
+    /// <param name="property">The property.</param>
+    public void ClearBinding(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        if (!_bindings.TryGetValue(property, out var expression))
+        {
+            return;
+        }
+
+        _bindings[property] = null;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RetireBinding(expression, ref failure);
+        if (IsBindingReserved(property))
+        {
+            _ = _bindings.Remove(property);
+            try
+            {
+                if (expression?.IsTemplate == true)
+                {
+                    ClearTemplateValue(property);
+                }
+                else
+                {
+                    ClearValue(property);
+                }
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Refreshes measurement resources before cached or collapsed layout.</summary>
+    internal override void OnMeasureStarting()
+    {
+        if (_resourcesResolved && _resourceVersion == ResourceDictionary.GetVersion())
+        {
+            return;
+        }
+
+        RefreshResources();
+    }
+
+    /// <summary>Performs the refresh bindings operation.</summary>
+    internal void RefreshBindings()
+    {
+        if (_bindings.Count == 0)
+        {
+            return;
+        }
+
+        // Refresh invokes application callbacks that can replace or add dictionary entries.
+        BindingSnapshot local = default;
+        Span<Data.BindingExpression?> snapshot = _bindings.Count <= BindingSnapshotCapacity ? local : new Data.BindingExpression?[_bindings.Count];
+        var count = 0;
+        foreach (var binding in _bindings.Values)
+        {
+            if (binding is null)
+            {
+                continue;
+            }
+
+            snapshot[count] = binding;
+            count++;
+        }
+
+        foreach (var binding in snapshot[..count])
+        {
+            binding?.Refresh();
+        }
+    }
+
+    /// <summary>Reads a condition without recursively refreshing styles.</summary>
+    /// <param name="property">The condition property.</param>
+    /// <returns>The current effective value.</returns>
+    internal object? ReadEffectiveValue(DependencyProperty property) => base.GetValueCore(property);
+
+    /// <summary>Applies a trigger value on a named template child.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The active value.</param>
+    internal void ApplyParentTemplateTriggerValue(DependencyProperty property, object? value) => SetParentTemplateTriggerValue(property, value);
+
+    /// <summary>Removes a trigger value from a named template child.</summary>
+    /// <param name="property">The target property.</param>
+    internal void RemoveParentTemplateTriggerValue(DependencyProperty property) => ClearParentTemplateTriggerValue(property);
+
+    /// <summary>Applies a trigger value on the templated control.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The active value.</param>
+    internal void ApplyTemplateTriggerValue(DependencyProperty property, object? value) => SetTemplateTriggerValue(property, value);
+
+    /// <summary>Removes a trigger value from the templated control.</summary>
+    /// <param name="property">The target property.</param>
+    internal void RemoveTemplateTriggerValue(DependencyProperty property) => ClearTemplateTriggerValue(property);
+
+    /// <summary>Gets the binding for a property name.</summary>
+    /// <param name="property">The property name.</param>
+    /// <returns>The expression or null.</returns>
+    internal Data.BindingExpression? GetBindingExpression(string property) => _bindings.GetValueOrDefault(ResolveBindingProperty(property));
+
+    /// <summary>Removes a binding from a property name.</summary>
+    /// <param name="property">The property name.</param>
+    internal void ClearBinding(string property) => RemoveBinding(ResolveBindingProperty(property));
+
+    /// <summary>Reads the effective value after resolving implicit styles.</summary>
+    /// <param name="dp">The dependency property.</param>
+    /// <returns>The effective value.</returns>
+#nullable disable annotations
+    protected override object GetValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        EnsureResourceSubscription();
+        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
+        {
+            RefreshResources(false);
+        }
+
+        return base.GetValueCore(dp);
+    }
+
+    /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>
+    /// <param name="dp">The dependency property.</param>
+    /// <param name="value">The local value.</param>
+#nullable disable annotations
+    protected override void SetValueCore(DependencyProperty dp, object value)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        if (dp.ReadOnly)
+        {
+            throw new InvalidOperationException("The dependency property is read-only.");
+        }
+
+        VerifyAccess();
+        if (TryAcceptBindingExpression(dp, value))
+        {
+            return;
+        }
+
+        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException("The value does not match the property type.", nameof(value));
+        }
+
+        if (ReferenceEquals(dp, StyleProperty) && value is Style style)
+        {
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
+        }
+
+        if (_resourceReferences.Remove(dp))
+        {
+            _resourceExpressionsChanged = true;
+            _resourcesResolved = false;
+        }
+
+        if (TrySetBoundValue(dp, value))
+        {
+            return;
+        }
+
+        if (ReferenceEquals(dp, StyleProperty))
+        {
+            SetLocalStyle(value);
+            return;
+        }
+
+        base.SetValueCore(dp, value);
+    }
+
+    /// <summary>Performs the clear value operation.</summary>
+    /// <param name = "dp">The property identity.</param>
+#nullable disable annotations
+    protected override void ClearValueCore(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        if (dp.ReadOnly)
+        {
+            throw new InvalidOperationException("The dependency property is read-only.");
+        }
+
+        VerifyAccess();
+        if (_resourceReferences.Remove(dp))
+        {
+            _resourceExpressionsChanged = true;
+            _resourcesResolved = false;
+        }
+
+        if (!_bindings.TryGetValue(dp, out var binding) || binding?.IsTemplate != true)
+        {
+            RemoveBinding(dp);
+        }
+
+        var previous = GetValue(dp);
+        var wasLocal = HasLocalValue(dp);
+        base.ClearValueCore(dp);
+        RefreshResources();
+        if (!wasLocal || !ReferenceEquals(dp, DataContextProperty) || !Equals(previous, GetValue(dp)))
+        {
+            return;
+        }
+
+        RefreshDataContextDependents();
+    }
+
+    /// <summary>Performs the arrange operation.</summary>
+    /// <param name = "finalRect">The finalRect value.</param>
+    protected override void ArrangeLayoutCore(Rect finalRect)
+    {
+        if (HasSizeConstraints())
+        {
+            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
+            return;
+        }
+
+        var margin = Margin;
+        var width = Math.Max(0, finalRect.Width - margin.Left - margin.Right);
+        var height = Math.Max(0, finalRect.Height - margin.Top - margin.Bottom);
+        var desiredWidth = _unclippedDesiredSize.Width;
+        var desiredHeight = _unclippedDesiredSize.Height;
+        if (desiredWidth > width || desiredHeight > height)
+        {
+            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(finalRect));
+            return;
+        }
+
+        _constraintLayoutClip = null;
+        var horizontalAlignment = HorizontalAlignment;
+        var verticalAlignment = VerticalAlignment;
+        const double CenterAlignmentDivisor = 2;
+        var w = horizontalAlignment == HorizontalAlignment.Stretch ? width : desiredWidth;
+        var h = verticalAlignment == VerticalAlignment.Stretch ? height : desiredHeight;
+        var horizontalOffset = horizontalAlignment switch
+        {
+            HorizontalAlignment.Center => (width - w) / CenterAlignmentDivisor,
+            HorizontalAlignment.Right => width - w,
+            _ => 0,
+        };
+        var verticalOffset = verticalAlignment switch
+        {
+            VerticalAlignment.Center => (height - h) / CenterAlignmentDivisor,
+            VerticalAlignment.Bottom => height - h,
+            _ => 0,
+        };
+        var x = finalRect.X + margin.Left + horizontalOffset;
+        var y = finalRect.Y + margin.Top + verticalOffset;
+        base.ArrangeLayoutCore(new(x, y, w, h));
+    }
+
+    /// <summary>Measures content and includes explicit dimensions and margins.</summary>
+    /// <param name="availableSize">The available layout space.</param>
+    /// <returns>The desired layout size.</returns>
+    protected override Size MeasureLayoutCore(Size availableSize)
+    {
+        if (HasSizeConstraints())
+        {
+            return MeasureConstrainedLayout(availableSize);
+        }
+
+        var margin = Margin;
+        var available = new Size(Math.Max(0, availableSize.Width - margin.Left - margin.Right), Math.Max(0, availableSize.Height - margin.Top - margin.Bottom));
+        var desired = base.MeasureLayoutCore(available);
+        _unclippedDesiredSize = desired;
+        return new(
+            Math.Max(0, Math.Min(availableSize.Width, desired.Width + margin.Left + margin.Right)),
+            Math.Max(0, Math.Min(availableSize.Height, desired.Height + margin.Top + margin.Bottom)));
+    }
+
+    /// <inheritdoc/>
+    protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
+    {
+        var state = base.BeginPropertyChange(args);
+        if (IsSizeConstraintProperty(args.Property))
+        {
+            _sizeConstraintChangeDepth++;
+            _sizeConstraintGeneration++;
+            _sizeConstraintsInitialized = false;
+            _dimensionBoundsInitialized = false;
+        }
+
+        return state;
+    }
+
+    /// <inheritdoc/>
+    protected override void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state)
+    {
+        try
+        {
+            base.EndPropertyChange(args, state);
+        }
+        finally
+        {
+            if (IsSizeConstraintProperty(args.Property))
+            {
+                _sizeConstraintChangeDepth--;
+                _sizeConstraintsInitialized = false;
+                _dimensionBoundsInitialized = false;
+            }
+        }
+    }
+
+    /// <summary>Performs the on property changed operation.</summary>
+    /// <param name = "e">The args value.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (ReferenceEquals(e.Property, NameScope.NameScopeProperty))
+        {
+            UpdateAttachedNameScopeSubscription();
+        }
+
+        InvalidatePropertyLayout(e.Property);
+
+        if (e.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+        {
+            TrackInheritedProperty(e.Property);
+            if (!ReferenceEquals(e.Property, DataContextProperty))
+            {
+                RefreshContextChildren(e.Property);
+            }
+        }
+
+        if (!ReferenceEquals(e.Property, StyleProperty))
+        {
+            return;
+        }
+
+        RefreshResources();
+    }
+
+    /// <summary>Publishes actual data context changes even when an earlier property callback failed.</summary>
+    /// <param name="args">The committed old and new effective values.</param>
+    protected override void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnEffectiveValueCommitted(args);
+        if (!ReferenceEquals(args.Property, DataContextProperty))
+        {
+            return;
+        }
+
+        NotifyDataContextChanged(args);
+    }
+
+    /// <summary>Performs the on visual parent changed operation.</summary>
+    protected override void OnVisualParentChanged()
+    {
+        VerifyAccess();
+        if (TryClaimJointParentNotification(out var current))
+        {
+            if (current)
+            {
+                PublishJointVisualParentChange();
+            }
+
+            return;
+        }
+
+        _ = AdvanceContextVersion();
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            RefreshParentContext();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            RefreshLoadedState();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+        NameScopeParentChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Performs the add child visual operation.</summary>
+    /// <param name = "child">The child value.</param>
+    protected void AddChildVisual(Visual child) => AttachVisual(child);
+
+    /// <summary>Performs the remove child visual operation.</summary>
+    /// <param name = "child">The child value.</param>
+    protected void RemoveChildVisual(Visual child) => DetachVisual(child);
+
+    /// <summary>Checks explicit measure effects or legacy metadata without layout flags.</summary>
+    /// <param name="metadata">The property metadata.</param>
+    /// <returns>Whether changing the property requires measurement.</returns>
+    private static bool NeedsMeasure(FrameworkPropertyMetadata? metadata) => metadata?.AffectsMeasure != false ||
+        metadata is { HasExplicitLayoutFlags: false, AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
+
+    /// <summary>Refreshes the original parent-dependent property notifications before mandatory lifetime reconciliation.</summary>
+    private void RefreshParentContext()
+    {
+        base.OnVisualParentChanged();
+        RefreshContextInheritance();
+    }
+
+    /// <summary>Updates layout validity for a changed property.</summary>
+    /// <param name="property">The changed dependency property.</param>
+    private void InvalidatePropertyLayout(DependencyProperty property)
+    {
+        var metadata = property.GetMetadata(GetType()) as FrameworkPropertyMetadata;
+        InvalidateParentLayout(metadata);
+
+        if (!ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) && NeedsMeasure(metadata))
+        {
+            InvalidateMeasure();
+        }
+        else if (metadata?.AffectsArrange == true)
+        {
+            InvalidateArrange();
+        }
+
+        if (metadata?.AffectsRender != true)
+        {
+            return;
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Invalidates the parent for explicit property metadata effects.</summary>
+    /// <param name="metadata">The changed property's metadata.</param>
+    private void InvalidateParentLayout(FrameworkPropertyMetadata? metadata)
+    {
+        if (metadata?.AffectsParentMeasure == true)
+        {
+            (VisualParent as UIElement)?.InvalidateMeasure();
+        }
+
+        if (metadata?.AffectsParentArrange != true)
+        {
+            return;
+        }
+
+        (VisualParent as UIElement)?.InvalidateArrange();
+    }
+
+    /// <summary>Resolves an ancestor property through panels while preserving value precedence.</summary>
+    /// <param name="property">The inheritable property.</param>
+    private void RefreshInheritedProperty(DependencyProperty property)
+    {
+        if (property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
+        {
+            return;
+        }
+
+        var context = BeginInheritedValueUpdate(property);
+        if (GetInheritanceParent() is { } parent)
+        {
+            var value = parent.GetValue(property);
+            if (IsInheritedValueSourceCurrent(property, context) && ReferenceEquals(GetInheritanceParent(), parent))
+            {
+                SetInheritedValue(property, value, context);
+            }
+        }
+        else
+        {
+            ClearInheritedValue(property, context);
+        }
+    }
+
+    /// <summary>Restores a previous style when new trigger evaluation fails.</summary>
+    /// <param name="value">The new local style.</param>
+    private void SetLocalStyle(object? value)
+    {
+        var previous = base.GetValueCore(StyleProperty);
+        var wasLocal = HasLocalValue(StyleProperty);
+        try
+        {
+            base.SetValueCore(StyleProperty, value);
+            RefreshResources();
+        }
+        catch
+        {
+            RestoreStyle(previous, wasLocal);
+            throw;
+        }
+    }
+
+    /// <summary>Detaches rejected conditions before publishing the restored style.</summary>
+    /// <param name="previous">The previous effective style.</param>
+    /// <param name="wasLocal">Whether the previous style was explicitly assigned.</param>
+    private void RestoreStyle(object? previous, bool wasLocal)
+    {
+        _refreshingResources = true;
+        _triggerRefreshPending = false;
+        try
+        {
+            ObserveStyle(null);
+            base.SetValueCore(StyleProperty, previous);
+        }
+        finally
+        {
+            _refreshingResources = false;
+        }
+
+        RefreshResources();
+        if (wasLocal)
+        {
+            return;
+        }
+
+        base.ClearValueCore(StyleProperty);
+    }
+
+    /// <summary>Performs the notify data context changed operation.</summary>
+    /// <param name="args">The committed old and new effective values.</param>
+    private void NotifyDataContextChanged(DependencyPropertyChangedEventArgs args)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            _dataContextChanged?.Invoke(this, args);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        RefreshDataContextDependents(ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Refreshes source-dependent state even when an equal value only changes its origin.</summary>
+    private void RefreshDataContextDependents()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RefreshDataContextDependents(ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Completes independent context phases while preserving the first callback failure.</summary>
+    /// <param name="failure">The first callback failure.</param>
+    private void RefreshDataContextDependents(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        RefreshContextTriggersPreservingFailure(ref failure);
+        try
+        {
+            RefreshContextChildren(DataContextProperty);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Runs the independent trigger phase even when an earlier context notification failed.</summary>
+    /// <param name="failure">The first original phase failure.</param>
+    private void RefreshContextTriggersPreservingFailure(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            RequestTriggerRefresh();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Finds a resource and the winning dictionary's consumer cache permission.</summary>
+    /// <param name="resourceKey">The requested resource key.</param>
+    /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
+    /// <returns>The requested value or null.</returns>
+    private object? TryFindResource(object resourceKey, out bool canCache) => TryFindResource(resourceKey, out canCache, out _);
+
+    /// <summary>Finds a resource while distinguishing a stored null from a missing key.</summary>
+    /// <param name="resourceKey">The requested resource key.</param>
+    /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
+    /// <param name="found">Whether a dictionary contains the key.</param>
+    /// <returns>The requested value or null.</returns>
+    private object? TryFindResource(object resourceKey, out bool canCache, out bool found)
+    {
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        VerifyAccess();
+        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
+        {
+            if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value, out canCache))
+            {
+                found = true;
+                return value;
+            }
+        }
+
+        canCache = true;
+        object? applicationValue = null;
+        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
+        return found ? applicationValue : null;
+    }
+
+    /// <summary>Updates style defaults and live resource values.</summary>
+    /// <param name="refreshChildren">Whether a scope mutation requires descendant resolution.</param>
+    private void RefreshResources(bool refreshChildren = true)
+    {
+        EnsureResourceSubscription();
+        if (_refreshingResources)
+        {
+            return;
+        }
+
+        _refreshingResources = true;
+        var version = ResourceDictionary.GetVersion();
+        _resourcesResolved = false;
+        _resourceExpressionsChanged = false;
+        try
+        {
+            var canCache = true;
+            var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType(), out canCache) as Style;
+            if (HasLocalValue(StyleProperty))
+            {
+                style = base.GetValueCore(StyleProperty) as Style;
+                canCache = true;
+            }
+
+            var styleIsLocal = HasLocalValue(StyleProperty);
+            _styleSetterValues.Clear();
+            _styleTriggerValues.Clear();
+            _styleTraversal.Clear();
+            Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
+            style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
+            ObserveStyle(style);
+            _triggerEvaluator?.CollectValues(_styleTriggerValues);
+            SetStyleValue(StyleProperty, style);
+            ApplyStyleValues(_styleSetterValues, _styledProperties, false);
+            ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
+            var completed = RefreshResourceReferences(ref canCache);
+            _resourcesResolved = completed && canCache;
+            _resourceVersion = version;
+
+            if (refreshChildren)
+            {
+                RefreshContextResources();
+            }
+
+            EnsureResourceStyleSelectionCurrent(style, styleIsLocal);
+        }
+        finally
+        {
+            _refreshingResources = false;
+        }
+
+        RefreshPendingTriggers();
+    }
+
+    /// <summary>Settles a later callback's authoritative local style replacement or removal.</summary>
+    /// <param name="style">The style selected before resource callbacks.</param>
+    /// <param name="styleIsLocal">Whether the selected style was a local assignment.</param>
+    private void EnsureResourceStyleSelectionCurrent(Style? style, bool styleIsLocal)
+    {
+        var currentStyleIsLocal = HasLocalValue(StyleProperty);
+        if (styleIsLocal == currentStyleIsLocal && (!currentStyleIsLocal || ReferenceEquals(style, base.GetValueCore(StyleProperty))))
+        {
+            return;
+        }
+
+        _resourcesResolved = false;
+        _triggerRefreshPending = true;
+    }
+
+    /// <summary>Refreshes current owned child resources while preserving independent first-error progress.</summary>
+    private void RefreshContextResources()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        var children = SnapshotContextChildren(ref failure);
+        for (var index = 0; index < children.Count; index++)
+        {
+            var entry = children.GetEntry(index);
+            if (IsContextChildCurrent(entry))
+            {
+                try
+                {
+                    if (entry.Element is FrameworkElement element)
+                    {
+                        element.RefreshResources();
+                    }
+                    else if (entry.Element is FrameworkContentElement content)
+                    {
+                        content.RefreshContentResources();
+                    }
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Replaces subscriptions when the selected style changes.</summary>
+    /// <param name="style">The selected style.</param>
+    private void ObserveStyle(Style? style)
+    {
+        if (ReferenceEquals(style, _observedStyle) && _resourceVersion == ResourceDictionary.GetVersion())
+        {
+            return;
+        }
+
+        _triggerEvaluator?.Detach();
+        _triggerEvaluator = null;
+        _observedStyle = style;
+        if (style is null)
+        {
+            return;
+        }
+
+        _triggerEvaluator = new(this, style, RequestTriggerRefresh);
+    }
+
+    /// <summary>Updates one style precedence layer and restores inactive values.</summary>
+    /// <param name="values">The selected values.</param>
+    /// <param name="applied">The previous property identities.</param>
+    /// <param name="triggers">Whether the layer contains trigger values.</param>
+    private void ApplyStyleValues(Dictionary<DependencyProperty, object?> values, HashSet<DependencyProperty> applied, bool triggers)
+    {
+        foreach (var property in applied)
+        {
+            if (values.ContainsKey(property))
+            {
+                continue;
+            }
+
+            if (triggers)
+            {
+                ClearStyleTriggerValue(property);
+            }
+            else
+            {
+                ClearStyleValue(property);
+            }
+        }
+
+        applied.Clear();
+        foreach (var item in values)
+        {
+            if (triggers)
+            {
+                SetStyleTriggerValue(item.Key, item.Value);
+            }
+            else
+            {
+                SetStyleValue(item.Key, item.Value);
+            }
+
+            _ = applied.Add(item.Key);
+        }
+    }
+
+    /// <summary>Requests an immediate update when an observed condition changes.</summary>
+    private void RequestTriggerRefresh()
+    {
+        if (_refreshingResources)
+        {
+            _triggerRefreshPending = true;
+            return;
+        }
+
+        RefreshResources();
+    }
+
+    /// <summary>Detects trigger feedback loops while settling dependent conditions.</summary>
+    private void RefreshPendingTriggers()
+    {
+        if (_settlingTriggers)
+        {
+            return;
+        }
+
+        const int MaximumTriggerPasses = 32;
+        _settlingTriggers = true;
+        try
+        {
+            for (var pass = 0; _triggerRefreshPending; pass++)
+            {
+                if (pass == MaximumTriggerPasses)
+                {
+                    _triggerRefreshPending = false;
+                    throw new InvalidOperationException("Style trigger conditions contain an unstable feedback cycle.");
+                }
+
+                _triggerRefreshPending = false;
+                RefreshResources();
+            }
+        }
+        finally
+        {
+            _settlingTriggers = false;
+        }
+    }
+
+    /// <summary>Updates local dynamic resource expressions.</summary>
+    /// <param name="canCache">The aggregated permission to retain resolved resources.</param>
+    /// <returns>Whether the pass completed without expression changes during callbacks.</returns>
+    private bool RefreshResourceReferences(ref bool canCache)
+    {
+        if (_resourceExpressionsChanged || !RefreshTemplateResourceReferences(ref canCache))
+        {
+            return false;
+        }
+
+        foreach (var reference in _resourceReferences)
+        {
+            var resource = TryFindResource(reference.Value, out var resourceCanCache);
+            canCache &= resourceCanCache;
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
+
+            if (resource is null)
+            {
+                base.ClearValueCore(reference.Key);
+            }
+            else
+            {
+                base.SetValueCore(reference.Key, resource);
+            }
+
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Updates template resource expressions while guarding callback mutations.</summary>
+    /// <param name="canCache">The aggregated permission to retain resolved resources.</param>
+    /// <returns>Whether the template expression traversal completed without expression changes.</returns>
+    private bool RefreshTemplateResourceReferences(ref bool canCache)
+    {
+        foreach (var reference in _templateResourceReferences)
+        {
+            var resource = TryFindResource(reference.Value, out var resourceCanCache);
+            canCache &= resourceCanCache;
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
+
+            if (resource is null)
+            {
+                ClearTemplateValue(reference.Key);
+            }
+            else
+            {
+                SetTemplateValue(reference.Key, resource);
+            }
+
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Subscribes after construction without retaining the element.</summary>
+    private void EnsureResourceSubscription()
+    {
+        if (_resourceSubscription)
+        {
+            return;
+        }
+
+        _resourceSubscription = true;
+        InstallResourceSubscription();
+    }
+
+    /// <summary>Creates the weak resource callback once for this element.</summary>
+    private void InstallResourceSubscription()
+    {
+        var weak = new WeakReference<FrameworkElement>(this);
+        EventHandler? refresh = null;
+        refresh = (_, _) =>
+        {
+            if (!weak.TryGetTarget(out var element))
+            {
+                ResourceDictionary.Changed -= refresh;
+                return;
+            }
+
+            if (!element.CheckAccess())
+            {
+                return;
+            }
+
+            element.RefreshResources();
+        };
+        ResourceDictionary.Changed += refresh;
+    }
+}

@@ -119,6 +119,9 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <summary>Gets whether the expression supplies a template value.</summary>
     internal bool IsTemplate => _template;
 
+    /// <summary>Gets or sets whether the compiler lowered a TemplateBinding extension into this expression.</summary>
+    internal bool IsTemplateBinding { get; set; }
+
     /// <summary>Gets whether a target assignment keeps this source-writing expression.</summary>
     internal bool PreservesTargetAssignment => !IsDetached && WritesSource;
 

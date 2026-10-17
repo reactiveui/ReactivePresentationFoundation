@@ -565,7 +565,7 @@ internal sealed class AttributeEmitter
         _ = _statements.Append(
             CultureInfo.InvariantCulture,
             $"{variable}.SetTemplateBinding({BindingTarget(attribute.Name.LocalName)}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) ");
-        _ = _statements.AppendLine("{ RelativeSource = new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.TemplatedParent) });");
+        _ = _statements.AppendLine("{ RelativeSource = new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.TemplatedParent) }, templateBinding: true);");
     }
 
     /// <summary>Emits a literal assignment and rejects attempts to set read-only state.</summary>

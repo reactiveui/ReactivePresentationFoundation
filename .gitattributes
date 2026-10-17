@@ -123,3 +123,7 @@ docs/validation/vector3d-collection-conversion-2026-10-17/** -text -whitespace
 validation/ManipulationsPackageTransitionV651/** -text -whitespace
 validation/ManipulationsDeliveryScopeV550/** -text -whitespace
 docs/validation/manipulations-package-delivery-2026-10-17/** -text -whitespace
+
+# Preserve TemplateBinding origin validation sources and complete receipts.
+validation/TemplateBindingOriginV720/** -text -whitespace
+docs/validation/template-binding-origin-2026-10-17/** -text -whitespace
