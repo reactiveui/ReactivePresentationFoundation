@@ -1,0 +1,23 @@
+
+  In process file artifacts produced:
+    - /tmp/collections-v799/VectorCollectionParityV779-results/coverage.cobertura.xml
+    - /tmp/collections-v799/VectorCollectionParityV779-results/FocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-converters-v704/validation/VectorCollectionParityV779/FocusedTests/bin/Release/net10.0/FocusedTests.dll (net10.0|x64)
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 1s 513ms
+
+  Code Coverage Summary:
+    Total - Line: 2.7%
+    Total - Block: N/A
+    System.Xaml - Line: 0.1%
+    System.Xaml - Block: N/A
+    RPF.WindowsBase - Line: 8.5%
+    RPF.WindowsBase - Block: N/A
+    RPF.Core - Line: 0.0%
+    RPF.Core - Block: N/A
+    PresentationCore - Line: 2.0%
+    PresentationCore - Block: N/A
