@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><root><resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader><resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+<data name="Collection_NoNull" xml:space="preserve"><value>無法新增空值到集合中。</value></data>
+<data name="General_BadType" xml:space="preserve"><value>傳遞到 '{0}' 的物件不是有效的型別。</value></data>
+<data name="InvalidTextDecorationCollectionString" xml:space="preserve"><value>要求的 TextDecorationCollection 字串無效: '{0}'。</value></data>
+</root>
