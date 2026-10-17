@@ -1,0 +1,9 @@
+System.IO.InvalidDataException: V389: nested visibility without declaring type
+   at Driver.Require(Boolean value, String message) in /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageTransitionV651/SDK/Driver/Program.cs:line 79
+   at Driver.ExternallyVisibleName(MetadataReader md, TypeDefinitionHandle handle) in /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageTransitionV651/SDK/Driver/Program.cs:line 136
+   at Driver.<>c__DisplayClass35_0.<CheckProduct>b__0(TypeDefinitionHandle handle) in /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageTransitionV651/SDK/Driver/Program.cs:line 154
+   at System.Linq.Enumerable.IEnumerableSelectIterator`2.MoveNext()
+   at System.Linq.Enumerable.IEnumerableWhereIterator`1.ToArray()
+   at System.Linq.Enumerable.OrderedIterator`1.ToArray()
+   at Driver.CheckProduct(Byte[] bytes, String tfm) in /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageTransitionV651/SDK/Driver/Program.cs:line 154
+   at Driver.MainEntry(String[] args) in /workspace/ReactivePresentationFoundation/validation/ManipulationsPackageTransitionV651/SDK/Driver/Program.cs:line 52

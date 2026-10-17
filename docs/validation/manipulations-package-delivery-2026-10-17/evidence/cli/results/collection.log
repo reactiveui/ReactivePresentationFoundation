@@ -1,0 +1,19 @@
+
+  In process file artifacts produced:
+    - /dev/shm/manipulations-cli-v739/results/coverage.cobertura.xml
+    - /dev/shm/manipulations-cli-v739/results/Focused-linux-net11.0-report.html
+
+Test run summary: Passed! - /tmp/manipulations-cli-v685/bin/Focused/release/Focused.dll (net11.0|x64)
+  total: 50
+  failed: 0
+  succeeded: 50
+  skipped: 0
+  duration: 9s 025ms
+
+  Code Coverage Summary:
+    Total - Line: 77.6%
+    Total - Block: N/A
+    InspectPackages - Line: 91.0%
+    InspectPackages - Block: N/A
+    Release - Line: 62.0%
+    Release - Block: N/A

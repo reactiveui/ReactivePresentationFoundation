@@ -1,0 +1,284 @@
+sdk-version /dev/shm/manipulations-sdk-v736/direct-net8.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/direct-net8.0
+restore /dev/shm/manipulations-sdk-v736/direct-net8.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/direct-net8.0/Consumer.csproj (in 684 ms).
+build /dev/shm/manipulations-sdk-v736/direct-net8.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/direct-net8.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net8.0/bin/Release/net8.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/direct-net8.0/build.binlog
+
+Time Elapsed 00:00:02.40
+net8.0-run /dev/shm/manipulations-sdk-v736/direct-net8.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v8.0","Runtime":".NET 8.0.31","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net8.0/bin/Release/net8.0/System.Windows.Input.Manipulations.dll","Sha256":"49b6e09d5da748471fbbdd88a22471412f5859d5be63e2246745fb81999e7273","Mvid":"06253e70-83c5-4647-806b-f96920f95cdf","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/direct-net8.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net8.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/direct-net8.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v8.0","Runtime":".NET 8.0.31","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net8.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"49b6e09d5da748471fbbdd88a22471412f5859d5be63e2246745fb81999e7273","Mvid":"06253e70-83c5-4647-806b-f96920f95cdf","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+restore /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-version-net8.0/Consumer.csproj (in 5 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+build /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-version-net8.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net8.0/bin/Release/net8.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-version-net8.0/build.binlog
+
+Time Elapsed 00:00:02.37
+net8.0-run /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v8.0","Runtime":".NET 8.0.31","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net8.0/bin/Release/net8.0/System.Windows.Input.Manipulations.dll","Sha256":"49b6e09d5da748471fbbdd88a22471412f5859d5be63e2246745fb81999e7273","Mvid":"06253e70-83c5-4647-806b-f96920f95cdf","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net8.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-version-net8.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v8.0","Runtime":".NET 8.0.31","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net8.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"49b6e09d5da748471fbbdd88a22471412f5859d5be63e2246745fb81999e7273","Mvid":"06253e70-83c5-4647-806b-f96920f95cdf","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+restore /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0/Consumer.csproj (in 4 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+build /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0/bin/Release/net8.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0/build.binlog
+
+Time Elapsed 00:00:02.55
+net8.0-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v8.0","Runtime":".NET 8.0.31","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0/bin/Release/net8.0/System.Windows.Input.Manipulations.dll","Sha256":"49b6e09d5da748471fbbdd88a22471412f5859d5be63e2246745fb81999e7273","Mvid":"06253e70-83c5-4647-806b-f96920f95cdf","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v8.0","Runtime":".NET 8.0.31","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net8.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"49b6e09d5da748471fbbdd88a22471412f5859d5be63e2246745fb81999e7273","Mvid":"06253e70-83c5-4647-806b-f96920f95cdf","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/direct-net9.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/direct-net9.0
+restore /dev/shm/manipulations-sdk-v736/direct-net9.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/direct-net9.0/Consumer.csproj (in 572 ms).
+build /dev/shm/manipulations-sdk-v736/direct-net9.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/direct-net9.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net9.0/bin/Release/net9.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/direct-net9.0/build.binlog
+
+Time Elapsed 00:00:02.27
+net9.0-run /dev/shm/manipulations-sdk-v736/direct-net9.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v9.0","Runtime":".NET 9.0.20","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net9.0/bin/Release/net9.0/System.Windows.Input.Manipulations.dll","Sha256":"92077c739d828ad486018697f28d95ce1d3b53481f74723e4531dbecf34b2758","Mvid":"b6c0d308-a6ec-48c0-bde6-303e9f5db6a3","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/direct-net9.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net9.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/direct-net9.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v9.0","Runtime":".NET 9.0.20","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net9.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"92077c739d828ad486018697f28d95ce1d3b53481f74723e4531dbecf34b2758","Mvid":"b6c0d308-a6ec-48c0-bde6-303e9f5db6a3","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+restore /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-version-net9.0/Consumer.csproj (in 5 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+build /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-version-net9.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net9.0/bin/Release/net9.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-version-net9.0/build.binlog
+
+Time Elapsed 00:00:02.61
+net9.0-run /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v9.0","Runtime":".NET 9.0.20","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net9.0/bin/Release/net9.0/System.Windows.Input.Manipulations.dll","Sha256":"92077c739d828ad486018697f28d95ce1d3b53481f74723e4531dbecf34b2758","Mvid":"b6c0d308-a6ec-48c0-bde6-303e9f5db6a3","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net9.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-version-net9.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v9.0","Runtime":".NET 9.0.20","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net9.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"92077c739d828ad486018697f28d95ce1d3b53481f74723e4531dbecf34b2758","Mvid":"b6c0d308-a6ec-48c0-bde6-303e9f5db6a3","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+restore /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0/Consumer.csproj (in 5 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+build /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0/bin/Release/net9.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0/build.binlog
+
+Time Elapsed 00:00:02.35
+net9.0-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v9.0","Runtime":".NET 9.0.20","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0/bin/Release/net9.0/System.Windows.Input.Manipulations.dll","Sha256":"92077c739d828ad486018697f28d95ce1d3b53481f74723e4531dbecf34b2758","Mvid":"b6c0d308-a6ec-48c0-bde6-303e9f5db6a3","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v9.0","Runtime":".NET 9.0.20","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net9.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"92077c739d828ad486018697f28d95ce1d3b53481f74723e4531dbecf34b2758","Mvid":"b6c0d308-a6ec-48c0-bde6-303e9f5db6a3","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/direct-net10.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/direct-net10.0
+restore /dev/shm/manipulations-sdk-v736/direct-net10.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/direct-net10.0/Consumer.csproj (in 661 ms).
+build /dev/shm/manipulations-sdk-v736/direct-net10.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/direct-net10.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net10.0/bin/Release/net10.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/direct-net10.0/build.binlog
+
+Time Elapsed 00:00:02.17
+net10.0-run /dev/shm/manipulations-sdk-v736/direct-net10.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v10.0","Runtime":".NET 10.0.12","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net10.0/bin/Release/net10.0/System.Windows.Input.Manipulations.dll","Sha256":"90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0","Mvid":"07261812-f13b-47c6-bcef-eb64e6407b48","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/direct-net10.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net10.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/direct-net10.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v10.0","Runtime":".NET 10.0.12","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net10.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0","Mvid":"07261812-f13b-47c6-bcef-eb64e6407b48","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+restore /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-version-net10.0/Consumer.csproj (in 4 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+build /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-version-net10.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net10.0/bin/Release/net10.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-version-net10.0/build.binlog
+
+Time Elapsed 00:00:02.42
+net10.0-run /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v10.0","Runtime":".NET 10.0.12","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net10.0/bin/Release/net10.0/System.Windows.Input.Manipulations.dll","Sha256":"90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0","Mvid":"07261812-f13b-47c6-bcef-eb64e6407b48","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net10.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-version-net10.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v10.0","Runtime":".NET 10.0.12","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net10.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0","Mvid":"07261812-f13b-47c6-bcef-eb64e6407b48","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+restore /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0/Consumer.csproj (in 4 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+build /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0/bin/Release/net10.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0/build.binlog
+
+Time Elapsed 00:00:02.45
+net10.0-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v10.0","Runtime":".NET 10.0.12","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0/bin/Release/net10.0/System.Windows.Input.Manipulations.dll","Sha256":"90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0","Mvid":"07261812-f13b-47c6-bcef-eb64e6407b48","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v10.0","Runtime":".NET 10.0.12","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net10.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"90b9df4443c30eb54c2666e399df8dc2ae63dc33b631ae677075fa33dde6fcc0","Mvid":"07261812-f13b-47c6-bcef-eb64e6407b48","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/direct-net11.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/direct-net11.0
+restore /dev/shm/manipulations-sdk-v736/direct-net11.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/direct-net11.0/Consumer.csproj (in 205 ms).
+build /dev/shm/manipulations-sdk-v736/direct-net11.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/direct-net11.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net11.0/bin/Release/net11.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/direct-net11.0/build.binlog
+
+Time Elapsed 00:00:01.87
+net11.0-run /dev/shm/manipulations-sdk-v736/direct-net11.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v11.0","Runtime":".NET 11.0.0-rc.2.26504.105","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net11.0/bin/Release/net11.0/System.Windows.Input.Manipulations.dll","Sha256":"300ee151146c7abb8971b77916eaad6fefb3b37438646275ce36ce8edc459943","Mvid":"3c14d7f6-b018-4e13-8d28-a73a4019194f","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/direct-net11.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/direct-net11.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/direct-net11.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v11.0","Runtime":".NET 11.0.0-rc.2.26504.105","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/direct-net11.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"300ee151146c7abb8971b77916eaad6fefb3b37438646275ce36ce8edc459943","Mvid":"3c14d7f6-b018-4e13-8d28-a73a4019194f","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+restore /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-version-net11.0/Consumer.csproj (in 2 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+build /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-version-net11.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net11.0/bin/Release/net11.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-version-net11.0/build.binlog
+
+Time Elapsed 00:00:01.99
+net11.0-run /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v11.0","Runtime":".NET 11.0.0-rc.2.26504.105","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net11.0/bin/Release/net11.0/System.Windows.Input.Manipulations.dll","Sha256":"300ee151146c7abb8971b77916eaad6fefb3b37438646275ce36ce8edc459943","Mvid":"3c14d7f6-b018-4e13-8d28-a73a4019194f","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-version-net11.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-version-net11.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v11.0","Runtime":".NET 11.0.0-rc.2.26504.105","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-version-net11.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"300ee151146c7abb8971b77916eaad6fefb3b37438646275ce36ce8edc459943","Mvid":"3c14d7f6-b018-4e13-8d28-a73a4019194f","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+sdk-version /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+11.0.100-rc.2.26504.105
+evaluate /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+restore /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+  Determining projects to restore...
+  Restored /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0/Consumer.csproj (in 3 ms).
+preprocess /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+build /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0/Consumer.csproj]
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0/bin/Release/net11.0/V389.Consumer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0/build.binlog
+
+Time Elapsed 00:00:01.95
+net11.0-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v11.0","Runtime":".NET 11.0.0-rc.2.26504.105","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0/bin/Release/net11.0/System.Windows.Input.Manipulations.dll","Sha256":"300ee151146c7abb8971b77916eaad6fefb3b37438646275ce36ce8edc459943","Mvid":"3c14d7f6-b018-4e13-8d28-a73a4019194f","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
+publish /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+  Consumer -> /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0/publish/
+publish-run /dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0
+{"Status":"PASS","Cohort":{"Manipulation":[{"Kind":"Started","OriginX":0,"OriginY":0},{"Kind":"Delta","OriginX":3,"OriginY":4,"Delta":[3,4,0.8703218,1,1,0,0],"Cumulative":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]},{"Kind":"Completed","OriginX":3,"OriginY":4,"Total":[3,4,0.8703218,1,1,0,0],"Velocity":[2.9999998,4,0.8703218,0,0]}],"Inertia":[{"Delta":[0,0,0,1,1,0,0],"Cumulative":[0,0,0,1,1,0,0],"Velocity":[0,0,0,0,0]},{"Total":[0.9995,0,0,1,1,0,0],"Velocity":[1,0,0,0,0]}],"Scope":"Typed public package lifecycle and settings checks; numeric callback observations are retained, not genuine-oracle parity goldens."},"Target":".NETCoreApp,Version=v11.0","Runtime":".NET 11.0.0-rc.2.26504.105","OS":"Debian GNU/Linux 13 (trixie)","Architecture":"X64","Identity":"System.Windows.Input.Manipulations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Location":"/dev/shm/manipulations-sdk-v736/sdk-cpm-net11.0/publish/System.Windows.Input.Manipulations.dll","Sha256":"300ee151146c7abb8971b77916eaad6fefb3b37438646275ce36ce8edc459943","Mvid":"3c14d7f6-b018-4e13-8d28-a73a4019194f","PublicKey":"00000000000000000400000000000000","ALC":"Default","PublicType":"System.Windows.Input.Manipulations.Manipulator2D","ConstructorCount":1,"DeclaredPublicMethodCount":10,"PublicPropertyCount":3,"Scope":"Actual package public construction/mutation/equality/hash and invalid setter retention smoke checks; the separate genuine 17,088-case comparison is not repeated or claimed by this consumer. No native or whole SDK runtime claim."}
