@@ -443,6 +443,68 @@ public sealed class TextBoxTests
         await Assert.That(box.CaretIndex).IsEqualTo("abc ".Length + 1);
     }
 
+    /// <summary>Arranged zero-width content uses the same wrapped lines for drawing, keyboard navigation and pointer input.</summary>
+    /// <param name="width">The arranged width, with zero chrome when the entire viewport is zero-width.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(0.0)]
+    [Arguments(8.0)]
+    public async Task ZeroContentWidthKeepsRenderedAndInputLinesConsistent(double width)
+    {
+        const double FontSize = 10;
+        var box = new TextBox { FontSize = FontSize, TextWrapping = TextWrapping.Wrap };
+        if (width == 0)
+        {
+            box.BorderThickness = new(0);
+            box.Padding = new(0);
+        }
+
+        // Establish the narrow viewport before adding text, which otherwise increases the desired width.
+        box.Measure(new(width, RenderHeight));
+        box.Arrange(new(0, 0, width, RenderHeight));
+        box.Text = "abc";
+        using var drawing = new DrawingContext();
+        box.RenderDrawing(drawing);
+        var drawnLines = new List<TextDrawCommand>();
+        foreach (var command in drawing.Commands)
+        {
+            if (command is TextDrawCommand text)
+            {
+                drawnLines.Add(text);
+            }
+        }
+
+        Press(box, System.Windows.Input.Key.Down);
+        var down = box.CaretIndex;
+        var left = box.BorderThickness.Left + box.Padding.Left;
+        var top = box.BorderThickness.Top + box.Padding.Top;
+        box.DispatchPointerPressed(new(left, top + (FontSize * LineHeightRatioForTest * PointerBoundaryOffset)));
+        var pointer = box.CaretIndex;
+
+        await Assert.That(box.RenderSize.Width).IsEqualTo(width);
+        await Assert.That(drawnLines.Count).IsEqualTo("abc".Length);
+        await Assert.That(drawnLines[0].Text).IsEqualTo("a");
+        await Assert.That(drawnLines[1].Text).IsEqualTo("b");
+        await Assert.That(drawnLines[2].Text).IsEqualTo("c");
+        await Assert.That(down).IsEqualTo(1);
+        await Assert.That(pointer).IsEqualTo(1);
+    }
+
+    /// <summary>Input before the first arrangement retains an unconstrained line layout.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task UnarrangedWrappingRetainsUnconstrainedInputLayout()
+    {
+        const double FontSize = 10;
+        var box = new TextBox { Text = "abc", FontSize = FontSize, TextWrapping = TextWrapping.Wrap };
+        Press(box, System.Windows.Input.Key.Down);
+        var down = box.CaretIndex;
+        box.DispatchPointerPressed(new(DefaultContentLeft, DefaultContentTop + (FontSize * LineHeightRatioForTest * PointerBoundaryOffset)));
+
+        await Assert.That(down).IsEqualTo(0);
+        await Assert.That(box.CaretIndex).IsEqualTo(0);
+    }
+
     /// <summary>Horizontal navigation visits both visual caret positions at a soft wrap.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

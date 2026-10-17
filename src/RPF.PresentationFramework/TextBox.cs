@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#nullable disable annotations
+
 namespace System.Windows.Controls;
 
 /// <summary>Edits plain text with UTF-16 selection offsets and text-element navigation.</summary>
@@ -53,6 +55,9 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Tracks whether a caret shared by two soft-wrapped lines belongs to the preceding line.</summary>
     private bool _caretHasUpstreamAffinity;
 
+    /// <summary>Tracks whether a rendered viewport has been established, including a zero-width viewport.</summary>
+    private bool _hasArranged;
+
     /// <summary>Initializes text chrome defaults independently of ancestor text brushes.</summary>
     static TextBox()
     {
@@ -67,7 +72,7 @@ public class TextBox : Primitives.TextBoxBase
     }
 
     /// <summary>Gets or sets the text.</summary>
-    public string Text { get => (string?)GetValue(TextProperty) ?? string.Empty; set => SetValue(TextProperty, value); }
+    public string Text { get => (string)GetValue(TextProperty) ?? string.Empty; set => SetValue(TextProperty, value); }
 
     /// <summary>Gets or sets whether return inserts a new line.</summary>
     public bool AcceptsReturn { get => (bool?)GetValue(AcceptsReturnProperty) ?? false; set => SetValue(AcceptsReturnProperty, value); }
@@ -162,6 +167,14 @@ public class TextBox : Primitives.TextBoxBase
         return new(
             width + Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right,
             (_lineLayout.Lines.Count * LineHeight) + Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom);
+    }
+
+    /// <summary>Records that input can use the arranged viewport width.</summary>
+    /// <param name="finalSize">The arranged size.</param>
+    protected override void ArrangeCore(Size finalSize)
+    {
+        base.ArrangeCore(finalSize);
+        _hasArranged = true;
     }
 
     /// <summary>Draws text, selection and the focused caret.</summary>
@@ -330,11 +343,7 @@ public class TextBox : Primitives.TextBoxBase
 
     /// <summary>Gets a stable width for caret navigation before and after arrangement.</summary>
     /// <returns>The arranged content width, or positive infinity before layout.</returns>
-    private double InputLayoutWidth()
-    {
-        var chrome = Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right;
-        return RenderSize.Width > chrome ? ContentWidth(RenderSize.Width) : double.PositiveInfinity;
-    }
+    private double InputLayoutWidth() => _hasArranged ? ContentWidth(RenderSize.Width) : double.PositiveInfinity;
 
     /// <summary>Draws each border edge so asymmetric WPF thickness values remain observable.</summary>
     /// <param name="drawingContext">The drawing context.</param>
