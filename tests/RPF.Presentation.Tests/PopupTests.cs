@@ -40,6 +40,36 @@ public sealed class PopupTests
     /// <summary>The vertical displacement supplied to custom placement.</summary>
     private const double VerticalDisplacement = 4;
 
+    /// <summary>The owner-relative target's horizontal origin.</summary>
+    private const double OwnerTargetX = 50;
+
+    /// <summary>The owner-relative target's vertical origin.</summary>
+    private const double OwnerTargetY = 60;
+
+    /// <summary>The expected horizontal position for absolute and relative placement.</summary>
+    private const double ExpectedOwnerAbsoluteX = 53;
+
+    /// <summary>The expected vertical position for absolute and relative placement.</summary>
+    private const double ExpectedOwnerAbsoluteY = 64;
+
+    /// <summary>The expected vertical position below the owner-relative target.</summary>
+    private const double ExpectedOwnerBottomY = 84;
+
+    /// <summary>The expected vertical position above the owner-relative target.</summary>
+    private const double ExpectedOwnerTopY = 34;
+
+    /// <summary>The expected horizontal position left of the owner-relative target.</summary>
+    private const double ExpectedOwnerLeftX = 13;
+
+    /// <summary>The expected horizontal position right of the owner-relative target.</summary>
+    private const double ExpectedOwnerRightX = 73;
+
+    /// <summary>The expected horizontal position centered on the owner-relative target.</summary>
+    private const double ExpectedOwnerCenterX = 43;
+
+    /// <summary>The expected vertical position centered on the owner-relative target.</summary>
+    private const double ExpectedOwnerCenterY = 59;
+
     /// <summary>The custom candidate's retreat above the target in logical units.</summary>
     private const double CustomVerticalRetreat = ChildHeight + TargetExtent;
 
@@ -197,6 +227,121 @@ public sealed class PopupTests
         });
         await Assert.That(result.flipped).IsEqualTo(new(ExpectedFlippedX, ExpectedFlippedY, ChildWidth, ChildHeight));
         await Assert.That(result.bounded).IsEqualTo(new(0, 0, WorkAreaExtent, WorkAreaExtent));
+    }
+
+    /// <summary>Verifies owner-relative placement stays unconstrained for a native compositor.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OwnerRelativePlacementDefersDesktopConstraintsToCompositor()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Width = TargetExtent, Height = TargetExtent, Content = target };
+            owner.Show();
+            factory.Hosts[0].CoordinateSpace = PopupCoordinateSpace.OwnerClient;
+            var popup = new Popup
+            {
+                PlacementTarget = target,
+                PlacementRectangle = new(EdgeClientOrigin, EdgeClientOrigin, TargetExtent, TargetExtent),
+                Child = new Border { Width = ChildWidth, Height = ChildHeight },
+                IsOpen = true,
+            };
+            var bounds = factory.Hosts[1].PopupBounds;
+            popup.IsOpen = false;
+            owner.Close();
+            return bounds;
+        });
+        await Assert.That(result).IsEqualTo(new(EdgeClientOrigin, WorkAreaExtent, ChildWidth, ChildHeight));
+    }
+
+    /// <summary>Verifies every non-pointer placement mode produces owner-local coordinates.</summary>
+    /// <param name="mode">The placement mode under test.</param>
+    /// <param name="expectedX">The expected owner-local horizontal origin.</param>
+    /// <param name="expectedY">The expected owner-local vertical origin.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(PlacementMode.Absolute, ExpectedOwnerAbsoluteX, ExpectedOwnerAbsoluteY)]
+    [Arguments(PlacementMode.AbsolutePoint, ExpectedOwnerAbsoluteX, ExpectedOwnerAbsoluteY)]
+    [Arguments(PlacementMode.Relative, ExpectedOwnerAbsoluteX, ExpectedOwnerAbsoluteY)]
+    [Arguments(PlacementMode.RelativePoint, ExpectedOwnerAbsoluteX, ExpectedOwnerAbsoluteY)]
+    [Arguments(PlacementMode.Bottom, ExpectedOwnerAbsoluteX, ExpectedOwnerBottomY)]
+    [Arguments(PlacementMode.Top, ExpectedOwnerAbsoluteX, ExpectedOwnerTopY)]
+    [Arguments(PlacementMode.Left, ExpectedOwnerLeftX, ExpectedOwnerAbsoluteY)]
+    [Arguments(PlacementMode.Right, ExpectedOwnerRightX, ExpectedOwnerAbsoluteY)]
+    [Arguments(PlacementMode.Center, ExpectedOwnerCenterX, ExpectedOwnerCenterY)]
+    public async Task OwnerRelativePlacementUsesOwnerCoordinates(PlacementMode mode, double expectedX, double expectedY)
+    {
+        var result = await OnUiThread(factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Width = TargetExtent, Height = TargetExtent, Content = target };
+            owner.Show();
+            factory.Hosts[0].CoordinateSpace = PopupCoordinateSpace.OwnerClient;
+            var popup = new Popup
+            {
+                PlacementTarget = target,
+                PlacementRectangle = new(OwnerTargetX, OwnerTargetY, TargetExtent, TargetExtent),
+                Placement = mode,
+                HorizontalOffset = HorizontalDisplacement,
+                VerticalOffset = VerticalDisplacement,
+                Child = new Border { Width = ChildWidth, Height = ChildHeight },
+                IsOpen = true,
+            };
+            var bounds = factory.Hosts[1].PopupBounds;
+            popup.IsOpen = false;
+            owner.Close();
+            return bounds;
+        });
+        await Assert.That(result).IsEqualTo(new(expectedX, expectedY, ChildWidth, ChildHeight));
+    }
+
+    /// <summary>Verifies custom owner-relative placement preserves candidate order and rejects invalid updates.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OwnerRelativeCustomPlacementUsesFirstCompositorCandidate()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Width = TargetExtent, Height = TargetExtent, Content = target };
+            owner.Show();
+            factory.Hosts[0].CoordinateSpace = PopupCoordinateSpace.OwnerClient;
+            CustomPopupPlacementCallback valid = static (_, _, offset) =>
+            [
+                new(offset, PopupPrimaryAxis.Horizontal),
+                new(new(-ChildWidth, -ChildHeight), PopupPrimaryAxis.Vertical),
+            ];
+            var popup = new Popup
+            {
+                PlacementTarget = target,
+                PlacementRectangle = new(OwnerTargetX, OwnerTargetY, TargetExtent, TargetExtent),
+                Placement = PlacementMode.Custom,
+                HorizontalOffset = HorizontalDisplacement,
+                VerticalOffset = VerticalDisplacement,
+                CustomPopupPlacementCallback = valid,
+                Child = new Border { Width = ChildWidth, Height = ChildHeight },
+                IsOpen = true,
+            };
+            var bounds = factory.Hosts[1].PopupBounds;
+            var rejected = false;
+            try
+            {
+                popup.CustomPopupPlacementCallback = static (_, _, _) => [new(new(double.NaN, 0), PopupPrimaryAxis.None)];
+            }
+            catch (InvalidOperationException)
+            {
+                rejected = true;
+            }
+
+            var retained = ReferenceEquals(popup.CustomPopupPlacementCallback, valid) && factory.Hosts[1].PopupBounds == bounds;
+            popup.IsOpen = false;
+            owner.Close();
+            return (bounds, rejected, retained);
+        });
+        await Assert.That(result.bounds).IsEqualTo(new(ExpectedOwnerAbsoluteX, ExpectedOwnerAbsoluteY, ChildWidth, ChildHeight));
+        await Assert.That(result.rejected).IsTrue();
+        await Assert.That(result.retained).IsTrue();
     }
 
     /// <summary>Verifies outside presses dismiss transient popups while preserving persistent popups.</summary>
@@ -469,11 +614,16 @@ public sealed class PopupTests
         /// <summary>Gets or sets whether the surface stays above other windows.</summary>
         public bool Topmost { get; set; }
 
+        /// <summary>Gets or sets the popup coordinate space exposed by this host.</summary>
+        public PopupCoordinateSpace CoordinateSpace { get; set; }
+
         /// <summary>Gets or sets the logical screen origin.</summary>
         public Point ClientOrigin { get; set; }
 
         /// <summary>Gets the deterministic desktop work area.</summary>
-        public Rect WorkArea => new(0, 0, WorkAreaExtent, WorkAreaExtent);
+        public Rect WorkArea => CoordinateSpace == PopupCoordinateSpace.OwnerClient
+            ? throw new InvalidOperationException("Owner-relative hosts do not expose desktop work areas.")
+            : new(0, 0, WorkAreaExtent, WorkAreaExtent);
 
         /// <summary>Gets the requested transient rectangle.</summary>
         internal Rect PopupBounds { get; private set; }

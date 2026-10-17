@@ -35,6 +35,24 @@ public sealed class MenuTests
     /// <summary>The surface navigation height.</summary>
     private const double NavigationHeight = 40;
 
+    /// <summary>The symmetric root-menu padding used by the layout contract.</summary>
+    private const double RootPadding = 10;
+
+    /// <summary>The vertical root-menu padding used by the layout contract.</summary>
+    private const double RootVerticalPadding = 6;
+
+    /// <summary>The popup item's leading padding used by the layout contract.</summary>
+    private const double PopupLeadingPadding = 8;
+
+    /// <summary>The popup item's top padding used by the layout contract.</summary>
+    private const double PopupTopPadding = 8;
+
+    /// <summary>The popup item's trailing padding used by the layout contract.</summary>
+    private const double PopupTrailingPadding = 12;
+
+    /// <summary>The total horizontal padding shared by both test items.</summary>
+    private const double TotalHorizontalPadding = 20;
+
     /// <summary>The maximum synchronous callback settling count.</summary>
     private const int SettlingPassCount = 2;
 
@@ -124,6 +142,35 @@ public sealed class MenuTests
         await Assert.That(generated is not null).IsTrue();
         await Assert.That(generated!.Header is null).IsTrue();
         await Assert.That(leaf.VisualParent is not null).IsTrue();
+    }
+
+    /// <summary>Verifies the default header layout preserves authored padding on root and popup items.</summary>
+    /// <returns>The assertions.</returns>
+    [Test]
+    public async Task DefaultHeaderLayoutHonorsPadding()
+    {
+        var plainMenu = new Menu();
+        var plainRoot = new MenuItem { Header = "File" };
+        var plainLeaf = new MenuItem { Header = "Open" };
+        _ = plainRoot.Items.Add(plainLeaf);
+        _ = plainMenu.Items.Add(plainRoot);
+        plainMenu.Measure(new(SurfaceWidth, SurfaceWidth));
+
+        var paddedMenu = new Menu();
+        var paddedRoot = new MenuItem { Header = "File", Padding = new(RootPadding, RootVerticalPadding, RootPadding, RootVerticalPadding) };
+        var paddedLeaf = new MenuItem { Header = "Open", Padding = new(PopupLeadingPadding, PopupTopPadding, PopupTrailingPadding, RootVerticalPadding) };
+        _ = paddedRoot.Items.Add(paddedLeaf);
+        _ = paddedMenu.Items.Add(paddedRoot);
+        paddedMenu.Measure(new(SurfaceWidth, SurfaceWidth));
+        plainLeaf.Measure(new(SurfaceWidth, SurfaceWidth));
+        paddedLeaf.Measure(new(SurfaceWidth, SurfaceWidth));
+
+        await Assert.That(plainRoot.DesiredSize.Width > 0).IsTrue();
+        await Assert.That(plainLeaf.DesiredSize.Width > 0).IsTrue();
+        await Assert.That(paddedRoot.DesiredSize.Width - plainRoot.DesiredSize.Width).IsEqualTo(TotalHorizontalPadding);
+        await Assert.That(paddedRoot.DesiredSize.Height > plainRoot.DesiredSize.Height).IsTrue();
+        await Assert.That(paddedLeaf.DesiredSize.Width - plainLeaf.DesiredSize.Width).IsEqualTo(TotalHorizontalPadding);
+        await Assert.That(paddedLeaf.DesiredSize.Height > plainLeaf.DesiredSize.Height).IsTrue();
     }
 
     /// <summary>Verifies keyboard navigation skips disabled and separator entries.</summary>

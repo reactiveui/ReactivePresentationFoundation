@@ -12,7 +12,11 @@ use crate::{
 #[cfg(not(target_os = "linux"))]
 pub(crate) use LocalWindow as Window;
 #[cfg(target_os = "linux")]
-pub(crate) use linux_worker::Window;
+pub(crate) use linux_worker::{
+    Window, active_wayland_popup, close_wayland_popup, close_wayland_popup_owner,
+    configure_wayland_popup, create_nested_wayland_popup, create_wayland_popup,
+    next_wayland_popup_event, poll_wayland_popup, present_wayland_popup,
+};
 use minifb::{MouseButton, MouseMode, WindowOptions};
 use raw_window_handle::{
     DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle,
@@ -410,6 +414,38 @@ impl Rendering {
 }
 
 impl LocalWindow {
+    #[cfg(target_os = "linux")]
+    pub(super) fn pump_runtime() {
+        RUNTIME.with(|runtime| {
+            if let Some(runtime) = runtime.borrow_mut().as_mut() {
+                runtime.pump();
+            }
+        });
+    }
+
+    #[cfg(target_os = "linux")]
+    pub(super) fn wayland_display_toplevel_and_metrics(
+        &self,
+    ) -> Option<(usize, usize, (u32, u32), i32)> {
+        use raw_window_handle::RawDisplayHandle;
+        use winit::platform::wayland::WindowExtWayland;
+
+        let RawDisplayHandle::Wayland(display) = self.display_handle().ok()?.as_raw() else {
+            return None;
+        };
+        let physical = self.native.inner_size();
+        let scale = self.native.scale_factor().round().clamp(1.0, 16.0) as i32;
+        Some((
+            display.display.as_ptr() as usize,
+            self.native.xdg_toplevel()?.as_ptr() as usize,
+            (
+                physical.width.div_ceil(scale as u32),
+                physical.height.div_ceil(scale as u32),
+            ),
+            scale,
+        ))
+    }
+
     pub(crate) fn new(
         title: &str,
         width: usize,
@@ -463,11 +499,7 @@ impl LocalWindow {
         self.state.borrow_mut().events = Some(queue);
     }
     pub(crate) fn update(&mut self) {
-        RUNTIME.with(|runtime| {
-            if let Some(runtime) = runtime.borrow_mut().as_mut() {
-                runtime.pump();
-            }
-        });
+        Self::pump_runtime();
         #[cfg(target_os = "linux")]
         self.sample_outside_pointer();
     }

@@ -6,6 +6,9 @@ namespace RPF.Presentation;
 /// <summary>Supplies desktop coordinates and positions a transient presentation surface.</summary>
 public interface IPopupWindowHost : IWindowHost
 {
+    /// <summary>Gets the coordinate space accepted by <see cref="ConfigurePopup"/>.</summary>
+    PopupCoordinateSpace CoordinateSpace => PopupCoordinateSpace.Screen;
+
     /// <summary>Gets the client origin in screen coordinates using logical presentation units.</summary>
     Point ClientOrigin { get; }
 
@@ -13,7 +16,7 @@ public interface IPopupWindowHost : IWindowHost
     Rect WorkArea { get; }
 
     /// <summary>Positions and sizes a borderless transient surface without activating it unless requested.</summary>
-    /// <param name="bounds">The client rectangle in screen coordinates.</param>
+    /// <param name="bounds">The client rectangle in the host's <see cref="CoordinateSpace"/>.</param>
     /// <param name="activate">Whether the surface should receive native activation.</param>
     void ConfigurePopup(Rect bounds, bool activate);
 }

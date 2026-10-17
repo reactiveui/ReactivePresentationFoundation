@@ -721,6 +721,9 @@ pub extern "C" fn rpf_window_close(id: u64) -> i32 {
     if popup::close(id) {
         return 0;
     }
+    if !popup::close_owned(id) {
+        return -1;
+    }
     WINDOWS.with(|windows| {
         if windows.borrow_mut().remove(&id).is_some() {
             0

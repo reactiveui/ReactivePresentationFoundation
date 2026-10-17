@@ -77,16 +77,23 @@ pub extern "C" fn rpf_window_supports_popup(owner: u64) -> i32 {
     if super::rpf_window_is_main_thread() == 0 {
         return -1;
     }
-    let result = geometry(owner);
-    if result.is_ok() {
-        #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
-        return 1;
-        #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
-        return 0;
+    #[cfg(target_os = "linux")]
+    {
+        platform::capability(owner)
     }
-    match result {
-        Err(UNSUPPORTED) => 0,
-        _ => -1,
+    #[cfg(not(target_os = "linux"))]
+    {
+        let result = geometry(owner);
+        if result.is_ok() {
+            #[cfg(any(target_os = "windows", target_os = "macos"))]
+            return 1;
+            #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+            return 0;
+        }
+        match result {
+            Err(UNSUPPORTED) => 0,
+            _ => -1,
+        }
     }
 }
 
@@ -205,6 +212,16 @@ fn geometry(id: u64) -> Result<WindowGeometry, i32> {
 
 pub use platform::{active, close, next_event, poll, present, topmost};
 
+#[cfg(target_os = "linux")]
+pub fn close_owned(owner: u64) -> bool {
+    platform::close_owned(owner)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn close_owned(_: u64) -> bool {
+    true
+}
+
 #[cfg(target_os = "windows")]
 pub fn pointer_inside(window: &crate::Window) -> Option<bool> {
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -251,6 +268,35 @@ mod platform {
     use x11_dl::{xlib, xrandr};
 
     thread_local! { static POPUPS: RefCell<HashMap<u64, Popup>> = RefCell::new(HashMap::new()); }
+    struct WaylandPopup {
+        owner: u64,
+        pixels: Vec<u32>,
+    }
+
+    thread_local! { static WAYLAND_POPUPS: RefCell<HashMap<u64, WaylandPopup>> = RefCell::new(HashMap::new()); }
+
+    pub fn capability(id: u64) -> i32 {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return 2;
+        }
+        if POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return 1;
+        }
+        WINDOWS.with(|windows| {
+            let windows = windows.borrow();
+            let Some(host) = windows.get(&id) else {
+                return -1;
+            };
+            match (
+                host.window.display_handle().map(|handle| handle.as_raw()),
+                host.window.window_handle().map(|handle| handle.as_raw()),
+            ) {
+                (Ok(RawDisplayHandle::Xlib(_)), Ok(RawWindowHandle::Xlib(_))) => 1,
+                (Ok(RawDisplayHandle::Wayland(_)), Ok(RawWindowHandle::Wayland(_))) => 2,
+                _ => 0,
+            }
+        })
+    }
 
     struct Popup {
         xlib: xlib::Xlib,
@@ -402,6 +448,9 @@ mod platform {
     }
 
     pub fn geometry(id: u64) -> Result<WindowGeometry, i32> {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return Err(UNSUPPORTED);
+        }
         let (display, window) = handles(id)?;
         let xlib = xlib::Xlib::open().map_err(|_| UNSUPPORTED)?;
         let mut attributes: xlib::XWindowAttributes = unsafe { std::mem::zeroed() };
@@ -495,6 +544,56 @@ mod platform {
     }
 
     pub fn create(owner: u64, title: &str, configuration: PopupConfiguration) -> Result<u64, i32> {
+        if configuration.activate != 0
+            && (WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&owner))
+                || capability(owner) == 2)
+        {
+            return Err(UNSUPPORTED);
+        }
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&owner)) {
+            let id = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
+            crate::unix_window::create_nested_wayland_popup(owner, id, configuration)
+                .map_err(|_| -1)?;
+            WAYLAND_POPUPS.with(|popups| {
+                popups.borrow_mut().insert(
+                    id,
+                    WaylandPopup {
+                        owner,
+                        pixels: Vec::new(),
+                    },
+                );
+            });
+            return Ok(id);
+        }
+        let wayland = WINDOWS.with(|windows| {
+            let windows = windows.borrow();
+            let host = windows.get(&owner)?;
+            let display = host.window.display_handle().ok()?.as_raw();
+            let window = host.window.window_handle().ok()?.as_raw();
+            matches!(
+                (display, window),
+                (RawDisplayHandle::Wayland(_), RawWindowHandle::Wayland(_))
+            )
+            .then(|| {
+                let id = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
+                crate::unix_window::create_wayland_popup(&host.window, id, configuration)
+                    .map(|()| id)
+            })
+        });
+        if let Some(result) = wayland {
+            let id = result.map_err(|_| -1)?;
+            WAYLAND_POPUPS.with(|popups| {
+                popups.borrow_mut().insert(
+                    id,
+                    WaylandPopup {
+                        owner,
+                        pixels: Vec::new(),
+                    },
+                );
+            });
+            return Ok(id);
+        }
+
         let (owner_display, owner_window) = handles(owner)?;
         let xlib = xlib::Xlib::open().map_err(|_| UNSUPPORTED)?;
         let display = unsafe { (xlib.XOpenDisplay)((xlib.XDisplayString)(owner_display)) };
@@ -887,6 +986,14 @@ mod platform {
     }
 
     pub fn configure(id: u64, configuration: PopupConfiguration) -> i32 {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            if configuration.activate != 0 {
+                return UNSUPPORTED;
+            }
+            return crate::unix_window::configure_wayland_popup(id, configuration)
+                .map(|()| 0)
+                .unwrap_or(-1);
+        }
         POPUPS.with(|popups| {
             let mut popups = popups.borrow_mut();
             let Some(popup) = popups.get_mut(&id) else {
@@ -921,6 +1028,9 @@ mod platform {
     }
 
     pub fn active(id: u64) -> Option<bool> {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return Some(crate::unix_window::active_wayland_popup(id).unwrap_or(false));
+        }
         POPUPS.with(|popups| {
             popups.borrow().get(&id).map(|popup| {
                 let mut focus = 0;
@@ -934,10 +1044,57 @@ mod platform {
     }
 
     pub fn close(id: u64) -> bool {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            let Ok(removed) = crate::unix_window::close_wayland_popup(id) else {
+                return false;
+            };
+            if removed.is_empty() {
+                return false;
+            }
+            WAYLAND_POPUPS.with(|popups| {
+                let mut popups = popups.borrow_mut();
+                for popup in removed {
+                    popups.remove(&popup);
+                }
+            });
+            return true;
+        }
         POPUPS.with(|popups| popups.borrow_mut().remove(&id).is_some())
     }
 
+    pub fn close_owned(owner: u64) -> bool {
+        let owns_popup = WAYLAND_POPUPS.with(|popups| {
+            let popups = popups.borrow();
+            popups.keys().any(|id| {
+                let mut current = *id;
+                while let Some(popup) = popups.get(&current) {
+                    if popup.owner == owner {
+                        return true;
+                    }
+                    current = popup.owner;
+                }
+                false
+            })
+        });
+        if !owns_popup {
+            return true;
+        }
+        let Ok(removed) = crate::unix_window::close_wayland_popup_owner(owner) else {
+            return false;
+        };
+        WAYLAND_POPUPS.with(|popups| {
+            let mut popups = popups.borrow_mut();
+            for popup in removed {
+                popups.remove(&popup);
+            }
+        });
+        true
+    }
+
     pub fn topmost(id: u64, _topmost: bool) -> Option<i32> {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return Some(0);
+        }
         POPUPS.with(|popups| {
             popups.borrow().get(&id).map(|popup| {
                 if !popup.open {
@@ -953,6 +1110,18 @@ mod platform {
     }
 
     pub fn poll(id: u64) -> Option<WindowState> {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return Some(
+                crate::unix_window::poll_wayland_popup(id).unwrap_or(WindowState {
+                    width: 0,
+                    height: 0,
+                    mouse_x: -1.0,
+                    mouse_y: -1.0,
+                    left_button: 0,
+                    open: 0,
+                }),
+            );
+        }
         POPUPS.with(|popups| {
             popups.borrow_mut().get_mut(&id).map(|popup| {
                 popup.pump();
@@ -969,6 +1138,11 @@ mod platform {
     }
 
     pub fn next_event(id: u64, category: u32) -> Option<Result<Option<WindowEvent>, i32>> {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return Some(
+                crate::unix_window::next_wayland_popup_event(id, category).unwrap_or(Err(-1)),
+            );
+        }
         POPUPS.with(|popups| {
             popups
                 .borrow_mut()
@@ -978,6 +1152,21 @@ mod platform {
     }
 
     pub fn present(id: u64, pixels: &[u32], width: u32, height: u32) -> Option<i32> {
+        if WAYLAND_POPUPS.with(|popups| popups.borrow().contains_key(&id)) {
+            return Some(WAYLAND_POPUPS.with(|popups| {
+                let mut popups = popups.borrow_mut();
+                let Some(popup) = popups.get_mut(&id) else {
+                    return -1;
+                };
+                popup.pixels.resize(pixels.len(), 0);
+                popup.pixels.copy_from_slice(pixels);
+                let submitted = std::mem::take(&mut popup.pixels);
+                let (result, returned) =
+                    crate::unix_window::present_wayland_popup(id, submitted, width, height);
+                popup.pixels = returned;
+                result.map(|()| 0).unwrap_or(-1)
+            }));
+        }
         POPUPS.with(|popups| {
             popups.borrow_mut().get_mut(&id).map(|popup| {
                 if !popup.open || width != popup.width || height != popup.height {
@@ -1096,6 +1285,80 @@ mod platform {
                 packets.push(packet);
             }
             packets
+        }
+
+        #[test]
+        fn wayland_popup_presents_repositions_nests_and_closes_as_a_subtree() {
+            if std::env::var("RPF_NATIVE_WAYLAND_POPUP_INTEGRATION").as_deref() != Ok("1") {
+                return;
+            }
+            let _lock = DISPLAY_TEST_LOCK.lock().expect("display test lock");
+            let title = b"Wayland popup owner";
+            let owner =
+                unsafe { crate::rpf_window_create(title.as_ptr(), title.len() as u32, 320, 240) };
+            assert_ne!(owner, 0);
+            assert_eq!(
+                capability(owner),
+                2,
+                "the opt-in test requires pure Wayland"
+            );
+            let packet = PopupConfiguration {
+                version: 1,
+                activate: 0,
+                x: 40.0,
+                y: 50.0,
+                width: 64.0,
+                height: 32.0,
+                reserved: 0,
+            };
+            let id = create(owner, "Wayland popup", packet).expect("xdg_popup creation");
+            assert!(matches!(geometry(id), Err(UNSUPPORTED)));
+            assert_eq!(active(id), Some(true));
+            let state = poll(id).expect("Wayland popup state");
+            assert_eq!((state.width, state.height, state.open), (64, 32, 1));
+            let frame = vec![0x0043_b5cc; state.width as usize * state.height as usize];
+            assert_eq!(present(id, &frame, state.width, state.height), Some(0));
+
+            let moved = PopupConfiguration {
+                x: 80.0,
+                y: 70.0,
+                ..packet
+            };
+            assert_eq!(configure(id, moved), 0);
+            assert_eq!(poll(id).expect("repositioned popup").open, 1);
+
+            let child_packet = PopupConfiguration {
+                x: 8.0,
+                y: 8.0,
+                width: 24.0,
+                height: 16.0,
+                ..packet
+            };
+            let child = create(id, "Nested Wayland popup", child_packet)
+                .expect("nested xdg_popup creation");
+            let child_state = poll(child).expect("nested Wayland popup state");
+            let child_frame =
+                vec![0x0017_2532; child_state.width as usize * child_state.height as usize];
+            assert_eq!(
+                present(child, &child_frame, child_state.width, child_state.height),
+                Some(0)
+            );
+
+            let moved_with_child = PopupConfiguration {
+                x: 96.0,
+                y: 84.0,
+                ..packet
+            };
+            assert_eq!(configure(id, moved_with_child), 0);
+            assert_eq!(poll(id).expect("rebuilt parent popup").open, 1);
+            assert_eq!(poll(child).expect("rebuilt nested popup").open, 1);
+
+            assert!(close(id));
+            assert!(
+                poll(child).is_none(),
+                "closing a popup must invalidate its descendants"
+            );
+            assert_eq!(crate::rpf_window_close(owner), 0);
         }
 
         struct KeyboardMappingGuard<'a> {

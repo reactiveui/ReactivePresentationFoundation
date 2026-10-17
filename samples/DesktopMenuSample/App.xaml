@@ -4,6 +4,8 @@
              StartupUri="MainWindow.xaml">
   <Application.Resources>
     <Style TargetType="{x:Type MenuItem}">
+      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="Foreground" Value="#111827" />
       <Setter Property="Padding" Value="8,4" />
     </Style>
   </Application.Resources>

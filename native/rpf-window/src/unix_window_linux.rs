@@ -1,7 +1,12 @@
 //! One Linux OS dispatch thread satisfies winit's process-wide EventLoop limit.
 //! Public handles and managed queues remain on their original caller threads.
 use super::LocalWindow;
-use crate::events::EventQueueRef;
+#[path = "wayland_popup.rs"]
+mod wayland_popup;
+use crate::{
+    events::{EventQueueRef, WindowEvent},
+    popup::PopupConfiguration,
+};
 use minifb::{MouseButton, MouseMode, WindowOptions};
 use raw_window_handle::{
     DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, RawDisplayHandle,
@@ -76,6 +81,11 @@ struct Presented {
     pixels: Vec<u32>,
 }
 
+struct PopupPresented {
+    result: Result<(), String>,
+    pixels: Vec<u32>,
+}
+
 struct AbortWorkerPanic;
 impl Drop for AbortWorkerPanic {
     fn drop(&mut self) {
@@ -126,6 +136,51 @@ enum Command {
         id: u64,
         reply: SyncSender<Result<(), String>>,
     },
+    WaylandPopupCreateWindow {
+        id: u64,
+        owner: u64,
+        configuration: PopupConfiguration,
+        reply: SyncSender<Result<(), String>>,
+    },
+    WaylandPopupCreatePopup {
+        id: u64,
+        owner: u64,
+        configuration: PopupConfiguration,
+        reply: SyncSender<Result<(), String>>,
+    },
+    WaylandPopupConfigure {
+        id: u64,
+        configuration: PopupConfiguration,
+        reply: SyncSender<Result<(), String>>,
+    },
+    WaylandPopupPoll {
+        id: u64,
+        reply: SyncSender<Result<crate::WindowState, String>>,
+    },
+    WaylandPopupActive {
+        id: u64,
+        reply: SyncSender<Result<bool, String>>,
+    },
+    WaylandPopupNextEvent {
+        id: u64,
+        category: u32,
+        reply: SyncSender<Result<Result<Option<WindowEvent>, i32>, String>>,
+    },
+    WaylandPopupPresent {
+        id: u64,
+        pixels: Vec<u32>,
+        width: u32,
+        height: u32,
+        reply: SyncSender<Result<PopupPresented, String>>,
+    },
+    WaylandPopupClose {
+        id: u64,
+        reply: SyncSender<Result<Vec<u64>, String>>,
+    },
+    WaylandPopupCloseOwner {
+        owner: u64,
+        reply: SyncSender<Result<Vec<u64>, String>>,
+    },
 }
 
 struct Owned {
@@ -170,6 +225,7 @@ fn worker() -> Result<&'static SyncSender<Command>, String> {
                     // Keep the Xlib function library alive for the dispatch lifetime.
                     let _xlib = xlib;
                     let mut windows: HashMap<u64, Owned> = HashMap::new();
+                    let mut wayland_popups: Option<wayland_popup::Manager> = None;
                     // Drop before window resources during unwind, so borrowed
                     // handles on callers cannot race destruction after a panic.
                     let _abort_panic = AbortWorkerPanic;
@@ -269,10 +325,144 @@ fn worker() -> Result<&'static SyncSender<Command>, String> {
                                 let _ = reply.send(result);
                             }
                             Command::Close { id, reply } => {
+                                if let Some(manager) = wayland_popups.as_mut() {
+                                    manager.close_owned_windows(id);
+                                }
                                 let result = windows
                                     .remove(&id)
                                     .map(drop)
                                     .ok_or_else(|| "invalid OS window".to_owned());
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupCreateWindow {
+                                id,
+                                owner,
+                                configuration,
+                                reply,
+                            } => {
+                                let result = windows
+                                    .get_mut(&owner)
+                                    .ok_or_else(|| "invalid popup owner".to_owned())
+                                    .and_then(|owned| {
+                                        owned.window.update();
+                                        let (display, _, _, _) = owned
+                                            .window
+                                            .wayland_display_toplevel_and_metrics()
+                                            .ok_or_else(|| {
+                                                "popup owner is not a Wayland window".to_owned()
+                                            })?;
+                                        if wayland_popups.is_none() {
+                                            wayland_popups =
+                                                Some(wayland_popup::Manager::new(display)?);
+                                        }
+                                        let manager = wayland_popups.as_mut().ok_or_else(|| {
+                                            "missing Wayland popup manager".to_owned()
+                                        })?;
+                                        if !manager.matches_display(display) {
+                                            return Err(
+                                                "Wayland popup owner uses a different display"
+                                                    .to_owned(),
+                                            );
+                                        }
+                                        manager.create_for_window(
+                                            id,
+                                            owner,
+                                            &owned.window,
+                                            configuration,
+                                        )
+                                    });
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupCreatePopup {
+                                id,
+                                owner,
+                                configuration,
+                                reply,
+                            } => {
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .and_then(|manager| {
+                                        manager.create_for_popup(id, owner, configuration)
+                                    });
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupConfigure {
+                                id,
+                                configuration,
+                                reply,
+                            } => {
+                                let owner_metrics = wayland_popups
+                                    .as_ref()
+                                    .and_then(|manager| manager.window_owner(id))
+                                    .and_then(|owner| windows.get(&owner))
+                                    .and_then(|owned| {
+                                        owned
+                                            .window
+                                            .wayland_display_toplevel_and_metrics()
+                                            .map(|(_, _, size, scale)| (size, scale))
+                                    });
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .and_then(|manager| {
+                                        manager.configure(id, configuration, owner_metrics)
+                                    });
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupPoll { id, reply } => {
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .and_then(|manager| manager.poll(id));
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupActive { id, reply } => {
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .and_then(|manager| manager.active(id));
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupNextEvent {
+                                id,
+                                category,
+                                reply,
+                            } => {
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .and_then(|manager| manager.next_event(id, category));
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupPresent {
+                                id,
+                                pixels,
+                                width,
+                                height,
+                                reply,
+                            } => {
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .map(|manager| PopupPresented {
+                                        result: manager.present(id, &pixels, width, height),
+                                        pixels,
+                                    });
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupClose { id, reply } => {
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .map(|manager| manager.close(id));
+                                let _ = reply.send(result);
+                            }
+                            Command::WaylandPopupCloseOwner { owner, reply } => {
+                                let result = wayland_popups
+                                    .as_mut()
+                                    .ok_or_else(|| "missing Wayland popup manager".to_owned())
+                                    .map(|manager| manager.close_owned_windows(owner));
                                 let _ = reply.send(result);
                             }
                         }
@@ -283,6 +473,106 @@ fn worker() -> Result<&'static SyncSender<Command>, String> {
         })
         .as_ref()
         .map_err(Clone::clone)
+}
+
+pub(crate) fn create_wayland_popup(
+    owner: &Window,
+    id: u64,
+    configuration: PopupConfiguration,
+) -> Result<(), String> {
+    request(|reply| Command::WaylandPopupCreateWindow {
+        id,
+        owner: owner.id,
+        configuration,
+        reply,
+    })
+}
+
+pub(crate) fn create_nested_wayland_popup(
+    owner: u64,
+    id: u64,
+    configuration: PopupConfiguration,
+) -> Result<(), String> {
+    request(|reply| Command::WaylandPopupCreatePopup {
+        id,
+        owner,
+        configuration,
+        reply,
+    })
+}
+
+pub(crate) fn configure_wayland_popup(
+    id: u64,
+    configuration: PopupConfiguration,
+) -> Result<(), String> {
+    request(|reply| Command::WaylandPopupConfigure {
+        id,
+        configuration,
+        reply,
+    })
+}
+
+pub(crate) fn poll_wayland_popup(id: u64) -> Result<crate::WindowState, String> {
+    request(|reply| Command::WaylandPopupPoll { id, reply })
+}
+
+pub(crate) fn active_wayland_popup(id: u64) -> Result<bool, String> {
+    request(|reply| Command::WaylandPopupActive { id, reply })
+}
+
+pub(crate) fn next_wayland_popup_event(
+    id: u64,
+    category: u32,
+) -> Result<Result<Option<WindowEvent>, i32>, String> {
+    request(|reply| Command::WaylandPopupNextEvent {
+        id,
+        category,
+        reply,
+    })
+}
+
+pub(crate) fn present_wayland_popup(
+    id: u64,
+    pixels: Vec<u32>,
+    width: u32,
+    height: u32,
+) -> (Result<(), String>, Vec<u32>) {
+    let (send, receive) = mpsc::sync_channel(1);
+    let command = Command::WaylandPopupPresent {
+        id,
+        pixels,
+        width,
+        height,
+        reply: send,
+    };
+    let Ok(worker) = worker() else {
+        if let Command::WaylandPopupPresent { pixels, .. } = command {
+            return (Err("Linux window worker is unavailable".to_owned()), pixels);
+        }
+        unreachable!();
+    };
+    if let Err(error) = worker.send(command) {
+        if let Command::WaylandPopupPresent { pixels, .. } = error.0 {
+            return (Err("Linux window worker disconnected".to_owned()), pixels);
+        }
+        unreachable!();
+    }
+    match receive.recv() {
+        Ok(Ok(presented)) => (presented.result, presented.pixels),
+        Ok(Err(error)) => (Err(error), Vec::new()),
+        Err(_) => (
+            Err("Linux window worker disconnected".to_owned()),
+            Vec::new(),
+        ),
+    }
+}
+
+pub(crate) fn close_wayland_popup(id: u64) -> Result<Vec<u64>, String> {
+    request(|reply| Command::WaylandPopupClose { id, reply })
+}
+
+pub(crate) fn close_wayland_popup_owner(owner: u64) -> Result<Vec<u64>, String> {
+    request(|reply| Command::WaylandPopupCloseOwner { owner, reply })
 }
 
 fn request<T>(command: impl FnOnce(SyncSender<Result<T, String>>) -> Command) -> Result<T, String> {

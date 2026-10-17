@@ -6,6 +6,12 @@ namespace System.Windows.Controls.Primitives;
 /// <summary>Calculates finite popup rectangles within the available desktop area.</summary>
 internal static class PopupPlacement
 {
+    /// <summary>The largest native transient dimension accepted by the portable host.</summary>
+    internal const double MaximumDimension = 8192;
+
+    /// <summary>The divisor used for centered placement.</summary>
+    private const double CenterDivisor = 2;
+
     /// <summary>Bounds the desired dimensions, chooses an anchor and flips edge placement when necessary.</summary>
     /// <param name="mode">The supported placement mode.</param>
     /// <param name="target">The screen target rectangle.</param>
@@ -24,6 +30,58 @@ internal static class PopupPlacement
             Math.Clamp(point.Y + vertical, area.Top, area.Bottom - size.Height),
             size.Width,
             size.Height);
+    }
+
+    /// <summary>Calculates an owner-relative candidate and leaves desktop constraints to the compositor.</summary>
+    /// <param name="mode">The supported placement mode.</param>
+    /// <param name="target">The owner-relative target rectangle.</param>
+    /// <param name="desired">The measured popup dimensions.</param>
+    /// <param name="horizontal">The horizontal displacement.</param>
+    /// <param name="vertical">The vertical displacement.</param>
+    /// <returns>The unconstrained owner-relative rectangle.</returns>
+    internal static Rect CalculateUnconstrained(PlacementMode mode, Rect target, Size desired, double horizontal, double vertical)
+    {
+        ValidateUnconstrainedGeometry(target, desired, new(horizontal, vertical));
+        var size = new Size(Math.Clamp(desired.Width, 1, MaximumDimension), Math.Clamp(desired.Height, 1, MaximumDimension));
+        Point point = mode switch
+        {
+            PlacementMode.Absolute or PlacementMode.AbsolutePoint or PlacementMode.Relative or PlacementMode.RelativePoint => new(target.Left, target.Top),
+            PlacementMode.Bottom => new(target.Left, target.Bottom),
+            PlacementMode.Top => new(target.Left, target.Top - size.Height),
+            PlacementMode.Left => new(target.Left - size.Width, target.Top),
+            PlacementMode.Right => new(target.Right, target.Top),
+            PlacementMode.Center => new(target.Left + ((target.Width - size.Width) / CenterDivisor), target.Top + ((target.Height - size.Height) / CenterDivisor)),
+            _ => throw new NotSupportedException("Mouse and custom placement require a pointer or custom placement provider."),
+        };
+        return new(point.X + horizontal, point.Y + vertical, size.Width, size.Height);
+    }
+
+    /// <summary>Selects the first valid custom owner-relative candidate for compositor constraint handling.</summary>
+    /// <param name="target">The owner-relative target rectangle.</param>
+    /// <param name="desired">The measured popup dimensions.</param>
+    /// <param name="offset">The callback displacement.</param>
+    /// <param name="callback">The custom placement provider.</param>
+    /// <returns>The preferred owner-relative rectangle.</returns>
+    internal static Rect CalculateCustomUnconstrained(Rect target, Size desired, Point offset, CustomPopupPlacementCallback callback)
+    {
+        var size = CalculateUnconstrained(PlacementMode.Absolute, target, desired, 0, 0).Size;
+        var placements = callback(size, new(target.Width, target.Height), offset);
+        if (placements is null || placements.Length == 0)
+        {
+            throw new InvalidOperationException("A custom placement callback must provide at least one candidate.");
+        }
+
+        foreach (var placement in placements)
+        {
+            var candidate = new Rect(target.X + placement.Point.X, target.Y + placement.Point.Y, size.Width, size.Height);
+            if (!IsFinite(candidate) || !Enum.IsDefined(placement.PrimaryAxis))
+            {
+                throw new InvalidOperationException("Custom popup placement requires finite points and a valid primary axis.");
+            }
+        }
+
+        var preferred = placements[0];
+        return new(target.X + preferred.Point.X, target.Y + preferred.Point.Y, size.Width, size.Height);
     }
 
     /// <summary>Ranks custom candidates after permitted sliding and bounds the most visible candidate.</summary>
@@ -89,6 +147,21 @@ internal static class PopupPlacement
         throw new InvalidOperationException("Popup placement requires finite geometry and a nonempty work area.");
     }
 
+    /// <summary>Checks geometry that will be constrained by a native compositor.</summary>
+    /// <param name="target">The owner-relative target.</param>
+    /// <param name="desired">The desired popup size.</param>
+    /// <param name="offset">The requested displacement.</param>
+    private static void ValidateUnconstrainedGeometry(Rect target, Size desired, Point offset)
+    {
+        if (IsFinite(target) && IsFiniteSize(desired) && desired.Width >= 0 && desired.Height >= 0
+            && double.IsFinite(offset.X) && double.IsFinite(offset.Y))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Popup placement requires finite owner-relative geometry.");
+    }
+
     /// <summary>Checks measured dimensions before clamping them.</summary>
     /// <param name="size">The measured dimensions.</param>
     /// <returns>Whether both dimensions are finite.</returns>
@@ -103,7 +176,6 @@ internal static class PopupPlacement
     /// <returns>The selected anchor.</returns>
     private static Point GetAnchor(PlacementMode mode, Rect target, Size size, Rect area, Point offset)
     {
-        const double CenterDivisor = 2;
         return mode switch
         {
             PlacementMode.Absolute or PlacementMode.AbsolutePoint or PlacementMode.Relative or PlacementMode.RelativePoint => new(target.Left, target.Top),

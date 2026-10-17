@@ -341,6 +341,12 @@ public class Popup : FrameworkElement
     /// <param name="geometry">The owner's desktop geometry.</param>
     private void CalculateBounds(RPF.Presentation.IPopupWindowHost geometry)
     {
+        if (geometry.CoordinateSpace == RPF.Presentation.PopupCoordinateSpace.OwnerClient)
+        {
+            CalculateOwnerRelativeBounds(geometry);
+            return;
+        }
+
         var area = geometry.WorkArea;
         Child?.Measure(new(Math.Max(1, area.Width), Math.Max(1, area.Height)));
         var rectangle = GetTargetRectangle(geometry);
@@ -358,6 +364,28 @@ public class Popup : FrameworkElement
         }
 
         PresentationBounds = PopupPlacement.Calculate(mode, rectangle, Child?.DesiredSize ?? default, area, HorizontalOffset, VerticalOffset);
+    }
+
+    /// <summary>Calculates coordinates for a compositor-owned transient surface.</summary>
+    /// <param name="geometry">The owner-relative geometry provider.</param>
+    private void CalculateOwnerRelativeBounds(RPF.Presentation.IPopupWindowHost geometry)
+    {
+        Child?.Measure(new(PopupPlacement.MaximumDimension, PopupPlacement.MaximumDimension));
+        var rectangle = GetTargetRectangle(geometry);
+        var mode = Placement switch
+        {
+            PlacementMode.Mouse => PlacementMode.Bottom,
+            PlacementMode.MousePoint => PlacementMode.AbsolutePoint,
+            _ => Placement,
+        };
+        if (mode == PlacementMode.Custom)
+        {
+            var callback = CustomPopupPlacementCallback ?? throw new InvalidOperationException("Custom placement requires a placement callback.");
+            PresentationBounds = PopupPlacement.CalculateCustomUnconstrained(rectangle, Child?.DesiredSize ?? default, new(HorizontalOffset, VerticalOffset), callback);
+            return;
+        }
+
+        PresentationBounds = PopupPlacement.CalculateUnconstrained(mode, rectangle, Child?.DesiredSize ?? default, HorizontalOffset, VerticalOffset);
     }
 
     /// <summary>Converts the placement reference to logical screen coordinates.</summary>

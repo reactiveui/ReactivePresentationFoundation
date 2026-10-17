@@ -200,14 +200,16 @@ public partial class MenuItem : HeaderedItemsControl
     protected override Size MeasureCore(Size availableSize)
     {
         RefreshItemContainers();
-        _ = base.MeasureCore(availableSize);
+        _ = MeasureControlContent(availableSize);
         if (Template is not null)
         {
             return TemplateRoot?.DesiredSize ?? default;
         }
 
         var gutter = ParentMenu?.Owner is Menu ? 0 : SubmenuGutter;
-        return new(HeaderPresentation.DesiredSize.Width + gutter, Math.Max(MinimumHeaderHeight, HeaderPresentation.DesiredSize.Height));
+        return new(
+            HeaderPresentation.DesiredSize.Width + Padding.Left + Padding.Right + gutter,
+            Math.Max(MinimumHeaderHeight, HeaderPresentation.DesiredSize.Height + Padding.Top + Padding.Bottom));
     }
 
     /// <inheritdoc/>
@@ -219,9 +221,13 @@ public partial class MenuItem : HeaderedItemsControl
             return;
         }
 
-        var inset = ParentMenu?.Owner is Menu ? 0 : HeaderInset;
-        var trailing = ParentMenu?.Owner is Menu ? 0 : ArrowGutter;
-        HeaderPresentation.Arrange(new(inset, 0, Math.Max(0, finalSize.Width - inset - trailing), finalSize.Height));
+        var inset = (ParentMenu?.Owner is Menu ? 0 : HeaderInset) + Padding.Left;
+        var trailing = (ParentMenu?.Owner is Menu ? 0 : ArrowGutter) + Padding.Right;
+        HeaderPresentation.Arrange(new(
+            inset,
+            Padding.Top,
+            Math.Max(0, finalSize.Width - inset - trailing),
+            Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom)));
     }
 
     /// <summary>Draws the default selection, checked mark and submenu direction.</summary>

@@ -51,6 +51,9 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>The native input overflow result.</summary>
     private const int InputQueueOverflow = -3;
 
+    /// <summary>The native capability value for owner-relative compositor popups.</summary>
+    private const int OwnerRelativePopupSupport = 2;
+
     /// <summary>Stores the window.</summary>
     private readonly Window _window;
 
@@ -116,6 +119,18 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>Gets the is open.</summary>
     public bool IsOpen { get; private set; }
 
+    /// <summary>Gets whether transient coordinates are desktop-absolute or owner-relative.</summary>
+    public PopupCoordinateSpace CoordinateSpace
+    {
+        get
+        {
+            VerifyAccess();
+            return _handle != 0 && NativeMethods.SupportsPopup(_handle) == OwnerRelativePopupSupport
+                ? PopupCoordinateSpace.OwnerClient
+                : PopupCoordinateSpace.Screen;
+        }
+    }
+
     /// <summary>Gets the presented frames.</summary>
     public long PresentedFrames { get; private set; }
 
@@ -136,6 +151,11 @@ public sealed class RustWpfWindow : IPopupWindowHost
     {
         get
         {
+            if (CoordinateSpace == PopupCoordinateSpace.OwnerClient)
+            {
+                return default;
+            }
+
             var geometry = GetGeometry();
             return new(geometry.ClientX, geometry.ClientY);
         }
@@ -146,6 +166,11 @@ public sealed class RustWpfWindow : IPopupWindowHost
     {
         get
         {
+            if (CoordinateSpace == PopupCoordinateSpace.OwnerClient)
+            {
+                throw new PlatformNotSupportedException("The native backend cannot report an absolute monitor work area.");
+            }
+
             var geometry = GetGeometry();
             return new(geometry.WorkX, geometry.WorkY, geometry.WorkWidth, geometry.WorkHeight);
         }
@@ -153,6 +178,9 @@ public sealed class RustWpfWindow : IPopupWindowHost
 
     /// <summary>Gets whether callbacks have left a valid open host to pump.</summary>
     private bool CanPump => IsOpen && _handle != 0;
+
+    /// <summary>Gets whether pointer packets can be compared in the transient host's coordinate space.</summary>
+    private bool CanRouteTransientPointer => SupportsTransientPointerRouting(_hasScreenGeometry, CoordinateSpace);
 
     /// <summary>Places a popup client rectangle without changing regular window styles.</summary>
     /// <param name="bounds">The client bounds in logical screen coordinates.</param>
@@ -164,9 +192,9 @@ public sealed class RustWpfWindow : IPopupWindowHost
         var configuration = CreatePopupConfiguration(bounds, activate);
         _popupConfiguration = configuration;
         var owner = (_window.Owner?.NativeHost as RustWpfWindow)?._handle ?? 0;
-        if (_handle == 0 && NativeMethods.SupportsPopup(owner) != 1)
+        if (_handle == 0 && NativeMethods.SupportsPopup(owner) <= 0)
         {
-            throw new PlatformNotSupportedException("This native backend does not support absolute popup placement.");
+            throw new PlatformNotSupportedException("This native backend does not support popup presentation.");
         }
 
         if (_handle == 0 || NativeMethods.ConfigurePopup(_handle, 1, PopupPacketSize, in configuration) == 0)
@@ -290,6 +318,13 @@ public sealed class RustWpfWindow : IPopupWindowHost
         return source;
     }
 
+    /// <summary>Determines whether pointer coordinates can be compared with registered transient bounds.</summary>
+    /// <param name="hasScreenGeometry">Whether the host reports absolute desktop geometry.</param>
+    /// <param name="coordinateSpace">The popup coordinate convention used by the host.</param>
+    /// <returns><see langword="true"/> when pointer routing has a coherent coordinate space.</returns>
+    internal static bool SupportsTransientPointerRouting(bool hasScreenGeometry, PopupCoordinateSpace coordinateSpace) =>
+        hasScreenGeometry || coordinateSpace == PopupCoordinateSpace.OwnerClient;
+
     /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
     /// <param name="handle">The native handle detached from this host before cleanup.</param>
     private static void CloseNativeWindow(ulong handle)
@@ -388,6 +423,10 @@ public sealed class RustWpfWindow : IPopupWindowHost
         if (_hasScreenGeometry)
         {
             _scale = geometry.Scale;
+        }
+        else if (CoordinateSpace == PopupCoordinateSpace.OwnerClient && _window.Owner?.NativeHost is RustWpfWindow owner)
+        {
+            _scale = owner._scale;
         }
 
         _window.SetClientSize(new(state.Width / _scale, state.Height / _scale));
@@ -555,7 +594,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <param name="position">The logical client point.</param>
     private void DispatchPointerMove(Point position)
     {
-        if (_hasScreenGeometry)
+        if (CanRouteTransientPointer)
         {
             PopupPresentationRuntime.NotifyPointerMoved(_window, position);
         }
@@ -572,7 +611,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <param name="position">The logical client point.</param>
     private void DispatchPointerPress(Point position)
     {
-        if (_hasScreenGeometry)
+        if (CanRouteTransientPointer)
         {
             PopupPresentationRuntime.NotifyPointerPressed(_window, position);
         }
