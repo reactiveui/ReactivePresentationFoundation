@@ -30,6 +30,22 @@ public abstract partial class Freezable
         FrozenCurrent,
     }
 
+    /// <summary>Copies a collection slot independently while retaining aliases and cycles within that copy.</summary>
+    /// <param name="useCurrentValue">Whether to copy current rather than base values.</param>
+    /// <param name="freeze">Whether to share frozen descendants and freeze the result.</param>
+    /// <returns>The copied collection item.</returns>
+    internal Freezable CloneCollectionItem(bool useCurrentValue, bool freeze)
+    {
+        var kind = (useCurrentValue, freeze) switch
+        {
+            (true, true) => CloneKind.FrozenCurrent,
+            (true, false) => CloneKind.Current,
+            (false, true) => CloneKind.FrozenBase,
+            (false, false) => CloneKind.Base,
+        };
+        return RunClone(kind, independent: true);
+    }
+
     /// <summary>Determines whether a clone variant shares already frozen descendants.</summary>
     /// <param name="kind">The copy variant.</param>
     /// <returns>Whether the result must be frozen.</returns>
@@ -62,8 +78,9 @@ public abstract partial class Freezable
 
     /// <summary>Executes one deep clone without retaining a graph map after completion.</summary>
     /// <param name="kind">The base/current and mutable/frozen clone variant.</param>
+    /// <param name="independent">Whether a collection slot starts its own descendant identity map.</param>
     /// <returns>The completed clone.</returns>
-    private Freezable RunClone(CloneKind kind)
+    private Freezable RunClone(CloneKind kind, bool independent = false)
     {
         ReadPreamble();
         if (IsFrozen && IsFrozenClone(kind))
@@ -73,7 +90,7 @@ public abstract partial class Freezable
 
         if (_cloneSession is { } active && active.Kind == kind)
         {
-            return active.CloneNode(this);
+            return independent ? active.CloneIndependentNode(this) : active.CloneNode(this);
         }
 
         if (kind == CloneKind.FrozenBase && !CanFreeze)
@@ -463,6 +480,9 @@ public abstract partial class Freezable
         /// <summary>Stores clones before copying their descendants.</summary>
         private readonly Dictionary<Freezable, Freezable> _copies = [with(comparer: ReferenceEqualityComparer.Instance)];
 
+        /// <summary>Retains only ancestors whose clone hooks are still running.</summary>
+        private readonly Dictionary<Freezable, Freezable> _activeCopies = [with(comparer: ReferenceEqualityComparer.Instance)];
+
         /// <summary>Gets the current clone variant.</summary>
         internal CloneKind Kind { get; } = kind;
 
@@ -470,6 +490,30 @@ public abstract partial class Freezable
         /// <param name="source">The source identity.</param>
         /// <param name="target">The target identity.</param>
         internal void RegisterTarget(Freezable source, Freezable target) => _copies.Add(source, target);
+
+        /// <summary>Starts an independent item map while preserving back references to active ancestors.</summary>
+        /// <param name="source">The collection item's source identity.</param>
+        /// <returns>The copied or frozen reused item.</returns>
+        internal Freezable CloneIndependentNode(Freezable source)
+        {
+            var session = new CloneSession(graph, Kind);
+            foreach (var pair in _activeCopies)
+            {
+                session._copies.Add(pair.Key, pair.Value);
+                session._activeCopies.Add(pair.Key, pair.Value);
+            }
+
+            var previous = _cloneSession;
+            _cloneSession = session;
+            try
+            {
+                return session.CloneNode(source);
+            }
+            finally
+            {
+                _cloneSession = previous;
+            }
+        }
 
         /// <summary>Returns an existing copy or initializes a fresh node before descending.</summary>
         /// <param name="source">The source identity.</param>
@@ -489,7 +533,16 @@ public abstract partial class Freezable
             graph.Add(source);
             var copy = source.CreateInstance();
             _copies.Add(source, copy);
-            InvokeCore(source, copy);
+            _activeCopies.Add(source, copy);
+            try
+            {
+                InvokeCore(source, copy);
+            }
+            finally
+            {
+                _ = _activeCopies.Remove(source);
+            }
+
             return copy;
         }
 

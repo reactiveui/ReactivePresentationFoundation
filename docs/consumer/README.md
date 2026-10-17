@@ -81,3 +81,5 @@ The latest [03:13 UTC hourly report](../validation/hourly-regression-2026-10-17-
 The [Freezable default-value guide](../freezable-default-values.md) explains per-owner defaults, first-change promotion, and clone/freeze behavior.
 
 The [bitmap size options guide](../bitmap-size-options.md) covers dimension and rotation factories and their current validation scope.
+
+The [GeneralTransform3DCollection guide](../general-transform3d-collection.md) covers child ownership, cloning, and freezing.
