@@ -1,0 +1,92 @@
+{
+  "status": "HOLD: root actual build/comparison and PE/PDB declaration proof pending",
+  "typeCount": 20,
+  "publicFieldRows": 125,
+  "namedLiterals": 105,
+  "canonicalJsonSha256": "2909da514bb039fb96081d3de127864079ea4ece94dd556b4f521f2117776504",
+  "scopeSha256": "a51eaeea983fb0d54dc6a8a3bd69338eb9ce1a09d2cfd0e295d2e9e8e767cf69",
+  "canonicalPeSha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+  "draftFiles": [
+    {
+      "file": "BaselineAlignment.cs",
+      "sha256": "236c163960bc4ff7c3b0a4925ebabdf1eeb989cd854ce94eb9bc3583cc8edb42"
+    },
+    {
+      "file": "FontCapitals.cs",
+      "sha256": "7988f8073f98cde77d38bedd2bc5398d39464682b8378828bed4f0734fd3ee06"
+    },
+    {
+      "file": "FontEastAsianLanguage.cs",
+      "sha256": "8a970fa65117faf566133096803e0ba029c6bbf792ca200636e28d55914fca13"
+    },
+    {
+      "file": "FontEastAsianWidths.cs",
+      "sha256": "1fa1eb0f91b3b6f03d38ec06854bcfd76711fc0eedfafa2a5db954340b4dd980"
+    },
+    {
+      "file": "FontEmbeddingRight.cs",
+      "sha256": "8cbd73565260681551c4e6878ca0273f2513345aecc4c3cec830f0223502bdc5"
+    },
+    {
+      "file": "FontFraction.cs",
+      "sha256": "59f939df0543e3d3b51cc2720d474f8a673dec4bc462b156b3b8fd953f3ea30a"
+    },
+    {
+      "file": "FontNumeralAlignment.cs",
+      "sha256": "893ea946a8ccefcb3326f3d067e5caed07f07e68d342760bb01705942d2d1407"
+    },
+    {
+      "file": "FontNumeralStyle.cs",
+      "sha256": "44021b97ca365694735a9b364be2a26850db3e275ae19b9db91cbc94214be41f"
+    },
+    {
+      "file": "FontVariants.cs",
+      "sha256": "5b4a9c6348147a77308eaa76f29cb09f34bcee9afb9f3b922a5c80c489b4f133"
+    },
+    {
+      "file": "InvertAxes.cs",
+      "sha256": "ba79abb61075950dcdd39a301243c11a9180e5bb53f3953c56fe341ac297524c"
+    },
+    {
+      "file": "LineBreakCondition.cs",
+      "sha256": "a1261df4d29e4d3f1e265e92cd66cf35e4f2552ec8dce11e74bdbdcbd2e893ea"
+    },
+    {
+      "file": "NumberCultureSource.cs",
+      "sha256": "198a6f1e7ea8d02a18f1620cc33ad5d4f2e5f168908ed5c0a10599f9ecb286c9"
+    },
+    {
+      "file": "NumberSubstitutionMethod.cs",
+      "sha256": "de04fc66061ad22d5e42f68759d6f52fa4c1890b4e8503654b7eb6be7e34fdd8"
+    },
+    {
+      "file": "StyleSimulations.cs",
+      "sha256": "cfdbb52661d0c92f3dd41ea01bd93503ac1b9c577847430033ed445d27501623"
+    },
+    {
+      "file": "TextCollapsingStyle.cs",
+      "sha256": "d139d423702dc82460151bdebde032a65b12fa2a61b10799eb071dbabfde3fe6"
+    },
+    {
+      "file": "TextDecorationUnit.cs",
+      "sha256": "c4b0a5c0aebaebbe7fb9fccbde9117c7f09101d0bbe54607bf5f70813356d79d"
+    },
+    {
+      "file": "TextHintingMode.cs",
+      "sha256": "53cea06219876ead64faf413780ba0779cf35402a9a2afb19f1526971e22a6d6"
+    },
+    {
+      "file": "TextMarkerStyle.cs",
+      "sha256": "30db2f1a5aee4abdf6ccb1b831ea08976e749362094e3bd240cebdefb42cff7e"
+    },
+    {
+      "file": "TextRenderingMode.cs",
+      "sha256": "46741d4d563808fa828db1647d343364c9310a470689e77126ae14659f66c404"
+    },
+    {
+      "file": "TextTabAlignment.cs",
+      "sha256": "d5e9a83f35dbd428d0cbb37b3c32113b43043d787ee808a7ff18285651910863"
+    }
+  ],
+  "productBuildRun": false
+}

@@ -1,0 +1,174 @@
+{
+  "passed": true,
+  "coverage": "N/A only for these 20 declaration-only enums: actual PE has zero method definitions and matching portable PDB has zero source sequence points.",
+  "dll": "/workspace/ReactivePresentationFoundation/artifacts/text-enums-composed-v189/actor/PresentationCore.dll",
+  "dllSha256": "3bc2d21cefd180e2f9e6360b26e5d0b3ca348221ebd73445da3c021270b769ca",
+  "pdb": "/workspace/ReactivePresentationFoundation/artifacts/text-enums-composed-v189/actor/PresentationCore.pdb",
+  "pdbSha256": "f661627cd4bf84aa6ad07e5b1c89aa7580cafa7686351cc6d98e7f39d00e1399",
+  "mvid": "e27071ab-aa85-4553-8137-bd801c1af4e3",
+  "matchingPdb": true,
+  "pdbId": "fb43951b-c8c9-4ac5-914b-b02c2aa5a8d4",
+  "scopeSha256": "a51eaeea983fb0d54dc6a8a3bd69338eb9ce1a09d2cfd0e295d2e9e8e767cf69",
+  "rows": [
+    {
+      "type": "System.Windows.BaselineAlignment",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/BaselineAlignment.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.FontCapitals",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontCapitals.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.FontEastAsianLanguage",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontEastAsianLanguage.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.FontEastAsianWidths",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontEastAsianWidths.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.FontFraction",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontFraction.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.FontNumeralAlignment",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontNumeralAlignment.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.FontNumeralStyle",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontNumeralStyle.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.FontVariants",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontVariants.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.LineBreakCondition",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/LineBreakCondition.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.FontEmbeddingRight",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/FontEmbeddingRight.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.NumberCultureSource",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/NumberCultureSource.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.NumberSubstitutionMethod",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/NumberSubstitutionMethod.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.StyleSimulations",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/StyleSimulations.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.TextFormatting.InvertAxes",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/InvertAxes.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.TextFormatting.TextCollapsingStyle",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/TextCollapsingStyle.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.TextFormatting.TextTabAlignment",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/TextTabAlignment.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.TextHintingMode",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/TextHintingMode.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.TextRenderingMode",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/TextRenderingMode.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.TextDecorationUnit",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/TextDecorationUnit.cs"
+      ]
+    },
+    {
+      "type": "System.Windows.TextMarkerStyle",
+      "methodDefinitions": 0,
+      "sequencePoints": 0,
+      "documents": [
+        "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/TextMarkerStyle.cs"
+      ]
+    }
+  ]
+}
