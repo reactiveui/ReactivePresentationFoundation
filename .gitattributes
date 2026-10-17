@@ -1,5 +1,10 @@
 * text=auto eol=lf
 
+# Preserve the canonical source bytes for document and data contract validation.
+validation/InitializingNewItemEventArgsParityV1413/Guidance/** -text -whitespace
+validation/PagesChangedEventArgsParityV1419/Guidance/** -text -whitespace
+validation/PaginationProgressEventArgsParityV1420/Guidance/** -text -whitespace
+
 # Retain the exact upstream source and license bytes pinned by CSV validation.
 validation/ClipboardCsvParityV214/PublicSource/** -text -whitespace
 
