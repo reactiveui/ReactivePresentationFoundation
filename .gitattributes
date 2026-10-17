@@ -38,3 +38,7 @@ validation/Int32CollectionParameterNamesV314/parameter-names.patch -text -whites
 # Preserve the original Ribbon guidance and immutable genuine capture bytes.
 validation/RibbonControlLengthParityV295/Guidance/** -text -whitespace
 validation/RibbonControlLengthActualV303/Frozen/** -text -whitespace
+
+# Retain the exact compiled cleanup source and its receipt-bound snapshot.
+validation/ClipboardNativeRetirementV344/Program.cs -text -whitespace
+docs/validation/clipboard-native-retirement-2026-10-17/evidence/source/Program.cs -text -whitespace

@@ -1,0 +1,3686 @@
+{
+  "Version": 344,
+  "CompletedUtc": "2026-10-17T05:10:07.739107Z",
+  "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build",
+  "DeletedFiles": 85,
+  "LogicalBytes": 618239372,
+  "InventorySha256": "2d3c4ce7ac450e7220fa7f382cadfdb07a355c5c9f5b76a8eb337ae9f981b3e0",
+  "ToolSha256": "e2f7d06fdb473014b87a0f4395d17ca3ef2f084d7072a2bade3a40dcc10cf3ce",
+  "PreSha256": "ff240b26eb6cba0d5c0078f47fb73a283dbbe82ee7f3b51d47f887a4262f3fff",
+  "PostSha256": "f542136965f0751a5f90067bfd21dd73e20e1ae8f3e008e68e5af254b8f210f7",
+  "RootReviewSha256": "6da78be7ab1bccc1c35489892cf19a257346c0407f8c4b139aaa0ade12a042d0",
+  "TargetManifestSha256": "57d83d3514f8150e10fd31f591aa5218f4c1de391baf72b309315b43875c2030",
+  "CopyProofs": [
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/AngleSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/AngleSharp.dll",
+      "Sha256": "3b957dcbc83e406e32268f8d4ab1fe069691b11ca32823168e751a192812cfc6",
+      "Length": 1089024
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardCsvNativeV222.deps.json",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardCsvNativeV222.deps.json",
+      "Sha256": "8eef46d0e057e96438a4b22583a2f6683e9be15d0356e3c4c040ba2a81a301ab",
+      "Length": 6616
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardCsvNativeV222.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardCsvNativeV222.dll",
+      "Sha256": "ba66944d016dfed0919f965a582fedc56dc98d91164b11f85411262f9cb22d5f",
+      "Length": 26624
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardCsvNativeV222.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardCsvNativeV222.pdb",
+      "Sha256": "531d6d5b780a64ca9e8c587806f6f117a4933a1f097ba6d19148dccc26e5ab2c",
+      "Length": 15444
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardCsvNativeV222.runtimeconfig.json",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardCsvNativeV222.runtimeconfig.json",
+      "Sha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f",
+      "Length": 330
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardProbe",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardProbe",
+      "Sha256": "2224b357b16b1ffc2b532741a16f377f133004ae34a75af57553bc5e06f140a9",
+      "Length": 78192
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardProbe.deps.json",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardProbe.deps.json",
+      "Sha256": "6cec0558dcd3bfbb907db0069d76a5a20ca64d3d6135a869e15ea5eecd39c918",
+      "Length": 21404
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardProbe.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardProbe.dll",
+      "Sha256": "2c9bbf70f31cf3f346a2262c33fa46fabfeea6920ab86bf044a42122f417cf8b",
+      "Length": 18432
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardProbe.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardProbe.pdb",
+      "Sha256": "dfc266c430ab2ddfbdb239009305ec4a785826d810277436cf524135026b4ce0",
+      "Length": 15424
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardProbe.runtimeconfig.json",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardProbe.runtimeconfig.json",
+      "Sha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f",
+      "Length": 330
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ClipboardProbe.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ClipboardProbe.xml",
+      "Sha256": "32b1983e10292d59f02d687bea8233cb870b8332606f6157eacab37d8fbf4e46",
+      "Length": 3921
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/HarfBuzzSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/HarfBuzzSharp.dll",
+      "Sha256": "c183f9bf8ce80979f8cbb54f9ded9ad77c105cd7605bfb9466f1544b39506c0c",
+      "Length": 130360
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/PresentationCore.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/PresentationCore.dll",
+      "Sha256": "8b1698ad658756649c28708888e7aa2733a167aa1c81e461e87d61ec60c6520c",
+      "Length": 421888
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/PresentationCore.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/PresentationCore.pdb",
+      "Sha256": "40d340b698c44bdee637f897facf0688c80e04070521b3b954075bbd08ef0cb5",
+      "Length": 186960
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/PresentationCore.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/PresentationCore.xml",
+      "Sha256": "736453b8e28815743f555dc5f2251f859a94c0c27576a7ac7ec2b67c14d46311",
+      "Length": 965636
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/PresentationFramework.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/PresentationFramework.dll",
+      "Sha256": "3fdbedc6c57d6a244501bff5afa5e04b86d023c89a056f6258e3623dcb009cb5",
+      "Length": 616448
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/PresentationFramework.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/PresentationFramework.pdb",
+      "Sha256": "5c22ac791147c1b104e283b8874566da485a9ba22225385c1f830f79a11f85bc",
+      "Length": 262928
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/PresentationFramework.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/PresentationFramework.xml",
+      "Sha256": "a01f2d7921a2f1d75d604dbca130cff14dadf9945324f9fc6cc9969949f3076e",
+      "Length": 1197636
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Core.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Core.dll",
+      "Sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+      "Length": 12800
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Core.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Core.pdb",
+      "Sha256": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+      "Length": 14044
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Core.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Core.xml",
+      "Sha256": "bedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f",
+      "Length": 13779
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Platform.Rust.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Platform.Rust.dll",
+      "Sha256": "1bb619bd127524e988363a8da2542661b1eac6b77285494df4e13378f9a1ac58",
+      "Length": 46080
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Platform.Rust.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Platform.Rust.pdb",
+      "Sha256": "c4b6d4a8ce218917e9495a411b716eab6da4d40874605d11dc3ef058f383751e",
+      "Length": 26572
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Platform.Rust.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Platform.Rust.xml",
+      "Sha256": "e0429db287a66bd293889b7264c72a2dbd1df8366f77dfaeaa7eb63cecc8c879",
+      "Length": 47952
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.WindowsBase.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.WindowsBase.dll",
+      "Sha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16",
+      "Length": 164864
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.WindowsBase.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.WindowsBase.pdb",
+      "Sha256": "33b6e2beaa6bdd60ca5e265d4baeae499dedf74d9dee8e100b2780c642e1f031",
+      "Length": 78692
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.WindowsBase.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.WindowsBase.xml",
+      "Sha256": "ab680cee4f71af81ef3528bf9a82115902dbac875a76ff8aec9fa6e897a29006",
+      "Length": 425723
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Wpf.Skia.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Wpf.Skia.dll",
+      "Sha256": "810a71759ce0fb921365b1dc8505f7c9c8022ab2d4127d719db548f544687fca",
+      "Length": 51200
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Wpf.Skia.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Wpf.Skia.pdb",
+      "Sha256": "9fe64b6e6d193afa182c7870479826deb0f68205849e5eba12a62d14d5584642",
+      "Length": 24520
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/RPF.Wpf.Skia.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/RPF.Wpf.Skia.xml",
+      "Sha256": "c2f6ad95ea02bd7b8cad50ea36797cb021ba6074f4151e32b12d51066d14fc6b",
+      "Length": 53784
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ReactiveUI.Disposables.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ReactiveUI.Disposables.dll",
+      "Sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "Length": 32256
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ReactiveUI.Primitives.Core.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ReactiveUI.Primitives.Core.dll",
+      "Sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "Length": 289280
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/ReactiveUI.Primitives.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/ReactiveUI.Primitives.dll",
+      "Sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "Length": 687616
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/SkiaSharp.HarfBuzz.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/SkiaSharp.HarfBuzz.dll",
+      "Sha256": "40e731e72b2df0589aa7e7f0e3600b0529ff48adb44be3135f08c57d7c6987cc",
+      "Length": 24888
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/SkiaSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/SkiaSharp.dll",
+      "Sha256": "2c9bbbe1a3d0e9407894c319821b5cdcade1f302466a950a2e5d6024aee32422",
+      "Length": 560440
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/System.Windows.Extensions.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/System.Windows.Extensions.dll",
+      "Sha256": "54163aef0b78412550c50ffe0826e53b6f39dd3cc718d1eb9d16b73c27fd75f9",
+      "Length": 76112
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/System.Windows.Extensions.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/System.Windows.Extensions.xml",
+      "Sha256": "b374ba201871c8fe5ef0d65aef70a53d434535f526e9d06782746eb19ae76271",
+      "Length": 4524
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/System.Xaml.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/System.Xaml.dll",
+      "Sha256": "a04cd90823f171817bdceb20cb39d6a92a24e8a17becfef2105b975c8fd40f0a",
+      "Length": 212992
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/System.Xaml.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/System.Xaml.pdb",
+      "Sha256": "1ca83e56228634ceab7e00d4cef0b5017659e079981b9cdcacdaf87660a458bd",
+      "Length": 89204
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/System.Xaml.xml",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/System.Xaml.xml",
+      "Sha256": "a89977e5ac8a5b9fa2302f8a0713896bdce1d00c96f4eebe9838c2179c7fb2f8",
+      "Length": 392396
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/WindowsBase.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/WindowsBase.dll",
+      "Sha256": "f1a8d33acdb97c5097a7262309048e3de699be7e1328e32b4188238c3b353ac1",
+      "Length": 8192
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/WindowsBase.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/WindowsBase.pdb",
+      "Sha256": "17fbd921fa8399404ad33d2b03f490e0e290271a602f42bdf8c0df8fb7788165",
+      "Length": 12032
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/librpf_native.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/librpf_native.so",
+      "Sha256": "e1f5d7bb93aaa4e0599216811b4dab4aee8c29938482eff15824a56a0dc94c8e",
+      "Length": 410072
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/librpf_window.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/librpf_window.so",
+      "Sha256": "60b41150f79ed8e8ed7b3608e52992e145542335704d80821274383e0c4ff5d6",
+      "Length": 5518072
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/native-manifest.json",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/native-manifest.json",
+      "Sha256": "f39dffce71104c28b7bd90a72f5b1071483d7968166fadff7f69db4d2363b0d4",
+      "Length": 337
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-arm/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-arm/native/libHarfBuzzSharp.so",
+      "Sha256": "7a2fb44f7087caa993cb3614a68c3a6eb4f6f2fff89ac4ff670168e39d8f9eec",
+      "Length": 2075624
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-arm/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-arm/native/libSkiaSharp.so",
+      "Sha256": "ae64e427e92fed4eee8e49e6780ab74ae7e88d32efd808a416d8621c770396e8",
+      "Length": 8689680
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-arm64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-arm64/native/libHarfBuzzSharp.so",
+      "Sha256": "641023a0df48a3156394fd3f65a83d04d5804a81d0e32626210e14071e7f5ec9",
+      "Length": 2915456
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-arm64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-arm64/native/libSkiaSharp.so",
+      "Sha256": "04abf9a9f59b7a53487b9118b4d1a7c8c8d7e4e0690baf6a77ef6069af17d220",
+      "Length": 12080232
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-bionic-arm64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-bionic-arm64/native/libHarfBuzzSharp.so",
+      "Sha256": "693b826d9fce048ea32dad79301d8ab1cbe7cba40163946e99df9a8b239d3d02",
+      "Length": 3243016
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-bionic-arm64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-bionic-arm64/native/libSkiaSharp.so",
+      "Sha256": "a2a7254a9e64627ed22202068bb94bb6c1cdd30a9dd6fa0cfc06e5fd47b39159",
+      "Length": 12361208
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-bionic-x64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-bionic-x64/native/libHarfBuzzSharp.so",
+      "Sha256": "438f590048f7cd015714cf276c465866ff50a72015526a4a735219531b0befd3",
+      "Length": 3155392
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-bionic-x64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-bionic-x64/native/libSkiaSharp.so",
+      "Sha256": "7b73e3761cf7bcb6460a75165393ced26eb41754d2757ff1ce0e22d99d737c5d",
+      "Length": 12282104
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-loongarch64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-loongarch64/native/libHarfBuzzSharp.so",
+      "Sha256": "892d8177f5aee9735e93e9564f53774bf612c5de65f2ad1361eaeeada9d93b88",
+      "Length": 2906160
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-loongarch64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-loongarch64/native/libSkiaSharp.so",
+      "Sha256": "16a1d9eb24a4c12f883ba039b451cf6340d530188152e01ce74d5a0afeea5c0f",
+      "Length": 11543704
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-arm/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-arm/native/libHarfBuzzSharp.so",
+      "Sha256": "342d13895d0c31b3bb8e1dbd7261c2578b6dea2831eed78df5981cb34e26f3b6",
+      "Length": 2114224
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-arm/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-arm/native/libSkiaSharp.so",
+      "Sha256": "f60514995b98de7814925f085e849f68e60aea5e8349161df003d22f4fc4b8d9",
+      "Length": 8719180
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-arm64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-arm64/native/libHarfBuzzSharp.so",
+      "Sha256": "7f8455afaee342f1c21a4bf4246b3087d9ccc9a7bcc2f87453d3923e374ff01b",
+      "Length": 3032960
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-arm64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-arm64/native/libSkiaSharp.so",
+      "Sha256": "337e632e157afd8769aee87806ff03dab83c7d1c0a060083329d15fb53c05715",
+      "Length": 12194768
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-loongarch64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-loongarch64/native/libHarfBuzzSharp.so",
+      "Sha256": "e77e1c762750b238469457fcb5808513e84ff382ac5ca4394bc5d57f1d0474ae",
+      "Length": 3279664
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-loongarch64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-loongarch64/native/libSkiaSharp.so",
+      "Sha256": "b559c6b692571abc4cedd8bca72ea8657c1e99dd42b4ce8d600f52706fcd83f1",
+      "Length": 11911176
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-riscv64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-riscv64/native/libHarfBuzzSharp.so",
+      "Sha256": "81d5d5e8e25f2c67f56b06412b561e3f352a2c150af98b632b4d6dc91e69ac3d",
+      "Length": 2820352
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-riscv64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-riscv64/native/libSkiaSharp.so",
+      "Sha256": "dd8fab2040b50dd662e4808107e56464283f53d1c77a24bfc6027942483d0c6f",
+      "Length": 11062200
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-x64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-x64/native/libHarfBuzzSharp.so",
+      "Sha256": "99f8a000f88bcc8d936d3d0e0e45d30c0356fdcdbdb56fb2e35b0502b5c1ed45",
+      "Length": 3060856
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-musl-x64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-musl-x64/native/libSkiaSharp.so",
+      "Sha256": "0d16b0f62b33f23f53d7f6a9aed0e45a028e1edf74a5b7a323598e2ef67433fc",
+      "Length": 12334256
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-riscv64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-riscv64/native/libHarfBuzzSharp.so",
+      "Sha256": "8fe11e89448d6cfb9954a01607f9e90f3f1de67086a6777e5e3d2e67c92bb39f",
+      "Length": 2639776
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-riscv64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-riscv64/native/libSkiaSharp.so",
+      "Sha256": "ac1f95b09a71a7f09015947e9403df94a2528af13e5438870e71f330a96d9b5b",
+      "Length": 10891424
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-x64/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-x64/native/libHarfBuzzSharp.so",
+      "Sha256": "4bd4d846aab1a0fd8333f96c70a564005dc3ca1becda52c3c4e8d093b46c1273",
+      "Length": 2935200
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-x64/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-x64/native/libSkiaSharp.so",
+      "Sha256": "b25029b255f3fcfdf758187826b3a802376ec9ec4e8cb17a1e7a41c8f5243d2a",
+      "Length": 12208760
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-x86/native/libHarfBuzzSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-x86/native/libHarfBuzzSharp.so",
+      "Sha256": "85822f5509f79620b81d58eb8a361ca14aaa8e73193a7fc804887be0995b2d70",
+      "Length": 3160216
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/linux-x86/native/libSkiaSharp.so",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/linux-x86/native/libSkiaSharp.so",
+      "Sha256": "b3c2309e636cb063dba4ec67c702cf275dc77dd696ae21f90529bda36cace084",
+      "Length": 13153308
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/osx/native/libHarfBuzzSharp.dylib",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/osx/native/libHarfBuzzSharp.dylib",
+      "Sha256": "6a0221fea3e088ce82e5180082bb3072a21e4ac0cff439b51f4372a79fb365a7",
+      "Length": 2909360
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/osx/native/libSkiaSharp.dylib",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/osx/native/libSkiaSharp.dylib",
+      "Sha256": "11a672e8df0701967aa041b449bb4db6f9af040a5e8b0ed9ea44a922ec0effaa",
+      "Length": 15863680
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-arm64/native/libHarfBuzzSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-arm64/native/libHarfBuzzSharp.dll",
+      "Sha256": "831385e2b19134f8f4a07e3f7ad9721062a6e1199ea2f208e2d7bd19577b9601",
+      "Length": 2189112
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-arm64/native/libHarfBuzzSharp.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-arm64/native/libHarfBuzzSharp.pdb",
+      "Sha256": "2ce8fc986e756c86a06c6eccbbbb5d955ac7a79e8e5fbb7e5ab9414d4c07a4a4",
+      "Length": 23556096
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-arm64/native/libSkiaSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-arm64/native/libSkiaSharp.dll",
+      "Sha256": "009e49c2c9d3cc0d75643754d42ec62bbc8f62ac54ed236e60984060e01b1f81",
+      "Length": 11036472
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-arm64/native/libSkiaSharp.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-arm64/native/libSkiaSharp.pdb",
+      "Sha256": "a4b40954de3204744e295b262bec2c7fc18e280139ca75a4d3e76554407b9ce8",
+      "Length": 92676096
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x64/native/libHarfBuzzSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x64/native/libHarfBuzzSharp.dll",
+      "Sha256": "936633a5e4bba88b93acf806a2fff4c1e42b8da4145219a4a2634a162c213df2",
+      "Length": 2038112
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x64/native/libHarfBuzzSharp.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x64/native/libHarfBuzzSharp.pdb",
+      "Sha256": "b5e3f712ae1d6c756295d0af5d8bb86c2dc4eed5308b3c3afa0d20bfe80aeede",
+      "Length": 23080960
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x64/native/libSkiaSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x64/native/libSkiaSharp.dll",
+      "Sha256": "935ef4a00462e6b0c4dadb870f734fa43679b4f561287fe0d28cbe2ba147e832",
+      "Length": 12875576
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x64/native/libSkiaSharp.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x64/native/libSkiaSharp.pdb",
+      "Sha256": "b44062dfd4fc32da8d5009ca99af8e08f3e30cb8045584b43a2c33dd2995e2b5",
+      "Length": 95985664
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x86/native/libHarfBuzzSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x86/native/libHarfBuzzSharp.dll",
+      "Sha256": "4b5f691804831ccebf92b97be1c00d09a70417a35ea7cf74b2d356afa5f596d8",
+      "Length": 1753912
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x86/native/libHarfBuzzSharp.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x86/native/libHarfBuzzSharp.pdb",
+      "Sha256": "9f407f2295b51e79432947143fb495595b9f9208758baf6fbd5f49585f4c11c7",
+      "Length": 23293952
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x86/native/libSkiaSharp.dll",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x86/native/libSkiaSharp.dll",
+      "Sha256": "1c6f7a9f863184ab50063a2c0ddcdc534cc87262940ce6a5c4fd435d6ea51723",
+      "Length": 11155768
+    },
+    {
+      "Target": "/workspace/scratch/clipboard-csv-v222-final/native-build/runtimes/win-x86/native/libSkiaSharp.pdb",
+      "Retained": "/workspace/scratch/clipboard-csv-v222-final/runner/runtimes/win-x86/native/libSkiaSharp.pdb",
+      "Sha256": "c5babd5397b91685adb5baf79dba799d5e95a735218ae0d22f46a681d0dbbd94",
+      "Length": 98717696
+    }
+  ],
+  "ProcessesAfter": {
+    "BeganUtc": "2026-10-17T05:10:06.1959947Z",
+    "EndedUtc": "2026-10-17T05:10:06.232277Z",
+    "PlatformDaemons": [
+      {
+        "Pid": 202,
+        "Uids": "0,0,0,0",
+        "StartTimeTicks": 1197,
+        "CommandLine": "/usr/local/bin/dockerd\u0000--host=unix:///var/run/docker.sock\u0000--pidfile=/run/codex-docker/dockerd.pid\u0000--exec-root=/run/codex-docker/exec-tui5ixs3\u0000--storage-driver=vfs\u0000--group=agent\u0000"
+      },
+      {
+        "Pid": 253,
+        "Uids": "0,0,0,0",
+        "StartTimeTicks": 1220,
+        "CommandLine": "containerd\u0000--config\u0000/run/codex-docker/exec-tui5ixs3/containerd/containerd.toml\u0000"
+      }
+    ],
+    "SameUidProcesses": [
+      {
+        "Identity": {
+          "Pid": 1,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 65,
+          "CommandLine": "tail\u0000-f\u0000/dev/null\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/1/exe",
+            "Value": "/usr/bin/tail"
+          },
+          {
+            "Path": "/proc/1/cwd",
+            "Value": "/workspace"
+          },
+          {
+            "Path": "/proc/1/fd/0",
+            "Value": "pipe:[3709]"
+          },
+          {
+            "Path": "/proc/1/fd/1",
+            "Value": "pipe:[3710]"
+          },
+          {
+            "Path": "/proc/1/fd/2",
+            "Value": "pipe:[3711]"
+          },
+          {
+            "Path": "/proc/1/fd/3",
+            "Value": "/dev/null"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 2,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 96,
+          "CommandLine": "/usr/local/bin/cloud-agent-log-forwarder\u0000caas-prefix-transfer-server\u0000/tmp/caas-prefix-transfer-server.log\u0000--\u0000/usr/local/bin/caas-prefix-transfer-server\u0000--host\u00000.0.0.0\u0000--port\u00001040\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/2/exe",
+            "Value": "/usr/local/bin/cloud-agent-log-forwarder"
+          },
+          {
+            "Path": "/proc/2/cwd",
+            "Value": "/workspace"
+          },
+          {
+            "Path": "/proc/2/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/2/fd/1",
+            "Value": "pipe:[3710]"
+          },
+          {
+            "Path": "/proc/2/fd/2",
+            "Value": "pipe:[3711]"
+          },
+          {
+            "Path": "/proc/2/fd/3",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/2/fd/4",
+            "Value": "anon_inode:[eventfd]"
+          },
+          {
+            "Path": "/proc/2/fd/5",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/2/fd/6",
+            "Value": "socket:[80]"
+          },
+          {
+            "Path": "/proc/2/fd/7",
+            "Value": "socket:[81]"
+          },
+          {
+            "Path": "/proc/2/fd/8",
+            "Value": "socket:[80]"
+          },
+          {
+            "Path": "/proc/2/fd/9",
+            "Value": "pipe:[82]"
+          },
+          {
+            "Path": "/proc/2/fd/10",
+            "Value": "anon_inode:[pidfd]"
+          },
+          {
+            "Path": "/proc/2/fd/11",
+            "Value": "pipe:[83]"
+          },
+          {
+            "Path": "/proc/2/fd/12",
+            "Value": "/tmp/caas-prefix-transfer-server.log"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 3,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 107,
+          "CommandLine": "/usr/local/bin/caas-prefix-transfer-server\u0000--host\u00000.0.0.0\u0000--port\u00001040\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/3/exe",
+            "Value": "/usr/local/bin/caas-prefix-transfer-server"
+          },
+          {
+            "Path": "/proc/3/cwd",
+            "Value": "/workspace"
+          },
+          {
+            "Path": "/proc/3/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/3/fd/1",
+            "Value": "pipe:[82]"
+          },
+          {
+            "Path": "/proc/3/fd/2",
+            "Value": "pipe:[83]"
+          },
+          {
+            "Path": "/proc/3/fd/3",
+            "Value": "socket:[4192]"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 527,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 1331,
+          "CommandLine": "/opt/codex/bin/codex\u0000exec-server\u0000--remote\u0000https://codex-cloud-environments.chatgpt.com/api\u0000--environment-id\u0000ccarenv_b64_Y2NhcmVudl9lZWI3MTRjOTlhNzA4MTkxOWM0YTdjMzAzYmRhYzllNg\u0000--linux-sandbox-pid-namespace=inherit\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/527/exe",
+            "Value": "/opt/codex/bin/codex"
+          },
+          {
+            "Path": "/proc/527/cwd",
+            "Value": "/workspace"
+          },
+          {
+            "Path": "/proc/527/fd/0",
+            "Value": "pipe:[4394]"
+          },
+          {
+            "Path": "/proc/527/fd/1",
+            "Value": "/tmp/codex-environment-executor.log"
+          },
+          {
+            "Path": "/proc/527/fd/2",
+            "Value": "/tmp/codex-environment-executor.log"
+          },
+          {
+            "Path": "/proc/527/fd/3",
+            "Value": "/run/codex-environment/codex-home/tmp/arg0/codex-arg0cfrfdN/.lock"
+          },
+          {
+            "Path": "/proc/527/fd/4",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/527/fd/5",
+            "Value": "anon_inode:[eventfd]"
+          },
+          {
+            "Path": "/proc/527/fd/6",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/527/fd/7",
+            "Value": "socket:[4018]"
+          },
+          {
+            "Path": "/proc/527/fd/8",
+            "Value": "socket:[4019]"
+          },
+          {
+            "Path": "/proc/527/fd/9",
+            "Value": "socket:[4018]"
+          },
+          {
+            "Path": "/proc/527/fd/10",
+            "Value": "anon_inode:inotify"
+          },
+          {
+            "Path": "/proc/527/fd/11",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/527/fd/12",
+            "Value": "anon_inode:[eventfd]"
+          },
+          {
+            "Path": "/proc/527/fd/14",
+            "Value": "socket:[1859392]"
+          },
+          {
+            "Path": "/proc/527/fd/17",
+            "Value": "pipe:[2274219]"
+          },
+          {
+            "Path": "/proc/527/fd/18",
+            "Value": "pipe:[2509067]"
+          },
+          {
+            "Path": "/proc/527/fd/19",
+            "Value": "pipe:[2274220]"
+          },
+          {
+            "Path": "/proc/527/fd/21",
+            "Value": "pipe:[2509068]"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 468734,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5443397,
+          "CommandLine": "/bin/bash\u0000-lc\u0000set -e\nsource /workspace/setup/activate.sh\nexport DOTNET_PROCESSOR_COUNT=2\nmkdir -p artifacts/ribbon-package-feed-v337\ngit rev-parse HEAD \u003E artifacts/ribbon-package-feed-v337/head-before.txt\ndotnet run tools/Build.cs -p:UseSharedCompilation=false -- pack --allow-partial-native \u003E artifacts/ribbon-package-feed-v337/pack.log 2\u003E\u00261\ngit rev-parse HEAD \u003E artifacts/ribbon-package-feed-v337/head-after.txt\ncmp artifacts/ribbon-package-feed-v337/head-before.txt artifacts/ribbon-package-feed-v337/head-after.txt\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/468734/exe",
+            "Value": "/usr/bin/bash"
+          },
+          {
+            "Path": "/proc/468734/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation"
+          },
+          {
+            "Path": "/proc/468734/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/468734/fd/1",
+            "Value": "pipe:[2274219]"
+          },
+          {
+            "Path": "/proc/468734/fd/2",
+            "Value": "pipe:[2274220]"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 468739,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5443400,
+          "CommandLine": "dotnet\u0000run\u0000tools/Build.cs\u0000-p:UseSharedCompilation=false\u0000--\u0000pack\u0000--allow-partial-native\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/468739/exe",
+            "Value": "/workspace/toolchains/dotnet/dotnet"
+          },
+          {
+            "Path": "/proc/468739/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation"
+          },
+          {
+            "Path": "/proc/468739/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/468739/fd/1",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468739/fd/2",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468739/fd/3",
+            "Value": "pipe:[2274227]"
+          },
+          {
+            "Path": "/proc/468739/fd/4",
+            "Value": "pipe:[2274227]"
+          },
+          {
+            "Path": "/proc/468739/fd/5",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/468739/fd/6",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468739/fd/7",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468739/fd/8",
+            "Value": "/memfd:doublemapper (deleted)"
+          },
+          {
+            "Path": "/proc/468739/fd/9",
+            "Value": "socket:[2274229]"
+          },
+          {
+            "Path": "/proc/468739/fd/11",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/12",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/13",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/dotnet.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/14",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/dotnet.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/15",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/16",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/17",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.DiagnosticSource.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/18",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.DiagnosticSource.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/19",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/20",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/21",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/22",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/23",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Utils.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/24",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Utils.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/25",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/26",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/27",
+            "Value": "pipe:[2274235]"
+          },
+          {
+            "Path": "/proc/468739/fd/28",
+            "Value": "pipe:[2274235]"
+          },
+          {
+            "Path": "/proc/468739/fd/29",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Immutable.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/30",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Immutable.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/31",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Definitions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/32",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Definitions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/33",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/34",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/35",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Monitor.OpenTelemetry.Exporter.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/36",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Monitor.OpenTelemetry.Exporter.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/37",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/38",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/39",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Configurer.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/40",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Configurer.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/41",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CoreUtils.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/42",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CoreUtils.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/43",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/44",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/45",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/46",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/47",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.ProviderBuilderExtensions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/48",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.ProviderBuilderExtensions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/49",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/50",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/51",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/52",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/53",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/54",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/55",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/56",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/57",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Tracing.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/58",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Tracing.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/59",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.MemoryMappedFiles.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/60",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.MemoryMappedFiles.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/61",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Configuration.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/62",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Configuration.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/63",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/64",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/65",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Options.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/66",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Options.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/67",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Instrumentation.Runtime.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/68",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Instrumentation.Runtime.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/69",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.ProjectTools.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/70",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.ProjectTools.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/71",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Console.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/72",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Console.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/73",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.CodePages.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/74",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.CodePages.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/75",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.StaticCompletions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/76",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.StaticCompletions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/77",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/78",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/79",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Versioning.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/80",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Versioning.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/81",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/82",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/83",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encodings.Web.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/84",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encodings.Web.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/85",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/86",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/87",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/88",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/89",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Cli.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/90",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Cli.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/91",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/92",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/93",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.CommandLine.XPlat.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/94",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.CommandLine.XPlat.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/95",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/96",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/97",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Spectre.Console.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/98",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Spectre.Console.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/99",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Common.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/100",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Common.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/101",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.InternalAbstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/102",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.InternalAbstractions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/103",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/104",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/105",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Framework.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/106",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Framework.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/107",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/108",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/109",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.CSharp.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/110",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.CSharp.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/111",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.RegularExpressions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/112",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.RegularExpressions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/113",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.Lightweight.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/114",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.Lightweight.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/115",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.ILGeneration.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/116",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.ILGeneration.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/117",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/118",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/119",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Thread.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/120",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Thread.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/121",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/122",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/123",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/MSBuild.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/124",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/MSBuild.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/125",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.StringTools.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/126",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.StringTools.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/127",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Dataflow.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/128",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Dataflow.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/129",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/130",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/131",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.ReaderWriter.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/132",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.ReaderWriter.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/133",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/134",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/135",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Uri.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/136",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Uri.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/137",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Registry.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/138",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Registry.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/139",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Loader.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/140",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Loader.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/141",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Frameworks.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/142",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Frameworks.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/143",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Parallel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/144",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Parallel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/145",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Metadata.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/146",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Metadata.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/147",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.NuGetSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/148",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.NuGetSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/149",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadMSBuildSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/150",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadMSBuildSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/151",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadManifestReader.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/152",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadManifestReader.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/153",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/154",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/155",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/netstandard.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/156",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/netstandard.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/157",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/158",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/159",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Utilities.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/160",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Utilities.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/161",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Tasks.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/162",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Tasks.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/163",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.ThreadPool.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/164",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.ThreadPool.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/165",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/166",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/167",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Commands.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/168",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Commands.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/169",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.ProjectModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/170",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.ProjectModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/171",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/tools/net11.0/Microsoft.NET.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/172",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/tools/net11.0/Microsoft.NET.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/173",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/174",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/175",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Configuration.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/176",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Configuration.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/177",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.XDocument.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/178",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.XDocument.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/179",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.Linq.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/180",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.Linq.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/181",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Packaging.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/182",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Packaging.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/183",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.LibraryModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/184",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Newtonsoft.Json.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/185",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Newtonsoft.Json.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/186",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.Expressions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/187",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.Expressions.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/188",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.TypeConverter.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/189",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.TypeConverter.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/190",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ObjectModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/191",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ObjectModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/192",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.LibraryModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/193",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Protocol.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/194",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Protocol.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/195",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Credentials.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/196",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Credentials.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/197",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.NonGeneric.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/198",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.NonGeneric.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/199",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Formats.Asn1.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/200",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Formats.Asn1.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/201",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Numerics.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/202",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Numerics.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/203",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.DependencyResolver.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/204",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.DependencyResolver.Core.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/205",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/206",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/207",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Serialization.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/208",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Serialization.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/209",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/Microsoft.Build.Tasks.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/210",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/Microsoft.Build.Tasks.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/211",
+            "Value": "/workspace/toolchains/nuget/minver/8.0.0/build/bin/net8.0/MSBuild.Caching.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/212",
+            "Value": "/workspace/toolchains/nuget/minver/8.0.0/build/bin/net8.0/MSBuild.Caching.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/213",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.Build.Tasks.Git/tools/net/Microsoft.Build.Tasks.Git.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/214",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/215",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.Build.Tasks.Git/tools/net/Microsoft.Build.Tasks.Git.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/216",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/217",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Sockets.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/218",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Sockets.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/219",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/468739/fd/220",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Common/tools/net/Microsoft.SourceLink.Common.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/221",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Common/tools/net/Microsoft.SourceLink.Common.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/222",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitHub/tools/net/Microsoft.SourceLink.GitHub.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/223",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitHub/tools/net/Microsoft.SourceLink.GitHub.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/224",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitLab/tools/net/Microsoft.SourceLink.GitLab.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/225",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitLab/tools/net/Microsoft.SourceLink.GitLab.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/226",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.AzureRepos.Git/tools/net/Microsoft.SourceLink.AzureRepos.Git.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/227",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.AzureRepos.Git/tools/net/Microsoft.SourceLink.AzureRepos.Git.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/228",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Bitbucket.Git/tools/net/Microsoft.SourceLink.Bitbucket.Git.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/229",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Bitbucket.Git/tools/net/Microsoft.SourceLink.Bitbucket.Git.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/230",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.HostModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/231",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.TraceSource.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/232",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.HostModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/233",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.TraceSource.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/234",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.FileVersionInfo.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/235",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.FileVersionInfo.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/236",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Extensions.DependencyModel.dll"
+          },
+          {
+            "Path": "/proc/468739/fd/237",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Extensions.DependencyModel.dll"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 468995,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5446318,
+          "CommandLine": "/workspace/toolchains/data/dotnet/runfile/Build-3d155f7baad418c8b01a82fbc537ebd6b9157eb91347f89e6b2a69e1f3ef0f65/bin/debug/Build\u0000pack\u0000--allow-partial-native\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/468995/exe",
+            "Value": "/workspace/toolchains/data/dotnet/runfile/Build-3d155f7baad418c8b01a82fbc537ebd6b9157eb91347f89e6b2a69e1f3ef0f65/bin/debug/Build"
+          },
+          {
+            "Path": "/proc/468995/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation"
+          },
+          {
+            "Path": "/proc/468995/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/468995/fd/1",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468995/fd/2",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468995/fd/3",
+            "Value": "pipe:[2276011]"
+          },
+          {
+            "Path": "/proc/468995/fd/4",
+            "Value": "pipe:[2276011]"
+          },
+          {
+            "Path": "/proc/468995/fd/5",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/468995/fd/6",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468995/fd/7",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468995/fd/8",
+            "Value": "/memfd:doublemapper (deleted)"
+          },
+          {
+            "Path": "/proc/468995/fd/9",
+            "Value": "/dev/urandom"
+          },
+          {
+            "Path": "/proc/468995/fd/10",
+            "Value": "socket:[2276013]"
+          },
+          {
+            "Path": "/proc/468995/fd/12",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/13",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/14",
+            "Value": "/workspace/toolchains/data/dotnet/runfile/Build-3d155f7baad418c8b01a82fbc537ebd6b9157eb91347f89e6b2a69e1f3ef0f65/bin/debug/Build.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/15",
+            "Value": "/workspace/toolchains/data/dotnet/runfile/Build-3d155f7baad418c8b01a82fbc537ebd6b9157eb91347f89e6b2a69e1f3ef0f65/bin/debug/Build.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/16",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/17",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/18",
+            "Value": "pipe:[2276020]"
+          },
+          {
+            "Path": "/proc/468995/fd/19",
+            "Value": "pipe:[2276020]"
+          },
+          {
+            "Path": "/proc/468995/fd/20",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/21",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/22",
+            "Value": "/dev/urandom"
+          },
+          {
+            "Path": "/proc/468995/fd/23",
+            "Value": "/workspace/toolchains/data/dotnet/runfile/Build-3d155f7baad418c8b01a82fbc537ebd6b9157eb91347f89e6b2a69e1f3ef0f65/bin/debug/RPF.BuildTools.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/24",
+            "Value": "/workspace/toolchains/data/dotnet/runfile/Build-3d155f7baad418c8b01a82fbc537ebd6b9157eb91347f89e6b2a69e1f3ef0f65/bin/debug/RPF.BuildTools.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/25",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/26",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/27",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/28",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/29",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/30",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/31",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/32",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/33",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/34",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/35",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/36",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/37",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/38",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/39",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/40",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/41",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/468995/fd/42",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/43",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/44",
+            "Value": "pipe:[2276021]"
+          },
+          {
+            "Path": "/proc/468995/fd/45",
+            "Value": "pipe:[2276021]"
+          },
+          {
+            "Path": "/proc/468995/fd/46",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipelines.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/47",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipelines.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/48",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/49",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/50",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/51",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/52",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/53",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/54",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.ThreadPool.dll"
+          },
+          {
+            "Path": "/proc/468995/fd/55",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.ThreadPool.dll"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 469677,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5450442,
+          "CommandLine": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/VBCSCompiler\u0000-pipename:bmEcEXpg0JNLAqYs8ZC6f89DJ6PaE_kz\u002Bt8W9sdpGUg\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/469677/exe",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/VBCSCompiler"
+          },
+          {
+            "Path": "/proc/469677/cwd",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore"
+          },
+          {
+            "Path": "/proc/469677/fd/0",
+            "Value": "pipe:[2276258]"
+          },
+          {
+            "Path": "/proc/469677/fd/1",
+            "Value": "pipe:[2276259]"
+          },
+          {
+            "Path": "/proc/469677/fd/2",
+            "Value": "pipe:[2276260]"
+          },
+          {
+            "Path": "/proc/469677/fd/3",
+            "Value": "pipe:[2276258]"
+          },
+          {
+            "Path": "/proc/469677/fd/4",
+            "Value": "pipe:[2276259]"
+          },
+          {
+            "Path": "/proc/469677/fd/5",
+            "Value": "pipe:[2276260]"
+          },
+          {
+            "Path": "/proc/469677/fd/6",
+            "Value": "/memfd:doublemapper (deleted)"
+          },
+          {
+            "Path": "/proc/469677/fd/7",
+            "Value": "socket:[2278842]"
+          },
+          {
+            "Path": "/proc/469677/fd/9",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/10",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/11",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/VBCSCompiler.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/12",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/VBCSCompiler.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/13",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/14",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/15",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/16",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/17",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/18",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/19",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/20",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/21",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Console.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/22",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Console.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/23",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/24",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/25",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/26",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/27",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/28",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/29",
+            "Value": "pipe:[2278853]"
+          },
+          {
+            "Path": "/proc/469677/fd/30",
+            "Value": "pipe:[2278853]"
+          },
+          {
+            "Path": "/proc/469677/fd/31",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/32",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/33",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Immutable.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/34",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Immutable.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/35",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Loader.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/36",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Loader.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/37",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Tracing.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/38",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Tracing.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/39",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/40",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/41",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/42",
+            "Value": "/home/agent/.dotnet/corefx/Runtime/SharedMemory/.dotnet"
+          },
+          {
+            "Path": "/proc/469677/fd/43",
+            "Value": "/home/agent/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm"
+          },
+          {
+            "Path": "/proc/469677/fd/44",
+            "Value": "/home/agent/.dotnet/corefx/Runtime/SharedMemory/.dotnet/shm/global/bmEcEXpg0JNLAqYs8ZC6f89DJ6PaE_kz\u002Bt8W9sdpGUg.server"
+          },
+          {
+            "Path": "/proc/469677/fd/45",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/46",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/47",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/48",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Sockets.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/49",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Sockets.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/50",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Thread.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/51",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Thread.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/52",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/53",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/54",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.ThreadPool.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/55",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.ThreadPool.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/56",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/469677/fd/57",
+            "Value": "socket:[2277209]"
+          },
+          {
+            "Path": "/proc/469677/fd/58",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.DiagnosticSource.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/59",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.DiagnosticSource.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/61",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/62",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/63",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.CSharp.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/64",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.CodeAnalysis.CSharp.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/65",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/DotnetTools/dotnet-format/Microsoft.CodeAnalysis.VisualBasic.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/66",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/DotnetTools/dotnet-format/Microsoft.CodeAnalysis.VisualBasic.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/67",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/68",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/69",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Metadata.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/70",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Metadata.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/71",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.MemoryMappedFiles.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/72",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.MemoryMappedFiles.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/73",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.RegularExpressions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/74",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/75",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/76",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.RegularExpressions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/77",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.Lightweight.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/78",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.Lightweight.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/79",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.ILGeneration.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/80",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Emit.ILGeneration.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/81",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/82",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/83",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Parallel.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/84",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Parallel.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/85",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/netstandard.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/86",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/netstandard.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/87",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.CodePages.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/88",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.CodePages.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/89",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Compression.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/90",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Compression.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/91",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/92",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/93",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Extensions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/94",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Extensions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/95",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Numerics.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/96",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Numerics.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/98",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Serialization.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/99",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Serialization.Primitives.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/100",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.Expressions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/101",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.Expressions.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/102",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Buffers.dll"
+          },
+          {
+            "Path": "/proc/469677/fd/103",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Buffers.dll"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 475849,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5506079,
+          "CommandLine": "dotnet\u0000pack\u0000src/RPF.PresentationCore/RPF.PresentationCore.csproj\u0000-c\u0000Release\u0000-o\u0000/workspace/ReactivePresentationFoundation/artifacts/packages\u0000--disable-build-servers\u0000-p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/bc2f073e0e194d8c9a2c5a3b16ca8b78\u0000-p:RPFServoAdapterAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native-package-inputs/bc2f073e0e194d8c9a2c5a3b16ca8b78/servo\u0000-maxcpucount:2\u0000-property:BuildInParallel=false\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/475849/exe",
+            "Value": "/workspace/toolchains/dotnet/dotnet"
+          },
+          {
+            "Path": "/proc/475849/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml"
+          },
+          {
+            "Path": "/proc/475849/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/475849/fd/1",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/475849/fd/2",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/475849/fd/3",
+            "Value": "pipe:[2509025]"
+          },
+          {
+            "Path": "/proc/475849/fd/4",
+            "Value": "pipe:[2509025]"
+          },
+          {
+            "Path": "/proc/475849/fd/5",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/475849/fd/6",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/475849/fd/7",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/ribbon-package-feed-v337/pack.log"
+          },
+          {
+            "Path": "/proc/475849/fd/8",
+            "Value": "/memfd:doublemapper (deleted)"
+          },
+          {
+            "Path": "/proc/475849/fd/9",
+            "Value": "socket:[2509027]"
+          },
+          {
+            "Path": "/proc/475849/fd/11",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/12",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/13",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/dotnet.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/14",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/dotnet.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/15",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/16",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/17",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.DiagnosticSource.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/18",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.DiagnosticSource.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/19",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/20",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/21",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/22",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/23",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Utils.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/24",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Utils.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/25",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/26",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/27",
+            "Value": "pipe:[2509033]"
+          },
+          {
+            "Path": "/proc/475849/fd/28",
+            "Value": "pipe:[2509033]"
+          },
+          {
+            "Path": "/proc/475849/fd/29",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Immutable.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/30",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Immutable.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/31",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Definitions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/32",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.Definitions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/33",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/34",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/35",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Monitor.OpenTelemetry.Exporter.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/36",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Monitor.OpenTelemetry.Exporter.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/37",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/38",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Azure.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/39",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Configurer.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/40",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Configurer.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/41",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CoreUtils.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/42",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CoreUtils.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/43",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/44",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/45",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/46",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/47",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.ProviderBuilderExtensions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/48",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Api.ProviderBuilderExtensions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/49",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/50",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/51",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/52",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/53",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/54",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/55",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/56",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/57",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Tracing.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/58",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Tracing.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/59",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.MemoryMappedFiles.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/60",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.MemoryMappedFiles.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/61",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Configuration.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/62",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Configuration.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/63",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/64",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/65",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Options.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/66",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Extensions.Options.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/67",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Instrumentation.Runtime.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/68",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/OpenTelemetry.Instrumentation.Runtime.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/69",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.ProjectTools.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/70",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.ProjectTools.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/71",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Console.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/72",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Console.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/73",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.CodePages.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/74",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.CodePages.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/75",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.StaticCompletions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/76",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/System.CommandLine.StaticCompletions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/77",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/78",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.Cli.CommandLine.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/79",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Versioning.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/80",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Versioning.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/81",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/82",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/83",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encodings.Web.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/84",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encodings.Web.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/85",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/86",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/87",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/88",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/89",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Cli.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/90",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Cli.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/91",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/92",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.TemplateEngine.Abstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/93",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.CommandLine.XPlat.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/94",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.CommandLine.XPlat.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/95",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/96",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/97",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Spectre.Console.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/98",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Spectre.Console.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/99",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Common.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/100",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Common.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/101",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.InternalAbstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/102",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.InternalAbstractions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/103",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/104",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/105",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Framework.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/106",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Framework.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/107",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.TemplateLocator.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/108",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.DotNet.TemplateLocator.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/109",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/110",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/111",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/netstandard.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/112",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/netstandard.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/113",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Protocol.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/114",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Protocol.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/115",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Configuration.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/116",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Configuration.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/117",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Credentials.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/118",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Credentials.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/119",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/MSBuild.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/120",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/MSBuild.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/121",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/122",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.Process.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/123",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.RegularExpressions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/124",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Text.RegularExpressions.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/125",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Thread.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/126",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Thread.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/127",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.StringTools.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/128",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.StringTools.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/129",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Dataflow.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/130",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Dataflow.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/131",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/132",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.ComponentModel.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/133",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/134",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/135",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.ReaderWriter.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/136",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.ReaderWriter.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/137",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/138",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/139",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Registry.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/140",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Uri.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/141",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Uri.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/142",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/Microsoft.Win32.Registry.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/143",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Loader.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/144",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Loader.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/145",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Frameworks.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/146",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Frameworks.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/147",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Parallel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/148",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.Tasks.Parallel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/149",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Metadata.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/150",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Reflection.Metadata.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/151",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.NuGetSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/152",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.NuGetSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/153",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadMSBuildSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/154",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadMSBuildSdkResolver.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/155",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadManifestReader.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/156",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.NET.Sdk.WorkloadManifestReader.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/157",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Tasks.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/158",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Tasks.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/159",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Utilities.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/160",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Build.Utilities.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/161",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.ThreadPool.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/162",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Threading.ThreadPool.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/163",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/164",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/165",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Commands.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/166",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Commands.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/167",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.ProjectModel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/168",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.ProjectModel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/169",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.XDocument.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/170",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Xml.XDocument.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/171",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.Linq.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/172",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Private.Xml.Linq.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/173",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/tools/net11.0/Microsoft.NET.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/174",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/tools/net11.0/Microsoft.NET.Build.Tasks.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/175",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/176",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Deployment.DotNet.Releases.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/177",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Packaging.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/178",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.Packaging.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/179",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.LibraryModel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/180",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.LibraryModel.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/181",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.NonGeneric.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/182",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Collections.NonGeneric.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/183",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Formats.Asn1.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/184",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Formats.Asn1.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/185",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Numerics.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/186",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Numerics.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/187",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.DependencyResolver.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/188",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/NuGet.DependencyResolver.Core.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/189",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/190",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/191",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Newtonsoft.Json.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/192",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Serialization.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/193",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Newtonsoft.Json.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/194",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Runtime.Serialization.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/195",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/Microsoft.Build.Tasks.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/196",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/Microsoft.Build.Tasks.CodeAnalysis.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/197",
+            "Value": "/workspace/toolchains/nuget/minver/8.0.0/build/bin/net8.0/MSBuild.Caching.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/198",
+            "Value": "/workspace/toolchains/nuget/minver/8.0.0/build/bin/net8.0/MSBuild.Caching.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/199",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.Build.Tasks.Git/tools/net/Microsoft.Build.Tasks.Git.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/200",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/201",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.Build.Tasks.Git/tools/net/Microsoft.Build.Tasks.Git.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/202",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.IO.Pipes.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/203",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Sockets.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/204",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Net.Sockets.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/205",
+            "Value": "anon_inode:[eventpoll]"
+          },
+          {
+            "Path": "/proc/475849/fd/206",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Common/tools/net/Microsoft.SourceLink.Common.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/207",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Common/tools/net/Microsoft.SourceLink.Common.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/208",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitHub/tools/net/Microsoft.SourceLink.GitHub.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/209",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitHub/tools/net/Microsoft.SourceLink.GitHub.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/210",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitLab/tools/net/Microsoft.SourceLink.GitLab.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/211",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.GitLab/tools/net/Microsoft.SourceLink.GitLab.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/212",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.AzureRepos.Git/tools/net/Microsoft.SourceLink.AzureRepos.Git.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/213",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.AzureRepos.Git/tools/net/Microsoft.SourceLink.AzureRepos.Git.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/214",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Bitbucket.Git/tools/net/Microsoft.SourceLink.Bitbucket.Git.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/215",
+            "Value": "/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.SourceLink.Bitbucket.Git/tools/net/Microsoft.SourceLink.Bitbucket.Git.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/216",
+            "Value": "pipe:[2502187]"
+          },
+          {
+            "Path": "/proc/475849/fd/217",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.TraceSource.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/219",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/11.0.0-rc.2.26504.105/System.Diagnostics.TraceSource.dll"
+          },
+          {
+            "Path": "/proc/475849/fd/220",
+            "Value": "pipe:[2502188]"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 475934,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5506528,
+          "CommandLine": "/bin/bash\u0000-lc\u0000source /workspace/setup/activate.sh\nexport DOTNET_PROCESSOR_COUNT=2\ndotnet /workspace/scratch/clipboard-native-retirement-v349/tool/ClipboardNativeRetirementV344.dll --execute /workspace/scratch/clipboard-native-retirement-v349/evidence 2d3c4ce7ac450e7220fa7f382cadfdb07a355c5c9f5b76a8eb337ae9f981b3e0 \u003E artifacts/clipboard-native-retirement-v349/execute.log 2\u003E\u00261\nclipboard_execute_status=$?\ncat artifacts/clipboard-native-retirement-v349/execute.log\nexit \u0022$clipboard_execute_status\u0022\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/475934/exe",
+            "Value": "/usr/bin/bash"
+          },
+          {
+            "Path": "/proc/475934/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation"
+          },
+          {
+            "Path": "/proc/475934/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/475934/fd/1",
+            "Value": "pipe:[2509067]"
+          },
+          {
+            "Path": "/proc/475934/fd/2",
+            "Value": "pipe:[2509068]"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 475937,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5506530,
+          "CommandLine": "dotnet\u0000/workspace/scratch/clipboard-native-retirement-v349/tool/ClipboardNativeRetirementV344.dll\u0000--execute\u0000/workspace/scratch/clipboard-native-retirement-v349/evidence\u00002d3c4ce7ac450e7220fa7f382cadfdb07a355c5c9f5b76a8eb337ae9f981b3e0\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/475937/exe",
+            "Value": "/workspace/toolchains/dotnet/dotnet"
+          },
+          {
+            "Path": "/proc/475937/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation"
+          },
+          {
+            "Path": "/proc/475937/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/475937/fd/1",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/clipboard-native-retirement-v349/execute.log"
+          },
+          {
+            "Path": "/proc/475937/fd/2",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/clipboard-native-retirement-v349/execute.log"
+          },
+          {
+            "Path": "/proc/475937/fd/3",
+            "Value": "pipe:[2510014]"
+          },
+          {
+            "Path": "/proc/475937/fd/4",
+            "Value": "pipe:[2510014]"
+          },
+          {
+            "Path": "/proc/475937/fd/5",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/475937/fd/6",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/clipboard-native-retirement-v349/execute.log"
+          },
+          {
+            "Path": "/proc/475937/fd/7",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/clipboard-native-retirement-v349/execute.log"
+          },
+          {
+            "Path": "/proc/475937/fd/8",
+            "Value": "/memfd:doublemapper (deleted)"
+          },
+          {
+            "Path": "/proc/475937/fd/9",
+            "Value": "/dev/urandom"
+          },
+          {
+            "Path": "/proc/475937/fd/10",
+            "Value": "socket:[2510016]"
+          },
+          {
+            "Path": "/proc/475937/fd/12",
+            "Value": "/workspace/scratch/clipboard-native-retirement-v349/tool/ClipboardNativeRetirementV344.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/13",
+            "Value": "/workspace/scratch/clipboard-native-retirement-v349/tool/ClipboardNativeRetirementV344.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/14",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/15",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/16",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/17",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/18",
+            "Value": "pipe:[2510023]"
+          },
+          {
+            "Path": "/proc/475937/fd/19",
+            "Value": "pipe:[2510023]"
+          },
+          {
+            "Path": "/proc/475937/fd/20",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/21",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/22",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/23",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/24",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/25",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/26",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/27",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Linq.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/28",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Uri.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/29",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.Uri.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/30",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/31",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/32",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/33",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Numerics.Vectors.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/34",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/35",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/36",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/37",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/38",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/39",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.InteropServices.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/40",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/41",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/42",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/43",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encoding.Extensions.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/44",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encodings.Web.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/45",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Encodings.Web.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/46",
+            "Value": "/dev/urandom"
+          },
+          {
+            "Path": "/proc/475937/fd/47",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.Lightweight.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/48",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.Lightweight.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/49",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/50",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/51",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.ILGeneration.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/52",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Emit.ILGeneration.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/53",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipelines.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/54",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.IO.Pipelines.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/55",
+            "Value": "/workspace/ReactivePresentationFoundation/artifacts/clipboard-native-retirement-v349/execute.log"
+          },
+          {
+            "Path": "/proc/475937/fd/56",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/57",
+            "Value": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/Microsoft.Win32.Primitives.dll"
+          },
+          {
+            "Path": "/proc/475937/fd/58",
+            "Value": "pipe:[2510313]"
+          },
+          {
+            "Path": "/proc/475937/fd/59",
+            "Value": "pipe:[2510313]"
+          },
+          {
+            "Path": "/proc/475937/fd/60",
+            "Value": "/proc"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 476207,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5507144,
+          "CommandLine": "/usr/bin/sh\u0000-c\u0000. /tmp/MSBuildTempDTe8Pv/tmp1bf1cee835954e19bfdc1822fe4ccf84.exec.cmd\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/476207/exe",
+            "Value": "/usr/bin/dash"
+          },
+          {
+            "Path": "/proc/476207/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml"
+          },
+          {
+            "Path": "/proc/476207/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/476207/fd/1",
+            "Value": "pipe:[2502187]"
+          },
+          {
+            "Path": "/proc/476207/fd/2",
+            "Value": "pipe:[2502188]"
+          },
+          {
+            "Path": "/proc/476207/fd/10",
+            "Value": "/tmp/MSBuildTempDTe8Pv/tmp1bf1cee835954e19bfdc1822fe4ccf84.exec.cmd"
+          }
+        ]
+      },
+      {
+        "Identity": {
+          "Pid": 476208,
+          "Uids": "1000,1000,1000,1000",
+          "StartTimeTicks": 5507144,
+          "CommandLine": "dotnet\u0000run\u0000--file\u0000/workspace/ReactivePresentationFoundation/artifacts/generators/RPF.System.Xaml/Release/net11.0/GenerateWpfEventApi.cs\u0000--artifacts-path\u0000/workspace/ReactivePresentationFoundation/artifacts/generators/RPF.System.Xaml/Release/net11.0/artifacts\u0000--\u0000/workspace/ReactivePresentationFoundation/schema/wpf-events.json\u0000RPF.System.Xaml\u0000/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/obj/Release/net11.0/WpfEventApi.g.cs\u0000"
+        },
+        "Links": [
+          {
+            "Path": "/proc/476208/exe",
+            "Value": "/workspace/toolchains/dotnet/dotnet"
+          },
+          {
+            "Path": "/proc/476208/cwd",
+            "Value": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml"
+          },
+          {
+            "Path": "/proc/476208/fd/0",
+            "Value": "/dev/null"
+          },
+          {
+            "Path": "/proc/476208/fd/1",
+            "Value": "pipe:[2502187]"
+          },
+          {
+            "Path": "/proc/476208/fd/2",
+            "Value": "pipe:[2502188]"
+          },
+          {
+            "Path": "/proc/476208/fd/3",
+            "Value": "pipe:[2509171]"
+          },
+          {
+            "Path": "/proc/476208/fd/4",
+            "Value": "pipe:[2509171]"
+          }
+        ]
+      }
+    ]
+  },
+  "ProcessInspectionLimitation": "Only exact UID-0 daemons PID 202/start 1197 and PID 253/start 1220 have the documented cwd/exe/fd visibility exception. Their descriptors are NOT proven free of the target. All other live processes require UID/start/argv/cwd/exe/open-fd inspection. Sequential /proc snapshots are not an atomic global snapshot or a lock against new consumers; root must exclude concurrent target writers/consumers throughout audit, review and execution. Memory-mapped files without an open descriptor, namespaces and future consumers are not established by this guard.",
+  "ReplayImpact": "Only redundant native-build staging paths disappear. Every one of its 85 payload files must match the accepted runner relative-path bytes, whose 224-file closure and the complete 81-file actor closure remain at their original accepted paths byte-for-byte, including all PDBs, deps/runtimeconfig files and native/RID assets. The accepted launcher freezes actor/runner/fixture and launches native children from runner; native-build is not an accepted runtime root. Historical build log paths remain historical provenance. The old build recipe would recreate native-build if run anew; executing directly from the redundant staging directory is no longer possible after retirement. This does not promise accepted replay against a changed current global source tree, reproduce Xorg :122, or establish genuine Windows Clipboard runtime parity.",
+  "Preservation": "Every frozen survivor path/type/mode/owner/length/SHA-256 matches; complete original actor/runner/fixture, all other final-root siblings and scoped CSV provenance/evidence survive unchanged. Logical bytes do not establish physically reclaimed space."
+}

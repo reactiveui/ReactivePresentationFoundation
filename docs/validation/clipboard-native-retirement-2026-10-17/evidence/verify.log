@@ -1,0 +1,2 @@
+GUARDS PASS: exact native-build only; all 307 accepted runtime files retain original accepted bytes and paths; all 85 target files have accepted runner copies.
+Verification only; no retirement deletion.
