@@ -195,3 +195,9 @@ docs/validation/general-transform3d-collection-2026-10-17/** -text -whitespace
 # Preserve GeneralTransform3DGroup validation and evidence.
 validation/GeneralTransform3DGroupParityV821/** -text -whitespace
 docs/validation/general-transform3d-group-2026-10-17/** -text -whitespace
+
+# Preserve canonical generator and routed-event reference sources verbatim.
+validation/GeneratorPositionParityV1455/Guidance/** -text -whitespace
+validation/RequestBringIntoViewEventArgsParityV1456/Guidance/** -text -whitespace
+validation/ScrollChangedEventArgsParityV1457/Guidance/** -text -whitespace
+validation/ItemsChangedEventArgsParityV1458/Guidance/** -text -whitespace
