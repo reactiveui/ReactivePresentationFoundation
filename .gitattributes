@@ -56,3 +56,14 @@ validation/TextBufferMetadataV340/records/*.json -text -whitespace
 # Preserve original Manipulations guidance and strict-helper authority snapshots.
 validation/ManipulationsCohortV371/Guidance/** -text -whitespace
 validation/ManipulatorMetadataV375/records/** -text -whitespace
+
+# Preserve exact source capsules and raw verification evidence for Manipulations.
+docs/validation/manipulations-package-integration-2026-10-17/evidence/** -text -whitespace
+docs/validation/manipulations-loader-2026-10-17/evidence/** -text -whitespace
+docs/validation/inertia-behaviors-2026-10-17/evidence/** -text -whitespace
+validation/InertiaBehaviorImplementationV397/** -text -whitespace
+validation/InertiaBehaviorParityV398/** -text -whitespace
+validation/InertiaBehaviorMetadataV399/** -text -whitespace
+validation/ManipulationPivotScopeV401/** -text -whitespace
+validation/ManipulationPivotImplementationV410/** -text -whitespace
+validation/ManipulationPivotParityV413/** -text -whitespace
