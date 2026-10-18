@@ -138,7 +138,7 @@ See [Grid definition RemoveRange](docs/grid-remove-range.md) for row/column rang
 
 The [TextFormattingMode contract guide](docs/text-formatting-mode-contract.md) documents the WindowsBase enum, static official runtime metadata agreement and bounded candidate replay. The shipped reference-facade attribute discrepancy remains explicit; text rendering and formatting engine behavior are outside this declaration.
 
-The [Color value-core guide](docs/color-value-core.md) explains synchronized byte/linear channels, alpha rounding, equality, formatting and migration from earlier preview binaries. Its [scoped evidence](docs/validation/color-value-core-2026-10-18/README.md) records complete changed-file line/branch coverage and genuine-reference caller checks, with arithmetic, ICC, converter and rendering gaps stated explicitly.
+The [Color value-core guide](docs/color-value-core.md) explains synchronized byte/linear channels, alpha rounding, equality, approximate comparison, arithmetic, formatting and migration from earlier preview binaries. Its [numeric API evidence](docs/validation/color-numeric-api-2026-10-18/README.md) covers the seven numeric APIs and distinguishes source-derived checks from genuine-reference caller evidence. ICC, converter and rendering gaps remain explicit; the earlier [value-core evidence](docs/validation/color-value-core-2026-10-18/README.md) remains a historical record.
 
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 

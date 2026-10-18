@@ -69,6 +69,12 @@ public struct Color : IFormattable, IEquatable<Color>
     /// <summary>The bit offset of green in a packed ARGB value.</summary>
     private const int GreenShift = 8;
 
+    /// <summary>The single-precision comparison tolerance used by WPF.</summary>
+    private const float CloseEpsilon = 1.192092896E-07F;
+
+    /// <summary>The absolute tolerance contribution used by WPF.</summary>
+    private const float CloseOffset = 10.0F;
+
     /// <summary>The sRGB alpha byte.</summary>
     private byte _a;
 
@@ -200,6 +206,65 @@ public struct Color : IFormattable, IEquatable<Color>
             _b = ScRgbToSRgb(value);
         }
     }
+
+    /// <summary>Adds each pair of linear color channels.</summary>
+    /// <param name="color1">The first color.</param>
+    /// <param name="color2">The second color.</param>
+    /// <returns>The color retaining the unbounded linear sums.</returns>
+    public static Color operator +(Color color1, Color color2) => FromScRgb(
+        color1._linearAlpha + color2._linearAlpha,
+        color1._linearRed + color2._linearRed,
+        color1._linearGreen + color2._linearGreen,
+        color1._linearBlue + color2._linearBlue);
+
+    /// <summary>Subtracts the second color's linear channels from the first.</summary>
+    /// <param name="color1">The minuend.</param>
+    /// <param name="color2">The subtrahend.</param>
+    /// <returns>The color retaining the unbounded linear differences.</returns>
+    public static Color operator -(Color color1, Color color2) => FromScRgb(
+        color1._linearAlpha - color2._linearAlpha,
+        color1._linearRed - color2._linearRed,
+        color1._linearGreen - color2._linearGreen,
+        color1._linearBlue - color2._linearBlue);
+
+    /// <summary>Multiplies each linear channel, including alpha, by a coefficient.</summary>
+    /// <param name="color">The color.</param>
+    /// <param name="coefficient">The coefficient.</param>
+    /// <returns>The color retaining the unbounded linear products.</returns>
+    public static Color operator *(Color color, float coefficient) => FromScRgb(
+        color._linearAlpha * coefficient,
+        color._linearRed * coefficient,
+        color._linearGreen * coefficient,
+        color._linearBlue * coefficient);
+
+    /// <summary>Compares the linear channels using WPF's single-precision tolerance.</summary>
+    /// <param name="color1">The first color.</param>
+    /// <param name="color2">The second color.</param>
+    /// <returns>Whether every linear channel is close.</returns>
+    /// <remarks>NaN never compares close; signed zeros and matching infinities compare close.</remarks>
+    public static bool AreClose(Color color1, Color color2) =>
+        AreChannelsClose(color1._linearRed, color2._linearRed) &&
+        AreChannelsClose(color1._linearGreen, color2._linearGreen) &&
+        AreChannelsClose(color1._linearBlue, color2._linearBlue) &&
+        AreChannelsClose(color1._linearAlpha, color2._linearAlpha);
+
+    /// <summary>Adds each pair of linear color channels.</summary>
+    /// <param name="color1">The first color.</param>
+    /// <param name="color2">The second color.</param>
+    /// <returns>The color retaining the unbounded linear sums.</returns>
+    public static Color Add(Color color1, Color color2) => color1 + color2;
+
+    /// <summary>Subtracts the second color's linear channels from the first.</summary>
+    /// <param name="color1">The minuend.</param>
+    /// <param name="color2">The subtrahend.</param>
+    /// <returns>The color retaining the unbounded linear differences.</returns>
+    public static Color Subtract(Color color1, Color color2) => color1 - color2;
+
+    /// <summary>Multiplies each linear channel, including alpha, by a coefficient.</summary>
+    /// <param name="color">The color.</param>
+    /// <param name="coefficient">The coefficient.</param>
+    /// <returns>The color retaining the unbounded linear products.</returns>
+    public static Color Multiply(Color color, float coefficient) => color * coefficient;
 
     /// <summary>Tests exact scRGB channel equality, treating NaN as unequal.</summary>
     /// <param name="color1">The first color.</param>
@@ -378,6 +443,24 @@ public struct Color : IFormattable, IEquatable<Color>
     [SuppressMessage("Style", "SST1460", Justification = "Preserve pinned WPF v10.0.13 Color instance method metadata without an added IsReadOnlyAttribute.")]
     [SuppressMessage("Style", "SST1318", Justification = "Pinned WPF v10.0.13 Color names its explicit IFormattable provider parameter provider.")]
     string IFormattable.ToString(string format, IFormatProvider provider) => ConvertToString(format, provider);
+
+    /// <summary>Applies the pinned FloatUtil.AreClose operation sequence.</summary>
+    /// <param name="a">The first channel.</param>
+    /// <param name="b">The second channel.</param>
+    /// <returns>Whether the channels compare equal or fall strictly within tolerance.</returns>
+    /// <remarks>Signed zeros and equal infinities compare close; NaN never compares close.</remarks>
+    [SuppressMessage("Reliability", "SST1473", Justification = "Pinned WPF FloatUtil accepts exact equality first, including same-sign infinities.")]
+    private static bool AreChannelsClose(float a, float b)
+    {
+        if (a == b)
+        {
+            return true;
+        }
+
+        var epsilon = (Math.Abs(a) + Math.Abs(b) + CloseOffset) * CloseEpsilon;
+        var delta = a - b;
+        return -epsilon < delta && epsilon > delta;
+    }
 
     /// <summary>Clamps a linear channel while preserving NaN and signed zero behavior.</summary>
     /// <param name="value">The channel value.</param>

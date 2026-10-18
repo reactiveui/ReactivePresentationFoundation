@@ -25,6 +25,18 @@ Alpha has a deliberate factory/setter distinction:
 
 Equality compares the four stored linear floats exactly. The bytes and formatting provenance do not participate. The two half-alpha colors in the table therefore compare equal despite different alpha bytes. Conversely, matching bytes do not establish equality when distinct linear values quantize to those bytes. Signed zeros compare equal; a NaN in any channel makes `==`, typed equality, object equality and static `Color.Equals` return false even for self-comparison. `!=` is the inverse. `GetHashCode()` XORs the four linear floats' hash codes. Mutation can change equality and hashing; treat a value used as a collection key as immutable.
 
+`Color.AreClose(left, right)` compares all four stored linear channels with WPF's float tolerance. Exact equality succeeds first, including matching infinities and signed zeros. Otherwise each channel must satisfy a strict tolerance comparison; NaN does not compare close, including to itself. Extreme finite operands can overflow the tolerance calculation, so this is the pinned float algorithm rather than a fixed absolute or relative epsilon.
+
+`Color.Add`, `Color.Subtract` and `Color.Multiply` operate on all four linear channels, including alpha. Their operators are `left + right`, `left - right` and `color * factor`; there is no `factor * color` overload. Arithmetic uses ordinary float operations and constructs the result through `FromScRgb`, retaining out-of-range values, infinities and NaNs without clamping. Inputs are value copies and remain unchanged.
+
+```csharp
+var sum = Color.Add(left, right);     // equivalent to left + right
+var difference = left - right;
+var scaled = left * 0.5f;
+```
+
+Every arithmetic result has linear `sc#` formatting provenance, even when its input uses hexadecimal formatting. Reconstructing through the factory can change bytes without changing linear values: a color assigned `ScA = 0.5f` has `A == 127`, while multiplying it by `1f` produces `A == 128`. Call `Clamp()` explicitly when bounded linear channels are required.
+
 `ToString()` and `ToString(provider)` choose their representation from construction provenance. `FromScRgb` selects linear `sc#` text with round-trip numeric format; byte factories, the byte constructor and default construction select uppercase `#AARRGGBB` text. Changing channels or calling `Clamp` does not change that choice. For a color with four linear channels equal to `0.5f`:
 
 | Formatting call | Result |
@@ -40,8 +52,8 @@ The byte constructor, byte `Deconstruct` and static `Parse` are retained RPF ext
 
 This change replaces the earlier readonly byte-only record with an ordinary mutable struct and changes channel accessors from `init` to `set`. The emitted setter signature loses its `IsExternalInit` required modifier. Recompile consumers built against that earlier RPF preview; this is not a binary-compatible replacement for those setters. The retained constructor and deconstruction parameter names remain `A`, `R`, `G`, `B`. The value's new state does not establish a native WPF layout or ABI contract.
 
-The shared metadata gate checks 28 complete public method records, eight complete channel-property/accessor records, type identity/flags/base/interfaces/generics and the exact `Localizability` attribute against official WPF runtime metadata. **Full raw metadata equality and full type-attribute equality are false.** The remaining numeric API gaps are `AreClose`, `Add`, `Subtract`, `Multiply`, `+`, `-` and `*`. ICC APIs (`FromAValues`, `FromValues`, `GetNativeColorValues` and `ColorContext`) and `[TypeConverter(typeof(ColorConverter))]` are also absent. They are recorded gaps, not implemented placeholders.
+The shared metadata gate checks 35 complete public method records, eight complete channel-property/accessor records, type identity/flags/base/interfaces/generics and the exact `Localizability` attribute against official WPF runtime metadata. **Full raw metadata equality and full type-attribute equality are false.** ICC APIs (`FromAValues`, `FromValues`, `GetNativeColorValues` and `ColorContext`) and `[TypeConverter(typeof(ColorConverter))]` are absent. They are recorded gaps, not implemented placeholders.
 
 Current consumers still use the byte representation. `SolidColorBrush` reconstructs formatted linear channels from bytes; Skia paint creation consumes bytes; Media3D material preparation reconstructs linear RGB from bytes and alpha from `A / 255`. These paths can lose raw linear precision and out-of-range values. Editing a local copy of `SolidColorBrush.Color` also requires assigning the changed value back to the brush. This value-core work establishes no brush-formatting, rendering, animation, ICC, whole-Color or whole-WPF parity.
 
-The [dated evidence dossier](validation/color-value-core-2026-10-18/README.md) separates pinned-source numeric vectors, actual-product tests, shared metadata checks and restored-closure and genuine-reference caller evidence. The numeric oracle is an independent local C# extraction of pinned WPF source, not execution of Windows WPF.
+The [numeric API evidence dossier](validation/color-numeric-api-2026-10-18/README.md) records arithmetic and approximate comparison. The [historical value-core dossier](validation/color-value-core-2026-10-18/README.md) preserves the earlier 28-method result and its then-missing seven numeric APIs unchanged; those gap statements describe that earlier cohort. It separates pinned-source numeric vectors, actual-product tests, shared metadata checks and restored-closure and genuine-reference caller evidence. The numeric oracle is an independent local C# extraction of pinned WPF source, not execution of Windows WPF.
