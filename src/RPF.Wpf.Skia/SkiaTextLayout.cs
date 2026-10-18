@@ -103,6 +103,47 @@ internal sealed class SkiaTextLayout : IDisposable
         return clusters;
     }
 
+    /// <summary>Computes visible glyph ink relative to the layout's top-left drawing origin.</summary>
+    /// <param name="fontSize">The font size used by the positioned runs.</param>
+    /// <returns>The union of visible glyph bounds, or an empty rectangle when no glyph paints ink.</returns>
+    internal Rect GetInkBounds(double fontSize)
+    {
+        var result = Rect.Empty;
+        foreach (var run in _runs)
+        {
+            if (run.Result.Codepoints.Length == 0)
+            {
+                continue;
+            }
+
+            using var font = new SKFont(run.Face, (float)fontSize);
+            var glyphs = new ushort[run.Result.Codepoints.Length];
+            for (var index = 0; index < glyphs.Length; index++)
+            {
+                glyphs[index] = checked((ushort)run.Result.Codepoints[index]);
+            }
+
+            _ = font.GetGlyphWidths(glyphs, out var bounds);
+            for (var index = 0; index < bounds.Length; index++)
+            {
+                var ink = bounds[index];
+                if (ink.IsEmpty)
+                {
+                    continue;
+                }
+
+                var position = run.Result.Points[index];
+                result.Union(new Rect(
+                    run.X + position.X + ink.Left,
+                    Ascent + position.Y + ink.Top,
+                    ink.Width,
+                    ink.Height));
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Draws the exact glyph positions used for measurement.</summary>
     /// <param name="canvas">The drawing surface.</param>
     /// <param name="x">The horizontal origin.</param>

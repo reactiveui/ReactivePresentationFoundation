@@ -185,7 +185,7 @@ public class TextBox : Primitives.TextBoxBase
         var top = BorderThickness.Top + Padding.Top;
         drawingContext.DrawRectangle(Background ?? Brushes.White, null, new(0, 0, RenderSize.Width, RenderSize.Height));
         DrawBorder(drawingContext);
-        drawingContext.PushClip(new(
+        drawingContext.PushClip(new Rect(
             left,
             top,
             Math.Max(0, RenderSize.Width - left - BorderThickness.Right - Padding.Right),

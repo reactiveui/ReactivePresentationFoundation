@@ -12,6 +12,22 @@ public partial class DrawingVisual : Visual
     /// <summary>Stores the successfully published drawing.</summary>
     private IReadOnlyList<DrawCommand> _drawing = [];
 
+    /// <summary>Stores the successfully published retained ink regions.</summary>
+    private IReadOnlyList<DrawingInkRegion> _inkRegions = [];
+
+    /// <summary>Stores the union of successfully published retained ink.</summary>
+    private Rect _contentBounds = Rect.Empty;
+
+    /// <summary>Gets the bounds of the retained drawing content in local coordinates.</summary>
+    public Rect ContentBounds
+    {
+        get
+        {
+            VerifyAccess();
+            return _contentBounds;
+        }
+    }
+
     /// <summary>Opens a drawing transaction that commits when its context closes.</summary>
     /// <returns>The context whose retained commands replace the previous drawing after validation.</returns>
     public DrawingContext RenderOpen()
@@ -69,16 +85,44 @@ public partial class DrawingVisual : Visual
         subscriptions.Clear();
     }
 
+    /// <summary>Invalidates a retained visual while its weak owner remains alive.</summary>
+    /// <param name="owner">The weak retained owner.</param>
+    private static void InvalidateRetainedVisual(WeakReference<DrawingVisual> owner)
+    {
+        if (!owner.TryGetTarget(out var visual))
+        {
+            return;
+        }
+
+        visual.InvalidateVisual();
+    }
+
+    /// <summary>Refreshes dynamic ink metadata while its weak owner remains alive.</summary>
+    /// <param name="owner">The weak retained owner.</param>
+    private static void RefreshRetainedVisualInk(WeakReference<DrawingVisual> owner)
+    {
+        if (!owner.TryGetTarget(out var visual))
+        {
+            return;
+        }
+
+        visual.RefreshInkAndInvalidate();
+    }
+
     /// <summary>Publishes only a completely staged drawing and then retires the previous observer set.</summary>
     /// <param name="commands">The proposed retained drawing identities.</param>
     private void CommitDrawing(IReadOnlyList<DrawCommand> commands)
     {
         VerifyAccess();
         ValidateVideoOwners(commands);
+        var (contentBounds, inkRegions) = BuildInkRegions(commands);
         var brushes = CollectRetainedBrushes(commands);
-        var subscriptions = StageRetainedInvalidations(commands, brushes);
+        var geometries = CollectRetainedGeometries(commands);
+        var subscriptions = StageRetainedInvalidations(commands, brushes, geometries);
         var previous = _detach;
         _drawing = commands;
+        _contentBounds = contentBounds;
+        _inkRegions = inkRegions;
         _detach = subscriptions;
 
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -98,26 +142,24 @@ public partial class DrawingVisual : Visual
     /// <summary>Stages weak observers without changing published drawing or subscription ownership.</summary>
     /// <param name="commands">The proposed retained drawing commands.</param>
     /// <param name="brushes">The validated distinct paint resources.</param>
+    /// <param name="geometries">The validated distinct geometry resources.</param>
     /// <returns>The staged observer removals, owned by the caller after successful return.</returns>
-    private List<Action> StageRetainedInvalidations(IReadOnlyList<DrawCommand> commands, HashSet<Brush> brushes)
+    private List<Action> StageRetainedInvalidations(
+        IReadOnlyList<DrawCommand> commands,
+        HashSet<Brush> brushes,
+        HashSet<Geometry> geometries)
     {
         List<Action> subscriptions = [];
         HashSet<MediaPlayer> players = [with(comparer: ReferenceEqualityComparer.Instance)];
         HashSet<AnimationClock> clocks = [with(comparer: ReferenceEqualityComparer.Instance)];
         var weak = new WeakReference<DrawingVisual>(this);
-        EventHandler changed = (_, _) =>
-        {
-            if (!weak.TryGetTarget(out var visual))
-            {
-                return;
-            }
-
-            visual.InvalidateVisual();
-        };
+        EventHandler changed = (_, _) => InvalidateRetainedVisual(weak);
+        EventHandler clockChanged = (_, _) => RefreshRetainedVisualInk(weak);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
             StageRetainedBrushInvalidations(brushes, subscriptions);
+            StageRetainedGeometryInvalidations(geometries, subscriptions);
             foreach (var command in commands)
             {
                 if (command is not VideoDrawCommand video)
@@ -141,8 +183,8 @@ public partial class DrawingVisual : Visual
 
                 if (video.RectangleClock is { } clock && clocks.Add(clock))
                 {
-                    subscriptions.Add(() => clock.CurrentTimeInvalidated -= changed);
-                    clock.CurrentTimeInvalidated += changed;
+                    subscriptions.Add(() => clock.CurrentTimeInvalidated -= clockChanged);
+                    clock.CurrentTimeInvalidated += clockChanged;
                 }
             }
         }

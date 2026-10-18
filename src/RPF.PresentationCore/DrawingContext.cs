@@ -136,6 +136,15 @@ public partial class DrawingContext : IDisposable
         _commands.Add(new ClipDrawCommand(rectangle));
     }
 
+    /// <summary>Pushes a geometry clip through the canonical WPF drawing API.</summary>
+    /// <param name="clipGeometry">The clip geometry.</param>
+    public void PushClip(Geometry clipGeometry)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ArgumentNullException.ThrowIfNull(clipGeometry);
+        _commands.Add(new ClipDrawCommand(clipGeometry.Bounds, clipGeometry));
+    }
+
     /// <summary>Replays retained live-source drawing identity without capturing a transient native pointer.</summary>
     /// <param name="command">The retained drawing command.</param>
     internal void Replay(DrawCommand command)

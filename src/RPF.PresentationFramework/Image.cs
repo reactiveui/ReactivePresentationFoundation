@@ -40,7 +40,7 @@ public class Image : FrameworkElement
         }
 
         var size = GetImageSize(new(ActualWidth, ActualHeight));
-        drawingContext.PushClip(new(0, 0, ActualWidth, ActualHeight));
+        drawingContext.PushClip(new Rect(0, 0, ActualWidth, ActualHeight));
         drawingContext.DrawImage(source, new((ActualWidth - size.Width) / CenterDivisor, (ActualHeight - size.Height) / CenterDivisor, size.Width, size.Height));
         drawingContext.Pop();
     }

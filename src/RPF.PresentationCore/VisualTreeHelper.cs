@@ -46,7 +46,12 @@ public static class VisualTreeHelper
     {
         ArgumentNullException.ThrowIfNull(reference);
         reference.VerifyAccess();
-        return reference is Viewport3DVisual viewport ? viewport.ContentBounds : new Rect(0, 0, reference.Bounds.Width, reference.Bounds.Height);
+        return reference switch
+        {
+            DrawingVisual drawing => drawing.ContentBounds,
+            Viewport3DVisual viewport => viewport.ContentBounds,
+            _ => new Rect(0, 0, reference.Bounds.Width, reference.Bounds.Height),
+        };
     }
 
     /// <summary>Gets the union of a visual's local content and transformed descendant bounds.</summary>
@@ -80,11 +85,13 @@ public static class VisualTreeHelper
         {
             var child = reference.DeclaredVisualChild(index);
             var bounds = GetDescendantBounds(child);
-            var left = Math.Min(result.Left, child.Bounds.X + bounds.Left);
-            var top = Math.Min(result.Top, child.Bounds.Y + bounds.Top);
-            var right = Math.Max(result.Right, child.Bounds.X + bounds.Right);
-            var bottom = Math.Max(result.Bottom, child.Bounds.Y + bounds.Bottom);
-            result = new(left, top, right - left, bottom - top);
+            if (bounds.IsEmpty)
+            {
+                continue;
+            }
+
+            bounds.Offset(child.Bounds.X, child.Bounds.Y);
+            result.Union(bounds);
         }
 
         return result;
@@ -209,9 +216,12 @@ public static class VisualTreeHelper
     /// <returns>Whether traversal should continue.</returns>
     private static bool HitTestSelf(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback)
     {
-        return visual is Viewport3DVisual viewport
-            ? HitTestViewport(viewport, point, filter, callback)
-            : !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop;
+        return visual switch
+        {
+            DrawingVisual drawing => !drawing.HitTestDrawing(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
+            Viewport3DVisual viewport => HitTestViewport(viewport, point, filter, callback),
+            _ => !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop,
+        };
     }
 
     /// <summary>Reports synchronous camera-projected managed mesh intersections.</summary>

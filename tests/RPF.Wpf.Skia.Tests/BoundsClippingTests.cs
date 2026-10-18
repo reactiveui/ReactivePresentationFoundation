@@ -145,6 +145,57 @@ public sealed class BoundsClippingTests
         await Assert.That(VisualHitTester.HitTest(canvas, new(SampleCoordinate, SampleCoordinate))).IsSameReferenceAs(child);
     }
 
+    /// <summary>Platform pointer picking uses retained rounded ink instead of a drawing visual's zero layout bounds.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DrawingVisualHitTestingUsesRetainedRoundedInk()
+    {
+        const int Origin = 10;
+        const int Width = 100;
+        const int Height = 80;
+        const int Radius = 20;
+        const int InteriorX = 50;
+        const int InteriorY = 40;
+        var visual = new DrawingVisual();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.DrawRoundedRectangle(Brushes.Red, null, new(Origin, Origin, Width, Height), Radius, Radius);
+        }
+
+        var corner = VisualHitTester.HitTest(visual, new(Origin, Origin));
+        var interior = VisualHitTester.HitTest(visual, new(InteriorX, InteriorY));
+        await Assert.That(corner).IsNull();
+        await Assert.That(interior).IsSameReferenceAs(visual);
+    }
+
+    /// <summary>A rounded rectangle geometry clips both rendered pixels and platform pointer hits.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task DrawingVisualRoundedGeometryClipShapesRenderingAndHitTesting()
+    {
+        const int Extent = 60;
+        const int Radius = 20;
+        const int Corner = 0;
+        const int Interior = 30;
+        var bounds = new Rect(0, 0, Extent, Extent);
+        var visual = new DrawingVisual();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.PushClip(new RectangleGeometry(bounds, Radius, Radius));
+            drawing.DrawRectangle(Brushes.Red, null, bounds);
+            drawing.Pop();
+        }
+
+        using var bitmap = Render(visual, Extent, Extent);
+        var cornerHit = VisualHitTester.HitTest(visual, new(Corner, Corner));
+        var interiorHit = VisualHitTester.HitTest(visual, new(Interior, Interior));
+
+        await Assert.That(bitmap.GetPixel(Corner, Corner)).IsEqualTo(SKColors.White);
+        await Assert.That(bitmap.GetPixel(Interior, Interior)).IsEqualTo(SKColors.Red);
+        await Assert.That(cornerHit).IsNull();
+        await Assert.That(interiorHit).IsSameReferenceAs(visual);
+    }
+
     /// <summary>Clipping invalidates arrangement only and does not inherit into children.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

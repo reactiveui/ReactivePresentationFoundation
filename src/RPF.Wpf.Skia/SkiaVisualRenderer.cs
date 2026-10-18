@@ -169,6 +169,50 @@ public sealed partial class SkiaVisualRenderer
         ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(element.Opacity, 0, 1) * byte.MaxValue)) }
         : null;
 
+    /// <summary>Draws retained plain text using the direct or shaped path.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="text">The retained text command.</param>
+    private static void DrawText(SKCanvas canvas, TextDrawCommand text)
+    {
+        using var paint = CreatePaint(text.Foreground);
+        using var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize);
+        if (SkiaFontProvider.Covers(font, text.Text))
+        {
+            canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
+        }
+        else
+        {
+            using var layout = SkiaTextLayout.Create(text.Text, text.FontSize, SkiaFontProvider.DefaultTypeface);
+            layout.Draw(canvas, (float)text.Origin.X, (float)text.Origin.Y, (float)text.FontSize, paint);
+        }
+    }
+
+    /// <summary>Pushes a live rectangular or rounded-rectangular drawing clip.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="clip">The retained clip command.</param>
+    private static void PushClip(SKCanvas canvas, ClipDrawCommand clip)
+    {
+        var clipBounds = clip.CurrentRect;
+        var clipRect = new SKRect(
+            (float)clipBounds.X,
+            (float)clipBounds.Y,
+            (float)(clipBounds.X + clipBounds.Width),
+            (float)(clipBounds.Y + clipBounds.Height));
+        _ = canvas.Save();
+        if (clip.CurrentRadiusX > 0 && clip.CurrentRadiusY > 0)
+        {
+            using var roundedClip = new SKRoundRect(
+                clipRect,
+                (float)clip.CurrentRadiusX,
+                (float)clip.CurrentRadiusY);
+            canvas.ClipRoundRect(roundedClip, antialias: true);
+        }
+        else
+        {
+            canvas.ClipRect(clipRect);
+        }
+    }
+
     /// <summary>Walks one root without creating nested lifetime scopes for ordinary child commands.</summary>
     /// <param name="visual">The owner-thread visual.</param>
     /// <param name="canvas">The target canvas.</param>
@@ -231,17 +275,7 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command is TextDrawCommand text)
         {
-            using var paint = CreatePaint(text.Foreground);
-            using var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize);
-            if (SkiaFontProvider.Covers(font, text.Text))
-            {
-                canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
-            }
-            else
-            {
-                using var layout = SkiaTextLayout.Create(text.Text, text.FontSize, SkiaFontProvider.DefaultTypeface);
-                layout.Draw(canvas, (float)text.Origin.X, (float)text.Origin.Y, (float)text.FontSize, paint);
-            }
+            DrawText(canvas, text);
         }
         else if (command is FormattedTextDrawCommand formatted)
         {
@@ -263,8 +297,7 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command is ClipDrawCommand clip)
         {
-            _ = canvas.Save();
-            canvas.ClipRect(new((float)clip.Rect.X, (float)clip.Rect.Y, (float)(clip.Rect.X + clip.Rect.Width), (float)(clip.Rect.Y + clip.Rect.Height)));
+            PushClip(canvas, clip);
         }
         else if (command is PopDrawCommand)
         {

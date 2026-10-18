@@ -441,7 +441,7 @@ public class MediaElement : FrameworkElement, IUriContext
             return;
         }
 
-        drawingContext.PushClip(new(0, 0, available.Width, available.Height));
+        drawingContext.PushClip(new Rect(0, 0, available.Width, available.Height));
         drawingContext.DrawVideo(_player, new((available.Width - scaled.Width) / CenteringDivisor, (available.Height - scaled.Height) / CenteringDivisor, scaled.Width, scaled.Height));
         drawingContext.Pop();
     }

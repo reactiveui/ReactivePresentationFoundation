@@ -55,6 +55,7 @@ public static class VisualHitTester
     /// <param name="visual">The visual whose bounds are inspected.</param>
     /// <param name="point">The element-local pointer position.</param>
     /// <returns>Whether the point lies outside the visual's own bounds.</returns>
-    private static bool IsOutsideBounds(Visual visual, Point point) =>
-        point.X < 0 || point.Y < 0 || point.X >= visual.Bounds.Width || point.Y >= visual.Bounds.Height;
+    private static bool IsOutsideBounds(Visual visual, Point point) => visual is DrawingVisual drawing
+        ? VisualTreeHelper.HitTest(drawing, point) is null
+        : point.X < 0 || point.Y < 0 || point.X >= visual.Bounds.Width || point.Y >= visual.Bounds.Height;
 }

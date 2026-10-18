@@ -1,0 +1,36 @@
+# RetainedDrawingParitySample source validation
+
+This wrapper builds the exact C# and XAML files in `samples/RetainedDrawingParitySample` through repository-local RPF projects. It does not copy or fork the sample source.
+
+From the repository root on Windows:
+
+```powershell
+dotnet build validation/RetainedDrawingParitySample/SourceSdk/RetainedDrawingParitySample.SourceSdk.csproj -c Release -p:RPFBackend=WindowsWpf
+dotnet validation/RetainedDrawingParitySample/SourceSdk/bin/Release/net10.0-windows/RetainedDrawingParitySample.SourceSdk.dll --full
+dotnet build validation/RetainedDrawingParitySample/SourceSdk/RetainedDrawingParitySample.SourceSdk.csproj -c Release -p:RPFBackend=Portable
+dotnet validation/RetainedDrawingParitySample/SourceSdk/bin/Release/net10.0/RetainedDrawingParitySample.SourceSdk.dll --full
+```
+
+The commands run the Windows native WPF binary before building Portable because the backends share project intermediates. Set distinct output and intermediate paths when retaining both binaries simultaneously.
+
+From WSL2, use isolated intermediates so Linux and Windows never share generated state:
+
+```bash
+repo="$(pwd)"
+export PATH="/opt/rpf-dotnet:$PATH"
+app_dir=/tmp/rpf-retained-drawing/bin/RetainedDrawingParitySample.SourceSdk/Release/net10.0
+dotnet build validation/RetainedDrawingParitySample/SourceSdk/RetainedDrawingParitySample.SourceSdk.csproj \
+  -c Release -p:RPFBackend=Portable -p:CustomBeforeDirectoryBuildProps="$repo/validation/RetainedDrawingParitySample/Wsl.Isolated.props"
+
+# WSLg/X11 path
+RPF_RETAINED_DRAWING_SCENARIO=full DISPLAY=:0 LD_LIBRARY_PATH="$app_dir" \
+  env -u WAYLAND_DISPLAY dotnet "$app_dir/RetainedDrawingParitySample.SourceSdk.dll"
+
+# Native Wayland path
+RPF_RETAINED_DRAWING_SCENARIO=full WAYLAND_DISPLAY=wayland-0 LD_LIBRARY_PATH="$app_dir" \
+  env -u DISPLAY dotnet "$app_dir/RetainedDrawingParitySample.SourceSdk.dll"
+```
+
+All four hosts must report the same five-part full-scenario `PASS` receipt. Exact bounds, visual identity, ancestry, clipping, and point-hit winners are semantic gates; font rasterization and antialiasing are visual comparisons.
+
+Portable RPF gaps such as general 2D geometry, drawing transforms, group opacity, gradients, drawing groups, container visuals, and advanced mutable pens remain normal compatibility work. Only OS integrations such as `D3DImage`, HWND/`VisualTarget`, Direct3D device sharing, Windows shell, COM/OLE, and Windows automation are classified as Windows-only.

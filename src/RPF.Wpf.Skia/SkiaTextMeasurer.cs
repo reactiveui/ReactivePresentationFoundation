@@ -4,7 +4,7 @@
 namespace RPF.Wpf.Skia;
 
 /// <summary>Provides skia text measurer behavior.</summary>
-public sealed class SkiaTextMeasurer : ITextShaper
+public sealed class SkiaTextMeasurer : ITextShaper, ITextInkMeasurer
 {
     /// <inheritdoc/>
     /// <param name = "text">The text value.</param>
@@ -35,6 +35,25 @@ public sealed class SkiaTextMeasurer : ITextShaper
 
         using var layout = SkiaTextLayout.Create(text, fontSize, SkiaFontProvider.DefaultTypeface);
         return new(layout.Width, layout.Height);
+    }
+
+    /// <inheritdoc/>
+    public Rect MeasureInk(string text, double fontSize)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ValidateFontSize(fontSize);
+        using var layout = SkiaTextLayout.Create(text, fontSize, SkiaFontProvider.DefaultTypeface);
+        return layout.GetInkBounds(fontSize);
+    }
+
+    /// <inheritdoc/>
+    public Rect MeasureInk(string text, double fontSize, Typeface typeface)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(typeface);
+        ValidateFontSize(fontSize);
+        using var layout = SkiaTextLayout.Create(text, fontSize, typeface);
+        return layout.GetInkBounds(fontSize);
     }
 
     /// <inheritdoc/>

@@ -216,7 +216,7 @@ public sealed partial class PasswordBox : Control
         var width = Math.Max(0, RenderSize.Width - left - TextInset - Padding.Right);
         var caretX = WidthOf(mask.AsSpan(0, _caret));
         _horizontalOffset = Math.Clamp(_horizontalOffset, Math.Max(0, caretX - Math.Max(1, width) + 1), caretX);
-        drawingContext.PushClip(new(left, top, width, Math.Max(0, RenderSize.Height - top - TextInset - Padding.Bottom)));
+        drawingContext.PushClip(new Rect(left, top, width, Math.Max(0, RenderSize.Height - top - TextInset - Padding.Bottom)));
         var selected = SelectionLength > 0 && (IsSelectionActive || IsInactiveSelectionHighlightEnabled);
         if (selected)
         {

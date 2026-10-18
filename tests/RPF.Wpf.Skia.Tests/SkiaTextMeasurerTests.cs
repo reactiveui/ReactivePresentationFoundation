@@ -35,4 +35,21 @@ public sealed class SkiaTextMeasurerTests
         var measurer = new SkiaTextMeasurer();
         await Assert.That(measurer.Measure("Text", LargeFontSize).Height).IsGreaterThan(measurer.Measure("Text", SmallFontSize).Height);
     }
+
+    /// <summary>Visible glyph ink excludes whitespace for default and requested typefaces.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureInkDistinguishesGlyphsFromWhitespace()
+    {
+        var measurer = new SkiaTextMeasurer();
+        var defaultGlyph = measurer.MeasureInk("A", TextFontSize);
+        var defaultWhitespace = measurer.MeasureInk(" ", TextFontSize);
+        var requestedGlyph = measurer.MeasureInk("A", TextFontSize, new("Segoe UI"));
+        var requestedWhitespace = measurer.MeasureInk(" ", TextFontSize, new("Segoe UI"));
+
+        await Assert.That(defaultGlyph.IsEmpty).IsFalse();
+        await Assert.That(defaultWhitespace.IsEmpty).IsTrue();
+        await Assert.That(requestedGlyph.IsEmpty).IsFalse();
+        await Assert.That(requestedWhitespace.IsEmpty).IsTrue();
+    }
 }

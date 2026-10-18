@@ -33,6 +33,27 @@ public class FormattedText
         Foreground = foreground;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="FormattedText"/> class.</summary>
+    /// <param name="textToFormat">The text to format.</param>
+    /// <param name="culture">The text culture.</param>
+    /// <param name="flowDirection">The text flow direction.</param>
+    /// <param name="typeface">The font face.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="foreground">The foreground brush.</param>
+    /// <param name="pixelsPerDip">The pixels-per-device-independent-pixel scale.</param>
+    public FormattedText(
+        string textToFormat,
+        Globalization.CultureInfo culture,
+        FlowDirection flowDirection,
+        Typeface typeface,
+        double fontSize,
+        Brush foreground,
+        double pixelsPerDip)
+        : this(textToFormat, culture, flowDirection, typeface, fontSize, foreground)
+    {
+        ValidatePixelsPerDip(pixelsPerDip);
+    }
+
     /// <summary>Gets the text.</summary>
     public string Text { get; }
 
@@ -56,4 +77,16 @@ public class FormattedText
 
     /// <summary>Gets the measured height.</summary>
     public double Height => TextServices.MeasureFormatted(Text, FontSize, Typeface).Height;
+
+    /// <summary>Validates a display scale.</summary>
+    /// <param name="pixelsPerDip">The display scale.</param>
+    private static void ValidatePixelsPerDip(double pixelsPerDip)
+    {
+        if (pixelsPerDip > 0 && double.IsFinite(pixelsPerDip))
+        {
+            return;
+        }
+
+        throw new ArgumentOutOfRangeException(nameof(pixelsPerDip));
+    }
 }
