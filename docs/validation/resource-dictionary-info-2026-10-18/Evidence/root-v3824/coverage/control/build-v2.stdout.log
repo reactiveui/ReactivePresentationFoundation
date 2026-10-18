@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/resource-dictionary-info-root-v3848/coverage-mutator/CoverageMutator.csproj (in 213 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/scratch/resource-dictionary-info-root-v3848/coverage-mutator/CoverageMutator.csproj]
+/workspace/scratch/resource-dictionary-info-root-v3848/coverage-mutator/Program.cs(14,12): error CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/workspace/scratch/resource-dictionary-info-root-v3848/coverage-mutator/CoverageMutator.csproj]
+  CoverageMutator -> /workspace/scratch/resource-dictionary-info-root-v3848/coverage-mutator-artifacts-v2/bin/CoverageMutator/release/CoverageMutator.dll
+
+Build FAILED.
+
+/workspace/scratch/resource-dictionary-info-root-v3848/coverage-mutator/Program.cs(14,12): error CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [/workspace/scratch/resource-dictionary-info-root-v3848/coverage-mutator/CoverageMutator.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:02.92

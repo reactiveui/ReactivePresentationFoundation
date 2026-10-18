@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>RPF.PresentationFramework</id>
+    <version>0.1.0-preview.0.820</version>
+    <authors>Chris Pulman</authors>
+    <license type="file">LICENSE</license>
+    <licenseUrl>https://aka.ms/deprecateLicenseUrl</licenseUrl>
+    <icon>rpf-icon.png</icon>
+    <readme>README.md</readme>
+    <description>Package Description</description>
+    <copyright>Copyright © https://github.com/ChrisPulman 2026</copyright>
+    <repository type="git" url="https://github.com/ChrisPulman/ReactivePresentationFoundation" commit="eaae2c85b0e2d18777cd541cc5300da93f56896a" />
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="RPF.PresentationCore" version="0.1.0-preview.0.820" exclude="Build,Analyzers" />
+        <dependency id="AngleSharp" version="1.8.5" exclude="Build,Analyzers" />
+        <dependency id="ReactiveUI.Primitives" version="9.0.0" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net11.0">
+        <dependency id="RPF.PresentationCore" version="0.1.0-preview.0.820" exclude="Build,Analyzers" />
+        <dependency id="AngleSharp" version="1.8.5" exclude="Build,Analyzers" />
+        <dependency id="ReactiveUI.Primitives" version="9.0.0" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net8.0">
+        <dependency id="RPF.PresentationCore" version="0.1.0-preview.0.820" exclude="Build,Analyzers" />
+        <dependency id="AngleSharp" version="1.8.5" exclude="Build,Analyzers" />
+        <dependency id="ReactiveUI.Primitives" version="9.0.0" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework="net9.0">
+        <dependency id="RPF.PresentationCore" version="0.1.0-preview.0.820" exclude="Build,Analyzers" />
+        <dependency id="AngleSharp" version="1.8.5" exclude="Build,Analyzers" />
+        <dependency id="ReactiveUI.Primitives" version="9.0.0" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

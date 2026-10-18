@@ -1,0 +1,16 @@
+Telemetry
+---------
+Microsoft Testing Platform collects usage data in order to help us improve your experience. The data is collected by Microsoft and are not shared with anyone.
+You can opt-out of telemetry by setting the TESTINGPLATFORM_TELEMETRY_OPTOUT or DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about Microsoft Testing Platform telemetry: https://aka.ms/testingplatform/telemetry
+
+  In process file artifacts produced:
+    - /workspace/scratch/resource-dictionary-info-root-v3848/results-net8.0/RPF.Presentation.Tests-linux-net8.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/resource-dictionary-info-root-v3848/test-net8.0-v3/bin/RPF.Presentation.Tests/release_net8.0/RPF.Presentation.Tests.dll (net8.0|x64)
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 617ms

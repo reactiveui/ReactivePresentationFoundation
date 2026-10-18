@@ -1,0 +1,24 @@
+ASSEMBLY PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+MVID 800492ad-d4f6-46d8-9b86-7fec4a69c9b4
+TYPE System.Windows.Diagnostics.ResourceDictionaryInfo ATTRS Public, BeforeFieldInit BASE System.Object
+PROPERTY Assembly TYPE System.Reflection.Assembly ATTRS None GET get_Assembly SET -
+PROPERTY ResourceDictionary TYPE System.Windows.ResourceDictionary ATTRS None GET get_ResourceDictionary SET -
+PROPERTY ResourceDictionaryAssembly TYPE System.Reflection.Assembly ATTRS None GET get_ResourceDictionaryAssembly SET -
+PROPERTY SourceUri TYPE System.Uri ATTRS None GET get_SourceUri SET -
+METHOD .ctor RETURN System.Void ATTRS Assembly, HideBySig, SpecialName, RTSpecialName IMPL IL
+  IL Ldarg_0
+  IL Call System.Void System.Object::.ctor()
+  IL Ret
+METHOD get_Assembly RETURN System.Reflection.Assembly ATTRS Public, HideBySig, SpecialName IMPL IL
+  IL Ldnull
+  IL Throw
+METHOD get_ResourceDictionary RETURN System.Windows.ResourceDictionary ATTRS Public, HideBySig, SpecialName IMPL IL
+  IL Ldnull
+  IL Throw
+METHOD get_ResourceDictionaryAssembly RETURN System.Reflection.Assembly ATTRS Public, HideBySig, SpecialName IMPL IL
+  IL Ldnull
+  IL Throw
+METHOD get_SourceUri RETURN System.Uri ATTRS Public, HideBySig, SpecialName IMPL IL
+  IL Ldnull
+  IL Throw
+COUNTS fields=0 properties=4 methods=5 events=0 interfaces=0 nested=0

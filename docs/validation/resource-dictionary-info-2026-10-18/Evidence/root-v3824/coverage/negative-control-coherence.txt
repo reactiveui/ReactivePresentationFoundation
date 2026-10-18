@@ -1,0 +1,4 @@
+positive_method_and_class_hit_entries=20
+negative_method_and_class_zero_entries=20
+negative_gate_exit=1
+negative_lines=0/10

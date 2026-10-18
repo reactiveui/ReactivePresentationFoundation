@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /workspace/scratch/resource-dictionary-info-root-v3848/results-net11.0/RPF.Presentation.Tests-linux-net11.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/resource-dictionary-info-root-v3848/test-net11.0/bin/RPF.Presentation.Tests/release_net11.0/RPF.Presentation.Tests.dll (net11.0|x64)
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 395ms

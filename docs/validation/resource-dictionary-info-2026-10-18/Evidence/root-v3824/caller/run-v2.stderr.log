@@ -1,0 +1,4 @@
+Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'. The system cannot find the file specified.
+
+File name: 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'
+   at Program.<Main>$(String[] args)

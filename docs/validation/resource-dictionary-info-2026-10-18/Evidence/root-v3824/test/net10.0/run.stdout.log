@@ -1,0 +1,23 @@
+
+  In process file artifacts produced:
+    - /workspace/scratch/resource-dictionary-info-root-v3848/coverage.cobertura.xml
+    - /workspace/scratch/resource-dictionary-info-root-v3848/results-net10.0/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/resource-dictionary-info-root-v3848/test-net10.0/bin/RPF.Presentation.Tests/release_net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 2s 407ms
+
+  Code Coverage Summary:
+    Total - Line: 0.0%
+    Total - Block: N/A
+    PresentationCore - Line: 0.0%
+    PresentationCore - Block: N/A
+    System.Xaml - Line: 0.0%
+    System.Xaml - Block: N/A
+    WindowsBase - Line: 0.0%
+    WindowsBase - Block: N/A
+    PresentationFramework - Line: 0.1%
+    PresentationFramework - Block: N/A
