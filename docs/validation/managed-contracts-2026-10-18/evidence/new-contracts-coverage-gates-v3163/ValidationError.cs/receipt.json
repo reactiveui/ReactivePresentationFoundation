@@ -1,0 +1,25 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/recovery-v1201-tools/coverage-source/bin/ChangedCodeCoverage.dll",
+    "--report",
+    "/tmp/new-contracts-coverage-v3159/ValidationErrorTests/coverage.cobertura.xml",
+    "--source-root",
+    "/workspace/ReactivePresentationFoundation",
+    "--file",
+    "src/RPF.PresentationFramework/Controls/ValidationError.cs",
+    "--receipt",
+    "/workspace/scratch/new-contracts-coverage-gates-v3163/ValidationError.cs/result.json"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T15:00:58.9971606+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.3427492,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/new-contracts-coverage-gates-v3163/ValidationError.cs/stdout.log",
+  "Stderr": "/workspace/scratch/new-contracts-coverage-gates-v3163/ValidationError.cs/stderr.log",
+  "Error": null
+}

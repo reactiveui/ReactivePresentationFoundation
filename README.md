@@ -1,5 +1,7 @@
 # Reactive Presentation Foundation (RPF)
 
+The [managed contract record](docs/validation/managed-contracts-2026-10-18/README.md) retains passing full builds, 63 focused tests and complete-file coverage for [inertia wrappers](docs/presentationcore-inertia-behaviors.md), [ValueSource](docs/value-source.md), [XML attributes](docs/xml-attribute-properties.md), the [hierarchical virtualization interface](docs/guides/hierarchical-virtualization-interface.md) and [ValidationError alignment](docs/validation-error.md). All seven public types match genuine runtime metadata; XmlAttributeProperties preserves a reference-only flag difference. Genuine Windows behavior remains unverified.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/branding/rpf-header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/branding/rpf-header-light.svg">

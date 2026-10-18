@@ -1,5 +1,7 @@
 # Licensing
 
+The [managed contract adaptations](validation/managed-contracts-2026-10-18/README.md) retain .NET Foundation MIT attribution from pinned WPF 10.0.13 source. The linked five section dossiers retain complete unmodified upstream source files, full MIT licenses and hashes for the inertia wrappers and AngleUtil, ValueSource and the internal enum, XML attributes, hierarchical interface and ValidationError. The packet records archive provenance without claiming a newly sealed full archive.
+
 The six [WindowsBase enum declarations](wpf-enum-contracts.md) derive from .NET Foundation WPF commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Their [dated evidence](validation/windowsbase-enums-2026-10-18/README.md) retains the unmodified upstream sources, complete MIT license and source hashes.
 
 Reactive Presentation Foundation's independently implemented source is available under the MIT License, Copyright (c) 2019-2026 Chris Pulman and contributors, whose terms appear first in the repository's `LICENSE` file.

@@ -1,0 +1,6 @@
+816b693466aea0c91cf742002f20d8a13267a62accc4e04f3dc9bf5db4dbefad  /tmp/new-contracts-backup-v3159/PresentationCore.dll
+2ecb728e9147392decd302920e1850379cea047a9fc2caab08742e4747d90159  /tmp/new-contracts-backup-v3159/PresentationCore.pdb
+c86781023ef63139153a9c955953c455487494cf34f3579b22e41ba8c43bead8  /tmp/new-contracts-backup-v3159/PresentationFramework.dll
+c180749e086a49a64c465b1f96d85ffa1e526da7018ca155c93fdf155e44b93a  /tmp/new-contracts-backup-v3159/PresentationFramework.pdb
+726404dddd93632c454a7bc6b1ef3a4f2d0de7a58ca9b3d6c002f65a6df97e26  /tmp/new-contracts-backup-v3159/WindowsBase.dll
+44b6a1f04f01676e10afee311ef7c22358b660b41d1db41b3b92a1dc9e0f7f00  /tmp/new-contracts-backup-v3159/WindowsBase.pdb

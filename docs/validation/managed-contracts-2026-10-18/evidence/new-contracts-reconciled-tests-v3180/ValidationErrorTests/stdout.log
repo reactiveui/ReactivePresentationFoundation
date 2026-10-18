@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /tmp/family-main-artifacts-v2772/bin/RPF.Presentation.Tests/release_net10.0/TestResults/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/family-main-artifacts-v2772/bin/RPF.Presentation.Tests/release_net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 6
+  failed: 0
+  succeeded: 6
+  skipped: 0
+  duration: 473ms

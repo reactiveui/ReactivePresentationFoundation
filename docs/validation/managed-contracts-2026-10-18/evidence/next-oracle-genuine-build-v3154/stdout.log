@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/next-managed-oracle-v3095/genuine/GenuineOracle.csproj (in 247 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/scratch/next-managed-oracle-v3095/genuine/GenuineOracle.csproj]
+/workspace/scratch/next-managed-oracle-v3095/Cases.cs(91,56): warning CS8602: Dereference of a possibly null reference. [/workspace/scratch/next-managed-oracle-v3095/genuine/GenuineOracle.csproj]
+  GenuineOracle -> /tmp/next-managed-oracle-v3154/bin/GenuineOracle/release/GenuineOracle.dll
+
+Build succeeded.
+
+/workspace/scratch/next-managed-oracle-v3095/Cases.cs(91,56): warning CS8602: Dereference of a possibly null reference. [/workspace/scratch/next-managed-oracle-v3095/genuine/GenuineOracle.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.14

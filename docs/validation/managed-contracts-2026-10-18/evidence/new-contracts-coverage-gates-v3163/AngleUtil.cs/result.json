@@ -1,0 +1,38 @@
+{
+  "reportPath": "/tmp/new-contracts-coverage-v3159/InertiaBehaviorContracts/coverage.cobertura.xml",
+  "reportSha256": "82EAE278F30D441E0EF4CD766DADC0CAD6577B17DE8E0F19A68C0E0F858D1906",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Input/AngleUtil.cs",
+      "sourceSha256": "BBE44985381DC1E2255C5E7BFFB41C66155EF213E9FCFF55DCD46C5506E95B00",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 19,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 25,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/direct-main-metadata-profile-v3171/bin/DirectMainMetadataProfile/release/DirectMainMetadataProfile.dll",
+    "extract-profile",
+    "genuine-runtime4-v3164",
+    "/workspace/scratch/direct-main-metadata-profile-v3164/manifests/genuine-runtime4.tsv",
+    "41b6d098d21813d4e717e49d7f832264e6b176ae72b1b684f46b122b13290bea",
+    "/tmp/genuine-wpf-runtime-v2169/PresentationFramework.dll",
+    "System.Windows.Controls.ValidationError"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T15:08:03.0719421+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.2868246,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/new-contracts-full-metadata-v3178/ValidationError/genuine-runtime4/stdout.log",
+  "Stderr": "/workspace/scratch/new-contracts-full-metadata-v3178/ValidationError/genuine-runtime4/stderr.log",
+  "Error": null
+}

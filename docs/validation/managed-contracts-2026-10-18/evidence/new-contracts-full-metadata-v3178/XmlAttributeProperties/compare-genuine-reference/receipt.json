@@ -1,0 +1,20 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/direct-main-metadata-profile-v3171/bin/DirectMainMetadataProfile/release/DirectMainMetadataProfile.dll",
+    "compare",
+    "/workspace/scratch/new-contracts-full-metadata-v3178/XmlAttributeProperties/genuine-reference/stdout.log",
+    "/workspace/scratch/new-contracts-full-metadata-v3178/XmlAttributeProperties/actual-main/stdout.log"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T15:07:59.104156+00:00",
+  "ExitCode": 1,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.3703312,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/new-contracts-full-metadata-v3178/XmlAttributeProperties/compare-genuine-reference/stdout.log",
+  "Stderr": "/workspace/scratch/new-contracts-full-metadata-v3178/XmlAttributeProperties/compare-genuine-reference/stderr.log",
+  "Error": null
+}

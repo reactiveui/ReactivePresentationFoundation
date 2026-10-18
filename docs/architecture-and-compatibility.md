@@ -1,5 +1,7 @@
 # RPF architecture and compatibility
 
+The [managed contract cohort](validation/managed-contracts-2026-10-18/README.md) covers three PresentationCore inertia wrappers plus AngleUtil, ValueSource and its internal enum, XML attribute dependency properties, the hierarchical virtualization interface and ValidationError alignment. Its full builds, 63 focused tests, 210/210 lines and 76/76 branches are scoped evidence. All seven public types match genuine runtime metadata; XmlAttributeProperties retains its failed reference-only BeforeFieldInit comparison. The genuine oracle's three PresentationCore initialization failures remain visible; native integration and complete virtualization are unverified.
+
 The [WPF enum declaration guide](wpf-enum-contracts.md) records six WindowsBase enums with verified names, values, attributes and assembly identity. Its runtime comparison checks metadata; it does not exercise Windows services.
 
 RPF is a development preview. Application XAML and C# keep familiar `System.Windows` namespaces. Portable source and binary compatibility currently cover a defined subset. The compatibility host can run unchanged WPF binaries when their required APIs and compiled markup are supported; arbitrary control libraries still require validation.
