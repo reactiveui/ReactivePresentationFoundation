@@ -1,5 +1,7 @@
 # RPF consumer guides
 
+The [CharacterHit guide](../character-hit.md) covers signed component storage, value equality and XOR hashing. Its [scoped validation record](../validation/character-hit-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, genuine-reference caller replay and whole new-file coverage. Text layout and hit-testing integration remain outside this contract.
+
 The [item container storage guide](../item-container-storage.md) and [accepted source-bound record](../validation/item-storage-2026-10-18/README.md) cover five abstract `IContainItemStorage` methods, exact raw metadata equality, guarded genuine consumer dispatch and closure controls. Production coverage is N/A; this establishes no item-storage engine or virtualization behavior.
 
 [Canonical README and feature status](../../README.md)
