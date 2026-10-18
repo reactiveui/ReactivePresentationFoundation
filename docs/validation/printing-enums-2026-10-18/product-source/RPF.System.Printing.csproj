@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>System.Printing</AssemblyName>
+    <PackageId>RPF.System.Printing</PackageId>
+    <Description>Portable System.Printing enum contracts with canonical System.Printing ownership.</Description>
+    <GenerateWpfApi>false</GenerateWpfApi>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <ItemGroup>
+    <Compile Include="PrintQueueAttributes.cs" />
+    <Compile Include="PrintQueueStatus.cs" />
+    <Compile Include="EnumeratedPrintQueueTypes.cs" />
+    <Compile Include="PrintServerEventLoggingTypes.cs" />
+    <Compile Include="PrintJobStatus.cs" />
+    <Compile Include="PrintJobPriority.cs" />
+    <Compile Include="PrintJobType.cs" />
+    <Compile Include="PrintSystemDesiredAccess.cs" />
+    <Compile Include="PrintSystemObjectLoadMode.cs" />
+    <Compile Include="XpsDocumentNotificationLevel.cs" />
+    <Compile Include="PrintQueueStringPropertyType.cs" />
+    <Compile Include="PrintQueueIndexedProperty.cs" />
+    <Compile Include="PrintServerIndexedProperty.cs" />
+    <Compile Include="LocalPrintServerIndexedProperty.cs" />
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "validation/NextEnumOwnerAdmissionV3346/Focused/Focused.csproj",
+    "-c",
+    "Release",
+    "--no-restore",
+    "--artifacts-path",
+    "/tmp/four-owner-focused-v3363",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-p:AdmissionActors=/tmp/four-owner-actors-v3366",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T17:03:13.8198588+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 10.5931749,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/four-owner-fixture-build-v3392/stdout.log",
+  "Stderr": "/workspace/scratch/four-owner-fixture-build-v3392/stderr.log",
+  "Error": null
+}

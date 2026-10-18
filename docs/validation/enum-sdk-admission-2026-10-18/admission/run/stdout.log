@@ -1,0 +1,23 @@
+
+  In process file artifacts produced:
+    - /tmp/four-owner-admission-coverage-v3393/coverage.cobertura.xml
+    - /tmp/four-owner-admission-coverage-v3393/results/NextEnumOwnerAdmissionV3346-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/four-owner-focused-v3363/bin/Focused/release/NextEnumOwnerAdmissionV3346.dll (net10.0|x64)
+  total: 18
+  failed: 0
+  succeeded: 18
+  skipped: 0
+  duration: 1s 991ms
+
+  Code Coverage Summary:
+    Total - Line: 21.1%
+    Total - Block: N/A
+    RPF.BuildTools - Line: 9.0%
+    RPF.BuildTools - Block: N/A
+    RPF.Wpf.Compatibility - Line: 26.5%
+    RPF.Wpf.Compatibility - Block: N/A
+    InspectPackages - Line: 33.2%
+    InspectPackages - Block: N/A
+    Release - Line: 17.1%
+    Release - Block: N/A

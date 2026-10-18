@@ -1,0 +1,39 @@
+Reactive Presentation Foundation ReachFramework enumeration declarations adapt
+public source from dotnet/wpf commit
+4726a1a94599e1c2aa090f5326e2ca930f016c7d (pinned WPF 10.0.13).
+Upstream source root:
+https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d/src/Microsoft.DotNet.Wpf/src/ReachFramework
+
+Collation and Duplexing originate in PrintConfig/PrintSchema.cs.
+PrintTicketScope originates in PrintConfig/PTManager.cs.
+The other 25 contracts and their exact paths appear in evidence/source-map.tsv.
+All 11 relevant upstream files, including ref/ReachFramework.cs, remain retained
+byte-for-byte in /workspace/scratch/reach-remaining-enums-v3255/retained-source.
+Their hashes are recorded in evidence/retained-source-sha256.txt. These full
+upstream files are evidence only and must not be compiled into this owner.
+
+The .NET Foundation licenses adapted source under the MIT license. The complete
+upstream license is reproduced in DOTNET-WPF-LICENSE.txt. LICENSE contains the
+complete repository license for RPF contributions. Each enum source retains the
+upstream license notice and the repository contributor copyright and license.
+
+Reference authority: Microsoft.WindowsDesktop.App.Ref 10.0.13 ReachFramework.dll,
+SHA-256 e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482.
+Genuine runtime DLL supplied at /tmp/genuine-enum-owners-v3146/ReachFramework.dll,
+SHA-256 cf1d5720787ef5b35271db8a2b4a22cdbe7a6f7dba28ca69e293c8e1fe89d921.
+Inventory and source-license hashes appear in evidence/authority-sha256.txt.
+
+Pinned implementation source declares ComVisible(false) on ConflictStatus,
+BaseDevModeType and PrintTicketScope; reference declarations omit those three
+attributes. This proposal preserves the implementation source attributes.
+The independent runtime-DLL generator proposals and their receipts, retained at
+/workspace/scratch/runtime-enum-generated-v3271/ReachFramework, include those
+same attributes. All 28 declaration/attribute/member sequences were compared
+as text, ignoring identifier escapes and global namespace qualification;
+evidence/runtime-generator-text-comparison.tsv records the result. Documentation,
+license headers and source-only SuppressMessage attributes are excluded from
+that comparison. This is not a compiled candidate metadata comparison and does
+not establish runtime behavior or product integration. Root acceptance remains
+subject to builds and independent metadata checks.
+
+This NOTICE was regenerated using ordinary shell/source editing only.

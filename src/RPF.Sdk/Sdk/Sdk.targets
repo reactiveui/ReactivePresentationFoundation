@@ -54,6 +54,10 @@
     <PackageReference Include="RPF.System.Xaml" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Input.Manipulations" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.UIAutomationTypes" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.UIAutomationClient" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.UIAutomationProvider" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.ReachFramework" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.System.Printing" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Canonical" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Facade" Version="$(RPFVersion)" />
   </ItemGroup>
@@ -73,6 +77,10 @@
     <PackageReference Include="RPF.System.Xaml" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Input.Manipulations" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.UIAutomationTypes" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.UIAutomationClient" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.UIAutomationProvider" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.ReachFramework" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.System.Printing" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Canonical" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
@@ -96,6 +104,22 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj')">
     <PackageReference Remove="RPF.UIAutomationTypes" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.UIAutomationClient/RPF.UIAutomationClient.csproj')">
+    <PackageReference Remove="RPF.UIAutomationClient" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.UIAutomationClient/RPF.UIAutomationClient.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj')">
+    <PackageReference Remove="RPF.UIAutomationProvider" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.ReachFramework/RPF.ReachFramework.csproj')">
+    <PackageReference Remove="RPF.ReachFramework" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.ReachFramework/RPF.ReachFramework.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.System.Printing/RPF.System.Printing.csproj')">
+    <PackageReference Remove="RPF.System.Printing" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.System.Printing/RPF.System.Printing.csproj" />
   </ItemGroup>
   <!-- The source SDK uses the same implementation and legacy runtime closure
        as the canonical package plus the output-free Facade entry point. -->

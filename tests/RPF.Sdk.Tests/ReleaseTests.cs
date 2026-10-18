@@ -25,6 +25,7 @@ public sealed class ReleaseTests
         "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
         "RPF.Ribbon",
         "RPF.UIAutomationTypes",
+        "RPF.UIAutomationClient", "RPF.UIAutomationProvider", "RPF.ReachFramework", "RPF.System.Printing",
         "RPF.Input.Manipulations",
         "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
         "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
@@ -114,8 +115,12 @@ public sealed class ReleaseTests
     /// <param name="expected">The expected refusal text.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("missing", "exactly twenty-three")]
-    [Arguments("missing-canonical", "exactly twenty-three")]
+    [Arguments("missing", "exactly twenty-seven")]
+    [Arguments("missing-canonical", "exactly twenty-seven")]
+    [Arguments("missing-RPF.UIAutomationClient", "exactly twenty-seven")]
+    [Arguments("missing-RPF.UIAutomationProvider", "exactly twenty-seven")]
+    [Arguments("missing-RPF.ReachFramework", "exactly twenty-seven")]
+    [Arguments("missing-RPF.System.Printing", "exactly twenty-seven")]
     [Arguments(VersionCommand, "identity or version")]
     [Arguments("duplicate", "identity or version")]
     public async Task InvalidPackageSetsFailBeforeCredentials(string kind, string expected)
@@ -147,7 +152,7 @@ public sealed class ReleaseTests
     {
         for (var index = 0; index < PackageIds.Length; index++)
         {
-            if (kind == "missing-canonical" && PackageIds[index] == "RPF.WindowsBase.Canonical")
+            if ((kind == "missing-canonical" && PackageIds[index] == "RPF.WindowsBase.Canonical") || kind == $"missing-{PackageIds[index]}")
             {
                 continue;
             }

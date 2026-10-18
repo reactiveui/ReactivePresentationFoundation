@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "mismatchedTypes": [
+    "System.Windows.Automation.Provider.NavigateDirection, UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "System.Printing.Interop.BaseDevModeType, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "System.Printing.ConflictStatus, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "System.Printing.PrintTicketScope, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+  ],
+  "comparison": "Exact selected raw REF/candidate contracts, including all attributes and type flags; no normalization",
+  "runtimeMetadataParityEvaluated": false,
+  "boundary": "Reference metadata is compilation authority. Exact genuine runtime metadata is a separate root-owned gate."
+}

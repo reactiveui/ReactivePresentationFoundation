@@ -1,0 +1,31 @@
+{
+  "included": [
+    "lib/net10.0/UIAutomationClient.dll",
+    "tools/net10.0/UIAutomationClient.dll",
+    "lib/net10.0/UIAutomationProvider.dll",
+    "tools/net10.0/UIAutomationProvider.dll",
+    "lib/net10.0/ReachFramework.dll",
+    "tools/net10.0/ReachFramework.dll",
+    "lib/net10.0/System.Printing.dll",
+    "tools/net10.0/System.Printing.dll"
+  ],
+  "excluded": [
+    "content/UIAutomationClient.dll",
+    "runtimes/win-x64/native/UIAutomationClient.dll",
+    "lib/net10.0/UIAutomationClient.xml",
+    "lib/net10.0/UIAutomationClient.Unknown.dll",
+    "content/UIAutomationProvider.dll",
+    "runtimes/win-x64/native/UIAutomationProvider.dll",
+    "lib/net10.0/UIAutomationProvider.xml",
+    "lib/net10.0/UIAutomationProvider.Unknown.dll",
+    "content/ReachFramework.dll",
+    "runtimes/win-x64/native/ReachFramework.dll",
+    "lib/net10.0/ReachFramework.xml",
+    "lib/net10.0/ReachFramework.Unknown.dll",
+    "content/System.Printing.dll",
+    "runtimes/win-x64/native/System.Printing.dll",
+    "lib/net10.0/System.Printing.xml",
+    "lib/net10.0/System.Printing.Unknown.dll",
+    "lib/net10.0/Unrelated.dll"
+  ]
+}

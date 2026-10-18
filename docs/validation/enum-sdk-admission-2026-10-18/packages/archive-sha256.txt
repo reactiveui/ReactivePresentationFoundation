@@ -1,0 +1,4 @@
+82646aa958ba39017044f58623e357c17c142b835e6427aebed6bc15e2ff6942  /tmp/four-enum-feed-v3351/RPF.ReachFramework.0.0.0-preview.0.nupkg
+3a86d69a2b73df8228d7b3e21dda8a247a9cf4f699632a90544acf3c396f8f1a  /tmp/four-enum-feed-v3351/RPF.System.Printing.0.0.0-preview.0.nupkg
+36a325fd6ad4a1f7e3e4770e854edd8072bbee6d4ea9dd6abd169e92561cba8e  /tmp/four-enum-feed-v3351/RPF.UIAutomationClient.0.0.0-preview.0.nupkg
+2064b61ae24c4659e8dadbd649f0b75599562bea64dce000f7503b51dd3ae107  /tmp/four-enum-feed-v3351/RPF.UIAutomationProvider.0.0.0-preview.0.nupkg

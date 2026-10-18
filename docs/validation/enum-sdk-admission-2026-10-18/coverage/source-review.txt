@@ -1,0 +1,40 @@
+Independent source and existing-report review; no managed execution, build, Git operation, or live source write.
+
+Scope: coverage-scope.json uses validation/ChangedCodeCoverage/Program.cs Selection/SelectedFile/LineRange schema supported by /tmp/recovery-v1201-tools/coverage-source/bin/ChangedCodeCoverage.dll. It selects every requested addition and each complete changed predicate. Compare root's actual baseline diff before sealing; ordinary diff against docs/validation/uiautomation-enums-2026-10-18/sources/actors confirms these new inspector/release/loader changes, but that retained snapshot is not asserted to be the Git baseline.
+
+Scope rationale:
+- InspectPackages.cs 53-67: complete ExpectedIds initializer, including four additions; 455: new payload dispatch call; 523-562: whole new EnumOwnerPackageInspector; 830-834: whole new managed enum-owner dispatch; 869-888: whole new ValidateEnumOwner.
+- Release.cs 134-146: complete expected-ID initializer including all four additions; 150: changed twenty-seven count diagnostic; 379-393: complete IsCanonicalManagedPayload predicate. The assigned task called this IsPortableRuntimeAssembly, but no such member exists in current Release.cs. The existing count predicate at 148 is unchanged; no complete Packages-method or complete 27-package feed coverage claim is made.
+- PackageProjectMap.cs 11-40: entire catalog getter, including all 27 IDs and its opening/closing collection-expression sequence points.
+- CompatibilityLoadContext.cs 51-68: both full IsPortableRuntime and IsPortableContractOwner predicates, including existing clauses/compiler-generated string comparisons on those source lines.
+- Excluded: unchanged product members, tests, XML/project/SDK configuration. SDK XML requires the separately requested eleven real build tests; this C# report cannot validate XML semantics. Enum declarations with no executable points are not manufactured into line/branch coverage.
+
+Existing /tmp/four-owner-admission-coverage-v3388/coverage.cobertura.xml class-level entries (not duplicate method entries) show one gap in the selected scope:
+tools/InspectPackages.cs:830 reports 8/10 branches. All other selected lines and branches are covered. Thus the selected scope must not currently be described as satisfying >=98% branches. Root must run the official helper against this manifest for an authoritative receipt.
+
+Read-only class-level tally for v3388 (not a helper receipt):
+- InspectPackages: 45/45 lines, 38/40 branches.
+- Release: 26/26 lines, 22/22 branches.
+- PackageProjectMap: 29/29 lines, 0/0 branches (N/A).
+- CompatibilityLoadContext: 9/9 lines, 26/26 branches.
+- Total: 109/109 lines; 86/88 branches (97.727272...%, below 98%).
+- Report SHA-256: eb73297173d6f5603bee275acbf2f5270ac591da6eb350d4d060a7529e79a530.
+- InspectPackages source SHA-256: f08e029e6db885d0a8afc70a6a4b4a58a4f1b13b0fe3b995fbd8db696a1df655.
+- Release source SHA-256: d5e83c8b2dd079c782552eb5e93d95dd13a39f18902c2fb994dafd4f08fd567a.
+- PackageProjectMap source SHA-256: 864c332afe4e2625ce0a06480e22111b4c394f31b2f20b6382a34b4be99db0f9.
+- CompatibilityLoadContext source SHA-256: 0f505903e04a4b4b183550c2e3064fd5d4437c3723875b2fe025a4430ae8dcf3.
+
+Root subsequently reported adding real-byte unrelated package-ID rejection probes and scheduling fresh v3393 collection. This review does not anticipate the new result; retain the same scope and consume the fresh report when available.
+
+Actionable missing test:
+ActualPredicatesHavePositiveAndNegativeOwnerCases invokes the new archive-level inspector guard using an empty RPF.Core archive. That does not reach ManagedAssemblyInspector.Validate because there are no DLL entries. Every actual DLL call uses one of the four admitted enum IDs, so its new dispatch never gets an unrelated package ID. Add genuine owner DLL bytes under a canonical lib/net10.0/<owner>.dll path and call actual ManagedAssemblyInspector.Validate with unrelated package IDs, expecting the existing "Unexpected managed payload <owner>." rejection. Include RPF.Core and same-length near misses such as RPF.UIAutomationClienX (ideally per-character near misses of all four package IDs) to cover compiler-lowered false paths. Alternatively use an actual accepted existing RPF assembly under unrelated IDs and assert successful existing policy. Retain and rerun full scope; do not remove line 830 or count only the newly added literal lines.
+
+Test source review:
+- Four actual packages and all four framework assets are inspected for exact identity, key bytes, flags, documentation, licensing, and release selection.
+- Archive mutations enter actual PackagePayloadInspector.Validate; wrong-owner-path correctly fails earlier at strict identity policy. Missing/duplicate/ref/tools/runtime/uppercase/unexpected-framework probes cover the new whole archive policy.
+- Independent metadata mutation probes cover each strict conjunction operand, with real bytes additionally tested under the wrong owner package. Tests label metadata fixtures honestly.
+- Public loader probes verify local/resolver precedence, fail-closed behavior even with Default preloaded, canonical/simple/case variants, all existing predicate alternatives, per-character near misses, and framework fallback.
+- Complete new release predicate and both loader predicates are already fully covered in v3388. New strict identity validator and archive inspector are fully covered. Catalog getter has zero branches (N/A).
+- Four-package release failure covers the changed diagnostic and initializer but does not prove successful complete 27-package release admission. Test source explicitly disclaims that claim.
+
+Readiness: manifest ready for root helper execution; source/test review finds the dispatch false-path gap above. No runtime pass claim, Windows equivalence claim, complete-feed claim, or SDK-build-test claim is made by this review.

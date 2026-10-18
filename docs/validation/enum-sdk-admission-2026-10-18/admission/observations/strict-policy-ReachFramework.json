@@ -1,0 +1,46 @@
+{
+  "actualOwner": "/tmp/four-owner-runtime-v3370/ReachFramework.dll",
+  "metadataOnlyNegativeFixtures": [
+    {
+      "mutation": "name",
+      "path": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "version",
+      "path": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "culture",
+      "path": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "key",
+      "path": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "flag",
+      "path": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "retargetable",
+      "path": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "windows-runtime",
+      "path": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "path",
+      "path": "tools/net10.0/ReachFramework.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: tools/net10.0/ReachFramework.dll."
+    }
+  ],
+  "wrongPackage": "RPF.UIAutomationClient"
+}

@@ -1,0 +1,3733 @@
+[
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Serialization",
+      "Name": "FontSubsetterCommitPolicies",
+      "FullName": "System.Windows.Xps.Serialization.FontSubsetterCommitPolicies",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06111C",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "CommitPerPage",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06111C",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "CommitPerDocument",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06111C",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "CommitEntireSequence",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06111C",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": [
+        {
+          "ConstructorName": "System.FlagsAttribute::.ctor",
+          "ConstructorSignature": "200001",
+          "RawBlob": "01000000"
+        }
+      ]
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Serialization",
+      "Name": "PrintTicketLevel",
+      "FullName": "System.Windows.Xps.Serialization.PrintTicketLevel",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06112C",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "FixedDocumentSequencePrintTicket",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06112C",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "FixedDocumentPrintTicket",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06112C",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "FixedPagePrintTicket",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06112C",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Serialization",
+      "Name": "SerializationState",
+      "FullName": "System.Windows.Xps.Serialization.SerializationState",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Normal",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061130",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Stop",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061130",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        }
+      ],
+      "LiteralCount": 2,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Serialization",
+      "Name": "XpsWritingProgressChangeLevel",
+      "FullName": "System.Windows.Xps.Serialization.XpsWritingProgressChangeLevel",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061160",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "FixedDocumentSequenceWritingProgress",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061160",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "FixedDocumentWritingProgress",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061160",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "FixedPageWritingProgress",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061160",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Packaging",
+      "Name": "PackageInterleavingOrder",
+      "FullName": "System.Windows.Xps.Packaging.PackageInterleavingOrder",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118084",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "ResourceFirst",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118084",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "ResourceLast",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118084",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "ImagesLast",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118084",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Packaging",
+      "Name": "PackagingAction",
+      "FullName": "System.Windows.Xps.Packaging.PackagingAction",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "AddingDocumentSequence",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "DocumentSequenceCompleted",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "AddingFixedDocument",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "FixedDocumentCompleted",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "AddingFixedPage",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        },
+        {
+          "Name": "FixedPageCompleted",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "06000000",
+          "Value": 6
+        },
+        {
+          "Name": "ResourceAdded",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "07000000",
+          "Value": 7
+        },
+        {
+          "Name": "FontAdded",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "08000000",
+          "Value": 8
+        },
+        {
+          "Name": "ImageAdded",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "09000000",
+          "Value": 9
+        },
+        {
+          "Name": "XpsDocumentCommitted",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118088",
+          "ConstantType": "Int32",
+          "RawConstant": "0A000000",
+          "Value": 10
+        }
+      ],
+      "LiteralCount": 11,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Packaging",
+      "Name": "XpsDigSigPartAlteringRestrictions",
+      "FullName": "System.Windows.Xps.Packaging.XpsDigSigPartAlteringRestrictions",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180A0",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "CoreMetadata",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180A0",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Annotations",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180A0",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "SignatureOrigin",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180A0",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": [
+        {
+          "ConstructorName": "System.FlagsAttribute::.ctor",
+          "ConstructorSignature": "200001",
+          "RawBlob": "01000000"
+        }
+      ]
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Packaging",
+      "Name": "XpsImageType",
+      "FullName": "System.Windows.Xps.Packaging.XpsImageType",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "PngImageType",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180B0",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "JpegImageType",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180B0",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "TiffImageType",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180B0",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "WdpImageType",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180B0",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Windows.Xps.Packaging",
+      "Name": "XpsResourceSharing",
+      "FullName": "System.Windows.Xps.Packaging.XpsResourceSharing",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "ShareResources",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180C0",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "NoResourceSharing",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180C0",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        }
+      ],
+      "LiteralCount": 2,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "Collation",
+      "FullName": "System.Printing.Collation",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D0",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Collated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D0",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Uncollated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D0",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        }
+      ],
+      "LiteralCount": 3,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "ConflictStatus",
+      "FullName": "System.Printing.ConflictStatus",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "NoConflict",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D4",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "ConflictResolved",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D4",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        }
+      ],
+      "LiteralCount": 2,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "DeviceFontSubstitution",
+      "FullName": "System.Printing.DeviceFontSubstitution",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D8",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Off",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D8",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "On",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180D8",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        }
+      ],
+      "LiteralCount": 3,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "Duplexing",
+      "FullName": "System.Printing.Duplexing",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180DC",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "OneSided",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180DC",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "TwoSidedShortEdge",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180DC",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "TwoSidedLongEdge",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180DC",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "InputBin",
+      "FullName": "System.Printing.InputBin",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E0",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "AutoSelect",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E0",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Cassette",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E0",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "Tractor",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E0",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "AutoSheetFeeder",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E0",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "Manual",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E0",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        }
+      ],
+      "LiteralCount": 6,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "OutputColor",
+      "FullName": "System.Printing.OutputColor",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E4",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Color",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E4",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Grayscale",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E4",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "Monochrome",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E4",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        }
+      ],
+      "LiteralCount": 4,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "OutputQuality",
+      "FullName": "System.Printing.OutputQuality",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Automatic",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Draft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "Fax",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "High",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "Normal",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        },
+        {
+          "Name": "Photographic",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "06000000",
+          "Value": 6
+        },
+        {
+          "Name": "Text",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180E8",
+          "ConstantType": "Int32",
+          "RawConstant": "07000000",
+          "Value": 7
+        }
+      ],
+      "LiteralCount": 8,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PageBorderless",
+      "FullName": "System.Printing.PageBorderless",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180EC",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Borderless",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180EC",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180EC",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        }
+      ],
+      "LiteralCount": 3,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PageMediaSizeName",
+      "FullName": "System.Printing.PageMediaSizeName",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "ISOA0",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "ISOA1",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "ISOA10",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "ISOA2",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "ISOA3",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        },
+        {
+          "Name": "ISOA3Rotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "06000000",
+          "Value": 6
+        },
+        {
+          "Name": "ISOA3Extra",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "07000000",
+          "Value": 7
+        },
+        {
+          "Name": "ISOA4",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "08000000",
+          "Value": 8
+        },
+        {
+          "Name": "ISOA4Rotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "09000000",
+          "Value": 9
+        },
+        {
+          "Name": "ISOA4Extra",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "0A000000",
+          "Value": 10
+        },
+        {
+          "Name": "ISOA5",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "0B000000",
+          "Value": 11
+        },
+        {
+          "Name": "ISOA5Rotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "0C000000",
+          "Value": 12
+        },
+        {
+          "Name": "ISOA5Extra",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "0D000000",
+          "Value": 13
+        },
+        {
+          "Name": "ISOA6",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "0E000000",
+          "Value": 14
+        },
+        {
+          "Name": "ISOA6Rotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "0F000000",
+          "Value": 15
+        },
+        {
+          "Name": "ISOA7",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "10000000",
+          "Value": 16
+        },
+        {
+          "Name": "ISOA8",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "11000000",
+          "Value": 17
+        },
+        {
+          "Name": "ISOA9",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "12000000",
+          "Value": 18
+        },
+        {
+          "Name": "ISOB0",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "13000000",
+          "Value": 19
+        },
+        {
+          "Name": "ISOB1",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "14000000",
+          "Value": 20
+        },
+        {
+          "Name": "ISOB10",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "15000000",
+          "Value": 21
+        },
+        {
+          "Name": "ISOB2",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "16000000",
+          "Value": 22
+        },
+        {
+          "Name": "ISOB3",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "17000000",
+          "Value": 23
+        },
+        {
+          "Name": "ISOB4",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "18000000",
+          "Value": 24
+        },
+        {
+          "Name": "ISOB4Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "19000000",
+          "Value": 25
+        },
+        {
+          "Name": "ISOB5Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "1A000000",
+          "Value": 26
+        },
+        {
+          "Name": "ISOB5Extra",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "1B000000",
+          "Value": 27
+        },
+        {
+          "Name": "ISOB7",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "1C000000",
+          "Value": 28
+        },
+        {
+          "Name": "ISOB8",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "1D000000",
+          "Value": 29
+        },
+        {
+          "Name": "ISOB9",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "1E000000",
+          "Value": 30
+        },
+        {
+          "Name": "ISOC0",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "1F000000",
+          "Value": 31
+        },
+        {
+          "Name": "ISOC1",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "20000000",
+          "Value": 32
+        },
+        {
+          "Name": "ISOC10",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "21000000",
+          "Value": 33
+        },
+        {
+          "Name": "ISOC2",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "22000000",
+          "Value": 34
+        },
+        {
+          "Name": "ISOC3",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "23000000",
+          "Value": 35
+        },
+        {
+          "Name": "ISOC3Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "24000000",
+          "Value": 36
+        },
+        {
+          "Name": "ISOC4",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "25000000",
+          "Value": 37
+        },
+        {
+          "Name": "ISOC4Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "26000000",
+          "Value": 38
+        },
+        {
+          "Name": "ISOC5",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "27000000",
+          "Value": 39
+        },
+        {
+          "Name": "ISOC5Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "28000000",
+          "Value": 40
+        },
+        {
+          "Name": "ISOC6",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "29000000",
+          "Value": 41
+        },
+        {
+          "Name": "ISOC6Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "2A000000",
+          "Value": 42
+        },
+        {
+          "Name": "ISOC6C5Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "2B000000",
+          "Value": 43
+        },
+        {
+          "Name": "ISOC7",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "2C000000",
+          "Value": 44
+        },
+        {
+          "Name": "ISOC8",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "2D000000",
+          "Value": 45
+        },
+        {
+          "Name": "ISOC9",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "2E000000",
+          "Value": 46
+        },
+        {
+          "Name": "ISODLEnvelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "2F000000",
+          "Value": 47
+        },
+        {
+          "Name": "ISODLEnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "30000000",
+          "Value": 48
+        },
+        {
+          "Name": "ISOSRA3",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "31000000",
+          "Value": 49
+        },
+        {
+          "Name": "JapanQuadrupleHagakiPostcard",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "32000000",
+          "Value": 50
+        },
+        {
+          "Name": "JISB0",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "33000000",
+          "Value": 51
+        },
+        {
+          "Name": "JISB1",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "34000000",
+          "Value": 52
+        },
+        {
+          "Name": "JISB10",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "35000000",
+          "Value": 53
+        },
+        {
+          "Name": "JISB2",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "36000000",
+          "Value": 54
+        },
+        {
+          "Name": "JISB3",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "37000000",
+          "Value": 55
+        },
+        {
+          "Name": "JISB4",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "38000000",
+          "Value": 56
+        },
+        {
+          "Name": "JISB4Rotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "39000000",
+          "Value": 57
+        },
+        {
+          "Name": "JISB5",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "3A000000",
+          "Value": 58
+        },
+        {
+          "Name": "JISB5Rotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "3B000000",
+          "Value": 59
+        },
+        {
+          "Name": "JISB6",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "3C000000",
+          "Value": 60
+        },
+        {
+          "Name": "JISB6Rotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "3D000000",
+          "Value": 61
+        },
+        {
+          "Name": "JISB7",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "3E000000",
+          "Value": 62
+        },
+        {
+          "Name": "JISB8",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "3F000000",
+          "Value": 63
+        },
+        {
+          "Name": "JISB9",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "40000000",
+          "Value": 64
+        },
+        {
+          "Name": "JapanChou3Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "41000000",
+          "Value": 65
+        },
+        {
+          "Name": "JapanChou3EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "42000000",
+          "Value": 66
+        },
+        {
+          "Name": "JapanChou4Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "43000000",
+          "Value": 67
+        },
+        {
+          "Name": "JapanChou4EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "44000000",
+          "Value": 68
+        },
+        {
+          "Name": "JapanHagakiPostcard",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "45000000",
+          "Value": 69
+        },
+        {
+          "Name": "JapanHagakiPostcardRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "46000000",
+          "Value": 70
+        },
+        {
+          "Name": "JapanKaku2Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "47000000",
+          "Value": 71
+        },
+        {
+          "Name": "JapanKaku2EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "48000000",
+          "Value": 72
+        },
+        {
+          "Name": "JapanKaku3Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "49000000",
+          "Value": 73
+        },
+        {
+          "Name": "JapanKaku3EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "4A000000",
+          "Value": 74
+        },
+        {
+          "Name": "JapanYou4Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "4B000000",
+          "Value": 75
+        },
+        {
+          "Name": "NorthAmerica10x11",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "4C000000",
+          "Value": 76
+        },
+        {
+          "Name": "NorthAmerica10x14",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "4D000000",
+          "Value": 77
+        },
+        {
+          "Name": "NorthAmerica11x17",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "4E000000",
+          "Value": 78
+        },
+        {
+          "Name": "NorthAmerica9x11",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "4F000000",
+          "Value": 79
+        },
+        {
+          "Name": "NorthAmericaArchitectureASheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "50000000",
+          "Value": 80
+        },
+        {
+          "Name": "NorthAmericaArchitectureBSheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "51000000",
+          "Value": 81
+        },
+        {
+          "Name": "NorthAmericaArchitectureCSheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "52000000",
+          "Value": 82
+        },
+        {
+          "Name": "NorthAmericaArchitectureDSheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "53000000",
+          "Value": 83
+        },
+        {
+          "Name": "NorthAmericaArchitectureESheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "54000000",
+          "Value": 84
+        },
+        {
+          "Name": "NorthAmericaCSheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "55000000",
+          "Value": 85
+        },
+        {
+          "Name": "NorthAmericaDSheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "56000000",
+          "Value": 86
+        },
+        {
+          "Name": "NorthAmericaESheet",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "57000000",
+          "Value": 87
+        },
+        {
+          "Name": "NorthAmericaExecutive",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "58000000",
+          "Value": 88
+        },
+        {
+          "Name": "NorthAmericaGermanLegalFanfold",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "59000000",
+          "Value": 89
+        },
+        {
+          "Name": "NorthAmericaGermanStandardFanfold",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "5A000000",
+          "Value": 90
+        },
+        {
+          "Name": "NorthAmericaLegal",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "5B000000",
+          "Value": 91
+        },
+        {
+          "Name": "NorthAmericaLegalExtra",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "5C000000",
+          "Value": 92
+        },
+        {
+          "Name": "NorthAmericaLetter",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "5D000000",
+          "Value": 93
+        },
+        {
+          "Name": "NorthAmericaLetterRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "5E000000",
+          "Value": 94
+        },
+        {
+          "Name": "NorthAmericaLetterExtra",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "5F000000",
+          "Value": 95
+        },
+        {
+          "Name": "NorthAmericaLetterPlus",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "60000000",
+          "Value": 96
+        },
+        {
+          "Name": "NorthAmericaMonarchEnvelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "61000000",
+          "Value": 97
+        },
+        {
+          "Name": "NorthAmericaNote",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "62000000",
+          "Value": 98
+        },
+        {
+          "Name": "NorthAmericaNumber10Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "63000000",
+          "Value": 99
+        },
+        {
+          "Name": "NorthAmericaNumber10EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "64000000",
+          "Value": 100
+        },
+        {
+          "Name": "NorthAmericaNumber9Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "65000000",
+          "Value": 101
+        },
+        {
+          "Name": "NorthAmericaNumber11Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "66000000",
+          "Value": 102
+        },
+        {
+          "Name": "NorthAmericaNumber12Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "67000000",
+          "Value": 103
+        },
+        {
+          "Name": "NorthAmericaNumber14Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "68000000",
+          "Value": 104
+        },
+        {
+          "Name": "NorthAmericaPersonalEnvelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "69000000",
+          "Value": 105
+        },
+        {
+          "Name": "NorthAmericaQuarto",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "6A000000",
+          "Value": 106
+        },
+        {
+          "Name": "NorthAmericaStatement",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "6B000000",
+          "Value": 107
+        },
+        {
+          "Name": "NorthAmericaSuperA",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "6C000000",
+          "Value": 108
+        },
+        {
+          "Name": "NorthAmericaSuperB",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "6D000000",
+          "Value": 109
+        },
+        {
+          "Name": "NorthAmericaTabloid",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "6E000000",
+          "Value": 110
+        },
+        {
+          "Name": "NorthAmericaTabloidExtra",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "6F000000",
+          "Value": 111
+        },
+        {
+          "Name": "OtherMetricA4Plus",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "70000000",
+          "Value": 112
+        },
+        {
+          "Name": "OtherMetricA3Plus",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "71000000",
+          "Value": 113
+        },
+        {
+          "Name": "OtherMetricFolio",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "72000000",
+          "Value": 114
+        },
+        {
+          "Name": "OtherMetricInviteEnvelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "73000000",
+          "Value": 115
+        },
+        {
+          "Name": "OtherMetricItalianEnvelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "74000000",
+          "Value": 116
+        },
+        {
+          "Name": "PRC1Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "75000000",
+          "Value": 117
+        },
+        {
+          "Name": "PRC1EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "76000000",
+          "Value": 118
+        },
+        {
+          "Name": "PRC10Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "77000000",
+          "Value": 119
+        },
+        {
+          "Name": "PRC10EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "78000000",
+          "Value": 120
+        },
+        {
+          "Name": "PRC16K",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "79000000",
+          "Value": 121
+        },
+        {
+          "Name": "PRC16KRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "7A000000",
+          "Value": 122
+        },
+        {
+          "Name": "PRC2Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "7B000000",
+          "Value": 123
+        },
+        {
+          "Name": "PRC2EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "7C000000",
+          "Value": 124
+        },
+        {
+          "Name": "PRC32K",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "7D000000",
+          "Value": 125
+        },
+        {
+          "Name": "PRC32KRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "7E000000",
+          "Value": 126
+        },
+        {
+          "Name": "PRC32KBig",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "7F000000",
+          "Value": 127
+        },
+        {
+          "Name": "PRC3Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "80000000",
+          "Value": 128
+        },
+        {
+          "Name": "PRC3EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "81000000",
+          "Value": 129
+        },
+        {
+          "Name": "PRC4Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "82000000",
+          "Value": 130
+        },
+        {
+          "Name": "PRC4EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "83000000",
+          "Value": 131
+        },
+        {
+          "Name": "PRC5Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "84000000",
+          "Value": 132
+        },
+        {
+          "Name": "PRC5EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "85000000",
+          "Value": 133
+        },
+        {
+          "Name": "PRC6Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "86000000",
+          "Value": 134
+        },
+        {
+          "Name": "PRC6EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "87000000",
+          "Value": 135
+        },
+        {
+          "Name": "PRC7Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "88000000",
+          "Value": 136
+        },
+        {
+          "Name": "PRC7EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "89000000",
+          "Value": 137
+        },
+        {
+          "Name": "PRC8Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "8A000000",
+          "Value": 138
+        },
+        {
+          "Name": "PRC8EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "8B000000",
+          "Value": 139
+        },
+        {
+          "Name": "PRC9Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "8C000000",
+          "Value": 140
+        },
+        {
+          "Name": "PRC9EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "8D000000",
+          "Value": 141
+        },
+        {
+          "Name": "Roll04Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "8E000000",
+          "Value": 142
+        },
+        {
+          "Name": "Roll06Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "8F000000",
+          "Value": 143
+        },
+        {
+          "Name": "Roll08Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "90000000",
+          "Value": 144
+        },
+        {
+          "Name": "Roll12Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "91000000",
+          "Value": 145
+        },
+        {
+          "Name": "Roll15Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "92000000",
+          "Value": 146
+        },
+        {
+          "Name": "Roll18Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "93000000",
+          "Value": 147
+        },
+        {
+          "Name": "Roll22Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "94000000",
+          "Value": 148
+        },
+        {
+          "Name": "Roll24Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "95000000",
+          "Value": 149
+        },
+        {
+          "Name": "Roll30Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "96000000",
+          "Value": 150
+        },
+        {
+          "Name": "Roll36Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "97000000",
+          "Value": 151
+        },
+        {
+          "Name": "Roll54Inch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "98000000",
+          "Value": 152
+        },
+        {
+          "Name": "JapanDoubleHagakiPostcard",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "99000000",
+          "Value": 153
+        },
+        {
+          "Name": "JapanDoubleHagakiPostcardRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "9A000000",
+          "Value": 154
+        },
+        {
+          "Name": "JapanLPhoto",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "9B000000",
+          "Value": 155
+        },
+        {
+          "Name": "Japan2LPhoto",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "9C000000",
+          "Value": 156
+        },
+        {
+          "Name": "JapanYou1Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "9D000000",
+          "Value": 157
+        },
+        {
+          "Name": "JapanYou2Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "9E000000",
+          "Value": 158
+        },
+        {
+          "Name": "JapanYou3Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "9F000000",
+          "Value": 159
+        },
+        {
+          "Name": "JapanYou4EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A0000000",
+          "Value": 160
+        },
+        {
+          "Name": "JapanYou6Envelope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A1000000",
+          "Value": 161
+        },
+        {
+          "Name": "JapanYou6EnvelopeRotated",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A2000000",
+          "Value": 162
+        },
+        {
+          "Name": "NorthAmerica4x6",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A3000000",
+          "Value": 163
+        },
+        {
+          "Name": "NorthAmerica4x8",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A4000000",
+          "Value": 164
+        },
+        {
+          "Name": "NorthAmerica5x7",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A5000000",
+          "Value": 165
+        },
+        {
+          "Name": "NorthAmerica8x10",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A6000000",
+          "Value": 166
+        },
+        {
+          "Name": "NorthAmerica10x12",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A7000000",
+          "Value": 167
+        },
+        {
+          "Name": "NorthAmerica14x17",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A8000000",
+          "Value": 168
+        },
+        {
+          "Name": "BusinessCard",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "A9000000",
+          "Value": 169
+        },
+        {
+          "Name": "CreditCard",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180F8",
+          "ConstantType": "Int32",
+          "RawConstant": "AA000000",
+          "Value": 170
+        }
+      ],
+      "LiteralCount": 171,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PageMediaType",
+      "FullName": "System.Printing.PageMediaType",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "AutoSelect",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Archival",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "BackPrintFilm",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "Bond",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "CardStock",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        },
+        {
+          "Name": "Continuous",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "06000000",
+          "Value": 6
+        },
+        {
+          "Name": "EnvelopePlain",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "07000000",
+          "Value": 7
+        },
+        {
+          "Name": "EnvelopeWindow",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "08000000",
+          "Value": 8
+        },
+        {
+          "Name": "Fabric",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "09000000",
+          "Value": 9
+        },
+        {
+          "Name": "HighResolution",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "0A000000",
+          "Value": 10
+        },
+        {
+          "Name": "Label",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "0B000000",
+          "Value": 11
+        },
+        {
+          "Name": "MultiLayerForm",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "0C000000",
+          "Value": 12
+        },
+        {
+          "Name": "MultiPartForm",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "0D000000",
+          "Value": 13
+        },
+        {
+          "Name": "Photographic",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "0E000000",
+          "Value": 14
+        },
+        {
+          "Name": "PhotographicFilm",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "0F000000",
+          "Value": 15
+        },
+        {
+          "Name": "PhotographicGlossy",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "10000000",
+          "Value": 16
+        },
+        {
+          "Name": "PhotographicHighGloss",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "11000000",
+          "Value": 17
+        },
+        {
+          "Name": "PhotographicMatte",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "12000000",
+          "Value": 18
+        },
+        {
+          "Name": "PhotographicSatin",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "13000000",
+          "Value": 19
+        },
+        {
+          "Name": "PhotographicSemiGloss",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "14000000",
+          "Value": 20
+        },
+        {
+          "Name": "Plain",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "15000000",
+          "Value": 21
+        },
+        {
+          "Name": "Screen",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "16000000",
+          "Value": 22
+        },
+        {
+          "Name": "ScreenPaged",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "17000000",
+          "Value": 23
+        },
+        {
+          "Name": "Stationery",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "18000000",
+          "Value": 24
+        },
+        {
+          "Name": "TabStockFull",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "19000000",
+          "Value": 25
+        },
+        {
+          "Name": "TabStockPreCut",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "1A000000",
+          "Value": 26
+        },
+        {
+          "Name": "Transparency",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "1B000000",
+          "Value": 27
+        },
+        {
+          "Name": "TShirtTransfer",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "1C000000",
+          "Value": 28
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "061180FC",
+          "ConstantType": "Int32",
+          "RawConstant": "1D000000",
+          "Value": 29
+        }
+      ],
+      "LiteralCount": 30,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PageOrder",
+      "FullName": "System.Printing.PageOrder",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118100",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Standard",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118100",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Reverse",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118100",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        }
+      ],
+      "LiteralCount": 3,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PageOrientation",
+      "FullName": "System.Printing.PageOrientation",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118104",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Landscape",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118104",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Portrait",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118104",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "ReverseLandscape",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118104",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "ReversePortrait",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118104",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        }
+      ],
+      "LiteralCount": 5,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PageQualitativeResolution",
+      "FullName": "System.Printing.PageQualitativeResolution",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118108",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Default",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118108",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "Draft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118108",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "High",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118108",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "Normal",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118108",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "Other",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118108",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        }
+      ],
+      "LiteralCount": 6,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PagesPerSheetDirection",
+      "FullName": "System.Printing.PagesPerSheetDirection",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "RightBottom",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "BottomRight",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "LeftBottom",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "BottomLeft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "RightTop",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        },
+        {
+          "Name": "TopRight",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "06000000",
+          "Value": 6
+        },
+        {
+          "Name": "LeftTop",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "07000000",
+          "Value": 7
+        },
+        {
+          "Name": "TopLeft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118114",
+          "ConstantType": "Int32",
+          "RawConstant": "08000000",
+          "Value": 8
+        }
+      ],
+      "LiteralCount": 9,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PhotoPrintingIntent",
+      "FullName": "System.Printing.PhotoPrintingIntent",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118118",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118118",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "PhotoBest",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118118",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "PhotoDraft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118118",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "PhotoStandard",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118118",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        }
+      ],
+      "LiteralCount": 5,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "PrintTicketScope",
+      "FullName": "System.Printing.PrintTicketScope",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "PageScope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118140",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "DocumentScope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118140",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "JobScope",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118140",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        }
+      ],
+      "LiteralCount": 3,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "Stapling",
+      "FullName": "System.Printing.Stapling",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "SaddleStitch",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "StapleBottomLeft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "StapleBottomRight",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "StapleDualLeft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "StapleDualRight",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        },
+        {
+          "Name": "StapleDualTop",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "06000000",
+          "Value": 6
+        },
+        {
+          "Name": "StapleDualBottom",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "07000000",
+          "Value": 7
+        },
+        {
+          "Name": "StapleTopLeft",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "08000000",
+          "Value": 8
+        },
+        {
+          "Name": "StapleTopRight",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "09000000",
+          "Value": 9
+        },
+        {
+          "Name": "None",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118144",
+          "ConstantType": "Int32",
+          "RawConstant": "0A000000",
+          "Value": 10
+        }
+      ],
+      "LiteralCount": 11,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing",
+      "Name": "TrueTypeFontMode",
+      "FullName": "System.Printing.TrueTypeFontMode",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "Unknown",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118148",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "Automatic",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118148",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        },
+        {
+          "Name": "DownloadAsOutlineFont",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118148",
+          "ConstantType": "Int32",
+          "RawConstant": "02000000",
+          "Value": 2
+        },
+        {
+          "Name": "DownloadAsRasterFont",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118148",
+          "ConstantType": "Int32",
+          "RawConstant": "03000000",
+          "Value": 3
+        },
+        {
+          "Name": "DownloadAsNativeTrueTypeFont",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118148",
+          "ConstantType": "Int32",
+          "RawConstant": "04000000",
+          "Value": 4
+        },
+        {
+          "Name": "RenderAsBitmap",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118148",
+          "ConstantType": "Int32",
+          "RawConstant": "05000000",
+          "Value": 5
+        }
+      ],
+      "LiteralCount": 6,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  },
+  {
+    "Genuine": {
+      "Owner": "ReachFramework",
+      "Namespace": "System.Printing.Interop",
+      "Name": "BaseDevModeType",
+      "FullName": "System.Printing.Interop.BaseDevModeType",
+      "Visibility": "Public",
+      "Flags": 257,
+      "IsEnum": true,
+      "BaseType": "System.Enum",
+      "Fields": [
+        {
+          "Name": "value__",
+          "Flags": 1542,
+          "FlagNames": "Public, SpecialName, RTSpecialName",
+          "RawSignature": "0608",
+          "ConstantType": null,
+          "RawConstant": null,
+          "Value": null
+        },
+        {
+          "Name": "UserDefault",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118150",
+          "ConstantType": "Int32",
+          "RawConstant": "00000000",
+          "Value": 0
+        },
+        {
+          "Name": "PrinterDefault",
+          "Flags": 32854,
+          "FlagNames": "Public, Static, Literal, HasDefault",
+          "RawSignature": "06118150",
+          "ConstantType": "Int32",
+          "RawConstant": "01000000",
+          "Value": 1
+        }
+      ],
+      "LiteralCount": 2,
+      "CustomAttributes": []
+    },
+    "GenuineOwnerExistsInCandidate": false,
+    "GenuineOwnerExplicitlyListed": true,
+    "MissingEverywhere": true,
+    "SameNameCandidateDefinitions": []
+  }
+]

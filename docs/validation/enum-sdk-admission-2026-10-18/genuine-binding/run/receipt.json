@@ -1,0 +1,23 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "/tmp/four-genuine-fixture-v3376/bin/Host/release/FourOwnerCandidateHost.dll",
+    "/workspace/scratch/four-genuine-binding-v3390/inputs.json",
+    "d20eee0a55601808d7b49466e6166d7bc03732d741955292117bb12419bd0a76",
+    "/workspace/scratch/four-genuine-binding-v3391/result"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T17:02:28.9746158+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.9727332,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/four-genuine-binding-v3391/run/stdout.log",
+  "Stderr": "/workspace/scratch/four-genuine-binding-v3391/run/stderr.log",
+  "Error": null
+}

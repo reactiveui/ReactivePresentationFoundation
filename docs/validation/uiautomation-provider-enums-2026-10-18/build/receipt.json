@@ -1,0 +1,27 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "src/RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj",
+    "-c",
+    "Release",
+    "--artifacts-path",
+    "/tmp/four-enum-owner-build-v3301",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T16:10:23.2460768+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 44.4897974,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/four-enum-owner-build-v3301-RPF.UIAutomationProvider/stdout.log",
+  "Stderr": "/workspace/scratch/four-enum-owner-build-v3301-RPF.UIAutomationProvider/stderr.log",
+  "Error": null
+}

@@ -56,6 +56,10 @@ internal static class InspectPackages
             "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework",
             "RPF.Ribbon",
             "RPF.UIAutomationTypes",
+            "RPF.UIAutomationClient",
+            "RPF.UIAutomationProvider",
+            "RPF.ReachFramework",
+            "RPF.System.Printing",
             "RPF.Input.Manipulations",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", NativePackageInspector.NativePackageId,
@@ -448,6 +452,7 @@ internal static class InspectPackages
             ValidateManagedAssemblies(archive, id);
             ManipulationsPackageInspector.Validate(archive, id);
             UIAutomationPackageInspector.Validate(archive, id);
+            EnumOwnerPackageInspector.Validate(archive, id);
             if (id != SdkPackageId)
             {
                 return;
@@ -512,6 +517,47 @@ internal static class InspectPackages
             }
 
             throw new InvalidDataException("UI Automation package must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
+        }
+    }
+
+    /// <summary>Requires exactly four canonical DLL assets for each newly admitted enum owner.</summary>
+    internal static class EnumOwnerPackageInspector
+    {
+        /// <summary>Rejects missing, duplicate, misplaced, and additional owner DLL assets.</summary>
+        /// <param name="archive">Package archive.</param>
+        /// <param name="id">Package identity.</param>
+        internal static void Validate(ZipArchive archive, string id)
+        {
+            if (id is not ("RPF.UIAutomationClient" or "RPF.UIAutomationProvider" or "RPF.ReachFramework" or "RPF.System.Printing"))
+            {
+                return;
+            }
+
+            var owner = id[4..];
+            var expected = new HashSet<string>(StringComparer.Ordinal)
+            {
+                $"lib/net8.0/{owner}.dll",
+                $"lib/net9.0/{owner}.dll",
+                $"lib/net10.0/{owner}.dll",
+                $"lib/net11.0/{owner}.dll",
+            };
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (!expected.Remove(entry.FullName))
+                {
+                    throw new InvalidDataException($"Unexpected or duplicate enum owner DLL in {id}: {entry.FullName}.");
+                }
+            }
+
+            if (expected.Count != 0)
+            {
+                throw new InvalidDataException($"{id} must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
+            }
         }
     }
 
@@ -781,6 +827,12 @@ internal static class InspectPackages
                 return;
             }
 
+            if (packageId is "RPF.UIAutomationClient" or "RPF.UIAutomationProvider" or "RPF.ReachFramework" or "RPF.System.Printing")
+            {
+                ValidateEnumOwner(entry, metadata, assembly, packageId[4..]);
+                return;
+            }
+
             if (IsSupportedAssemblyName(assembly))
             {
                 return;
@@ -813,6 +865,27 @@ internal static class InspectPackages
         /// <returns>Whether the assembly belongs to the supported first-party set.</returns>
         private static bool IsSupportedAssemblyName(string assembly) =>
             assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml" or "UIAutomationTypes";
+
+        /// <summary>Requires the admitted enum owner's canonical WPF identity and payload path.</summary>
+        /// <param name="entry">Managed DLL archive entry to inspect.</param>
+        /// <param name="metadata">Managed metadata read from the DLL.</param>
+        /// <param name="assembly">Assembly name declared by the DLL.</param>
+        /// <param name="expectedAssembly">Canonical assembly name assigned to the owning package.</param>
+        private static void ValidateEnumOwner(ZipArchiveEntry entry, MetadataReader metadata, string assembly, string expectedAssembly)
+        {
+            var definition = metadata.GetAssemblyDefinition();
+            var framework = entry.FullName.Split('/')[1];
+            if (assembly == expectedAssembly && definition.Version == new Version(10, 0, 0, 0) &&
+                metadata.GetString(definition.Culture).Length == 0 &&
+                Convert.ToHexString(metadata.GetBlobBytes(definition.PublicKey)) == "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9" &&
+                definition.Flags == System.Reflection.AssemblyFlags.PublicKey &&
+                entry.FullName == $"lib/{framework}/{expectedAssembly}.dll")
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unexpected enum owner assembly identity or payload path: {entry.FullName}.");
+        }
 
         /// <summary>Requires the canonical manipulations assembly identity.</summary>
         /// <param name="entry">Managed DLL archive entry to inspect.</param>

@@ -1,0 +1,25 @@
+System.Windows.Xps.Serialization.FontSubsetterCommitPolicies	4	Serialization/XpsFontSubsetter.cs	
+System.Windows.Xps.Serialization.PrintTicketLevel	4	Serialization/manager/XpsSerializationManagerAsync.cs	
+System.Windows.Xps.Serialization.SerializationState	2	Serialization/manager/MetroSerializationManager.cs	
+System.Windows.Xps.Serialization.XpsWritingProgressChangeLevel	4	Serialization/manager/XpsSerializationManagerAsync.cs	
+System.Windows.Xps.Packaging.PackageInterleavingOrder	4	Packaging/XpsInterleavingPolicy.cs	
+System.Windows.Xps.Packaging.PackagingAction	11	Packaging/XpsInterleavingPolicy.cs	
+System.Windows.Xps.Packaging.XpsDigSigPartAlteringRestrictions	4	Packaging/XpsDigitalSignature.cs	
+System.Windows.Xps.Packaging.XpsImageType	4	Packaging/XpsFixedPageReaderWriter.cs	
+System.Windows.Xps.Packaging.XpsResourceSharing	2	Packaging/XpsResourcePolicy.cs	
+System.Printing.ConflictStatus	2	PrintConfig/PTManager.cs	System.Runtime.InteropServices.ComVisible(false)
+System.Printing.DeviceFontSubstitution	3	PrintConfig/PrintSchema.cs	
+System.Printing.InputBin	6	PrintConfig/PrintSchema.cs	
+System.Printing.OutputColor	4	PrintConfig/PrintSchema.cs	
+System.Printing.OutputQuality	8	PrintConfig/PrintSchema.cs	
+System.Printing.PageBorderless	3	PrintConfig/PrintSchema.cs	
+System.Printing.PageMediaSizeName	171	PrintConfig/PrintSchema.cs	
+System.Printing.PageMediaType	30	PrintConfig/PrintSchema.cs	
+System.Printing.PageOrder	3	PrintConfig/PrintSchema.cs	
+System.Printing.PageOrientation	5	PrintConfig/PrintSchema.cs	
+System.Printing.PageQualitativeResolution	6	PrintConfig/PrintSchema.cs	
+System.Printing.PagesPerSheetDirection	9	PrintConfig/PrintSchema.cs	
+System.Printing.PhotoPrintingIntent	5	PrintConfig/PrintSchema.cs	
+System.Printing.Stapling	11	PrintConfig/PrintSchema.cs	
+System.Printing.TrueTypeFontMode	6	PrintConfig/PrintSchema.cs	
+System.Printing.Interop.BaseDevModeType	2	PrintConfig/PTConverter.cs	System.Runtime.InteropServices.ComVisible(false)

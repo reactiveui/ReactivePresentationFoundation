@@ -1,0 +1,180 @@
+{
+  "apiTypedBindingPassed": true,
+  "scope": "46 genuine-reference-compiled typed enum signatures, literals, parsing and roundtrips across four physical owners; bounded managed-only evidence",
+  "runtime": "10.0.13",
+  "readyToRun": "0",
+  "enumCount": 46,
+  "ownerCount": 4,
+  "nativeDenied": 0,
+  "ownerComparisons": [
+    {
+      "owner": "UIAutomationClient",
+      "literalAndBackingFieldContractPassed": true,
+      "rawReferenceMetadataMatches": true
+    },
+    {
+      "owner": "UIAutomationProvider",
+      "literalAndBackingFieldContractPassed": true,
+      "rawReferenceMetadataMatches": false
+    },
+    {
+      "owner": "ReachFramework",
+      "literalAndBackingFieldContractPassed": true,
+      "rawReferenceMetadataMatches": false
+    },
+    {
+      "owner": "System.Printing",
+      "literalAndBackingFieldContractPassed": true,
+      "rawReferenceMetadataMatches": true
+    }
+  ],
+  "rawReferenceMetadataMatches": false,
+  "rawReferenceMismatchedTypes": [
+    "System.Windows.Automation.Provider.NavigateDirection, UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "System.Printing.Interop.BaseDevModeType, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "System.Printing.ConflictStatus, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "System.Printing.PrintTicketScope, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+  ],
+  "runtimeMetadataParityEvaluated": false,
+  "runtimeMetadataBoundary": "Not evaluated here. Root retains the independent 3314 runtime raw metadata comparisons, including fourteen System.Printing BeforeFieldInit failures. API typed-binding success does not change those failures.",
+  "backendBoundary": "No Windows, printing, UI Automation or native backend behavior is exercised or claimed.",
+  "caller": {
+    "Path": "/tmp/four-genuine-binding-v3390/caller/FourOwnerGenuineCaller.dll",
+    "Sha256": "e463ff25ecf58a79f16f20522b44af19ff3cd7284fb8f5539f4711fe706f8946",
+    "Identity": "FourOwnerGenuineCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Mvid": "e94c8738-67ae-4603-bdec-82b8e03fd948"
+  },
+  "candidates": {
+    "UIAutomationClient": {
+      "Path": "/tmp/four-genuine-binding-v3390/candidates/UIAutomationClient.dll",
+      "Sha256": "d01fe8081de1dd7dd1fcc170f831abefb3eb0c3782189eaed623c234337cf7d0",
+      "Identity": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "4e6b93f9-ab97-44d0-9739-7c24102ece50"
+    },
+    "UIAutomationProvider": {
+      "Path": "/tmp/four-genuine-binding-v3390/candidates/UIAutomationProvider.dll",
+      "Sha256": "28bb61bd3e50dd7a206baa9f559972de96480cdcbc41f36ea94d4927d716b1ab",
+      "Identity": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "500f5e59-313b-4cac-be88-2b5f33c08c5c"
+    },
+    "ReachFramework": {
+      "Path": "/tmp/four-genuine-binding-v3390/candidates/ReachFramework.dll",
+      "Sha256": "98e0df6deae8ae6d3d216ca508d6985d34adc780f7a5e21cbc4f09ca51524e5c",
+      "Identity": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "0516b8de-378e-4e58-bf38-64be4701d451"
+    },
+    "System.Printing": {
+      "Path": "/tmp/four-genuine-binding-v3390/candidates/System.Printing.dll",
+      "Sha256": "187a08835d779cfdb732d0d62272f4a860359738f3ea501c8c72b74890d1de7f",
+      "Identity": "System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "a910daf4-76d7-4463-98a0-fd40a675b1a3"
+    }
+  },
+  "genuineReferences": [
+    {
+      "Name": "UIAutomationClient",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationClient.dll",
+        "Sha256": "18bb42604c7079106ce88bf3a39ddc79ab6e70d5ccb8aab7b71bc0088570da3b"
+      }
+    },
+    {
+      "Name": "UIAutomationProvider",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationProvider.dll",
+        "Sha256": "cc0b214735435898e5da44dc994f32ce87b081cefc309542dbb20a717011be9c"
+      }
+    },
+    {
+      "Name": "ReachFramework",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/ReachFramework.dll",
+        "Sha256": "e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482"
+      }
+    },
+    {
+      "Name": "System.Printing",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Printing.dll",
+        "Sha256": "900ccf8ed04f6b0e492a1317b7917a9c59506509e23b80aa45e711b5502696fa"
+      }
+    }
+  ],
+  "delegatedBcl": [
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.dll",
+      "Sha256": "f4f4667910c7070f3ce8707cf84faf55ab71cdfaee17f4a019fd31fe69fb09f4",
+      "Identity": "System.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "fc26ab3c-1952-4db2-b719-7f72d0a240d7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Json.dll",
+      "Sha256": "14eedb06fd8e45bf2a8ab823b43ae8ce5bdfc57e86dbe92fc8dfe0c5b089ab75",
+      "Identity": "System.Text.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "8264eee2-1249-43d7-838e-86e86f898df4"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.InteropServices.dll",
+      "Sha256": "6fb98df38126bc44a49fadc3623077f55f74dc2057e31e3ee36b42d6276cb071",
+      "Identity": "System.Runtime.InteropServices, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "3656710e-40ca-4f25-b543-0c0ba61aabdc"
+    }
+  ],
+  "loaded": [
+    {
+      "FullName": "FourOwnerGenuineCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Location": "/tmp/four-genuine-binding-v3390/caller/FourOwnerGenuineCaller.dll",
+      "mvid": "e94c8738-67ae-4603-bdec-82b8e03fd948"
+    },
+    {
+      "FullName": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/tmp/four-genuine-binding-v3390/candidates/ReachFramework.dll",
+      "mvid": "0516b8de-378e-4e58-bf38-64be4701d451"
+    },
+    {
+      "FullName": "System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/tmp/four-genuine-binding-v3390/candidates/System.Printing.dll",
+      "mvid": "a910daf4-76d7-4463-98a0-fd40a675b1a3"
+    },
+    {
+      "FullName": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/tmp/four-genuine-binding-v3390/candidates/UIAutomationClient.dll",
+      "mvid": "4e6b93f9-ab97-44d0-9739-7c24102ece50"
+    },
+    {
+      "FullName": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/tmp/four-genuine-binding-v3390/candidates/UIAutomationProvider.dll",
+      "mvid": "500f5e59-313b-4cac-be88-2b5f33c08c5c"
+    }
+  ]
+}

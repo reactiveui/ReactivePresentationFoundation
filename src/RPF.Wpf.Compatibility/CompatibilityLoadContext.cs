@@ -53,7 +53,17 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
     /// <returns>Whether this is a portable runtime dependency.</returns>
     private static bool IsPortableRuntime(string name) =>
         name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" or "System.Windows.Controls.Ribbon" or "System.Windows.Input.Manipulations" ||
-        string.Equals(name, "UIAutomationTypes", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase) ||
+        IsPortableContractOwner(name) ||
         name.StartsWith("RPF.", StringComparison.Ordinal);
+
+    /// <summary>Identifies contract owners whose assembly names use case-insensitive binding.</summary>
+    /// <param name="name">The requested assembly name.</param>
+    /// <returns>Whether the name requires a portable contract assembly.</returns>
+    private static bool IsPortableContractOwner(string name) =>
+        string.Equals(name, "UIAutomationTypes", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "UIAutomationClient", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "UIAutomationProvider", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "ReachFramework", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "System.Printing", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase);
 }

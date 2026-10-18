@@ -1,0 +1,1 @@
+Final root measurement: v3393 tests 18/18 PASS; same independently reviewed scope measures 109/109 executable lines and 88/88 branches (100%). The retained independent source review describes the earlier v3388 failure and the meaningful unrelated-package-ID probes added before v3393. Raw failed setup and metadata comparisons remain unchanged.

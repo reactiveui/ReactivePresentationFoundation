@@ -27,6 +27,10 @@
     <Project Path="src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <Project Path="src/RPF.Ribbon/RPF.Ribbon.csproj" />
     <Project Path="src/RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
+    <Project Path="src/RPF.UIAutomationClient/RPF.UIAutomationClient.csproj" />
+    <Project Path="src/RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
+    <Project Path="src/RPF.ReachFramework/RPF.ReachFramework.csproj" />
+    <Project Path="src/RPF.System.Printing/RPF.System.Printing.csproj" />
     <Project Path="src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
     <Project Path="src/RPF.Reactive/RPF.Reactive.csproj" />
     <Project Path="src/RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" />

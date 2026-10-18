@@ -1,0 +1,5 @@
+{
+  "passed": false,
+  "rawEqual": false,
+  "scope": "Exact complete contract JSON equality; no attribute, COM, assembly identity, or field normalization"
+}

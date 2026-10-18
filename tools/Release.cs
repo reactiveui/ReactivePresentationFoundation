@@ -136,6 +136,10 @@ namespace RPF.Tools
                 "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
                 "RPF.Ribbon",
                 "RPF.UIAutomationTypes",
+                "RPF.UIAutomationClient",
+                "RPF.UIAutomationProvider",
+                "RPF.ReachFramework",
+                "RPF.System.Printing",
                 "RPF.Input.Manipulations",
                 "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
                 "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
@@ -143,7 +147,7 @@ namespace RPF.Tools
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly twenty-three first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly twenty-seven first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -382,7 +386,11 @@ namespace RPF.Tools
             name.Equals("System.Xaml.dll", StringComparison.Ordinal) ||
             name.Equals("System.Windows.Controls.Ribbon.dll", StringComparison.Ordinal) ||
             name.Equals("System.Windows.Input.Manipulations.dll", StringComparison.Ordinal) ||
-            name.Equals("UIAutomationTypes.dll", StringComparison.Ordinal);
+            name.Equals("UIAutomationTypes.dll", StringComparison.Ordinal) ||
+            name.Equals("UIAutomationClient.dll", StringComparison.Ordinal) ||
+            name.Equals("UIAutomationProvider.dll", StringComparison.Ordinal) ||
+            name.Equals("ReachFramework.dll", StringComparison.Ordinal) ||
+            name.Equals("System.Printing.dll", StringComparison.Ordinal);
 
         /// <summary>Checks the explicit first-party Windows native library list.</summary>
         /// <param name="name">The native library filename.</param>

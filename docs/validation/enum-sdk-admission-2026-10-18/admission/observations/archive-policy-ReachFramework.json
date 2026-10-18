@@ -1,0 +1,46 @@
+{
+  "actualPackage": "/tmp/four-enum-feed-v3351/RPF.ReachFramework.0.0.0-preview.0.nupkg",
+  "mutations": [
+    {
+      "mutation": "duplicate",
+      "extra": "lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.ReachFramework: lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "ref",
+      "extra": "ref/net10.0/ReachFramework.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.ReachFramework: ref/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "tools",
+      "extra": "tools/net10.0/ReachFramework.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.ReachFramework: tools/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "runtime",
+      "extra": "runtimes/win-x64/lib/net10.0/ReachFramework.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.ReachFramework: runtimes/win-x64/lib/net10.0/ReachFramework.dll."
+    },
+    {
+      "mutation": "uppercase-extension",
+      "extra": "lib/net10.0/ReachFramework.DLL",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.ReachFramework: lib/net10.0/ReachFramework.DLL."
+    },
+    {
+      "mutation": "wrong-owner-path",
+      "extra": "lib/net10.0/WindowsBase.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/WindowsBase.dll."
+    },
+    {
+      "mutation": "missing",
+      "extra": null,
+      "error": "RPF.ReachFramework must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0."
+    },
+    {
+      "mutation": "unexpected-framework",
+      "extra": "lib/net7.0/ReachFramework.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.ReachFramework: lib/net7.0/ReachFramework.dll."
+    }
+  ],
+  "fixture": "Actual package copies with one archive-level mutation each; no complete-feed claim"
+}

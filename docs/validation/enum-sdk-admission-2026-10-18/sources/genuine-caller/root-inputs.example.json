@@ -1,0 +1,75 @@
+{
+  "Owners": [
+    {
+      "Name": "UIAutomationClient",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationClient.dll",
+        "Sha256": "18bb42604c7079106ce88bf3a39ddc79ab6e70d5ccb8aab7b71bc0088570da3b"
+      },
+      "Candidate": {
+        "Path": "/ROOT/NEW/FOUR-CANDIDATES/UIAutomationClient.dll",
+        "Sha256": "ROOT_MUST_SUPPLY_FRESH_ACTUAL_64_HEX_SHA256"
+      }
+    },
+    {
+      "Name": "UIAutomationProvider",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationProvider.dll",
+        "Sha256": "cc0b214735435898e5da44dc994f32ce87b081cefc309542dbb20a717011be9c"
+      },
+      "Candidate": {
+        "Path": "/ROOT/NEW/FOUR-CANDIDATES/UIAutomationProvider.dll",
+        "Sha256": "ROOT_MUST_SUPPLY_FRESH_ACTUAL_64_HEX_SHA256"
+      }
+    },
+    {
+      "Name": "ReachFramework",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/ReachFramework.dll",
+        "Sha256": "e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482"
+      },
+      "Candidate": {
+        "Path": "/ROOT/NEW/FOUR-CANDIDATES/ReachFramework.dll",
+        "Sha256": "ROOT_MUST_SUPPLY_FRESH_ACTUAL_64_HEX_SHA256"
+      }
+    },
+    {
+      "Name": "System.Printing",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Printing.dll",
+        "Sha256": "900ccf8ed04f6b0e492a1317b7917a9c59506509e23b80aa45e711b5502696fa"
+      },
+      "Candidate": {
+        "Path": "/ROOT/NEW/FOUR-CANDIDATES/System.Printing.dll",
+        "Sha256": "ROOT_MUST_SUPPLY_FRESH_ACTUAL_64_HEX_SHA256"
+      }
+    }
+  ],
+  "Caller": {
+    "Path": "/ROOT/NEW/ISOLATED-CALLER/FourOwnerGenuineCaller.dll",
+    "Sha256": "ROOT_MUST_SUPPLY_FRESH_ACTUAL_64_HEX_SHA256"
+  },
+  "SourcePins": [
+    {
+      "Path": "/workspace/scratch/four-owner-genuine-caller-v3364/caller/Caller.cs",
+      "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256"
+    },
+    {
+      "Path": "/workspace/scratch/four-owner-genuine-caller-v3364/caller/Caller.csproj",
+      "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256"
+    },
+    {
+      "Path": "/workspace/scratch/four-owner-genuine-caller-v3364/host/Host.csproj",
+      "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256"
+    },
+    {
+      "Path": "/workspace/scratch/four-owner-genuine-caller-v3364/host/Metadata.cs",
+      "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256"
+    },
+    {
+      "Path": "/workspace/scratch/four-owner-genuine-caller-v3364/host/Program.cs",
+      "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256"
+    }
+  ]
+}
+
