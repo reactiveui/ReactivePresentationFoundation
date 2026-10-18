@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Provides inheritable formatting and ownership for flow content.</summary>
-public abstract class TextElement : FrameworkContentElement
+public abstract partial class TextElement : FrameworkContentElement
 {
     /// <summary>Identifies the font family.</summary>
     public static readonly DependencyProperty FontFamilyProperty = DependencyProperty.Register(

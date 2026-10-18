@@ -4,6 +4,8 @@
 
 Start with the workflow you need. These guides separate application setup from the dated implementation and validation evidence.
 
+The [logical tree traversal guide](../logical-tree-traversal.md) and [accepted record](../validation/logical-tree-traversal-2026-10-18/README.md) cover five helper methods and FCE.LogicalChildren, with a genuine SDK caller, scoped raw metadata equality and 100% whole new-file line/branch coverage. The source-only archive is independently verified; BringIntoView, document-range generation and full FCE/helper parity remain outside acceptance.
+
 [Horizontal key tip placement](../key-tip-horizontal-placement.md), [vertical key tip placement](../key-tip-vertical-placement.md), and [Ribbon popup dismissal mode](../ribbon-dismiss-popup-mode.md) have an [accepted declaration-contract record](../validation/ribbon-enum-contracts-2026-10-17/README.md): raw metadata equality, 185 rejected metadata mutations and three passing isolated genuine-reference callers. The source-only archive is independently verified. Executable coverage is N/A; key tip placement and popup dismissal behavior remain outside acceptance.
 
 The [Application host admission guide](../application-host-admission.md) and [accepted record](../validation/application-host-admission-2026-10-17/README.md) cover the managed host foundation: a strict build in 50.76 seconds with no warnings or errors, 79 passing tests with none skipped, and 100% coverage of all 12 selected methods (108/108 lines and 52/52 branches). The source-only archive is independently verified. The separately accepted [Startup integration](../application-startup-lifecycle.md) extends this foundation; native hosting remains outside acceptance.

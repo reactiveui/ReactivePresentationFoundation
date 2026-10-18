@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Stores a run of text sharing formatting.</summary>
-public class Run : Inline
+public partial class Run : Inline
 {
     /// <summary>Identifies the text.</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(Run), new(string.Empty));
