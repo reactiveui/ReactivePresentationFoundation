@@ -16,7 +16,7 @@ public partial class FrameworkElement
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
         owner.VerifyAccess();
-        for (DependencyObject? ancestor = owner; ancestor is not null; ancestor = Media.Visual.GetParentContext(ancestor))
+        for (DependencyObject? ancestor = owner; ancestor is not null; ancestor = GetResourceParent(ancestor))
         {
             var resources = ancestor switch
             {
@@ -36,4 +36,12 @@ public partial class FrameworkElement
         found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
         return found ? applicationValue : null;
     }
+
+    /// <summary>Gets the next resource scope without changing public logical ownership.</summary>
+    /// <param name="owner">The current resource owner.</param>
+    /// <returns>The next resource context.</returns>
+    internal static DependencyObject? GetResourceParent(DependencyObject owner) =>
+        owner is FrameworkContentElement content
+            ? content.GetContentContextParent()
+            : Media.Visual.GetParentContext(owner);
 }

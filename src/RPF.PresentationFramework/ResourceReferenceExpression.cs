@@ -190,7 +190,7 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
         List<ResourceDictionary> scopes = [];
         for (DependencyObject? ancestor = ExpressionTarget is FrameworkElement or FrameworkContentElement ? ExpressionTarget : null;
              ancestor is not null;
-             ancestor = Media.Visual.GetParentContext(ancestor))
+             ancestor = FrameworkElement.GetResourceParent(ancestor))
         {
             if (ancestor is FrameworkElement element)
             {

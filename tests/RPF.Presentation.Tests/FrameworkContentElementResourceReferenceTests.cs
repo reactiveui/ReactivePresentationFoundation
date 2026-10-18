@@ -51,6 +51,41 @@ public sealed class FrameworkContentElementResourceReferenceTests
         await Assert.That(ReferenceEquals(run.Parent, secondParagraph)).IsTrue();
     }
 
+    /// <summary>Tracks the nonlogical formatting owner used by an editor without changing the public document tree.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SetResourceReferenceTracksFlowDocumentFormattingOwner()
+    {
+        var first = new SolidColorBrush(Color.FromRgb(0x2B, 0x6C, 0xB0));
+        var replacement = new SolidColorBrush(Color.FromRgb(0xD6, 0x9E, 0x2E));
+        var second = new SolidColorBrush(Color.FromRgb(0x38, 0xA1, 0x69));
+        var run = new Run("host resource");
+        var document = new FlowDocument(new Paragraph(new Span(run)));
+        var editor = new RichTextBox { Document = document };
+        var firstWindow = new Window { Content = editor };
+        firstWindow.Resources[AccentKey] = first;
+
+        run.SetResourceReference(dp: TextElement.ForegroundProperty, name: AccentKey);
+        var initialLookup = run.TryFindResource(AccentKey);
+        var initialValue = run.Foreground;
+        firstWindow.Resources[AccentKey] = replacement;
+        var replacedValue = run.Foreground;
+
+        firstWindow.Content = null;
+        var secondWindow = new Window { Content = editor };
+        secondWindow.Resources[AccentKey] = second;
+        var movedLookup = run.TryFindResource(AccentKey);
+        var movedValue = run.Foreground;
+
+        await Assert.That(ReferenceEquals(initialLookup, first)).IsTrue();
+        await Assert.That(ReferenceEquals(initialValue, first)).IsTrue();
+        await Assert.That(ReferenceEquals(replacedValue, replacement)).IsTrue();
+        await Assert.That(ReferenceEquals(movedLookup, second)).IsTrue();
+        await Assert.That(ReferenceEquals(movedValue, second)).IsTrue();
+        await Assert.That(document.Parent).IsNull();
+        await Assert.That(LogicalTreeHelper.GetParent(document)).IsNull();
+    }
+
     /// <summary>Rejects invalid arguments without replacing the existing local value.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
