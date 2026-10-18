@@ -609,7 +609,7 @@ internal sealed class AttributeEmitter
         UsesCustomLiteralConverter = true;
         _ = _statements.AppendLine(
             CultureInfo.InvariantCulture,
-            $"global::RPF.Xaml.Generated.XamlLiteralConverter.Set({variable}, static rpfTarget => rpfTarget.{name}, " +
+            $"global::RPF.Xaml.Generated.XamlLiteralConverter.Set({variable}, static rpfTarget => rpfTarget.{name} = default!, " +
             $"static (rpfTarget, rpfValue) => rpfTarget.{name} = rpfValue, {XamlSyntax.Quote(attribute.Value)});");
     }
 

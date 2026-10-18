@@ -27,9 +27,9 @@ public sealed class CompilerTests
             var window = await File.ReadAllTextAsync(Path.Combine(output, "Test.View.g.cs"));
             await Assert.That(application).Contains("RegisterPage(\"View.xaml\", static () => new global::Test.View())");
             await Assert.That(application).Contains("static app => ((App)app).InitializeComponent());");
-            await Assert.That(application).Contains("public static int RunPortable() => global::RPFBootstrap.Run(static () => new App(),");
+            await Assert.That(application).Contains("public static global::System.Threading.Tasks.Task<int> RunPortable() => global::RPF.Sdk.Internal.WpfBootstrap.RunAsync(static () => new App(),");
             await Assert.That(application).Contains("internal static class RpfApplicationLauncher");
-            await Assert.That(application).Contains("WpfCompatibilityHost.Launch(global::System.Reflection.Assembly.GetExecutingAssembly(), \"Test.App\", \"RunPortable\")");
+            await Assert.That(application).Contains("WpfCompatibilityHost.LaunchAsync(global::System.Reflection.Assembly.GetExecutingAssembly(), \"Test.App\", \"RunPortable\")");
             await Assert.That(window).Contains("internal global::System.Windows.Controls.TextBlock Label");
             await Assert.That(window).Contains("new global::System.Windows.Thickness(1d, 2d, 1d, 2d)");
             await Assert.That(window).Contains("SetBinding(\"Text\", new global::System.Windows.Data.Binding(\"Title\"))");

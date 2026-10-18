@@ -3,7 +3,7 @@
 <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors><AnalysisMode>Recommended</AnalysisMode><DefineConstants>$(DefineConstants);RPF_RUST_MEDIA;RPF_RUST_VIEWPORT</DefineConstants></PropertyGroup>
 <ItemGroup>
-<Compile Include="$(RPFSDKBootstrapSource)" Link="RPFBootstrap.cs" />
+<Compile Include="$(RPFSDKBootstrapSource)" Link="WpfBootstrap.cs" />
 <Reference Include="OperationsDashboard.App;OperationsDashboard.Controls;OperationsDashboard.DataService;RPF.Core;RPF.WindowsBase;PresentationCore;PresentationFramework;System.Xaml;RPF.Media.Rust;RPF.Viewport.Rust;RPF.Platform.Rust;RPF.Wpf.Skia;RPF.Baml;SkiaSharp"><HintPath>$(RPFSDKRuntimeDirectory)/%(Identity).dll</HintPath><Private>true</Private></Reference>
 <None Include="$(RPFSDKRuntimeDirectory)/*.dll;$(RPFSDKRuntimeDirectory)/*.so" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
 <None Include="$(RPFSDKRuntimeDirectory)/runtimes/**/*" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -8,6 +8,7 @@ using System.Text.Json;
 using DesktopControlLab;
 using RPF.Presentation;
 using RPF.Media.Rust;
+using RPF.Sdk.Internal;
 using RPF.Viewport.Rust;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,17 +24,17 @@ internal static class Program
     private const int HostBytes = 64;
 
     /// <summary>Runs structure or cleanup-failure with real public scene, window and callback APIs.</summary>
-    private static int Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
         try
         {
             Require(args.Length == 1, "Supply one explicit fixture mode.");
-            if (args[0].StartsWith("reentrant-", StringComparison.Ordinal)) ReentrantBoundary(args[0]);
-            else if (args[0] == "retention") RetentionBoundary();
+            if (args[0].StartsWith("reentrant-", StringComparison.Ordinal)) await ReentrantBoundary(args[0]);
+            else if (args[0] == "retention") await RetentionBoundary();
             else
             {
                 Require(args[0] is "structure" or "cleanup-failure" or "missing-engines", "Unknown fixture mode.");
-                Boundary(args[0]);
+                await Boundary(args[0]);
             }
 
             return 0;
@@ -46,7 +47,7 @@ internal static class Program
     }
 
     /// <summary>Exercises already-entered commands across genuine synchronous public callbacks.</summary>
-    private static void ReentrantBoundary(string mode)
+    private static async Task ReentrantBoundary(string mode)
     {
         Require(mode is "reentrant-open-close" or "reentrant-open-path" or "reentrant-scenario" or "reentrant-close-open", "Unknown reentrant fixture mode.");
         var completed = new InvalidOperationException("reentrant assertions complete");
@@ -55,9 +56,10 @@ internal static class Program
         object? result = null;
         RustMediaProvider? media = null;
         RustViewportProvider? viewport = null;
+        var dispatcher = Dispatcher.CurrentDispatcher;
         try
         {
-            RPFBootstrap.Run(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
+            await WpfBootstrap.RunAsync(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
             {
                 media = RPF.Media.MediaServices.Provider as RustMediaProvider;
                 viewport = ViewportServices.Provider as RustViewportProvider;
@@ -140,7 +142,7 @@ internal static class Program
         }
         catch (Exception error) { observed = error; }
         Require(ReferenceEquals(observed, completed), $"Reentrant fixture failed: {observed}");
-        Require(Dispatcher.CurrentDispatcher.HasShutdownFinished && Application.Current.Windows.Count == 0 && media?.ActiveNativeClientThreads == 0 && viewport?.ActiveNativeClientThreads == 0 && hosts.LiveBytes == 0, "Reentrant SDK cleanup did not retire actual actors/windows/dispatcher and instrumented unmanaged allocations.");
+        Require(dispatcher.HasShutdownFinished && Application.Current.Windows.Count == 0 && media?.ActiveNativeClientThreads == 0 && viewport?.ActiveNativeClientThreads == 0 && hosts.LiveBytes == 0, "Reentrant SDK cleanup did not retire actual actors/windows/dispatcher and instrumented unmanaged allocations.");
         Console.WriteLine(JsonSerializer.Serialize(new { passed = true, result, retirement = new { windows = Application.Current.Windows.Count, mediaActors = media!.ActiveNativeClientThreads, viewportActors = viewport!.ActiveNativeClientThreads, dispatcherStopped = true, unmanagedBytes = hosts.LiveBytes }, scope = "Genuine public synchronous Changed/TextChanged callbacks and actual sample owner/session boundaries; instrumented C# window hosts; no native engine execution." }));
     }
 
@@ -155,7 +157,7 @@ internal static class Program
     }
 
     /// <summary>Uses actual windows, independently allocated unmanaged hosts and real scene resources without fake native providers.</summary>
-    private static void Boundary(string mode)
+    private static async Task Boundary(string mode)
     {
         var failCleanup = mode == "cleanup-failure";
         var completed = new InvalidOperationException("successful fixture deliberately exits generated initialization");
@@ -165,9 +167,10 @@ internal static class Program
         object? result = null;
         RustMediaProvider? media = null;
         RustViewportProvider? viewport = null;
+        var dispatcher = Dispatcher.CurrentDispatcher;
         try
         {
-            RPFBootstrap.Run(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
+            await WpfBootstrap.RunAsync(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
             {
                 media = RPF.Media.MediaServices.Provider as RustMediaProvider;
                 viewport = ViewportServices.Provider as RustViewportProvider;
@@ -255,23 +258,24 @@ internal static class Program
         {
             throw new InvalidOperationException("Generated bootstrap changed the fixture's original initialization exit or failed an assertion.", observed);
         }
-        Require(Dispatcher.CurrentDispatcher.HasShutdownFinished && Application.Current.Windows.Count == 0 &&
+        Require(dispatcher.HasShutdownFinished && Application.Current.Windows.Count == 0 &&
             media?.ActiveNativeClientThreads == 0 && viewport?.ActiveNativeClientThreads == 0 &&
             RPF.Media.MediaServices.Provider is null && ViewportServices.Provider is null && hosts.LiveBytes == 0,
             "Actual SDK-owned application/dispatcher/provider/unmanaged host cleanup did not finish.");
-        Console.WriteLine(JsonSerializer.Serialize(new { passed = true, result, retirement = new { dispatcherStopped = Dispatcher.CurrentDispatcher.HasShutdownFinished, windows = Application.Current.Windows.Count, mediaActors = media!.ActiveNativeClientThreads, viewportActors = viewport!.ActiveNativeClientThreads, ownedProvidersCleared = RPF.Media.MediaServices.Provider is null && ViewportServices.Provider is null } }));
+        Console.WriteLine(JsonSerializer.Serialize(new { passed = true, result, retirement = new { dispatcherStopped = dispatcher.HasShutdownFinished, windows = Application.Current.Windows.Count, mediaActors = media!.ActiveNativeClientThreads, viewportActors = viewport!.ActiveNativeClientThreads, ownedProvidersCleared = RPF.Media.MediaServices.Provider is null && ViewportServices.Provider is null } }));
     }
 
     /// <summary>Checks owner-close collection in a fresh process after genuine late worker delivery and timers.</summary>
-    private static void RetentionBoundary()
+    private static async Task RetentionBoundary()
     {
         var completed = new InvalidOperationException("retention assertions complete");
         var hosts = new AllocatingHosts();
         WeakReference[]? references = null;
         Exception? observed = null;
+        var dispatcher = Dispatcher.CurrentDispatcher;
         try
         {
-            RPFBootstrap.Run(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
+            await WpfBootstrap.RunAsync(static () => new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
             {
                 PresentationRuntime.HostFactory = hosts;
                 references = CreateClosedOwner(application);
@@ -288,7 +292,7 @@ internal static class Program
         }
         catch (Exception error) { observed = error; }
         Require(ReferenceEquals(observed, completed), $"Retention failed: {observed}");
-        Require(Dispatcher.CurrentDispatcher.HasShutdownFinished, "Retention dispatcher did not stop.");
+        Require(dispatcher.HasShutdownFinished, "Retention dispatcher did not stop.");
         Console.WriteLine(JsonSerializer.Serialize(new { passed = true, mode = "retention", trackedObjects = references!.Length, collectedObjects = references.Count(static reference => !reference.IsAlive), hosts.Created, hosts.Released, hosts.LiveBytes, scope = "Forced GC is confined to this retention probe; instrumented C# hosts own 64 actual unmanaged bytes each, with no native window or engine execution." }));
     }
 

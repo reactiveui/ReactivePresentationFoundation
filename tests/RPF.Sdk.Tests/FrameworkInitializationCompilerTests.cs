@@ -119,7 +119,8 @@ public sealed partial class FrameworkInitializationCompilerTests
             original.SetValue(global::System.Windows.FrameworkElement.NameProperty, "RenamedField");
             if (original.Name != "RenamedField" || !ReferenceEquals(view.OriginalField, original)) return false;
             return ReferenceEquals(view.FindName("ExplicitAlias"), original) &&
-                ReferenceEquals(view.FindName("RenamedField"), original) && view._coherent;
+                ReferenceEquals(view.FindName("OriginalField"), original) &&
+                view.FindName("RenamedField") is null && view._coherent;
             """;
         await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
     }
@@ -143,7 +144,8 @@ public sealed partial class FrameworkInitializationCompilerTests
             RPF.Xaml.Compiler.Compiler.Compile(directory, generated);
             var codeBehind = Path.Combine(directory, "View.cs");
             await File.WriteAllTextAsync(codeBehind, FixtureSource(verify, support));
-            var output = await CompileAsync(directory, Path.Combine(generated, "InitializationFixture.View.g.cs"), codeBehind);
+            string[] sources = [.. Directory.EnumerateFiles(generated, "*.g.cs"), codeBehind];
+            var output = await CompileAsync(directory, sources);
             var runtimeConfiguration = Path.ChangeExtension(typeof(FrameworkInitializationCompilerTests).Assembly.Location, ".runtimeconfig.json");
             File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
             return await RunFixtureAsync(output);

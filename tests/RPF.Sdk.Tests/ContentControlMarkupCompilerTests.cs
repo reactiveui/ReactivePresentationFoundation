@@ -88,7 +88,8 @@ public sealed class ContentControlMarkupCompilerTests
     public async Task CustomImplicitPolicyIsNotInferredFromAContentAttribute()
     {
         var source = Emit("<local:GatheringView Content=\"seed\">next<Border/></local:GatheringView>");
-        await Assert.That(source).Contains(".Content = \"seed\";");
+        await Assert.That(source).Contains("static rpfTarget => rpfTarget.Content = default!");
+        await Assert.That(source).Contains("static (rpfTarget, rpfValue) => rpfTarget.Content = rpfValue, \"seed\")");
         await Assert.That(source).Contains(".AddText(\"next\")");
         await Assert.That(source).Contains(".AddChild(rpf1)");
     }

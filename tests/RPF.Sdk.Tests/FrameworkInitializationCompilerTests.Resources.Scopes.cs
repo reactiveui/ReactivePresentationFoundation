@@ -170,11 +170,8 @@ public sealed partial class FrameworkInitializationCompilerTests
                 """;
             var support = Path.Combine(directory, "Probe.cs");
             await File.WriteAllTextAsync(support, FixtureSource(verify, ResourcePopulationSupport));
-            var output = await CompileAsync(
-                directory,
-                Path.Combine(generated, "InitializationFixture.View.g.cs"),
-                Path.Combine(generated, "RpfResourceRegistry.g.cs"),
-                support);
+            string[] sources = [.. Directory.EnumerateFiles(generated, "*.g.cs"), support];
+            var output = await CompileAsync(directory, sources);
             File.Copy(
                 Path.ChangeExtension(typeof(FrameworkInitializationCompilerTests).Assembly.Location, ".runtimeconfig.json"),
                 Path.ChangeExtension(output, ".runtimeconfig.json"));

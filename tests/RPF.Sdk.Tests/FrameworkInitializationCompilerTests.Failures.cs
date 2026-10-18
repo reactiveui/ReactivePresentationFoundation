@@ -355,7 +355,8 @@ public sealed partial class FrameworkInitializationCompilerTests
             var productDirectory = Path.GetDirectoryName(typeof(FrameworkElement).Assembly.Location) ??
                 throw new InvalidOperationException("The current presentation assembly has no directory.");
             await File.WriteAllTextAsync(support, RegistryConsumerSource(productDirectory));
-            var output = await CompileAsync(directory, Path.Combine(generated, "RpfResourceRegistry.g.cs"), support);
+            string[] sources = [.. Directory.EnumerateFiles(generated, "*.g.cs"), support];
+            var output = await CompileAsync(directory, sources);
             File.Copy(
                 Path.ChangeExtension(typeof(FrameworkInitializationCompilerTests).Assembly.Location, ".runtimeconfig.json"),
                 Path.ChangeExtension(output, ".runtimeconfig.json"));

@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -17,19 +18,20 @@ using RPF.Media;
 using RPF.Media.Rust;
 using RPF.Platform.Rust;
 using RPF.Presentation;
+using RPF.Sdk.Internal;
 using RPF.Viewport.Rust;
 using SkiaSharp;
 
-internal static class Program
+internal static partial class Program
 {
-    private static readonly JsonSerializerOptions InputJsonOptions = new() { PropertyNameCaseInsensitive = true };
     private static readonly string[] NativeSourceNames = ["rpf-media", "rpf-viewport-native"];
-    private static int Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
         try
         {
             Require(args.Length == 1, "Supply one explicit native-run manifest.");
-            var input = JsonSerializer.Deserialize<RunInput>(File.ReadAllBytes(args[0]), InputJsonOptions) ?? throw new InvalidDataException("Manifest missing.");
+            var input = JsonSerializer.Deserialize(File.ReadAllBytes(args[0]), ProbeJsonContext.Default.RunInput) ??
+                throw new InvalidDataException("Manifest missing.");
             Require(input.DeadlineSeconds is >= 15 and <= 180, "Deadline must be bounded to 15..180 seconds.");
             Require(input.Guards.Length >= 3, "Explicit source/runtime/native/fixture guards required.");
             Require(input.Guards.Any(guard => guard.Kind == "source") && input.Guards.Any(guard => guard.Kind == "runtime"), "Source and managed-runtime guards must be supplied explicitly.");
@@ -49,13 +51,13 @@ internal static class Program
             Require(!Directory.Exists(input.OutputDirectory), "Output directory must be fresh.");
             Directory.CreateDirectory(input.OutputDirectory);
             File.Copy(args[0], Path.Combine(input.OutputDirectory, "input.json"));
-            Execute(input);
+            await Execute(input);
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
     }
 
-    private static void Execute(RunInput input)
+    private static async Task Execute(RunInput input)
     {
         var beforeStartup = SampleProcess();
         var completed = new InvalidOperationException("Actual native Dashboard assertions complete.");
@@ -65,9 +67,10 @@ internal static class Program
         RustWpfWindow? ownerHost = null;
         RustWpfWindow? labHost = null;
         object? result = null;
+        var dispatcher = Dispatcher.CurrentDispatcher;
         try
         {
-            RPFBootstrap.Run(static () => new OperationsDashboard.App.App { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
+            await WpfBootstrap.RunAsync(static () => new OperationsDashboard.App.App { ShutdownMode = ShutdownMode.OnExplicitShutdown }, application =>
             {
                 ((OperationsDashboard.App.App)application).InitializeComponent();
                 media = RPF.Media.MediaServices.Provider as RustMediaProvider ?? throw new InvalidOperationException("Actual Rust media provider missing.");
@@ -195,7 +198,7 @@ internal static class Program
         }
         catch (Exception error) { observed = error; }
         Require(ReferenceEquals(observed, completed), $"Actual native fixture failed: {observed}");
-        Require(media?.ActiveNativeClientThreads == 0 && viewport?.ActiveNativeClientThreads == 0 && ownerHost?.IsOpen == false && labHost?.IsOpen == false && Dispatcher.CurrentDispatcher.HasShutdownFinished && Application.Current.Windows.Count == 0, "Actual SDK actor/host/dispatcher retirement did not complete.");
+        Require(media?.ActiveNativeClientThreads == 0 && viewport?.ActiveNativeClientThreads == 0 && ownerHost?.IsOpen == false && labHost?.IsOpen == false && dispatcher.HasShutdownFinished && Application.Current.Windows.Count == 0, "Actual SDK actor/host/dispatcher retirement did not complete.");
         foreach (var guard in input.Guards) Verify(guard);
         foreach (var group in input.NativeSources) VerifySourceGroup(group);
         File.WriteAllText(Path.Combine(input.OutputDirectory, "result.json"), JsonSerializer.Serialize(new { passed = true, result, retirement = new { mediaActors = media!.ActiveNativeClientThreads, viewportActors = viewport!.ActiveNativeClientThreads, windows = 0, dispatcherStopped = true }, boundary = "Managed provider actor/session retirement; no physical decoder/audio/device-thread termination assertion." }));
@@ -331,6 +334,10 @@ internal static class Program
     private sealed record ModuleObservation(string Path, string Sha256);
     private sealed record ProcessSample(int ManagedOwnerThread, int ProcessOsThreads, long OwnerAllocatedBytes, long ApproximateProcessAllocatedBytes, long ManagedHeapBytes, long ResidentBytes, long ProcessPeakResidentBytesSinceStart, double ProcessCpuMillisecondsSinceStart);
     private sealed record RunInput(string OutputDirectory, string VideoOnlyFixture, string CorruptFixture, InputGuard[] Guards, NativeSourceGroup[] NativeSources, int DeadlineSeconds = 45, bool WaitForExternalCapture = false, string? AudioFixture = null);
+    [JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true)]
+    [JsonSerializable(typeof(RunInput))]
+    private sealed partial class ProbeJsonContext : JsonSerializerContext;
+
     private sealed class OwnerLoop(Action pump, int deadlineSeconds)
     {
         internal void Until(Func<bool> condition, string phase)

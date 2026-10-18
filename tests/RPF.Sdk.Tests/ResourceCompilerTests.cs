@@ -121,7 +121,7 @@ public sealed class ResourceCompilerTests
             await Assert.That(source).Contains("this.Resources[\"Accent\"]");
             await Assert.That(source).Contains("SetTemplateBinding(");
             await Assert.That(source).Contains("XamlLiteralConverter.Set(");
-            await Assert.That(source).Contains("static rpfTarget => rpfTarget.Accent");
+            await Assert.That(source).Contains("static rpfTarget => rpfTarget.Accent = default!");
             await Assert.That(source).Contains("rpfTarget.Caption = rpfValue, \"Ready\")");
             await Assert.That(source).Contains("rpfTarget.Retries = rpfValue, \"3\")");
 

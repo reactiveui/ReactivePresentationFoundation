@@ -43,6 +43,34 @@ public sealed class CompatibilityHostTests
     /// <returns>The test exit code.</returns>
     public static int ReturnExitCode() => nameof(CompatibilityHostTests).Length;
 
+    /// <summary>Returns an asynchronous entry point exit code.</summary>
+    /// <returns>The successful fixture marker.</returns>
+    public static Task<int> ReturnAsyncExitCode() => Task.FromResult(FixtureSuccess);
+
+    /// <summary>Completes an asynchronous entry without an exit code.</summary>
+    /// <returns>The completed entry.</returns>
+    public static Task ReturnAsyncCompletion() => Task.CompletedTask;
+
+    /// <summary>Returns a value-task entry point exit code.</summary>
+    /// <returns>The successful fixture marker.</returns>
+    public static ValueTask<int> ReturnValueTaskExitCode() => ValueTask.FromResult(FixtureSuccess);
+
+    /// <summary>Completes a value-task entry without an exit code.</summary>
+    /// <returns>The completed entry.</returns>
+    public static ValueTask ReturnValueTaskCompletion() => ValueTask.CompletedTask;
+
+    /// <summary>Returns an invalid null asynchronous result.</summary>
+    /// <returns>An invalid null task.</returns>
+    public static Task ReturnNullTask() => null!;
+
+    /// <summary>Throws the original asynchronous application exception.</summary>
+    /// <returns>A task that fails with the fixture exception.</returns>
+    public static async Task ThrowAsyncEntry()
+    {
+        await Task.Yield();
+        throw new InvalidOperationException("async fixture failure");
+    }
+
     /// <summary>Checks the fixture dependency property and portable assembly identities.</summary>
     /// <returns>The success marker.</returns>
     public static int CreateMicrosoftControl()
@@ -85,7 +113,7 @@ public sealed class CompatibilityHostTests
     public async Task UnchangedMicrosoftWpfControlUsesPortableRuntime()
     {
         var path = typeof(CompatibilityHostTests).Assembly.Location;
-        var result = WpfCompatibilityHost.Run(path, typeof(CompatibilityHostTests).FullName!, nameof(CreateMicrosoftControl));
+        var result = await WpfCompatibilityHost.RunAsync(path, typeof(CompatibilityHostTests).FullName!, nameof(CreateMicrosoftControl));
         await Assert.That(result).IsEqualTo(FixtureSuccess);
     }
 
@@ -94,7 +122,7 @@ public sealed class CompatibilityHostTests
     [Test]
     public async Task TypedOriginalControlCompilesAndRunsWithoutRewriting()
     {
-        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(CreateTypedMicrosoftControl));
+        var result = await WpfCompatibilityHost.LaunchAsync(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(CreateTypedMicrosoftControl));
         await Assert.That(result).IsEqualTo(FixtureSuccess);
     }
 
@@ -104,7 +132,7 @@ public sealed class CompatibilityHostTests
     public async Task AssembliesExposeOriginalWpfIdentities()
     {
         const int IdentityCount = 4;
-        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReadCompatibilityIdentities));
+        var result = await WpfCompatibilityHost.LaunchAsync(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReadCompatibilityIdentities));
         await Assert.That(result).IsEqualTo(IdentityCount);
     }
 
@@ -113,8 +141,100 @@ public sealed class CompatibilityHostTests
     [Test]
     public async Task ReturnsEntryExitCode()
     {
-        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReturnExitCode));
+        var result = await WpfCompatibilityHost.LaunchAsync(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReturnExitCode));
         await Assert.That(result).IsEqualTo(nameof(CompatibilityHostTests).Length);
+    }
+
+    /// <summary>Checks an asynchronous entry method exit code.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ReturnsAsyncEntryExitCode()
+    {
+        var result = await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(ReturnAsyncExitCode));
+        await Assert.That(result).IsEqualTo(FixtureSuccess);
+    }
+
+    /// <summary>Preserves the original asynchronous application exception type.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task UnwrapsAsyncApplicationFailure()
+    {
+        await Assert.That(static async () => await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(ThrowAsyncEntry))).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Returns success for task entries without an exit code.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task CompletesTaskEntry()
+    {
+        var result = await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(ReturnAsyncCompletion));
+        await Assert.That(result).IsEqualTo(0);
+    }
+
+    /// <summary>Checks a value-task entry method exit code.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ReturnsValueTaskEntryExitCode()
+    {
+        var result = await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(ReturnValueTaskExitCode));
+        await Assert.That(result).IsEqualTo(FixtureSuccess);
+    }
+
+    /// <summary>Returns success for value-task entries without an exit code.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task CompletesValueTaskEntry()
+    {
+        var result = await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(ReturnValueTaskCompletion));
+        await Assert.That(result).IsEqualTo(0);
+    }
+
+    /// <summary>Preserves a synchronously thrown entry exception through the asynchronous host.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task UnwrapsSynchronousAsyncHostFailure()
+    {
+        await Assert.That(static async () => await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(ThrowEntry))).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Rejects unsupported return types through the asynchronous host.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RejectsUnsupportedAsyncHostReturnType()
+    {
+        await Assert.That(static async () => await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(InvalidEntry))).Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Rejects a null task returned by an asynchronous entry.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RejectsNullAsyncHostTask()
+    {
+        await Assert.That(static async () => await WpfCompatibilityHost.LaunchAsync(
+            typeof(CompatibilityHostTests).Assembly,
+            typeof(CompatibilityHostTests).FullName!,
+            nameof(ReturnNullTask))).Throws<InvalidOperationException>();
     }
 
     /// <summary>Preserves the original application exception type.</summary>
@@ -131,7 +251,7 @@ public sealed class CompatibilityHostTests
     [Test]
     public async Task RunsVoidEntry()
     {
-        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(VoidEntry));
+        var result = await WpfCompatibilityHost.LaunchAsync(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(VoidEntry));
         await Assert.That(result).IsEqualTo(0);
     }
 

@@ -17,6 +17,17 @@ public static class WpfCompatibilityHost
         return Run(application.Location, entryType, method);
     }
 
+    /// <summary>Asynchronously launches an entry method in an isolated WPF compatibility context.</summary>
+    /// <param name="application">The application assembly.</param>
+    /// <param name="entryType">The entry type name.</param>
+    /// <param name="method">The entry method name.</param>
+    /// <returns>The application exit code.</returns>
+    public static Task<int> LaunchAsync(Assembly application, string entryType, string method)
+    {
+        ArgumentNullException.ThrowIfNull(application);
+        return RunAsync(application.Location, entryType, method);
+    }
+
     /// <summary>Runs a static parameterless entry method and returns its exit code.</summary>
     /// <param name="applicationPath">The application assembly path.</param>
     /// <param name="entryType">The entry type name.</param>
@@ -47,5 +58,69 @@ public static class WpfCompatibilityHost
             ExceptionDispatchInfo.Capture(error.InnerException).Throw();
             throw;
         }
+    }
+
+    /// <summary>Runs a static parameterless entry method without blocking an asynchronous result.</summary>
+    /// <param name="applicationPath">The application assembly path.</param>
+    /// <param name="entryType">The entry type name.</param>
+    /// <param name="method">The entry method name.</param>
+    /// <returns>The application exit code.</returns>
+    public static async Task<int> RunAsync(string applicationPath, string entryType, string method)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(applicationPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(entryType);
+        ArgumentException.ThrowIfNullOrWhiteSpace(method);
+        var context = new CompatibilityLoadContext(Path.GetFullPath(applicationPath));
+        using var reflectionScope = context.EnterContextualReflection();
+        var application = context.LoadFromAssemblyPath(Path.GetFullPath(applicationPath));
+        var type = application.GetType(entryType, throwOnError: true) ?? throw new TypeLoadException(entryType);
+        var entry = type.GetMethod(method, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, Type.EmptyTypes)
+            ?? throw new MissingMethodException(entryType, method);
+        if (entry.ReturnType != typeof(void) && entry.ReturnType != typeof(int) &&
+            entry.ReturnType != typeof(Task) && entry.ReturnType != typeof(Task<int>) &&
+            entry.ReturnType != typeof(ValueTask) && entry.ReturnType != typeof(ValueTask<int>))
+        {
+            throw new InvalidOperationException("The compatibility entry method must return void, int, Task, Task<int>, ValueTask, or ValueTask<int>.");
+        }
+
+        object? invocation;
+        try
+        {
+            invocation = entry.Invoke(null, null);
+        }
+        catch (TargetInvocationException error) when (error.InnerException is not null)
+        {
+            ExceptionDispatchInfo.Capture(error.InnerException).Throw();
+            throw;
+        }
+
+        return invocation switch
+        {
+            Task<int> exitCode => await exitCode.ConfigureAwait(false),
+            Task completion => await CompleteAsync(completion).ConfigureAwait(false),
+            ValueTask<int> exitCode => await exitCode.ConfigureAwait(false),
+            ValueTask completion => await CompleteAsync(completion).ConfigureAwait(false),
+            int exitCode => exitCode,
+            null when entry.ReturnType == typeof(void) => 0,
+            _ => throw new InvalidOperationException("The compatibility entry method returned an invalid result."),
+        };
+    }
+
+    /// <summary>Awaits an entry with no exit code.</summary>
+    /// <param name="completion">The entry completion.</param>
+    /// <returns>The successful process exit code.</returns>
+    private static async Task<int> CompleteAsync(Task completion)
+    {
+        await completion.ConfigureAwait(false);
+        return 0;
+    }
+
+    /// <summary>Awaits an entry with no exit code.</summary>
+    /// <param name="completion">The entry completion.</param>
+    /// <returns>The successful process exit code.</returns>
+    private static async ValueTask<int> CompleteAsync(ValueTask completion)
+    {
+        await completion.ConfigureAwait(false);
+        return 0;
     }
 }
