@@ -634,11 +634,12 @@ public sealed partial class FreezableTests
     {
         var original = new GraphNode { Value = 1 };
         var property = DependencyProperty.Register("StableDefault", typeof(GraphNode), typeof(DefaultOwner), new(original));
-        var before = property.GetMetadata(typeof(DefaultOwner));
+        var target = new DerivedDefaultOwner();
+        var before = property.GetMetadata(target);
         var expected = new InvalidOperationException("The replacement default preparation failed.");
         var replacement = new GraphNode { FreezeBehavior = checking => checking || ThrowPreparation(expected) };
-        var failure = CaptureFailure(() => property.OverrideMetadata(typeof(DefaultOwner), new(replacement)));
-        var after = property.GetMetadata(typeof(DefaultOwner));
+        var failure = CaptureFailure(() => property.OverrideMetadata(target.GetType(), new(replacement)));
+        var after = property.GetMetadata(target);
         var replacementFrozen = replacement.IsFrozen;
         await Assert.That(failure).IsSameReferenceAs(expected);
         await Assert.That(after).IsSameReferenceAs(before);
@@ -934,7 +935,10 @@ public sealed partial class FreezableTests
     }
 
     /// <summary>Owns fixture metadata identities without adding instance state.</summary>
-    private sealed class DefaultOwner : DependencyObject;
+    private class DefaultOwner : DependencyObject;
+
+    /// <summary>Supplies an unregistered derived target for override-failure checks.</summary>
+    private sealed class DerivedDefaultOwner : DefaultOwner;
 
     /// <summary>Supplies an unread mutable metadata child belonging only to this owner type.</summary>
     private sealed class DefaultNode : Freezable

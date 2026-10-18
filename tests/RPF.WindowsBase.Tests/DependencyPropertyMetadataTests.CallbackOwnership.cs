@@ -9,6 +9,21 @@ namespace RPF.WindowsBase.Tests;
 /// <summary>Checks callback ownership through the real registration and metadata extension points.</summary>
 public sealed partial class DependencyPropertyMetadataTests
 {
+    /// <summary>The original owner's callback marker.</summary>
+    private const string BaseCallback = "base";
+
+    /// <summary>The additional owner's callback marker.</summary>
+    private const string AdditionalCallback = "additional";
+
+    /// <summary>The registration callback marker.</summary>
+    private const string OriginalCallback = "original";
+
+    /// <summary>The non-owner base callback marker.</summary>
+    private const string NonOwnerCallback = "nonowner";
+
+    /// <summary>The non-owner descendant callback marker.</summary>
+    private const string DescendantCallback = "descendant";
+
     /// <summary>Ordinary defaults omit owner callbacks while attached defaults retain and merge them.</summary>
     /// <param name="attached">Whether callbacks are property-wide defaults.</param>
     [Test]
@@ -18,7 +33,7 @@ public sealed partial class DependencyPropertyMetadataTests
     {
         var calls = new List<string>();
         CoerceValueCallback coerce = static (_, value) => value;
-        var metadata = new ObservingMetadata { DefaultValue = SecondValue, PropertyChangedCallback = (_, _) => calls.Add("base"), CoerceValueCallback = coerce };
+        var metadata = new ObservingMetadata { DefaultValue = SecondValue, PropertyChangedCallback = (_, _) => calls.Add(BaseCallback), CoerceValueCallback = coerce };
         var name = $"{nameof(RegistrationSeparatesDefaultAndOwnerMetadata)}_{attached}";
         var property = attached
             ? DependencyProperty.RegisterAttached(name, typeof(int), typeof(OriginalOwner), metadata)
@@ -40,19 +55,19 @@ public sealed partial class DependencyPropertyMetadataTests
         _ = property.GetMetadata(typeof(AdditionalOwner));
         _ = property.AddOwner(typeof(AdditionalOwner));
         new AdditionalOwner().SetValue(property, 1);
-        RequireParity(string.Join(',', calls) == (attached ? "base" : string.Empty));
+        RequireParity(string.Join(',', calls) == (attached ? BaseCallback : string.Empty));
         calls.Clear();
-        var additional = new ObservingMetadata { PropertyChangedCallback = (_, _) => calls.Add("additional") };
+        var additional = new ObservingMetadata { PropertyChangedCallback = (_, _) => calls.Add(AdditionalCallback) };
         _ = property.GetMetadata(typeof(SecondAdditionalOwner));
         _ = property.AddOwner(typeof(SecondAdditionalOwner), additional);
         RequireParity(additional.MergeCount == 1 && ReferenceEquals(additional.MergeBase, property.DefaultMetadata));
         RequireParity(ReferenceEquals(additional.CoerceValueCallback, coerce) == attached);
         RequireParity(Equals(additional.DefaultValue, SecondValue));
         new SecondAdditionalOwner().SetValue(property, 1);
-        RequireParity(string.Join(',', calls) == (attached ? "base,additional" : "additional"));
+        RequireParity(string.Join(',', calls) == (attached ? $"{BaseCallback},{AdditionalCallback}" : AdditionalCallback));
         calls.Clear();
         new OriginalOwner().SetValue(property, 1);
-        RequireParity(string.Join(',', calls) == "base");
+        RequireParity(string.Join(',', calls) == BaseCallback);
     }
 
     /// <summary>Metadata inherited through a non-owner base must participate in virtual merge.</summary>
@@ -60,16 +75,16 @@ public sealed partial class DependencyPropertyMetadataTests
     public void AdditionalOwnerMergesNonOwnerBaseOverride()
     {
         var calls = new List<string>();
-        var property = DependencyProperty.Register(nameof(AdditionalOwnerMergesNonOwnerBaseOverride), typeof(int), typeof(OriginalOwner), new(0, (_, _) => calls.Add("original")));
-        var baseMetadata = new PropertyMetadata(SecondValue, (_, _) => calls.Add("nonowner"));
+        var property = DependencyProperty.Register(nameof(AdditionalOwnerMergesNonOwnerBaseOverride), typeof(int), typeof(OriginalOwner), new(0, (_, _) => calls.Add(OriginalCallback)));
+        var baseMetadata = new PropertyMetadata(SecondValue, (_, _) => calls.Add(NonOwnerCallback));
         property.OverrideMetadata(typeof(NonOwnerBase), baseMetadata);
         _ = property.GetMetadata(typeof(NonOwnerDescendant));
-        var metadata = new ObservingMetadata { PropertyChangedCallback = (_, _) => calls.Add("descendant") };
+        var metadata = new ObservingMetadata { PropertyChangedCallback = (_, _) => calls.Add(DescendantCallback) };
         _ = property.AddOwner(typeof(NonOwnerDescendant), metadata);
         RequireParity(metadata.MergeCount == 1 && ReferenceEquals(metadata.MergeBase, baseMetadata));
         RequireParity(Equals(metadata.DefaultValue, SecondValue));
         new NonOwnerDescendant().SetValue(property, 1);
-        RequireParity(string.Join(',', calls) == "nonowner,descendant");
+        RequireParity(string.Join(',', calls) == $"{NonOwnerCallback},{DescendantCallback}");
     }
 
     /// <summary>Inherited metadata remains available for null owners and merges for explicit descendants.</summary>
@@ -77,16 +92,20 @@ public sealed partial class DependencyPropertyMetadataTests
     public void DerivedNullOwnerAndAdditionalDescendantPreserveNearestMetadata()
     {
         var calls = new List<string>();
-        var property = DependencyProperty.Register(nameof(DerivedNullOwnerAndAdditionalDescendantPreserveNearestMetadata), typeof(int), typeof(OriginalOwner), new(0, (_, _) => calls.Add("original")));
+        var property = DependencyProperty.Register(
+            nameof(DerivedNullOwnerAndAdditionalDescendantPreserveNearestMetadata),
+            typeof(int),
+            typeof(OriginalOwner),
+            new(0, (_, _) => calls.Add(OriginalCallback)));
         _ = property.AddOwner(typeof(DerivedOwner));
         new DerivedOwner().SetValue(property, 1);
-        RequireParity(string.Join(',', calls) == "original");
+        RequireParity(string.Join(',', calls) == OriginalCallback);
         calls.Clear();
-        var metadata = new PropertyMetadata(0, (_, _) => calls.Add("additional"));
+        var metadata = new PropertyMetadata(0, (_, _) => calls.Add(AdditionalCallback));
         _ = property.AddOwner(typeof(NonOwnerBase), metadata);
-        _ = property.AddOwner(typeof(NonOwnerDescendant), new(0, (_, _) => calls.Add("descendant")));
+        _ = property.AddOwner(typeof(NonOwnerDescendant), new(0, (_, _) => calls.Add(DescendantCallback)));
         new NonOwnerDescendant().SetValue(property, 1);
-        RequireParity(string.Join(',', calls) == "additional,descendant");
+        RequireParity(string.Join(',', calls) == $"{AdditionalCallback},{DescendantCallback}");
     }
 
     /// <summary>Every registration family handles supplied and omitted defaults with exact owner targets.</summary>
@@ -100,15 +119,15 @@ public sealed partial class DependencyPropertyMetadataTests
     public void RegistrationFamiliesPreserveUnspecifiedAndNullDefaults(bool attached, bool readOnly)
     {
         var prefix = $"{nameof(RegistrationFamiliesPreserveUnspecifiedAndNullDefaults)}_{attached}_{readOnly}";
-        var omitted = RegisterFamily(prefix + "Omitted", typeof(int), attached, readOnly, null);
+        var omitted = RegisterFamily($"{prefix}Omitted", typeof(int), attached, readOnly, null);
         RequireParity(Equals(omitted.DefaultMetadata.DefaultValue, 0));
         RequireParity(omitted.ReadOnly == readOnly);
         var metadata = new ObservingMetadata();
-        var supplied = RegisterFamily(prefix + "Supplied", typeof(int), attached, readOnly, metadata);
+        var supplied = RegisterFamily($"{prefix}Supplied", typeof(int), attached, readOnly, metadata);
         RequireParity(Equals(metadata.DefaultValue, 0) && metadata.ReadOnlyDuringApply == readOnly);
         RequireParity(metadata.Target == (attached ? null : typeof(OriginalOwner)));
         RequireParity(metadata.MergeCount == (attached ? 0 : 1));
-        var explicitNull = RegisterFamily(prefix + "Null", typeof(string), attached, readOnly, new((object?)null));
+        var explicitNull = RegisterFamily($"{prefix}Null", typeof(string), attached, readOnly, new((object?)null));
         RequireParity(explicitNull.DefaultMetadata.DefaultValue is null);
         _ = omitted.AddOwner(typeof(AdditionalOwner));
         RequireParity(ReferenceEquals(omitted.GetMetadata(typeof(AdditionalOwner)), omitted.DefaultMetadata));
@@ -126,6 +145,22 @@ public sealed partial class DependencyPropertyMetadataTests
         RequireParity(metadata.PropertyChangedCallback is null);
     }
 
+    /// <summary>The original owner's registration metadata cannot be overridden a second time.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OriginalOwnerCannotReplaceRegisteredMetadata()
+    {
+        var metadata = new PropertyMetadata(SecondValue);
+        var property = DependencyProperty.Register(
+            nameof(OriginalOwnerCannotReplaceRegisteredMetadata),
+            typeof(int),
+            typeof(OriginalOwner),
+            metadata);
+
+        await Assert.That(() => property.OverrideMetadata(typeof(OriginalOwner), new(0))).Throws<ArgumentException>();
+        await Assert.That(property.GetMetadata(typeof(OriginalOwner))).IsSameReferenceAs(metadata);
+    }
+
     /// <summary>Selects each public short registration family.</summary>
     /// <param name="name">The unique scenario name.</param>
     /// <param name="valueType">The property type.</param>
@@ -135,33 +170,27 @@ public sealed partial class DependencyPropertyMetadataTests
     /// <returns>The registered identity.</returns>
     private static DependencyProperty RegisterFamily(string name, Type valueType, bool attached, bool readOnly, PropertyMetadata? metadata)
     {
-        if (readOnly)
+        return (attached, readOnly, metadata is not null) switch
         {
-            return attached
-                ? DependencyProperty.RegisterAttachedReadOnly(name, valueType, typeof(OriginalOwner), metadata).DependencyProperty
-                : DependencyProperty.RegisterReadOnly(name, valueType, typeof(OriginalOwner), metadata).DependencyProperty;
-        }
-
-        if (metadata is null)
-        {
-            return attached
-                ? DependencyProperty.RegisterAttached(name, valueType, typeof(OriginalOwner))
-                : DependencyProperty.Register(name, valueType, typeof(OriginalOwner));
-        }
-
-        return attached
-            ? DependencyProperty.RegisterAttached(name, valueType, typeof(OriginalOwner), metadata)
-            : DependencyProperty.Register(name, valueType, typeof(OriginalOwner), metadata);
+            (true, true, _) => DependencyProperty.RegisterAttachedReadOnly(name, valueType, typeof(OriginalOwner), metadata).DependencyProperty,
+            (false, true, _) => DependencyProperty.RegisterReadOnly(name, valueType, typeof(OriginalOwner), metadata).DependencyProperty,
+            (true, false, false) => DependencyProperty.RegisterAttached(name, valueType, typeof(OriginalOwner)),
+            (false, false, false) => DependencyProperty.Register(name, valueType, typeof(OriginalOwner)),
+            (true, false, true) => DependencyProperty.RegisterAttached(name, valueType, typeof(OriginalOwner), metadata),
+            (false, false, true) => DependencyProperty.Register(name, valueType, typeof(OriginalOwner), metadata),
+        };
     }
 
     /// <summary>Checks the concrete metadata contract.</summary>
     /// <param name="condition">The observed invariant.</param>
     private static void RequireParity(bool condition)
     {
-        if (!condition)
+        if (condition)
         {
-            throw new InvalidOperationException("Callback ownership parity failed.");
+            return;
         }
+
+        throw new InvalidOperationException("Callback ownership parity failed.");
     }
 
     /// <summary>Supplies metadata without registering a property owner name.</summary>
@@ -209,16 +238,18 @@ public sealed partial class DependencyPropertyMetadataTests
             Target = targetType;
             LookupDuringApply = dp.GetMetadata(targetType ?? dp.OwnerType);
             ReadOnlyDuringApply = dp.ReadOnly;
-            if (!ReferenceEquals(dp.DefaultMetadata, this))
+            if (ReferenceEquals(dp.DefaultMetadata, this))
             {
-                try
-                {
-                    dp.DefaultMetadata.DefaultValue = dp.DefaultMetadata.DefaultValue;
-                }
-                catch (InvalidOperationException)
-                {
-                    DefaultWasSealedDuringApply = true;
-                }
+                return;
+            }
+
+            try
+            {
+                dp.DefaultMetadata.DefaultValue = SecondValue;
+            }
+            catch (InvalidOperationException)
+            {
+                DefaultWasSealedDuringApply = true;
             }
         }
     }
