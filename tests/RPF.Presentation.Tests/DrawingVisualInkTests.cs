@@ -32,6 +32,12 @@ public sealed class DrawingVisualInkTests
     /// <summary>An invalid negative geometry radius.</summary>
     private const double NegativeRadius = -1;
 
+    /// <summary>The live ellipse horizontal radius.</summary>
+    private const double EllipseRadiusX = 20;
+
+    /// <summary>The live ellipse vertical radius.</summary>
+    private const double EllipseRadiusY = 10;
+
     /// <summary>The retained rectangle before stroke inflation.</summary>
     private static readonly Rect StrokedRectangle = new(40, 40, 180, 120);
 
@@ -91,6 +97,36 @@ public sealed class DrawingVisualInkTests
 
     /// <summary>A point retained by the rounded clip.</summary>
     private static readonly Point RoundedGeometryInterior = new(50, 50);
+
+    /// <summary>The initial live ellipse center.</summary>
+    private static readonly Point InitialEllipseCenter = new(30, 30);
+
+    /// <summary>The mutated live ellipse center.</summary>
+    private static readonly Point MutatedEllipseCenter = new(80, 80);
+
+    /// <summary>The initial stroked ellipse bounds.</summary>
+    private static readonly Rect InitialEllipseInk = new(8, 18, 44, 24);
+
+    /// <summary>The mutated stroked ellipse bounds.</summary>
+    private static readonly Rect MutatedEllipseInk = new(58, 68, 44, 24);
+
+    /// <summary>The constructor bounds used by the ellipse clone proof.</summary>
+    private static readonly Rect EllipseConstructorBounds = new(10, 20, 40, 20);
+
+    /// <summary>The ellipse bounds after moving the constructor-created geometry.</summary>
+    private static readonly Rect MovedEllipseConstructorBounds = new(60, 70, 40, 20);
+
+    /// <summary>The default degenerate ellipse bounds.</summary>
+    private static readonly Rect DefaultEllipseBounds = new(0, 0, 0, 0);
+
+    /// <summary>The elliptical drawing clip bounds.</summary>
+    private static readonly Rect EllipseClipBounds = new(10, 10, 80, 40);
+
+    /// <summary>A corner excluded by the elliptical clip.</summary>
+    private static readonly Point EllipseClipCorner = new(10, 10);
+
+    /// <summary>The center retained by the elliptical clip.</summary>
+    private static readonly Point EllipseClipCenter = new(50, 30);
 
     /// <summary>Rectangle ink includes half the stroke width on every edge.</summary>
     /// <returns>The asynchronous assertions.</returns>
@@ -272,6 +308,101 @@ public sealed class DrawingVisualInkTests
 
         await Assert.That(rejectedNegative).IsTrue();
         await Assert.That(rejectedNonFinite).IsTrue();
+    }
+
+    /// <summary>A retained ellipse keeps live geometry identity and refreshes shape-aware bounds and hits.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MutableEllipseGeometryRefreshesRetainedDrawing()
+    {
+        var geometry = new EllipseGeometry(InitialEllipseCenter, EllipseRadiusX, EllipseRadiusY);
+        var visual = new DrawingVisual();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.DrawGeometry(Brushes.Blue, new(Brushes.Black, StrokeWidth), geometry);
+        }
+
+        var initialBounds = visual.ContentBounds;
+        var cornerBeforeMutation = VisualTreeHelper.HitTest(visual, new(EllipseConstructorBounds.X, EllipseConstructorBounds.Y));
+        var centerBeforeMutation = VisualTreeHelper.HitTest(visual, InitialEllipseCenter);
+        var invalidations = 0;
+        visual.Invalidated += (_, _) => invalidations++;
+        geometry.Center = MutatedEllipseCenter;
+
+        await Assert.That(initialBounds).IsEqualTo(InitialEllipseInk);
+        await Assert.That(cornerBeforeMutation).IsNull();
+        await Assert.That(centerBeforeMutation?.VisualHit).IsSameReferenceAs(visual);
+        await Assert.That(invalidations).IsEqualTo(1);
+        await Assert.That(visual.ContentBounds).IsEqualTo(MutatedEllipseInk);
+        await Assert.That(VisualTreeHelper.HitTest(visual, InitialEllipseCenter)).IsNull();
+        await Assert.That(VisualTreeHelper.HitTest(visual, MutatedEllipseCenter)?.VisualHit).IsSameReferenceAs(visual);
+    }
+
+    /// <summary>Ellipse geometry supports WPF-shaped constructors, independent clones, and freezing.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EllipseGeometrySupportsBoundsCloneAndFreeze()
+    {
+        var fromBounds = new EllipseGeometry(EllipseConstructorBounds);
+        var fromEmptyBounds = new EllipseGeometry(Rect.Empty);
+        var clone = fromBounds.Clone();
+        var currentClone = fromBounds.CloneCurrentValue();
+        clone.Freeze();
+        fromBounds.Center = MutatedEllipseCenter;
+
+        await Assert.That(fromBounds.Bounds).IsEqualTo(MovedEllipseConstructorBounds);
+        await Assert.That(clone.Bounds).IsEqualTo(EllipseConstructorBounds);
+        await Assert.That(currentClone.Bounds).IsEqualTo(EllipseConstructorBounds);
+        await Assert.That(clone.IsFrozen).IsTrue();
+        await Assert.That(new EllipseGeometry().Bounds).IsEqualTo(DefaultEllipseBounds);
+        await Assert.That(fromEmptyBounds.Bounds).IsEqualTo(DefaultEllipseBounds);
+    }
+
+    /// <summary>Ellipse geometry rejects negative and non-finite radii.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EllipseGeometryRejectsInvalidRadii()
+    {
+        var rejectedNegative = false;
+        var rejectedNonFinite = false;
+        try
+        {
+            _ = new EllipseGeometry { RadiusX = NegativeRadius };
+        }
+        catch (ArgumentException)
+        {
+            rejectedNegative = true;
+        }
+
+        try
+        {
+            _ = new EllipseGeometry { RadiusY = double.PositiveInfinity };
+        }
+        catch (ArgumentException)
+        {
+            rejectedNonFinite = true;
+        }
+
+        await Assert.That(rejectedNegative).IsTrue();
+        await Assert.That(rejectedNonFinite).IsTrue();
+    }
+
+    /// <summary>An ellipse geometry clip rejects the corners of its bounds.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EllipseGeometryClipUsesEllipticalShape()
+    {
+        var visual = new DrawingVisual();
+        using (var drawing = visual.RenderOpen())
+        {
+            drawing.PushClip(new EllipseGeometry(EllipseClipBounds));
+            drawing.DrawRectangle(Brushes.Red, null, GeometryDrawing);
+            drawing.Pop();
+        }
+
+        await Assert.That(visual.ContentBounds).IsEqualTo(EllipseClipBounds);
+        await Assert.That(VisualTreeHelper.HitTest(visual, EllipseClipCorner)).IsNull();
+        await Assert.That(VisualTreeHelper.HitTest(visual, EllipseClipCenter)?.VisualHit).IsSameReferenceAs(visual);
     }
 
     /// <summary>Animated video destinations refresh retained bounds and hits when their clock changes.</summary>

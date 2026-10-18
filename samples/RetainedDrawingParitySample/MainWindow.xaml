@@ -19,12 +19,13 @@
       <TextBlock FontSize="26" FontWeight="SemiBold" Text="Retained DrawingVisual parity" />
       <TextBlock Margin="0,6,0,0"
                  TextWrapping="Wrap"
-                 Text="One shared source tree verifies retained drawing replacement, live Freezable paint graphs, linear gradients, mapping and spread modes, formatted text, rounded geometry clips, ink bounds, visual ancestry, painter order, and shape-aware hit testing." />
+                 Text="One shared source tree verifies retained drawing replacement, live Freezable paint and geometry graphs, primitive ellipse drawing, linear gradients, mapping and spread modes, formatted text, curved clips, ink bounds, visual ancestry, painter order, and shape-aware hit testing." />
     </StackPanel>
 
     <StackPanel Grid.Row="1" Margin="0,14,0,10" Orientation="Horizontal">
       <Button Padding="12,7" Click="OnReset" Content="Reset scene" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="OnMutatePaint" Content="Mutate live paint" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="OnMutateGeometry" Content="Mutate geometry" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="OnReplaceFront" Content="Replace front drawing" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="OnClearFront" Content="Clear front drawing" />
       <Button Margin="8,0,0,0" Padding="12,7" Click="OnRunFullScenario" Content="Run full scenario" />
@@ -48,7 +49,7 @@
           <TextBlock Margin="0,12,0,0" Text="Retained contract" FontWeight="SemiBold" />
           <TextBlock Margin="0,4,0,0"
                      TextWrapping="Wrap"
-                     Text="Three stable DrawingVisual identities retain commands independently of layout. The front brush updates without reopening its drawing; replacement and clear publish atomically." />
+                     Text="Four stable DrawingVisual identities retain commands independently of layout. Brushes and ellipse geometry update without reopening their drawings; replacement and clear publish atomically." />
           <TextBlock Margin="0,14,0,0" Text="Validated state" FontWeight="SemiBold" />
           <TextBlock x:Name="Receipt" Margin="0,4,0,0" TextWrapping="Wrap" Text="No receipt yet." />
           <TextBlock Margin="0,14,0,0" Text="Comparison boundary" FontWeight="SemiBold" />

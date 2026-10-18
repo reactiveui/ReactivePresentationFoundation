@@ -19,6 +19,11 @@ public partial class DrawingVisual
                 AddBrush(brushes, rectangle.Brush);
                 AddBrush(brushes, rectangle.Pen?.Brush);
             }
+            else if (command is GeometryDrawCommand geometry)
+            {
+                AddBrush(brushes, geometry.Brush);
+                AddBrush(brushes, geometry.Pen?.Brush);
+            }
             else if (command is TextDrawCommand text)
             {
                 AddBrush(brushes, text.Foreground);

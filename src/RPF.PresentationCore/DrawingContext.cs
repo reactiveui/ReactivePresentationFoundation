@@ -58,6 +58,17 @@ public partial class DrawingContext : IDisposable
         _commands.Add(new RectangleDrawCommand(brush, pen, rectangle, radiusX, radiusY));
     }
 
+    /// <summary>Draws a live geometry with an optional fill and stroke.</summary>
+    /// <param name="brush">The optional fill brush.</param>
+    /// <param name="pen">The optional stroke pen.</param>
+    /// <param name="geometry">The geometry to retain.</param>
+    public void DrawGeometry(Brush? brush, Pen? pen, Geometry geometry)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ArgumentNullException.ThrowIfNull(geometry);
+        _commands.Add(new GeometryDrawCommand(brush, pen, geometry));
+    }
+
     /// <summary>Draws formatted text.</summary>
     /// <param name = "formattedText">The text descriptor.</param>
     /// <param name = "origin">The top left origin.</param>

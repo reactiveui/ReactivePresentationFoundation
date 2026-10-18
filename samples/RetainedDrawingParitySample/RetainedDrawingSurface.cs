@@ -11,7 +11,7 @@ namespace RetainedDrawingParitySample;
 public sealed class RetainedDrawingSurface : FrameworkElement
 {
     /// <summary>The number of stable retained visuals.</summary>
-    private const int RetainedVisualCount = 3;
+    private const int RetainedVisualCount = 4;
 
     /// <summary>The shared rectangle stroke width.</summary>
     private const double StrokeWidth = 4;
@@ -34,6 +34,9 @@ public sealed class RetainedDrawingSurface : FrameworkElement
     /// <summary>The tolerance used for opacity comparisons.</summary>
     private const double OpacityTolerance = 0.0001;
 
+    /// <summary>The number of radii spanning an ellipse diameter.</summary>
+    private const double EllipseDiameterScale = 2;
+
     /// <summary>The back visual index.</summary>
     private const int BackVisualIndex = 0;
 
@@ -42,6 +45,21 @@ public sealed class RetainedDrawingSurface : FrameworkElement
 
     /// <summary>The label visual index.</summary>
     private const int LabelVisualIndex = 2;
+
+    /// <summary>The geometry visual index.</summary>
+    private const int GeometryVisualIndex = 3;
+
+    /// <summary>The horizontal radius of the baseline retained ellipse.</summary>
+    private const double BaselineEllipseRadiusX = 70;
+
+    /// <summary>The vertical radius of the baseline retained ellipse.</summary>
+    private const double BaselineEllipseRadiusY = 42;
+
+    /// <summary>The horizontal radius after live geometry mutation.</summary>
+    private const double MutatedEllipseRadiusX = 82;
+
+    /// <summary>The vertical radius after live geometry mutation.</summary>
+    private const double MutatedEllipseRadiusY = 50;
 
     /// <summary>The intended scene width.</summary>
     private const double SceneWidth = 620;
@@ -85,6 +103,24 @@ public sealed class RetainedDrawingSurface : FrameworkElement
     /// <summary>A point inside the background and outside the front's rounded corner.</summary>
     private static readonly Point RoundedCornerProbe = new(101, 81);
 
+    /// <summary>The center of the baseline retained ellipse.</summary>
+    private static readonly Point BaselineEllipseCenter = new(480, 260);
+
+    /// <summary>The center after live retained geometry mutation.</summary>
+    private static readonly Point MutatedEllipseCenter = new(500, 278);
+
+    /// <summary>The expected stroked bounds of the baseline ellipse.</summary>
+    private static readonly Rect ExpectedBaselineEllipseBounds = new(408, 216, 144, 88);
+
+    /// <summary>The expected stroked bounds after live ellipse mutation.</summary>
+    private static readonly Rect ExpectedMutatedEllipseBounds = new(416, 226, 168, 104);
+
+    /// <summary>A baseline bounds corner excluded by the ellipse.</summary>
+    private static readonly Point BaselineEllipseCornerProbe = new(410, 218);
+
+    /// <summary>A mutated bounds corner excluded by the ellipse.</summary>
+    private static readonly Point MutatedEllipseCornerProbe = new(418, 228);
+
     /// <summary>The initial front fill.</summary>
     private static readonly Color InitialFrontColor = Color.FromRgb(0xE5, 0x8B, 0x2B);
 
@@ -103,6 +139,9 @@ public sealed class RetainedDrawingSurface : FrameworkElement
     /// <summary>The rounded label background.</summary>
     private static readonly Color LabelBackgroundColor = Color.FromRgb(0xE2, 0xF4, 0xF7);
 
+    /// <summary>The retained ellipse fill.</summary>
+    private static readonly Color EllipseColor = Color.FromRgb(0x14, 0xB8, 0xA6);
+
     /// <summary>The stable visuals in painter order.</summary>
     private readonly List<DrawingVisual> _visuals = [];
 
@@ -115,8 +154,14 @@ public sealed class RetainedDrawingSurface : FrameworkElement
     /// <summary>The clipped formatted-text retained visual.</summary>
     private readonly DrawingVisual _label = new();
 
+    /// <summary>The retained primitive geometry visual.</summary>
+    private readonly DrawingVisual _geometryDrawing = new();
+
     /// <summary>The mutable paint retained by the front command list.</summary>
     private SolidColorBrush _frontBrush = null!;
+
+    /// <summary>The live ellipse retained by both drawing and hit-test metadata.</summary>
+    private EllipseGeometry _ellipse = null!;
 
     /// <summary>Initializes a new instance of the <see cref="RetainedDrawingSurface"/> class.</summary>
     public RetainedDrawingSurface()
@@ -125,6 +170,7 @@ public sealed class RetainedDrawingSurface : FrameworkElement
         Append(_back);
         Append(_front);
         Append(_label);
+        Append(_geometryDrawing);
         ResetScene();
     }
 
@@ -144,6 +190,7 @@ public sealed class RetainedDrawingSurface : FrameworkElement
         _frontBrush = new(InitialFrontColor);
         DrawFront(FrontRectangle);
         DrawLabel();
+        DrawGeometry();
     }
 
     /// <summary>Changes the retained brush without reopening the front drawing.</summary>
@@ -151,6 +198,14 @@ public sealed class RetainedDrawingSurface : FrameworkElement
     {
         _frontBrush.Color = MutatedFrontColor;
         _frontBrush.Opacity = MutatedOpacity;
+    }
+
+    /// <summary>Moves and resizes the retained ellipse without reopening its drawing.</summary>
+    public void MutateLiveGeometry()
+    {
+        _ellipse.Center = MutatedEllipseCenter;
+        _ellipse.RadiusX = MutatedEllipseRadiusX;
+        _ellipse.RadiusY = MutatedEllipseRadiusY;
     }
 
     /// <summary>Replaces the front visual's command list while retaining its visual identity.</summary>
@@ -166,7 +221,8 @@ public sealed class RetainedDrawingSurface : FrameworkElement
         _front.ContentBounds == ExpectedFrontBounds &&
         VerifyLabel() &&
         ReferenceEquals(VisualTreeHelper.HitTest(this, OverlapProbe)?.VisualHit, _front) &&
-        ReferenceEquals(VisualTreeHelper.HitTest(this, RoundedCornerProbe)?.VisualHit, _back);
+        ReferenceEquals(VisualTreeHelper.HitTest(this, RoundedCornerProbe)?.VisualHit, _back) &&
+        VerifyGeometryBaseline();
 
     /// <summary>Verifies live paint mutation without command-list replacement.</summary>
     /// <returns>Whether retained geometry and brush state remain correct.</returns>
@@ -187,6 +243,31 @@ public sealed class RetainedDrawingSurface : FrameworkElement
     public bool VerifyClear() => VerifyTree() &&
         _front.ContentBounds.IsEmpty &&
         ReferenceEquals(VisualTreeHelper.HitTest(this, OverlapProbe)?.VisualHit, _back);
+
+    /// <summary>Verifies live ellipse mutation, curved hits, and stroke-aware bounds.</summary>
+    /// <returns>Whether the retained geometry updated without command-list replacement.</returns>
+    public bool VerifyGeometryMutation() => VerifyTree() &&
+        _ellipse.Center == MutatedEllipseCenter &&
+        Math.Abs(_ellipse.RadiusX - MutatedEllipseRadiusX) < OpacityTolerance &&
+        Math.Abs(_ellipse.RadiusY - MutatedEllipseRadiusY) < OpacityTolerance &&
+        _geometryDrawing.ContentBounds == ExpectedMutatedEllipseBounds &&
+        ReferenceEquals(VisualTreeHelper.HitTest(this, MutatedEllipseCenter)?.VisualHit, _geometryDrawing) &&
+        VisualTreeHelper.HitTest(_geometryDrawing, MutatedEllipseCornerProbe) is null;
+
+    /// <summary>Verifies ellipse clone independence and Freezable freezing.</summary>
+    /// <returns>Whether a cloned geometry is independent and deeply frozen.</returns>
+    public bool VerifyGeometryCloneAndFreeze()
+    {
+        var clone = _ellipse.Clone();
+        clone.Center = BaselineEllipseCenter;
+        var independent = _ellipse.Center != clone.Center;
+        clone.Freeze();
+        return independent && clone.IsFrozen && clone.Bounds == new Rect(
+            BaselineEllipseCenter.X - clone.RadiusX,
+            BaselineEllipseCenter.Y - clone.RadiusY,
+            clone.RadiusX * EllipseDiameterScale,
+            clone.RadiusY * EllipseDiameterScale);
+    }
 
     /// <summary>Returns the custom retained visual at an index.</summary>
     /// <param name="index">The painter-order index.</param>
@@ -252,6 +333,17 @@ public sealed class RetainedDrawingSurface : FrameworkElement
         drawing.Pop();
     }
 
+    /// <summary>Retains one live ellipse geometry with fill and stroke.</summary>
+    private void DrawGeometry()
+    {
+        _ellipse = new(BaselineEllipseCenter, BaselineEllipseRadiusX, BaselineEllipseRadiusY);
+        using var drawing = _geometryDrawing.RenderOpen();
+        drawing.DrawGeometry(
+            new SolidColorBrush(EllipseColor),
+            new(new SolidColorBrush(StrokeColor), StrokeWidth),
+            _ellipse);
+    }
+
     /// <summary>Verifies rounded clip bounds and shape-aware label hits.</summary>
     /// <returns>Whether the retained label contract is intact.</returns>
     private bool VerifyLabel() =>
@@ -260,13 +352,25 @@ public sealed class RetainedDrawingSurface : FrameworkElement
         VisualTreeHelper.HitTest(_label, LabelClipCornerProbe) is null &&
         ReferenceEquals(VisualTreeHelper.HitTest(_label, LabelClipInteriorProbe)?.VisualHit, _label);
 
+    /// <summary>Verifies the baseline ellipse bounds and curved hit shape.</summary>
+    /// <returns>Whether retained primitive geometry matches WPF semantics.</returns>
+    private bool VerifyGeometryBaseline() =>
+        _ellipse.Center == BaselineEllipseCenter &&
+        Math.Abs(_ellipse.RadiusX - BaselineEllipseRadiusX) < OpacityTolerance &&
+        Math.Abs(_ellipse.RadiusY - BaselineEllipseRadiusY) < OpacityTolerance &&
+        _geometryDrawing.ContentBounds == ExpectedBaselineEllipseBounds &&
+        ReferenceEquals(VisualTreeHelper.HitTest(this, BaselineEllipseCenter)?.VisualHit, _geometryDrawing) &&
+        VisualTreeHelper.HitTest(_geometryDrawing, BaselineEllipseCornerProbe) is null;
+
     /// <summary>Verifies child order, identity, and physical ownership.</summary>
     /// <returns>Whether the stable tree is intact.</returns>
     private bool VerifyTree() => VisualTreeHelper.GetChildrenCount(this) == RetainedVisualCount &&
         ReferenceEquals(VisualTreeHelper.GetChild(this, BackVisualIndex), _back) &&
         ReferenceEquals(VisualTreeHelper.GetChild(this, FrontVisualIndex), _front) &&
         ReferenceEquals(VisualTreeHelper.GetChild(this, LabelVisualIndex), _label) &&
+        ReferenceEquals(VisualTreeHelper.GetChild(this, GeometryVisualIndex), _geometryDrawing) &&
         ReferenceEquals(VisualTreeHelper.GetParent(_back), this) &&
         ReferenceEquals(VisualTreeHelper.GetParent(_front), this) &&
-        ReferenceEquals(VisualTreeHelper.GetParent(_label), this);
+        ReferenceEquals(VisualTreeHelper.GetParent(_label), this) &&
+        ReferenceEquals(VisualTreeHelper.GetParent(_geometryDrawing), this);
 }

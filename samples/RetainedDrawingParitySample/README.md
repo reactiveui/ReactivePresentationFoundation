@@ -1,9 +1,10 @@
 # Retained DrawingVisual parity sample
 
-This sample keeps one ordinary WPF XAML and C# source tree for Microsoft WPF and Portable RPF. It uses three stable `DrawingVisual` children to prove:
+This sample keeps one ordinary WPF XAML and C# source tree for Microsoft WPF and Portable RPF. It uses four stable `DrawingVisual` children to prove:
 
 - custom visual ownership, ancestry, identity, and painter order;
 - retained rectangles, rounded rectangles, strokes, and current-overload `FormattedText`;
+- WPF-shaped `EllipseGeometry` and `DrawingContext.DrawGeometry`, including live center/radius mutation, clone/freeze behavior, stroke-aware bounds, curved point hits, and ellipse clipping;
 - live rounded `RectangleGeometry` drawing-state clips with balanced `PushClip` and `Pop`;
 - live `SolidColorBrush.Color` and `Opacity` mutation without reopening the drawing;
 - one mutable `LinearGradientBrush` shared by an ordinary `Border.Background` and retained `DrawingVisual`, including nested stop edits, opacity, relative and absolute mapping, pad/reflect/repeat spread, sRGB/scRGB interpolation, out-of-range stop clipping, duplicate-boundary hard transitions, inherited `DynamicResource` replacement, expression-preserving and current-value clones, deep freezing, and a compiled controllable `DoubleAnimation` clock;
@@ -20,4 +21,6 @@ The [DynamicResource Freezable parity record](../../docs/validation/dynamic-reso
 
 The [gradient animation-clock parity record](../../docs/validation/animation-clock-gradient-parity-2026-10-18/README.md) retains the native WPF timing oracle, the matching Windows WPF/Portable RPF and WSL2 X11/Wayland receipts, focused coverage, and full serial regression totals.
 
-Two boundaries are deliberately distinct. General WPF retained APIs that Portable RPF does not yet expose—2D geometry drawing, drawing transforms, group opacity, radial/image/visual brushes, `DrawingGroup`, `ContainerVisual`, and mutable advanced pens—are pending compatibility work, not Windows-only features. `D3DImage`, HWND/`VisualTarget` hosting, Direct3D device sharing, Windows shell integration, COM/OLE, and Windows automation integration require Windows and are documented as Windows-only.
+The [primitive geometry parity record](../../docs/validation/primitive-geometry-parity-2026-10-18/README.md) retains the native WPF oracle, matching Windows Portable and WSL2 receipts, focused TUnit coverage, and serial regression totals.
+
+Two boundaries are deliberately distinct. General WPF retained APIs that Portable RPF does not yet expose—path/line geometry, drawing transforms, group opacity, radial/image/visual brushes, `DrawingGroup`, `ContainerVisual`, and mutable advanced pens—are pending compatibility work, not Windows-only features. `D3DImage`, HWND/`VisualTarget` hosting, Direct3D device sharing, Windows shell integration, COM/OLE, and Windows automation integration require Windows and are documented as Windows-only.
