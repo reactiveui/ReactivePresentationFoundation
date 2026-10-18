@@ -221,6 +221,150 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).Contains("projects=").And.Contains($"{ManipulationsPackage}.csproj");
     }
 
+    /// <summary>Copies the source-built platform host using the package-equivalent RID name.</summary>
+    /// <param name="runtimeIdentifier">The runtime identifier under test.</param>
+    /// <param name="nativeFile">The expected native host file.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments("win-x64", "rpf_window.dll")]
+    [Arguments("win-arm64", "rpf_window.dll")]
+    [Arguments("linux-x64", "librpf_window.so")]
+    [Arguments("linux-arm64", "librpf_window.so")]
+    [Arguments("osx-x64", "librpf_window.dylib")]
+    [Arguments("osx-arm64", "librpf_window.dylib")]
+    public async Task SourceSdkCopiesNativeWindowHost(string runtimeIdentifier, string nativeFile)
+    {
+        var nativeRoot = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        var runtimeDirectory = Path.Combine(nativeRoot, runtimeIdentifier);
+        _ = Directory.CreateDirectory(runtimeDirectory);
+        await File.WriteAllTextAsync(Path.Combine(runtimeDirectory, nativeFile), runtimeIdentifier);
+        try
+        {
+            var result = await EvaluateAsync(
+                $"<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>WinExe</OutputType>" +
+                $"<RuntimeIdentifier>{runtimeIdentifier}</RuntimeIdentifier><RPFNativeAssetsRoot>{nativeRoot}</RPFNativeAssetsRoot>");
+            await Assert.That(result.ExitCode).IsEqualTo(0);
+            await Assert.That(result.Output).Contains($"{nativeRoot}/{runtimeIdentifier}/{nativeFile}|{nativeFile}|PreserveNewest|PreserveNewest");
+        }
+        finally
+        {
+            Directory.Delete(nativeRoot, recursive: true);
+        }
+    }
+
+    /// <summary>Exercises the standard output and publish content pipelines for the source native host.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task SourceSdkCopiesNativeWindowHostToBuildAndPublishOutputs()
+    {
+        var root = FindRoot();
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        var nativeRoot = Path.Combine(directory, "native");
+        var nativeDirectory = Path.Combine(nativeRoot, "linux-x64");
+        var nativePath = Path.Combine(nativeDirectory, "librpf_window.so");
+        var buildOutput = Path.Combine(directory, "build");
+        var publishOutput = Path.Combine(directory, "publish");
+        _ = Directory.CreateDirectory(nativeDirectory);
+        await File.WriteAllTextAsync(nativePath, "native-window-host");
+        try
+        {
+            var sdk = Path.Combine(root, "src", "RPF.Sdk", "Sdk");
+            var project = Path.Combine(directory, "CopyProbe.csproj");
+            await File.WriteAllTextAsync(project, $"""
+                <Project>
+                  <Import Project="{sdk}/Sdk.props" />
+                  <PropertyGroup>
+                    <TargetFramework>net10.0-windows</TargetFramework>
+                    <UseWPF>true</UseWPF>
+                    <RPFBackend>Portable</RPFBackend>
+                    <OutputType>WinExe</OutputType>
+                    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+                    <RPFNativeAssetsRoot>{nativeRoot}</RPFNativeAssetsRoot>
+                    <OutDir>{buildOutput}{Path.DirectorySeparatorChar}</OutDir>
+                    <PublishDir>{publishOutput}{Path.DirectorySeparatorChar}</PublishDir>
+                    <UseAppHost>false</UseAppHost>
+                    <SelfContained>false</SelfContained>
+                  </PropertyGroup>
+                  <Import Project="{sdk}/Sdk.targets" />
+                  <ItemGroup>
+                    <PackageReference Remove="@(PackageReference)" />
+                    <ProjectReference Remove="@(ProjectReference)" />
+                    <Compile Remove="@(Compile)" />
+                  </ItemGroup>
+                  <Target Name="CopyNativeProbe" DependsOnTargets="RPFValidateCompatibility;_CopySourceItemsToOutputDirectory;_ComputeCopyToPublishDirectoryItems">
+                    <ItemGroup>
+                      <_NativePublish Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'librpf_window.so'" />
+                    </ItemGroup>
+                    <Error Condition="'@(_NativePublish->Count())' != '1'" Text="Expected exactly one native publish item, found @(_NativePublish->Count())." />
+                    <MakeDir Directories="$(PublishDir)" />
+                    <Copy SourceFiles="@(_NativePublish)" DestinationFiles="@(_NativePublish->'$(PublishDir)%(RelativePath)')" />
+                  </Target>
+                </Project>
+                """);
+            using var process = CreateEvaluationProcess(root, project, globalProperties: null, target: "CopyNativeProbe", restore: true);
+            _ = process.Start();
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            var exitCode = await WaitForNormalExitAsync(process);
+            var combinedOutput = await output + await error;
+
+            await Assert.That(exitCode).IsEqualTo(0).Because(combinedOutput);
+            await Assert.That(await File.ReadAllTextAsync(Path.Combine(buildOutput, "librpf_window.so"))).IsEqualTo("native-window-host");
+            await Assert.That(await File.ReadAllTextAsync(Path.Combine(publishOutput, "librpf_window.so"))).IsEqualTo("native-window-host");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Fails source application builds when their required native host has not been built.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task SourceSdkRejectsMissingNativeWindowHost()
+    {
+        var nativeRoot = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        _ = Directory.CreateDirectory(nativeRoot);
+        try
+        {
+            var result = await EvaluateAsync(
+                "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>WinExe</OutputType>" +
+                $"<RuntimeIdentifier>linux-x64</RuntimeIdentifier><RPFNativeAssetsRoot>{nativeRoot}</RPFNativeAssetsRoot>");
+            await Assert.That(result.ExitCode).IsNotEqualTo(0);
+            await Assert.That(result.Output).Contains("RPF0009").And.Contains($"{nativeRoot}/linux-x64/librpf_window.so");
+        }
+        finally
+        {
+            Directory.Delete(nativeRoot, recursive: true);
+        }
+    }
+
+    /// <summary>Rejects source application RIDs without a native window-library convention.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task SourceSdkRejectsUnsupportedNativeWindowRid()
+    {
+        var result = await EvaluateAsync(
+            "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>WinExe</OutputType>" +
+            "<RuntimeIdentifier>browser-wasm</RuntimeIdentifier>");
+        await Assert.That(result.ExitCode).IsNotEqualTo(0);
+        await Assert.That(result.Output).Contains("RPF0008").And.Contains("browser-wasm");
+    }
+
+    /// <summary>Leaves installed SDK applications on NuGet runtime-asset resolution.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task InstalledSdkDoesNotInjectSourceNativeWindowHost()
+    {
+        var isolatedPlatformProject = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"), "RPF.Platform.Rust.csproj");
+        var result = await EvaluateAsync(
+            "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>WinExe</OutputType>" +
+            $"<RuntimeIdentifier>linux-x64</RuntimeIdentifier><RPFSourcePlatformProject>{isolatedPlatformProject}</RPFSourcePlatformProject>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("native=;");
+        await Assert.That(result.Output).DoesNotContain("RPF0009");
+    }
+
     /// <summary>Ensures geometry packages require an explicit application option.</summary>
     /// <param name="geometry">Whether the optional package is requested.</param>
     /// <returns>The asynchronous test.</returns>
@@ -367,6 +511,7 @@ public sealed partial class SdkTests
                     <Message Importance="high" Text="projects=@(ProjectReference->'%(Identity)')" />
                     <Message Importance="high" Text="generated=$(RPFGeneratedFullPath)" />
                     <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
+                    <Message Importance="high" Text="native=@(Content->'%(Identity)|%(Link)|%(CopyToOutputDirectory)|%(CopyToPublishDirectory)');" />
                     <Message Importance="high" Text="icon=$(ApplicationIcon);" />
                     <Message Importance="high" Text="constants=$(DefineConstants)" />
                     <Message Importance="high" Text="original=$(RPFOriginalTargetFramework);windows=$(RPFWindowsTarget);platform=$(TargetPlatformIdentifier);platformversion=$(TargetPlatformVersion);supportedversion=$(SupportedOSPlatformVersion)" />
@@ -389,8 +534,15 @@ public sealed partial class SdkTests
     /// <param name="root">The repository directory.</param>
     /// <param name="project">The fixture project path.</param>
     /// <param name="globalProperties">The global property assignments.</param>
+    /// <param name="target">The MSBuild target to invoke.</param>
+    /// <param name="restore">Whether to restore the isolated fixture before invoking its target.</param>
     /// <returns>The process ready to start.</returns>
-    private static Process CreateEvaluationProcess(string root, string project, string[]? globalProperties)
+    private static Process CreateEvaluationProcess(
+        string root,
+        string project,
+        string[]? globalProperties,
+        string target = "RPFValidateCompatibility",
+        bool restore = false)
     {
         var process = new Process()
         {
@@ -405,7 +557,12 @@ public sealed partial class SdkTests
         };
         process.StartInfo.ArgumentList.Add("msbuild");
         process.StartInfo.ArgumentList.Add(project);
-        process.StartInfo.ArgumentList.Add("-t:RPFValidateCompatibility");
+        if (restore)
+        {
+            process.StartInfo.ArgumentList.Add("-restore");
+        }
+
+        process.StartInfo.ArgumentList.Add($"-t:{target}");
         process.StartInfo.ArgumentList.Add("-nologo");
         if (globalProperties is not null)
         {

@@ -10,6 +10,8 @@
 | `RPF0003` | Use exactly `Portable` or `WindowsWpf` for `RPFBackend` |
 | `RPF0005` | Restore a complete SDK containing the .NET 10 XAML compiler; check `RPFCompilerPath` overrides |
 | `RPF0006` | Native WPF needs a Windows TFM such as `net10.0-windows` |
+| `RPF0008` | For a source-backed Portable executable, select a supported `win-*`, `linux-*`, or `osx-*` runtime identifier |
+| `RPF0009` | Build the repository native platform assets for the selected RID before building a source-backed Portable executable |
 | `RPF0002` Windows Forms interop warning | Remove or isolate Windows Forms dependencies on the portable path |
 | `RPF0004` compatibility notice | Informational preview notice; inspect actual unsupported-XAML errors and missing APIs |
 | Unsupported XAML or binding option | Follow the file/line diagnostic, compare the implemented subset and adapt/isolate the feature |
