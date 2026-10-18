@@ -1,0 +1,20 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/text-tab-caller-v2345/CallerHost/bin/Release/net10.0/CallerHost.dll",
+    "/tmp/text-tab-caller-v2345/frozen/TextTabPropertiesOfficialCallerV2345.dll",
+    "/tmp/recovery-v2357-actor",
+    "/tmp/text-tab-v2359-caller-result.json"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T06:25:15.6283717+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.176245,
+  "TimeoutSeconds": 180,
+  "Stdout": "/tmp/text-tab-v2359-caller/stdout.log",
+  "Stderr": "/tmp/text-tab-v2359-caller/stderr.log",
+  "Error": null
+}

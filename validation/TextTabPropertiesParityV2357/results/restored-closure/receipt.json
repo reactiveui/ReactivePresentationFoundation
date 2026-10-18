@@ -1,0 +1,22 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/text-tab-fixture-v2344/FocusedTests/bin/Release/net10.0/FocusedTests.dll",
+    "--progress",
+    "off",
+    "--no-ansi",
+    "--treenode-filter",
+    "/*/*/ActorClosureTests/*"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T06:22:18.6372737+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.6310204,
+  "TimeoutSeconds": 180,
+  "Stdout": "/tmp/text-tab-v2359-restored-closure/stdout.log",
+  "Stderr": "/tmp/text-tab-v2359-restored-closure/stderr.log",
+  "Error": null
+}

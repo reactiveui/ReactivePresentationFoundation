@@ -1,0 +1,2 @@
+Unhandled exception. System.IO.InvalidDataException: Actor manifest differs from root-sealed new-cohort pins.
+   at Program.<Main>$(String[] args) in /tmp/text-tab-caller-v2345/CallerHost/Program.cs:line 15

@@ -1,0 +1,22 @@
+{
+ "kind":"Root executed-gate path inventory, not independent approval",
+ "baseline":"7edcc1ea2482e1b160de21c67ac4d42bc6107eb6",
+ "productFile":"src/RPF.PresentationCore/TextTabProperties.cs",
+ "productSha256":"ae58d31828ebca02d3a74beff947542d79516edef03107c930f2f6d782bb6298",
+ "actor":"/tmp/recovery-v2357-actor","snapshot":"/tmp/recovery-v2357-sources","results":"/tmp/recovery-v2357-results",
+ "sourceRecords":1151,"uniqueSources":1146,"pairs":6,"rootDlls":10,"satellites":26,"manifestEntries":8,
+ "prefix":"/tmp/text-tab-v2359","fixture":"/tmp/text-tab-fixture-v2344","runtimeRelative":"FocusedTests/bin/Release/net10.0",
+ "cases":{"plain":9,"covered":8,"restored-closure":1},
+ "coverage":{"lines":9,"branches":0,"linePercent":100,"branchPercent":null,"minimum":98},
+ "restoredBinaries":159,"backup":"/tmp/text-tab-v2359-binaries/binaries.tar",
+ "metadata":"/tmp/text-tab-v2359-metadata","oracle":"/tmp/text-tab-v2336-metadata/TextTabProperties.json",
+ "leafMutations":221,"cardinalityMutations":116,
+ "existingEnum":{"oracle":"/tmp/text-tab-v2336-metadata/TextTabAlignment.json","leafMutations":43,"cardinalityMutations":31},
+ "caller":"/tmp/text-tab-caller-v2345","callerDll":"TextTabPropertiesOfficialCallerV2345.dll",
+ "callerSha256":"04e428419e2d2f6a02fbef9e0b7a0d7082e47b4667e75edb664f3e54cfee9508","callerChecks":40,"closureNegatives":15,
+ "builds":{"product":"/tmp/text-tab-v2357-pf-strict.log","facade":"/tmp/text-tab-v2357-facade-strict.log","fixture":"/tmp/text-tab-v2359-focused-build.log","genuine":"/tmp/text-tab-v2353-genuine-build.log","host":"/tmp/text-tab-v2359-host-build.log"},
+ "buildSeconds":{"product":87.08,"facade":5.30,"fixture":3.18,"genuine":2.71,"host":2.59},
+ "diagnostics":[],
+ "public":"validation/TextTabPropertiesParityV2357","dossier":"docs/validation/text-tab-properties-2026-10-18",
+ "docsDraft":"/tmp/text-tab-docs-v2343/proposed","research":"/tmp/text-tab-section-v2336"
+}

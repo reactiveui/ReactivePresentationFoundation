@@ -1,0 +1,127 @@
+{
+  "passed": true,
+  "result": 40,
+  "expectedChecks": 40,
+  "guardOnly": false,
+  "dispatchExecuted": true,
+  "caller": "/tmp/text-tab-caller-v2345/frozen/TextTabPropertiesOfficialCallerV2345.dll",
+  "callerSha256": "04e428419e2d2f6a02fbef9e0b7a0d7082e47b4667e75edb664f3e54cfee9508",
+  "callerMvid": "c8a46563-e324-4ec8-b261-dd5c14e80923",
+  "candidate": "/tmp/recovery-v2357-actor",
+  "manifestSha256": "8c17ba3debc3d74fc34b8e3ac078697f34560cc4a39d5dc413c4b2554a1b078b",
+  "baseline": [
+    {
+      "Name": "PresentationFramework",
+      "Path": "/tmp/recovery-v2357-actor/PresentationFramework.dll",
+      "Sha256": "5c93249f02420c7a6dc6a69290d8386bdb2ee446adfefa16a3b9cfbc32c04965",
+      "Identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "31f2d6e6-3a05-4560-918f-9327efb1ba7c"
+    },
+    {
+      "Name": "PresentationCore",
+      "Path": "/tmp/recovery-v2357-actor/PresentationCore.dll",
+      "Sha256": "bda39a92484591c595b90d3ce26e25ef1a7c07162c1444a59de22dd88f4948c9",
+      "Identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "bd32d1a7-b0b4-4e69-bc72-ce2e568a3edb"
+    },
+    {
+      "Name": "WindowsBase",
+      "Path": "/tmp/recovery-v2357-actor/WindowsBase.dll",
+      "Sha256": "6fc1fc86f46a7e51ba8a06ed9871399b6330b898e3d640910c0db624a38937e9",
+      "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "b3a9d54d-f72e-4689-8cbf-cddccd83fba4"
+    },
+    {
+      "Name": "RPF.WindowsBase",
+      "Path": "/tmp/recovery-v2357-actor/RPF.WindowsBase.dll",
+      "Sha256": "ffebde66b8e9067dadd6ca3140226e17fb41b71834c8f398594af56450440907",
+      "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "94c119f7-5c5f-4883-8243-eb85c2c72783"
+    },
+    {
+      "Name": "RPF.Core",
+      "Path": "/tmp/recovery-v2357-actor/RPF.Core.dll",
+      "Sha256": "fc6b62da1c97f019891d318647ea766a6f58e0b703fa0c88b5a3f1d62ac83cac",
+      "Identity": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "229c03f2-b55f-43f9-8a01-3c1c7cfae976"
+    },
+    {
+      "Name": "System.Xaml",
+      "Path": "/tmp/recovery-v2357-actor/System.Xaml.dll",
+      "Sha256": "e7b0a72451aff4a956fbed2b450d2b77fb27fd17813e2a83f721dfc88e828e59",
+      "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "45ad20f1-1a91-4e1d-abae-d934a7b291a6"
+    },
+    {
+      "Name": "ReactiveUI.Primitives",
+      "Path": "/tmp/recovery-v2357-actor/ReactiveUI.Primitives.dll",
+      "Sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "Identity": "ReactiveUI.Primitives, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Mvid": "bc33d8e1-a348-4455-b32a-74eec9833b82"
+    },
+    {
+      "Name": "AngleSharp",
+      "Path": "/tmp/recovery-v2357-actor/AngleSharp.dll",
+      "Sha256": "3b957dcbc83e406e32268f8d4ab1fe069691b11ca32823168e751a192812cfc6",
+      "Identity": "AngleSharp, Version=1.8.5.0, Culture=neutral, PublicKeyToken=e83494dcdc6d31ea",
+      "Mvid": "ae3f7768-d2f0-430a-946d-01097f5c58ba"
+    }
+  ],
+  "actors": [
+    {
+      "identity": "AngleSharp, Version=1.8.5.0, Culture=neutral, PublicKeyToken=e83494dcdc6d31ea",
+      "path": "/tmp/recovery-v2357-actor/AngleSharp.dll",
+      "sha256": "3b957dcbc83e406e32268f8d4ab1fe069691b11ca32823168e751a192812cfc6",
+      "mvid": "ae3f7768-d2f0-430a-946d-01097f5c58ba"
+    },
+    {
+      "identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/recovery-v2357-actor/PresentationCore.dll",
+      "sha256": "bda39a92484591c595b90d3ce26e25ef1a7c07162c1444a59de22dd88f4948c9",
+      "mvid": "bd32d1a7-b0b4-4e69-bc72-ce2e568a3edb"
+    },
+    {
+      "identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/recovery-v2357-actor/PresentationFramework.dll",
+      "sha256": "5c93249f02420c7a6dc6a69290d8386bdb2ee446adfefa16a3b9cfbc32c04965",
+      "mvid": "31f2d6e6-3a05-4560-918f-9327efb1ba7c"
+    },
+    {
+      "identity": "ReactiveUI.Primitives, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/recovery-v2357-actor/ReactiveUI.Primitives.dll",
+      "sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "mvid": "bc33d8e1-a348-4455-b32a-74eec9833b82"
+    },
+    {
+      "identity": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/recovery-v2357-actor/RPF.Core.dll",
+      "sha256": "fc6b62da1c97f019891d318647ea766a6f58e0b703fa0c88b5a3f1d62ac83cac",
+      "mvid": "229c03f2-b55f-43f9-8a01-3c1c7cfae976"
+    },
+    {
+      "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/recovery-v2357-actor/RPF.WindowsBase.dll",
+      "sha256": "ffebde66b8e9067dadd6ca3140226e17fb41b71834c8f398594af56450440907",
+      "mvid": "94c119f7-5c5f-4883-8243-eb85c2c72783"
+    },
+    {
+      "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "path": "/tmp/recovery-v2357-actor/System.Xaml.dll",
+      "sha256": "e7b0a72451aff4a956fbed2b450d2b77fb27fd17813e2a83f721dfc88e828e59",
+      "mvid": "45ad20f1-1a91-4e1d-abae-d934a7b291a6"
+    },
+    {
+      "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/recovery-v2357-actor/WindowsBase.dll",
+      "sha256": "6fc1fc86f46a7e51ba8a06ed9871399b6330b898e3d640910c0db624a38937e9",
+      "mvid": "b3a9d54d-f72e-4689-8cbf-cddccd83fba4"
+    },
+    {
+      "identity": "TextTabPropertiesOfficialCallerV2345, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/text-tab-caller-v2345/frozen/TextTabPropertiesOfficialCallerV2345.dll",
+      "sha256": "04e428419e2d2f6a02fbef9e0b7a0d7082e47b4667e75edb664f3e54cfee9508",
+      "mvid": "c8a46563-e324-4ec8-b261-dd5c14e80923"
+    }
+  ],
+  "scope": "Frozen genuine SDK public consumer against actual candidate closure. Exactly 40 fixed public constructor, getter, enum, signed integer, double-bit preservation, reference identity and bounded public shape checks for TextTabProperties; no Microsoft runtime execution, ICC or full parity claim."
+}
