@@ -1,0 +1,14 @@
+role	path	lines	bytes	sha256	disposition
+byte-policy	.gitattributes	256	15475	5d5eb1d1299cf735dca7c4e47d98fbcaf56ee91d5b6ce2a612c8742933549eca	ACCEPT exact-byte preservation for fixture and retained dossier
+navigation	README.md	301	54282	34534fec3fc6e62e94c7b14195acca56486eba7c36acd7bcf2a009d82590bab8	ACCEPT final bounded admission link
+navigation	docs/consumer/README.md	178	39890	8f32f3fa623db50b72f4013885fbe107b012b637985fb85e79d55029eb479684	ACCEPT final bounded admission link
+consumer-guide	docs/give-feedback-event.md	85	5499	7353703dd6598a62f87fbce1dd5622fef751b8a6c58431b25f075174c4c4cb62	ACCEPT final managed/platform boundary
+validation-dossier	docs/validation/give-feedback-event-2026-10-18/README.md	44	4317	9276101cb4df8874e5b27224761a63d517d437c43272dbea35ef7a9be6243694	ACCEPT final result summary and sealed-manifest citation
+authority-pins	docs/validation/give-feedback-event-2026-10-18/PINS.md	45	3541	63a5adca45ed41c6141d5ad9aea00a3903dabdfe0974533524acf8c04ae0a5f7	ACCEPT corrected source fixture and actor pins
+root-results	docs/validation/give-feedback-event-2026-10-18/ROOT-RESULTS.md	72	6802	0f92f1fea1cc6cc6c6ed8eecec3f7cb958648b9d8fdbb3cf5a16a568fcb8fd41	ACCEPT executed result ledger and sealed-manifest citation
+evidence-seal	docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/MANIFEST.sha256	85	14077	7d1eac068108e3a11a204477fed47d90c608480428bfe60afb1e060dc2b1210a	ACCEPT 85 payload rows plus manifest exactly equal 86 cached evidence paths
+product-correction	src/RPF.PresentationCore/GiveFeedbackEventArgs.cs	73	3743	d77f7b17e86b5b75eab69636893a3a6f46f77c3cc7a776f3563ad6f00d7d6592	ACCEPT two new constructor-scoped analyzer suppressions only
+product-unchanged	src/RPF.PresentationCore/GiveFeedbackEventHandler.cs	18	1073	84103768f1bd979c793aa0e153628191c95a412511d1b5626be6fd603f0349a1	ACCEPT byte-identical v3772 handler
+test-correction	tests/RPF.Presentation.Tests/GiveFeedbackEventArgsTests.cs	298	20073	f0eb4c00330d1e91b9ff96947f7160e94090eaf9b887bc970d09cbc6038beb07	ACCEPT thirteen new test-class analyzer suppressions only
+focused-fixture	validation/GiveFeedbackEventArgsParityV3826/GiveFeedbackEventArgsParityV3826.csproj	19	771	a0826159e1922ca16482e8d6e08bdac0e70f5a5a5ce51fab5237da2c5f5806bb	ACCEPT repository-owned net10.0 fixture
+coverage-selector	validation/GiveFeedbackEventArgsParityV3826/changed-lines.json	8	121	24286cbeb08ca91105b399fa4973a50988db8220a4e3381353ab54943ef3c7d9	ACCEPT tracked supported path/ranges schema

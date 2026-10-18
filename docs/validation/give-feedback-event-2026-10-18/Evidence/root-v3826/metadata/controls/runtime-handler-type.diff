@@ -1,0 +1,11 @@
+--- /workspace/scratch/give-feedback-root-v3826/metadata-controls/runtime-handler-type.txt	2026-10-18 22:38:01.759932668 +0000
++++ /workspace/scratch/give-feedback-root-v3826/candidate-metadata.txt	2026-10-18 22:37:55.044002750 +0000
+@@ -6,7 +6,7 @@
+   METHOD Family, Virtual, HideBySig System.Void InvokeEventHandler(System.Delegate genericHandler [None], System.Object genericTarget [None])
+   PROPERTY System.Windows.DragDropEffects Effects
+   PROPERTY System.Boolean UseDefaultCursors
+-TYPE System.Windows.GiveFeedbackEventHandler_MUTATED: Public, Sealed; base=System.MulticastDelegate
++TYPE System.Windows.GiveFeedbackEventHandler: Public, Sealed; base=System.MulticastDelegate
+   INTERFACES System.ICloneable, System.Runtime.Serialization.ISerializable
+   METHOD Public, Virtual, HideBySig, VtableLayoutMask System.Void Invoke(System.Object sender [None], System.Windows.GiveFeedbackEventArgs e [None])
+   METHOD Public, Virtual, HideBySig, VtableLayoutMask System.IAsyncResult BeginInvoke(System.Object sender [None], System.Windows.GiveFeedbackEventArgs e [None], System.AsyncCallback callback [None], System.Object object [None])

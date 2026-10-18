@@ -1,0 +1,11 @@
+--- /workspace/scratch/give-feedback-root-v3826/metadata-controls/reference-effects-property.txt	2026-10-18 22:38:01.704551713 +0000
++++ /workspace/scratch/give-feedback-root-v3826/candidate-metadata.txt	2026-10-18 22:37:55.044002750 +0000
+@@ -4,7 +4,7 @@
+   METHOD Public, HideBySig, SpecialName System.Boolean get_UseDefaultCursors()
+   METHOD Public, HideBySig, SpecialName System.Void set_UseDefaultCursors(System.Boolean value [None])
+   METHOD Family, Virtual, HideBySig System.Void InvokeEventHandler(System.Delegate genericHandler [None], System.Object genericTarget [None])
+-  PROPERTY System.Windows.DragDropEffects_MUTATED Effects
++  PROPERTY System.Windows.DragDropEffects Effects
+   PROPERTY System.Boolean UseDefaultCursors
+ TYPE System.Windows.GiveFeedbackEventHandler: Public, Sealed; base=System.MulticastDelegate
+   INTERFACES System.ICloneable, System.Runtime.Serialization.ISerializable

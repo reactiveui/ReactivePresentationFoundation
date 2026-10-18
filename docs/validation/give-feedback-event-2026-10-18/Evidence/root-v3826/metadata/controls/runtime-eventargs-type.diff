@@ -1,0 +1,8 @@
+--- /workspace/scratch/give-feedback-root-v3826/metadata-controls/runtime-eventargs-type.txt	2026-10-18 22:38:01.732083285 +0000
++++ /workspace/scratch/give-feedback-root-v3826/candidate-metadata.txt	2026-10-18 22:37:55.044002750 +0000
+@@ -1,4 +1,4 @@
+-TYPE System.Windows.GiveFeedbackEventArgs_MUTATED: Public, Sealed, BeforeFieldInit; base=System.Windows.RoutedEventArgs
++TYPE System.Windows.GiveFeedbackEventArgs: Public, Sealed, BeforeFieldInit; base=System.Windows.RoutedEventArgs
+   INTERFACES 
+   METHOD Public, HideBySig, SpecialName System.Windows.DragDropEffects get_Effects()
+   METHOD Public, HideBySig, SpecialName System.Boolean get_UseDefaultCursors()

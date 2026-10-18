@@ -1,0 +1,14 @@
+TYPE System.Windows.GiveFeedbackEventArgs: Public, Sealed, BeforeFieldInit; base=System.Windows.RoutedEventArgs
+  INTERFACES 
+  METHOD Public, HideBySig, SpecialName System.Windows.DragDropEffects get_Effects()
+  METHOD Public, HideBySig, SpecialName System.Boolean get_UseDefaultCursors()
+  METHOD Public, HideBySig, SpecialName System.Void set_UseDefaultCursors(System.Boolean value [None])
+  METHOD Family, Virtual, HideBySig System.Void InvokeEventHandler(System.Delegate genericHandler [None], System.Object genericTarget [None])
+  PROPERTY System.Windows.DragDropEffects Effects
+  PROPERTY System.Boolean UseDefaultCursors
+TYPE System.Windows.GiveFeedbackEventHandler_MUTATED: Public, Sealed; base=System.MulticastDelegate
+  INTERFACES System.ICloneable, System.Runtime.Serialization.ISerializable
+  METHOD Public, Virtual, HideBySig, VtableLayoutMask System.Void Invoke(System.Object sender [None], System.Windows.GiveFeedbackEventArgs e [None])
+  METHOD Public, Virtual, HideBySig, VtableLayoutMask System.IAsyncResult BeginInvoke(System.Object sender [None], System.Windows.GiveFeedbackEventArgs e [None], System.AsyncCallback callback [None], System.Object object [None])
+  METHOD Public, Virtual, HideBySig, VtableLayoutMask System.Void EndInvoke(System.IAsyncResult result [None])
+  METHOD Public, HideBySig, SpecialName, RTSpecialName  .ctor(System.Object object [None], System.IntPtr method [None])

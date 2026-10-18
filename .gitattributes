@@ -250,3 +250,7 @@ docs/validation/xps-resource-stream-2026-10-18/** -text -whitespace
 # Preserve exact KeyTip carrier authority and measured evidence bytes.
 validation/RibbonKeyTipAccessedCarrierParityV3755/Guidance/** -text -whitespace
 docs/validation/ribbon-key-tip-accessed-event-args-2026-10-18/** -text -whitespace
+
+# Preserve exact GiveFeedback carrier validation inputs and measured evidence bytes.
+validation/GiveFeedbackEventArgsParityV3826/** -text -whitespace
+docs/validation/give-feedback-event-2026-10-18/** -text -whitespace

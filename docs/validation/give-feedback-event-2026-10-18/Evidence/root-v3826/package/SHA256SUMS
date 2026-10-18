@@ -1,0 +1,12 @@
+17a06b924ba759578fbf75b162cf576f92a358d9ae5e74fe78a5aba3f963e428  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/entries.txt
+19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/type-check.receipt.txt
+21b02bed4a445e0cab043fd3f6de08a073c194bd6ec1edba2d45aecea686db04  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/InspectTypes.cs
+250041cd0713d43af6eab578ed2c683633bc63c711cb75dbeb93ed4239047827  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/README.md
+7fd20a56b717939c13182bc3a1389c5a39de6feea1b33de7f54539f9f1ee10cb  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/RPF.PresentationCore.0.1.0-preview.0.817.nupkg
+87f5a8aba2d1feaa805739cde3938b2d1a3edc810d65a7d8582af01b1aa7ea40  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/restore.stdout.log
+98e1f696d4478fdf577e01df6acd6769ee9065d04d65a14965fee03d59fcfd94  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/type-check.stdout.log
+cb62464f820b8183fcb4de1bf88d262221950510e2895bf2b3c8fb2583121048  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/RPF.PresentationCore.nuspec
+cf0e13d15b68ed1fda54d0cba4aedc2f0a4ae99d9103b94ae129a15f9ab23f48  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/pack.stdout.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/pack.stderr.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/restore.stderr.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/validation/give-feedback-event-2026-10-18/Evidence/root-v3826/package/type-check.stderr.log
