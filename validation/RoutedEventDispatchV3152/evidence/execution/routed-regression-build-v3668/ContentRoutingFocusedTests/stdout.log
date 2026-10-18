@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/ContentRoutingFocusedTests.csproj (in 332 ms).
+  7 of 8 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/ContentElementRouting/FocusedTests/ContentRoutingFocusedTests.csproj]
+  ContentRoutingFocusedTests -> /tmp/default-parse-build-v3482/bin/ContentRoutingFocusedTests/release/ContentRoutingFocusedTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.39
