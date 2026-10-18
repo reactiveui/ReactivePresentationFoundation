@@ -1,0 +1,99 @@
+{
+  "source": "/tmp/uia27-full-metadata-v3415/reference/UIAutomationProvider.dll",
+  "sha256": "cc0b214735435898e5da44dc994f32ce87b081cefc309542dbb20a717011be9c",
+  "mvid": "fefbf22b-a3e5-4dfe-a976-474e8fced332",
+  "contract": {
+    "name": "System.Windows.Automation.Provider.ITableItemProvider",
+    "assembly": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+    "baseType": null,
+    "attributes": [],
+    "generics": [],
+    "interfaces": [
+      "System.Windows.Automation.Provider.IGridItemProvider"
+    ],
+    "constructors": [],
+    "methods": [
+      {
+        "Name": "GetColumnHeaderItems",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Automation.Provider.IRawElementProviderSimple[], UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "GetRowHeaderItems",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Automation.Provider.IRawElementProviderSimple[], UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [],
+    "events": [],
+    "nestedTypes": []
+  }
+}

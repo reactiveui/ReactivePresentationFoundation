@@ -1,4 +1,4 @@
-Reactive Presentation Foundation UI Automation enumeration contracts adapt source
+Reactive Presentation Foundation UI Automation enumeration and interface contracts adapt source
 from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d, corresponding
 to the pinned genuine WPF 10.0.13 evidence used for contract verification.
 
@@ -8,11 +8,15 @@ https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d/src/
 The .NET Foundation licenses the adapted source under the MIT license.
 The accompanying DOTNET-WPF-LICENSE.txt reproduces that license.
 
-Adaptations select only the public enumeration declarations and documentation;
+Adaptations select public enumeration and interface declarations and documentation;
 the upstream identifier classes, runtime implementation, and native backend
 are not included. Original per-file .NET Foundation license headers are retained.
 
 The additional text styles adapt Text/TextEnums.cs; ProviderOptions adapts
 Provider/IRawElementProviderSimple.cs under the same upstream source location
-and pinned commit. Only ProviderOptions is selected from that provider file;
-no provider interface or implementation is included.
+and pinned commit. That provider file also supplies IRawElementProviderSimple;
+Provider/ITextRangeProvider.cs supplies ITextRangeProvider. These two interfaces
+are physically defined in UIAutomationTypes despite their Provider namespace.
+The package contains 25 enumerations and these two abstract interface contracts.
+It supplies no default interface bodies, provider implementation, native COM
+activation, event delivery, accessibility tree, or operating-system integration.

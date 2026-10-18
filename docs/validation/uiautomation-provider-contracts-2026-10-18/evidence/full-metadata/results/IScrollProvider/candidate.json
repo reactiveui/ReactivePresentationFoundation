@@ -1,0 +1,694 @@
+{
+  "source": "/tmp/uia27-full-metadata-v3415/candidate/UIAutomationProvider.dll",
+  "sha256": "39a725d5990edd5543f4b9913316fe2833039c65ac2a96e802597ae40c34183a",
+  "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+  "contract": {
+    "name": "System.Windows.Automation.Provider.IScrollProvider",
+    "assembly": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+    "baseType": null,
+    "attributes": [
+      {
+        "type": "System.Runtime.InteropServices.ComVisibleAttribute",
+        "constructor": "System.Void .ctor(System.Boolean)",
+        "arguments": [
+          {
+            "type": "System.Boolean",
+            "value": true
+          }
+        ],
+        "named": []
+      },
+      {
+        "type": "System.Runtime.InteropServices.GuidAttribute",
+        "constructor": "System.Void .ctor(System.String)",
+        "arguments": [
+          {
+            "type": "System.String",
+            "value": "b38b8077-1fc3-42a5-8cae-d40c2215055a"
+          }
+        ],
+        "named": []
+      },
+      {
+        "type": "System.Runtime.InteropServices.InterfaceTypeAttribute",
+        "constructor": "System.Void .ctor(System.Runtime.InteropServices.ComInterfaceType)",
+        "arguments": [
+          {
+            "type": "System.Runtime.InteropServices.ComInterfaceType",
+            "value": 1
+          }
+        ],
+        "named": []
+      }
+    ],
+    "generics": [],
+    "interfaces": [],
+    "constructors": [],
+    "methods": [
+      {
+        "Name": "get_HorizontallyScrollable",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "HasFieldMarshal",
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_VerticallyScrollable",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "HasFieldMarshal",
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_HorizontalScrollPercent",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_HorizontalViewSize",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_VerticalScrollPercent",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_VerticalViewSize",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "Scroll",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "horizontalAmount",
+            "Position": 0,
+            "type": "System.Windows.Automation.ScrollAmount, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "verticalAmount",
+            "Position": 1,
+            "type": "System.Windows.Automation.ScrollAmount, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "SetScrollPercent",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": true
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "horizontalPercent",
+            "Position": 0,
+            "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "verticalPercent",
+            "Position": 1,
+            "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [
+      {
+        "Name": "HorizontalScrollPercent",
+        "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_HorizontalScrollPercent",
+            "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": true,
+              "isNewSlot": true,
+              "isFinal": false,
+              "isAbstract": true
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "HorizontalViewSize",
+        "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_HorizontalViewSize",
+            "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": true,
+              "isNewSlot": true,
+              "isFinal": false,
+              "isAbstract": true
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "HorizontallyScrollable",
+        "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_HorizontallyScrollable",
+            "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": true,
+              "isNewSlot": true,
+              "isFinal": false,
+              "isAbstract": true
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "HasFieldMarshal",
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "VerticalScrollPercent",
+        "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_VerticalScrollPercent",
+            "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": true,
+              "isNewSlot": true,
+              "isFinal": false,
+              "isAbstract": true
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "VerticalViewSize",
+        "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_VerticalViewSize",
+            "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": true,
+              "isNewSlot": true,
+              "isFinal": false,
+              "isAbstract": true
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Double, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "VerticallyScrollable",
+        "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_VerticallyScrollable",
+            "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": true,
+              "isNewSlot": true,
+              "isFinal": false,
+              "isAbstract": true
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "HasFieldMarshal",
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "events": [],
+    "nestedTypes": []
+  }
+}

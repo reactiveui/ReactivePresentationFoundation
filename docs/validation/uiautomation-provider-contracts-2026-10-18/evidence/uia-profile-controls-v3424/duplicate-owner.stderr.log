@@ -1,0 +1,5 @@
+Unhandled exception. System.IO.InvalidDataException: Non-canonical, duplicate, or out-of-directory owner DLL: /tmp/uia27-full-metadata-v3415/candidate/UIAutomationClient.dll
+   at PinnedMetadataProfile.ResolveOwners(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/PinnedMetadataProfile.cs:line 86
+   at PinnedMetadataProfile.Resolve(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/PinnedMetadataProfile.cs:line 13
+   at FullMetadata.Run(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/FullMetadata.cs:line 13
+   at Program.Main(String[] args) in /workspace/scratch/abstract-contract-metadata-tool-v3340/Program.cs:line 6

@@ -1,0 +1,1 @@
+#nullabledisable[ComVisible(true)][Guid("1d5df27c-8947-4425-b8d9-79787bb460b8")][InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]publicinterfaceIRawElementProviderHwndOverride:IRawElementProviderSimpleIRawElementProviderSimpleGetOverrideProviderForHwnd(IntPtrhwnd);

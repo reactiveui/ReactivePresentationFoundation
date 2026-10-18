@@ -1,0 +1,1 @@
+#nullabledisable[ComVisible(true)][Guid("2acad808-b2d4-452d-a407-91ff1ad167b2")][InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]publicinterfaceISelectionItemProvidervoidSelect();voidAddToSelection();voidRemoveFromSelection();boolIsSelected[return:MarshalAs(UnmanagedType.Bool)]get;IRawElementProviderSimpleSelectionContainerget;

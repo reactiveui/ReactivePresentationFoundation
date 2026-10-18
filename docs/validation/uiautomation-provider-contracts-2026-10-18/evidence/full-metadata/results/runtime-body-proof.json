@@ -1,0 +1,3732 @@
+{
+  "accepted": true,
+  "manifestSha256": "78fe1fb29e78dd78ada35e90ba89c945b78f6a64272a1eef3c797e146accc5d5",
+  "targetsSha256": "3e0d382da709ab86646019c8a4c20fece1b7c89c6492e88d98eb32af0c2f7f27",
+  "results": [
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationTypes.dll",
+      "sha256": "c3d11d351ff9ec736e611fa9aac7074af459bce9f9ac6f139c7f82356f3bf214",
+      "mvid": "53c26667-20bd-41e0-a7dc-bfb725edf76b",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IRawElementProviderSimple",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationTypes",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "Accessibility",
+          "version": "4.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "Microsoft.Win32.Primitives",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554506,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326643,
+          "constructorToken": 167772183,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326644,
+          "constructorToken": 167772181,
+          "value": "01002464366464363864312d383666642d343333322d383636362d3961626564656132643234630000"
+        },
+        {
+          "token": 201326645,
+          "constructorToken": 167772182,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663689,
+          "name": "get_ProviderOptions",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "2000118124",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663690,
+          "name": "GetPatternProvider",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20011c08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218257,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "19",
+              "attributes": []
+            },
+            {
+              "token": 134218258,
+              "sequence": 1,
+              "name": "patternId",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663691,
+          "name": "GetPropertyValue",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20011c08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218259,
+              "sequence": 1,
+              "name": "propertyId",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663692,
+          "name": "get_HostRawElementProvider",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "2000128128",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationTypes.dll",
+      "sha256": "c3d11d351ff9ec736e611fa9aac7074af459bce9f9ac6f139c7f82356f3bf214",
+      "mvid": "53c26667-20bd-41e0-a7dc-bfb725edf76b",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ITextRangeProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationTypes",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "Accessibility",
+          "version": "4.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "Microsoft.Win32.Primitives",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554507,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326646,
+          "constructorToken": 167772183,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326647,
+          "constructorToken": 167772181,
+          "value": "01002435333437616437622d633335352d343666382d616666352d3930393033333538326636330000"
+        },
+        {
+          "token": 201326648,
+          "constructorToken": 167772182,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663693,
+          "name": "Clone",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200012812c",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663694,
+          "name": "Compare",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20010212812c",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218260,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            },
+            {
+              "token": 134218261,
+              "sequence": 1,
+              "name": "range",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663695,
+          "name": "CompareEndpoints",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20030811814812812c118148",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218262,
+              "sequence": 1,
+              "name": "endpoint",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218263,
+              "sequence": 2,
+              "name": "targetRange",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218264,
+              "sequence": 3,
+              "name": "targetEndpoint",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663696,
+          "name": "ExpandToEnclosingUnit",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20010111814c",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218265,
+              "sequence": 1,
+              "name": "unit",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663697,
+          "name": "FindAttribute",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200312812c081c02",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218266,
+              "sequence": 1,
+              "name": "attribute",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218267,
+              "sequence": 2,
+              "name": "value",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218268,
+              "sequence": 3,
+              "name": "backward",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663698,
+          "name": "FindText",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200312812c0e0202",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218269,
+              "sequence": 1,
+              "name": "text",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218270,
+              "sequence": 2,
+              "name": "backward",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            },
+            {
+              "token": 134218271,
+              "sequence": 3,
+              "name": "ignoreCase",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663699,
+          "name": "GetAttributeValue",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20011c08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218272,
+              "sequence": 1,
+              "name": "attribute",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663700,
+          "name": "GetBoundingRectangles",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d0d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663701,
+          "name": "GetEnclosingElement",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2000128128",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663702,
+          "name": "GetText",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20010e08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218273,
+              "sequence": 1,
+              "name": "maxLength",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663703,
+          "name": "Move",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20020811814c08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218274,
+              "sequence": 1,
+              "name": "unit",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218275,
+              "sequence": 2,
+              "name": "count",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663704,
+          "name": "MoveEndpointByUnit",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20030811814811814c08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218276,
+              "sequence": 1,
+              "name": "endpoint",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218277,
+              "sequence": 2,
+              "name": "unit",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218278,
+              "sequence": 3,
+              "name": "count",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663705,
+          "name": "MoveEndpointByRange",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20030111814812812c118148",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218279,
+              "sequence": 1,
+              "name": "endpoint",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218280,
+              "sequence": 2,
+              "name": "targetRange",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134218281,
+              "sequence": 3,
+              "name": "targetEndpoint",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663706,
+          "name": "Select",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663707,
+          "name": "AddToSelection",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663708,
+          "name": "RemoveFromSelection",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663709,
+          "name": "ScrollIntoView",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20010102",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134218282,
+              "sequence": 1,
+              "name": "alignToTop",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663710,
+          "name": "GetChildren",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d128128",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IDockProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554436,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326615,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326616,
+          "constructorToken": 167772179,
+          "value": "01002431353962633732632d346164332d343835652d393633372d6437303532656466303134360000"
+        },
+        {
+          "token": 201326617,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663305,
+          "name": "SetDockPosition",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200101118085",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217744,
+              "sequence": 1,
+              "name": "dockPosition",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663306,
+          "name": "get_DockPosition",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "2000118085",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IExpandCollapseProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554437,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326618,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326619,
+          "constructorToken": 167772179,
+          "value": "01002464383437643361352d636162302d346139382d386333322d6563623435633539616432340000"
+        },
+        {
+          "token": 201326620,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663307,
+          "name": "Expand",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663308,
+          "name": "Collapse",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663309,
+          "name": "get_ExpandCollapseState",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "2000118089",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IGridItemProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554438,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326621,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326622,
+          "constructorToken": 167772179,
+          "value": "01002464303235343166312d666238312d346436342d616533322d6635323066386136646264310000"
+        },
+        {
+          "token": 201326623,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663310,
+          "name": "get_Row",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200008",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663311,
+          "name": "get_Column",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200008",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663312,
+          "name": "get_RowSpan",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200008",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663313,
+          "name": "get_ColumnSpan",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200008",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663314,
+          "name": "get_ContainingGrid",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20001255",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IGridProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554439,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326624,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326625,
+          "constructorToken": 167772179,
+          "value": "01002462313764363138372d303930372d343634622d613136382d3065663137613135373262310000"
+        },
+        {
+          "token": 201326626,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663315,
+          "name": "GetItem",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200212550808",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217745,
+              "sequence": 1,
+              "name": "row",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217746,
+              "sequence": 2,
+              "name": "column",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663316,
+          "name": "get_RowCount",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200008",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663317,
+          "name": "get_ColumnCount",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200008",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IInvokeProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554440,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326627,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326628,
+          "constructorToken": 167772179,
+          "value": "01002435346663623234622d653138652d343761322d623464332d6563636265373735393961320000"
+        },
+        {
+          "token": 201326629,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663318,
+          "name": "Invoke",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IItemContainerProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554441,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326630,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326631,
+          "constructorToken": 167772179,
+          "value": "01002465373437373730622d333963652d343338322d616233302d6438666233663333366632340000"
+        },
+        {
+          "token": 201326632,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663319,
+          "name": "FindItemByProperty",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200312551255081c",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217747,
+              "sequence": 1,
+              "name": "startAfter",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217748,
+              "sequence": 2,
+              "name": "propertyId",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217749,
+              "sequence": 3,
+              "name": "value",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IMultipleViewProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554442,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326633,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326634,
+          "constructorToken": 167772179,
+          "value": "01002436323738636162312d623535362d346131612d623465302d3431386163633532333230310000"
+        },
+        {
+          "token": 201326635,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663320,
+          "name": "GetViewName",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20010e08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217750,
+              "sequence": 1,
+              "name": "viewId",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663321,
+          "name": "SetCurrentView",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20010108",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217751,
+              "sequence": 1,
+              "name": "viewId",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663322,
+          "name": "get_CurrentView",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200008",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663323,
+          "name": "GetSupportedViews",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d08",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IRangeValueProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554443,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326636,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326637,
+          "constructorToken": 167772179,
+          "value": "01002433366463376165662d333365362d343639312d616665312d3262653732373462336433330000"
+        },
+        {
+          "token": 201326638,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663324,
+          "name": "SetValue",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2001010d",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217752,
+              "sequence": 1,
+              "name": "value",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663325,
+          "name": "get_Value",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663326,
+          "name": "get_IsReadOnly",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217753,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663327,
+          "name": "get_Maximum",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663328,
+          "name": "get_Minimum",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663329,
+          "name": "get_LargeChange",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663330,
+          "name": "get_SmallChange",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IRawElementProviderAdviseEvents",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554444,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326639,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326640,
+          "constructorToken": 167772179,
+          "value": "01002461343037623237622d306636642d343432372d393239322d3437336337626639333235380000"
+        },
+        {
+          "token": 201326641,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663331,
+          "name": "AdviseEventAdded",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200201081d08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217754,
+              "sequence": 1,
+              "name": "eventId",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217755,
+              "sequence": 2,
+              "name": "properties",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663332,
+          "name": "AdviseEventRemoved",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200201081d08",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217756,
+              "sequence": 1,
+              "name": "eventId",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217757,
+              "sequence": 2,
+              "name": "properties",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IRawElementProviderFragment",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554446,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326644,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326645,
+          "constructorToken": 167772179,
+          "value": "01002466373036336461382d383335392d343339632d393239372d6262633532393961376438370000"
+        },
+        {
+          "token": 201326646,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663333,
+          "name": "Navigate",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200112381134",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217758,
+              "sequence": 1,
+              "name": "direction",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663334,
+          "name": "GetRuntimeId",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d08",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663335,
+          "name": "get_BoundingRectangle",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "2000118091",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663336,
+          "name": "GetEmbeddedFragmentRoots",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1255",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663337,
+          "name": "SetFocus",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663338,
+          "name": "get_FragmentRoot",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "2000123c",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IRawElementProviderFragmentRoot",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554447,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326647,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326648,
+          "constructorToken": 167772179,
+          "value": "01002436323063653261352d616238662d343061392d383663622d6465336337353539396235380000"
+        },
+        {
+          "token": 201326649,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663339,
+          "name": "ElementProviderFromPoint",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200212380d0d",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217759,
+              "sequence": 1,
+              "name": "x",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217760,
+              "sequence": 2,
+              "name": "y",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663340,
+          "name": "GetFocus",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001238",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IRawElementProviderHwndOverride",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554448,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326650,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326651,
+          "constructorToken": 167772179,
+          "value": "01002431643564663237632d383934372d343432352d623864392d3739373837626234363062380000"
+        },
+        {
+          "token": 201326652,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663341,
+          "name": "GetOverrideProviderForHwnd",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2001125518",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217761,
+              "sequence": 1,
+              "name": "hwnd",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IScrollItemProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554449,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326653,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326654,
+          "constructorToken": 167772179,
+          "value": "01002432333630633731342d346266312d346232362d626136352d3962323133313631323765620000"
+        },
+        {
+          "token": 201326655,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663342,
+          "name": "ScrollIntoView",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IScrollProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554450,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326656,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326657,
+          "constructorToken": 167772179,
+          "value": "01002462333862383037372d316663332d343261352d386361652d6434306332323135303535610000"
+        },
+        {
+          "token": 201326658,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663343,
+          "name": "Scroll",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200201118095118095",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217762,
+              "sequence": 1,
+              "name": "horizontalAmount",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217763,
+              "sequence": 2,
+              "name": "verticalAmount",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663344,
+          "name": "SetScrollPercent",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2002010d0d",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217764,
+              "sequence": 1,
+              "name": "horizontalPercent",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217765,
+              "sequence": 2,
+              "name": "verticalPercent",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663345,
+          "name": "get_HorizontalScrollPercent",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663346,
+          "name": "get_VerticalScrollPercent",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663347,
+          "name": "get_HorizontalViewSize",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663348,
+          "name": "get_VerticalViewSize",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000d",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663349,
+          "name": "get_HorizontallyScrollable",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217766,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663350,
+          "name": "get_VerticallyScrollable",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217767,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ISelectionItemProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554451,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326659,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326660,
+          "constructorToken": 167772179,
+          "value": "01002432616361643830382d623264342d343532642d613430372d3931666631616431363762320000"
+        },
+        {
+          "token": 201326661,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663351,
+          "name": "Select",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663352,
+          "name": "AddToSelection",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663353,
+          "name": "RemoveFromSelection",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663354,
+          "name": "get_IsSelected",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217768,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663355,
+          "name": "get_SelectionContainer",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20001255",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ISelectionProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554452,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326662,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326663,
+          "constructorToken": 167772179,
+          "value": "01002466623862303361662d336264662d343864342d626433362d3161363537393362653136380000"
+        },
+        {
+          "token": 201326664,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663356,
+          "name": "GetSelection",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1255",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663357,
+          "name": "get_CanSelectMultiple",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217769,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663358,
+          "name": "get_IsSelectionRequired",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217770,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ISynchronizedInputProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554453,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326665,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326666,
+          "constructorToken": 167772179,
+          "value": "01002432396462316130362d303263652d346366372d396234322d3536356434666162323065650000"
+        },
+        {
+          "token": 201326667,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663359,
+          "name": "StartListening",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200101118099",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217771,
+              "sequence": 1,
+              "name": "inputType",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663360,
+          "name": "Cancel",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ITableItemProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554454,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326668,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326669,
+          "constructorToken": 167772179,
+          "value": "01002462393733346661362d373731662d346437382d396339302d3235313739393933343963640000"
+        },
+        {
+          "token": 201326670,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663361,
+          "name": "GetRowHeaderItems",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1255",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663362,
+          "name": "GetColumnHeaderItems",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1255",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ITableProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554455,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326671,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326672,
+          "constructorToken": 167772179,
+          "value": "01002439633836303339352d393762332d343930612d623532612d3835386363323261663136360000"
+        },
+        {
+          "token": 201326673,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663363,
+          "name": "GetRowHeaders",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1255",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663364,
+          "name": "GetColumnHeaders",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1255",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663365,
+          "name": "get_RowOrColumnMajor",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200011809d",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ITextProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554456,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326674,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326675,
+          "constructorToken": 167772179,
+          "value": "01002433353839633932632d363366332d343336372d393962622d6164613635336237376366320000"
+        },
+        {
+          "token": 201326676,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663366,
+          "name": "GetSelection",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1280a1",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663367,
+          "name": "GetVisibleRanges",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20001d1280a1",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663368,
+          "name": "RangeFromChild",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20011280a11255",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217772,
+              "sequence": 1,
+              "name": "childElement",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663369,
+          "name": "RangeFromPoint",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20011280a11180a5",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217773,
+              "sequence": 1,
+              "name": "screenLocation",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663370,
+          "name": "get_DocumentRange",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20001280a1",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663371,
+          "name": "get_SupportedTextSelection",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20001180a9",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IToggleProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554457,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326677,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326678,
+          "constructorToken": 167772179,
+          "value": "01002435366430306264302d633466342d343333632d613833362d3161353261353765303839320000"
+        },
+        {
+          "token": 201326679,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663372,
+          "name": "Toggle",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663373,
+          "name": "get_ToggleState",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20001180ad",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.ITransformProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554458,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326680,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326681,
+          "constructorToken": 167772179,
+          "value": "01002436383239646463342d346639312d346666612d623836662d6264336532393837636234630000"
+        },
+        {
+          "token": 201326682,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663374,
+          "name": "Move",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2002010d0d",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217774,
+              "sequence": 1,
+              "name": "x",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217775,
+              "sequence": 2,
+              "name": "y",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663375,
+          "name": "Resize",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2002010d0d",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217776,
+              "sequence": 1,
+              "name": "width",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217777,
+              "sequence": 2,
+              "name": "height",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663376,
+          "name": "Rotate",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2001010d",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217778,
+              "sequence": 1,
+              "name": "degrees",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663377,
+          "name": "get_CanMove",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217779,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663378,
+          "name": "get_CanResize",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217780,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663379,
+          "name": "get_CanRotate",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217781,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IValueProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554459,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326683,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326684,
+          "constructorToken": 167772179,
+          "value": "01002463373933353138302d366662332d343230312d623137342d3764663733616462663634610000"
+        },
+        {
+          "token": 201326685,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663380,
+          "name": "SetValue",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2001010e",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217782,
+              "sequence": 1,
+              "name": "value",
+              "flags": 8192,
+              "marshal": "15",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663381,
+          "name": "get_Value",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20000e",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663382,
+          "name": "get_IsReadOnly",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217783,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IVirtualizedItemProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554460,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326686,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326687,
+          "constructorToken": 167772179,
+          "value": "01002463623938623636352d326433352d346661632d616433352d6633633630643063306238620000"
+        },
+        {
+          "token": 201326688,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663383,
+          "name": "Realize",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/runtime/UIAutomationProvider.dll",
+      "sha256": "f99de1cc9a0f1a3968e3f2be115b0e1a393c01be3318f1413e14928ebb6b79ae",
+      "mvid": "0cc06d80-f622-4dab-b956-3df720144db7",
+      "kind": "interface",
+      "type": "System.Windows.Automation.Provider.IWindowProvider",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationProvider",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554461,
+      "typeFlags": 1048737,
+      "typeAttributes": [
+        {
+          "token": 201326689,
+          "constructorToken": 167772178,
+          "value": "0100010000"
+        },
+        {
+          "token": 201326690,
+          "constructorToken": 167772179,
+          "value": "01002439383764663737622d646230362d346437372d386638612d3836613963336262393062390000"
+        },
+        {
+          "token": 201326691,
+          "constructorToken": 167772180,
+          "value": "0100010000000000"
+        }
+      ],
+      "methods": [
+        {
+          "token": 100663384,
+          "name": "SetVisualState",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "2001011180b1",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217784,
+              "sequence": 1,
+              "name": "state",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663385,
+          "name": "Close",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663386,
+          "name": "WaitForInputIdle",
+          "rva": 0,
+          "flags": 1478,
+          "implementationFlags": 0,
+          "signature": "20010208",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217785,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            },
+            {
+              "token": 134217786,
+              "sequence": 1,
+              "name": "milliseconds",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663387,
+          "name": "get_Maximizable",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217787,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663388,
+          "name": "get_Minimizable",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217788,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663389,
+          "name": "get_IsModal",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217789,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663390,
+          "name": "get_VisualState",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20001180b1",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663391,
+          "name": "get_InteractionState",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "20001180b5",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663392,
+          "name": "get_IsTopmost",
+          "rva": 0,
+          "flags": 3526,
+          "implementationFlags": 0,
+          "signature": "200002",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217790,
+              "sequence": 0,
+              "name": "",
+              "flags": 8192,
+              "marshal": "02",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    }
+  ]
+}

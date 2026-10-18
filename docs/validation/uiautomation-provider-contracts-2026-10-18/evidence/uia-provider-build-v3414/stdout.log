@@ -1,0 +1,27 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj::TargetFramework=net8.0]
+  RPF.Core -> /tmp/uia-interface-build-v3399/bin/RPF.Core/release_net8.0/RPF.Core.dll
+  RPF.System.Xaml -> /tmp/uia-interface-build-v3399/bin/RPF.System.Xaml/release_net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /tmp/uia-interface-build-v3399/bin/RPF.WindowsBase/release_net8.0/WindowsBase.dll
+  RPF.UIAutomationTypes -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationTypes/release_net8.0/UIAutomationTypes.dll
+  RPF.UIAutomationProvider -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationProvider/release_net8.0/UIAutomationProvider.dll
+  RPF.Core -> /tmp/uia-interface-build-v3399/bin/RPF.Core/release_net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /tmp/uia-interface-build-v3399/bin/RPF.System.Xaml/release_net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /tmp/uia-interface-build-v3399/bin/RPF.WindowsBase/release_net9.0/WindowsBase.dll
+  RPF.UIAutomationTypes -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationTypes/release_net9.0/UIAutomationTypes.dll
+  RPF.UIAutomationProvider -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationProvider/release_net9.0/UIAutomationProvider.dll
+  RPF.Core -> /tmp/uia-interface-build-v3399/bin/RPF.Core/release_net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /tmp/uia-interface-build-v3399/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /tmp/uia-interface-build-v3399/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
+  RPF.UIAutomationTypes -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationTypes/release_net10.0/UIAutomationTypes.dll
+  RPF.UIAutomationProvider -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationProvider/release_net10.0/UIAutomationProvider.dll
+  RPF.Core -> /tmp/uia-interface-build-v3399/bin/RPF.Core/release_net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /tmp/uia-interface-build-v3399/bin/RPF.System.Xaml/release_net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /tmp/uia-interface-build-v3399/bin/RPF.WindowsBase/release_net11.0/WindowsBase.dll
+  RPF.UIAutomationTypes -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationTypes/release_net11.0/UIAutomationTypes.dll
+  RPF.UIAutomationProvider -> /tmp/uia-interface-build-v3399/bin/RPF.UIAutomationProvider/release_net11.0/UIAutomationProvider.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:20.08

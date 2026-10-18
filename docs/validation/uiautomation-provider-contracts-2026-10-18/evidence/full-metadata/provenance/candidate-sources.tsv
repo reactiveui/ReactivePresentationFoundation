@@ -1,0 +1,11 @@
+RPF.Core.dll	ad232a2b1796567b2c84b9aba3e4ccc9310f77b394d05e1e14f719295965e0a7	/tmp/uia-interface-build-v3399/bin/RPF.Core/release_net10.0/RPF.Core.dll
+System.Xaml.dll	9f75ba5b5456257f3511f2359796f77d4b3896b3f9694bf3d0af5d7e18864106	/tmp/uia-interface-build-v3399/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
+WindowsBase.dll	16b240562ed3382487f018d5b210a2c288a47739773d4e1e6be6765d937bee31	/tmp/uia-interface-build-v3399/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
+System.Windows.Input.Manipulations.dll	82cbc335af28dcc6f8b70e313bafc7fc81138bbb0c79f3d6ab805a6fbc0fe85f	/workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Wpf.Compatibility/release_net10.0/System.Windows.Input.Manipulations.dll
+PresentationCore.dll	930b016bcc2080f7c1bf31a984997494bc92b7177b77cfe949805f9ea46a94d2	/workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Wpf.Compatibility/release_net10.0/PresentationCore.dll
+PresentationFramework.dll	d591161ec85c33c7688c4822ca0f736b09c3a5ed59b0b09dbc8ea20fd2a33926	/workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Wpf.Compatibility/release_net10.0/PresentationFramework.dll
+UIAutomationTypes.dll	5d37f47e58d573c2a2a8f75fa0d2e4bde67007df25832f96ae1bfd55b2237185	/tmp/uia-interface-build-v3399/bin/RPF.UIAutomationTypes/release_net10.0/UIAutomationTypes.dll
+UIAutomationProvider.dll	39a725d5990edd5543f4b9913316fe2833039c65ac2a96e802597ae40c34183a	/tmp/uia-interface-build-v3399/bin/RPF.UIAutomationProvider/release_net10.0/UIAutomationProvider.dll
+UIAutomationClient.dll	d01fe8081de1dd7dd1fcc170f831abefb3eb0c3782189eaed623c234337cf7d0	/tmp/four-owner-runtime-v3370/UIAutomationClient.dll
+ReachFramework.dll	98e0df6deae8ae6d3d216ca508d6985d34adc780f7a5e21cbc4f09ca51524e5c	/tmp/four-owner-runtime-v3370/ReachFramework.dll
+System.Printing.dll	187a08835d779cfdb732d0d62272f4a860359738f3ea501c8c72b74890d1de7f	/tmp/four-owner-runtime-v3370/System.Printing.dll

@@ -1,0 +1,63 @@
+{
+  "Owners": [
+    {
+      "Name": "WindowsBase",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+      },
+      "Candidate": {
+        "Path": "/tmp/uia-interface-binding-v3418/candidates/WindowsBase.dll",
+        "Sha256": "16b240562ed3382487f018d5b210a2c288a47739773d4e1e6be6765d937bee31"
+      }
+    },
+    {
+      "Name": "UIAutomationTypes",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationTypes.dll",
+        "Sha256": "a57e6ec661984668630c3727c008802c454c79b72dec230ce6b9a6958c9d21a8"
+      },
+      "Candidate": {
+        "Path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationTypes.dll",
+        "Sha256": "5d37f47e58d573c2a2a8f75fa0d2e4bde67007df25832f96ae1bfd55b2237185"
+      }
+    },
+    {
+      "Name": "UIAutomationProvider",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationProvider.dll",
+        "Sha256": "cc0b214735435898e5da44dc994f32ce87b081cefc309542dbb20a717011be9c"
+      },
+      "Candidate": {
+        "Path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+        "Sha256": "39a725d5990edd5543f4b9913316fe2833039c65ac2a96e802597ae40c34183a"
+      }
+    }
+  ],
+  "Caller": {
+    "Path": "/tmp/uia-interface-binding-v3418/caller/UiaGenuineInterfaceCaller.dll",
+    "Sha256": "5ca95d41fcf53b38d948fd067396e84f92c559907052c7a19d71e6e1b33ebfc0"
+  },
+  "SourcePins": [
+    {
+      "Path": "/workspace/scratch/uia-genuine-interface-caller-v3387/caller/Caller.cs",
+      "Sha256": "3412a897026426701e757161abb6740f8e0e2abc969e1bbaa433de7633d77871"
+    },
+    {
+      "Path": "/workspace/scratch/uia-genuine-interface-caller-v3387/caller/Caller.csproj",
+      "Sha256": "028787d97a8a575c6440742ca12f42a47f2a1ca4812619cafa23fb8f58d8d21d"
+    },
+    {
+      "Path": "/workspace/scratch/uia-genuine-interface-caller-v3387/host/Host.csproj",
+      "Sha256": "081ed0a7b2bb5172bafea67451960534089a0d45f22c99cffa75cbe66b734f6f"
+    },
+    {
+      "Path": "/workspace/scratch/uia-genuine-interface-caller-v3387/host/Metadata.cs",
+      "Sha256": "5180cb667e7cbd6183eaaa36b5ebaef11760600e94adad88f269f69fa803b7dc"
+    },
+    {
+      "Path": "/workspace/scratch/uia-genuine-interface-caller-v3387/host/Program.cs",
+      "Sha256": "4d6a704c987b5d7ada837b4f728e55dc6375e22b9a5aa80b21c551043520999e"
+    }
+  ]
+}

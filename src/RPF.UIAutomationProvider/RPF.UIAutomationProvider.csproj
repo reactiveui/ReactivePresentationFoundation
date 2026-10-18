@@ -4,8 +4,12 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>UIAutomationProvider</AssemblyName>
     <PackageId>RPF.UIAutomationProvider</PackageId>
-    <Description>Portable UI Automation provider enumeration contracts with canonical UIAutomationProvider ownership.</Description>
+    <Description>Portable UI Automation provider enumeration and interface contracts with canonical UIAutomationProvider ownership.</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="../RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
+  </ItemGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>
     <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />

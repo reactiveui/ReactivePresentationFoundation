@@ -1,0 +1,1 @@
+#nullabledisable[ComVisible(true)][Guid("a407b27b-0f6d-4427-9292-473c7bf93258")][InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]publicinterfaceIRawElementProviderAdviseEvents:IRawElementProviderSimplevoidAdviseEventAdded(inteventId,int[]properties);voidAdviseEventRemoved(inteventId,int[]properties);

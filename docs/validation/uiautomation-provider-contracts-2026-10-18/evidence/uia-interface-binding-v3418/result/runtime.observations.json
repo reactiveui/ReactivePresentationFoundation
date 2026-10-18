@@ -1,0 +1,300 @@
+{
+  "observations": [
+    {
+      "name": "System.Windows.Automation.Provider.IRawElementProviderSimple",
+      "owner": "UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationTypes.dll",
+      "mvid": "2327c37d-67ff-4ec0-95c9-c86ec4414c73",
+      "declaredClrMethods": 4,
+      "ordinaryMethods": 2,
+      "getters": 2,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ITextRangeProvider",
+      "owner": "UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationTypes.dll",
+      "mvid": "2327c37d-67ff-4ec0-95c9-c86ec4414c73",
+      "declaredClrMethods": 18,
+      "ordinaryMethods": 18,
+      "getters": 0,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IDockProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 2,
+      "ordinaryMethods": 1,
+      "getters": 1,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IExpandCollapseProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 3,
+      "ordinaryMethods": 2,
+      "getters": 1,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IGridItemProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 5,
+      "ordinaryMethods": 0,
+      "getters": 5,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IGridProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 3,
+      "ordinaryMethods": 1,
+      "getters": 2,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IInvokeProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 1,
+      "ordinaryMethods": 1,
+      "getters": 0,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IItemContainerProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 1,
+      "ordinaryMethods": 1,
+      "getters": 0,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IMultipleViewProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 4,
+      "ordinaryMethods": 3,
+      "getters": 1,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IRangeValueProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 7,
+      "ordinaryMethods": 1,
+      "getters": 6,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IRawElementProviderAdviseEvents",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 2,
+      "ordinaryMethods": 2,
+      "getters": 0,
+      "inheritedInterfaces": [
+        "System.Windows.Automation.Provider.IRawElementProviderSimple, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      ]
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IRawElementProviderFragment",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 6,
+      "ordinaryMethods": 4,
+      "getters": 2,
+      "inheritedInterfaces": [
+        "System.Windows.Automation.Provider.IRawElementProviderSimple, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      ]
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IRawElementProviderFragmentRoot",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 2,
+      "ordinaryMethods": 2,
+      "getters": 0,
+      "inheritedInterfaces": [
+        "System.Windows.Automation.Provider.IRawElementProviderFragment, UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "System.Windows.Automation.Provider.IRawElementProviderSimple, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      ]
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IRawElementProviderHwndOverride",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 1,
+      "ordinaryMethods": 1,
+      "getters": 0,
+      "inheritedInterfaces": [
+        "System.Windows.Automation.Provider.IRawElementProviderSimple, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      ]
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IScrollItemProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 1,
+      "ordinaryMethods": 1,
+      "getters": 0,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IScrollProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 8,
+      "ordinaryMethods": 2,
+      "getters": 6,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ISelectionItemProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 5,
+      "ordinaryMethods": 3,
+      "getters": 2,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ISelectionProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 3,
+      "ordinaryMethods": 1,
+      "getters": 2,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ISynchronizedInputProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 2,
+      "ordinaryMethods": 2,
+      "getters": 0,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ITableItemProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 2,
+      "ordinaryMethods": 2,
+      "getters": 0,
+      "inheritedInterfaces": [
+        "System.Windows.Automation.Provider.IGridItemProvider, UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      ]
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ITableProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 3,
+      "ordinaryMethods": 2,
+      "getters": 1,
+      "inheritedInterfaces": [
+        "System.Windows.Automation.Provider.IGridProvider, UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      ]
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ITextProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 6,
+      "ordinaryMethods": 4,
+      "getters": 2,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IToggleProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 2,
+      "ordinaryMethods": 1,
+      "getters": 1,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.ITransformProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 6,
+      "ordinaryMethods": 3,
+      "getters": 3,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IValueProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 3,
+      "ordinaryMethods": 1,
+      "getters": 2,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IVirtualizedItemProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 1,
+      "ordinaryMethods": 1,
+      "getters": 0,
+      "inheritedInterfaces": []
+    },
+    {
+      "name": "System.Windows.Automation.Provider.IWindowProvider",
+      "owner": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803",
+      "declaredClrMethods": 9,
+      "ordinaryMethods": 3,
+      "getters": 6,
+      "inheritedInterfaces": []
+    }
+  ],
+  "owners": [
+    {
+      "identity": "UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationTypes.dll",
+      "mvid": "2327c37d-67ff-4ec0-95c9-c86ec4414c73"
+    },
+    {
+      "identity": "UIAutomationProvider, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/uia-interface-binding-v3418/candidates/UIAutomationProvider.dll",
+      "mvid": "764676f9-cfa6-4f48-a47d-1f371b67f803"
+    }
+  ],
+  "boundary": "Only typeof, reflection and null typed-identity binding executed. Provider callsites were not invoked. No provider/backend behavior is claimed."
+}
