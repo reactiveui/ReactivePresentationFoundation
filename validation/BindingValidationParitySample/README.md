@@ -35,10 +35,12 @@ env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir L
   dotnet "$app_dir/BindingValidationParitySample.SourceSdk.dll" --full
 ```
 
-Each run should end in the same `PASS` receipt with `xaml-object=True`, `notify-multiple=True`, `notify-delta=True`, and `events=5/5`.
+Each run should end in the same `PASS` receipt with `xaml-object=True`, `notify-multiple=True`, `notify-delta=True`, `events=5/5`, and `transaction=(raw=True | cross-field=True | rollback=True | commit=True | callbacks=4/3/1)`. The final transaction model is `18/30`. A shared `ScrollViewer` keeps the complete scenario reachable when WSLg constrains the requested window height.
 
 The WPF default validation adorner overlay is not yet part of this validation claim. The shared sample uses `Validation.HasError` style triggers and inline error content so feedback remains near-identical on Windows WPF, Windows RPF, X11, and Wayland. This is a portable overlay-layer gap, not a Windows-only capability.
 
-The scenario covers single-binding validation. `BindingGroup` and transactional multi-binding or row-level validation remain a separate portable framework gap, are not Windows-only, and are excluded from this claim.
+The transaction editor validates the framework's bounded `BindingGroup` implementation over ordinary single `Binding` expressions: inherited and named membership, raw and converted proposal lookup, pre-write validation barriers, grouped source publication, group/owner validation errors, and `IEditableObject` begin/cancel/commit behavior. `MultiBinding`, `PriorityBinding`, automatic DataGrid row transactions, `FrameworkContentElement` ownership, and complete proposed-value transfer between replacement editing containers remain portable framework gaps. They are not Windows-only capabilities.
 
 The run matrix compiles and executes a direct canonical `<TextBlock.Text><Binding ... /></TextBlock.Text>` object element and a keyed Binding resource containing an ordered `<Binding.ValidationRules>` collection with a custom scalar-configured rule. Arbitrary Binding child properties such as `<Binding.Converter>` and Binding options beyond the compiler's supported attribute set remain separate portable compiler gaps.
+
+Native Direct3D sharing, HWND/`VisualTarget` hosting, Windows shell integration, COM/OLE integration, and Windows UI Automation are Windows-only boundaries and are intentionally excluded from the Linux parity claim.

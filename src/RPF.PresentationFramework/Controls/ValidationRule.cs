@@ -39,4 +39,12 @@ public abstract class ValidationRule
     /// <returns>The validation result.</returns>
     public virtual ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo, Data.BindingExpressionBase owner) =>
         Validate(ValidationStep is ValidationStep.UpdatedValue or ValidationStep.CommittedValue ? owner : value, cultureInfo);
+
+    /// <summary>Validates a proposed value with access to its binding group.</summary>
+    /// <param name="value">The value being transferred.</param>
+    /// <param name="cultureInfo">The binding conversion culture.</param>
+    /// <param name="owner">The binding group performing the transaction.</param>
+    /// <returns>The validation result.</returns>
+    public virtual ValidationResult Validate(object? value, Globalization.CultureInfo cultureInfo, Data.BindingGroup owner) =>
+        Validate(ValidationStep is ValidationStep.UpdatedValue or ValidationStep.CommittedValue ? owner : value, cultureInfo);
 }

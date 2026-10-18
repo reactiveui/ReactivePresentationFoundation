@@ -227,7 +227,6 @@ public partial class MainWindow : Window
         var minimumAccepted = !AgeField.HasError && _model.Age == MinimumAge;
         SetAndUpdate(AgeField, MaximumAge.ToString(CultureInfo.InvariantCulture));
         var maximumAccepted = !AgeField.HasError && _model.Age == MaximumAge;
-
         SetAndUpdate(CodeField, "x");
         var dataErrorPublished = All(
             CodeField.HasError,
@@ -235,7 +234,6 @@ public partial class MainWindow : Window
             CodeField.ErrorContent.Contains("four", StringComparison.Ordinal));
         SetAndUpdate(CodeField, "RPF9");
         var dataErrorRecovered = !CodeField.HasError && _model.Code == "RPF9";
-
         _model.SetRemoteErrors(RemoteConflictError, RemotePolicyError);
         var notifyMultiple = All(
             RemoteField.ErrorCount == RemoteErrorCount,
@@ -245,7 +243,6 @@ public partial class MainWindow : Window
         var notifyDelta = RemoteField.ErrorCount == 1 && RemoteField.ErrorContentAt(0) == RemotePolicyError;
         _model.SetRemoteErrors();
         var notifyRecovered = !RemoteField.HasError;
-
         SetAndUpdate(GuardedField, ValidationModel.ReservedValue);
         var exceptionRejected = All(
             GuardedField.HasError,
@@ -257,25 +254,16 @@ public partial class MainWindow : Window
 
         var eventsMatched = _eventTracker.Matches(ExpectedEventPairs);
         var xamlObjectBinding = CanonicalBindingSnapshot.Text == InitialAge.ToString(CultureInfo.InvariantCulture);
-        var pass = All(
-            xamlObjectBinding,
-            customRejected,
-            minimumAccepted,
-            maximumAccepted,
-            dataErrorPublished,
-            dataErrorRecovered,
-            notifyMultiple,
-            notifyDelta,
-            notifyRecovered,
-            exceptionRejected,
-            exceptionRecovered,
-            eventsMatched,
-            !AnyErrors());
+        var transactionMatched = TransactionPanel.RunFullScenario(out var transactionReceipt);
+        var pass = All([xamlObjectBinding, customRejected, minimumAccepted, maximumAccepted, dataErrorPublished,
+            dataErrorRecovered, notifyMultiple, notifyDelta, notifyRecovered, exceptionRejected, exceptionRecovered,
+            eventsMatched, transactionMatched, !AnyErrors()]);
         UpdateReceipt(
             $"xaml-object={xamlObjectBinding} | custom-rejected={customRejected} | min={minimumAccepted} | max={maximumAccepted} | " +
             $"data-source-updated={dataErrorPublished} | data-recovered={dataErrorRecovered} | " +
             $"notify-multiple={notifyMultiple} | notify-delta={notifyDelta} | notify-recovered={notifyRecovered} | " +
-            $"exception-rejected={exceptionRejected} | exception-recovered={exceptionRecovered} | events={_eventTracker.AddedErrors}/{_eventTracker.RemovedErrors}",
+            $"exception-rejected={exceptionRejected} | exception-recovered={exceptionRecovered} | events={_eventTracker.AddedErrors}/{_eventTracker.RemovedErrors} | " +
+            $"transaction=({transactionReceipt})",
             pass);
     }
 

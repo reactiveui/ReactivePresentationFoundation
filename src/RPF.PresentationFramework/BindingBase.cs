@@ -20,6 +20,9 @@ public abstract class BindingBase : Markup.MarkupExtension
     /// <summary>Gets or sets the composite format used for a string target.</summary>
     public string? StringFormat { get; set; }
 
+    /// <summary>Gets or sets the name of the binding group this binding explicitly joins.</summary>
+    public string BindingGroupName { get; set; } = string.Empty;
+
     /// <summary>Attaches this definition to an available dependency-property markup target.</summary>
     /// <param name="serviceProvider">The services supplied by the markup consumer.</param>
     /// <returns>The installed expression, or this definition when attachment must be deferred.</returns>

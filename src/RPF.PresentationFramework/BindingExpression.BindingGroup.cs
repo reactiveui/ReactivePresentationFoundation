@@ -1,0 +1,127 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace System.Windows.Data;
+
+/// <content>Provides transactional binding-group participation.</content>
+public sealed partial class BindingExpression
+{
+    /// <inheritdoc/>
+    internal override void RefreshBindingGroupMembership()
+    {
+        if (IsDetached || HasExplicitBindingGroup || Target is not FrameworkElement element)
+        {
+            return;
+        }
+
+        var requestedName = ParentBinding.BindingGroupName;
+        var candidate = string.IsNullOrEmpty(requestedName)
+            ? element.BindingGroup
+            : FindNamedBindingGroup(element, requestedName);
+        if (candidate is null)
+        {
+            SetBindingGroup(null, false);
+            return;
+        }
+
+        var joins = !string.IsNullOrEmpty(requestedName)
+            ? string.Equals(requestedName, candidate.Name, StringComparison.Ordinal)
+            : ReferenceEquals(DataItem, candidate.Owner?.GetValue(FrameworkElement.DataContextProperty));
+        SetBindingGroup(joins ? candidate : null, false);
+    }
+
+    /// <summary>Reads and validates the raw target proposal for a group transaction.</summary>
+    /// <param name="value">The current raw target value.</param>
+    /// <returns>Whether raw-value validation succeeded.</returns>
+    internal bool TryGetGroupRawValue(out object? value)
+    {
+        value = TargetProperty is { } dependencyProperty
+            ? Target.GetValue(dependencyProperty)
+            : GetClrProperty().GetValue(TargetElement);
+        return !_isDirty || ValidateRules(value, ValidationStep.RawProposedValue);
+    }
+
+    /// <summary>Converts and validates a raw proposal for a group transaction.</summary>
+    /// <param name="rawValue">The raw target value.</param>
+    /// <param name="convertedValue">The converted source value.</param>
+    /// <returns>Whether conversion and converted-value validation succeeded.</returns>
+    internal bool TryGetGroupConvertedValue(object? rawValue, out object? convertedValue)
+    {
+        convertedValue = ConvertProposedValue(rawValue);
+        return !ShouldSkipSourceUpdate(convertedValue) && (!_isDirty || ValidateRules(convertedValue, ValidationStep.ConvertedProposedValue));
+    }
+
+    /// <summary>Writes one prevalidated proposal and runs the updated-value validation stage.</summary>
+    /// <param name="value">The converted proposal.</param>
+    /// <returns>Whether the source write and updated-value validation succeeded.</returns>
+    internal bool UpdateSourceFromBindingGroup(object? value)
+    {
+        if (!_isDirty)
+        {
+            return true;
+        }
+
+        if (IsDetached || _updating || !WritesSource)
+        {
+            return false;
+        }
+
+        _updating = true;
+        try
+        {
+            return AttemptSourceUpdate(value, out _) &&
+                !IsDetached &&
+                ValidateRules(value, ValidationStep.UpdatedValue) &&
+                ApplyImplicitDataErrorValidation();
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
+    /// <summary>Runs the binding's committed-value rules after an item transaction commits.</summary>
+    /// <param name="value">The converted value written during the transaction.</param>
+    /// <returns>Whether committed-value validation succeeded.</returns>
+    internal bool ValidateGroupCommittedValue(object? value) => !IsDetached && ValidateRules(value, ValidationStep.CommittedValue);
+
+    /// <summary>Finds a locally owned named group through intervening differently named groups.</summary>
+    /// <param name="element">The binding target where the ancestor search begins.</param>
+    /// <param name="name">The requested group name.</param>
+    /// <returns>The nearest matching named group, or null.</returns>
+    private static BindingGroup? FindNamedBindingGroup(FrameworkElement element, string name)
+    {
+        for (DependencyObject? current = element; current is not null; current = GetBindingGroupParent(current))
+        {
+            if (current is not FrameworkElement candidate || !candidate.HasLocalValue(FrameworkElement.BindingGroupProperty))
+            {
+                continue;
+            }
+
+            if (candidate.GetValue(FrameworkElement.BindingGroupProperty) is not BindingGroup group)
+            {
+                return null;
+            }
+
+            if (string.Equals(name, group.Name, StringComparison.Ordinal))
+            {
+                return group;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Gets the next logical or visual ancestor used for named-group discovery.</summary>
+    /// <param name="current">The current ancestor.</param>
+    /// <returns>The next ancestor, or null at the tree root.</returns>
+    private static DependencyObject? GetBindingGroupParent(DependencyObject current) => current switch
+    {
+        FrameworkElement { Parent: { } parent } => parent,
+        Visual visual => visual.VisualParent,
+        _ => null,
+    };
+}

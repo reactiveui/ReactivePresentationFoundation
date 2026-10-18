@@ -22,6 +22,7 @@
     <Compile Include="../../../samples/BindingValidationParitySample/*.cs" Link="%(Filename)%(Extension)" />
     <ApplicationDefinition Include="../../../samples/BindingValidationParitySample/App.xaml" Link="App.xaml" />
     <Page Include="../../../samples/BindingValidationParitySample/MainWindow.xaml" Link="MainWindow.xaml" />
+    <Page Include="../../../samples/BindingValidationParitySample/TransactionEditor.xaml" Link="TransactionEditor.xaml" />
     <Page Include="../../../samples/BindingValidationParitySample/ValidationField.xaml" Link="ValidationField.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">

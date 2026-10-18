@@ -195,6 +195,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Gets whether a target assignment keeps this source-writing expression.</summary>
     internal bool PreservesTargetAssignment => !IsDetached && WritesSource;
 
+    /// <summary>Gets whether this expression can participate in a group source update.</summary>
+    internal bool CanUpdateSource => !IsDetached && WritesSource;
+
     /// <summary>Gets processes binding property synchronization.</summary>
     private bool WritesSource => _mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
 
@@ -227,6 +230,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
         }
 
         _source.Refresh();
+        RefreshBindingGroupMembership();
         if (!IsValueRequestCurrent(request))
         {
             return;
@@ -1390,7 +1394,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <param name="args">The args value.</param>
     private void TargetLostFocus(object? sender, RoutedEventArgs args)
     {
-        if (_trigger != UpdateSourceTrigger.LostFocus || IsDetached)
+        if (_trigger != UpdateSourceTrigger.LostFocus || IsDetached ||
+            (BindingGroup is not null && ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
         {
             return;
         }
@@ -1414,7 +1419,8 @@ public sealed partial class BindingExpression : BindingExpressionBase
             expression._lastTransferredTargetValue = value.NewValue;
             expression._hasTransferredTargetValue = true;
             expression._isDirty = true;
-            if (expression._trigger != UpdateSourceTrigger.PropertyChanged)
+            if (expression._trigger != UpdateSourceTrigger.PropertyChanged ||
+                (expression.BindingGroup is not null && expression.ParentBinding.UpdateSourceTrigger == UpdateSourceTrigger.Default))
             {
                 return;
             }

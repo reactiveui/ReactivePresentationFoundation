@@ -16,6 +16,13 @@ public partial class FrameworkElement : UIElement
         typeof(FrameworkElement),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
+    /// <summary>Identifies the binding group inherited by this element and its descendants.</summary>
+    public static readonly DependencyProperty BindingGroupProperty = DependencyProperty.Register(
+        nameof(BindingGroup),
+        typeof(Data.BindingGroup),
+        typeof(FrameworkElement),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits, OnBindingGroupChanged));
+
     /// <summary>Identifies the style property.</summary>
     public static readonly DependencyProperty StyleProperty = DependencyProperty.Register(nameof(Style), typeof(Style), typeof(FrameworkElement));
 
@@ -178,6 +185,13 @@ public partial class FrameworkElement : UIElement
 
             RefreshDataContextDependents();
         }
+    }
+
+    /// <summary>Gets or sets the transactional binding group inherited by this element's descendants.</summary>
+    public Data.BindingGroup? BindingGroup
+    {
+        get => (Data.BindingGroup?)GetValue(BindingGroupProperty);
+        set => SetValue(BindingGroupProperty, value);
     }
 
     /// <summary>Gets the element whose control template created this element, or null when no template owner exists.</summary>

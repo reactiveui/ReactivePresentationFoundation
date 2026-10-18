@@ -21,6 +21,12 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Invalidates an outer validation publication when an application callback reenters.</summary>
     private ulong _validationRevision;
 
+    /// <summary>Stores the transactional group currently coordinating this expression.</summary>
+    private BindingGroup? _bindingGroup;
+
+    /// <summary>Distinguishes explicit collection membership from inherited membership.</summary>
+    private bool _explicitBindingGroup;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpressionBase"/> class.</summary>
     /// <param name="target">The target element.</param>
     /// <param name="property">The target dependency property, or null for the CLR-property extension.</param>
@@ -34,6 +40,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
     /// <summary>Gets the definition that created this expression.</summary>
     public BindingBase ParentBindingBase { get; }
+
+    /// <summary>Gets the binding group currently coordinating this expression.</summary>
+    public BindingGroup? BindingGroup => _bindingGroup;
 
     /// <summary>Gets the object receiving this expression's values.</summary>
     public DependencyObject Target => ExpressionTarget;
@@ -61,6 +70,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
 
     /// <summary>Gets the implementation-specific pending target state.</summary>
     internal virtual bool IsDirtyCore => false;
+
+    /// <summary>Gets whether collection membership must survive inherited-group reevaluation.</summary>
+    internal bool HasExplicitBindingGroup => _explicitBindingGroup;
 
     /// <summary>Copies the current target value to a supported source-writing binding.</summary>
     public virtual void UpdateSource()
@@ -94,6 +106,38 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <param name="observer">The observer forwarding an already resolved source change.</param>
     /// <returns>Whether this expression owns and handled the notification.</returns>
     internal abstract bool ReceiveSourceChange(BindingValueObserver observer);
+
+    /// <summary>Reevaluates inherited group membership for this expression.</summary>
+    internal virtual void RefreshBindingGroupMembership()
+    {
+    }
+
+    /// <summary>Changes group membership while keeping the group's public collection synchronized.</summary>
+    /// <param name="group">The new group, or null to leave the current group.</param>
+    /// <param name="isExplicit">Whether membership was requested through the public collection.</param>
+    /// <param name="index">The requested public collection position.</param>
+    internal void SetBindingGroup(BindingGroup? group, bool isExplicit, int? index = null)
+    {
+        Target.VerifyAccess();
+        if (ReferenceEquals(_bindingGroup, group))
+        {
+            _explicitBindingGroup |= isExplicit;
+            if (index is { } existingIndex)
+            {
+                group?.MoveMember(this, existingIndex);
+            }
+
+            return;
+        }
+
+        var previous = _bindingGroup;
+        _bindingGroup = null;
+        _explicitBindingGroup = false;
+        previous?.RemoveMember(this);
+        _bindingGroup = group;
+        _explicitBindingGroup = isExplicit;
+        group?.AddMember(this, index);
+    }
 
     /// <summary>Runs implementation-specific target-side validation without writing its source.</summary>
     /// <returns>Whether the pending proposed value is valid.</returns>
@@ -195,6 +239,7 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         }
 
         ClearValidationErrors();
+        SetBindingGroup(null, false);
         _ = DetachExpression();
     }
 

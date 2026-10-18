@@ -183,6 +183,7 @@ public partial class FrameworkElement
         try
         {
             expression.Refresh();
+            expression.RefreshBindingGroupMembership();
         }
         catch (Exception exception)
         {
