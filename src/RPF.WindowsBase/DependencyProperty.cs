@@ -480,7 +480,7 @@ public sealed partial class DependencyProperty
 
             freezable.Freeze();
         }
-        else if (value is DispatcherObject)
+        else if (value is DispatcherObject dispatcherObject && dispatcherObject.Dispatcher is not null)
         {
             throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.", nameof(value));
         }

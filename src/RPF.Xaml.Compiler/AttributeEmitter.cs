@@ -19,6 +19,9 @@ internal sealed class AttributeEmitter
     /// <summary>The prefix identifying keyboard navigation attached properties.</summary>
     private const string KeyboardNavigationPrefix = "KeyboardNavigation.";
 
+    /// <summary>The prefix identifying logical-focus attached properties.</summary>
+    private const string FocusManagerPrefix = "FocusManager.";
+
     /// <summary>The browser navigation source property name.</summary>
     private const string SourcePropertyName = "Source";
 
@@ -81,7 +84,7 @@ internal sealed class AttributeEmitter
     [
         with(comparer: StringComparer.Ordinal),
         "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
-        "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ContentTemplateSelector", "ItemTemplate", "ItemTemplateSelector", "ItemsSource",
+        "Text", "Content", "DataContext", "Style", "FocusVisualStyle", "Template", "ContentTemplate", "ContentTemplateSelector", "ItemTemplate", "ItemTemplateSelector", "ItemsSource",
         "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment", "HorizontalContentAlignment", "VerticalContentAlignment",
         "IsCheckable", "IsSubmenuOpen", "StaysOpenOnClick", "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength", "CharacterCasing",
         "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "Orientation", "IsDirectionReversed", "IsMoveToPointEnabled",
@@ -105,6 +108,7 @@ internal sealed class AttributeEmitter
         ["Foreground"] = "global::System.Windows.Media.Brush",
         ["BorderBrush"] = "global::System.Windows.Media.Brush",
         ["Style"] = "global::System.Windows.Style",
+        ["FocusVisualStyle"] = "global::System.Windows.Style",
         ["Template"] = "global::System.Windows.Controls.ControlTemplate",
         ["ContentTemplate"] = "global::System.Windows.DataTemplate",
         ["ContentTemplateSelector"] = "global::System.Windows.Controls.DataTemplateSelector",
@@ -201,6 +205,8 @@ internal sealed class AttributeEmitter
         ["KeyboardNavigation.TabNavigation"] = "global::System.Windows.Input.KeyboardNavigationMode",
         ["KeyboardNavigation.ControlTabNavigation"] = "global::System.Windows.Input.KeyboardNavigationMode",
         ["KeyboardNavigation.DirectionalNavigation"] = "global::System.Windows.Input.KeyboardNavigationMode",
+        ["FocusManager.IsFocusScope"] = "bool",
+        ["FocusManager.FocusedElement"] = "global::System.Windows.IInputElement",
     };
 
     /// <summary>The source page diagnostics.</summary>
@@ -342,7 +348,7 @@ internal sealed class AttributeEmitter
     /// <param name="name">The owner-qualified property name.</param>
     /// <returns>Whether the property uses an attached owner.</returns>
     private static bool IsAttachedProperty(string name) => IsPanelLayout(name) || name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal) ||
-        name.StartsWith(KeyboardNavigationPrefix, StringComparison.Ordinal);
+        name.StartsWith(KeyboardNavigationPrefix, StringComparison.Ordinal) || name.StartsWith(FocusManagerPrefix, StringComparison.Ordinal);
 
     /// <summary>Preserves attached-property owners in binding target expressions.</summary>
     /// <param name="name">The source property name.</param>
@@ -350,6 +356,11 @@ internal sealed class AttributeEmitter
     private static string BindingTarget(string name)
     {
         if (name.StartsWith(KeyboardNavigationPrefix, StringComparison.Ordinal))
+        {
+            return $"global::System.Windows.Input.{name}Property";
+        }
+
+        if (name.StartsWith(FocusManagerPrefix, StringComparison.Ordinal))
         {
             return $"global::System.Windows.Input.{name}Property";
         }
@@ -374,8 +385,47 @@ internal sealed class AttributeEmitter
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether an attached property was emitted.</returns>
     private bool EmitAttachedProperty(XAttribute attribute, string variable, bool template) =>
-        EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) || EmitKeyboardNavigation(attribute, variable, template) ||
+        EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) ||
+        EmitKeyboardNavigation(attribute, variable, template) || EmitFocusManager(attribute, variable, template) ||
         EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template) || EmitToolTipSetting(attribute, variable, template);
+
+    /// <summary>Emits supported logical-focus attached properties.</summary>
+    /// <param name="attribute">The attached property.</param>
+    /// <param name="variable">The target element.</param>
+    /// <param name="template">Whether the target belongs to a template.</param>
+    /// <returns>Whether this is a logical-focus property.</returns>
+    private bool EmitFocusManager(XAttribute attribute, string variable, bool template)
+    {
+        var name = attribute.Name.LocalName;
+        if (!name.StartsWith(FocusManagerPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var property = name[FocusManagerPrefix.Length..];
+        if (property is not ("IsFocusScope" or "FocusedElement"))
+        {
+            throw _syntax.Error(attribute, "Unsupported FocusManager setting.");
+        }
+
+        const string owner = "global::System.Windows.Input.FocusManager";
+        if (EmitMarkup(attribute, owner, variable, template))
+        {
+            return true;
+        }
+
+        if (property != "IsFocusScope")
+        {
+            throw _syntax.Error(attribute, "FocusManager.FocusedElement requires a binding or resource value.");
+        }
+
+        var value = _values.Parse(attribute, name);
+        var statement = template
+            ? $"{variable}.SetTemplateValue({owner}.{property}Property, {value});"
+            : $"{owner}.Set{property}({variable}, {value});";
+        _ = _statements.AppendLine(statement);
+        return true;
+    }
 
     /// <summary>Emits supported keyboard-navigation attached properties.</summary>
     /// <param name="attribute">The attached property.</param>

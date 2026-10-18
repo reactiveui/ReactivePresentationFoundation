@@ -23,7 +23,7 @@ internal sealed class AttributeValues
         "IsExpanded", "HasHeader", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "RetainsContent",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
         "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled", "ValidatesOnTargetUpdated",
-        "IsTabStop", "KeyboardNavigation.IsTabStop",
+        "IsTabStop", "KeyboardNavigation.IsTabStop", "FocusManager.IsFocusScope",
     ];
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>

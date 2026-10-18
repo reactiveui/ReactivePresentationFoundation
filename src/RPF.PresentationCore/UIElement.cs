@@ -39,13 +39,24 @@ public partial class UIElement : Media.Visual, IInputElement
     public static readonly RoutedEvent TextInputEvent = new(nameof(TextInput));
 
     /// <summary>Identifies acquired keyboard focus.</summary>
-    public static readonly RoutedEvent GotKeyboardFocusEvent = new("GotKeyboardFocus");
+    public static readonly RoutedEvent GotKeyboardFocusEvent = Input.Keyboard.GotKeyboardFocusEvent.AddOwner(typeof(UIElement));
 
     /// <summary>Identifies lost keyboard focus.</summary>
-    public static readonly RoutedEvent LostKeyboardFocusEvent = new("LostKeyboardFocus");
+    public static readonly RoutedEvent LostKeyboardFocusEvent = Input.Keyboard.LostKeyboardFocusEvent.AddOwner(typeof(UIElement));
+
+    /// <summary>Identifies acquired logical focus.</summary>
+    public static readonly RoutedEvent GotFocusEvent = Input.FocusManager.GotFocusEvent.AddOwner(typeof(UIElement));
+
+    /// <summary>Identifies lost logical focus.</summary>
+    public static readonly RoutedEvent LostFocusEvent = Input.FocusManager.LostFocusEvent.AddOwner(typeof(UIElement));
 
     /// <summary>Identifies the keyboard focus state.</summary>
     public static readonly DependencyProperty IsKeyboardFocusedProperty = DependencyProperty.Register(nameof(IsKeyboardFocused), typeof(bool), typeof(UIElement), new(false));
+
+    /// <summary>Identifies the read-only logical focus state.</summary>
+#nullable disable annotations
+    public static readonly DependencyProperty IsFocusedProperty;
+#nullable restore annotations
 
     /// <summary>Identifies whether the element accepts interaction.</summary>
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(
@@ -60,6 +71,13 @@ public partial class UIElement : Media.Visual, IInputElement
         typeof(bool),
         typeof(UIElement),
         new(false, static (_, _) => Input.Keyboard.ScheduleFocusReevaluation()));
+
+    /// <summary>Authorizes the focus manager to publish logical focus.</summary>
+    internal static readonly DependencyPropertyKey IsFocusedPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(IsFocused),
+        typeof(bool),
+        typeof(UIElement),
+        new(false));
 
     /// <summary>Caches invocation callbacks for additional routed-event delegate types.</summary>
     private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
@@ -91,6 +109,9 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Tracks mutations during arrangement.</summary>
     private int _arrangeVersion;
 
+    /// <summary>Initializes the shared logical-focus property identity.</summary>
+    static UIElement() => IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
+
     /// <summary>Gets whether the desired size matches the current layout state.</summary>
     public bool IsMeasureValid { get; private set; }
 
@@ -108,6 +129,9 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Gets whether this element has keyboard focus.</summary>
     public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
+
+    /// <summary>Gets whether this element is the remembered target of a logical focus scope.</summary>
+    public bool IsFocused => (bool)GetValue(IsFocusedProperty)!;
 
     /// <summary>Gets or sets whether this element accepts interaction.</summary>
     public bool IsEnabled { get => (bool)GetValue(IsEnabledProperty)!; set => SetValue(IsEnabledProperty, value); }
@@ -128,7 +152,17 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Requests keyboard focus.</summary>
     /// <returns>Whether focus was acquired.</returns>
-    public bool Focus() => ReferenceEquals(Input.Keyboard.Focus(this), this);
+    public bool Focus()
+    {
+        var focused = Input.Keyboard.Focus(this);
+        if (ReferenceEquals(focused, this))
+        {
+            return true;
+        }
+
+        Input.FocusManager.RememberUnacquiredFocus(this);
+        return false;
+    }
 
     /// <summary>Attempts to move keyboard focus in the requested direction.</summary>
     /// <param name="request">The traversal request.</param>
@@ -154,6 +188,7 @@ public partial class UIElement : Media.Visual, IInputElement
             return;
         }
 
+        Input.Keyboard.NotifyPointerInput();
         _ = Focus();
         OnPointerPressed(position);
     }
@@ -556,6 +591,19 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="e">The routed input.</param>
     internal static void PrepareRoutedInput(RoutedEventArgs e) => UpdateInputModifiers(e);
 
+    /// <summary>Publishes logical focus and its routed notification.</summary>
+    /// <param name="focused">The new logical focus state.</param>
+    internal void UpdateLogicalFocused(bool focused)
+    {
+        if (IsFocused == focused)
+        {
+            return;
+        }
+
+        SetDerivedReadOnlyBoolean(IsFocusedPropertyKey, _ => focused);
+        RaiseEvent(new(focused ? GotFocusEvent : LostFocusEvent));
+    }
+
     /// <summary>Runs the existing visual input hook before class and instance handlers.</summary>
     /// <param name="e">The routed input.</param>
     internal void InvokeRoutedInputHook(RoutedEventArgs e) => InvokeInputHook(e);
@@ -737,6 +785,18 @@ public partial class UIElement : Media.Visual, IInputElement
     {
     }
 
+    /// <summary>Handles acquired logical focus.</summary>
+    /// <param name="e">The focus event.</param>
+    protected virtual void OnGotFocus(RoutedEventArgs e)
+    {
+    }
+
+    /// <summary>Handles lost logical focus.</summary>
+    /// <param name="e">The focus event.</param>
+    protected virtual void OnLostFocus(RoutedEventArgs e)
+    {
+    }
+
     /// <summary>Handles bubbling wheel input.</summary>
     /// <param name="e">The wheel event.</param>
     protected virtual void OnMouseWheel(Input.MouseWheelEventArgs e)
@@ -838,6 +898,7 @@ public partial class UIElement : Media.Visual, IInputElement
         }
 
         Input.Keyboard.UpdateModifiers(keyEvent.Modifiers);
+        Input.Keyboard.NotifyKeyboardInput();
     }
 
     /// <summary>Compiles a reusable callback for a custom routed-event delegate.</summary>
@@ -970,13 +1031,31 @@ public partial class UIElement : Media.Visual, IInputElement
         {
             OnTextInput(text);
         }
-        else if (ReferenceEquals(e.RoutedEvent, GotKeyboardFocusEvent))
+        else
+        {
+            InvokeFocusHook(e);
+        }
+    }
+
+    /// <summary>Invokes the focus hook matching the routed-event identity.</summary>
+    /// <param name="e">The routed focus event.</param>
+    private void InvokeFocusHook(RoutedEventArgs e)
+    {
+        if (ReferenceEquals(e.RoutedEvent, GotKeyboardFocusEvent))
         {
             OnGotKeyboardFocus(e);
         }
         else if (ReferenceEquals(e.RoutedEvent, LostKeyboardFocusEvent))
         {
             OnLostKeyboardFocus(e);
+        }
+        else if (ReferenceEquals(e.RoutedEvent, GotFocusEvent))
+        {
+            OnGotFocus(e);
+        }
+        else if (ReferenceEquals(e.RoutedEvent, LostFocusEvent))
+        {
+            OnLostFocus(e);
         }
     }
 

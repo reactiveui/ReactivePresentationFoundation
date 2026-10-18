@@ -41,6 +41,6 @@ The four capture hashes are recorded in [SHA256SUMS](SHA256SUMS).
 
 ## Compatibility boundaries
 
-Logical `FocusManager` scopes and focus-visual adorners remain unimplemented portable compatibility work. This increment does not imitate those behaviors or call them Windows-only.
+Logical `FocusManager` scopes and focus-visual presentation were implemented and verified in the subsequent [logical-focus parity receipt](../logical-focus-parity-2026-10-18/README.md). They are portable framework semantics, not Windows-only behavior.
 
 Native `HWND` focus handoff, Win32 message hooks, Windows input-method services, Windows accessibility providers and operating-system focus-cue settings require Windows integration and remain Windows-only. The navigation engine itself is platform-neutral and is validated above on Windows, X11 and Wayland.

@@ -12,6 +12,20 @@ public static class Keyboard
 
     /// <summary>Identifies the attached keyboard release event.</summary>
     public static readonly RoutedEvent KeyUpEvent = EventManager.RegisterRoutedEvent("KeyUp", RoutingStrategy.Bubble, typeof(KeyEventHandler), typeof(Keyboard));
+
+    /// <summary>Identifies the attached keyboard-focus acquisition event.</summary>
+    public static readonly RoutedEvent GotKeyboardFocusEvent = EventManager.RegisterRoutedEvent(
+        "GotKeyboardFocus",
+        RoutingStrategy.Bubble,
+        typeof(KeyboardFocusChangedEventHandler),
+        typeof(Keyboard));
+
+    /// <summary>Identifies the attached keyboard-focus loss event.</summary>
+    public static readonly RoutedEvent LostKeyboardFocusEvent = EventManager.RegisterRoutedEvent(
+        "LostKeyboardFocus",
+        RoutingStrategy.Bubble,
+        typeof(KeyboardFocusChangedEventHandler),
+        typeof(Keyboard));
 #nullable restore annotations
 
     /// <summary>Stores the focused element for each UI thread.</summary>
@@ -38,6 +52,14 @@ public static class Keyboard
     [ThreadStatic]
     private static ModifierKeys _modifiers;
 
+    /// <summary>Stores the managed keyboard device for each UI thread.</summary>
+    [ThreadStatic]
+    private static KeyboardDevice? _primaryDevice;
+
+    /// <summary>Tracks whether the most recently observed input was keyboard input.</summary>
+    [ThreadStatic]
+    private static bool _mostRecentInputWasKeyboard;
+
     /// <summary>Gets the element with keyboard focus.</summary>
 #nullable disable annotations
     public static IInputElement FocusedElement => _focusedElement;
@@ -45,6 +67,12 @@ public static class Keyboard
 
     /// <summary>Gets the modifiers held during the latest keyboard input.</summary>
     public static ModifierKeys Modifiers => _modifiers;
+
+    /// <summary>Gets the managed primary keyboard device.</summary>
+    public static KeyboardDevice PrimaryDevice => _primaryDevice ??= new PortableKeyboardDevice();
+
+    /// <summary>Gets whether keyboard input most recently established the focus-cue modality.</summary>
+    internal static bool MostRecentInputWasKeyboard => _mostRecentInputWasKeyboard;
 
     /// <summary>Moves keyboard focus to an element, or clears focus.</summary>
     /// <remarks>Callers compiled against the former UIElement-only signature must be rebuilt against this IInputElement contract.</remarks>
@@ -54,6 +82,11 @@ public static class Keyboard
     public static IInputElement Focus(IInputElement element)
 #nullable restore annotations
     {
+        if (element is not null)
+        {
+            element = FocusManager.ResolveFocusTarget(element);
+        }
+
         if (!ValidateFocusTarget(element) || ReferenceEquals(_focusedElement, element))
         {
             return _focusedElement!;
@@ -75,6 +108,20 @@ public static class Keyboard
     /// <summary>Updates the modifiers before delivering input.</summary>
     /// <param name="modifiers">The current input modifiers.</param>
     internal static void UpdateModifiers(ModifierKeys modifiers) => _modifiers = modifiers;
+
+    /// <summary>Marks routed key input as the current input modality.</summary>
+    internal static void NotifyKeyboardInput()
+    {
+        _mostRecentInputWasKeyboard = true;
+        InvalidateFocusedVisual();
+    }
+
+    /// <summary>Marks pointer input as the current input modality.</summary>
+    internal static void NotifyPointerInput()
+    {
+        _mostRecentInputWasKeyboard = false;
+        InvalidateFocusedVisual();
+    }
 
     /// <summary>Checks focus eligibility through enabled visual ancestors.</summary>
     /// <param name="element">The candidate element.</param>
@@ -216,7 +263,7 @@ public static class Keyboard
     {
         try
         {
-            NotifyFocus(previous, false, generation, ref failure);
+            NotifyFocus(previous, false, previous, element, generation, ref failure);
             if (previous?.IsKeyboardFocused == true && _focusGeneration == generation && ReferenceEquals(_focusedElement, element))
             {
                 // A persistently denied property write cannot transfer focus without
@@ -227,7 +274,7 @@ public static class Keyboard
                 return true;
             }
 
-            CompleteFocusRequest(element, generation, ref failure);
+            CompleteFocusRequest(previous, element, generation, ref failure);
         }
         catch (Exception exception)
         {
@@ -308,9 +355,17 @@ public static class Keyboard
     /// <summary>Updates the element and delivers a focus notification.</summary>
     /// <param name="element">The affected element.</param>
     /// <param name="focused">The new focus state.</param>
+    /// <param name="oldFocus">The previous keyboard focus target.</param>
+    /// <param name="newFocus">The requested keyboard focus target.</param>
     /// <param name="generation">The request that owns the notification.</param>
     /// <param name="failure">The first callback failure, preserved through cleanup.</param>
-    private static void NotifyFocus(IInputElement? element, bool focused, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void NotifyFocus(
+        IInputElement? element,
+        bool focused,
+        IInputElement? oldFocus,
+        IInputElement? newFocus,
+        ulong generation,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         if (element is null)
         {
@@ -331,7 +386,10 @@ public static class Keyboard
 
         try
         {
-            element.RaiseEvent(new(focused ? UIElement.GotKeyboardFocusEvent : UIElement.LostKeyboardFocusEvent));
+            element.RaiseEvent(new KeyboardFocusChangedEventArgs(PrimaryDevice, Environment.TickCount, oldFocus, newFocus)
+            {
+                RoutedEvent = focused ? UIElement.GotKeyboardFocusEvent : UIElement.LostKeyboardFocusEvent,
+            });
         }
         catch (Exception exception)
         {
@@ -402,10 +460,15 @@ public static class Keyboard
     }
 
     /// <summary>Acquires the requested focus only when loss callbacks preserved the request.</summary>
+    /// <param name="oldFocus">The previous keyboard focus target.</param>
     /// <param name="element">The requested focus target.</param>
     /// <param name="generation">The request that owns the transition.</param>
     /// <param name="failure">The first callback failure.</param>
-    private static void CompleteFocusRequest(IInputElement? element, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void CompleteFocusRequest(
+        IInputElement? oldFocus,
+        IInputElement? element,
+        ulong generation,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         if (_focusGeneration != generation || !ReferenceEquals(_focusedElement, element))
         {
@@ -417,7 +480,38 @@ public static class Keyboard
             return;
         }
 
-        NotifyFocus(element, true, generation, ref failure);
+        NotifyFocus(element, true, oldFocus, element, generation, ref failure);
+        if (element is null && oldFocus is not null && !CanFocus(oldFocus))
+        {
+            FocusManager.ClearInvalidatedFocus(oldFocus);
+            return;
+        }
+
+        SynchronizeLogicalFocus(element, generation);
+    }
+
+    /// <summary>Synchronizes logical focus only after the request survives its callbacks.</summary>
+    /// <param name="element">The requested target.</param>
+    /// <param name="generation">The owning focus generation.</param>
+    private static void SynchronizeLogicalFocus(IInputElement? element, ulong generation)
+    {
+        if (_focusGeneration != generation || !ReferenceEquals(_focusedElement, element) || element?.IsKeyboardFocused != true)
+        {
+            return;
+        }
+
+        FocusManager.SynchronizeKeyboardFocus(element);
+    }
+
+    /// <summary>Invalidates the current visual cue after the input modality changes.</summary>
+    private static void InvalidateFocusedVisual()
+    {
+        if (GetContainingVisual(_focusedElement) is not UIElement visual)
+        {
+            return;
+        }
+
+        visual.InvalidateVisual();
     }
 
     /// <summary>Clears a still-current target invalidated by any focus callback.</summary>

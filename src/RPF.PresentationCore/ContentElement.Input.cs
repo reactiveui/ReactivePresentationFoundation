@@ -24,6 +24,21 @@ public partial class ContentElement
     /// <summary>Identifies the read-only keyboard focus state.</summary>
     public static readonly DependencyProperty IsKeyboardFocusedProperty;
 
+    /// <summary>Identifies the read-only logical focus state.</summary>
+    public static readonly DependencyProperty IsFocusedProperty = UIElement.IsFocusedProperty.AddOwner(typeof(ContentElement));
+
+    /// <summary>Identifies acquired logical focus.</summary>
+    public static readonly RoutedEvent GotFocusEvent = Input.FocusManager.GotFocusEvent.AddOwner(typeof(ContentElement));
+
+    /// <summary>Identifies lost logical focus.</summary>
+    public static readonly RoutedEvent LostFocusEvent = Input.FocusManager.LostFocusEvent.AddOwner(typeof(ContentElement));
+
+    /// <summary>Identifies acquired keyboard focus.</summary>
+    public static readonly RoutedEvent GotKeyboardFocusEvent = Input.Keyboard.GotKeyboardFocusEvent.AddOwner(typeof(ContentElement));
+
+    /// <summary>Identifies lost keyboard focus.</summary>
+    public static readonly RoutedEvent LostKeyboardFocusEvent = Input.Keyboard.LostKeyboardFocusEvent.AddOwner(typeof(ContentElement));
+
     /// <summary>Identifies a keyboard press.</summary>
     public static readonly RoutedEvent KeyDownEvent = Input.Keyboard.KeyDownEvent.AddOwner(typeof(ContentElement));
 
@@ -72,6 +87,40 @@ public partial class ContentElement
         remove => RemoveHandler(TextInputEvent, value);
     }
 
+    /// <summary>Occurs when this content acquires logical focus.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF routed-event delegate contract.")]
+    public event RoutedEventHandler GotFocus
+    {
+        add => AddHandler(GotFocusEvent, value);
+        remove => RemoveHandler(GotFocusEvent, value);
+    }
+
+    /// <summary>Occurs when this content loses logical focus.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF routed-event delegate contract.")]
+    public event RoutedEventHandler LostFocus
+    {
+        add => AddHandler(LostFocusEvent, value);
+        remove => RemoveHandler(LostFocusEvent, value);
+    }
+
+    /// <summary>Occurs when this content acquires keyboard focus.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    public event Input.KeyboardFocusChangedEventHandler GotKeyboardFocus
+    {
+        add => AddHandler(GotKeyboardFocusEvent, value);
+        remove => RemoveHandler(GotKeyboardFocusEvent, value);
+    }
+
+    /// <summary>Occurs when this content loses keyboard focus.</summary>
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    public event Input.KeyboardFocusChangedEventHandler LostKeyboardFocus
+    {
+        add => AddHandler(LostKeyboardFocusEvent, value);
+        remove => RemoveHandler(LostKeyboardFocusEvent, value);
+    }
+
     /// <summary>Occurs when wheel input bubbles through this content.</summary>
     [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
     [global::System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
@@ -100,9 +149,22 @@ public partial class ContentElement
     /// <summary>Gets whether this content has keyboard focus.</summary>
     public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
 
+    /// <summary>Gets whether this content is the remembered target of a logical focus scope.</summary>
+    public bool IsFocused => (bool)GetValue(IsFocusedProperty)!;
+
     /// <summary>Attempts to set keyboard focus to this element.</summary>
     /// <returns>Whether this content holds focus after callbacks complete.</returns>
-    public bool Focus() => ReferenceEquals(Input.Keyboard.Focus(this), this);
+    public bool Focus()
+    {
+        var focused = Input.Keyboard.Focus(this);
+        if (ReferenceEquals(focused, this))
+        {
+            return true;
+        }
+
+        Input.FocusManager.RememberUnacquiredFocus(this);
+        return false;
+    }
 
     /// <summary>Attempts to move keyboard focus in the requested direction.</summary>
     /// <param name="request">The traversal request.</param>
@@ -120,4 +182,17 @@ public partial class ContentElement
 
     /// <summary>Publishes the keyboard manager's selected focus state.</summary>
     internal void UpdateKeyboardFocused() => SetDerivedReadOnlyBoolean(IsKeyboardFocusedPropertyKey, static owner => ReferenceEquals(Input.Keyboard.FocusedElement, owner));
+
+    /// <summary>Publishes logical focus and its routed notification.</summary>
+    /// <param name="focused">The new logical focus state.</param>
+    internal void UpdateLogicalFocused(bool focused)
+    {
+        if (IsFocused == focused)
+        {
+            return;
+        }
+
+        SetDerivedReadOnlyBoolean(UIElement.IsFocusedPropertyKey, _ => focused);
+        RaiseEvent(new(focused ? GotFocusEvent : LostFocusEvent));
+    }
 }
