@@ -1,0 +1,27 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "/workspace/scratch/missing-enum-metadata-inventory-v3234/Inventory.csproj",
+    "-c",
+    "Release",
+    "--artifacts-path",
+    "/tmp/missing-enum-inventory-v3245",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T15:45:04.6202902+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 4.0715073,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/missing-enum-inventory-build-v3245/stdout.log",
+  "Stderr": "/workspace/scratch/missing-enum-inventory-build-v3245/stderr.log",
+  "Error": null
+}

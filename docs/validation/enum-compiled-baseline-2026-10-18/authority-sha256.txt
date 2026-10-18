@@ -1,0 +1,3 @@
+79148978fc094e3cd082aa6fdb3c0c9978780d06bac446339b5890c91080f10b  /workspace/scratch/wpf-enum-inventory-v3446/inventory.json
+16d6f4dff2a313bbc7c28473286426084083c819a94b0a17079a23e0c05bdced  /workspace/scratch/wpf-enum-inventory-v3446/candidate-manifest.tsv
+bee709df0d79b2590917132509361e05325c26f6273dfc01982997eaf53a3739  /tmp/missing-enum-inventory-v3245/bin/Inventory/release/Inventory.dll

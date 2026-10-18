@@ -1,0 +1,21 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/missing-enum-inventory-v3245/bin/Inventory/release/Inventory.dll",
+    "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0",
+    "/workspace/scratch/wpf-enum-inventory-v3446/candidate-manifest.tsv",
+    "16d6f4dff2a313bbc7c28473286426084083c819a94b0a17079a23e0c05bdced",
+    "/workspace/scratch/wpf-enum-inventory-v3446/inventory.json"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T17:33:59.1776676+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.7793951,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/wpf-enum-inventory-v3446/run/stdout.log",
+  "Stderr": "/workspace/scratch/wpf-enum-inventory-v3446/run/stderr.log",
+  "Error": null
+}
