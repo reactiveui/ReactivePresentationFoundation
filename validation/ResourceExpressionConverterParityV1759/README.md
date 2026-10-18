@@ -53,7 +53,7 @@ The five methods in `Contracts` cover capabilities and virtual dispatch, capture
 `source/reference-metadata-10.0.13.json` retains the official contract, source assembly hash, and MVID. The metadata tool uses the pinned desktop and core reference directories under `/workspace/toolchains/nuget`; retain those prerequisites when replaying. The executed private metadata project targeted net11 with runtime 11.0.0-rc.2.26504.105 because SDK11's MetadataLoadContext requires net11. This changes only the metadata utility; the genuine caller and focused product tests used net10/runtime10.0.13. The archive retains both public and executed project files. Extract the actual candidate and compare its complete raw public/protected contract:
 
 ```sh
-metadata="$fixture/Metadata/bin/Release/net10.0/Metadata.dll"
+metadata="$fixture/Metadata/bin/Release/net11.0/Metadata.dll"
 dotnet "$metadata" extract "$candidate_dir/PresentationFramework.dll" System.Windows.Markup.ResourceReferenceExpressionConverter > "$results_dir/candidate-metadata.json"
 dotnet "$metadata" compare "$fixture/source/reference-metadata-10.0.13.json" "$results_dir/candidate-metadata.json"
 ```
