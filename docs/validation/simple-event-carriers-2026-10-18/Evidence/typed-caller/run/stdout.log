@@ -1,0 +1,151 @@
+{
+  "selectedCallableAbiPassed": true,
+  "runtime": "10.0.13",
+  "readyToRun": "0",
+  "payloadTypes": 2,
+  "delegateTypes": 2,
+  "physicalOwnerCount": 3,
+  "physicalCandidateCount": 3,
+  "payloadConstructors": 2,
+  "getters": 3,
+  "delegateConstructors": 2,
+  "delegateInvokes": 2,
+  "sizeCases": 7,
+  "packagingCases": 75,
+  "callbackCalls": 164,
+  "resolvedMemberRefs": 9,
+  "nativeDenied": 0,
+  "defaultWpfAssemblyCount": 0,
+  "ownerComparisons": [
+    {
+      "owner": "WindowsBase",
+      "selectedCallableAbiMatches": true
+    },
+    {
+      "owner": "PresentationCore",
+      "selectedCallableAbiMatches": true
+    },
+    {
+      "owner": "ReachFramework",
+      "selectedCallableAbiMatches": true
+    }
+  ],
+  "fullMetadataParityEvaluated": false,
+  "productBodyProofEvaluated": false,
+  "backendBoundary": "Managed payload/delegate calls only. No event producer, window, packaging/printing operation, Windows execution or native backend behavior is exercised or claimed.",
+  "caller": {
+    "Path": "/tmp/event-rpf-binding-v3476/caller/EventCarrierGenuineCaller.dll",
+    "Sha256": "7e31dee479327b78a495476068db83d70fa5f950864272f4587f2a6de8caa5fd",
+    "Identity": "EventCarrierGenuineCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Mvid": "042db873-3108-4e71-9b60-13d36837c5a2"
+  },
+  "candidates": {
+    "WindowsBase": {
+      "Path": "/tmp/event-rpf-binding-v3476/candidates/WindowsBase.dll",
+      "Sha256": "46e156ca2c56f656eb014cab1703fd17dc444f756067365d8efa0967fd9203a5",
+      "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "3ad0d0bd-0ff6-4151-a323-4c4111bc877f"
+    },
+    "PresentationCore": {
+      "Path": "/tmp/event-rpf-binding-v3476/candidates/PresentationCore.dll",
+      "Sha256": "800f7f70fd530afecbf945d050925b5616e6f48297ea03dfceaca9c1ea906bba",
+      "Identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "1f9671ee-8e61-4e23-adcd-df8ab8caf63e"
+    },
+    "ReachFramework": {
+      "Path": "/tmp/event-rpf-binding-v3476/candidates/ReachFramework.dll",
+      "Sha256": "5d13c98ba7c55995d7afcc6cd6bf9193d1fe16f1c583c7fd552a67cc1304c81c",
+      "Identity": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "d3849435-df70-4400-9f50-7bb275d174ae"
+    }
+  },
+  "genuineReferences": [
+    {
+      "Name": "WindowsBase",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+      }
+    },
+    {
+      "Name": "PresentationCore",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+        "Sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5"
+      }
+    },
+    {
+      "Name": "ReachFramework",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/ReachFramework.dll",
+        "Sha256": "e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482"
+      }
+    }
+  ],
+  "delegatedBcl": [
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.dll",
+      "Sha256": "7ae47f8046afb2517bced030b168a6c97c204b8bfa003a28e1ab6b743cf8f24d",
+      "Identity": "System.Collections, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "80a40162-cc03-4a37-9989-413917847275"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.dll",
+      "Sha256": "f4f4667910c7070f3ce8707cf84faf55ab71cdfaee17f4a019fd31fe69fb09f4",
+      "Identity": "System.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "fc26ab3c-1952-4db2-b719-7f72d0a240d7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Json.dll",
+      "Sha256": "14eedb06fd8e45bf2a8ab823b43ae8ce5bdfc57e86dbe92fc8dfe0c5b089ab75",
+      "Identity": "System.Text.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "8264eee2-1249-43d7-838e-86e86f898df4"
+    }
+  ],
+  "loaded": [
+    {
+      "FullName": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/tmp/event-rpf-binding-v3476/candidates/WindowsBase.dll",
+      "mvid": "3ad0d0bd-0ff6-4151-a323-4c4111bc877f"
+    },
+    {
+      "FullName": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/tmp/event-rpf-binding-v3476/candidates/PresentationCore.dll",
+      "mvid": "1f9671ee-8e61-4e23-adcd-df8ab8caf63e"
+    },
+    {
+      "FullName": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Location": "/tmp/event-rpf-binding-v3476/candidates/ReachFramework.dll",
+      "mvid": "d3849435-df70-4400-9f50-7bb275d174ae"
+    },
+    {
+      "FullName": "EventCarrierGenuineCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Location": "/tmp/event-rpf-binding-v3476/caller/EventCarrierGenuineCaller.dll",
+      "mvid": "042db873-3108-4e71-9b60-13d36837c5a2"
+    }
+  ]
+}

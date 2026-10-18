@@ -1,0 +1,306 @@
+{
+  "source": "/tmp/simple-contracts-metadata-v3473/candidate/PresentationCore.dll",
+  "sha256": "800f7f70fd530afecbf945d050925b5616e6f48297ea03dfceaca9c1ea906bba",
+  "mvid": "1f9671ee-8e61-4e23-adcd-df8ab8caf63e",
+  "contract": {
+    "name": "System.Windows.AutoResizedEventHandler",
+    "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, Sealed",
+    "baseType": "System.MulticastDelegate",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [
+      "System.ICloneable",
+      "System.Runtime.Serialization.ISerializable"
+    ],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "object",
+            "Position": 0,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "method",
+            "Position": 1,
+            "type": "System.IntPtr, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "BeginInvoke",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "sender",
+            "Position": 0,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "e",
+            "Position": 1,
+            "type": "System.Windows.AutoResizedEventArgs, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "callback",
+            "Position": 2,
+            "type": "System.AsyncCallback, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "object",
+            "Position": 3,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.IAsyncResult, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "EndInvoke",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "result",
+            "Position": 0,
+            "type": "System.IAsyncResult, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "Invoke",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "sender",
+            "Position": 0,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "e",
+            "Position": 1,
+            "type": "System.Windows.AutoResizedEventArgs, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [],
+    "events": [],
+    "nestedTypes": []
+  }
+}

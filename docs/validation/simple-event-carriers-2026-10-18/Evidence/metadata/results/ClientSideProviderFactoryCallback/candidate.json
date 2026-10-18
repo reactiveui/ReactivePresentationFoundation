@@ -1,0 +1,342 @@
+{
+  "source": "/tmp/simple-contracts-metadata-v3473/candidate/UIAutomationClient.dll",
+  "sha256": "f90400a9288414ba3a2546dadb92711420eb5b5c3d656f5b36f5f1a851a0cc2d",
+  "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641",
+  "contract": {
+    "name": "System.Windows.Automation.ClientSideProviderFactoryCallback",
+    "assembly": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, Sealed",
+    "baseType": "System.MulticastDelegate",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [
+      "System.ICloneable",
+      "System.Runtime.Serialization.ISerializable"
+    ],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "object",
+            "Position": 0,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "method",
+            "Position": 1,
+            "type": "System.IntPtr, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "BeginInvoke",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "hwnd",
+            "Position": 0,
+            "type": "System.IntPtr, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "idChild",
+            "Position": 1,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "idObject",
+            "Position": 2,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "callback",
+            "Position": 3,
+            "type": "System.AsyncCallback, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "object",
+            "Position": 4,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.IAsyncResult, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "EndInvoke",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "result",
+            "Position": 0,
+            "type": "System.IAsyncResult, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Automation.Provider.IRawElementProviderSimple, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "Invoke",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "implementation": "CodeTypeMask",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": true,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "hwnd",
+            "Position": 0,
+            "type": "System.IntPtr, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "idChild",
+            "Position": 1,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "idObject",
+            "Position": 2,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Automation.Provider.IRawElementProviderSimple, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [],
+    "events": [],
+    "nestedTypes": []
+  }
+}

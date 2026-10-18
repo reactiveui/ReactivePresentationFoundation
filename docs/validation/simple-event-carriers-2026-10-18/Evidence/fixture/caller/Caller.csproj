@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>EventCarrierGenuineCaller</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <GenuineRefDirectory>/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0</GenuineRefDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Caller.cs" />
+    <Reference Include="WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <HintPath>$(GenuineRefDirectory)/WindowsBase.dll</HintPath>
+      <Private>false</Private><SpecificVersion>true</SpecificVersion>
+    </Reference>
+    <Reference Include="PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <HintPath>$(GenuineRefDirectory)/PresentationCore.dll</HintPath>
+      <Private>false</Private><SpecificVersion>true</SpecificVersion>
+    </Reference>
+    <Reference Include="ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <HintPath>$(GenuineRefDirectory)/ReachFramework.dll</HintPath>
+      <Private>false</Private><SpecificVersion>true</SpecificVersion>
+    </Reference>
+  </ItemGroup>
+  <Target Name="PinGenuineReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GenuineRefDirectory)/WindowsBase.dll') or !Exists('$(GenuineRefDirectory)/PresentationCore.dll') or !Exists('$(GenuineRefDirectory)/ReachFramework.dll')" Text="All three genuine 10.0.13 reference DLLs are required." />
+    <GetFileHash Files="$(GenuineRefDirectory)/WindowsBase.dll" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PinnedWindowsBaseReference" />
+    </GetFileHash>
+    <Error Condition="'%(PinnedWindowsBaseReference.FileHash)' != 'F1D0D54F72C01996D00C3B2705AF5A43640E011B109B058430995C44C58A732C'" Text="Genuine 10.0.13 WindowsBase reference hash mismatch." />
+    <GetFileHash Files="$(GenuineRefDirectory)/PresentationCore.dll" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PinnedTypesReference" />
+    </GetFileHash>
+    <Error Condition="'%(PinnedTypesReference.FileHash)' != 'BEA140C070282B1B9C42F8637218B88EC27B0ED1DE2DD72FB80F138612F8EFA5'" Text="Genuine 10.0.13 PresentationCore reference hash mismatch." />
+    <GetFileHash Files="$(GenuineRefDirectory)/ReachFramework.dll" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PinnedProviderReference" />
+    </GetFileHash>
+    <Error Condition="'%(PinnedProviderReference.FileHash)' != 'E0778034B9A4F63DD36C01C0BE81BD30EED44587094A63798D0283242E46E482'" Text="Genuine 10.0.13 ReachFramework reference hash mismatch." />
+  </Target>
+  <!-- Remove the CORE targeting-pack WindowsBase facade, preserving the exact genuine item. -->
+  <Target Name="RemoveCoreWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.Identity)' != 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'" />
+    </ItemGroup>
+  </Target>
+</Project>

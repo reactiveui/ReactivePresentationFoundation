@@ -4,7 +4,7 @@
     <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>ReachFramework</AssemblyName>
     <PackageId>RPF.ReachFramework</PackageId>
-    <Description>Portable printing and XPS enumeration contracts with canonical ReachFramework ownership.</Description>
+    <Description>Portable printing and XPS enumeration contracts, packaging progress event data and its companion delegate with canonical ReachFramework ownership.</Description>
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>

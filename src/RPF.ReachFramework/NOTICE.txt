@@ -1,4 +1,4 @@
-Reactive Presentation Foundation ReachFramework enumeration declarations adapt
+Reactive Presentation Foundation ReachFramework enumeration and packaging event declarations adapt
 public source from dotnet/wpf commit
 4726a1a94599e1c2aa090f5326e2ca930f016c7d (pinned WPF 10.0.13).
 Upstream source root:
@@ -14,7 +14,7 @@ upstream files are evidence only and must not be compiled into this owner.
 
 The .NET Foundation licenses adapted source under the MIT license. The complete
 upstream license is reproduced in DOTNET-WPF-LICENSE.txt. LICENSE contains the
-complete repository license for RPF contributions. Each enum source retains the
+complete repository license for RPF contributions. Each adapted product source retains the
 upstream license notice and the repository contributor copyright and license.
 
 Reference authority: Microsoft.WindowsDesktop.App.Ref 10.0.13 ReachFramework.dll,
@@ -37,3 +37,11 @@ not establish runtime behavior or product integration. Root acceptance remains
 subject to builds and independent metadata checks.
 
 This NOTICE was regenerated using ordinary shell/source editing only.
+
+PackagingProgressEventArgs and PackagingProgressEventHandler originate in
+Packaging/XpsInterleavingPolicy.cs at the same pinned commit.
+The complete upstream source, reference API and hash manifests are retained in
+docs/validation/simple-event-carriers-2026-10-18/Guidance. These declarations preserve
+the caller-supplied action/count and companion delegate contract; they provide
+no XPS backend or packaging event production. Their validation scope is recorded
+in docs/validation/simple-event-carriers-2026-10-18/README.md.

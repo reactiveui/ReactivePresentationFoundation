@@ -1,0 +1,92 @@
+[
+  {
+    "token": 167772241,
+    "declaringType": "System.Windows.AutoResizedEventArgs, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": ".ctor",
+    "Signature": "32:0:1(System.Windows.Size, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+    "Opcode": "newobj",
+    "owner": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/PresentationCore.dll",
+    "mvid": "1f9671ee-8e61-4e23-adcd-df8ab8caf63e"
+  },
+  {
+    "token": 167772242,
+    "declaringType": "System.Windows.AutoResizedEventArgs, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "get_Size",
+    "Signature": "32:0:0()-\u003ESystem.Windows.Size, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Opcode": "callvirt",
+    "owner": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/PresentationCore.dll",
+    "mvid": "1f9671ee-8e61-4e23-adcd-df8ab8caf63e"
+  },
+  {
+    "token": 167772243,
+    "declaringType": "System.Windows.Xps.Packaging.PackagingProgressEventArgs, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": ".ctor",
+    "Signature": "32:0:2(System.Windows.Xps.Packaging.PackagingAction, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35,Int32)-\u003EVoid",
+    "Opcode": "newobj",
+    "owner": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/ReachFramework.dll",
+    "mvid": "d3849435-df70-4400-9f50-7bb275d174ae"
+  },
+  {
+    "token": 167772244,
+    "declaringType": "System.Windows.Xps.Packaging.PackagingProgressEventArgs, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "get_Action",
+    "Signature": "32:0:0()-\u003ESystem.Windows.Xps.Packaging.PackagingAction, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Opcode": "callvirt",
+    "owner": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/ReachFramework.dll",
+    "mvid": "d3849435-df70-4400-9f50-7bb275d174ae"
+  },
+  {
+    "token": 167772245,
+    "declaringType": "System.Windows.Xps.Packaging.PackagingProgressEventArgs, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "get_NumberCompleted",
+    "Signature": "32:0:0()-\u003EInt32",
+    "Opcode": "callvirt",
+    "owner": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/ReachFramework.dll",
+    "mvid": "d3849435-df70-4400-9f50-7bb275d174ae"
+  },
+  {
+    "token": 167772246,
+    "declaringType": "System.Windows.AutoResizedEventHandler, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": ".ctor",
+    "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+    "Opcode": "newobj",
+    "owner": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/PresentationCore.dll",
+    "mvid": "1f9671ee-8e61-4e23-adcd-df8ab8caf63e"
+  },
+  {
+    "token": 167772247,
+    "declaringType": "System.Windows.Xps.Packaging.PackagingProgressEventHandler, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": ".ctor",
+    "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+    "Opcode": "newobj",
+    "owner": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/ReachFramework.dll",
+    "mvid": "d3849435-df70-4400-9f50-7bb275d174ae"
+  },
+  {
+    "token": 167772248,
+    "declaringType": "System.Windows.AutoResizedEventHandler, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "Invoke",
+    "Signature": "32:0:2(Object,System.Windows.AutoResizedEventArgs, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+    "Opcode": "callvirt",
+    "owner": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/PresentationCore.dll",
+    "mvid": "1f9671ee-8e61-4e23-adcd-df8ab8caf63e"
+  },
+  {
+    "token": 167772249,
+    "declaringType": "System.Windows.Xps.Packaging.PackagingProgressEventHandler, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "Invoke",
+    "Signature": "32:0:2(Object,System.Windows.Xps.Packaging.PackagingProgressEventArgs, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+    "Opcode": "callvirt",
+    "owner": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/event-rpf-binding-v3476/candidates/ReachFramework.dll",
+    "mvid": "d3849435-df70-4400-9f50-7bb275d174ae"
+  }
+]

@@ -1,0 +1,93 @@
+{
+  "reportPath": "/tmp/event-carrier-coverage-v3474/coverage.cobertura.xml",
+  "reportSha256": "EA93A0C86C737E9A544B94DB8F5DFEE20DF56B98C5F6DC9A9571E32A67A5851A",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 10,
+    "total": 10,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/AutoResizedEventArgs.cs",
+      "sourceSha256": "37BCE66203CF275807D409474C5B5DF445CCC805A0F23E66070EC8EBDB10DB48",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 22,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 24,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 25,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 29,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.ReachFramework/PackagingProgressEventArgs.cs",
+      "sourceSha256": "B57C56B329F254DD8ACED3E8A601A3FD704EDB34E8C98BF2C506963F96C030BB",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 27,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 29,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 30,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 31,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 35,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 39,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

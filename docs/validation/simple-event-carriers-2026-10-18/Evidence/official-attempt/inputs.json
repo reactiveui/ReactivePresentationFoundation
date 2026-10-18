@@ -1,0 +1,63 @@
+{
+  "Owners": [
+    {
+      "Name": "WindowsBase",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+      },
+      "Candidate": {
+        "Path": "/tmp/event-official-binding-v3476/candidates/WindowsBase.dll",
+        "Sha256": "1569eafc8370e8f6ad29087beda0430ec04c08a339862341e20daedf9632a6ae"
+      }
+    },
+    {
+      "Name": "PresentationCore",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+        "Sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5"
+      },
+      "Candidate": {
+        "Path": "/tmp/event-official-binding-v3476/candidates/PresentationCore.dll",
+        "Sha256": "0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31"
+      }
+    },
+    {
+      "Name": "ReachFramework",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/ReachFramework.dll",
+        "Sha256": "e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482"
+      },
+      "Candidate": {
+        "Path": "/tmp/event-official-binding-v3476/candidates/ReachFramework.dll",
+        "Sha256": "cf1d5720787ef5b35271db8a2b4a22cdbe7a6f7dba28ca69e293c8e1fe89d921"
+      }
+    }
+  ],
+  "Caller": {
+    "Path": "/tmp/event-official-binding-v3476/caller/EventCarrierGenuineCaller.dll",
+    "Sha256": "7e31dee479327b78a495476068db83d70fa5f950864272f4587f2a6de8caa5fd"
+  },
+  "SourcePins": [
+    {
+      "Path": "/workspace/scratch/event-carrier-genuine-caller-v3458/caller/Caller.cs",
+      "Sha256": "96ce76efd218b2ea2b9b351ca27c56aea1836432f526f7ed70edee050f253d3f"
+    },
+    {
+      "Path": "/workspace/scratch/event-carrier-genuine-caller-v3458/caller/Caller.csproj",
+      "Sha256": "46752398e40d264d6d2608f8a6f2c9951d2c5f230115a18ad15a4257aeca7247"
+    },
+    {
+      "Path": "/workspace/scratch/event-carrier-genuine-caller-v3458/host/Host.csproj",
+      "Sha256": "d33fc4201df382b2c79acf9b8dea13166e36342591ff0749128d5bc4d516607d"
+    },
+    {
+      "Path": "/workspace/scratch/event-carrier-genuine-caller-v3458/host/Metadata.cs",
+      "Sha256": "8a46d801dee2e0d9d50a8153da7ec0c68af72b67afc7c42281492cf0838c0846"
+    },
+    {
+      "Path": "/workspace/scratch/event-carrier-genuine-caller-v3458/host/Program.cs",
+      "Sha256": "861df30b40a67c2deb7cb076a032e2956272f2bd980e076ecfcb2c3f71ab0f0f"
+    }
+  ]
+}

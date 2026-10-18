@@ -22,3 +22,8 @@ The assembly is `PresentationCore.dll`. API presence does not establish complete
 
 The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
 
+## Resize event data
+
+`System.Windows.AutoResizedEventArgs(Size size)` stores a copied `Size` and exposes it through the getter-only `Size` property. `AutoResizedEventHandler(object sender, AutoResizedEventArgs e)` supplies the companion delegate contract. These types do not produce window resize events. See the [resize and packaging event data guide](../../docs/guides/simple-event-carriers.md).
+
+The [validation dossier](../../docs/validation/simple-event-carriers-2026-10-18/README.md) records passing managed tests, measured whole-class coverage, exact genuine REF/runtime metadata, genuine-REF typed calls on RPF and four-target builds. The separate official-runtime attempt failed during module initialization; no Windows event behavior is established.

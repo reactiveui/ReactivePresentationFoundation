@@ -1,0 +1,4 @@
+/tmp/event-carrier-build-v3457/bin/FocusedTests/release/PresentationCore.dll: OK
+/tmp/event-carrier-build-v3457/bin/FocusedTests/release/PresentationCore.pdb: OK
+/tmp/event-carrier-build-v3457/bin/FocusedTests/release/ReachFramework.dll: OK
+/tmp/event-carrier-build-v3457/bin/FocusedTests/release/ReachFramework.pdb: OK

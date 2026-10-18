@@ -1,0 +1,715 @@
+{
+  "accepted": true,
+  "manifestSha256": "0909b94600d3e86b50652747731360234c84d8424613a726ee7068e383673fca",
+  "targetsSha256": "04bb4baa5ead51bc7bce7a23e30ee3d75d90cfd31bd703b5d1cfad04225c963a",
+  "results": [
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/reference/UIAutomationClient.dll",
+      "sha256": "18bb42604c7079106ce88bf3a39ddc79ab6e70d5ccb8aab7b71bc0088570da3b",
+      "mvid": "7bebe8e2-bdfc-4afb-88da-79f1041a05c2",
+      "kind": "delegate",
+      "type": "System.Windows.Automation.ClientSideProviderFactoryCallback",
+      "accepted": true,
+      "assembly": {
+        "name": "UIAutomationClient",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554445,
+      "typeFlags": 257,
+      "typeAttributes": [],
+      "methods": [
+        {
+          "token": 100663383,
+          "name": ".ctor",
+          "rva": 0,
+          "flags": 6278,
+          "implementationFlags": 3,
+          "signature": "2002011c18",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217811,
+              "sequence": 1,
+              "name": "object",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217812,
+              "sequence": 2,
+              "name": "method",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663384,
+          "name": "Invoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "2003128085180808",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217813,
+              "sequence": 1,
+              "name": "hwnd",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217814,
+              "sequence": 2,
+              "name": "idChild",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217815,
+              "sequence": 3,
+              "name": "idObject",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663385,
+          "name": "BeginInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "20051280bd1808081280c11c",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217816,
+              "sequence": 1,
+              "name": "hwnd",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217817,
+              "sequence": 2,
+              "name": "idChild",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217818,
+              "sequence": 3,
+              "name": "idObject",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217819,
+              "sequence": 4,
+              "name": "callback",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217820,
+              "sequence": 5,
+              "name": "object",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663386,
+          "name": "EndInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "20011280851280bd",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217821,
+              "sequence": 1,
+              "name": "result",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/reference/PresentationCore.dll",
+      "sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+      "mvid": "bdcaeba9-f472-4daf-93fa-96278e75bfdb",
+      "kind": "delegate",
+      "type": "System.Windows.AutoResizedEventHandler",
+      "accepted": true,
+      "assembly": {
+        "name": "PresentationCore",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b77a5c561934e089",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Collections.Specialized",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Reflection.Metadata",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Net.Primitives",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Windows.Input.Manipulations",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b77a5c561934e089",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ComponentModel.EventBasedAsync",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "UIAutomationTypes",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "System.IO.Packaging",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Net.Requests",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Net.WebHeaderCollection",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554437,
+      "typeFlags": 257,
+      "typeAttributes": [],
+      "methods": [
+        {
+          "token": 100663299,
+          "name": ".ctor",
+          "rva": 0,
+          "flags": 6278,
+          "implementationFlags": 3,
+          "signature": "2002011c18",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217730,
+              "sequence": 1,
+              "name": "object",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217731,
+              "sequence": 2,
+              "name": "method",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663300,
+          "name": "Invoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "2002011c1210",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217732,
+              "sequence": 1,
+              "name": "sender",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217733,
+              "sequence": 2,
+              "name": "e",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663301,
+          "name": "BeginInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "20041280811c12101280851c",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217734,
+              "sequence": 1,
+              "name": "sender",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217735,
+              "sequence": 2,
+              "name": "e",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217736,
+              "sequence": 3,
+              "name": "callback",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217737,
+              "sequence": 4,
+              "name": "object",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663302,
+          "name": "EndInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "200101128081",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217738,
+              "sequence": 1,
+              "name": "result",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    },
+    {
+      "source": "/tmp/uia27-full-metadata-v3415/reference/ReachFramework.dll",
+      "sha256": "e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482",
+      "mvid": "571c56cf-cca1-4431-b77f-f4a9e8a7803e",
+      "kind": "delegate",
+      "type": "System.Windows.Xps.Packaging.PackagingProgressEventHandler",
+      "accepted": true,
+      "assembly": {
+        "name": "ReachFramework",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ComponentModel",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ComponentModel.EventBasedAsync",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "PresentationFramework",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "WindowsBase",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.IO.Packaging",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        },
+        {
+          "name": "System.Printing",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "31bf3856ad364e35",
+          "hashValue": ""
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554468,
+      "typeFlags": 257,
+      "typeAttributes": [],
+      "methods": [
+        {
+          "token": 100663496,
+          "name": ".ctor",
+          "rva": 0,
+          "flags": 6278,
+          "implementationFlags": 3,
+          "signature": "2002011c18",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217890,
+              "sequence": 1,
+              "name": "object",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217891,
+              "sequence": 2,
+              "name": "method",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663497,
+          "name": "Invoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "2002011c12808c",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217892,
+              "sequence": 1,
+              "name": "sender",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217893,
+              "sequence": 2,
+              "name": "e",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663498,
+          "name": "BeginInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "20041280b91c12808c1280bd1c",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217894,
+              "sequence": 1,
+              "name": "sender",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217895,
+              "sequence": 2,
+              "name": "e",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217896,
+              "sequence": 3,
+              "name": "callback",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            },
+            {
+              "token": 134217897,
+              "sequence": 4,
+              "name": "object",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "token": 100663499,
+          "name": "EndInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "2001011280b9",
+          "attributes": [],
+          "parameters": [
+            {
+              "token": 134217898,
+              "sequence": 1,
+              "name": "result",
+              "flags": 0,
+              "marshal": "",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    }
+  ]
+}
