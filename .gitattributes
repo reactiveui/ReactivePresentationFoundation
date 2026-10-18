@@ -215,3 +215,8 @@ validation/TextRunTypographyPropertiesParityV2497/evidence/TextRunTypographyProp
 validation/TextRunTypographyPropertiesParityV2497/evidence/DWriteFontFeature.h -text -whitespace
 validation/TextRunTypographyPropertiesParityV2497/evidence/DWriteFontFeatureTag.h -text -whitespace
 validation/TextRunTypographyPropertiesParityV2497/evidence/DirectWriteForwarder.LICENSE -text -whitespace
+
+# Preserve licensed, hash-pinned FamilyTypeface reference source bytes.
+validation/FamilyTypefaceParityV2730/Caller/Guidance/CompositeFontParser.cs -text -whitespace
+validation/FamilyTypefaceParityV2730/Caller/Guidance/FontDifferentiator.cs -text -whitespace
+validation/FamilyTypefaceParityV2730/evidence/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d/** -text -whitespace

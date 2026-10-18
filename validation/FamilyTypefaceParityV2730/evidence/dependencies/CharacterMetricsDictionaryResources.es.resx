@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable CharacterMetricsDictionary resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotConvertStringToType" xml:space="preserve">
+    <value>No se puede convertir el valor de cadena "{0}" al tipo "{1}".</value>
+  </data>
+  <data name="CannotConvertType" xml:space="preserve">
+    <value>No se puede convertir el tipo "{0}" en "{1}"</value>
+  </data>
+  <data name="CodePointOutOfRange" xml:space="preserve">
+    <value>El carácter '{0}' está fuera del intervalo de puntos de código Unicode.</value>
+  </data>
+  <data name="CollectionDuplicateKey" xml:space="preserve">
+    <value>La clave '{0}' ya existe en la colección.</value>
+  </data>
+  <data name="Collection_CopyTo_ArrayCannotBeMultidimensional" xml:space="preserve">
+    <value>No se puede pasar una matriz multidimensional al método CopyTo de una colección.</value>
+  </data>
+  <data name="Collection_CopyTo_IndexGreaterThanOrEqualToArrayLength" xml:space="preserve">
+    <value>El valor del parámetro "{0}" es igual a o mayor que la longitud del valor del parámetro "{1}".</value>
+  </data>
+  <data name="Collection_CopyTo_NumberOfElementsExceedsArrayLength" xml:space="preserve">
+    <value>El número de elementos de esta colección es mayor que el espacio disponible desde "{0}" hasta el final del destino "{1}".</value>
+  </data>
+  <data name="Enumerator_VerifyContext" xml:space="preserve">
+    <value>No hay ningún objeto actual para devolver.</value>
+  </data>
+</root>

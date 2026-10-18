@@ -2,10 +2,12 @@
 
 `System.Windows.Media.CharacterMetricsDictionary` stores mutable [CharacterMetrics](character-metrics.md) values by integer device-font character code. It is a sealed class implementing generic `IDictionary<int, CharacterMetrics>` and nongeneric `System.Collections.IDictionary`. The [dated validation record](validation/character-metrics-dictionary-2026-10-18/README.md) records passing net10.0 compilation, integrated behavior tests, exact raw metadata comparison, 160-check genuine-reference caller replay and whole two-file coverage. Source-only evidence sealing and independent extraction review passed.
 
-The type has **no public constructor or factory**. The intended font owner is `FamilyTypeface`, whose integration is outside this slice. Application code can operate on an instance supplied by an owner; reflection used by the isolated test host to reach the internal constructor does not establish a public creation feature.
+The dictionary has **no public constructor or factory**. Obtain it through the public [FamilyTypeface](family-typeface.md) owner: `new FamilyTypeface().DeviceFontCharacterMetrics`. The owner lazily creates and retains its real dictionary; separate faces own separate instances. The linked FamilyTypeface record validates this owner path separately from the dictionary's original isolated-host evidence.
 
 ```csharp
 using System.Windows.Media;
+
+CharacterMetricsDictionary ownedMetrics = new FamilyTypeface().DeviceFontCharacterMetrics;
 
 static bool TryReadMetrics(
     CharacterMetricsDictionary dictionary,
@@ -44,4 +46,4 @@ Enumerators consult live storage without a mutation version check. There is no f
 
 Eight diagnostic keys are retained in neutral English and 13 translations: cs, de, es, fr, it, ja, ko, pl, pt-BR, ru, tr, zh-Hans and zh-Hant. The 14 resource files contain 112 diagnostic values. Resource lookup uses `CurrentUICulture`; diagnostic argument formatting uses `CurrentCulture`. Actual-product tests exercised all eight keys in neutral and satellite resource sets and formatted diagnostics with `fr-FR`. The resource entries are non-executable data with no executable coverage denominator.
 
-The measured scope is the dictionary and its resource accessor: 12 passing behavior tests in the integrated main test project, a separately passing restored-closure test, 160 explicit public/interface caller checks, and 226/226 executable lines plus 136/136 branches covered across both whole product files. Closure controls accepted the positive case and rejected all 15 negative cases. Resource evidence binds all 14 compiled assemblies and verifies all 112 diagnostic values. These Linux net10.0 results use actual RPF assemblies and source-derived expectations; they do not establish genuine Windows WPF execution. Other target frameworks remain pending. Font discovery, glyph measurement, shaping, layout, rendering, device-font owner and font-engine integration remain outside scope. The separately accepted CharacterMetrics validation is unchanged.
+The measured scope is the dictionary and its resource accessor: 12 passing behavior tests in the integrated main test project, a separately passing restored-closure test, 160 explicit public/interface caller checks, and 226/226 executable lines plus 136/136 branches covered across both whole product files. Closure controls accepted the positive case and rejected all 15 negative cases. Resource evidence binds all 14 compiled assemblies and verifies all 112 diagnostic values. These Linux net10.0 results use actual RPF assemblies and source-derived expectations; they do not establish genuine Windows WPF execution. Other target frameworks remain pending. Font discovery, glyph measurement, shaping, layout, rendering, and font-engine integration remain outside scope. Public device-font dictionary ownership is covered separately by the FamilyTypeface guide. The separately accepted CharacterMetrics validation is unchanged.

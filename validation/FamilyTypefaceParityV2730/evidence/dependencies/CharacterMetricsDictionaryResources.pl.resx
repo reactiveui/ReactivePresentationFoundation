@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable CharacterMetricsDictionary resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotConvertStringToType" xml:space="preserve">
+    <value>Nie można przekonwertować wartości ciągu „{0}” na typ „{1}”.</value>
+  </data>
+  <data name="CannotConvertType" xml:space="preserve">
+    <value>Nie można przekonwertować typu „{0}” na „{1}”.</value>
+  </data>
+  <data name="CodePointOutOfRange" xml:space="preserve">
+    <value>Znak „{0}” jest spoza zakresu punktów kodowych Unicode.</value>
+  </data>
+  <data name="CollectionDuplicateKey" xml:space="preserve">
+    <value>Klucz „{0}” już istnieje w kolekcji.</value>
+  </data>
+  <data name="Collection_CopyTo_ArrayCannotBeMultidimensional" xml:space="preserve">
+    <value>Nie można przekazać wielowymiarowej tablicy do metody CopyTo w kolekcji.</value>
+  </data>
+  <data name="Collection_CopyTo_IndexGreaterThanOrEqualToArrayLength" xml:space="preserve">
+    <value>Wartość parametru „{0}” jest równa lub większa od długości wartości parametru „{1}”.</value>
+  </data>
+  <data name="Collection_CopyTo_NumberOfElementsExceedsArrayLength" xml:space="preserve">
+    <value>Liczba elementów w tej kolekcji jest większa niż miejsce dostępne od elementu „{0}” do końca obiektu docelowego „{1}”.</value>
+  </data>
+  <data name="Enumerator_VerifyContext" xml:space="preserve">
+    <value>Brak bieżącego obiektu do zwrócenia.</value>
+  </data>
+</root>

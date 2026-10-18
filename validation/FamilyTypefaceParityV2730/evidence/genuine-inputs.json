@@ -1,0 +1,24 @@
+{
+  "authority": "dotnet/wpf v10.0.13",
+  "commit": "4726a1a94599e1c2aa090f5326e2ca930f016c7d",
+  "licensedSources": "evidence/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d",
+  "license": "evidence/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d/LICENSE.TXT",
+  "sourceHashInventory": "SOURCE-SHA256SUMS; each retained licensed source/resource/license is individually pinned",
+  "genuineReference": {
+    "origin": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+    "sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+    "mvid": "bdcaeba9-f472-4daf-93fa-96278e75bfdb",
+    "metadataOrigin": "/tmp/family-typeface-genuine-v2662/reference.json",
+    "retainedMetadata": "evidence/genuine-v2662/reference.json",
+    "metadataSha256": "d468da13303eefefe9bd8deb4313dbb28e1f9026ab25baa170ff341d689d11f3"
+  },
+  "genuineRuntime": {
+    "origin": "/tmp/genuine-wpf-runtime-v2169/PresentationCore.dll",
+    "sha256": "0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31",
+    "mvid": "6cb5dedb-eea3-4832-9a08-c0225e9ff82f",
+    "metadataOrigin": "/tmp/family-typeface-genuine-v2662/runtime.json",
+    "retainedMetadata": "evidence/genuine-v2662/runtime.json",
+    "metadataSha256": "2cb45b2066f8db8f9c1b38ca2c395a12b44f465c6752d1b6034ee631b76f817d"
+  },
+  "claimBoundary": "The genuine runtime metadata retains the two internal interfaces and implicit getter flags omitted by the reference. Input hashes are source provenance, not execution or compatibility evidence. No genuine or candidate binary is copied into this fixture."
+}

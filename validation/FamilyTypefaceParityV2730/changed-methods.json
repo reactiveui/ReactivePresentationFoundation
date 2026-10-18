@@ -1,0 +1,16 @@
+{
+  "files": [
+    {
+      "path": "src/RPF.PresentationCore/FamilyTypeface.cs",
+      "ranges": null
+    },
+    {
+      "path": "src/RPF.PresentationCore/FamilyTypefaceResources.cs",
+      "ranges": null
+    },
+    {
+      "path": "src/RPF.PresentationCore/FontDifferentiator.cs",
+      "ranges": null
+    }
+  ]
+}
