@@ -40,19 +40,21 @@ public sealed class Contracts
     [Test]
     public void BaseHookCompatibleDelegatesTargetsMulticastAndFailures()
     {
-        var args = new ProbeArgs(null, null); var sender = new object(); var count = 0;
+        var args = new ProbeArgs(new RoutedEvent("base dispatch"), null); var sender = new object(); var count = 0;
         RoutedEventHandler routed = (target, e) => { Require(ReferenceEquals(target, sender) && ReferenceEquals(e, args)); count++; };
         args.Invoke(routed + routed, sender);
-        EventHandler<RoutedEventArgs> compatible = (target, e) => { Require(target is null && ReferenceEquals(e, args)); count++; };
-        args.Invoke(compatible, null);
+        EventHandler<RoutedEventArgs> compatible = (target, e) => { Require(ReferenceEquals(target, sender) && ReferenceEquals(e, args)); count++; };
+        args.Invoke(compatible, sender);
         CustomHandler custom = (target, e) => { Require(ReferenceEquals(target, sender) && ReferenceEquals(e, args)); count++; };
         args.Invoke(custom + custom, sender); CheckCount(count, 5);
         Throws<ArgumentNullException>(() => args.Invoke(null!, sender));
+        Throws<ArgumentNullException>(() => args.Invoke(routed, null));
+        Throws<InvalidOperationException>(() => new ProbeArgs(null, null).Invoke(routed, sender));
         Throws<System.Reflection.TargetParameterCountException>(() => args.Invoke((Action)(() => { }), sender));
         var failure = new InvalidDataException("delegate callback");
         SameFailure(() => args.Invoke(new RoutedEventHandler((_, _) => throw failure), sender), failure);
-        SameFailure(() => args.Invoke(new EventHandler<RoutedEventArgs>((_, _) => throw failure), sender), failure);
-        SameFailure(() => args.Invoke(new CustomHandler((_, _) => throw failure), sender), failure);
+        WrappedFailure(() => args.Invoke(new EventHandler<RoutedEventArgs>((_, _) => throw failure), sender), failure);
+        WrappedFailure(() => args.Invoke(new CustomHandler((_, _) => throw failure), sender), failure);
     }
 
     [Test]
@@ -97,14 +99,14 @@ public sealed class Contracts
     }
 
     [Test]
-    public void EveryRegistrationKindUsesVirtualDispatchAndTypedInputsStillWork()
+    public void RegistrationAdaptersPreserveTypedInputsAndCustomVirtualDispatch()
     {
         var node = new Element(); var ev = new RoutedEvent("registration"); var args = new ProbeArgs(ev, null); var count = 0;
         EventHandler<RoutedEventArgs> compatible = (_, _) => count++;
         CustomHandler custom = (_, _) => count++;
         node.AddHandler(ev, compatible); node.AddHandler(ev, (Delegate)custom);
         node.RaiseEvent(args);
-        CheckCount(count, 2); Require(ReferenceEquals(args.Handlers[0], compatible) && ReferenceEquals(args.Handlers[1], custom));
+        CheckCount(count, 2); Require(args.Handlers.Count == 1 && ReferenceEquals(args.Handlers[0], custom));
         node.RemoveHandler(ev, compatible); node.RemoveHandler(ev, (Delegate)custom);
         node.RaiseEvent(args); CheckCount(count, 2);
         node.KeyDown += (_, e) => { Require(e.Key == Key.A); count++; };
@@ -138,7 +140,7 @@ public sealed class Contracts
         };
         outer.RaiseEvent(args);
         Equal(calls, ["inner adapter", "outer adapter"]);
-        args.Invoke(outerHandler, null); args.Invoke(innerHandler, null);
+        args.Invoke(outerHandler, outer); args.Invoke(innerHandler, inner);
         Equal(calls, ["inner adapter", "outer adapter", "outer delegate", "inner delegate"]);
         calls.Clear(); args.Dispatching = null;
         args.ReplacementHandler = new RoutedEventHandler((_, _) => calls.Add("replacement"));
@@ -148,8 +150,9 @@ public sealed class Contracts
         var throwing = new Element(); throwing.AddCustom(ev, outerHandler, (_, _, _) => throw failure);
         SameFailure(() => throwing.RaiseEvent(args), failure);
         args.RoutedEvent = null;
-        args.Invoke(outerHandler, null); Equal(calls, ["outer delegate"]);
+        Throws<InvalidOperationException>(() => args.Invoke(outerHandler, outer));
         args.RoutedEvent = ev;
+        args.Invoke(outerHandler, outer); Equal(calls, ["outer delegate"]);
         outer.RaiseEvent(args); Equal(calls, ["outer delegate", "outer adapter"]);
         calls.Clear(); nesting = false;
         args.Dispatching = (handler, _) =>
@@ -163,7 +166,9 @@ public sealed class Contracts
         };
         outer.RaiseEvent(args); Equal(calls, ["outer adapter"]);
         args.RoutedEvent = null;
-        args.Invoke(outerHandler, null); Equal(calls, ["outer adapter", "outer delegate"]);
+        Throws<InvalidOperationException>(() => args.Invoke(outerHandler, outer));
+        args.RoutedEvent = ev;
+        args.Invoke(outerHandler, outer); Equal(calls, ["outer adapter", "outer delegate"]);
     }
 
     [Test]
@@ -199,4 +204,5 @@ public sealed class Contracts
     private static void Require(bool condition) { if (!condition) throw new InvalidOperationException("Contract failed."); }
     private static void Throws<T>(Action action) where T : Exception { try { action(); } catch (T) { return; } throw new InvalidOperationException("Expected " + typeof(T).Name); }
     private static void SameFailure(Action action, Exception expected) { try { action(); } catch (Exception actual) { Require(ReferenceEquals(actual, expected)); return; } throw new InvalidOperationException("Expected failure."); }
+    private static void WrappedFailure(Action action, Exception expected) { try { action(); } catch (System.Reflection.TargetInvocationException actual) { Require(ReferenceEquals(actual.InnerException, expected)); return; } throw new InvalidOperationException("Expected reflection-wrapped failure."); }
 }

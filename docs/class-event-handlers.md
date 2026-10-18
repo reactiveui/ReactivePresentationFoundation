@@ -47,10 +47,14 @@ For registered events, the delegate must exactly match `HandlerType` or be a
 policy: a void delegate with an exact `object` sender parameter and a
 `RoutedEventArgs`-derived argument parameter. Unsupported signatures throw.
 
-Adapters retain each original invocation-list entry and pass it through the
-protected virtual `RoutedEventArgs.InvokeEventHandler` path. Typed/custom
-handlers therefore use the existing dispatch machinery without `DynamicInvoke`
-exception wrapping. Class registration does not force class static constructors.
+Adapters retain each original invocation-list entry. Matching custom/typed
+registrations enter the protected virtual `RoutedEventArgs.InvokeEventHandler`
+path; compatibility `EventHandler<RoutedEventArgs>` registrations and delegates
+whose types differ from the registered `HandlerType` use the adapter directly.
+These adapter calls propagate callback failures without `DynamicInvoke`
+wrapping. See [routed event arguments](routed-event-arguments.md) for the separate
+unadapted fallback and its reflection exception behavior. Class registration
+does not force class static constructors.
 These validation and adapter details are tested RPF policies, not a native
 runtime differential.
 

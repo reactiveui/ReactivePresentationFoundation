@@ -1,6 +1,31 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+// Portions adapted from WPF commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d.
+// Licensed to the .NET Foundation under one or more agreements.
+// The .NET Foundation licenses those portions under the MIT license.
+
+// The MIT License (MIT)
+// Copyright (c) .NET Foundation and Contributors
+// All rights reserved.
+
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
 namespace System.Windows;
 
 #nullable disable annotations
@@ -19,6 +44,9 @@ public class RoutedEventArgs : EventArgs
 
     /// <summary>The number of active routes using this instance.</summary>
     private int _routeDepth;
+
+    /// <summary>Whether a handler has marked this event handled.</summary>
+    private bool _handled;
 
     /// <summary>The original delegate for the active adapter invocation.</summary>
     private Delegate _dispatchHandler;
@@ -85,14 +113,45 @@ public class RoutedEventArgs : EventArgs
     /// <summary>Gets the original reporting source before subsequent source adjustments.</summary>
     public object OriginalSource => _originalSource;
 
-    /// <summary>Gets or sets whether a handler has marked this event handled.</summary>
-    public bool Handled { get; set; }
+    /// <summary>Gets or sets a value indicating whether a handler has marked this event handled.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1420", Justification = "Genuine WPF accessors do not carry CompilerGeneratedAttribute.")]
+    public bool Handled
+    {
+        get => _handled;
+        set => _handled = value;
+    }
+
+    /// <summary>Gets or sets a value indicating whether a canonical handler invocation is active.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "SST1441", Justification = "Retain genuine invocation state and Boolean finally reset semantics, observed by contract tests.")]
+    private bool InvokingHandler { get; set; }
 
     /// <summary>Marks entry into a route, including a nested route of this same instance.</summary>
     internal void BeginRoute() => _routeDepth++;
 
     /// <summary>Restores routing state when a route completes or throws.</summary>
     internal void EndRoute() => _routeDepth--;
+
+    /// <summary>Invokes the virtual handler hook without a registration adapter.</summary>
+    /// <param name="handler">The original handler delegate.</param>
+    /// <param name="target">The event sender.</param>
+    internal void InvokeHandler(Delegate handler, object target)
+    {
+        var priorHandler = _dispatchHandler;
+        var priorAdapter = _dispatchAdapter;
+        _dispatchHandler = null;
+        _dispatchAdapter = null;
+        InvokingHandler = true;
+        try
+        {
+            InvokeEventHandler(handler, target);
+        }
+        finally
+        {
+            InvokingHandler = false;
+            _dispatchHandler = priorHandler;
+            _dispatchAdapter = priorAdapter;
+        }
+    }
 
     /// <summary>Dispatches the original delegate while retaining its registered adapter and reentrant context.</summary>
     /// <param name="handler">The original handler delegate.</param>
@@ -127,6 +186,7 @@ public class RoutedEventArgs : EventArgs
     /// <param name="source">The new reporting source.</param>
     protected virtual void OnSetSource(object source)
     {
+        // Derived event data can observe source changes; the base has no additional work.
     }
 
     /// <summary>Invokes an event handler, allowing derived arguments to specialize delegate dispatch.</summary>
@@ -138,25 +198,30 @@ public class RoutedEventArgs : EventArgs
         if (_dispatchAdapter is not null && ReferenceEquals(_dispatchHandler, genericHandler))
         {
             _dispatchAdapter(genericTarget, this);
+            return;
         }
-        else if (genericHandler is RoutedEventHandler routed)
+
+        ArgumentNullException.ThrowIfNull(genericTarget);
+        if (_routedEvent is null)
         {
-            routed(genericTarget, this);
+            throw new InvalidOperationException("Every RoutedEventArgs must have a non-null RoutedEvent associated with it.");
         }
-        else if (genericHandler is EventHandler<RoutedEventArgs> compatibility)
+
+        InvokingHandler = true;
+        try
         {
-            compatibility(genericTarget, this);
-        }
-        else
-        {
-            try
+            if (genericHandler is RoutedEventHandler routed)
             {
-                _ = genericHandler.DynamicInvoke(genericTarget, this);
+                routed(genericTarget, this);
             }
-            catch (Reflection.TargetInvocationException exception)
+            else
             {
-                Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception.InnerException!).Throw();
+                _ = genericHandler.DynamicInvoke([genericTarget, this]);
             }
+        }
+        finally
+        {
+            InvokingHandler = false;
         }
     }
 }

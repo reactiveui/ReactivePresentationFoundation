@@ -107,7 +107,7 @@ public sealed class Contracts
         EventManager.RegisterClassHandler(typeof(Base), customEvent, custom);
         EventManager.RegisterClassHandler(typeof(Base), customEvent, custom);
         EventManager.RegisterClassHandler(typeof(Base), customEvent, universal);
-        node.RaiseEvent(args); CheckCount(count, 12); Require(args.Seen.SequenceEqual(new Delegate[] { custom, custom, universal }));
+        node.RaiseEvent(args); CheckCount(count, 12); Require(args.Seen.SequenceEqual(new Delegate[] { custom, custom }));
         var synthetic = new RoutedEvent("synthetic", RoutingStrategy.Direct);
         EventHandler<RoutedEventArgs> compatibility = (_, _) => count += 100;
         EventManager.RegisterClassHandler(typeof(Base), synthetic, compatibility, true);

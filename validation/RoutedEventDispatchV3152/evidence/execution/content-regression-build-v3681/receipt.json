@@ -1,0 +1,29 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "validation/ContentElementRouting/FocusedTests/ContentRoutingFocusedTests.csproj",
+    "-c",
+    "Release",
+    "--no-dependencies",
+    "--artifacts-path",
+    "/tmp/default-parse-build-v3482",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T20:06:35.0186916+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 9.0062432,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/content-regression-build-v3681/stdout.log",
+  "Stderr": "/workspace/scratch/content-regression-build-v3681/stderr.log",
+  "Error": null
+}

@@ -1,0 +1,22 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "/tmp/default-parse-build-v3482/bin/RoutedArgsFocusedTests/release/RoutedArgsFocusedTests.dll",
+    "--results-directory",
+    "/workspace/scratch/routed-regression-tests-v3671/RoutedArgsFocusedTests/results"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T20:01:42.9530769+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 1.8099933,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/routed-regression-tests-v3671/RoutedArgsFocusedTests/stdout.log",
+  "Stderr": "/workspace/scratch/routed-regression-tests-v3671/RoutedArgsFocusedTests/stderr.log",
+  "Error": null
+}

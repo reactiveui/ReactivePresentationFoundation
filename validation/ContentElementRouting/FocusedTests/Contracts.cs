@@ -90,7 +90,7 @@ public sealed class Contracts
     {
         var node=new ContentElement();var ev=EventManager.RegisterRoutedEvent("registered"+Guid.NewGuid(),RoutingStrategy.Bubble,typeof(Custom),typeof(Contracts));var seen=new List<Delegate>();var count=0;Custom typed=(_,_)=>count++;RoutedEventHandler universal=(_,_)=>count++;
         Throws<ArgumentException>(()=>node.AddHandler(ev,new EventHandler<RoutedEventArgs>((_,_)=>{})),"handler");Throws<ArgumentException>(()=>node.AddHandler(ev,new OtherCustom((_,_)=>{})),"handler");
-        Custom classHandler=(_,_)=>count++;EventManager.RegisterClassHandler(typeof(ContentElement),ev,classHandler);node.AddHandler(ev,typed);node.AddHandler(ev,universal,true);var args=new InspectArgs(ev,seen);node.RaiseEvent(args);Require(count==3&&seen.Count==3&&ReferenceEquals(seen[0],classHandler)&&ReferenceEquals(seen[1],typed)&&ReferenceEquals(seen[2],universal));node.RemoveHandler(ev,typed);node.RemoveHandler(ev,universal);
+        Custom classHandler=(_,_)=>count++;EventManager.RegisterClassHandler(typeof(ContentElement),ev,classHandler);node.AddHandler(ev,typed);node.AddHandler(ev,universal,true);var args=new InspectArgs(ev,seen);node.RaiseEvent(args);Require(count==3&&seen.Count==2&&ReferenceEquals(seen[0],classHandler)&&ReferenceEquals(seen[1],typed));node.RemoveHandler(ev,typed);node.RemoveHandler(ev,universal);
         var synthetic=new RoutedEvent("synthetic");var customArgs=new SpecialArgs(synthetic);var specialCount=0;Special custom=(_,_)=>specialCount++;node.AddHandler(synthetic,custom);node.RaiseEvent(customArgs);Require(specialCount==1);node.RemoveHandler(synthetic,custom);
         node.AddHandler(synthetic,new Custom((_,_)=>count++));node.RaiseEvent(new(synthetic));Require(count==4);
         Throws<ArgumentException>(()=>node.AddHandler(synthetic,new Action(()=>{})));Throws<ArgumentException>(()=>node.AddHandler(synthetic,new Func<object,RoutedEventArgs,int>((_,_)=>0)));Throws<ArgumentException>(()=>node.AddHandler(synthetic,new WrongSender((_,_)=>{})));Throws<ArgumentException>(()=>node.AddHandler(synthetic,new WrongArgs((_,_)=>{})));
@@ -165,7 +165,15 @@ public sealed class Contracts
         Require(Genuine.Calls.Run(new ContentElement(),new RoutedEvent("genuine"))==2);
         var execution=Environment.GetEnvironmentVariable("CONTENT_ROUTING_EXECUTION_RECORD");if(execution is not null)File.WriteAllText(execution,System.Text.Json.JsonSerializer.Serialize(new{process=Environment.ProcessPath,commandLine=Environment.GetCommandLineArgs(),assemblies=new[]{typeof(ContentElement).Assembly,typeof(Genuine.Calls).Assembly,typeof(DependencyObject).Assembly,typeof(FrameworkContentElement).Assembly}.Select(a=>new{a.FullName,a.Location,mvid=a.ManifestModule.ModuleVersionId}).ToArray()},new System.Text.Json.JsonSerializerOptions{WriteIndented=true}));
         var nullability=new NullabilityInfoContext();var methods=typeof(ContentElement).GetMethods(BindingFlags.Public|BindingFlags.Instance|BindingFlags.DeclaredOnly).Where(m=>m.Name is "AddHandler" or "RemoveHandler" or "RaiseEvent").ToArray();Require(methods.Length==4);
-        foreach(var method in methods){Require(method.IsPublic&&!method.IsVirtual&&method.ReturnType==typeof(void));foreach(var parameter in method.GetParameters().Where(p=>!p.ParameterType.IsValueType))Require(nullability.Create(parameter).ReadState==NullabilityState.Unknown&&nullability.Create(parameter).WriteState==NullabilityState.Unknown);}
+        foreach(var method in methods)
+        {
+            var attributes=method.Name=="AddHandler"&&method.GetParameters().Length==3
+                ? MethodAttributes.Public|MethodAttributes.HideBySig
+                : MethodAttributes.Public|MethodAttributes.Final|MethodAttributes.Virtual|MethodAttributes.HideBySig|MethodAttributes.NewSlot;
+            Require(method.Attributes==attributes&&method.ReturnType==typeof(void));
+            foreach(var parameter in method.GetParameters().Where(p=>!p.ParameterType.IsValueType))
+                Require(nullability.Create(parameter).ReadState==NullabilityState.Unknown&&nullability.Create(parameter).WriteState==NullabilityState.Unknown);
+        }
     }
 
     private delegate void Custom(object sender,RoutedEventArgs e);

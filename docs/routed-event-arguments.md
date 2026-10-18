@@ -52,20 +52,48 @@ release an outer route's guard. After all routes finish, the identifier can be
 changed for reuse. These lifecycle details are candidate policies beyond the
 reference XML's general active-route exception contract.
 
-Every eligible registered delegate passes through the arguments' virtual
-`InvokeEventHandler`, with its original delegate identity and current route
-element. Base dispatch retains the registration's typed or compatibility adapter
-only for that exact active delegate. If an override passes a replacement delegate
-to the base method, dispatch follows the replacement's type instead. Adapter
-context is saved and restored across nested invocations and exceptions, preventing
-an inner registration's adapter from leaking into subsequent dispatch.
+The existing internal three-argument registration path retains its adapters.
+`EventHandler<RoutedEventArgs>` registrations and delegates whose types differ
+from a registered event's `HandlerType` invoke their adapter directly, bypassing
+the virtual hook. Other registrations deliver the original delegate and current
+route element to `InvokeEventHandler`. The base method uses the adapter only
+for that exact active delegate. A replacement delegate passed to base uses
+unadapted dispatch instead. Adapter context is saved and restored across nested
+calls and exceptions. Matching adapters retain their existing null-target/event
+permissiveness and propagate callback exceptions directly; typed input accessors
+retain their adapters.
 
-Outside a registration context, base dispatch supports `RoutedEventHandler`,
-`EventHandler<RoutedEventArgs>` and other compatible delegates through fallback
-invocation. It accepts a null target, rejects a null handler, and rethrows a
-fallback handler's underlying exception without the reflection wrapper. These
-adapter and fallback details are also candidate policies, not native parity
-claims. Typed input accessors continue to work through their adapters.
+The new internal two-argument `InvokeHandler(Delegate handler, object target)`
+provides access to the protected virtual hook for callers that are not derived
+argument classes. It passes the original values to the override before base
+validation and temporarily clears any active registration adapter, restoring it
+in `finally`. An override can handle the call without calling base.
+
+Without a matching adapter, base dispatch rejects a null handler first
+(`genericHandler`), then a null target (`genericTarget`), then a missing
+`RoutedEvent` (`InvalidOperationException`). It invokes `RoutedEventHandler`
+directly and all other delegates, including `EventHandler<RoutedEventArgs>`,
+through `Delegate.DynamicInvoke`. Direct callback failures propagate unchanged;
+reflection dispatch retains its `TargetInvocationException` with the callback
+failure as its inner exception. Multicast dispatch stops at the first failure.
+This changes the earlier unadapted fallback's null-target/event acceptance and
+exception unwrapping; it does not change the registration adapter path.
+
+The private invocation boolean is set during the two-argument call and
+unadapted base invocation, and reset to false in `finally`. A nested invocation
+resets it to false rather than restoring a depth. It does not govern the source
+or event setters. No user-input security lifecycle is implemented by this flag;
+the active-route depth guard above remains separate.
+
+The strict PresentationCore build and fresh exact public/protected metadata
+comparisons against 10.0.13 reference and runtime assemblies passed. The
+focused actual-product suite passed 10/10, and root measured 45/45 changed
+executable lines and 18/18 branches covered across this slice. A historical
+content routing test had a stale method-flag assertion; its corrected rerun
+passed 14/14. See
+[RoutedEventHandlerInfo](routed-event-handler-info.md) for the public value type
+and its distinct direct-delegate path, and the
+[validation record](../validation/RoutedEventDispatchV3152/README.md).
 
 See [handled-event routing](handled-event-routing.md) for eligibility, traversal
 and registration snapshots, and the

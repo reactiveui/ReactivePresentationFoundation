@@ -1,0 +1,17 @@
+153abdb40eec6034c4e011d2b72cbfb69f351a9bb0fb0805cd6ed00f4a04dc4a  /workspace/scratch/routed-metadata-policy-refresh-v3577/proposed/validation/RoutedEventArgs/Metadata/Program.cs
+7531702b23789951e302e383a382fc9f6a95de1b181290ce417d4f16f790716c  /workspace/scratch/routed-metadata-policy-refresh-v3577/captured/Program.before.cs.txt
+74775d501523f0be33a6f44fd9edf072a35b7b63da8656098b954d771dc10243  /workspace/scratch/routed-metadata-policy-refresh-v3577/captured/candidate.tsv
+2bfb28dd18ae0b9c7ecf1036a7fad1b080fdf688ebf5f6f9df4084f8f7e65054  /workspace/scratch/routed-metadata-policy-refresh-v3577/captured/changed-lines.proposed.json
+0909b94600d3e86b50652747731360234c84d8424613a726ee7068e383673fca  /workspace/scratch/routed-metadata-policy-refresh-v3577/captured/reference.tsv
+78fe1fb29e78dd78ada35e90ba89c945b78f6a64272a1eef3c797e146accc5d5  /workspace/scratch/routed-metadata-policy-refresh-v3577/captured/runtime.tsv
+ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b  /workspace/scratch/routed-metadata-policy-refresh-v3577/authority/LICENSE.TXT
+262aaa4e178a28f0047a5ba314f8bb66c351a5b5719ef39219419a79efe263e4  /workspace/scratch/routed-metadata-policy-refresh-v3577/authority/RoutedEventArgs.cs
+e6211a754c5b01268291e1775f907da45585b118a731a1d10b1ad1b9b17b051e  /workspace/scratch/routed-metadata-policy-refresh-v3577/authority/RoutedEventHandlerInfo.cs
+7a72f98b7f098b2a9a5264ece7a6f1506e5376216fa93707319075f9a88122af  /workspace/scratch/routed-metadata-policy-refresh-v3577/authority/Strings.resx
+a0036be0c887f92cdd1c1b7eb693d7c27e0725f572123c119f1f3eb1f7195426  /workspace/scratch/routed-metadata-policy-refresh-v3577/authority/reference-row.jsonl
+13d5164de812831d446fd28faa12700d9df211fb7d8f4b5e236533e32c8a241d  /workspace/scratch/routed-metadata-policy-refresh-v3577/README.md
+2b7b67c6e691ea11b3918a78ddbc0d4acf9db1a938f522eed348ff6a09c1fecf  /workspace/scratch/routed-metadata-policy-refresh-v3577/Program.patch
+5e72a47e942b0575bb8b3ba2786a07071a1bb45622fc3ce2d9bc04529f4ea320  /workspace/scratch/routed-metadata-policy-refresh-v3577/run-root-only.sh
+bf176f782cf7e533b192b53881d525d248bc5ebc1cb6d7b12a2983e0c6f32c6e  /workspace/scratch/routed-metadata-policy-refresh-v3577/tool-inputs.sha256
+931cb9a8b12efa57dae5954778633eeea2eca330267c584da57a7dade1b2e9fe  /workspace/scratch/routed-metadata-policy-refresh-v3577/provenance-inputs.sha256
+273e946150dc5e008ca421891f7a9ce2ea1d9bb54b7238559fff7add5b122379  /workspace/scratch/routed-metadata-policy-refresh-v3577/authority-inputs.sha256

@@ -238,3 +238,6 @@ docs/validation/return-carrier-2026-10-18/** -text -whitespace
 docs/validation/writing-cancellation-progress-2026-10-18/** -text -whitespace
 validation/ReturnEventCarriersParityV3586/Guidance/** -text -whitespace
 validation/WritingProgressCarriersParityV3587/Guidance/** -text -whitespace
+# Preserve exact routed-contract authority and measured root evidence.
+validation/RoutedEventDispatchV3152/authority/** -text -whitespace
+validation/RoutedEventDispatchV3152/evidence/** -text -whitespace
