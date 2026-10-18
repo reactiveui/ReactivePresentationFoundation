@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 FontFamilyMap diagnostics; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CompositeFontInvalidUnicodeRange" xml:space="preserve">
+    <value>Недопустимый диапазон Юникода.</value>
+  </data>
+  <data name="PropertyMustBeGreaterThanZero" xml:space="preserve">
+    <value>Значение свойства "{0}" должно быть больше 0.</value>
+  </data>
+  <data name="PropertyValueCannotBeNaN" xml:space="preserve">
+    <value>Значение свойства "{0}" не может быть равно NaN.</value>
+  </data>
+</root>

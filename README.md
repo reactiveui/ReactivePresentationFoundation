@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [FontFamilyMap guide](docs/font-family-map.md) explains standalone Unicode ranges, language/target storage and scale validation. Its [validation record](docs/validation/font-family-map-2026-10-18/README.md) retains passing portable and actual-main results, bounded source/output binding, and the shared archive status (`PASS, independent review V2955`). Composite-font ownership and native font integration remain outside scope.
+
 The [CharacterMetrics guide](docs/character-metrics.md) covers invariant metric strings, atomic validation, mutable values and canonical equality/hash behavior. Its [dated validation record](docs/validation/character-metrics-2026-10-18/README.md) records passing net10.0 compilation, actual-product behavior, exact metadata, 140-check genuine-reference replay and whole two-file coverage. Public device-font dictionary ownership is covered by the FamilyTypeface guide below; formatter integration remains outside scope.
 
 The [CharacterMetricsDictionary guide](docs/character-metrics-dictionary.md) covers BMP device-font storage, generic and nongeneric collection behavior, snapshots and enumeration. Its [dated validation record](docs/validation/character-metrics-dictionary-2026-10-18/README.md) records passing integrated net10.0 tests, exact metadata, 160-check genuine-reference replay and whole two-file coverage. The dictionary has no public constructor; the FamilyTypeface guide below covers its public owner path. Source-only evidence sealing and independent extraction review passed.
