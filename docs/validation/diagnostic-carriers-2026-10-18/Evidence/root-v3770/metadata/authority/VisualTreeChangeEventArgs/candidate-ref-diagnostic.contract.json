@@ -1,0 +1,441 @@
+{
+  "contract": {
+    "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "attributes": [],
+    "baseType": "System.EventArgs",
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "attributes": [],
+        "convention": "Standard, HasThis",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "generics": [],
+        "implementation": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "parent",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullability": {
+              "arguments": [],
+              "element": null,
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "child",
+            "Position": 1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullability": {
+              "arguments": [],
+              "element": null,
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "childIndex",
+            "Position": 2,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullability": {
+              "arguments": [],
+              "element": null,
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "changeType",
+            "Position": 3,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullability": {
+              "arguments": [],
+              "element": null,
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Windows.Diagnostics.VisualTreeChangeType, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+          }
+        ],
+        "returns": null,
+        "virtualSlot": {
+          "isAbstract": false,
+          "isFinal": false,
+          "isNewSlot": false,
+          "isVirtual": false
+        }
+      }
+    ],
+    "events": [],
+    "fields": [],
+    "flags": "Public, BeforeFieldInit",
+    "generics": [],
+    "interfaces": [],
+    "methods": [
+      {
+        "Name": "get_ChildIndex",
+        "attributes": [],
+        "convention": "Standard, HasThis",
+        "flags": "Public, HideBySig, SpecialName",
+        "generics": [],
+        "implementation": "IL",
+        "parameters": [],
+        "returns": {
+          "HasDefaultValue": true,
+          "IsOptional": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullability": {
+            "arguments": [],
+            "element": null,
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        },
+        "virtualSlot": {
+          "isAbstract": false,
+          "isFinal": false,
+          "isNewSlot": false,
+          "isVirtual": false
+        }
+      },
+      {
+        "Name": "get_Child",
+        "attributes": [],
+        "convention": "Standard, HasThis",
+        "flags": "Public, HideBySig, SpecialName",
+        "generics": [],
+        "implementation": "IL",
+        "parameters": [],
+        "returns": {
+          "HasDefaultValue": true,
+          "IsOptional": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullability": {
+            "arguments": [],
+            "element": null,
+            "read": "Unknown",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+        },
+        "virtualSlot": {
+          "isAbstract": false,
+          "isFinal": false,
+          "isNewSlot": false,
+          "isVirtual": false
+        }
+      },
+      {
+        "Name": "get_Parent",
+        "attributes": [],
+        "convention": "Standard, HasThis",
+        "flags": "Public, HideBySig, SpecialName",
+        "generics": [],
+        "implementation": "IL",
+        "parameters": [],
+        "returns": {
+          "HasDefaultValue": true,
+          "IsOptional": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullability": {
+            "arguments": [],
+            "element": null,
+            "read": "Unknown",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+        },
+        "virtualSlot": {
+          "isAbstract": false,
+          "isFinal": false,
+          "isNewSlot": false,
+          "isVirtual": false
+        }
+      },
+      {
+        "Name": "get_ChangeType",
+        "attributes": [],
+        "convention": "Standard, HasThis",
+        "flags": "Public, HideBySig, SpecialName",
+        "generics": [],
+        "implementation": "IL",
+        "parameters": [],
+        "returns": {
+          "HasDefaultValue": true,
+          "IsOptional": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullability": {
+            "arguments": [],
+            "element": null,
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Windows.Diagnostics.VisualTreeChangeType, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+        },
+        "virtualSlot": {
+          "isAbstract": false,
+          "isFinal": false,
+          "isNewSlot": false,
+          "isVirtual": false
+        }
+      }
+    ],
+    "name": "System.Windows.Diagnostics.VisualTreeChangeEventArgs",
+    "nestedTypes": [],
+    "properties": [
+      {
+        "Name": "ChangeType",
+        "accessors": [
+          {
+            "Name": "get_ChangeType",
+            "attributes": [],
+            "convention": "Standard, HasThis",
+            "flags": "Public, HideBySig, SpecialName",
+            "generics": [],
+            "implementation": "IL",
+            "parameters": [],
+            "returns": {
+              "HasDefaultValue": true,
+              "IsOptional": false,
+              "Name": null,
+              "Position": -1,
+              "attributes": [],
+              "defaultValue": null,
+              "flags": "None",
+              "nullability": {
+                "arguments": [],
+                "element": null,
+                "read": "NotNull",
+                "write": "NotNull"
+              },
+              "optionalModifiers": [],
+              "requiredModifiers": [],
+              "type": "System.Windows.Diagnostics.VisualTreeChangeType, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+            },
+            "virtualSlot": {
+              "isAbstract": false,
+              "isFinal": false,
+              "isNewSlot": false,
+              "isVirtual": false
+            }
+          }
+        ],
+        "attributes": [],
+        "flags": "None",
+        "indexes": [],
+        "nullability": {
+          "arguments": [],
+          "element": null,
+          "read": "NotNull",
+          "write": "Unknown"
+        },
+        "optionalModifiers": [],
+        "requiredModifiers": [],
+        "type": "System.Windows.Diagnostics.VisualTreeChangeType, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      },
+      {
+        "Name": "Child",
+        "accessors": [
+          {
+            "Name": "get_Child",
+            "attributes": [],
+            "convention": "Standard, HasThis",
+            "flags": "Public, HideBySig, SpecialName",
+            "generics": [],
+            "implementation": "IL",
+            "parameters": [],
+            "returns": {
+              "HasDefaultValue": true,
+              "IsOptional": false,
+              "Name": null,
+              "Position": -1,
+              "attributes": [],
+              "defaultValue": null,
+              "flags": "None",
+              "nullability": {
+                "arguments": [],
+                "element": null,
+                "read": "Unknown",
+                "write": "Unknown"
+              },
+              "optionalModifiers": [],
+              "requiredModifiers": [],
+              "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+            },
+            "virtualSlot": {
+              "isAbstract": false,
+              "isFinal": false,
+              "isNewSlot": false,
+              "isVirtual": false
+            }
+          }
+        ],
+        "attributes": [],
+        "flags": "None",
+        "indexes": [],
+        "nullability": {
+          "arguments": [],
+          "element": null,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        "optionalModifiers": [],
+        "requiredModifiers": [],
+        "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      },
+      {
+        "Name": "ChildIndex",
+        "accessors": [
+          {
+            "Name": "get_ChildIndex",
+            "attributes": [],
+            "convention": "Standard, HasThis",
+            "flags": "Public, HideBySig, SpecialName",
+            "generics": [],
+            "implementation": "IL",
+            "parameters": [],
+            "returns": {
+              "HasDefaultValue": true,
+              "IsOptional": false,
+              "Name": null,
+              "Position": -1,
+              "attributes": [],
+              "defaultValue": null,
+              "flags": "None",
+              "nullability": {
+                "arguments": [],
+                "element": null,
+                "read": "NotNull",
+                "write": "NotNull"
+              },
+              "optionalModifiers": [],
+              "requiredModifiers": [],
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+            },
+            "virtualSlot": {
+              "isAbstract": false,
+              "isFinal": false,
+              "isNewSlot": false,
+              "isVirtual": false
+            }
+          }
+        ],
+        "attributes": [],
+        "flags": "None",
+        "indexes": [],
+        "nullability": {
+          "arguments": [],
+          "element": null,
+          "read": "NotNull",
+          "write": "Unknown"
+        },
+        "optionalModifiers": [],
+        "requiredModifiers": [],
+        "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      },
+      {
+        "Name": "Parent",
+        "accessors": [
+          {
+            "Name": "get_Parent",
+            "attributes": [],
+            "convention": "Standard, HasThis",
+            "flags": "Public, HideBySig, SpecialName",
+            "generics": [],
+            "implementation": "IL",
+            "parameters": [],
+            "returns": {
+              "HasDefaultValue": true,
+              "IsOptional": false,
+              "Name": null,
+              "Position": -1,
+              "attributes": [],
+              "defaultValue": null,
+              "flags": "None",
+              "nullability": {
+                "arguments": [],
+                "element": null,
+                "read": "Unknown",
+                "write": "Unknown"
+              },
+              "optionalModifiers": [],
+              "requiredModifiers": [],
+              "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+            },
+            "virtualSlot": {
+              "isAbstract": false,
+              "isFinal": false,
+              "isNewSlot": false,
+              "isVirtual": false
+            }
+          }
+        ],
+        "attributes": [],
+        "flags": "None",
+        "indexes": [],
+        "nullability": {
+          "arguments": [],
+          "element": null,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        "optionalModifiers": [],
+        "requiredModifiers": [],
+        "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "src/RPF.PresentationFramework/RPF.PresentationFramework.csproj",
+    "-c",
+    "Release",
+    "-f",
+    "net8.0",
+    "--artifacts-path",
+    "/tmp/diagnostic-carriers-current-v3770/net8",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:20:23.5071088+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 170.3125197,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/diagnostic-carriers-current-v3770/build-net8/stdout.log",
+  "Stderr": "/workspace/scratch/diagnostic-carriers-current-v3770/build-net8/stderr.log",
+  "Error": null
+}

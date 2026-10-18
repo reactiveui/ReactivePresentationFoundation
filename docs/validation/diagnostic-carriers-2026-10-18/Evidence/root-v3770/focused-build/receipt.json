@@ -1,0 +1,28 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "validation/DiagnosticCarriersParityV3640/FocusedTests/DiagnosticFocusedTestsV3640.csproj",
+    "-c",
+    "Release",
+    "--artifacts-path",
+    "/tmp/diagnostic-carriers-current-v3770",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:16:33.298515+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 128.5889337,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/diagnostic-carriers-current-v3770/focused-build/stdout.log",
+  "Stderr": "/workspace/scratch/diagnostic-carriers-current-v3770/focused-build/stderr.log",
+  "Error": null
+}

@@ -1,0 +1,2 @@
+VisualTreeChangeEventArgs	contract exact to previously normalized candidate; previous normalized candidate exact to reference
+StaticResourceResolvedEventArgs	contract exact to previously normalized candidate; previous normalized candidate exact to reference

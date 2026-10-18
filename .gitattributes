@@ -241,3 +241,6 @@ validation/WritingProgressCarriersParityV3587/Guidance/** -text -whitespace
 # Preserve exact routed-contract authority and measured root evidence.
 validation/RoutedEventDispatchV3152/authority/** -text -whitespace
 validation/RoutedEventDispatchV3152/evidence/** -text -whitespace
+# Preserve exact diagnostic-carrier authority and measured evidence bytes.
+validation/DiagnosticCarriersParityV3607/Guidance/** -text -whitespace
+docs/validation/diagnostic-carriers-2026-10-18/** -text -whitespace
