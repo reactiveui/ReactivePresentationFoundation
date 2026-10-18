@@ -1,0 +1,1 @@
+{"passed":false,"error":"System.IO.InvalidDataException: Selected enum runtime metadata differs; inspect preserved raw contracts.\n   at Program.Main(String[] args) in /workspace/scratch/uia-fixture-runtime-scope-v3184/host/Program.cs:line 104"}

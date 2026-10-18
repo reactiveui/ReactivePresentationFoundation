@@ -1,0 +1,7 @@
+{
+  "actualPackage": "/tmp/uia-enum-feed-v3205/RPF.UIAutomationTypes.0.0.0-preview.0.nupkg",
+  "mutation": "missing",
+  "extra": null,
+  "error": "UI Automation package must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.",
+  "fixture": "Actual package copy with one archive-level mutation; no complete-feed claim"
+}

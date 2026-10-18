@@ -1,0 +1,25 @@
+{
+  "GenuineReference": {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationTypes.dll",
+    "Sha256": "a57e6ec661984668630c3727c008802c454c79b72dec230ce6b9a6958c9d21a8"
+  },
+  "GenuineRuntime": {
+    "Path": "/tmp/genuine-enum-owners-v3146/UIAutomationTypes.dll",
+    "Sha256": "c3d11d351ff9ec736e611fa9aac7074af459bce9f9ac6f139c7f82356f3bf214"
+  },
+  "Caller": {
+    "Path": "/ROOT/NEW/ISOLATED-CALLER/UiaEnumGenuineCaller.dll",
+    "Sha256": "ROOT_MUST_SUPPLY_FRESH_ACTUAL_64_HEX_SHA256"
+  },
+  "Candidate": {
+    "Path": "/ROOT/NEW/ISOLATED-CANDIDATE/UIAutomationTypes.dll",
+    "Sha256": "ROOT_MUST_SUPPLY_FRESH_ACTUAL_64_HEX_SHA256"
+  },
+  "SourcePins": [
+    { "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/caller/Caller.cs", "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256" },
+    { "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/caller/Caller.csproj", "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256" },
+    { "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/host/Host.csproj", "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256" },
+    { "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/host/Metadata.cs", "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256" },
+    { "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/host/Program.cs", "Sha256": "ROOT_MUST_SUPPLY_ACTUAL_64_HEX_SHA256" }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "GenuineReference": {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationTypes.dll",
+    "Sha256": "a57e6ec661984668630c3727c008802c454c79b72dec230ce6b9a6958c9d21a8"
+  },
+  "GenuineRuntime": {
+    "Path": "/tmp/genuine-enum-owners-v3146/UIAutomationTypes.dll",
+    "Sha256": "c3d11d351ff9ec736e611fa9aac7074af459bce9f9ac6f139c7f82356f3bf214"
+  },
+  "Caller": {
+    "Path": "/tmp/uia-runtime-replay-v3212/caller/UiaEnumGenuineCaller.dll",
+    "Sha256": "5a4672d5e3663551c97390b967ecb9bb4df5d699f108f38c6c8113a9651df795"
+  },
+  "Candidate": {
+    "Path": "/tmp/uia-mutant-replay-v3297/added-synchronizedinputtype-flags/candidate/UIAutomationTypes.dll",
+    "Sha256": "fe2929778bc02582f0bebeb99a04b21c698043b6ae6c3b99b60ca5a2d1e244ba"
+  },
+  "SourcePins": [
+    {
+      "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/caller/Caller.cs",
+      "Sha256": "543033291b277898072f51208870ad1b6ba675c1c6a62b5691cd7d7e57f630e2"
+    },
+    {
+      "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/caller/Caller.csproj",
+      "Sha256": "b64c56c747aca8df709f1dda226180b9c7dc437e741889545992d9c6bbd9e6ab"
+    },
+    {
+      "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/host/Host.csproj",
+      "Sha256": "9787e419c431ace0315221870bf6bbab010183b289f131ed787fa78ca6f4810f"
+    },
+    {
+      "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/host/Metadata.cs",
+      "Sha256": "fe6c0a490471fd656085b189ca0f89886a8a2ca67f690958fd8ab7d141c824ed"
+    },
+    {
+      "Path": "/workspace/scratch/uia-fixture-runtime-scope-v3184/host/Program.cs",
+      "Sha256": "062f632808b4498752ceb8a8439d7acf285a902eaa0e9460af95c6bf37731b50"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "inspected": [
+    "RPF.Contract",
+    "PresentationCore",
+    "PresentationFramework",
+    "WindowsBase",
+    "System.Xaml",
+    "UIAutomationTypes"
+  ],
+  "released": [
+    "RPF.Contract.dll",
+    "WindowsBase.dll",
+    "PresentationCore.dll",
+    "PresentationFramework.dll",
+    "System.Xaml.dll",
+    "System.Windows.Controls.Ribbon.dll",
+    "System.Windows.Input.Manipulations.dll",
+    "UIAutomationTypes.dll"
+  ],
+  "included": [
+    "lib/net10.0/UIAutomationTypes.dll",
+    "tools/net10.0/UIAutomationTypes.dll"
+  ],
+  "excluded": [
+    "content/UIAutomationTypes.dll",
+    "runtimes/win-x64/native/UIAutomationTypes.dll",
+    "lib/net10.0/UIAutomationTypes.xml",
+    "lib/net10.0/Unrelated.dll"
+  ]
+}

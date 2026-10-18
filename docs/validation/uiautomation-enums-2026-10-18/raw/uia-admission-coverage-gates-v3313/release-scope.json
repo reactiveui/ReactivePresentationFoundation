@@ -1,0 +1,21 @@
+{
+  "files": [
+    {
+      "path": "tools/Release.cs",
+      "ranges": [
+        {
+          "start": 378,
+          "end": 385
+        },
+        {
+          "start": 134,
+          "end": 142
+        },
+        {
+          "start": 146,
+          "end": 146
+        }
+      ]
+    }
+  ]
+}

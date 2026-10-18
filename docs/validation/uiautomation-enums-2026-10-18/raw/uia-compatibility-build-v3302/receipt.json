@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj",
+    "-c",
+    "Release",
+    "-f",
+    "net10.0",
+    "--no-restore",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-p:UseArtifactsOutput=true",
+    "-p:ArtifactsPath=/workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T16:09:54.7873142+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 175.1904809,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/uia-compatibility-build-v3302/stdout.log",
+  "Stderr": "/workspace/scratch/uia-compatibility-build-v3302/stderr.log",
+  "Error": null
+}

@@ -1,0 +1,28 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "/workspace/scratch/uia-fixture-runtime-scope-v3184/host/Host.csproj",
+    "-c",
+    "Release",
+    "--artifacts-path",
+    "/tmp/uia-fixture-build-v3207",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T15:21:44.6553673+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 6.4767079,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/uia-fixture-build-v3207-1/stdout.log",
+  "Stderr": "/workspace/scratch/uia-fixture-build-v3207-1/stderr.log",
+  "Error": null
+}

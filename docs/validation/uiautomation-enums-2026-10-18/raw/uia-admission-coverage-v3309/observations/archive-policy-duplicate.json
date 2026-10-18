@@ -1,0 +1,7 @@
+{
+  "actualPackage": "/tmp/uia-enum-feed-v3205/RPF.UIAutomationTypes.0.0.0-preview.0.nupkg",
+  "mutation": "duplicate",
+  "extra": "lib/net10.0/UIAutomationTypes.dll",
+  "error": "Unexpected or duplicate UI Automation DLL entry: lib/net10.0/UIAutomationTypes.dll.",
+  "fixture": "Actual package copy with one archive-level mutation; no complete-feed claim"
+}

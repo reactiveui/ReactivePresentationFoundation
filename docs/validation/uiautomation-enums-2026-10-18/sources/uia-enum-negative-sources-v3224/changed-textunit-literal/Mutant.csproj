@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <MutatedRelativePath>Text/TextUnit.cs</MutatedRelativePath>
+    <MutatedSource>$(MSBuildProjectDirectory)/TextUnit.cs</MutatedSource>
+  </PropertyGroup>
+  <Import Project="../Mutant.props" />
+</Project>

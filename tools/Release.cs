@@ -135,6 +135,7 @@ namespace RPF.Tools
             [
                 "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
                 "RPF.Ribbon",
+                "RPF.UIAutomationTypes",
                 "RPF.Input.Manipulations",
                 "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
                 "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
@@ -142,7 +143,7 @@ namespace RPF.Tools
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly twenty-two first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly twenty-three first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -375,8 +376,13 @@ namespace RPF.Tools
         /// <param name="name">The managed library filename.</param>
         /// <returns>Whether the managed payload belongs to this release.</returns>
         private static bool IsCanonicalManagedPayload(string name) => name.StartsWith("RPF.", StringComparison.Ordinal) ||
-            name is "WindowsBase.dll" or "PresentationCore.dll" or "PresentationFramework.dll" or "System.Xaml.dll" or
-                "System.Windows.Controls.Ribbon.dll" or "System.Windows.Input.Manipulations.dll";
+            name.Equals("WindowsBase.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationCore.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationFramework.dll", StringComparison.Ordinal) ||
+            name.Equals("System.Xaml.dll", StringComparison.Ordinal) ||
+            name.Equals("System.Windows.Controls.Ribbon.dll", StringComparison.Ordinal) ||
+            name.Equals("System.Windows.Input.Manipulations.dll", StringComparison.Ordinal) ||
+            name.Equals("UIAutomationTypes.dll", StringComparison.Ordinal);
 
         /// <summary>Checks the explicit first-party Windows native library list.</summary>
         /// <param name="name">The native library filename.</param>

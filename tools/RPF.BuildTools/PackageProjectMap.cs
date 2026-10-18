@@ -16,6 +16,7 @@ public static class PackageProjectMap
         "RPF.PresentationCore",
         "RPF.PresentationFramework",
         "RPF.Ribbon",
+        "RPF.UIAutomationTypes",
         "RPF.Input.Manipulations",
         "RPF.WindowsBase",
         "RPF.WindowsBase.Facade",

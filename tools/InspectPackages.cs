@@ -55,6 +55,7 @@ internal static class InspectPackages
             with(comparer: StringComparer.Ordinal),
             "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework",
             "RPF.Ribbon",
+            "RPF.UIAutomationTypes",
             "RPF.Input.Manipulations",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
             "RPF.Rendering", "RPF.Rendering.Skia", NativePackageInspector.NativePackageId,
@@ -446,6 +447,7 @@ internal static class InspectPackages
 
             ValidateManagedAssemblies(archive, id);
             ManipulationsPackageInspector.Validate(archive, id);
+            UIAutomationPackageInspector.Validate(archive, id);
             if (id != SdkPackageId)
             {
                 return;
@@ -468,6 +470,48 @@ internal static class InspectPackages
 
                 ManagedAssemblyInspector.Validate(entry, packageId);
             }
+        }
+    }
+
+    /// <summary>Requires the four canonical managed assets of the UI Automation enum package.</summary>
+    internal static class UIAutomationPackageInspector
+    {
+        /// <summary>Checks every DLL entry, including duplicate and misplaced assets.</summary>
+        /// <param name="archive">Package archive.</param>
+        /// <param name="id">Package identity.</param>
+        internal static void Validate(ZipArchive archive, string id)
+        {
+            if (id != "RPF.UIAutomationTypes")
+            {
+                return;
+            }
+
+            var expected = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "lib/net8.0/UIAutomationTypes.dll",
+                "lib/net9.0/UIAutomationTypes.dll",
+                "lib/net10.0/UIAutomationTypes.dll",
+                "lib/net11.0/UIAutomationTypes.dll",
+            };
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (!expected.Remove(entry.FullName))
+                {
+                    throw new InvalidDataException($"Unexpected or duplicate UI Automation DLL entry: {entry.FullName}.");
+                }
+            }
+
+            if (expected.Count == 0)
+            {
+                return;
+            }
+
+            throw new InvalidDataException("UI Automation package must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
         }
     }
 
@@ -768,7 +812,7 @@ internal static class InspectPackages
         /// <param name="assembly">Assembly name declared by the DLL.</param>
         /// <returns>Whether the assembly belongs to the supported first-party set.</returns>
         private static bool IsSupportedAssemblyName(string assembly) =>
-            assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml";
+            assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml" or "UIAutomationTypes";
 
         /// <summary>Requires the canonical manipulations assembly identity.</summary>
         /// <param name="entry">Managed DLL archive entry to inspect.</param>

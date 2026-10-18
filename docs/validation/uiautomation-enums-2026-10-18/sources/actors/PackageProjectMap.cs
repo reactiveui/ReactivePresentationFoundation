@@ -1,0 +1,51 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.BuildTools;
+
+/// <summary>Resolves package identities to the projects that produce them.</summary>
+public static class PackageProjectMap
+{
+    /// <summary>Gets the first-party package identities in packaging order.</summary>
+    /// <value>The ordered package identities supplied to dotnet pack.</value>
+    public static IReadOnlyList<string> PackageIds =>
+    [
+        "RPF.Core",
+        "RPF.System.Xaml",
+        "RPF.WindowsBase.Canonical",
+        "RPF.PresentationCore",
+        "RPF.PresentationFramework",
+        "RPF.Ribbon",
+        "RPF.UIAutomationTypes",
+        "RPF.Input.Manipulations",
+        "RPF.WindowsBase",
+        "RPF.WindowsBase.Facade",
+        "RPF.Reactive",
+        "RPF.Baml",
+        "RPF.Wpf.Compatibility",
+        "RPF.Rendering",
+        "RPF.Rendering.Skia",
+        "RPF.Native",
+        "RPF.Wpf.Skia",
+        "RPF.Platform.Rust",
+        "RPF.Linux.DBus",
+        "RPF.Media.Rust",
+        "RPF.Viewport.Rust",
+        "RPF.Browser.Servo",
+        "RPF.Sdk",
+    ];
+
+    /// <summary>Returns the repository-relative project path for a first-party package.</summary>
+    /// <param name="packageId">The first-party package identity.</param>
+    /// <returns>The project path supplied to dotnet pack.</returns>
+    public static string GetProjectPath(string packageId)
+    {
+        var projectName = packageId switch
+        {
+            "RPF.WindowsBase.Canonical" => "RPF.WindowsBase",
+            "RPF.WindowsBase" => "RPF.WindowsBase.LegacyShim",
+            _ => packageId,
+        };
+        return $"src/{projectName}/{projectName}.csproj";
+    }
+}

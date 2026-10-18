@@ -1,0 +1,49 @@
+{
+  "reportPath": "/tmp/uia-admission-coverage-v3283/coverage.cobertura.xml",
+  "reportSha256": "516AF0A92AC59EDAAD18E90F479423F20619C5033E997502956838F829987EFF",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 3,
+    "total": 3,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 38,
+    "total": 38,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/CompatibilityLoadContext.cs",
+      "sourceSha256": "6C9660573085A0BFD4FBE92F9E1FCB5A9ADE23A60D2B85CFB7624EF72C289CF6",
+      "ranges": [
+        {
+          "start": 54,
+          "end": 57
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 55,
+          "covered": true,
+          "coveredBranches": 38,
+          "totalBranches": 38
+        },
+        {
+          "number": 56,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 57,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

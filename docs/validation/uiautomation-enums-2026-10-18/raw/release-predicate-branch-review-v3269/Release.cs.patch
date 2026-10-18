@@ -1,0 +1,13 @@
+--- a/tools/Release.cs
++++ b/tools/Release.cs
+@@ -378,3 +378,8 @@
+         private static bool IsCanonicalManagedPayload(string name) => name.StartsWith("RPF.", StringComparison.Ordinal) ||
+-            name is "WindowsBase.dll" or "PresentationCore.dll" or "PresentationFramework.dll" or "System.Xaml.dll" or
+-                "System.Windows.Controls.Ribbon.dll" or "System.Windows.Input.Manipulations.dll" or "UIAutomationTypes.dll";
++            name.Equals("WindowsBase.dll", StringComparison.Ordinal) ||
++            name.Equals("PresentationCore.dll", StringComparison.Ordinal) ||
++            name.Equals("PresentationFramework.dll", StringComparison.Ordinal) ||
++            name.Equals("System.Xaml.dll", StringComparison.Ordinal) ||
++            name.Equals("System.Windows.Controls.Ribbon.dll", StringComparison.Ordinal) ||
++            name.Equals("System.Windows.Input.Manipulations.dll", StringComparison.Ordinal) ||
++            name.Equals("UIAutomationTypes.dll", StringComparison.Ordinal);

@@ -1,0 +1,1 @@
+{"passed":false,"error":"System.IO.InvalidDataException: Genuine reference/runtime/candidate exact assembly identity and full public key must match.\n   at Program.Main(String[] args) in /workspace/scratch/uia-fixture-runtime-scope-v3184/host/Program.cs:line 83"}

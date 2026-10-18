@@ -1,0 +1,23 @@
+
+  In process file artifacts produced:
+    - /tmp/uia-admission-coverage-v3309/coverage.cobertura.xml
+    - /tmp/uia-admission-coverage-v3309/results/UIAutomationOwnerAdmissionV3149-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/uia-admission-focused-v3238/bin/Focused/release/UIAutomationOwnerAdmissionV3149.dll (net10.0|x64)
+  total: 13
+  failed: 0
+  succeeded: 13
+  skipped: 0
+  duration: 2s 547ms
+
+  Code Coverage Summary:
+    Total - Line: 20.8%
+    Total - Block: N/A
+    RPF.BuildTools - Line: 8.0%
+    RPF.BuildTools - Block: N/A
+    RPF.Wpf.Compatibility - Line: 23.7%
+    RPF.Wpf.Compatibility - Block: N/A
+    InspectPackages - Line: 30.6%
+    InspectPackages - Block: N/A
+    Release - Line: 24.4%
+    Release - Block: N/A

@@ -1,0 +1,23 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "/tmp/uia-fixture-build-v3207/bin/Host/release/UiaEnumCandidateHost.dll",
+    "/workspace/scratch/uia-mutant-replay-v3297/changed-textunit-literal/inputs.json",
+    "c77e0608bd8e8f2307b20a4b432129b6a8c4fe9b019c1afb107675010e8e48c0",
+    "/workspace/scratch/uia-mutant-replay-v3297/changed-textunit-literal/results"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T16:07:07.3224126+00:00",
+  "ExitCode": 2,
+  "TimedOut": false,
+  "ElapsedSeconds": 1.1348013,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/uia-mutant-replay-v3297/changed-textunit-literal/run/stdout.log",
+  "Stderr": "/workspace/scratch/uia-mutant-replay-v3297/changed-textunit-literal/run/stderr.log",
+  "Error": null
+}

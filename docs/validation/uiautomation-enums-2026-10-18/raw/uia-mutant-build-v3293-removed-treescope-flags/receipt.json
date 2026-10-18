@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "/workspace/scratch/uia-enum-negative-sources-v3224/removed-treescope-flags/Mutant.csproj",
+    "-c",
+    "Release",
+    "--no-restore",
+    "--artifacts-path",
+    "/tmp/uia-mutant-build-v3288/removed-treescope-flags",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-p:GenerateAssemblyInfo=true",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T16:06:04.4205989+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 3.2386704,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/uia-mutant-build-v3293-removed-treescope-flags/stdout.log",
+  "Stderr": "/workspace/scratch/uia-mutant-build-v3293-removed-treescope-flags/stderr.log",
+  "Error": null
+}

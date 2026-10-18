@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "pack",
+    "src/RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj",
+    "-c",
+    "Release",
+    "--no-build",
+    "--no-restore",
+    "--artifacts-path",
+    "/tmp/enum-owner-builds-v3175",
+    "--output",
+    "/tmp/uia-enum-feed-v3205",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T15:20:13.9751739+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 1.8858065,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/uia-enum-pack-v3205/stdout.log",
+  "Stderr": "/workspace/scratch/uia-enum-pack-v3205/stderr.log",
+  "Error": null
+}
