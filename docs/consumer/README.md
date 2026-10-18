@@ -6,6 +6,8 @@ The [item container storage guide](../item-container-storage.md) and [accepted s
 
 Start with the workflow you need. These guides separate application setup from the dated implementation and validation evidence.
 
+The [Color value-core guide](../color-value-core.md) covers paired sRGB/scRGB channels, rounding, equality, formatting and preview-consumer migration. Its [scoped evidence](../validation/color-value-core-2026-10-18/README.md) distinguishes implemented value behavior from remaining arithmetic, ICC, converter and rendering gaps.
+
 The [logical tree traversal guide](../logical-tree-traversal.md) and [accepted record](../validation/logical-tree-traversal-2026-10-18/README.md) cover five helper methods and FCE.LogicalChildren, with a genuine SDK caller, scoped raw metadata equality and 100% whole new-file line/branch coverage. The source-only archive is independently verified; BringIntoView, document-range generation and full FCE/helper parity remain outside acceptance.
 
 [Horizontal key tip placement](../key-tip-horizontal-placement.md), [vertical key tip placement](../key-tip-vertical-placement.md), and [Ribbon popup dismissal mode](../ribbon-dismiss-popup-mode.md) have an [accepted declaration-contract record](../validation/ribbon-enum-contracts-2026-10-17/README.md): raw metadata equality, 185 rejected metadata mutations and three passing isolated genuine-reference callers. The source-only archive is independently verified. Executable coverage is N/A; key tip placement and popup dismissal behavior remain outside acceptance.

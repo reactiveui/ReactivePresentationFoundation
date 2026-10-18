@@ -136,6 +136,8 @@ See [Grid definition RemoveRange](docs/grid-remove-range.md) for row/column rang
 
 The [TextFormattingMode contract guide](docs/text-formatting-mode-contract.md) documents the WindowsBase enum, static official runtime metadata agreement and bounded candidate replay. The shipped reference-facade attribute discrepancy remains explicit; text rendering and formatting engine behavior are outside this declaration.
 
+The [Color value-core guide](docs/color-value-core.md) explains synchronized byte/linear channels, alpha rounding, equality, formatting and migration from earlier preview binaries. Its [scoped evidence](docs/validation/color-value-core-2026-10-18/README.md) records complete changed-file line/branch coverage and genuine-reference caller checks, with arithmetic, ICC, converter and rendering gaps stated explicitly.
+
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
 [XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
