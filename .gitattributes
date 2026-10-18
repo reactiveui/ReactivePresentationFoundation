@@ -220,3 +220,10 @@ validation/TextRunTypographyPropertiesParityV2497/evidence/DirectWriteForwarder.
 validation/FamilyTypefaceParityV2730/Caller/Guidance/CompositeFontParser.cs -text -whitespace
 validation/FamilyTypefaceParityV2730/Caller/Guidance/FontDifferentiator.cs -text -whitespace
 validation/FamilyTypefaceParityV2730/evidence/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d/** -text -whitespace
+# Preserve exact source and raw evidence bytes for the October 18 contract gates.
+docs/validation/client-side-provider-description-2026-10-18/** -text -whitespace
+docs/validation/simple-event-carriers-2026-10-18/** -text -whitespace
+docs/validation/binding-validation-parity-2026-10-18/default-parse/** -text -whitespace
+docs/validation/enum-full-metadata-audit-2026-10-18/** -text -whitespace
+validation/SimpleEventCarriersParityV3336/Guidance/** -text -whitespace
+validation/ReadyDelegateContractsV3427/Guidance/** -text -whitespace
