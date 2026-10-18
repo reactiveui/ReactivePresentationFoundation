@@ -124,6 +124,8 @@ The [IEasingFunction contract guide](docs/easing-function-contract.md) describes
 
 The [IKeyFrame contract guide](docs/key-frame-contract.md) documents the two read/write key-frame properties and verified consumer-owned storage. The declaration supplies no animation or key-frame pipeline integration.
 
+The [IKeyFrameAnimation contract guide](docs/key-frame-animation-contract.md) documents the read/write `IList KeyFrames` property and verified consumer-owned list storage. Collection and animation integration remain outside this declaration.
+
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
 [XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
