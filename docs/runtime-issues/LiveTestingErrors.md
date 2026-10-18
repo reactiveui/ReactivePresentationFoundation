@@ -1,8 +1,8 @@
 # Live Testing Errors
 
-## Current compilation failure: ServoFramePresenter cannot resolve Rect
+## Resolved compilation failure: ServoFramePresenter could not resolve Rect
 
-Status: **Open in `05f64a0d08148a7be05af5c2b6411ceaf853d058`.**
+Status: **Resolved by `2402a2197109fdc327e9f67c2bf1534299e19da2`; external clean-build confirmation against corrected source remains pending.**
 
 - Date: 2026-10-18
 - Repository: `https://github.com/ChrisPulman/ReactivePresentationFoundation.git`
