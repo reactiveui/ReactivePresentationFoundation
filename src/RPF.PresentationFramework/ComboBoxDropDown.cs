@@ -103,10 +103,13 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
             {
                 Content = content,
                 ContentTemplate = _owner.ItemTemplate,
+                ContentTemplateSelector = _owner.ItemTemplateSelector,
                 FontSize = _owner.FontSize,
                 Foreground = _owner.Foreground,
                 Padding = new(ItemPadding),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = _owner.HorizontalContentAlignment,
+                VerticalContentAlignment = _owner.VerticalContentAlignment,
             };
             button.Click += (_, _) => SelectItem(selectedIndex);
             _ = _panel.Children.Add(button);

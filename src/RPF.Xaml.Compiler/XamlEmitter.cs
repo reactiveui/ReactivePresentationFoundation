@@ -25,7 +25,7 @@ internal sealed partial class XamlEmitter
     private static readonly HashSet<string> ResourceProperties =
     [
         with(comparer: StringComparer.Ordinal),
-        "ItemTemplate", "ContentTemplate", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "Style",
+        "ItemTemplate", "ItemTemplateSelector", "ContentTemplate", "ContentTemplateSelector", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "Style",
     ];
 
     /// <summary>The controls with a default Header property.</summary>

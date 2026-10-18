@@ -74,4 +74,49 @@ public sealed class ComboBoxTests
         await Assert.That(face).IsEqualTo("Second");
         await Assert.That(text).IsEqualTo("bravo");
     }
+
+    /// <summary>The composed selection face and editor honor the owner content alignment.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ContentAlignmentFlowsToSelectionFaceAndEditor()
+    {
+        var combo = new ComboBox
+        {
+            HorizontalContentAlignment = HorizontalAlignment.Right,
+            VerticalContentAlignment = VerticalAlignment.Bottom,
+        };
+        _ = combo.Items.Add("aligned");
+        combo.SelectedIndex = 0;
+
+        var face = FindVisualChild<Button>(combo)!;
+        var editor = FindVisualChild<TextBox>(combo)!;
+        await Assert.That(face.HorizontalContentAlignment).IsEqualTo(HorizontalAlignment.Right);
+        await Assert.That(face.VerticalContentAlignment).IsEqualTo(VerticalAlignment.Bottom);
+        await Assert.That(editor.HorizontalContentAlignment).IsEqualTo(HorizontalAlignment.Right);
+        await Assert.That(editor.VerticalContentAlignment).IsEqualTo(VerticalAlignment.Bottom);
+    }
+
+    /// <summary>Finds the first visual descendant of the requested type.</summary>
+    /// <typeparam name="T">The requested visual type.</typeparam>
+    /// <param name="root">The visual subtree root.</param>
+    /// <returns>The first matching descendant, or null.</returns>
+    private static T? FindVisualChild<T>(DependencyObject root)
+        where T : DependencyObject
+    {
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, index);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            if (FindVisualChild<T>(child) is { } descendant)
+            {
+                return descendant;
+            }
+        }
+
+        return null;
+    }
 }

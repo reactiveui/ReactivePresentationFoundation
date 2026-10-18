@@ -61,6 +61,12 @@ public class HeaderedItemsControl : ItemsControl
     /// <summary>Gets whether default item visuals participate in inline header layout.</summary>
     internal virtual bool PresentsItemsInline => true;
 
+    /// <inheritdoc/>
+    internal override bool UsesBaseItemPresentationTree => false;
+
+    /// <inheritdoc/>
+    internal override bool RestoresDefaultItemPresentation => PresentsItemsInline;
+
     /// <summary>Gets the actual default header visual for framework control composition.</summary>
     internal FrameworkElement HeaderPresentation => _headerPresentation;
 
@@ -77,7 +83,7 @@ public class HeaderedItemsControl : ItemsControl
         }
 
         _headerPresentation.Measure(availableSize);
-        var items = base.MeasureControlContent(new(availableSize.Width, Math.Max(0, availableSize.Height - _headerPresentation.DesiredSize.Height)));
+        var items = MeasureItemPresentation(new(availableSize.Width, Math.Max(0, availableSize.Height - _headerPresentation.DesiredSize.Height)));
         return new(Math.Max(_headerPresentation.DesiredSize.Width, items.Width), _headerPresentation.DesiredSize.Height + items.Height);
     }
 

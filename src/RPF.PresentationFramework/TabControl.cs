@@ -148,6 +148,12 @@ public class TabControl : Primitives.Selector
     public string? SelectedContentStringFormat => (string?)GetValue(SelectedContentStringFormatProperty);
 
     /// <inheritdoc/>
+    internal override bool UsesBaseItemPresentationTree => false;
+
+    /// <inheritdoc/>
+    internal override bool RestoresDefaultItemPresentation => false;
+
+    /// <inheritdoc/>
     internal override int RelativeSourceIndexFromContainer(UIElement container) => _containers.IndexFromContainer(container);
 
     /// <inheritdoc/>
@@ -229,8 +235,8 @@ public class TabControl : Primitives.Selector
                 template = new() { Factory = value => new TextBlock { Text = ReadMemberPath(value, path)?.ToString() ?? string.Empty } };
             }
 
-            tab.PrepareItemContent(item, null);
-            tab.PrepareTabHeader(item is UIElement && template is null ? item.ToString() : item, template);
+            tab.PrepareItemContent(item, null, null);
+            tab.PrepareTabHeader(item is UIElement && template is null ? item.ToString() : item, template, ItemTemplateSelector);
         }
 
         SynchronizeSelection();
@@ -583,7 +589,7 @@ public class TabControl : Primitives.Selector
     /// <param name="property">The changed dependency property.</param>
     private void UpdatePresentationProperty(DependencyProperty property)
     {
-        if (property == ItemTemplateProperty || property == DisplayMemberPathProperty)
+        if (property == ItemTemplateProperty || property == ItemTemplateSelectorProperty || property == DisplayMemberPathProperty)
         {
             _itemsDirty = true;
             _presentationDirty = true;

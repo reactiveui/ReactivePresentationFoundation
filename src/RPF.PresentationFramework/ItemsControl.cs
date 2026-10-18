@@ -15,6 +15,12 @@ public partial class ItemsControl : Control
     /// <summary>Identifies the item template.</summary>
     public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(nameof(ItemTemplate), typeof(DataTemplate), typeof(ItemsControl));
 
+    /// <summary>Identifies the item template selector.</summary>
+    public static readonly DependencyProperty ItemTemplateSelectorProperty = DependencyProperty.Register(
+        nameof(ItemTemplateSelector),
+        typeof(DataTemplateSelector),
+        typeof(ItemsControl));
+
     /// <summary>Identifies the public member path displayed for each item.</summary>
     public static readonly DependencyProperty DisplayMemberPathProperty = DependencyProperty.Register(nameof(DisplayMemberPath), typeof(string), typeof(ItemsControl), new(string.Empty));
 
@@ -57,6 +63,9 @@ public partial class ItemsControl : Control
     /// <summary>Gets or sets the template used for each item.</summary>
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
 
+    /// <summary>Gets or sets the selector used when no explicit item template is supplied.</summary>
+    public DataTemplateSelector? ItemTemplateSelector { get => (DataTemplateSelector?)GetValue(ItemTemplateSelectorProperty); set => SetValue(ItemTemplateSelectorProperty, value); }
+
     /// <summary>Gets or sets the public member path used to display each item.</summary>
     public string DisplayMemberPath { get => (string?)GetValue(DisplayMemberPathProperty) ?? string.Empty; set => SetValue(DisplayMemberPathProperty, value); }
 
@@ -68,6 +77,83 @@ public partial class ItemsControl : Control
 
     /// <summary>Gets the retained default item host for composed controls in this assembly.</summary>
     internal StackPanel ItemPresentation => _itemsHost;
+
+    /// <summary>Gets whether this control's ordinary template transition owns the default item host.</summary>
+    internal virtual bool UsesBaseItemPresentationTree => true;
+
+    /// <summary>Gets whether a retiring items presenter returns the generated host to this control.</summary>
+    internal virtual bool RestoresDefaultItemPresentation => true;
+
+    /// <summary>Moves this control's generated host into an active template presenter.</summary>
+    /// <param name="presenter">The active items presenter.</param>
+    internal void TransferItemPresentation(ItemsPresenter presenter)
+    {
+        if (ReferenceEquals(_itemsHost.VisualParent, presenter))
+        {
+            return;
+        }
+
+        var parent = _itemsHost.VisualParent;
+        if (ReferenceEquals(parent, this))
+        {
+            RemoveChildVisual(_itemsHost);
+        }
+
+        if (parent is ItemsPresenter previous)
+        {
+            previous.DetachItemHost(_itemsHost);
+        }
+
+        presenter.AttachItemHost(_itemsHost);
+    }
+
+    /// <summary>Reclaims the generated host when an items presenter retires.</summary>
+    /// <param name="presenter">The retiring presenter.</param>
+    internal void ReleaseItemPresentation(ItemsPresenter presenter)
+    {
+        ExceptionDispatchInfo? failure = null;
+        if (ReferenceEquals(_itemsHost.VisualParent, presenter))
+        {
+            try
+            {
+                presenter.DetachItemHost(_itemsHost);
+            }
+            catch (Exception exception)
+            {
+                failure = ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        if (RestoresDefaultItemPresentation)
+        {
+            try
+            {
+                RestoreDefaultItemPresentation();
+            }
+            catch (Exception exception)
+            {
+                failure ??= ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <inheritdoc/>
+    internal override bool PrepareSpecializedTemplateChild(FrameworkElement element)
+    {
+        if (element is not ItemsPresenter presenter)
+        {
+            return false;
+        }
+
+        presenter.SetTemplateOwner(this);
+        return true;
+    }
+
+    /// <inheritdoc/>
+    internal override void ReleaseSpecializedTemplateChild(FrameworkElement element) =>
+        (element as ItemsPresenter)?.ClearTemplateOwner(this);
 
     /// <summary>Finds the preceding data occurrence for a committed container.</summary>
     /// <param name="container">The container representing the current occurrence.</param>
@@ -122,9 +208,14 @@ public partial class ItemsControl : Control
     /// <returns>The required size.</returns>
     internal override Size MeasureControlContent(Size availableSize)
     {
-        RefreshItemContainers();
-        _itemsHost.Measure(availableSize);
-        return _itemsHost.DesiredSize;
+        if (Template is not null)
+        {
+            _ = ApplyTemplate();
+            TemplateRoot?.Measure(availableSize);
+            return TemplateRoot?.DesiredSize ?? default;
+        }
+
+        return MeasureItemPresentation(availableSize);
     }
 
     /// <summary>Arranges the generated item containers.</summary>
@@ -132,8 +223,24 @@ public partial class ItemsControl : Control
     /// <returns>The size allocated to the control.</returns>
     internal override Size ArrangeControlContent(Size finalSize)
     {
+        if (Template is not null)
+        {
+            TemplateRoot?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+            return finalSize;
+        }
+
         _itemsHost.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
         return finalSize;
+    }
+
+    /// <summary>Measures the retained generated-item host without switching to a template installed during re-entry.</summary>
+    /// <param name="availableSize">The available size.</param>
+    /// <returns>The generated host's required size.</returns>
+    internal Size MeasureItemPresentation(Size availableSize)
+    {
+        RefreshItemContainers();
+        _itemsHost.Measure(availableSize);
+        return _itemsHost.DesiredSize;
     }
 
     /// <inheritdoc/>
@@ -154,24 +261,24 @@ public partial class ItemsControl : Control
             Items.SetItemsSource(ItemsSource);
         }
 
-        if (e.Property != ItemsSourceProperty && e.Property != ItemTemplateProperty && e.Property != DisplayMemberPathProperty)
+        if (e.Property == TemplateProperty && UsesBaseItemPresentationTree)
+        {
+            UpdateItemPresentationTree();
+        }
+
+        if (e.Property != ItemsSourceProperty && !IsItemPresentationProperty(e.Property))
         {
             return;
         }
 
         InvalidateItems();
-        if (e.Property != ItemTemplateProperty && e.Property != DisplayMemberPathProperty)
+        if (!IsItemPresentationProperty(e.Property))
         {
             return;
         }
 
         _presentationDirty = true;
-        if (ItemTemplate is null || DisplayMemberPath.Length == 0)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException("Cannot set both DisplayMemberPath and ItemTemplate.");
+        ValidateItemPresentationSources();
     }
 
     /// <summary>Creates a container for a data item.</summary>
@@ -200,7 +307,7 @@ public partial class ItemsControl : Control
             template = new() { Factory = value => new TextBlock { Text = Primitives.Selector.ReadMemberPath(value, path)?.ToString() ?? string.Empty } };
         }
 
-        content.PrepareItemContent(item, template);
+        content.PrepareItemContent(item, template, ItemTemplateSelector);
     }
 
     /// <summary>Releases content owned by a generated item container.</summary>
@@ -220,6 +327,46 @@ public partial class ItemsControl : Control
     /// <param name="e">The collection change.</param>
     protected virtual void OnItemsChanged(NotifyCollectionChangedEventArgs e)
     {
+    }
+
+    /// <summary>Reports whether a property controls generated item presentation.</summary>
+    /// <param name="property">The changed dependency property.</param>
+    /// <returns>Whether generated containers need preparation.</returns>
+    private static bool IsItemPresentationProperty(DependencyProperty property) =>
+        property == ItemTemplateProperty || property == ItemTemplateSelectorProperty || property == DisplayMemberPathProperty;
+
+    /// <summary>Exchanges the default item host with the active control-template tree.</summary>
+    private void UpdateItemPresentationTree()
+    {
+        if (Template is not null)
+        {
+            RemoveChildVisual(_itemsHost);
+            return;
+        }
+
+        RestoreDefaultItemPresentation();
+    }
+
+    /// <summary>Restores the generated host only when no explicit template owns presentation.</summary>
+    private void RestoreDefaultItemPresentation()
+    {
+        if (Template is not null || _itemsHost.VisualParent is not null)
+        {
+            return;
+        }
+
+        AddChildVisual(_itemsHost);
+    }
+
+    /// <summary>Rejects mutually exclusive WPF item-presentation sources.</summary>
+    private void ValidateItemPresentationSources()
+    {
+        if (DisplayMemberPath.Length == 0 || (ItemTemplate is null && ItemTemplateSelector is null))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("DisplayMemberPath cannot be combined with ItemTemplate or ItemTemplateSelector.");
     }
 
     /// <summary>Reconciles the owner after cleanup failures before propagating the first callback exception.</summary>
@@ -264,6 +411,11 @@ public partial class ItemsControl : Control
     {
         VerifyAccess();
         _itemsDirty = true;
+        if (_itemsHost.VisualParent is ItemsPresenter presenter)
+        {
+            presenter.InvalidateMeasure();
+        }
+
         InvalidateMeasure();
     }
 }

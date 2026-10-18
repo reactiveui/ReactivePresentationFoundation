@@ -3,24 +3,220 @@
 // See the LICENSE file in the project root for full license information.
 namespace HeaderedTemplateVisualSample;
 
-/// <summary>Demonstrates public header templates and actual layout updates through generated XAML.</summary>
+/// <summary>Demonstrates WPF-compatible template selection through several composed controls.</summary>
 public partial class HeaderedView : System.Windows.Controls.UserControl
 {
-    /// <summary>Creates the generated header and item tree.</summary>
+    /// <summary>The number of items in the deterministic scenario.</summary>
+    private const int ItemCount = 3;
+
+    /// <summary>The minimum number of state-specific views expected after replacement.</summary>
+    private const int ReplacedViewMinimum = 2;
+
+    /// <summary>The initial critical progress.</summary>
+    private const double CriticalProgress = 92;
+
+    /// <summary>The initial routine progress.</summary>
+    private const double RoutineProgress = 48;
+
+    /// <summary>The completed progress.</summary>
+    private const double CompletedProgress = 100;
+
+    /// <summary>The replacement critical progress.</summary>
+    private const double ReplacementProgress = 73;
+
+    /// <summary>The live item source shared by each selector host.</summary>
+    private readonly System.Collections.ObjectModel.ObservableCollection<QueueItem> _items = [];
+
+    /// <summary>The normal resource-backed selector.</summary>
+    private readonly QueueItemTemplateSelector _selector;
+
+    /// <summary>A selector with critical and routine views exchanged.</summary>
+    private readonly QueueItemTemplateSelector _alternateSelector;
+
+    /// <summary>Initializes a new instance of the <see cref="HeaderedView"/> class.</summary>
     public HeaderedView()
     {
         InitializeComponent();
-        _ = Queue.Items.Add("Compile public UserControl markup");
-        _ = Queue.Items.Add("Apply header data template");
-        _ = Queue.Items.Add("Retain independent item containers");
+        _selector = (QueueItemTemplateSelector)Resources["QueueSelector"];
+        ConfigureSelector(_selector, reversed: false);
+        _alternateSelector = new();
+        ConfigureSelector(_alternateSelector, reversed: true);
+        Queue.ItemsSource = _items;
+        SelectionQueue.ItemsSource = _items;
+        QueueChoice.ItemsSource = _items;
+        SelectionQueue.SelectionChanged += (_, _) => SelectedPreview.Content = SelectionQueue.SelectedItem;
+        Loaded += OnLoaded;
+        ResetItems();
     }
 
-    /// <summary>Removes or restores header data through the public property.</summary>
-    /// <param name="sender">The actual button sender.</param>
-    /// <param name="args">The routed click event.</param>
-    private void ToggleHeader(object sender, System.Windows.RoutedEventArgs args)
+    /// <summary>Counts view instances below one visual root.</summary>
+    /// <typeparam name="T">The view type.</typeparam>
+    /// <param name="root">The visual root.</param>
+    /// <returns>The number of matching descendants.</returns>
+    private static int CountViews<T>(System.Windows.DependencyObject root)
+        where T : System.Windows.DependencyObject
     {
-        Queue.Header = Queue.HasHeader ? null : "Build queue";
-        Status.Text = Queue.HasHeader ? "Header present" : "Header removed; item containers retained";
+        var count = root is T ? 1 : 0;
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            count += CountViews<T>(System.Windows.Media.VisualTreeHelper.GetChild(root, index));
+        }
+
+        return count;
+    }
+
+    /// <summary>Moves a realized item while retaining its data identity.</summary>
+    /// <param name="sender">The invoking button.</param>
+    /// <param name="args">The routed click event.</param>
+    private void MoveFirst(object sender, System.Windows.RoutedEventArgs args)
+    {
+        _items.Move(0, _items.Count - 1);
+        QueueChoice.SelectedIndex = 0;
+        SelectionQueue.SelectedIndex = 0;
+        UpdateReceipt("Moved first item");
+    }
+
+    /// <summary>Replaces a routine item with a critical item so every selector host re-evaluates it.</summary>
+    /// <param name="sender">The invoking button.</param>
+    /// <param name="args">The routed click event.</param>
+    private void ReplaceRoutine(object sender, System.Windows.RoutedEventArgs args) => ReplaceRoutineItem();
+
+    /// <summary>Replaces the selector instance and refreshes existing generated containers.</summary>
+    /// <param name="sender">The invoking button.</param>
+    /// <param name="args">The routed click event.</param>
+    private void SwapSelector(object sender, System.Windows.RoutedEventArgs args)
+    {
+        ApplySelector(ReferenceEquals(Queue.ItemTemplateSelector, _selector) ? _alternateSelector : _selector);
+        UpdateReceipt("Replaced selector");
+    }
+
+    /// <summary>Restores the initial mixed-priority queue.</summary>
+    /// <param name="sender">The invoking button.</param>
+    /// <param name="args">The routed click event.</param>
+    private void ResetQueue(object sender, System.Windows.RoutedEventArgs args)
+    {
+        ApplySelector(_selector);
+        ResetItems();
+        UpdateReceipt("Reset mixed queue");
+    }
+
+    /// <summary>Runs the automatic parity scenario after the initial visual tree is loaded.</summary>
+    /// <param name="sender">The loaded view.</param>
+    /// <param name="args">The routed event.</param>
+    private void OnLoaded(object sender, System.Windows.RoutedEventArgs args)
+    {
+        Loaded -= OnLoaded;
+        var full = string.Equals(Environment.GetEnvironmentVariable("RPF_TEMPLATE_SELECTOR_SCENARIO"), "full", StringComparison.OrdinalIgnoreCase) ||
+            Environment.GetCommandLineArgs().Contains("--full", StringComparer.OrdinalIgnoreCase);
+        if (!full)
+        {
+            UpdateReceipt("Initial selector layout");
+            return;
+        }
+
+        RunFullScenario();
+    }
+
+    /// <summary>Configures a selector from XAML-created DataTemplate resources.</summary>
+    /// <param name="selector">The selector to configure.</param>
+    /// <param name="reversed">Whether critical and routine templates are exchanged.</param>
+    private void ConfigureSelector(QueueItemTemplateSelector selector, bool reversed)
+    {
+        var critical = (System.Windows.DataTemplate)Resources["CriticalTemplate"];
+        var routine = (System.Windows.DataTemplate)Resources["RoutineTemplate"];
+        selector.CriticalTemplate = reversed ? routine : critical;
+        selector.RoutineTemplate = reversed ? critical : routine;
+        selector.CompletedTemplate = (System.Windows.DataTemplate)Resources["CompletedTemplate"];
+    }
+
+    /// <summary>Applies one selector to the items, selected preview, and combo face.</summary>
+    /// <param name="selector">The shared selector.</param>
+    private void ApplySelector(QueueItemTemplateSelector selector)
+    {
+        Queue.ItemTemplateSelector = selector;
+        SelectionQueue.ItemTemplateSelector = selector;
+        SelectedPreview.ContentTemplateSelector = selector;
+        QueueChoice.ItemTemplateSelector = selector;
+    }
+
+    /// <summary>Restores three stable model states and initial selection.</summary>
+    private void ResetItems()
+    {
+        _items.Clear();
+        _items.Add(new("Restore Linux renderer", "Ari", CriticalProgress, QueueState.Critical));
+        _items.Add(new("Exercise selector fallback", "Bea", RoutineProgress, QueueState.Routine));
+        _items.Add(new("Publish compatibility receipt", "Cam", CompletedProgress, QueueState.Completed));
+        SelectionQueue.SelectedIndex = 0;
+        QueueChoice.SelectedIndex = 0;
+        SelectedPreview.Content = _items[0];
+    }
+
+    /// <summary>Replaces the routine occurrence without mutating selector inputs in place.</summary>
+    private void ReplaceRoutineItem()
+    {
+        for (var index = 0; index < _items.Count; index++)
+        {
+            if (_items[index].State != QueueState.Routine)
+            {
+                continue;
+            }
+
+            _items[index] = new("Retest Windows and Linux", "Dee", ReplacementProgress, QueueState.Critical);
+            UpdateReceipt("Replaced routine item");
+            return;
+        }
+    }
+
+    /// <summary>Exercises move, replace, selector replacement, reset, and composed selection paths.</summary>
+    private void RunFullScenario()
+    {
+        var pass = ObserveNormalTemplates();
+        _items.Move(0, _items.Count - 1);
+        SelectionQueue.SelectedIndex = 0;
+        QueueChoice.SelectedIndex = 0;
+        SelectedPreview.Content = _items[0];
+        UpdateLayout();
+        pass &= ObserveNormalTemplates();
+
+        ReplaceRoutineItem();
+        UpdateLayout();
+        pass &= CountViews<CriticalQueueItemView>() >= ReplacedViewMinimum && CountViews<RoutineQueueItemView>() == 0;
+
+        ApplySelector(_alternateSelector);
+        UpdateLayout();
+        pass &= CountViews<RoutineQueueItemView>() >= ReplacedViewMinimum && CountViews<CompletedQueueItemView>() >= 1;
+
+        ApplySelector(_selector);
+        ResetItems();
+        UpdateLayout();
+        pass &= ObserveNormalTemplates();
+        UpdateReceipt(pass ? "Full move, replace, selector swap, reset, and composed-host scenario" : "Full scenario mismatch", pass);
+    }
+
+    /// <summary>Checks that all three reusable views are realized by the normal selector.</summary>
+    /// <returns>Whether the expected views are present.</returns>
+    private bool ObserveNormalTemplates()
+    {
+        UpdateLayout();
+        return _items.Count == ItemCount && CountViews<CriticalQueueItemView>() >= 1 &&
+            CountViews<RoutineQueueItemView>() >= 1 && CountViews<CompletedQueueItemView>() >= 1;
+    }
+
+    /// <summary>Counts reusable view instances in this sample's visual tree.</summary>
+    /// <typeparam name="T">The view type.</typeparam>
+    /// <returns>The number of realized descendants.</returns>
+    private int CountViews<T>()
+        where T : System.Windows.DependencyObject => CountViews<T>(this);
+
+    /// <summary>Publishes a semantic receipt for interactive and automated runs.</summary>
+    /// <param name="operation">The last operation.</param>
+    /// <param name="pass">Whether the accumulated scenario passed.</param>
+    private void UpdateReceipt(string operation, bool pass = true)
+    {
+        UpdateLayout();
+        var critical = CountViews<CriticalQueueItemView>();
+        var routine = CountViews<RoutineQueueItemView>();
+        var completed = CountViews<CompletedQueueItemView>();
+        Status.Text = $"{operation}: {(pass ? "PASS" : "FAIL")} | items={_items.Count} | critical={critical} | routine={routine} | completed={completed}";
     }
 }

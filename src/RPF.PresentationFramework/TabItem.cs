@@ -11,12 +11,6 @@ public partial class TabItem : HeaderedContentControl
         typeof(TabItem),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-    /// <summary>Identifies the selected content's template selector.</summary>
-    public static readonly DependencyProperty ContentTemplateSelectorProperty = DependencyProperty.Register(
-        nameof(ContentTemplateSelector),
-        typeof(DataTemplateSelector),
-        typeof(TabItem));
-
     /// <summary>Identifies the selected content's composite string format.</summary>
     public static readonly DependencyProperty ContentStringFormatProperty = DependencyProperty.Register(
         nameof(ContentStringFormat),
@@ -42,6 +36,9 @@ public partial class TabItem : HeaderedContentControl
     /// <summary>Stores the last header template assigned by item preparation.</summary>
     private DataTemplate? _preparedHeaderTemplate;
 
+    /// <summary>Stores the last header template selector assigned by item preparation.</summary>
+    private DataTemplateSelector? _preparedHeaderTemplateSelector;
+
     /// <summary>Initializes static members of the <see cref="TabItem"/> class.</summary>
     static TabItem() => TabStripPlacementProperty = TabStripPlacementPropertyKey.DependencyProperty;
 
@@ -56,9 +53,6 @@ public partial class TabItem : HeaderedContentControl
 
     /// <summary>Gets or sets whether this tab is selected.</summary>
     public bool IsSelected { get => (bool)GetValue(IsSelectedProperty)!; set => SetValue(IsSelectedProperty, value); }
-
-    /// <summary>Gets or sets the selector used when no content template is supplied.</summary>
-    public DataTemplateSelector? ContentTemplateSelector { get => (DataTemplateSelector?)GetValue(ContentTemplateSelectorProperty); set => SetValue(ContentTemplateSelectorProperty, value); }
 
     /// <summary>Gets or sets the format applied to textual selected content.</summary>
     public string? ContentStringFormat { get => (string?)GetValue(ContentStringFormatProperty); set => SetValue(ContentStringFormatProperty, value); }
@@ -80,25 +74,12 @@ public partial class TabItem : HeaderedContentControl
     /// <summary>Prepares a generated header while retaining independent local values.</summary>
     /// <param name="header">The generated header content.</param>
     /// <param name="template">The generated header template.</param>
-    internal void PrepareTabHeader(object? header, DataTemplate? template)
+    /// <param name="templateSelector">The generated header template selector.</param>
+    internal void PrepareTabHeader(object? header, DataTemplate? template, DataTemplateSelector? templateSelector)
     {
-        if ((_ownsHeader && ReferenceEquals(Header, _preparedHeader)) || !HasLocalValue(HeaderProperty))
-        {
-            Header = header;
-            _preparedHeader = header;
-            _ownsHeader = true;
-        }
-
-        if (template is not null && (!HasLocalValue(HeaderTemplateProperty) || ReferenceEquals(HeaderTemplate, _preparedHeaderTemplate)))
-        {
-            HeaderTemplate = template;
-            _preparedHeaderTemplate = template;
-        }
-        else if (template is null && _preparedHeaderTemplate is not null && ReferenceEquals(HeaderTemplate, _preparedHeaderTemplate))
-        {
-            HeaderTemplate = null;
-            _preparedHeaderTemplate = null;
-        }
+        PrepareGeneratedHeader(header);
+        PrepareGeneratedHeaderTemplate(template);
+        PrepareGeneratedHeaderTemplateSelector(templateSelector);
     }
 
     /// <summary>Disconnects the header assigned by item preparation.</summary>
@@ -173,7 +154,7 @@ public partial class TabItem : HeaderedContentControl
     /// <summary>Refreshes the owner's presentation after a content selector changes.</summary>
     /// <param name="oldContentTemplateSelector">The previous selector.</param>
     /// <param name="newContentTemplateSelector">The new selector.</param>
-    protected virtual void OnContentTemplateSelectorChanged(DataTemplateSelector? oldContentTemplateSelector, DataTemplateSelector? newContentTemplateSelector) => Owner?.RefreshSelectedContent();
+    protected override void OnContentTemplateSelectorChanged(DataTemplateSelector? oldContentTemplateSelector, DataTemplateSelector? newContentTemplateSelector) => Owner?.RefreshSelectedContent();
 
     /// <summary>Measures only the header in the default presentation.</summary>
     /// <param name="availableSize">The available size.</param>
@@ -285,6 +266,57 @@ public partial class TabItem : HeaderedContentControl
         e.Handled = true;
     }
 
+    /// <summary>Assigns generated header data without replacing independent local content.</summary>
+    /// <param name="header">The generated header.</param>
+    private void PrepareGeneratedHeader(object? header)
+    {
+        if (!_ownsHeader && HasLocalValue(HeaderProperty))
+        {
+            return;
+        }
+
+        if (_ownsHeader && !ReferenceEquals(Header, _preparedHeader))
+        {
+            return;
+        }
+
+        Header = header;
+        _preparedHeader = header;
+        _ownsHeader = true;
+    }
+
+    /// <summary>Assigns or clears the generator-owned explicit header template.</summary>
+    /// <param name="template">The generated header template.</param>
+    private void PrepareGeneratedHeaderTemplate(DataTemplate? template)
+    {
+        if (template is not null && (!HasLocalValue(HeaderTemplateProperty) || ReferenceEquals(HeaderTemplate, _preparedHeaderTemplate)))
+        {
+            HeaderTemplate = template;
+            _preparedHeaderTemplate = template;
+        }
+        else if (template is null && _preparedHeaderTemplate is not null && ReferenceEquals(HeaderTemplate, _preparedHeaderTemplate))
+        {
+            HeaderTemplate = null;
+            _preparedHeaderTemplate = null;
+        }
+    }
+
+    /// <summary>Assigns or clears the generator-owned header template selector.</summary>
+    /// <param name="templateSelector">The generated header selector.</param>
+    private void PrepareGeneratedHeaderTemplateSelector(DataTemplateSelector? templateSelector)
+    {
+        if (templateSelector is not null && (!HasLocalValue(HeaderTemplateSelectorProperty) || ReferenceEquals(HeaderTemplateSelector, _preparedHeaderTemplateSelector)))
+        {
+            HeaderTemplateSelector = templateSelector;
+            _preparedHeaderTemplateSelector = templateSelector;
+        }
+        else if (templateSelector is null && _preparedHeaderTemplateSelector is not null && ReferenceEquals(HeaderTemplateSelector, _preparedHeaderTemplateSelector))
+        {
+            HeaderTemplateSelector = null;
+            _preparedHeaderTemplateSelector = null;
+        }
+    }
+
     /// <summary>Updates selected content and inherited appearance after property changes.</summary>
     /// <param name="args">The property change.</param>
     private void UpdateContentProperty(DependencyPropertyChangedEventArgs args)
@@ -292,10 +324,6 @@ public partial class TabItem : HeaderedContentControl
         if (args.Property == ContentTemplateProperty)
         {
             OnContentTemplateChanged((DataTemplate?)args.OldValue, (DataTemplate?)args.NewValue);
-        }
-        else if (args.Property == ContentTemplateSelectorProperty)
-        {
-            OnContentTemplateSelectorChanged((DataTemplateSelector?)args.OldValue, (DataTemplateSelector?)args.NewValue);
         }
         else if (args.Property == ContentStringFormatProperty)
         {

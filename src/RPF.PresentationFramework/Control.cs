@@ -149,6 +149,17 @@ public partial class Control : FrameworkElement
         _ = AssignOwner(root, version);
     }
 
+    /// <summary>Assigns ownership for a specialized presenter and reports whether generic child traversal should stop.</summary>
+    /// <param name="element">The candidate template element.</param>
+    /// <returns>Whether the specialized presenter owns a non-template subtree.</returns>
+    internal virtual bool PrepareSpecializedTemplateChild(FrameworkElement element) => false;
+
+    /// <summary>Releases ownership retained by a specialized presenter.</summary>
+    /// <param name="element">The retiring template element.</param>
+    internal virtual void ReleaseSpecializedTemplateChild(FrameworkElement element)
+    {
+    }
+
     /// <summary>Measures the default presentation selected by this control's internal content policy.</summary>
     /// <param name="availableSize">The available content space.</param>
     /// <returns>The active template's desired size, or zero without a template root.</returns>
@@ -393,6 +404,7 @@ public partial class Control : FrameworkElement
                 continue;
             }
 
+            ReleaseRetiringSpecializedChild(element, ref failure);
             element.RawTemplatedParent = null;
             try
             {
@@ -405,6 +417,23 @@ public partial class Control : FrameworkElement
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Releases specialized ownership without preventing the remaining retirement cleanup.</summary>
+    /// <param name="element">The retiring template element.</param>
+    /// <param name="failure">The first retirement failure.</param>
+    private void ReleaseRetiringSpecializedChild(
+        FrameworkElement element,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            ReleaseSpecializedTemplateChild(element);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
     }
 
     /// <summary>Captures only this template's elements before retirement callbacks can change ancestry.</summary>
@@ -461,14 +490,15 @@ public partial class Control : FrameworkElement
             return false;
         }
 
-        if (element is ContentPresenter presenter)
-        {
-            presenter.SetTemplateOwner(this);
-        }
-
+        var specialized = PrepareTemplateElement(element);
         if (version != _templateChangeVersion)
         {
             return false;
+        }
+
+        if (specialized)
+        {
+            return true;
         }
 
         foreach (var visual in element.VisualChildren)
@@ -481,5 +511,18 @@ public partial class Control : FrameworkElement
         }
 
         return version == _templateChangeVersion;
+    }
+
+    /// <summary>Copies ordinary presenter state or delegates a specialized presenter to the derived owner.</summary>
+    /// <param name="element">The template element whose owner was assigned.</param>
+    /// <returns>Whether generic traversal must stop at this element.</returns>
+    private bool PrepareTemplateElement(FrameworkElement element)
+    {
+        if (element is ContentPresenter presenter)
+        {
+            presenter.SetTemplateOwner(this);
+        }
+
+        return PrepareSpecializedTemplateChild(element);
     }
 }

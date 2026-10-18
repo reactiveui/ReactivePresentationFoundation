@@ -3,6 +3,7 @@
   <Project Path="CompatibilityControls/CompatibilityControls.csproj" />
   <Project Path="CompatibilityApp/CompatibilityApp.csproj" />
   <Project Path="ControlGallery/ControlGallery.csproj" />
+  <Project Path="HeaderedTemplateVisualSample/HeaderedTemplateVisualSample.csproj" />
   <Project Path="KeyboardFocusSample/KeyboardFocusSample.csproj" />
   <Project Path="LogicalTreeResourceSample/LogicalTreeResourceSample.csproj" />
   <Project Path="RuntimeXamlSample/RuntimeXamlSample.csproj" />

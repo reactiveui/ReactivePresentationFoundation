@@ -4,6 +4,4 @@
 namespace HeaderedTemplateVisualSample;
 
 /// <summary>Starts the header template visual sample with the selected SDK backend.</summary>
-public partial class App : System.Windows.Application
-{
-}
+public partial class App : System.Windows.Application;

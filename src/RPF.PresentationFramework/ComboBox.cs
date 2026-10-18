@@ -287,8 +287,39 @@ public partial class ComboBox : Primitives.Selector
     /// <param name="property">The changed property.</param>
     /// <returns>Whether the face needs refreshing.</returns>
     private static bool AffectsSelectionFace(DependencyProperty property) =>
-        property == TextProperty || property == ItemTemplateProperty || property == DisplayMemberPathProperty ||
-        property == IsEditableProperty || property == IsReadOnlyProperty;
+        AffectsItemPresentation(property) || AffectsEditingPresentation(property) ||
+        AffectsContentAlignment(property) || AffectsFaceAppearance(property);
+
+    /// <summary>Reports whether a property changes generated item content.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether item presentation consumes the property.</returns>
+    private static bool AffectsItemPresentation(DependencyProperty property) =>
+        property == ItemTemplateProperty || property == ItemTemplateSelectorProperty || property == DisplayMemberPathProperty;
+
+    /// <summary>Reports whether a property changes editable presentation.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether the editor consumes the property.</returns>
+    private static bool AffectsEditingPresentation(DependencyProperty property) =>
+        property == TextProperty || property == IsEditableProperty || property == IsReadOnlyProperty;
+
+    /// <summary>Reports whether a property changes composed content alignment.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether content alignment consumes the property.</returns>
+    private static bool AffectsContentAlignment(DependencyProperty property) =>
+        property == HorizontalContentAlignmentProperty || property == VerticalContentAlignmentProperty;
+
+    /// <summary>Reports whether a property changes the face's inherited appearance.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether face appearance consumes the property.</returns>
+    private static bool AffectsFaceAppearance(DependencyProperty property) =>
+        property == FontSizeProperty || property == ForegroundProperty || property == IsEnabledProperty;
+
+    /// <summary>Reports whether an open dropdown must rebuild its composed item buttons.</summary>
+    /// <param name="property">The changed owner property.</param>
+    /// <returns>Whether dropdown item presentation consumes the property.</returns>
+    private static bool AffectsDropDownPresentation(DependencyProperty property) =>
+        AffectsItemPresentation(property) || AffectsContentAlignment(property) ||
+        property == FontSizeProperty || property == ForegroundProperty;
 
     /// <summary>Determines whether a key toggles the dropdown.</summary>
     /// <param name="e">The key event.</param>
@@ -329,12 +360,18 @@ public partial class ComboBox : Primitives.Selector
     /// <param name="property">The changed property.</param>
     private void UpdateDropDownIfNeeded(DependencyProperty property)
     {
-        if (property != IsDropDownOpenProperty)
+        if (property == IsDropDownOpenProperty)
+        {
+            UpdateDropDown();
+            return;
+        }
+
+        if (!IsDropDownOpen || !AffectsDropDownPresentation(property))
         {
             return;
         }
 
-        UpdateDropDown();
+        _dropDown?.Refresh();
     }
 
     /// <summary>Updates the selection presentation when an input changes.</summary>
@@ -365,14 +402,19 @@ public partial class ComboBox : Primitives.Selector
         SetValue(SelectionBoxItemPropertyKey, _face.Content ?? string.Empty);
         SetValue(SelectionBoxItemTemplatePropertyKey, ItemTemplate);
         _face.ContentTemplate = ItemTemplate;
+        _face.ContentTemplateSelector = ItemTemplateSelector;
         _face.FontSize = FontSize;
         _face.Foreground = Foreground;
         _face.IsEnabled = IsEnabled;
+        _face.HorizontalContentAlignment = HorizontalContentAlignment;
+        _face.VerticalContentAlignment = VerticalContentAlignment;
         _editor.Visibility = IsEditable ? Visibility.Visible : Visibility.Collapsed;
         _editor.IsReadOnly = IsReadOnly;
         _editor.Text = Text;
         _editor.FontSize = FontSize;
         _editor.Foreground = Foreground;
+        _editor.HorizontalContentAlignment = HorizontalContentAlignment;
+        _editor.VerticalContentAlignment = VerticalContentAlignment;
     }
 
     /// <summary>Applies dropdown lifetime and publishes its state.</summary>

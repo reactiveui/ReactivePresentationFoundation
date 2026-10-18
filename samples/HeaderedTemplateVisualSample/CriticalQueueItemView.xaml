@@ -1,0 +1,12 @@
+<UserControl x:Class="HeaderedTemplateVisualSample.CriticalQueueItemView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Background="#FFF1F2" BorderBrush="#BE123C" BorderThickness="2" Padding="10" Margin="0,3">
+    <StackPanel>
+      <TextBlock Text="CRITICAL" Foreground="#9F1239" FontSize="12" />
+      <TextBlock Text="{Binding Title}" Foreground="#4C0519" FontSize="18" />
+      <TextBlock Text="{Binding Owner}" Foreground="#881337" />
+      <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" Height="8" />
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -84,6 +84,8 @@ public class HeaderedContentControl : ContentControl
                 failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             }
 
+            CopyContentTemplateSelector(version, ref failure);
+
             if (version == ContentPresentationVersion)
             {
                 try
@@ -216,6 +218,7 @@ public class HeaderedContentControl : ContentControl
         else if (IsContentPresentationChange(e))
         {
             _contentPresentation.ContentTemplate = ContentTemplate;
+            _contentPresentation.ContentTemplateSelector = ContentTemplateSelector;
             _contentPresentation.Content = UsesHeaderOnlyPresentation ? null : Content;
         }
         else if (e.Property == TemplateProperty)
@@ -228,7 +231,28 @@ public class HeaderedContentControl : ContentControl
     /// <param name="args">The original property transition.</param>
     /// <returns>Whether the ordinary composed content route applies.</returns>
     private static bool IsContentPresentationChange(DependencyPropertyChangedEventArgs args) =>
-        args.Property == ContentTemplateProperty || (args.Property == ContentProperty && ReferenceEquals(args.OldValue, args.NewValue));
+        args.Property == ContentTemplateProperty || args.Property == ContentTemplateSelectorProperty ||
+        (args.Property == ContentProperty && ReferenceEquals(args.OldValue, args.NewValue));
+
+    /// <summary>Copies the selector only while the outer content request remains current.</summary>
+    /// <param name="version">The captured presentation revision.</param>
+    /// <param name="failure">The first failure retained by the caller.</param>
+    private void CopyContentTemplateSelector(ulong version, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (version != ContentPresentationVersion)
+        {
+            return;
+        }
+
+        try
+        {
+            _contentPresentation.ContentTemplateSelector = ContentTemplateSelector;
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
 
     /// <summary>Updates the nested content slot without redundant enum assignments.</summary>
     private void RefreshContentAlignment()
@@ -274,6 +298,7 @@ public class HeaderedContentControl : ContentControl
         AddChildVisual(_contentPresentation);
         UpdateHeaderPresentation();
         _contentPresentation.ContentTemplate = ContentTemplate;
+        _contentPresentation.ContentTemplateSelector = ContentTemplateSelector;
         _contentPresentation.Content = UsesHeaderOnlyPresentation ? null : Content;
     }
 }

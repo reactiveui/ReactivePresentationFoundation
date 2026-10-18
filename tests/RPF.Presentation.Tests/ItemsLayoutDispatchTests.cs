@@ -56,13 +56,13 @@ public sealed partial class ItemsLayoutDispatchTests
         await Assert.That(child.VisualParent).IsSameReferenceAs(owner.Host);
     }
 
-    /// <summary>The existing default ignores the control template even when it was explicitly applied.</summary>
+    /// <summary>The WPF-compatible default applies and lays out an explicit control template.</summary>
     /// <param name="apply">Whether application code explicitly requests template creation.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task DispatchPreservesExistingTemplateIgnorePolicy(bool apply)
+    public async Task DispatchUsesExplicitControlTemplate(bool apply)
     {
         var owner = new Probe();
         var item = new Leaf();
@@ -80,9 +80,9 @@ public sealed partial class ItemsLayoutDispatchTests
         var applied = apply && owner.ApplyTemplate();
         Layout(owner);
         await Assert.That(applied).IsEqualTo(apply);
-        await Assert.That(factories).IsEqualTo(apply ? 1 : 0);
-        await Assert.That((root.Measures, root.Arranges, item.Measures, item.Arranges)).IsEqualTo((0, 0, 1, 1));
-        await Assert.That(ReferenceEquals(root.VisualParent, owner)).IsEqualTo(apply);
+        await Assert.That(factories).IsEqualTo(1);
+        await Assert.That((root.Measures, root.Arranges, item.Measures, item.Arranges)).IsEqualTo((1, 1, 0, 0));
+        await Assert.That(root.VisualParent).IsSameReferenceAs(owner);
         await Assert.That(owner.DesiredSize == LeafSize && owner.Measures > 0 && owner.Arranges > 0).IsTrue();
     }
 

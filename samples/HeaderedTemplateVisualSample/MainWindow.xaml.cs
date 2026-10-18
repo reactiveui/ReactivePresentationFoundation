@@ -6,6 +6,6 @@ namespace HeaderedTemplateVisualSample;
 /// <summary>Hosts the same compiled user control with either presentation backend.</summary>
 public partial class MainWindow : System.Windows.Window
 {
-    /// <summary>Creates the generated visual sample tree.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow() => InitializeComponent();
 }

@@ -58,6 +58,12 @@ public class ContentPresenter : ContentControl
         }
 
         SetTemplateValue(ContentTemplateProperty, content.ContentTemplate);
+        if (!IsCurrentOwner(owner, version))
+        {
+            return;
+        }
+
+        SetTemplateValue(ContentTemplateSelectorProperty, content.ContentTemplateSelector);
     }
 
     /// <summary>Refreshes appearance delegated by the template to its owner.</summary>

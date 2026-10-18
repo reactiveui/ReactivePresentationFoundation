@@ -108,6 +108,15 @@ public partial class ContentControl
         ReconcileLogicalContent(state, frame);
     }
 
+    /// <summary>Responds after the content template selector changes.</summary>
+    /// <param name="oldContentTemplateSelector">The previous selector.</param>
+    /// <param name="newContentTemplateSelector">The new selector.</param>
+    protected virtual void OnContentTemplateSelectorChanged(
+        DataTemplateSelector? oldContentTemplateSelector,
+        DataTemplateSelector? newContentTemplateSelector)
+    {
+    }
+
     /// <summary>Gets a framework object's actual logical owner without invoking application equality.</summary>
     /// <param name="content">The retained content identity.</param>
     /// <returns>The current logical owner, or null for ordinary data.</returns>

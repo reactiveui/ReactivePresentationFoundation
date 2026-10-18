@@ -1,0 +1,11 @@
+<UserControl x:Class="HeaderedTemplateVisualSample.RoutineQueueItemView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Background="#EFF6FF" BorderBrush="#2563EB" BorderThickness="1" Padding="10" Margin="0,3">
+    <StackPanel Orientation="Horizontal">
+      <TextBlock Text="ROUTINE" Foreground="#1D4ED8" FontSize="12" Margin="0,0,12,0" />
+      <TextBlock Text="{Binding Title}" Foreground="#172554" FontSize="16" Margin="0,0,12,0" />
+      <TextBlock Text="{Binding Owner}" Foreground="#1E40AF" />
+    </StackPanel>
+  </Border>
+</UserControl>

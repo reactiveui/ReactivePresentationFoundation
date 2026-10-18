@@ -13,6 +13,12 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Identifies the content template property.</summary>
     public static readonly DependencyProperty ContentTemplateProperty = DependencyProperty.Register(nameof(ContentTemplate), typeof(DataTemplate), typeof(ContentControl));
 
+    /// <summary>Identifies the content template selector property.</summary>
+    public static readonly DependencyProperty ContentTemplateSelectorProperty = DependencyProperty.Register(
+        nameof(ContentTemplateSelector),
+        typeof(DataTemplateSelector),
+        typeof(ContentControl));
+
     /// <summary>Stores the shared marker for disconnected item content.</summary>
     internal static readonly object DisconnectedItem = new DisconnectedItemValue();
 
@@ -34,6 +40,9 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Stores the template assigned by item preparation.</summary>
     private DataTemplate? _preparedItemTemplate;
 
+    /// <summary>Stores the template selector assigned by item preparation.</summary>
+    private DataTemplateSelector? _preparedItemTemplateSelector;
+
     /// <summary>Stores whether the item generator owns the context.</summary>
     private bool _ownsItemContext;
 
@@ -48,6 +57,9 @@ public partial class ContentControl : Control, Markup.IAddChild
 
     /// <summary>Gets or sets the template used to display data content.</summary>
     public DataTemplate? ContentTemplate { get => (DataTemplate?)GetValue(ContentTemplateProperty); set => SetValue(ContentTemplateProperty, value); }
+
+    /// <summary>Gets or sets the selector used when no explicit content template is supplied.</summary>
+    public DataTemplateSelector? ContentTemplateSelector { get => (DataTemplateSelector?)GetValue(ContentTemplateSelectorProperty); set => SetValue(ContentTemplateSelectorProperty, value); }
 
     /// <summary>Gets or sets whether a derived control composes its own content presenter.</summary>
     internal bool UsesComposedContent { get; set; }
@@ -124,7 +136,8 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Assigns item content while preserving independent local values.</summary>
     /// <param name="item">The item.</param>
     /// <param name="template">The presentation template.</param>
-    internal void PrepareItemContent(object? item, DataTemplate? template)
+    /// <param name="templateSelector">The presentation template selector.</param>
+    internal void PrepareItemContent(object? item, DataTemplate? template, DataTemplateSelector? templateSelector)
     {
         if ((_ownsItemContent && ReferenceEquals(Content, _preparedItem)) || !HasLocalValue(ContentProperty))
         {
@@ -142,6 +155,17 @@ public partial class ContentControl : Control, Markup.IAddChild
         {
             ContentTemplate = null;
             _preparedItemTemplate = null;
+        }
+
+        if (templateSelector is not null)
+        {
+            ContentTemplateSelector = templateSelector;
+            _preparedItemTemplateSelector = templateSelector;
+        }
+        else if (_preparedItemTemplateSelector is not null && ReferenceEquals(ContentTemplateSelector, _preparedItemTemplateSelector))
+        {
+            ContentTemplateSelector = null;
+            _preparedItemTemplateSelector = null;
         }
     }
 
@@ -165,7 +189,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Creates explicit item template content before replacing committed containers.</summary>
     internal void StageItemVisual()
     {
-        if (!_contentDirty || ContentTemplate is null || Template is not null || UsesComposedContent)
+        if (!_contentDirty || (ContentTemplate is null && ContentTemplateSelector is null) || Template is not null || UsesComposedContent)
         {
             return;
         }
@@ -228,7 +252,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        var contentChanged = e.Property == ContentTemplateProperty || e.Property == TemplateProperty ||
+        var contentChanged = e.Property == ContentTemplateProperty || e.Property == ContentTemplateSelectorProperty || e.Property == TemplateProperty ||
             (e.Property == ContentProperty && ReferenceEquals(e.OldValue, e.NewValue));
         if (contentChanged)
         {
@@ -237,6 +261,11 @@ public partial class ContentControl : Control, Markup.IAddChild
 
         var version = ContentPresentationVersion;
         base.OnPropertyChanged(e);
+        if (e.Property == ContentTemplateSelectorProperty)
+        {
+            OnContentTemplateSelectorChanged((DataTemplateSelector?)e.OldValue, (DataTemplateSelector?)e.NewValue);
+        }
+
         InvalidateDefaultContentAlignment(e.Property);
         if (!contentChanged || version != ContentPresentationVersion)
         {
@@ -303,7 +332,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Attaches direct visual content before resource and binding resolution.</summary>
     private void AttachDirectContent()
     {
-        if (Template is not null || ContentTemplate is not null || Content is not UIElement visual)
+        if (Template is not null || ContentTemplate is not null || ContentTemplateSelector is not null || Content is not UIElement visual)
         {
             return;
         }
@@ -344,7 +373,7 @@ public partial class ContentControl : Control, Markup.IAddChild
             return;
         }
 
-        var visual = CreateContentVisual();
+        var visual = CreateContentVisual(version);
         if (version != ContentPresentationVersion)
         {
             return;
@@ -366,31 +395,44 @@ public partial class ContentControl : Control, Markup.IAddChild
     }
 
     /// <summary>Creates the visual representation of content.</summary>
+    /// <param name="version">The presentation revision owning this creation attempt.</param>
     /// <returns>The generated visual.</returns>
-    private UIElement? CreateContentVisual()
+    private UIElement? CreateContentVisual(ulong version)
     {
-        if (ReferenceEquals(Content, DisconnectedItem))
+        var content = Content;
+        if (ReferenceEquals(content, DisconnectedItem))
         {
             return null;
         }
 
-        var template = ContentTemplate;
-        if (template is null && Content is not null && Content is not UIElement)
+        var template = SelectContentTemplate(content);
+        if (version != ContentPresentationVersion || !ReferenceEquals(content, Content))
         {
-            template = TryFindResource(Content.GetType()) as DataTemplate;
+            return null;
         }
 
         if (template is not null)
         {
-            return template.CreateContent(Content);
+            return template.CreateContent(content);
         }
 
-        if (Content is UIElement visual)
+        if (content is UIElement visual)
         {
             return visual;
         }
 
-        return Content is null || ReferenceEquals(Content, DisconnectedItem) ? null : new TextBlock { Text = Content.ToString() ?? string.Empty };
+        return content is null || ReferenceEquals(content, DisconnectedItem) ? null : new TextBlock { Text = content.ToString() ?? string.Empty };
+    }
+
+    /// <summary>Selects explicit, user-selected, or implicit content presentation in WPF precedence order.</summary>
+    /// <param name="content">The content captured before application callbacks.</param>
+    /// <returns>The selected template, or null for built-in content presentation.</returns>
+    private DataTemplate? SelectContentTemplate(object? content)
+    {
+        var template = ContentTemplate ?? ContentTemplateSelector?.SelectTemplate(content, this);
+        return template is null && content is not null && content is not UIElement
+            ? TryFindResource(content.GetType()) as DataTemplate
+            : template;
     }
 
     /// <summary>Detaches the previous content tree.</summary>

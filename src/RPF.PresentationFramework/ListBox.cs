@@ -66,6 +66,9 @@ public class ListBox : Primitives.Selector
     /// <summary>Gets or sets how selection gestures operate.</summary>
     public SelectionMode SelectionMode { get => (SelectionMode)GetValue(SelectionModeProperty)!; set => SetValue(SelectionModeProperty, value); }
 
+    /// <inheritdoc/>
+    internal override bool UsesBaseItemPresentationTree => false;
+
     /// <summary>Selects every item in a multiple selection mode.</summary>
     public void SelectAll()
     {
@@ -280,16 +283,17 @@ public class ListBox : Primitives.Selector
     /// <inheritdoc/>
     protected override Size MeasureCore(Size availableSize)
     {
-        var host = (UIElement)VisualChildren[0];
-        host.Visibility = Template is null ? Visibility.Visible : Visibility.Collapsed;
+        var host = ItemPresentation;
         if (Template is not null)
         {
             _ = ApplyTemplate();
-            var root = GetCustomTemplateRoot();
+            host.Visibility = host.VisualParent is ItemsPresenter ? Visibility.Visible : Visibility.Collapsed;
+            var root = TemplateRoot;
             root?.Measure(availableSize);
             return root?.DesiredSize ?? new();
         }
 
+        host.Visibility = Visibility.Visible;
         var desired = base.MeasureCore(availableSize);
         for (var index = 0; index < _states.Count && index < host.VisualChildren.Count; index++)
         {
@@ -309,7 +313,7 @@ public class ListBox : Primitives.Selector
         }
         else
         {
-            GetCustomTemplateRoot()?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+            TemplateRoot?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
         }
     }
 
@@ -547,10 +551,6 @@ public class ListBox : Primitives.Selector
             return;
         }
     }
-
-    /// <summary>Gets the root that Control created from the user template.</summary>
-    /// <returns>The template root, if a factory produced one.</returns>
-    private UIElement? GetCustomTemplateRoot() => VisualChildren.Count > 1 ? VisualChildren[1] as UIElement : null;
 
     /// <summary>Rejects preparing a container that belongs to another list.</summary>
     /// <param name="container">The proposed container.</param>
