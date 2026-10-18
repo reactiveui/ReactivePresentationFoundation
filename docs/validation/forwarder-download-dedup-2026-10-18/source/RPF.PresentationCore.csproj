@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <NuGetAudit>false</NuGetAudit>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Keep SDK pack detection independent of the host's installed packs.
+         Graph generation does not create or download into this directory. -->
+    <NetCoreTargetingPackRoot>$(MSBuildThisFileDirectory)absent-targeting-packs/</NetCoreTargetingPackRoot>
+  </PropertyGroup>
+  <Import Project="$(ForwarderProps)" />
+  <!-- No synthetic FrameworkReference or PackageDownload is injected here.
+       SDK implicit NETCore references and transitive pack processing produce
+       the extra current-framework WindowsDesktop request. -->
+  <Target Name="CaptureDownloadsBeforeNuGet" BeforeTargets="CollectPackageDownloads"
+          Condition="'$(TargetFramework)' != ''">
+    <ItemGroup>
+      <_CapturedGeneratedWindowsDesktop Include="@(_PackageToDownload)"
+          Condition="'%(_PackageToDownload.Identity)' == 'Microsoft.WindowsDesktop.App.Ref'" />
+    </ItemGroup>
+    <Error Condition="'@(_CapturedGeneratedWindowsDesktop)' == ''"
+           Text="Fixture did not produce an SDK-generated current-framework WindowsDesktop download for $(TargetFramework); do not interpret its graph as a deduplication test." />
+    <MakeDir Directories="$(CaptureRoot)" />
+    <WriteLinesToFile File="$(CaptureRoot)/$(TargetFramework).generated.txt"
+                      Lines="@(_CapturedGeneratedWindowsDesktop->'%(Identity)|%(Version)')"
+                      Overwrite="true" />
+    <WriteLinesToFile File="$(CaptureRoot)/$(TargetFramework).downloads.txt"
+                      Lines="@(PackageDownload->'%(Identity)|%(Version)')"
+                      Overwrite="true" />
+  </Target>
+</Project>
