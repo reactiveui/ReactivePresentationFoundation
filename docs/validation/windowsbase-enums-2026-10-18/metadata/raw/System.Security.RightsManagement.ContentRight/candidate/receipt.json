@@ -1,0 +1,22 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/enum-metadata-gate-v3158/bin/EnumMetadataGate/release/EnumMetadataGate.dll",
+    "extract",
+    "/tmp/family-main-artifacts-v2772/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll",
+    "726404dddd93632c454a7bc6b1ef3a4f2d0de7a58ca9b3d6c002f65a6df97e26",
+    "System.Security.RightsManagement.ContentRight",
+    "/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T15:01:48.9872124+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.2069897,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/enum-wb-metadata-v3166/System.Security.RightsManagement.ContentRight/candidate/stdout.log",
+  "Stderr": "/workspace/scratch/enum-wb-metadata-v3166/System.Security.RightsManagement.ContentRight/candidate/stderr.log",
+  "Error": null
+}

@@ -1,5 +1,7 @@
 # Licensing
 
+The six [WindowsBase enum declarations](wpf-enum-contracts.md) derive from .NET Foundation WPF commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`. Their [dated evidence](validation/windowsbase-enums-2026-10-18/README.md) retains the unmodified upstream sources, complete MIT license and source hashes.
+
 Reactive Presentation Foundation's independently implemented source is available under the MIT License, Copyright (c) 2019-2026 Chris Pulman and contributors, whose terms appear first in the repository's `LICENSE` file.
 
 `LICENSE` is the canonical repository license file and the only root license file carried in every first-party NuGet package. Package metadata points to `LICENSE`. It includes notices for the actual derived metadata and native dependencies described below; compatibility goals and reference-only upstream projects do not establish included third-party content.

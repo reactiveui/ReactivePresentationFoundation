@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [WPF enum declaration guide](docs/wpf-enum-contracts.md) lists six WindowsBase enums with exact reference and runtime metadata validation in the [dated evidence](docs/validation/windowsbase-enums-2026-10-18/README.md).
+
 The [FamilyTypefaceCollection guide](docs/family-typeface-collection.md) explains mutable face storage, equality-based lookup, copying and live enumeration. Its [validation record](docs/validation/family-typeface-collection-2026-10-18/README.md) retains passing portable and actual-main results, bounded source/output binding, and the shared archive status (`PASS, independent review V2955`). This scope supplies no public construction or FontFamily owner path.
 
 The [FontFamilyMap guide](docs/font-family-map.md) explains standalone Unicode ranges, language/target storage and scale validation. Its [validation record](docs/validation/font-family-map-2026-10-18/README.md) retains passing portable and actual-main results, bounded source/output binding, and the shared archive status (`PASS, independent review V2955`). Composite-font ownership and native font integration remain outside scope.

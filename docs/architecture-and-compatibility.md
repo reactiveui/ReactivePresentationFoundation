@@ -1,5 +1,7 @@
 # RPF architecture and compatibility
 
+The [WPF enum declaration guide](wpf-enum-contracts.md) records six WindowsBase enums with verified names, values, attributes and assembly identity. Its runtime comparison checks metadata; it does not exercise Windows services.
+
 RPF is a development preview. Application XAML and C# keep familiar `System.Windows` namespaces. Portable source and binary compatibility currently cover a defined subset. The compatibility host can run unchanged WPF binaries when their required APIs and compiled markup are supported; arbitrary control libraries still require validation.
 
 ## SDK selection
