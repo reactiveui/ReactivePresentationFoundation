@@ -1,0 +1,497 @@
+{
+  "source": "/tmp/simple-contracts-metadata-v3473/candidate/UIAutomationClient.dll",
+  "sha256": "f90400a9288414ba3a2546dadb92711420eb5b5c3d656f5b36f5f1a851a0cc2d",
+  "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641",
+  "contract": {
+    "name": "System.Windows.Automation.ClientSideProviderDescription",
+    "assembly": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, SequentialLayout, Sealed, BeforeFieldInit",
+    "baseType": "System.ValueType",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "clientSideProviderFactoryCallback",
+            "Position": 0,
+            "type": "System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "className",
+            "Position": 1,
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "clientSideProviderFactoryCallback",
+            "Position": 0,
+            "type": "System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "className",
+            "Position": 1,
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "imageName",
+            "Position": 2,
+            "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "flags",
+            "Position": 3,
+            "type": "System.Windows.Automation.ClientSideProviderMatchIndicator, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "get_ClassName",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_ImageName",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_ClientSideProviderFactoryCallback",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_Flags",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Automation.ClientSideProviderMatchIndicator, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [
+      {
+        "Name": "ClassName",
+        "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_ClassName",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "ClientSideProviderFactoryCallback",
+        "type": "System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_ClientSideProviderFactoryCallback",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "Flags",
+        "type": "System.Windows.Automation.ClientSideProviderMatchIndicator, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_Flags",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Windows.Automation.ClientSideProviderMatchIndicator, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "ImageName",
+        "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_ImageName",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.String, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "events": [],
+    "nestedTypes": []
+  }
+}

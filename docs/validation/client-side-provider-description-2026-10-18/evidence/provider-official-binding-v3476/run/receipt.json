@@ -1,0 +1,23 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "/tmp/provider-description-fixture-v3465/bin/Host/release/ProviderDescriptionCandidateHost.dll",
+    "/workspace/scratch/provider-official-binding-v3476/inputs.json",
+    "53a7b22817df0ce7bad1fbb19ec442c0a498830ae23652775de2fc7853471bde",
+    "/workspace/scratch/provider-official-binding-v3476/result"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T17:56:21.6784051+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 1.5096705,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/provider-official-binding-v3476/run/stdout.log",
+  "Stderr": "/workspace/scratch/provider-official-binding-v3476/run/stderr.log",
+  "Error": null
+}

@@ -1,5 +1,7 @@
 # Reactive Presentation Foundation (RPF)
 
+The [client-side provider description](docs/client-side-provider-description.md) adds the complete managed struct and callback contract: four-target builds, 22 focused cases, exact public reference/runtime metadata and 100% executable line and branch coverage pass.
+
 The [enum baseline](docs/wpf-enum-baseline.md) records all 310 scoped public top-level enum definitions in their expected owners. The [UI Automation provider contracts](docs/wpf-uiautomation-provider-contracts.md) supply 27 interfaces with 110 abstract members: four-target builds, genuine-runtime metadata comparison, callable binding and zero-body proofs pass. The [theme enum contracts](docs/wpf-theme-enum-contracts.md) add seven declarations across six owners with verified [SDK admission](docs/validation/theme-sdk-admission-2026-10-18/README.md). Exact reference and Printing runtime metadata differences remain recorded.
 
 The [enum owner admission record](docs/validation/enum-sdk-admission-2026-10-18/README.md) covers 46 new declarations across [ReachFramework](docs/wpf-reach-enum-contracts.md), [Printing](docs/wpf-printing-enum-contracts.md), and [UI Automation Client/Provider](docs/wpf-uiautomation-client-provider-enums.md): four-target builds, 11 SDK selection tests, 18 admission tests, genuine-reference caller binding, and complete changed-code coverage. Four reference COM differences and 14 Printing runtime flag differences remain explicit gaps.

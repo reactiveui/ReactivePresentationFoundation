@@ -1,0 +1,79 @@
+{
+  "accepted": false,
+  "manifestSha256": "bdb55667368aa55143b42b9785c6fc41f8be5e8fdce2c2fae406e37b5aaa7649",
+  "targetsSha256": "cc4974da57ff7deb39ec0e40e92127be0534411f201f0d62731fc1f4e7ec7ea2",
+  "results": [
+    {
+      "source": "/tmp/delegate-controls-fixtures-v3477/renamed-runtime-method/primary/UIAutomationClient.dll",
+      "sha256": "10e5ff00bc90eeef065238dc181eaf17e5a98eaecb01d5af72e4e33b520a4c62",
+      "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641",
+      "kind": "delegate",
+      "type": "System.Windows.Automation.ClientSideProviderFactoryCallback",
+      "accepted": false,
+      "assembly": {
+        "name": "UIAutomationClient",
+        "version": "10.0.0.0",
+        "culture": "",
+        "flags": 1,
+        "hashAlgorithm": 32772,
+        "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+      },
+      "references": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "culture": "",
+          "flags": 0,
+          "publicKeyOrToken": "b03f5f7f11d50a3a",
+          "hashValue": ""
+        }
+      ],
+      "typeToken": 33554434,
+      "typeFlags": 257,
+      "typeAttributes": [],
+      "methods": [
+        {
+          "token": 100663297,
+          "name": ".ctor",
+          "rva": 0,
+          "flags": 6278,
+          "implementationFlags": 3,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663298,
+          "name": "RenamedInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663299,
+          "name": "BeginInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "token": 100663300,
+          "name": "EndInvoke",
+          "rva": 0,
+          "flags": 454,
+          "implementationFlags": 3,
+          "signature": "200001",
+          "attributes": [],
+          "parameters": []
+        }
+      ],
+      "scope": "Selected TypeDef methods only, including nonpublic methods. No executable body admitted; no assembly-wide zero-body or Windows runtime behavior claim."
+    }
+  ]
+}

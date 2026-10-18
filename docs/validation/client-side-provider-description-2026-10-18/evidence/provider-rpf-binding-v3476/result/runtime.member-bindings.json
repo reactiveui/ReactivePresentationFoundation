@@ -1,0 +1,74 @@
+[
+  {
+    "token": 167772211,
+    "Signature": "32:0:2(System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35,String)-\u003EVoid",
+    "declaringType": "System.Windows.Automation.ClientSideProviderDescription, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": ".ctor",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  },
+  {
+    "token": 167772212,
+    "Signature": "32:0:4(System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35,String,String,System.Windows.Automation.ClientSideProviderMatchIndicator, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+    "declaringType": "System.Windows.Automation.ClientSideProviderDescription, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": ".ctor",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  },
+  {
+    "token": 167772213,
+    "Signature": "32:0:0()-\u003ESystem.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "declaringType": "System.Windows.Automation.ClientSideProviderDescription, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "get_ClientSideProviderFactoryCallback",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  },
+  {
+    "token": 167772214,
+    "Signature": "32:0:0()-\u003EString",
+    "declaringType": "System.Windows.Automation.ClientSideProviderDescription, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "get_ClassName",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  },
+  {
+    "token": 167772215,
+    "Signature": "32:0:0()-\u003EString",
+    "declaringType": "System.Windows.Automation.ClientSideProviderDescription, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "get_ImageName",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  },
+  {
+    "token": 167772216,
+    "Signature": "32:0:0()-\u003ESystem.Windows.Automation.ClientSideProviderMatchIndicator, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "declaringType": "System.Windows.Automation.ClientSideProviderDescription, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "get_Flags",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  },
+  {
+    "token": 167772217,
+    "Signature": "32:0:3(IntPtr,Int32,Int32)-\u003ESystem.Windows.Automation.Provider.IRawElementProviderSimple, UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "declaringType": "System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": "Invoke",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  },
+  {
+    "token": 167772218,
+    "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+    "declaringType": "System.Windows.Automation.ClientSideProviderFactoryCallback, UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Name": ".ctor",
+    "owner": "UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+    "mvid": "4a00fcf9-4084-43b9-82fb-86b18ea7d641"
+  }
+]

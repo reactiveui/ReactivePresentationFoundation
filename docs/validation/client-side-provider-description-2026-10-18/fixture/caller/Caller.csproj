@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ProviderDescriptionGenuineCaller</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <GenuineRefDirectory>/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0</GenuineRefDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Caller.cs" />
+    <Reference Include="WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <HintPath>$(GenuineRefDirectory)/WindowsBase.dll</HintPath>
+      <Private>false</Private><SpecificVersion>true</SpecificVersion>
+    </Reference>
+    <Reference Include="UIAutomationTypes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <HintPath>$(GenuineRefDirectory)/UIAutomationTypes.dll</HintPath>
+      <Private>false</Private><SpecificVersion>true</SpecificVersion>
+    </Reference>
+    <Reference Include="UIAutomationClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <HintPath>$(GenuineRefDirectory)/UIAutomationClient.dll</HintPath>
+      <Private>false</Private><SpecificVersion>true</SpecificVersion>
+    </Reference>
+  </ItemGroup>
+  <Target Name="PinGenuineReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GenuineRefDirectory)/WindowsBase.dll') or !Exists('$(GenuineRefDirectory)/UIAutomationTypes.dll') or !Exists('$(GenuineRefDirectory)/UIAutomationClient.dll')" Text="All three genuine 10.0.13 reference DLLs are required." />
+    <GetFileHash Files="$(GenuineRefDirectory)/WindowsBase.dll" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PinnedWindowsBaseReference" />
+    </GetFileHash>
+    <Error Condition="'%(PinnedWindowsBaseReference.FileHash)' != 'F1D0D54F72C01996D00C3B2705AF5A43640E011B109B058430995C44C58A732C'" Text="Genuine 10.0.13 WindowsBase reference hash mismatch." />
+    <GetFileHash Files="$(GenuineRefDirectory)/UIAutomationTypes.dll" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PinnedTypesReference" />
+    </GetFileHash>
+    <Error Condition="'%(PinnedTypesReference.FileHash)' != 'A57E6EC661984668630C3727C008802C454C79B72DEC230CE6B9A6958C9D21A8'" Text="Genuine 10.0.13 UIAutomationTypes reference hash mismatch." />
+    <GetFileHash Files="$(GenuineRefDirectory)/UIAutomationClient.dll" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="PinnedClientReference" />
+    </GetFileHash>
+    <Error Condition="'%(PinnedClientReference.FileHash)' != '18BB42604C7079106CE88BF3A39DDC79AB6E70D5CCB8AAB7B71BC0088570DA3B'" Text="Genuine 10.0.13 UIAutomationClient reference hash mismatch." />
+  </Target>
+  <!-- Remove the CORE targeting-pack WindowsBase facade, preserving the exact genuine item. -->
+  <Target Name="RemoveCoreWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.Identity)' != 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'" />
+    </ItemGroup>
+  </Target>
+</Project>

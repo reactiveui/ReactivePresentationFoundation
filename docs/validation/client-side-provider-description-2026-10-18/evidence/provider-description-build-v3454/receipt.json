@@ -1,0 +1,27 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "validation/ClientSideProviderDescriptionV3357/FocusedTests/FocusedTests.csproj",
+    "-c",
+    "Release",
+    "--artifacts-path",
+    "/tmp/provider-description-build-v3454",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T17:40:02.1735018+00:00",
+  "ExitCode": 1,
+  "TimedOut": false,
+  "ElapsedSeconds": 13.443557,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/provider-description-build-v3454/stdout.log",
+  "Stderr": "/workspace/scratch/provider-description-build-v3454/stderr.log",
+  "Error": null
+}

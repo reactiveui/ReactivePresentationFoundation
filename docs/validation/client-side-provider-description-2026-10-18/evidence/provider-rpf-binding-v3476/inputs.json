@@ -1,0 +1,58 @@
+{
+  "Owners": [
+    {
+      "Name": "UIAutomationClient",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationClient.dll",
+        "Sha256": "18bb42604c7079106ce88bf3a39ddc79ab6e70d5ccb8aab7b71bc0088570da3b"
+      },
+      "Candidate": {
+        "Path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationClient.dll",
+        "Sha256": "f90400a9288414ba3a2546dadb92711420eb5b5c3d656f5b36f5f1a851a0cc2d"
+      }
+    },
+    {
+      "Name": "UIAutomationTypes",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/UIAutomationTypes.dll",
+        "Sha256": "a57e6ec661984668630c3727c008802c454c79b72dec230ce6b9a6958c9d21a8"
+      },
+      "Candidate": {
+        "Path": "/tmp/provider-rpf-binding-v3476/candidates/UIAutomationTypes.dll",
+        "Sha256": "f710bc29cfa8bfe903bfe4a613cedc423937be4530b39a41599e0bb6c270f5d5"
+      }
+    }
+  ],
+  "CompilerReferences": [
+    {
+      "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+    }
+  ],
+  "Caller": {
+    "Path": "/tmp/provider-rpf-binding-v3476/caller/ProviderDescriptionGenuineCaller.dll",
+    "Sha256": "65df4ba3ee84109b9de484b66a423c6cb250d24007ae9486025ac5a079d56d36"
+  },
+  "SourcePins": [
+    {
+      "Path": "/workspace/scratch/provider-description-genuine-caller-v3453/caller/Caller.cs",
+      "Sha256": "df32a4616bbc7569499fcbbde2a3ca5d161d0d225e6f081ff3b40a63c741d642"
+    },
+    {
+      "Path": "/workspace/scratch/provider-description-genuine-caller-v3453/caller/Caller.csproj",
+      "Sha256": "9245ce96397635a1b8d786011104ebf613e7bdff7c1363f243859a161a4dd497"
+    },
+    {
+      "Path": "/workspace/scratch/provider-description-genuine-caller-v3453/host/Host.csproj",
+      "Sha256": "393efd9ba2d251a08ff5eb2d46c7d5de3c324508d4c9375757fc596094431510"
+    },
+    {
+      "Path": "/workspace/scratch/provider-description-genuine-caller-v3453/host/Metadata.cs",
+      "Sha256": "fefe45211e6e9521da01486baac0bde3128c0459e1db5e2a1b27b6aae8ec32c3"
+    },
+    {
+      "Path": "/workspace/scratch/provider-description-genuine-caller-v3453/host/Program.cs",
+      "Sha256": "5b44f8fb2b94f45d99b4e83baf047e0032ddbe229f6b710893bbdfb7b9dbd082"
+    }
+  ]
+}

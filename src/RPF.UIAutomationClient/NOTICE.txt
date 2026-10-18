@@ -1,4 +1,4 @@
-Reactive Presentation Foundation UI Automation client enumeration contracts
+Reactive Presentation Foundation UI Automation client contracts
 adapt source from dotnet/wpf commit
 4726a1a94599e1c2aa090f5326e2ca930f016c7d, corresponding to the pinned
 WPF 10.0.13 evidence used for contract verification.

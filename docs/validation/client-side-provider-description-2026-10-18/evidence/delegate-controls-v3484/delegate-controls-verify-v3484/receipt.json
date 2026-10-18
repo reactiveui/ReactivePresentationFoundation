@@ -1,0 +1,20 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/delegate-controls-build-v3477/DelegateBodyControls.dll",
+    "verify",
+    "/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/AbstractContractMetadata.dll",
+    "/tmp/delegate-controls-fixtures-v3477"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T18:05:12.696003+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 1.1290754,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/delegate-controls-verify-v3484/stdout.log",
+  "Stderr": "/workspace/scratch/delegate-controls-verify-v3484/stderr.log",
+  "Error": null
+}

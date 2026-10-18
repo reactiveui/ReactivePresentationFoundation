@@ -1,0 +1,17 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 309 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj (in 18 ms).
+  Restored /workspace/ReactivePresentationFoundation/validation/ClientSideProviderDescriptionV3357/FocusedTests/FocusedTests.csproj (in 365 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.UIAutomationClient/RPF.UIAutomationClient.csproj (in 359 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/ClientSideProviderDescriptionV3357/FocusedTests/FocusedTests.csproj]
+  SystemWindowsExtensionsOwner -> /tmp/provider-description-build-v3454/bin/SystemWindowsExtensionsOwner/release/RPF.System.Xaml.Build.dll
+  RPF.UIAutomationTypes -> /tmp/provider-description-build-v3454/bin/RPF.UIAutomationTypes/release_net10.0/UIAutomationTypes.dll
+/workspace/ReactivePresentationFoundation/src/RPF.UIAutomationClient/Automation/ClientSideProviderDescription.cs(18,15): error PSH1005: Add equality members to 'ClientSideProviderDescription'; the inherited ValueType.Equals boxes and may reflect on every comparison (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1005.md) [/workspace/ReactivePresentationFoundation/src/RPF.UIAutomationClient/RPF.UIAutomationClient.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/src/RPF.UIAutomationClient/Automation/ClientSideProviderDescription.cs(18,15): error PSH1005: Add equality members to 'ClientSideProviderDescription'; the inherited ValueType.Equals boxes and may reflect on every comparison (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/PSH1005.md) [/workspace/ReactivePresentationFoundation/src/RPF.UIAutomationClient/RPF.UIAutomationClient.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:12.67
