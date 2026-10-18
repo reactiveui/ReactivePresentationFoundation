@@ -6,6 +6,63 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies the canonical editable text event payload contract.</summary>
 public sealed class TextChangedEventArgsTests
 {
+    /// <summary>The lower invalid undo action boundary.</summary>
+    private const int InvalidUndoActionLowerBound = -1;
+
+    /// <summary>The upper invalid undo action boundary.</summary>
+    private const int InvalidUndoActionUpperBound = 6;
+
+    /// <summary>The expected null identifier parameter name.</summary>
+    private const string IdentifierParameterName = "id";
+
+    /// <summary>The expected invalid action parameter name.</summary>
+    private const string ActionParameterName = "action";
+
+    /// <summary>The text used for the callback failure.</summary>
+    private const string CallbackFailureMessage = "callback";
+
+    /// <summary>The initial text assigned to the editable control.</summary>
+    private const string InitialText = "abc";
+
+    /// <summary>The replacement text assigned to the editable control.</summary>
+    private const string ReplacementText = "x";
+
+    /// <summary>The text appended to the rich text control.</summary>
+    private const string RichTextContent = "text";
+
+    /// <summary>The expected changed-item count.</summary>
+    private const int ExpectedChangedItemCount = 1;
+
+    /// <summary>The expected number of entries in an empty collection.</summary>
+    private const int ExpectedEmptyCount = 0;
+
+    /// <summary>The expected number of text change events.</summary>
+    private const int ExpectedTextChangedEventCount = 2;
+
+    /// <summary>The selection length before replacing the selected text.</summary>
+    private const int SelectionLengthBeforeReplacement = 2;
+
+    /// <summary>The expected text box width.</summary>
+    private const double TextBoxWidth = 120;
+
+    /// <summary>The expected selection start.</summary>
+    private const int ExpectedSelectionStart = 1;
+
+    /// <summary>The expected empty selection length.</summary>
+    private const int ExpectedSelectionLength = 0;
+
+    /// <summary>The expected default text-change value.</summary>
+    private const int DefaultTextChangeValue = 0;
+
+    /// <summary>The expected offset after internal mutation.</summary>
+    private const int MutatedOffset = -1;
+
+    /// <summary>The expected added length after internal mutation.</summary>
+    private const int MutatedAddedLength = 2;
+
+    /// <summary>The expected removed length after internal mutation.</summary>
+    private const int MutatedRemovedLength = 3;
+
     /// <summary>Verifies every valid undo action and the shared empty collection.</summary>
     /// <returns>A task representing the test.</returns>
     [Test]
@@ -17,7 +74,7 @@ public sealed class TextChangedEventArgsTests
             await Assert.That(args.RoutedEvent).IsSameReferenceAs(TextBoxBase.TextChangedEvent);
             await Assert.That(args.UndoAction).IsEqualTo(action);
             await Assert.That(args.Changes).IsSameReferenceAs(ReadOnlyCollection<TextChange>.Empty);
-            await Assert.That(args.Changes.Count).IsEqualTo(0);
+            await Assert.That(args.Changes.Count).IsEqualTo(ExpectedEmptyCount);
         }
     }
 
@@ -28,8 +85,8 @@ public sealed class TextChangedEventArgsTests
     {
         var type = typeof(TextChangedEventArgs);
         await Assert.That(type.GetConstructor(Type.EmptyTypes)).IsNull();
-        await Assert.That(type.GetConstructor(new[] { typeof(RoutedEvent), typeof(UndoAction) })).IsNotNull();
-        await Assert.That(type.GetConstructor(new[] { typeof(RoutedEvent), typeof(UndoAction), typeof(ICollection<TextChange>) })).IsNotNull();
+        await Assert.That(type.GetConstructor([typeof(RoutedEvent), typeof(UndoAction)])).IsNotNull();
+        await Assert.That(type.GetConstructor([typeof(RoutedEvent), typeof(UndoAction), typeof(ICollection<TextChange>)])).IsNotNull();
         var changes = type.GetProperty(nameof(TextChangedEventArgs.Changes))!;
         var action = type.GetProperty(nameof(TextChangedEventArgs.UndoAction))!;
         await Assert.That(changes.PropertyType).IsEqualTo(typeof(ICollection<TextChange>));
@@ -46,16 +103,16 @@ public sealed class TextChangedEventArgsTests
     [Test]
     public async Task ConstructorsValidateIdBeforeAction()
     {
-        foreach (var action in new[] { (UndoAction)(-1), (UndoAction)6 })
+        foreach (var action in (UndoAction[])[(UndoAction)InvalidUndoActionLowerBound, (UndoAction)InvalidUndoActionUpperBound])
         {
             var nullFailure = await Assert.That(() => new TextChangedEventArgs(null!, action, null!)).Throws<ArgumentNullException>();
-            await Assert.That(nullFailure!.ParamName).IsEqualTo("id");
+            await Assert.That(nullFailure!.ParamName).IsEqualTo(IdentifierParameterName);
             var enumFailure = await Assert.That(() => new TextChangedEventArgs(TextBoxBase.TextChangedEvent, action, null!)).Throws<InvalidEnumArgumentException>();
-            await Assert.That(enumFailure!.ParamName).IsEqualTo("action");
+            await Assert.That(enumFailure!.ParamName).IsEqualTo(ActionParameterName);
         }
 
-        await Assert.That(() => new TextChangedEventArgs(null!, UndoAction.None)).Throws<ArgumentNullException>();
-        await Assert.That(() => new TextChangedEventArgs(TextBoxBase.TextChangedEvent, (UndoAction)6)).Throws<InvalidEnumArgumentException>();
+        await Assert.That(static () => new TextChangedEventArgs(null!, UndoAction.None)).Throws<ArgumentNullException>();
+        await Assert.That(static () => new TextChangedEventArgs(TextBoxBase.TextChangedEvent, (UndoAction)InvalidUndoActionUpperBound)).Throws<InvalidEnumArgumentException>();
     }
 
     /// <summary>Verifies caller collection identity, subsequent mutation, and permitted null.</summary>
@@ -67,7 +124,7 @@ public sealed class TextChangedEventArgsTests
         var args = new TextChangedEventArgs(TextBoxBase.TextChangedEvent, UndoAction.Merge, changes);
         changes.Add(CreateChange());
         await Assert.That(args.Changes).IsSameReferenceAs(changes);
-        await Assert.That(args.Changes.Count).IsEqualTo(1);
+        await Assert.That(args.Changes.Count).IsEqualTo(ExpectedChangedItemCount);
         var nullChanges = new TextChangedEventArgs(TextBoxBase.TextChangedEvent, UndoAction.None, null!);
         await Assert.That(nullChanges.Changes).IsNull();
     }
@@ -81,15 +138,19 @@ public sealed class TextChangedEventArgsTests
         var target = new object();
         object? sender = null;
         TextChangedEventArgs? delivered = null;
-        TextChangedEventHandler handler = (s, e) => { sender = s; delivered = e; };
+        TextChangedEventHandler handler = (s, e) =>
+        {
+            sender = s;
+            delivered = e;
+        };
         args.Dispatch(handler, target);
         await Assert.That(sender).IsSameReferenceAs(target);
         await Assert.That(delivered).IsSameReferenceAs(args);
-        await Assert.That(() => args.Dispatch((Action)(() => { }), target)).Throws<InvalidCastException>();
+        await Assert.That(() => args.Dispatch((Action)(static () => { }), target)).Throws<InvalidCastException>();
         await Assert.That(() => args.Dispatch(null!, target)).Throws<NullReferenceException>();
-        TextChangedEventHandler throwingHandler = (_, _) => throw new InvalidOperationException("callback");
+        TextChangedEventHandler throwingHandler = static (_, _) => throw new InvalidOperationException(CallbackFailureMessage);
         var failure = await Assert.That(() => args.Dispatch(throwingHandler, target)).Throws<InvalidOperationException>();
-        await Assert.That(failure!.Message).IsEqualTo("callback");
+        await Assert.That(failure!.Message).IsEqualTo(CallbackFailureMessage);
     }
 
     /// <summary>Verifies canonical construction visibility and all three internal property setters.</summary>
@@ -98,22 +159,22 @@ public sealed class TextChangedEventArgsTests
     public async Task TextChangeStartsAtZeroAndRetainsInternalMutations()
     {
         var change = CreateChange();
-        await Assert.That(typeof(TextChange).GetConstructors().Length).IsEqualTo(0);
-        await Assert.That(change.Offset).IsEqualTo(0);
-        await Assert.That(change.AddedLength).IsEqualTo(0);
-        await Assert.That(change.RemovedLength).IsEqualTo(0);
-        var values = new[] { -1, 2, 3 };
-        var names = new[] { nameof(TextChange.Offset), nameof(TextChange.AddedLength), nameof(TextChange.RemovedLength) };
-        for (var i = 0; i < names.Length; i++)
+        await Assert.That(typeof(TextChange).GetConstructors().Length).IsEqualTo(ExpectedEmptyCount);
+        await Assert.That(change.Offset).IsEqualTo(DefaultTextChangeValue);
+        await Assert.That(change.AddedLength).IsEqualTo(DefaultTextChangeValue);
+        await Assert.That(change.RemovedLength).IsEqualTo(DefaultTextChangeValue);
+        int[] values = [MutatedOffset, MutatedAddedLength, MutatedRemovedLength];
+        string[] names = [nameof(TextChange.Offset), nameof(TextChange.AddedLength), nameof(TextChange.RemovedLength)];
+        for (var i = ExpectedEmptyCount; i < names.Length; i++)
         {
             var property = typeof(TextChange).GetProperty(names[i])!;
             await Assert.That(property.SetMethod!.IsAssembly).IsTrue();
             property.SetValue(change, values[i]);
         }
 
-        await Assert.That(change.Offset).IsEqualTo(-1);
-        await Assert.That(change.AddedLength).IsEqualTo(2);
-        await Assert.That(change.RemovedLength).IsEqualTo(3);
+        await Assert.That(change.Offset).IsEqualTo(MutatedOffset);
+        await Assert.That(change.AddedLength).IsEqualTo(MutatedAddedLength);
+        await Assert.That(change.RemovedLength).IsEqualTo(MutatedRemovedLength);
     }
 
     /// <summary>Verifies actual text mutation dispatches the canonical payload and unrelated properties do not.</summary>
@@ -124,16 +185,20 @@ public sealed class TextChangedEventArgsTests
         var box = new TextBox();
         var events = new List<TextChangedEventArgs>();
         object? sender = null;
-        box.TextChanged += (s, e) => { sender = s; events.Add(e); };
-        box.Width = 120;
-        await Assert.That(events.Count).IsEqualTo(0);
-        box.Text = "abc";
-        box.Select(1, 2);
-        box.Text = "x";
-        await Assert.That(events.Count).IsEqualTo(2);
+        box.TextChanged += (s, e) =>
+        {
+            sender = s;
+            events.Add(e);
+        };
+        box.Width = TextBoxWidth;
+        await Assert.That(events.Count).IsEqualTo(ExpectedEmptyCount);
+        box.Text = InitialText;
+        box.Select(ExpectedSelectionStart, SelectionLengthBeforeReplacement);
+        box.Text = ReplacementText;
+        await Assert.That(events.Count).IsEqualTo(ExpectedTextChangedEventCount);
         await Assert.That(sender).IsSameReferenceAs(box);
-        await Assert.That(box.SelectionStart).IsEqualTo(1);
-        await Assert.That(box.SelectionLength).IsEqualTo(0);
+        await Assert.That(box.SelectionStart).IsEqualTo(ExpectedSelectionStart);
+        await Assert.That(box.SelectionLength).IsEqualTo(ExpectedSelectionLength);
         foreach (var args in events)
         {
             await Assert.That(args.RoutedEvent).IsSameReferenceAs(TextBoxBase.TextChangedEvent);
@@ -151,7 +216,7 @@ public sealed class TextChangedEventArgsTests
         var box = new RichTextBox();
         TextChangedEventArgs? observed = null;
         box.TextChanged += (_, args) => observed = args;
-        box.AppendText("text");
+        box.AppendText(RichTextContent);
         await Assert.That(observed).IsNotNull();
         await Assert.That(observed!.RoutedEvent).IsSameReferenceAs(TextBoxBase.TextChangedEvent);
         await Assert.That(observed.UndoAction).IsEqualTo(UndoAction.None);
