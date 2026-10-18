@@ -357,9 +357,6 @@ public sealed partial class FrameworkInitializationCompilerTests
             await File.WriteAllTextAsync(support, RegistryConsumerSource(productDirectory));
             string[] sources = [.. Directory.EnumerateFiles(generated, "*.g.cs"), support];
             var output = await CompileAsync(directory, sources);
-            File.Copy(
-                Path.ChangeExtension(typeof(FrameworkInitializationCompilerTests).Assembly.Location, ".runtimeconfig.json"),
-                Path.ChangeExtension(output, ".runtimeconfig.json"));
             await Assert.That(await RunFixtureAsync(output)).IsTrue();
         }
         finally

@@ -146,8 +146,6 @@ public sealed partial class FrameworkInitializationCompilerTests
             await File.WriteAllTextAsync(codeBehind, FixtureSource(verify, support));
             string[] sources = [.. Directory.EnumerateFiles(generated, "*.g.cs"), codeBehind];
             var output = await CompileAsync(directory, sources);
-            var runtimeConfiguration = Path.ChangeExtension(typeof(FrameworkInitializationCompilerTests).Assembly.Location, ".runtimeconfig.json");
-            File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
             return await RunFixtureAsync(output);
         }
         finally
@@ -165,7 +163,7 @@ public sealed partial class FrameworkInitializationCompilerTests
         {
             StartInfo = new("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true },
         };
-        process.StartInfo.ArgumentList.Add(output);
+        GeneratedFixtureRuntime.AddHostArguments(process.StartInfo.ArgumentList, typeof(FrameworkInitializationCompilerTests).Assembly, output);
         _ = process.Start();
         var stdout = process.StandardOutput.ReadToEndAsync();
         var stderr = process.StandardError.ReadToEndAsync();

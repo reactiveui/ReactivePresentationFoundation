@@ -117,13 +117,11 @@ public sealed partial class ProgressBarCompilerExecutionTests
             var codeBehind = Path.Combine(directory, "View.cs");
             await File.WriteAllTextAsync(codeBehind, FixtureSource(verify));
             var output = await CompileAsync(directory, Path.Combine(generated, "ProgressFeedbackFixture.View.g.cs"), codeBehind);
-            var runtimeConfiguration = Path.ChangeExtension(typeof(ProgressBarCompilerExecutionTests).Assembly.Location, ".runtimeconfig.json");
-            File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
             using var process = new Process
             {
                 StartInfo = new("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true },
             };
-            process.StartInfo.ArgumentList.Add(output);
+            GeneratedFixtureRuntime.AddHostArguments(process.StartInfo.ArgumentList, typeof(ProgressBarCompilerExecutionTests).Assembly, output);
             return await RunFixtureProcessAsync(process, "The genuine progress feedback fixture must succeed");
         }
         finally

@@ -108,13 +108,11 @@ public sealed class HeaderedDashboardCompilerExecutionTests
             var codeBehind = Path.Combine(directory, "View.cs");
             await File.WriteAllTextAsync(codeBehind, FixtureSource(verify));
             var output = await CompileAsync(directory, Path.Combine(generated, "HeaderedDashboardFixture.View.g.cs"), codeBehind);
-            var runtimeConfiguration = Path.ChangeExtension(typeof(HeaderedDashboardCompilerExecutionTests).Assembly.Location, ".runtimeconfig.json");
-            File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
             using var process = new Process
             {
                 StartInfo = new("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true },
             };
-            process.StartInfo.ArgumentList.Add(output);
+            GeneratedFixtureRuntime.AddHostArguments(process.StartInfo.ArgumentList, typeof(HeaderedDashboardCompilerExecutionTests).Assembly, output);
             return await RunFixtureProcessAsync(process, "The genuine headered dashboard fixture must succeed") == 0;
         }
         finally

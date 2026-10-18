@@ -20,8 +20,6 @@ public sealed partial class MediaElementCompilerTests
             File.Copy(dependency, Path.Combine(directory, Path.GetFileName(dependency)));
         }
 
-        var runtimeConfiguration = Path.ChangeExtension(typeof(MediaElementCompilerTests).Assembly.Location, ".runtimeconfig.json");
-        File.Copy(runtimeConfiguration, Path.ChangeExtension(assembly, ".runtimeconfig.json"));
         using var process = new Process
         {
             StartInfo = new("dotnet")
@@ -32,7 +30,7 @@ public sealed partial class MediaElementCompilerTests
                 WorkingDirectory = directory,
             },
         };
-        process.StartInfo.ArgumentList.Add(assembly);
+        GeneratedFixtureRuntime.AddHostArguments(process.StartInfo.ArgumentList, typeof(MediaElementCompilerTests).Assembly, assembly);
         process.StartInfo.ArgumentList.Add(source);
         await RunFixtureProcessAsync(process, "The generated media contract must preserve URI, property, template and event behavior");
     }
