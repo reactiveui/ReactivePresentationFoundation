@@ -37,7 +37,7 @@ public sealed class FrameworkContentElementNamePropertyTests
         await Assert.That(property.PropertyType).IsEqualTo(typeof(string));
         await Assert.That(property.Name).IsEqualTo(nameof(FrameworkContentElement.Name));
         await Assert.That(metadata.DefaultValue).IsEqualTo(string.Empty);
-        await Assert.That(metadata.IsAnimationProhibited).IsTrue();
+        await Assert.That(metadata.IsAnimationProhibited).IsFalse();
         await Assert.That(metadata.Inherits || metadata.AffectsMeasure || metadata.AffectsArrange || metadata.AffectsRender).IsFalse();
         await Assert.That(name).IsEqualTo(string.Empty);
         await Assert.That(local).IsSameReferenceAs(DependencyProperty.UnsetValue);

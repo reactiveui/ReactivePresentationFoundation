@@ -10,7 +10,7 @@ public partial class FrameworkContentElement
 #nullable disable annotations
     public static readonly DependencyProperty NameProperty = FrameworkElement.NameProperty.AddOwner(
         typeof(FrameworkContentElement),
-        new FrameworkPropertyMetadata(string.Empty) { IsAnimationProhibited = true });
+        new FrameworkPropertyMetadata(string.Empty));
 #nullable restore annotations
 
     /// <summary>Gets or sets the content name through the shared name dependency property.</summary>

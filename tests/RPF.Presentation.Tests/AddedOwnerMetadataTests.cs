@@ -43,7 +43,7 @@ public sealed class AddedOwnerMetadataTests
         var name = (UIPropertyMetadata)FrameworkContentElement.NameProperty.GetMetadata(typeof(FrameworkContentElement));
         var isOpen = (FrameworkPropertyMetadata)ToolTip.IsOpenProperty.GetMetadata(typeof(ToolTip));
         await Assert.That(dataContext.Inherits).IsTrue();
-        await Assert.That(name.IsAnimationProhibited).IsTrue();
+        await Assert.That(name.IsAnimationProhibited).IsFalse();
         await Assert.That(isOpen.BindsTwoWayByDefault).IsTrue();
     }
 
