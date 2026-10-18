@@ -325,7 +325,7 @@ public class TextBox : Primitives.TextBoxBase
         _anchor = Boundary(Math.Min(_anchor, Text.Length), false);
         _caret = Boundary(Math.Min(_caret, Text.Length), false);
         _caretHasUpstreamAffinity = false;
-        OnTextChanged(new());
+        OnTextChanged(new(TextChangedEvent, UndoAction.None));
         OnSelectionChanged(new());
     }
 

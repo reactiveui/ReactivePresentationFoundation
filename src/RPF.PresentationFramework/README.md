@@ -16,6 +16,8 @@ The assembly is `PresentationFramework.dll`. Portable controls, binding and temp
 
 ## Consumer documentation
 
+- [Text change event data and current control payloads](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/text-change-events.md)
+
 - [Resource expression conversion to DynamicResourceExtension](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/resource-reference-expression-converter.md)
 - [Internal accepted property-storage boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/accepted-property-storage.md)
 - [HeaderedContentControl layout overrides](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/guides/headered-content-layout-dispatch.md)

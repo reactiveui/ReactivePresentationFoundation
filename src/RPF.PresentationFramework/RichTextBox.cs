@@ -836,7 +836,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         InvalidateRichLayout();
         InvalidateMeasure();
         InvalidateVisual();
-        OnTextChanged(new());
+        OnTextChanged(new(TextChangedEvent, UndoAction.None));
     }
 
     /// <summary>Stores a formatted document and its selection.</summary>
