@@ -10,11 +10,25 @@ public sealed class ReactivePropertyStore
     /// <summary>Stores the owner thread.</summary>
     private readonly Thread _ownerThread = Thread.CurrentThread;
 
+    /// <summary>Certifies each accepted storage write before post-storage application equality or observer delivery.</summary>
+    private readonly Action<object, object?, object?>? _acceptedStorage;
+
     /// <summary>Stores the values.</summary>
     private Dictionary<object, object?>? _values;
 
     /// <summary>Stores immutable snapshots of change subscribers.</summary>
     private IChangeSubscriber[] _subscribers = [];
+
+    /// <summary>Initializes a new instance of the <see cref="ReactivePropertyStore"/> class.</summary>
+    public ReactivePropertyStore()
+        : this(null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="ReactivePropertyStore"/> class with a trusted owner callback.</summary>
+    /// <param name="acceptedStorage">Receives the exact storage key and the values immediately before and after acceptance.</param>
+    /// <remarks>The callback must not throw, reenter, or invoke application code. It reports writes, including equal assignments, not effective-value changes.</remarks>
+    internal ReactivePropertyStore(Action<object, object?, object?>? acceptedStorage) => _acceptedStorage = acceptedStorage;
 
     /// <summary>Dispatches changes while preserving their value type.</summary>
     private interface IChangeSubscriber
@@ -89,6 +103,7 @@ public sealed class ReactivePropertyStore
             return;
         }
 
+        _acceptedStorage?.Invoke(property, previous, property.DefaultValue);
         Notify(property, previous, property.DefaultValue);
     }
 
@@ -150,8 +165,12 @@ public sealed class ReactivePropertyStore
         committed = false;
         var previous = GetValue(property);
         property.Validate(value);
+
+        // Validation may have reentered this store. Preserve public notification history while certifying the actual replaced value.
+        var acceptedPrevious = _acceptedStorage is null ? previous : GetValue(property);
         (_values ??= [])[property] = value;
         committed = true;
+        _acceptedStorage?.Invoke(property, acceptedPrevious, value);
         Notify(property, previous, value);
     }
 

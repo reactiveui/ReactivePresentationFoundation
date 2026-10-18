@@ -16,6 +16,8 @@ The assembly is `PresentationFramework.dll`. Portable controls, binding and temp
 
 ## Consumer documentation
 
+- [Resource expression conversion to DynamicResourceExtension](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/resource-reference-expression-converter.md)
+- [Internal accepted property-storage boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/accepted-property-storage.md)
 - [HeaderedContentControl layout overrides](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/guides/headered-content-layout-dispatch.md)
 - [Computed header state and callback reentry](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/guides/headered-content-computed-flag.md)
 - [Explicit-source OneTime bindings on nonvisual targets](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/nonvisual-one-time-bindings.md)
