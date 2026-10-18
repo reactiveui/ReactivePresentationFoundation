@@ -159,3 +159,5 @@ The [bitmap size options guide](../bitmap-size-options.md) covers dimension and 
 The [GeneralTransform3DCollection guide](../general-transform3d-collection.md) covers child ownership, cloning, and freezing.
 
 The [GeneralTransform3DGroup guide](../general-transform3d-group.md) covers ordered composition, inverse transforms, and default child collections.
+
+The [ValidationResult guide](../validation-result.md) covers stored results, shared success, payload identity equality and hashing; its evidence does not certify broader binding integration.

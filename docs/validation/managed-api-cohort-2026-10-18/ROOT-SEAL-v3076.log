@@ -1,0 +1,10 @@
+INPUTS.tsv: OK
+OMISSIONS.tsv: OK
+PDB-DOCUMENTS.tsv: OK
+origins=3438
+blobs=1997
+pdb_documents=1189
+frozen_snapshot_files=1715
+external_actor_binaries=42
+archive_bytes=4614956
+787912a55cc2ab99fd4dba68da8f7ca32220d93cac576c35feed380526db21e2  /tmp/six-api-sealed-v3076/MANAGEDCOHORT-source-evidence.tar.gz
