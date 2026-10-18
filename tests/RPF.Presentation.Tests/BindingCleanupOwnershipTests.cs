@@ -73,7 +73,7 @@ public sealed class BindingCleanupOwnershipTests
     private static int CountFocusHandlers(UIElement target)
     {
         var handlers = (System.Collections.IDictionary)typeof(UIElement).GetField("_typedHandlers", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(target)!;
-        return handlers[UIElement.LostKeyboardFocusEvent] is System.Collections.ICollection registrations ? registrations.Count : 0;
+        return handlers[UIElement.LostFocusEvent] is System.Collections.ICollection registrations ? registrations.Count : 0;
     }
 
     /// <summary>Captures the original observable public failure.</summary>

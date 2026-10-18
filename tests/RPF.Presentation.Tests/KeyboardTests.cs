@@ -39,8 +39,8 @@ public sealed class KeyboardTests
         var first = new UIElement { Focusable = true };
         var second = new UIElement { Focusable = true };
         var notifications = new List<string>();
-        first.LostFocus += (_, _) => notifications.Add("lost");
-        second.GotFocus += (_, _) => notifications.Add("got");
+        first.AddHandler(UIElement.LostKeyboardFocusEvent, (_, _) => notifications.Add("lost"));
+        second.AddHandler(UIElement.GotKeyboardFocusEvent, (_, _) => notifications.Add("got"));
         var accepted = first.Focus();
         var acceptedAgain = first.Focus();
         _ = second.Focus();
@@ -54,6 +54,34 @@ public sealed class KeyboardTests
         await Assert.That(secondState).IsTrue();
         await Assert.That(focused).IsEqualTo(second);
         await Assert.That(string.Join(",", notifications)).IsEqualTo("lost,got");
+    }
+
+    /// <summary>CLR keyboard-focus events expose WPF-compatible typed old and new targets.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task KeyboardFocusEventsExposeTypedTransitionData()
+    {
+        _ = System.Windows.Input.Keyboard.Focus(null);
+        var first = new UIElement { Focusable = true };
+        var second = new UIElement { Focusable = true };
+        System.Windows.Input.KeyboardFocusChangedEventArgs? lost = null;
+        System.Windows.Input.KeyboardFocusChangedEventArgs? got = null;
+        first.LostKeyboardFocus += (_, args) => lost = args;
+        second.GotKeyboardFocus += (_, args) => got = args;
+
+        _ = first.Focus();
+        _ = second.Focus();
+        _ = System.Windows.Input.Keyboard.Focus(null);
+
+        await Assert.That(UIElement.GotKeyboardFocusEvent.HandlerType).IsEqualTo(typeof(System.Windows.Input.KeyboardFocusChangedEventHandler));
+        await Assert.That(lost).IsNotNull();
+        await Assert.That(lost!.OldFocus).IsEqualTo(first);
+        await Assert.That(lost.NewFocus).IsEqualTo(second);
+        await Assert.That(got).IsNotNull();
+        await Assert.That(got!.OldFocus).IsEqualTo(first);
+        await Assert.That(got.NewFocus).IsEqualTo(second);
+        await Assert.That(got.KeyboardDevice).IsEqualTo(System.Windows.Input.Keyboard.PrimaryDevice);
     }
 
     /// <summary>Nonfocusable and disabled elements cannot replace the current focus.</summary>

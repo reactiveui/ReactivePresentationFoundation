@@ -27,6 +27,7 @@ public sealed partial class SkiaVisualRenderer
         try
         {
             RenderVisual(visual, canvas);
+            RenderFocusVisual(this, visual, canvas);
         }
         catch (Exception error)
         {
@@ -200,6 +201,56 @@ public sealed partial class SkiaVisualRenderer
         else
         {
             canvas.ClipRect(clipRect);
+        }
+    }
+
+    /// <summary>Computes a descendant's origin in the root's containing canvas.</summary>
+    /// <param name="root">The render root.</param>
+    /// <param name="descendant">The candidate descendant.</param>
+    /// <param name="offset">The resulting position.</param>
+    /// <returns>Whether the candidate belongs to the render root.</returns>
+    private static bool TryGetRootOffset(Visual root, Visual descendant, out Point offset)
+    {
+        var x = 0D;
+        var y = 0D;
+        for (var current = descendant; current is not null; current = current.VisualParent)
+        {
+            x += current.Bounds.X;
+            y += current.Bounds.Y;
+            if (ReferenceEquals(current, root))
+            {
+                offset = new(x, y);
+                return true;
+            }
+        }
+
+        offset = default;
+        return false;
+    }
+
+    /// <summary>Draws the detached focus cue above the completed visual tree.</summary>
+    /// <param name="renderer">The renderer used for the composed cue.</param>
+    /// <param name="root">The rendered root.</param>
+    /// <param name="canvas">The target canvas.</param>
+    private static void RenderFocusVisual(SkiaVisualRenderer renderer, Visual root, SKCanvas canvas)
+    {
+        if (System.Windows.Input.Keyboard.FocusedElement is not Visual focused ||
+            focused is not RPF.Presentation.IFocusVisualProvider provider ||
+            provider.CreateFocusVisual() is not { } cue ||
+            !TryGetRootOffset(root, focused, out var offset))
+        {
+            return;
+        }
+
+        var savedState = canvas.Save();
+        try
+        {
+            canvas.Translate((float)offset.X, (float)offset.Y);
+            renderer.RenderVisual(cue, canvas);
+        }
+        finally
+        {
+            canvas.RestoreToCount(savedState);
         }
     }
 

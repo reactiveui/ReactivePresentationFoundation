@@ -48,7 +48,7 @@ internal readonly record struct RoutedEventRouteEntry
                 break;
             }
 
-            current = current is ContentElement content ? ContentOperations.GetParent(content) : ((UIElement)current).VisualParent as UIElement;
+            current = GetNextRouteElement(current, routedEvent);
         }
 
         if (routedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
@@ -83,5 +83,49 @@ internal readonly record struct RoutedEventRouteEntry
                 e.InvokeHandler(registration.OriginalHandler, _element, registration.Handler);
             }
         }
+    }
+
+    /// <summary>Gets the next route target using the event's required ancestry contract.</summary>
+    /// <param name="current">The current route target.</param>
+    /// <param name="routedEvent">The routed event identity.</param>
+    /// <returns>The next input element, or null.</returns>
+    private static DependencyObject? GetNextRouteElement(DependencyObject current, RoutedEvent? routedEvent)
+    {
+        if (IsLogicalFocusEvent(routedEvent))
+        {
+            return GetLogicalFocusParent(current);
+        }
+
+        return current is ContentElement content
+            ? ContentOperations.GetParent(content)
+            : ((UIElement)current).VisualParent as UIElement;
+    }
+
+    /// <summary>Checks whether an event follows logical-first focus ancestry.</summary>
+    /// <param name="routedEvent">The event to classify.</param>
+    /// <returns>Whether logical-first ancestry is required.</returns>
+    private static bool IsLogicalFocusEvent(RoutedEvent? routedEvent) =>
+        ReferenceEquals(routedEvent, Input.FocusManager.GotFocusEvent) || ReferenceEquals(routedEvent, Input.FocusManager.LostFocusEvent);
+
+    /// <summary>Finds the next input element through content, logical and transparent visual ancestry.</summary>
+    /// <param name="current">The current route target.</param>
+    /// <returns>The next supported route target, or null.</returns>
+    private static DependencyObject? GetLogicalFocusParent(DependencyObject current)
+    {
+        DependencyObject? parent = current is ContentElement content
+            ? ContentOperations.GetParent(content) ?? Media.Visual.GetParentContext(current)
+            : Media.Visual.GetParentContext(current);
+        var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
+        while (parent is not null && parent is not ContentElement and not UIElement)
+        {
+            if (!visited.Add(parent))
+            {
+                throw new InvalidOperationException("The routed event parent chain contains a cycle.");
+            }
+
+            parent = Media.Visual.GetParentContext(parent);
+        }
+
+        return parent;
     }
 }

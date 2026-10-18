@@ -94,7 +94,7 @@ public sealed partial class BindingPropertyPublicationTests
     private static int CountFocusHandlers(UIElement target)
     {
         var handlers = (System.Collections.IDictionary)typeof(UIElement).GetField("_typedHandlers", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(target)!;
-        return handlers[UIElement.LostKeyboardFocusEvent] is System.Collections.ICollection registrations ? registrations.Count : 0;
+        return handlers[UIElement.LostFocusEvent] is System.Collections.ICollection registrations ? registrations.Count : 0;
     }
 
     /// <summary>Exposes a real source event with a directly observed subscription count.</summary>

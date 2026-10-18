@@ -17,7 +17,7 @@ internal static class XamlTypes
     private static readonly HashSet<string> ContentTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "Button", "ContentPresenter", "ItemsPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider", "Validation",
+        "Control", "Button", "ContentPresenter", "ItemsPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider", "Validation",
         "DataErrorValidationRule", "ExceptionValidationRule",
         "Menu", "MenuItem",
         "HeaderedContentControl", "HeaderedItemsControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
@@ -43,7 +43,7 @@ internal static class XamlTypes
     private static readonly HashSet<string> InputTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "KeyboardNavigation",
+        "FocusManager", "KeyboardNavigation",
     ];
 
     /// <summary>Resolves an element type.</summary>

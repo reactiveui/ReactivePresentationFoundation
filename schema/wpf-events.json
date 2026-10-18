@@ -96,6 +96,7 @@
     { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "TextCompositionEventHandler", "eventArguments": "global::System.Windows.Input.TextCompositionEventArgs" },
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "KeyboardFocusChangedEventHandler", "eventArguments": "global::System.Windows.Input.KeyboardFocusChangedEventArgs" },
     { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "TextChangedEventHandler", "eventArguments": "global::System.Windows.Controls.TextChangedEventArgs" },
     { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Navigation", "name": "RequestNavigateEventHandler", "eventArguments": "global::System.Windows.Navigation.RequestNavigateEventArgs" }
   ],
@@ -137,8 +138,10 @@
       { "name": "KeyDown", "field": "KeyDownEvent", "delegate": "global::System.Windows.Input.KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
       { "name": "KeyUp", "field": "KeyUpEvent", "delegate": "global::System.Windows.Input.KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
       { "name": "TextInput", "field": "TextInputEvent", "delegate": "global::System.Windows.Input.TextCompositionEventHandler", "eventArguments": "global::System.Windows.Input.TextCompositionEventArgs" },
-      { "name": "GotFocus", "field": "GotKeyboardFocusEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
-      { "name": "LostFocus", "field": "LostKeyboardFocusEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+      { "name": "GotKeyboardFocus", "field": "GotKeyboardFocusEvent", "delegate": "global::System.Windows.Input.KeyboardFocusChangedEventHandler", "eventArguments": "global::System.Windows.Input.KeyboardFocusChangedEventArgs" },
+      { "name": "LostKeyboardFocus", "field": "LostKeyboardFocusEvent", "delegate": "global::System.Windows.Input.KeyboardFocusChangedEventHandler", "eventArguments": "global::System.Windows.Input.KeyboardFocusChangedEventArgs" },
+      { "name": "GotFocus", "field": "GotFocusEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "LostFocus", "field": "LostFocusEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
     ] },
     { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "TextBoxBase", "events": [
       { "name": "TextChanged", "field": "TextChangedEvent", "delegate": "global::System.Windows.Controls.TextChangedEventHandler", "eventArguments": "global::System.Windows.Controls.TextChangedEventArgs" },

@@ -39,6 +39,9 @@ public interface IInputElement
     /// <summary>Gets whether this element holds keyboard focus.</summary>
     bool IsKeyboardFocused { get; }
 
+    /// <summary>Gets whether this element is the remembered target of a logical focus scope.</summary>
+    bool IsFocused { get; }
+
     /// <summary>Gets or sets whether keyboard focus is permitted.</summary>
     bool Focusable { get; set; }
 

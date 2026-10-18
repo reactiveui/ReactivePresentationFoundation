@@ -184,15 +184,17 @@ public partial class MainWindow : System.Windows.Window
         UpdateLayout();
         var lifecyclePass = RunLifecycleScenario();
         var tabOrderPass = TabOrderView.RunScenario();
+        var focusScopePass = FocusScopeView.RunScenario();
         var containerPass = ContainerView.RunScenario();
         var directionalPass = DirectionalView.RunScenario();
-        var pass = lifecyclePass && tabOrderPass && containerPass && directionalPass;
+        var pass = lifecyclePass && tabOrderPass && focusScopePass && containerPass && directionalPass;
         var state = pass ? "PASS" : "FAIL";
         FullScenarioStatus.Text = string.Join(
             " | ",
             $"Full keyboard navigation scenario: {state}",
             $"lifecycle={lifecyclePass}",
             $"tab-order={tabOrderPass}",
+            $"focus-scopes={focusScopePass}",
             $"containers={containerPass}",
             $"directional={directionalPass}");
         Record($"Full parity scenario -> {state}");

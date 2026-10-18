@@ -52,6 +52,7 @@ public partial class Window : ContentControl
     static Window()
     {
         IsTabStopProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(false));
+        Input.FocusManager.IsFocusScopeProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(true));
         Input.KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
         Input.KeyboardNavigation.ControlTabNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
         Input.KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));

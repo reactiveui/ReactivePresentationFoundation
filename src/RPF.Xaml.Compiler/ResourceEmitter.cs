@@ -338,7 +338,12 @@ internal sealed class ResourceEmitter
             return EmitValue(_syntax.SingleChild(valueProperty, "Setter.Value requires one value."), dictionary);
         }
 
-        var literalName = owner == "global::System.Windows.Input.KeyboardNavigation" ? $"KeyboardNavigation.{name}" : name;
+        var literalName = owner switch
+        {
+            "global::System.Windows.Input.KeyboardNavigation" => $"KeyboardNavigation.{name}",
+            "global::System.Windows.Input.FocusManager" => $"FocusManager.{name}",
+            _ => name,
+        };
         return literal.Value.StartsWith(StaticPrefix, StringComparison.Ordinal)
             ? Reference(setter, literal.Value, dictionary)
             : _values.Parse(new(literalName, literal.Value));

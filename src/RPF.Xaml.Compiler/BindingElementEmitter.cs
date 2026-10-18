@@ -31,6 +31,7 @@ internal sealed class BindingElementEmitter
         "ScrollViewer.HorizontalScrollBarVisibility", "ScrollViewer.VerticalScrollBarVisibility", "ScrollViewer.CanContentScroll",
         "KeyboardNavigation.TabIndex", "KeyboardNavigation.IsTabStop", "KeyboardNavigation.TabNavigation",
         "KeyboardNavigation.ControlTabNavigation", "KeyboardNavigation.DirectionalNavigation",
+        "FocusManager.IsFocusScope", "FocusManager.FocusedElement",
     ];
 
     /// <summary>The source diagnostics.</summary>
@@ -138,6 +139,11 @@ internal sealed class BindingElementEmitter
     private static string BindingTarget(string ownerQualifiedName, string propertyName)
     {
         if (ownerQualifiedName.StartsWith("KeyboardNavigation.", StringComparison.Ordinal))
+        {
+            return $"global::System.Windows.Input.{ownerQualifiedName}Property";
+        }
+
+        if (ownerQualifiedName.StartsWith("FocusManager.", StringComparison.Ordinal))
         {
             return $"global::System.Windows.Input.{ownerQualifiedName}Property";
         }

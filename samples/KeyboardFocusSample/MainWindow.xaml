@@ -30,7 +30,7 @@
     <Border DockPanel.Dock="Top" Background="#1A365D" Padding="20,14">
       <StackPanel>
         <TextBlock Text="Advanced keyboard navigation compatibility" FontSize="26" Foreground="White" />
-        <TextBlock Text="Shared WPF/RPF sample: lifecycle, tab order, all container modes and geometry-based directional movement."
+        <TextBlock Text="Shared WPF/RPF sample: lifecycle, logical scopes, focus visuals, tab order, all container modes and geometry-based directional movement."
                    Margin="0,5,0,8" TextWrapping="Wrap" Foreground="#BEE3F8" />
         <WrapPanel>
           <Button Content="Run full parity scenario" IsTabStop="False" Click="OnRunFullScenario" />
@@ -82,6 +82,7 @@
         </Border>
 
         <local:TabOrderNavigationView x:Name="TabOrderView" />
+        <local:FocusScopeNavigationView x:Name="FocusScopeView" />
         <local:ContainerNavigationView x:Name="ContainerView" />
         <local:DirectionalNavigationView x:Name="DirectionalView" />
       </StackPanel>
