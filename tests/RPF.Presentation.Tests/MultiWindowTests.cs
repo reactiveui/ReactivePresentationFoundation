@@ -93,6 +93,7 @@ public sealed class MultiWindowTests
                 var auxiliary = new Window();
                 var factory = new TestHostFactory(app, main, auxiliary);
                 RPF.Presentation.PresentationRuntime.HostFactory = factory;
+                app.MainWindow = main;
                 auxiliary.Show();
                 var exitCode = app.Run(main);
                 completion.SetResult((exitCode, factory.AuxiliaryPumps, app.Windows.Count));

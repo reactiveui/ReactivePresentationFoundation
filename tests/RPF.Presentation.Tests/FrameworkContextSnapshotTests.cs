@@ -73,15 +73,17 @@ public sealed class FrameworkContextSnapshotTests
     public async Task ResourceCallbackReplacementIsIncludedInTheFreshInheritedCapture()
     {
         var owner = new StackPanel { DataContext = "first" };
-        var key = new CallbackResourceKey();
-        owner.Resources[key] = ResourceWidth;
+        var key = new object();
+        var resources = new CallbackResourceDictionary { [key] = ResourceWidth };
+        owner.Resources.MergedDictionaries.Add(resources);
         var original = new SnapshotElement();
         original.SetResourceReference(FrameworkElement.WidthProperty, key);
         _ = owner.Children.Add(original);
+        _ = original.Width;
         var replacement = new SnapshotElement();
         _ = replacement.DataContext;
         var callsAfterAttachment = -1;
-        key.BeforeHash = () =>
+        resources.BeforeGettingValue = () =>
         {
             owner.Children.RemoveAt(0);
             _ = owner.Children.Add(replacement);
@@ -204,26 +206,19 @@ public sealed class FrameworkContextSnapshotTests
         }
     }
 
-    /// <summary>Supplies one legitimate public resource-key callback during resource lookup.</summary>
-    private sealed class CallbackResourceKey
+    /// <summary>Supplies a non-cacheable resource through the public lookup callback.</summary>
+    private sealed class CallbackResourceDictionary : ResourceDictionary
     {
-        /// <summary>Gets or sets the one-shot callback before the stable hash returns.</summary>
-        internal Action? BeforeHash { get; set; }
+        /// <summary>Gets or sets the one-shot callback before the requested value returns.</summary>
+        internal Action? BeforeGettingValue { get; set; }
 
         /// <inheritdoc/>
-        public override bool Equals(object? obj) => ReferenceEquals(this, obj);
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => ReadStableHash();
-
-        /// <summary>Consumes the callback before reentrant resource lookup can encounter this key again.</summary>
-        /// <returns>The same stable hash for every lookup.</returns>
-        private int ReadStableHash()
+        protected override void OnGettingValue(object key, ref object value, out bool canCache)
         {
-            var action = BeforeHash;
-            BeforeHash = null;
+            canCache = false;
+            var action = BeforeGettingValue;
+            BeforeGettingValue = null;
             action?.Invoke();
-            return 1;
         }
     }
 

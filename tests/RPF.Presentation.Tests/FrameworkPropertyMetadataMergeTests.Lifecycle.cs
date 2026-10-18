@@ -96,9 +96,12 @@ public sealed partial class FrameworkPropertyMetadataMergeTests
     public async Task FrameworkApplicationObservesActualReadOnlyBindingPolicy(bool readOnly)
     {
         var metadata = new ObservedMetadata();
+        var propertyName = readOnly
+            ? $"{nameof(FrameworkApplicationObservesActualReadOnlyBindingPolicy)}ReadOnly"
+            : $"{nameof(FrameworkApplicationObservesActualReadOnlyBindingPolicy)}ReadWrite";
         var property = readOnly
-            ? DependencyProperty.RegisterAttachedReadOnly(nameof(FrameworkApplicationObservesActualReadOnlyBindingPolicy), typeof(object), typeof(BaseOwner), metadata).DependencyProperty
-            : Register(nameof(FrameworkApplicationObservesActualReadOnlyBindingPolicy), metadata);
+            ? DependencyProperty.RegisterAttachedReadOnly(propertyName, typeof(object), typeof(BaseOwner), metadata).DependencyProperty
+            : Register(propertyName, metadata);
         var observed = metadata.ReadOnlyAtApply;
         var allowedAtApply = metadata.BindingAllowedAtApply;
         var allowedAfter = metadata.IsDataBindingAllowed;

@@ -342,6 +342,7 @@ public sealed class Viewport3DTests
         GC.Collect();
         await Assert.That(detached.Visual.TryGetTarget(out _)).IsFalse();
         ((MeshGeometry3D)detached.Model.Geometry).Positions[0] = new(-1, 0, 0);
+        GC.KeepAlive(detached.RetainedVisual);
     }
 
     /// <summary>Creates the two-unit right triangle used by analytic ray scenarios.</summary>
@@ -419,12 +420,13 @@ public sealed class Viewport3DTests
     }
 
     /// <summary>Creates a weak visual reference while retaining its shared model.</summary>
-    /// <returns>The retained model and weak visual reference.</returns>
+    /// <returns>The retained model, a live shared visual, and the discarded visual's weak reference.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static (GeometryModel3D Model, WeakReference<ModelVisual3D> Visual) DetachedVisual()
+    private static (GeometryModel3D Model, ModelVisual3D RetainedVisual, WeakReference<ModelVisual3D> Visual) DetachedVisual()
     {
         var model = Model();
-        var visual = new ModelVisual3D { Content = model };
-        return (model, new WeakReference<ModelVisual3D>(visual));
+        var retainedVisual = new ModelVisual3D { Content = model };
+        var discardedVisual = new ModelVisual3D { Content = model };
+        return (model, retainedVisual, new WeakReference<ModelVisual3D>(discardedVisual));
     }
 }

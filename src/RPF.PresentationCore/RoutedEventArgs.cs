@@ -100,6 +100,14 @@ public class RoutedEventArgs : EventArgs
     /// <param name="adapter">The registered invocation adapter.</param>
     internal void InvokeHandler(Delegate handler, object target, EventHandler<RoutedEventArgs> adapter)
     {
+        var registeredHandlerType = RoutedEvent?.HandlerType;
+        if (handler is EventHandler<RoutedEventArgs> ||
+            (registeredHandlerType is not null && handler.GetType() != registeredHandlerType))
+        {
+            adapter(target, this);
+            return;
+        }
+
         var priorHandler = _dispatchHandler;
         var priorAdapter = _dispatchAdapter;
         _dispatchHandler = handler;

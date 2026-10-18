@@ -26,12 +26,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     private readonly ResourceDictionaryCollection _mergedDictionaries;
 
     /// <summary>Initializes a new instance of the <see cref="ResourceDictionary"/> class.</summary>
-    [SuppressMessage("Safety", "SST2403", Justification = "The freshly created private merged collection only stores the handler and cannot be accessed or invoke it before construction finishes.")]
-    public ResourceDictionary()
-    {
-        _mergedDictionaries = new(_gate);
-        _mergedDictionaries.CollectionChanged += (_, arguments) => PublishMutation(((ResourceDictionaryChangedEventArgs)arguments).Publish, this, mergedChange: arguments);
-    }
+    public ResourceDictionary() => _mergedDictionaries = new(_gate);
 
     /// <summary>Notifies resource consumers of mutations.</summary>
     internal static event EventHandler? Changed;
@@ -40,7 +35,14 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     internal static event EventHandler? Invalidating;
 
     /// <summary>Gets merged dictionaries, with the last dictionary taking precedence.</summary>
-    public Collection<ResourceDictionary> MergedDictionaries => _mergedDictionaries;
+    public Collection<ResourceDictionary> MergedDictionaries
+    {
+        get
+        {
+            _mergedDictionaries.AttachOwner(this);
+            return _mergedDictionaries;
+        }
+    }
 
     /// <summary>Gets or sets the registered compiled source.</summary>
     public Uri? Source
@@ -280,14 +282,30 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <param name="mergedChange">The affected merged dictionaries, when applicable.</param>
     internal static void PublishMutation(bool publish, ResourceDictionary? dictionary = null, object? key = null, NotifyCollectionChangedEventArgs? mergedChange = null)
     {
-        var change = new ResourceMutationEventArgs(key, mergedChange);
-        Invalidating?.Invoke(dictionary, change);
+        InvalidateMutation(dictionary, key, mergedChange);
+        PublishChanged(publish, dictionary, key, mergedChange);
+    }
+
+    /// <summary>Invalidates affected expression caches before arbitrary public observers can interrupt publication.</summary>
+    /// <param name="dictionary">The edited scope.</param>
+    /// <param name="key">The edited key, or null for a whole scope change.</param>
+    /// <param name="mergedChange">The affected merged dictionaries, when applicable.</param>
+    internal static void InvalidateMutation(ResourceDictionary? dictionary, object? key = null, NotifyCollectionChangedEventArgs? mergedChange = null) =>
+        Invalidating?.Invoke(dictionary, new ResourceMutationEventArgs(key, mergedChange));
+
+    /// <summary>Publishes an accepted mutation after its public collection callbacks reach the established global-notification point.</summary>
+    /// <param name="publish">Whether the accepted mutation permits immediate publication.</param>
+    /// <param name="dictionary">The edited scope.</param>
+    /// <param name="key">The edited key, or null for a whole scope change.</param>
+    /// <param name="mergedChange">The affected merged dictionaries, when applicable.</param>
+    internal static void PublishChanged(bool publish, ResourceDictionary? dictionary, object? key = null, NotifyCollectionChangedEventArgs? mergedChange = null)
+    {
         if (!publish)
         {
             return;
         }
 
-        Changed?.Invoke(dictionary, change);
+        Changed?.Invoke(dictionary, new ResourceMutationEventArgs(key, mergedChange));
     }
 
     /// <summary>Marks a style mutation for resolution before the next read or layout pass.</summary>
@@ -387,16 +405,30 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
 
         var entries = loaded.GetEntriesSnapshot();
         var merged = loaded._mergedDictionaries.GetSnapshot();
-        bool publish;
-        lock (_gate)
+        var publish = false;
+        var mutationStarted = false;
+        try
         {
-            _values.Clear();
-            publish = _gate.RecordMutation();
-            foreach (var item in entries)
+            lock (_gate)
             {
-                _values.Add(item.Key, item.Value);
-                publish |= _gate.RecordMutation();
+                _values.Clear();
+                mutationStarted = true;
+                publish = _gate.RecordMutation();
+                foreach (var item in entries)
+                {
+                    _values.Add(item.Key, item.Value);
+                    publish |= _gate.RecordMutation();
+                }
             }
+        }
+        catch
+        {
+            if (mutationStarted)
+            {
+                PublishMutation(false, this);
+            }
+
+            throw;
         }
 
         MergedDictionaries.Clear();

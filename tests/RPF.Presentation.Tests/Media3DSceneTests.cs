@@ -237,20 +237,25 @@ public sealed class Media3DSceneTests
         await Assert.That(collection.Count).IsEqualTo(Fixture2);
     }
 
-    /// <summary>Checks collection children do not keep discarded scene owners alive.</summary>
+    /// <summary>Checks a singleton Freezable context retains its owner until the relationship is explicitly detached.</summary>
     /// <returns>The asynchronous assertion sequence.</returns>
     [Test]
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Performance",
         "PSH1021",
-        Justification = "Deterministic collection is required to prove the weak default-collection ownership contract.")]
-    public async Task RetainedDefaultCollectionDoesNotKeepOwnerAlive()
+        Justification = "Deterministic collection is required to prove the singleton default-collection ownership contract.")]
+    public async Task RetainedDefaultCollectionKeepsOwnerAliveUntilDetached()
     {
         var detached = CreateDetachedDefault();
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
-        await Assert.That(detached.Owner.TryGetTarget(out _)).IsFalse();
+        await Assert.That(IsOwnerAlive(detached.Owner)).IsTrue();
+        await Assert.That(DetachDefaultOwner(detached.Owner)).IsTrue();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        await Assert.That(IsOwnerAlive(detached.Owner)).IsFalse();
         detached.Collection.Add(new(1, Fixture2, Fixture3));
         await Assert.That(detached.Collection.Count).IsEqualTo(1);
     }
@@ -416,4 +421,25 @@ public sealed class Media3DSceneTests
         var owner = new MeshGeometry3D();
         return (owner.Positions, new WeakReference<MeshGeometry3D>(owner));
     }
+
+    /// <summary>Replaces the retained default in a separate stack frame so the former owner can be collected.</summary>
+    /// <param name="weakOwner">The owner retained by its singleton child context.</param>
+    /// <returns>Whether the owner was still available for explicit detachment.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static bool DetachDefaultOwner(WeakReference<MeshGeometry3D> weakOwner)
+    {
+        if (!weakOwner.TryGetTarget(out var owner))
+        {
+            return false;
+        }
+
+        owner.Positions = new();
+        return true;
+    }
+
+    /// <summary>Observes the weak target in a separate frame so an async assertion cannot extend its lifetime.</summary>
+    /// <param name="weakOwner">The weak owner reference.</param>
+    /// <returns>Whether the target is alive during this observation.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static bool IsOwnerAlive(WeakReference<MeshGeometry3D> weakOwner) => weakOwner.TryGetTarget(out _);
 }

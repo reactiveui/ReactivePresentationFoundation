@@ -42,7 +42,7 @@ public sealed class DependencyPropertyTests
 
         for (var round = 0; round < Rounds; round++)
         {
-            var property = DependencyProperty.Register("ConcurrentValue", typeof(double), typeof(object), new(0.0));
+            var property = DependencyProperty.Register($"ConcurrentValue{round}", typeof(double), typeof(object), new(0.0));
             _ = Parallel.For(0, owners.Length, index => property.OverrideMetadata(owners[index], new(index + 1.0)));
             for (var index = 0; index < owners.Length; index++)
             {

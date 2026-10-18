@@ -71,7 +71,10 @@ public sealed partial class FrameworkPropertyMetadataMergeTests
         {
             DefaultUpdateSourceTrigger = UpdateSourceTrigger.LostFocus,
         };
-        var property = Register(nameof(LocalOmittedOptionPolicyRetainsInheritanceAndSourceTrigger), original);
+        var propertyName = flagsConstructor
+            ? $"{nameof(LocalOmittedOptionPolicyRetainsInheritanceAndSourceTrigger)}Flags"
+            : $"{nameof(LocalOmittedOptionPolicyRetainsInheritanceAndSourceTrigger)}Default";
+        var property = Register(propertyName, original);
         var derived = flagsConstructor ? new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.None) : new FrameworkPropertyMetadata();
         property.OverrideMetadata(typeof(DerivedOwner), derived);
         var inherited = derived.Inherits && derived.Journal;
