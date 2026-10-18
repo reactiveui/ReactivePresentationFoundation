@@ -113,7 +113,7 @@ public sealed class GroupDescriptionSelectorCallbackTests
             && type.Assembly == typeof(CollectionViewGroup).Assembly
             && type.Assembly.GetName().Name == "PresentationFramework"
             && invoke.ReturnType == typeof(GroupDescription)
-            && typeof(GroupDescription).Assembly.GetName().Name == "RPF.WindowsBase"
+            && typeof(GroupDescription).Assembly.GetName().Name == "WindowsBase"
             && parameters.Length == ExpectedParameterCount
             && parameters[0].ParameterType == typeof(CollectionViewGroup) && parameters[0].Name == "group"
             && parameters[1].ParameterType == typeof(int) && parameters[1].Name == "level").IsTrue();
