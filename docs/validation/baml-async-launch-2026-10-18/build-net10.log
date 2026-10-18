@@ -1,0 +1,22 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-recovery-v1201/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj (in 376 ms).
+  Restored /tmp/rpf-recovery-v1201/tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj (in 376 ms).
+  Restored /tmp/rpf-recovery-v1201/src/RPF.Baml/RPF.Baml.csproj (in 14 ms).
+  7 of 10 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-recovery-v1201/tests/RPF.Baml.Tests/RPF.Baml.Tests.csproj::TargetFramework=net10.0]
+  RPF.Core -> /tmp/rpf-recovery-v1201/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  SystemWindowsExtensionsOwner -> /tmp/rpf-recovery-v1201/build/tasks/SystemWindowsExtensionsOwner/bin/Release/net8.0/RPF.System.Xaml.Build.dll
+  RPF.System.Xaml -> /tmp/rpf-recovery-v1201/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /tmp/rpf-recovery-v1201/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /tmp/rpf-recovery-v1201/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /tmp/rpf-recovery-v1201/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Baml -> /tmp/rpf-recovery-v1201/src/RPF.Baml/bin/Release/net10.0/RPF.Baml.dll
+  RPF.WindowsBase.Facade -> /tmp/rpf-recovery-v1201/src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll
+  RPF.Wpf.Compatibility -> /tmp/rpf-recovery-v1201/src/RPF.Wpf.Compatibility/bin/Release/net10.0/RPF.Wpf.Compatibility.dll
+  RPF.Baml.Tests -> /tmp/rpf-recovery-v1201/tests/RPF.Baml.Tests/bin/Release/net10.0/RPF.Baml.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.20

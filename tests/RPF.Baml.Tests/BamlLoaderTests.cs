@@ -66,7 +66,7 @@ public sealed class BamlLoaderTests
     [Test]
     public async Task ActivatesOriginalSdkBinary()
     {
-        var result = WpfCompatibilityHost.Launch(typeof(BamlLoaderTests).Assembly, typeof(BamlLoaderTests).FullName!, nameof(ActivateOriginalSdkControl));
+        var result = await WpfCompatibilityHost.LaunchAsync(typeof(BamlLoaderTests).Assembly, typeof(BamlLoaderTests).FullName!, nameof(ActivateOriginalSdkControl));
         await Assert.That(result).IsEqualTo(FixtureChildCount);
     }
 
@@ -75,7 +75,7 @@ public sealed class BamlLoaderTests
     [Test]
     public async Task ActivatesTypedOriginalConnector()
     {
-        var result = WpfCompatibilityHost.Launch(typeof(BamlLoaderTests).Assembly, typeof(BamlLoaderTests).FullName!, nameof(ActivateTypedSdkConnector));
+        var result = await WpfCompatibilityHost.LaunchAsync(typeof(BamlLoaderTests).Assembly, typeof(BamlLoaderTests).FullName!, nameof(ActivateTypedSdkConnector));
         await Assert.That(result).IsEqualTo(FixtureChildCount);
     }
 

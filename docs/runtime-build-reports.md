@@ -1,12 +1,26 @@
 # Runtime build report follow-up
 
+## Latest external dashboard report — 2026-10-18 03:32 UTC
+
+Publication `8425a4a7c23f5af54bf684c06dd25ea47e53818b` at 2026-10-18 03:32:39 UTC tests frozen source `82fb5c8b87a8717744e84398227a2839474c0829`. Both hosts passed native and first-party Servo adapter helpers, packed 21 fresh `0.1.0-preview.0.714` packages and published the dashboard. The report records exact-source package provenance and matching consumed/published payload hashes. The independent package/publish path continued after the full-solution failures; it does not establish a clean solution build.
+
+The report explicitly resolves the earlier pinned WindowsDesktop input failure: fresh isolated Windows restore supplied `8.0.32`, `9.0.21` and `10.0.13`, each matching its source-declared SHA256, with all three downloads in all four PresentationCore target-framework restore records. No cache seeding or stale package substitution was used. This is external Windows evidence from the reporting host, separate from root's earlier local Linux restore checks. The older `.674` failure and its receipts below remain historical.
+
+Both full multi-target Release solution builds failed with zero warnings and four PSH1313 errors: two synchronous `WpfCompatibilityHost.Launch` calls in `tests/RPF.Baml.Tests/BamlLoaderTests.cs`, in `ActivatesOriginalSdkBinary` and `ActivatesTypedOriginalConnector`, each repeated for net10.0 and net11.0. The private test-only correction replaces those two calls with `await WpfCompatibilityHost.LaunchAsync(...)`, retaining the integer results, existing child-count assertions and synchronous fixture entry points. It changes no product source or analyzer severity.
+
+Root applied the exact two-line correction and built the actual BAML test project with normal analyzers enabled for Release/net10.0: zero warnings and errors. Its focused `BamlLoaderTests` passed 10/10 on Linux x64 with .NET 10.0.13, including both corrected calls; the bounded process exited zero without timeout. The [source hashes, exact diff and raw receipts](validation/baml-async-launch-2026-10-18/README.md) retain the verification scope. This test-only section adds no product executable code, so a new-product-code coverage percentage is not applicable. Root did not execute Windows tests. A clean Windows/Linux full solution across all four declared target frameworks at corrected source remains pending external verification.
+
+Linux passed the non-skipped dashboard TUnit probe (1/1), recorded all 55 positive fields and exited normally. Windows failed its probe (0 passed/1 failed) after `RichTextBox.Copy()` returned Open / Win32 5 / native status -6. All 11 attempts within the requested 100 ms wait sampled opener HWND `0x0` with unavailable identity; the caller process was in session 1. The application propagated exit 1 and the existing assertion failed after 5.61 seconds, without a hang or timeout. The clipboard incident remains **OPEN / runtime acceptance HOLD**, cause **UNKNOWN**. A sampled content owner does not identify an opener or establish AnyDesk as the cause.
+
+Dashboard smoke coverage was 28.47% lines / 22.23% branches on Windows and 29.58% / 23.70% on Linux. These percentages describe one dashboard scenario, not executable change coverage or the full suite. Original reporting-host raw logs and artifacts are excluded from the published report. External Servo engine verification and its five earlier failures remain open; physical input/audio, hardware GPU behavior, desktop visual inspection and the full test suite remain outside this evidence.
+
 ## Local fresh-cache restore verification — 2026-10-18
 
 The [pinned WindowsDesktop restore dossier](validation/windows-pinned-restore-2026-10-18/README.md) records independent empty-cache Linux restores of the actual PresentationCore project under default evaluation and `EnableWindowsTargeting=true`. Both graphs contain all three reviewed WindowsDesktop pins in all four target frameworks; actual downloads match all three pinned PresentationFramework SHA256 values. Both runs also pass the four unchanged production input/hash targets per scenario using normal isolated-cache resolution, without a `NuGetPackageRoot` override. The earlier failed Windows-targeting attempt remains recorded as a temporary-filesystem space failure; the successful retry used a new cache and no package copying.
 
 This verifies materialization for the already-corrected local source, with public restore input hashes retained. It adds no production patch and does not validate the older source tested by report `d44973f6`. Windows full solution, 21-package pack, fresh SDK/dashboard/TUnit and runtime/coverage acceptance remain pending. Clipboard Open / Win32 5 / native -6 remains **OPEN / runtime acceptance HOLD**, cause **UNKNOWN**; AnyDesk was a sampled content owner, not an identified opener or established cause.
 
-## Latest external dashboard report — 2026-10-18 00:12 UTC
+## Historical external dashboard report — 2026-10-18 00:12 UTC
 
 The [report provenance and acceptance boundaries](validation/dashboard-build-report-2026-10-18/README.md) pin publication `d44973f60bc64513087c1cf36c6e0c9f9c7769ae` at 2026-10-18 00:12:08 UTC to tested source `eaaa28d5f037798663a4f90a01b07ed118dde0cd`, tree `5f231756d7ce19e1e927db7d9b76b7393fa4e04a`. This is an older tested source, not verification of later main changes. The report explicitly marks the previous 56 distinct analyzer failures resolved; those failures are historical, not the current blocker.
 
@@ -44,7 +58,7 @@ The `CP_dashboard-runtime-reports` branch contains external build/runtime observ
 
 ## Historical CodeAnalysis qualification follow-up
 
-These build failures describe older tested source. The latest 2026-10-18 report above marks the earlier analyzer failures resolved and identifies missing Windows reference inputs as the current build blocker.
+These build failures describe older tested source. The latest 2026-10-18 report above marks the earlier analyzer failures and missing Windows reference inputs resolved; the current reported build blocker is the separate pair of BAML blocking API calls.
 
 The [latest retained report](../validation/DashboardBuildReports/2026-10-17-478f97a3/LiveTestingErrors.md), published in commit `478f97a3220524302248086eea7f832231d6a909` at 2026-10-17 03:01:09 UTC, tests frozen source `36059808ce942e435b92170d9171fb00a9f84c1a`. The [triage and provenance](../validation/DashboardBuildReports/2026-10-17-478f97a3/TRIAGE.md) and [machine-readable handoff](../validation/DashboardBuildReports/2026-10-17-478f97a3/triage.json) distinguish this run from the older sections preserved in the report. Windows passed its unchanged clean-checkout guard on the case-insensitive filesystem, externally verifying the checkout-path correction at this source.
 
@@ -108,7 +122,7 @@ That historical tested source `89efbf36` predates both trace commits (`02c5ad23`
 
 ## Next report check
 
-The latest inspected report head, `d44973f60bc64513087c1cf36c6e0c9f9c7769ae`, was published at 2026-10-18 00:12:08 UTC. Based on the user's roughly three-hour cadence, the next report is estimated at approximately **2026-10-18 03:12 UTC**; this is an estimate, not a publication guarantee. The earlier [22:37 UTC branch check](../validation/DashboardBuildReports/records/20261016-v65/check.json) found no new report at that time. No background polling or automation is installed by this documentation.
+The latest inspected report head, `8425a4a7c23f5af54bf684c06dd25ea47e53818b`, was published at 2026-10-18 03:32:39 UTC. Based on the user's roughly three-hour cadence, the next report is estimated at approximately **2026-10-18 06:32 UTC**; this is an estimate, not a publication guarantee. The earlier [22:37 UTC branch check](../validation/DashboardBuildReports/records/20261016-v65/check.json) found no new report at that time. No background polling or automation is installed by this documentation.
 
 A read-only check can run while remaining on `main`:
 
