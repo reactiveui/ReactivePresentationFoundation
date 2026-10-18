@@ -1,0 +1,12 @@
+System.IO.FileLoadException: Requested identity/key is incompatible with pinned actor definition: System.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
+   at PinnedMetadataProfile.FrozenResolver.Resolve(MetadataLoadContext context, AssemblyName assemblyName) in /workspace/scratch/enum-audit-review-v3502/PinnedMetadataProfile.cs:line 136
+   at System.Reflection.MetadataLoadContext.TryFindAssemblyByCallingResolveHandler(RoAssemblyName refName)
+   at System.Reflection.MetadataLoadContext.ResolveToAssemblyOrExceptionAssembly(RoAssemblyName refName)
+   at System.Reflection.MetadataLoadContext.TryResolveAssembly(RoAssemblyName refName, Exception& e)
+   at System.Reflection.MetadataLoadContext.LoadCoreAssembly(String coreAssemblyName)
+   at System.Reflection.MetadataLoadContext..ctor(MetadataAssemblyResolver resolver, String coreAssemblyName)
+   at PinnedMetadataProfile.CreateContext(IEnumerable`1 paths) in /workspace/scratch/enum-audit-review-v3502/PinnedMetadataProfile.cs:line 124
+   at FullMetadata.Run(String[] args) in /workspace/scratch/enum-audit-review-v3502/FullMetadata.cs:line 96
+   at Program.<>c__DisplayClass1_3.<Main>b__10() in /workspace/scratch/enum-audit-review-v3502/Program.cs:line 40
+   at Program.Capture(Action action) in /workspace/scratch/enum-audit-review-v3502/Program.cs:line 78
+   at Program.Main(String[] args) in /workspace/scratch/enum-audit-review-v3502/Program.cs:line 40

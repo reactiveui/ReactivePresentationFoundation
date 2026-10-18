@@ -1,0 +1,12 @@
+893fa536aadab2a0474f6bca5fc56f0c6eead60a90fcbd95fd8792a111c25068  /workspace/scratch/enum-full-metadata-plan-v3497/Program.cs
+9dbe20a44a32aec3afda1035b18204e622d72b2e4cfc0db918159219d9afb680  /workspace/scratch/enum-full-metadata-plan-v3497/PinnedMetadataProfile.cs
+2dbb0f8dbb6d0197a3d5080894f66f9c60dc0ebdad1c75ec9ac976a044f3c171  /workspace/scratch/enum-full-metadata-plan-v3497/EnumAudit.csproj
+42c3594929152d27c10525dd4e44b288eb19c2ba12b680179aa7458777538d31  /workspace/scratch/enum-full-metadata-plan-v3497/README.md
+dfdca34254cdede0a1008ef30fd16969f4f5a41d8053e354124e97b3ddc45849  /workspace/scratch/enum-full-metadata-plan-v3497/verify-runtime-inputs.sh
+06d7552545e364387e7985e0fe9720993a66aa5ce8ca14b355a7257097a3decf  /workspace/scratch/enum-full-metadata-plan-v3497/inputs/candidate.tsv
+365dd43368c410344f07785b8f81d7a07e139e71fcd7d56343c52443e4bcca12  /workspace/scratch/enum-full-metadata-plan-v3497/inputs/reference.tsv
+4ea2a1db30e6e4b26d2a51b5111932ca85ae479289b00195e7b6d4bd0adeb2f4  /workspace/scratch/enum-full-metadata-plan-v3497/inputs/runtime.tsv
+4fced4d51e324e134c7e86385ad2c7dcb322a16aeeac98c0f65454f137e1751d  /workspace/scratch/enum-full-metadata-plan-v3497/inputs/targets.tsv
+a89886665765362eb77e0f8e26602c924520041d1711b2eedc136434fe4d01ab  /workspace/scratch/enum-full-metadata-plan-v3497/authority/LICENSE
+a0ffed4f68e380b58660955bf8812e67c470f6cb42e4d610d11cc08402b5e413  /workspace/scratch/enum-full-metadata-plan-v3497/authority/Microsoft.WindowsDesktop.App.Runtime.win-x64.nuspec
+fb003d6c913ef9be24854e54eded6a0fcf463a344241ca60fbcd5eaff812cbe7  /workspace/scratch/enum-full-metadata-plan-v3497/authority/System.Windows.Input.Manipulations.dll

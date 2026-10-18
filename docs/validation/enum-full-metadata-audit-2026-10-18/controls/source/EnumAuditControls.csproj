@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework>
+    <RuntimeFrameworkVersion>11.0.0-rc.2.26504.105</RuntimeFrameworkVersion>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Reflection.MetadataLoadContext"><HintPath>$(MSBuildSDKsPath)/../System.Reflection.MetadataLoadContext.dll</HintPath></Reference>
+    <None Include="/workspace/scratch/enum-audit-review-v3502/authority/genuine-reference.tsv" Link="authority/genuine-reference.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

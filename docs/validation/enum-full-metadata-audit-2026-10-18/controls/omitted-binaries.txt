@@ -1,0 +1,14 @@
+baseline/WindowsBase.dll
+extra-field/WindowsBase.dll
+field-flags/WindowsBase.dll
+generated-baseline/WindowsBase.dll
+literal-value/WindowsBase.dll
+missing-field/WindowsBase.dll
+private-attribute/WindowsBase.dll
+private-flags/WindowsBase.dll
+private-type/WindowsBase.dll
+reference-authority/Accessibility.dll
+storage-code/WindowsBase.dll
+type-attribute/WindowsBase.dll
+type-flags/WindowsBase.dll
+underlying-type/WindowsBase.dll

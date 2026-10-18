@@ -1,0 +1,233 @@
+{
+  "name": "extra-field",
+  "category": "metadata-difference",
+  "accepted": false,
+  "semanticEqual": false,
+  "differences": [
+    {
+      "path": "/contract/fields",
+      "expected": [
+        {
+          "Name": "Hidden",
+          "type": "System.Windows.Threading.DispatcherPriority, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Private, Static, Literal, HasDefault",
+          "attributes": [
+            {
+              "type": "System.ObsoleteAttribute",
+              "constructor": "System.Void .ctor()",
+              "arguments": [],
+              "named": []
+            }
+          ],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": "2",
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        },
+        {
+          "Name": "One",
+          "type": "System.Windows.Threading.DispatcherPriority, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Public, Static, Literal, HasDefault",
+          "attributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": "1",
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        },
+        {
+          "Name": "Zero",
+          "type": "System.Windows.Threading.DispatcherPriority, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Public, Static, Literal, HasDefault",
+          "attributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": "0",
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        },
+        {
+          "Name": "value__",
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "attributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": null,
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        }
+      ],
+      "actual": [
+        {
+          "Name": "Extra",
+          "type": "System.Windows.Threading.DispatcherPriority, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Public, Static, Literal, HasDefault",
+          "attributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": "2",
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        },
+        {
+          "Name": "Hidden",
+          "type": "System.Windows.Threading.DispatcherPriority, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Private, Static, Literal, HasDefault",
+          "attributes": [
+            {
+              "type": "System.ObsoleteAttribute",
+              "constructor": "System.Void .ctor()",
+              "arguments": [],
+              "named": []
+            }
+          ],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": "2",
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        },
+        {
+          "Name": "One",
+          "type": "System.Windows.Threading.DispatcherPriority, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Public, Static, Literal, HasDefault",
+          "attributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": "1",
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        },
+        {
+          "Name": "Zero",
+          "type": "System.Windows.Threading.DispatcherPriority, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Public, Static, Literal, HasDefault",
+          "attributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": "0",
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        },
+        {
+          "Name": "value__",
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "attributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "constant": null,
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          }
+        }
+      ]
+    },
+    {
+      "path": "/literalStorage",
+      "expected": [
+        {
+          "name": "Hidden",
+          "typeCode": "Int32",
+          "value": "02000000"
+        },
+        {
+          "name": "One",
+          "typeCode": "Int32",
+          "value": "01000000"
+        },
+        {
+          "name": "Zero",
+          "typeCode": "Int32",
+          "value": "00000000"
+        },
+        {
+          "name": "value__",
+          "typeCode": null,
+          "value": null
+        }
+      ],
+      "actual": [
+        {
+          "name": "Extra",
+          "typeCode": "Int32",
+          "value": "02000000"
+        },
+        {
+          "name": "Hidden",
+          "typeCode": "Int32",
+          "value": "02000000"
+        },
+        {
+          "name": "One",
+          "typeCode": "Int32",
+          "value": "01000000"
+        },
+        {
+          "name": "Zero",
+          "typeCode": "Int32",
+          "value": "00000000"
+        },
+        {
+          "name": "value__",
+          "typeCode": null,
+          "value": null
+        }
+      ]
+    }
+  ],
+  "actualComparator": {
+    "passed": false,
+    "rawEqual": false,
+    "rejectedLeafMutations": 40,
+    "rejectedCardinalityMutations": 33,
+    "scope": "All declared public/protected metadata, exact raw equality; no attribute or nullability normalization"
+  },
+  "manifestHashes": [
+    "/workspace/scratch/enum-full-metadata-plan-v3497/inputs/targets.tsv",
+    "4fced4d51e324e134c7e86385ad2c7dcb322a16aeeac98c0f65454f137e1751d",
+    "/tmp/enum-audit-controls-results-v3523/extra-field/candidate.tsv",
+    "dcfabf110bd1f7ce2edc22a5fa2c78f567da0c325d7a62664b2a810a8f3eae96",
+    "/workspace/scratch/enum-full-metadata-plan-v3497/inputs/reference.tsv",
+    "365dd43368c410344f07785b8f81d7a07e139e71fcd7d56343c52443e4bcca12",
+    "/workspace/scratch/enum-full-metadata-plan-v3497/inputs/runtime.tsv",
+    "4ea2a1db30e6e4b26d2a51b5111932ca85ae479289b00195e7b6d4bd0adeb2f4"
+  ]
+}

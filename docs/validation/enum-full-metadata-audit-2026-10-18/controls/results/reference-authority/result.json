@@ -1,0 +1,18 @@
+{
+  "name": "reference-authority",
+  "category": "preflight-exception",
+  "expected": "Reference authority membership: Accessibility",
+  "actualType": "System.IO.InvalidDataException",
+  "Message": "Reference authority membership: Accessibility",
+  "manifestHashes": [
+    "/workspace/scratch/enum-full-metadata-plan-v3497/inputs/targets.tsv",
+    "4fced4d51e324e134c7e86385ad2c7dcb322a16aeeac98c0f65454f137e1751d",
+    "/workspace/scratch/enum-full-metadata-plan-v3497/inputs/candidate.tsv",
+    "06d7552545e364387e7985e0fe9720993a66aa5ce8ca14b355a7257097a3decf",
+    "/tmp/enum-audit-controls-results-v3523/reference-authority/reference.tsv",
+    "1d4790fd7c67954c79396557a22cb6d14ae4e9ca1be4864a4615885c91615386",
+    "/workspace/scratch/enum-full-metadata-plan-v3497/inputs/runtime.tsv",
+    "4ea2a1db30e6e4b26d2a51b5111932ca85ae479289b00195e7b6d4bd0adeb2f4"
+  ],
+  "metadataDifferenceClaim": false
+}

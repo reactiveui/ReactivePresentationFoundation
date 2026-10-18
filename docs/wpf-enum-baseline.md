@@ -6,6 +6,14 @@ The [validation packet](validation/enum-compiled-baseline-2026-10-18/README.md) 
 
 The raw report retains `WrongOwnerNames = 5` and `DuplicateCandidateNames = 1`. These are legitimate observations of the five physically distinct `Microsoft.Windows.Themes.ScrollGlyph` definitions, each also present in its correct genuine owner. They must not be normalized to zero.
 
+## Full declaration and constant audit
+
+The subsequent [full metadata audit](validation/enum-full-metadata-audit-2026-10-18/README.md) completed **930 extractions with zero extraction errors and 620 exact comparisons** against the same mixed candidate snapshot: **REF 284 equal / 26 different; runtime 294 equal / 16 different**. The actual v3514 run exited 1 because all 42 differences remain failures. Every changed path is a type attribute or type flag. No declared field, literal name/value/type/flag/attribute, underlying type, or raw Constant type-code/blob difference was observed within this scope. The packet retains the complete compressed raw output, final tool source, four manifests, actual receipts and a readable [42-row inventory](validation/enum-full-metadata-audit-2026-10-18/differences.md).
+
+The 26 REF differences comprise 25 COM-attribute rows (21 UIAutomationTypes, NavigateDirection, and three ReachFramework enums) plus WindowsBase TextFormattingMode's `TypeForwardedFromAttribute`. These candidate declarations match genuine runtime metadata but differ from genuine REF. The 16 runtime differences comprise 14 System.Printing `BeforeFieldInit` flags and two missing `Serializable` flags: PresentationCore TabletHardwareCapabilities and PresentationFramework JournalOwnership. Both new Serializable cases match REF. REF and runtime inherently disagree on these metadata declarations; no normalization or subtraction converts them to passes. A proposed source fix does not change the retained mixed-candidate baseline.
+
+The earlier v3511 attempt failed bootstrap with 930 extraction errors and is retained only as failed evidence. Root fixed the metadata context's core assembly identity and rebuilt v3513 before the completed run. The packet separately retains root's official-runtime package preflight stdout and [passing actual-helper controls](validation/enum-full-metadata-audit-2026-10-18/controls/README.md): two narrow baselines, eleven actual PE mutants and three structured preflight rejections across 16 isolated workers. These one-target controls do not replace the full batch or change its comparison totals. This is neither a fresh unified current-HEAD audit nor a Windows behavior or overall platform completion claim.
+
 ## Original 62-definition worklist
 
 Namespace prefixes apply to every name in the corresponding row.
@@ -28,6 +36,6 @@ Namespace prefixes apply to every name in the corresponding row.
 
 ## Remaining limits
 
-All 14 System.Printing reference comparisons passed, but all 14 genuine runtime comparisons failed because runtime enums additionally carry `BeforeFieldInit`; these failures remain unresolved. Reference/runtime COM-attribute differences also remain explicit for seven added UIAutomationTypes text enums, NavigateDirection and three ReachFramework enums. The complete 25-type UIAutomationTypes runtime comparison passed, while its aggregate reference comparison is an expected failure. Consult the linked contract evidence for these distinctions; definition presence does not clear them. Enum executable line and branch coverage is N/A for zero executable denominators.
+All 14 System.Printing reference comparisons passed, but all 14 genuine runtime comparisons failed because runtime enums additionally carry `BeforeFieldInit`; these failures remain unresolved. The complete 25-type UIAutomationTypes runtime comparison passed, while 21 of its REF rows differ in COM attributes. NavigateDirection and three ReachFramework REF rows likewise differ in COM attributes. TextFormattingMode's forwarded-from REF difference and the two Serializable runtime differences are now explicit in the full audit above. Definition presence does not clear these differences. Enum executable line and branch coverage is N/A for zero executable denominators.
 
 The six theme owners supply seven declarations and 51 named literals. The [33-package SDK admission record](validation/theme-sdk-admission-2026-10-18/README.md) retains passing SDK evaluations, actual-package and loader tests, and genuine-reference caller binding. This baseline makes no blanket claim that every WPF enum is fully implemented or that all theme behavior is supplied.
