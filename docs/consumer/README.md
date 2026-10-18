@@ -1,5 +1,7 @@
 # RPF consumer guides
 
+The [item container storage guide](../item-container-storage.md) and [accepted source-bound record](../validation/item-storage-2026-10-18/README.md) cover five abstract `IContainItemStorage` methods, exact raw metadata equality, guarded genuine consumer dispatch and closure controls. Production coverage is N/A; this establishes no item-storage engine or virtualization behavior.
+
 [Canonical README and feature status](../../README.md)
 
 Start with the workflow you need. These guides separate application setup from the dated implementation and validation evidence.
