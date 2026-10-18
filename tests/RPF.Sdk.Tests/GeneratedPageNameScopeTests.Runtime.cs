@@ -6,6 +6,44 @@ namespace RPF.Sdk.Tests;
 /// <summary>Executes named-page cases using the existing bounded generated-consumer compiler/process harness.</summary>
 public sealed partial class ContentControlMarkupExecutionTests
 {
+    /// <summary>Application-defined scalar properties receive their actual CLR types through the generated literal converter.</summary>
+    /// <returns>The real generated compiler and process observations.</returns>
+    [Test]
+    public async Task GeneratedCustomControlLiteralsCompileAndExecute()
+    {
+        var markup = NamedPage("""
+            <local:LiteralProbe x:Name="Probe" Accent="#336699" Caption="Ready" Retries="3"/>
+            """);
+        const string verify = """
+            var view = new View(); view.InitializeComponent();
+            return view.Probe.Caption == "Ready" && view.Probe.Retries == 3
+                && view.Probe.Accent is global::System.Windows.Media.SolidColorBrush brush
+                && brush.Color.A == 255 && brush.Color.R == 51 && brush.Color.G == 102 && brush.Color.B == 153;
+            """;
+        await ExecuteNamedPageAsync(markup, verify);
+    }
+
+    /// <summary>A framework-content page root owns and uses the same explicit generated name scope as a visual root.</summary>
+    /// <returns>The real generated compiler and process observations.</returns>
+    [Test]
+    public async Task GeneratedFrameworkContentElementRootRegistersNames()
+    {
+        const string markup = """
+            <FlowDocument xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          x:Class="ContentControlMarkupFixture.View" x:Name="Root">
+              <Paragraph x:Name="NamedParagraph"><Run Text="Scoped"/></Paragraph>
+            </FlowDocument>
+            """;
+        const string verify = """
+            var view = new View(); view.InitializeComponent();
+            return ReferenceEquals(view.Root, view)
+                && ReferenceEquals(view.FindName("Root"), view)
+                && ReferenceEquals(view.FindName("NamedParagraph"), view.NamedParagraph);
+            """;
+        await ExecuteNamedPageAsync(markup, verify, rootBase: "global::System.Windows.Documents.FlowDocument");
+    }
+
     /// <summary>Page registration finds unmaterialized logical content and preserves the root's original alias after renaming.</summary>
     /// <returns>The actual generated-consumer assertions.</returns>
     [Test]
@@ -124,7 +162,7 @@ public sealed partial class ContentControlMarkupExecutionTests
             view.Name = "changed";
             return ReferenceEquals(view.rpfPageNameScope, view) && ReferenceEquals(view.FindName("rpfPageNameScope"), view);
             """;
-        await ExecuteNamedPageAsync(markup, verify, customRoot: true);
+        await ExecuteNamedPageAsync(markup, verify, rootBase: "CustomRoot");
     }
 
     /// <summary>Creates a complete ordinary page rather than changing the compiler's input root.</summary>
@@ -138,16 +176,16 @@ public sealed partial class ContentControlMarkupExecutionTests
     /// <summary>Owns a complete named-root source fixture while reusing the existing finite compiler/process helpers.</summary>
     /// <param name="markup">The complete ordinary source page.</param>
     /// <param name="verify">The actual consumer observation body.</param>
-    /// <param name="customRoot">Whether the source class derives from the separately declared CLR framework root.</param>
+    /// <param name="rootBase">An optional replacement for the fixture's ordinary UserControl base.</param>
     /// <returns>The asynchronous compiler and real-process assertion.</returns>
-    private static async Task ExecuteNamedPageAsync(string markup, string verify, bool customRoot = false)
+    private static async Task ExecuteNamedPageAsync(string markup, string verify, string? rootBase = null)
     {
         var directory = Path.Combine(Path.GetTempPath(), "RPF", "GeneratedPageNameRuntime", Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(directory);
         System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
-            var result = await BuildNamedPageAsync(directory, markup, verify, customRoot);
+            var result = await BuildNamedPageAsync(directory, markup, verify, rootBase);
             await Assert.That(result.ExitCode).IsEqualTo(0).Because(result.Diagnostics);
         }
         catch (Exception exception)
@@ -171,9 +209,9 @@ public sealed partial class ContentControlMarkupExecutionTests
     /// <param name="directory">The owned external directory.</param>
     /// <param name="markup">The complete original page.</param>
     /// <param name="verify">The independent consumer checks.</param>
-    /// <param name="customRoot">Whether to use the separately declared custom root base.</param>
+    /// <param name="rootBase">An optional replacement for the fixture's ordinary UserControl base.</param>
     /// <returns>The actual compiler or runtime result.</returns>
-    private static async Task<FixtureResult> BuildNamedPageAsync(string directory, string markup, string verify, bool customRoot)
+    private static async Task<FixtureResult> BuildNamedPageAsync(string directory, string markup, string verify, string? rootBase)
     {
         await File.WriteAllTextAsync(Path.Combine(directory, "View.xaml"), markup);
         var generated = Path.Combine(directory, "generated");
@@ -185,19 +223,26 @@ public sealed partial class ContentControlMarkupExecutionTests
             {
                 public global::System.Windows.DependencyObject? ReadPart(string name) => GetTemplateChild(name);
             }
+            public sealed class LiteralProbe : global::System.Windows.Controls.UserControl
+            {
+                public global::System.Windows.Media.Brush Accent { get; set; } = global::System.Windows.Media.Brushes.Transparent;
+                public string Caption { get; set; } = string.Empty;
+                public int Retries { get; set; }
+            }
             """;
-        if (customRoot)
+        if (rootBase is not null)
         {
             sourceText = sourceText.Replace(
                 "public partial class View : global::System.Windows.Controls.UserControl",
-                "public partial class View : CustomRoot",
+                $"public partial class View : {rootBase}",
                 StringComparison.Ordinal);
         }
 
         var source = Path.Combine(directory, "View.cs");
         await File.WriteAllTextAsync(source, sourceText);
         var output = Path.Combine(directory, "GeneratedPageNameFixture.dll");
-        using var compiler = CreateCompilerProcess(output, strict: true, Path.Combine(generated, "ContentControlMarkupFixture.View.g.cs"), source);
+        string[] sources = [.. Directory.EnumerateFiles(generated, "*.g.cs"), source];
+        using var compiler = CreateCompilerProcess(output, strict: true, sources);
         var compiled = await RunFixtureProcessAsync(compiler);
         if (compiled.ExitCode != 0)
         {

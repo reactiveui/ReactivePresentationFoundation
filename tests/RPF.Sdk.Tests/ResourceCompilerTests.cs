@@ -109,7 +109,7 @@ public sealed class ResourceCompilerTests
                       </ControlTemplate></Setter.Value></Setter>
                     </Style>
                   </UserControl.Resources>
-                  <StackPanel><library:StatusCard x:Name="Card" /><CheckBox Content="Ready" IsChecked="True" /></StackPanel>
+                  <StackPanel><library:StatusCard x:Name="Card" Accent="#336699" Caption="Ready" Retries="3" /><CheckBox Content="Ready" IsChecked="True" /></StackPanel>
                 </UserControl>
                 """);
             var output = Path.Combine(directory, "obj");
@@ -120,6 +120,14 @@ public sealed class ResourceCompilerTests
             await Assert.That(source).Contains("IsChecked = true");
             await Assert.That(source).Contains("this.Resources[\"Accent\"]");
             await Assert.That(source).Contains("SetTemplateBinding(");
+            await Assert.That(source).Contains("XamlLiteralConverter.Set(");
+            await Assert.That(source).Contains("static rpfTarget => rpfTarget.Accent");
+            await Assert.That(source).Contains("rpfTarget.Caption = rpfValue, \"Ready\")");
+            await Assert.That(source).Contains("rpfTarget.Retries = rpfValue, \"3\")");
+
+            var converter = await File.ReadAllTextAsync(Path.Combine(output, "RpfXamlLiteralConverter.g.cs"));
+            await Assert.That(converter).Contains("TypeDescriptor.GetConverter(typeof(TValue)).ConvertFromInvariantString(text)");
+            await Assert.That(converter).Contains("typeof(TValue) == typeof(string) || typeof(TValue) == typeof(object)");
         }
         finally
         {

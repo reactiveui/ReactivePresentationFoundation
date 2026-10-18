@@ -31,6 +31,24 @@ public sealed class GeneratedPageNameScopeTests
         await Assert.That(assignment >= 0 && registration > assignment && completion > registration).IsTrue();
     }
 
+    /// <summary>A generated page owns an explicit scope so parent pages do not enter a nested UserControl's names.</summary>
+    /// <returns>The captured generated-code assertions.</returns>
+    [Test]
+    public async Task OrdinaryPageCreatesAnExplicitScopeBeforeRegisteringNames()
+    {
+        const string markup = """
+            <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Names.View">
+              <Border x:Name="PrivatePart"/>
+            </UserControl>
+            """;
+        var source = OnlySource(await GenerateAsync(markup));
+        var ownership = source.IndexOf("var rpfPageNameScopeOwner = (object)this as global::System.Windows.DependencyObject", StringComparison.Ordinal);
+        var scope = source.IndexOf("NameScope.SetNameScope(rpfPageNameScopeOwner, rpfPageNameScope)", StringComparison.Ordinal);
+        var registration = source.IndexOf("RegisterName(\"PrivatePart\",", StringComparison.Ordinal);
+        await Assert.That(ownership >= 0 && scope > ownership && registration > scope).IsTrue();
+    }
+
     /// <summary>A literal Name declaration emits the same ordinary field and page registration as a markup-language name.</summary>
     /// <returns>The actual generated-source assertions.</returns>
     [Test]

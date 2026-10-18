@@ -243,6 +243,9 @@ internal sealed class AttributeEmitter
     /// <summary>Gets whether this emission owns generated named fields.</summary>
     internal bool GeneratesClassFields { get; }
 
+    /// <summary>Gets whether this page uses typed literal conversion for an application-defined property.</summary>
+    internal bool UsesCustomLiteralConverter { get; private set; }
+
     /// <summary>Gets or sets the cached page root scope used for ordinary names.</summary>
     internal string? PageNameScope { get; set; }
 
@@ -581,9 +584,33 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, "IsKeyboardFocused is read-only.");
         }
 
+        if (attribute.Parent is { } element && XamlTypes.IsCustomClrElement(element))
+        {
+            EmitCustomScalar(attribute, variable, name);
+            return;
+        }
+
         var value = _values.Parse(attribute);
         var assignment = Assignment(type, variable, name, value, template);
         _ = _statements.AppendLine(assignment);
+    }
+
+    /// <summary>Uses the application's CLR property to infer and convert a custom-control literal type.</summary>
+    /// <param name="attribute">The literal attribute.</param>
+    /// <param name="variable">The application-defined target.</param>
+    /// <param name="name">The CLR property name.</param>
+    private void EmitCustomScalar(XAttribute attribute, string variable, string name)
+    {
+        if (!XamlSyntax.IsIdentifier(name))
+        {
+            throw _syntax.Error(attribute, "Custom property names must be valid identifiers.");
+        }
+
+        UsesCustomLiteralConverter = true;
+        _ = _statements.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"global::RPF.Xaml.Generated.XamlLiteralConverter.Set({variable}, static rpfTarget => rpfTarget.{name}, " +
+            $"static (rpfTarget, rpfValue) => rpfTarget.{name} = rpfValue, {XamlSyntax.Quote(attribute.Value)});");
     }
 
     /// <summary>Emits an x:Name field or ignores the page's x:Class.</summary>

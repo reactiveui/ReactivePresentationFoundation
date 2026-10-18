@@ -98,7 +98,15 @@ internal sealed partial class XamlEmitter
         }
 
         _attributes.PageNameScope = "rpfPageNameScope";
-        _ = Statements.AppendLine("var rpfPageNameScope = (object)this as global::System.Windows.FrameworkElement;");
+        _ = Statements.AppendLine("var rpfPageNameScopeOwner = (object)this as global::System.Windows.DependencyObject;");
+        _ = Statements.AppendLine(
+            "var rpfPageNameScope = rpfPageNameScopeOwner is null ? null : " +
+            "global::System.Windows.NameScope.GetNameScope(rpfPageNameScopeOwner);");
+        _ = Statements.AppendLine("if (rpfPageNameScopeOwner is not null && rpfPageNameScope is null)");
+        _ = Statements.AppendLine("{");
+        _ = Statements.AppendLine("    rpfPageNameScope = new global::System.Windows.NameScope();");
+        _ = Statements.AppendLine("    global::System.Windows.NameScope.SetNameScope(rpfPageNameScopeOwner, rpfPageNameScope);");
+        _ = Statements.AppendLine("}");
     }
 
     /// <summary>Gets initialization statements in source traversal order.</summary>
@@ -109,6 +117,9 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Gets whether this emission may assign named class fields.</summary>
     internal bool GeneratesClassFields => _attributes.GeneratesClassFields;
+
+    /// <summary>Gets whether generated source requires custom-control literal conversion support.</summary>
+    internal bool UsesCustomLiteralConverter => _attributes.UsesCustomLiteralConverter;
 
     /// <summary>Gets or sets the explicitly owned page scope, temporarily absent during resource emission.</summary>
     internal string? PageNameScope
