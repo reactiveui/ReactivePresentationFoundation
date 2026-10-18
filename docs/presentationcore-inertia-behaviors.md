@@ -1,10 +1,8 @@
-Current validation: [actual managed results](validation/managed-contracts-2026-10-18/README.md) retain passing builds, 63 focused tests, whole-file coverage and exact runtime metadata. XmlAttributeProperties retains its reference-only BeforeFieldInit mismatch; genuine Windows behavior remains unverified. The source-preparation narrative below is historical where it describes pending checks.
-
 # PresentationCore inertia behaviors
 
-The proposed `System.Windows.Input.InertiaExpansionBehavior`, `InertiaRotationBehavior` and `InertiaTranslationBehavior` classes hold double-precision inertia settings in PresentationCore. Their internal bridge methods create the corresponding existing `System.Windows.Input.Manipulations` 2D behaviors and install them on the existing `InertiaProcessor2D`. The proposal adds a PresentationCore project reference to `RPF.Input.Manipulations`; it adds no substitute processor or engine changes.
+The `System.Windows.Input.InertiaExpansionBehavior`, `InertiaRotationBehavior` and `InertiaTranslationBehavior` classes hold double-precision inertia settings in PresentationCore. Their internal bridge methods create the corresponding existing `System.Windows.Input.Manipulations` 2D behaviors and install them on the existing `InertiaProcessor2D`. The PresentationCore project references `RPF.Input.Manipulations`; this adds no substitute processor or engine changes.
 
-Adoption, strict builds, exact reference/runtime metadata comparison and focused execution are **PENDING root validation**. This guide describes the proposed source contract. The [section dossier](validation/presentationcore-inertia-behaviors-2026-10-18/README.md) tracks the four-file scope and retained authority. Earlier [2D processor acceptance](validation/manipulations-processors-2026-10-17/README.md) is separate evidence and does not validate these wrappers.
+Strict builds, 29 focused tests and exact genuine reference/runtime metadata comparisons passed. Whole-file coverage gates passed for the three wrappers and `AngleUtil`. See the [actual managed results](validation/managed-contracts-2026-10-18/README.md) for receipts, coverage counts and actor boundaries, and the [section dossier](validation/presentationcore-inertia-behaviors-2026-10-18/README.md) for source authority. Earlier [2D processor acceptance](validation/manipulations-processors-2026-10-17/README.md) is separate evidence.
 
 ## Settings and explicit assignment
 
@@ -26,10 +24,12 @@ Initial velocities, expansion's desired vector and expansion's radius are stored
 
 The bridge constructs a fresh real 2D behavior, assigns velocity X then Y where applicable, assigns the selected target (expansion X then Y), and assigns expansion radius last. Only after these assignments succeed does it replace the processor's behavior. A failure during preparation leaves the previously installed behavior unchanged; the local partially assigned object is never installed. A null destination is only reached when the wrapper has explicit settings and local preparation succeeds.
 
-Rotation converts each angular value using `degrees * Math.PI / 180.0` in double precision and then casts the result to float. Reordering this to multiplication by a precomputed ratio can change rounding or overflow. The internal `AngleUtil` also retains `radians * 180.0 / Math.PI`; both methods are in the proposed coverage scope.
+Rotation converts each angular value using `degrees * Math.PI / 180.0` in double precision and then casts the result to float. Reordering this to multiplication by a precomputed ratio can change rounding or overflow. The internal `AngleUtil` also retains `radians * 180.0 / Math.PI`; both methods are included in the measured whole-file coverage.
 
 ## Scope of this section
 
-The source proposal contains four product files including `AngleUtil.cs`, plus 20 proposed test methods expanding to 29 cases. Tests are designed to exercise internal constructors and bridges through reflection against the real existing 2D objects. Execution and measured coverage are **PENDING root validation**. The intended gate is at least 98% line and branch coverage per complete new product file; zero branch denominators are N/A.
+This section contains four product files including `AngleUtil.cs`. Its 20 test methods expand to 29 passing cases and exercise internal constructors and bridges through reflection against the real existing 2D objects. Coverage results apply to the retained coverage actor; they are not a coverage rerun on the later rebuilt actor.
 
-This section does not connect an input device, route manipulation events, schedule processor advancement, or establish a native gesture pipeline. Linux portable execution, if validated, would not establish Windows or native manipulation behavior. No full input integration or release acceptance is claimed.
+The three genuine PresentationCore oracle cases failed during `DirectWriteForwarder` initialization; they did not establish genuine Windows inertia behavior. No native attempts were made.
+
+This section does not connect an input device, route manipulation events, schedule processor advancement, or establish a native gesture pipeline. The passing Linux portable tests do not establish Windows or native manipulation behavior. No full input integration or release acceptance is claimed.
