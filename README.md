@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [CharacterMetrics guide](docs/character-metrics.md) covers invariant metric strings, atomic validation, mutable values and canonical equality/hash behavior. Its [dated validation record](docs/validation/character-metrics-2026-10-18/README.md) records passing net10.0 compilation, actual-product behavior, exact metadata, 140-check genuine-reference replay and whole two-file coverage. Device-font and formatter integration remain outside scope.
+
 The [text run typography guide](docs/text-run-typography-properties.md) covers the 43-getter abstract contract, protected cache invalidation and bounded internal feature representation. Its [scoped validation record](docs/validation/text-run-typography-properties-2026-10-18/README.md) records actual-product behavior, exact public metadata, 107-check genuine-reference consumer replay and whole new-file executable coverage. Font-feature production, shaping and formatter integration remain outside scope.
 
 The [NumberSubstitution guide](docs/number-substitution.md) covers mutable number-culture policy, attached dependency properties and two canonical WindowsBase browsability attributes. Its [scoped validation record](docs/validation/number-substitution-2026-10-18/README.md) records actual-product behavior, 128-check genuine-reference consumer replay, whole-file coverage and a six-package consumer graph across .NET 8–11. NumberSubstitution's strict raw metadata comparison remains **HOLD/FAIL** for nine existing foundation-owner differences. Facade-only consumers must explicitly add `RPF.PresentationCore` for PresentationCore APIs; rendering and formatter integration remain outside scope.
