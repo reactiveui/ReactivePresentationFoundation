@@ -83,6 +83,9 @@ public class Clock : DispatcherObject
     /// <summary>Tracks whether elapsed time is held.</summary>
     private bool _paused;
 
+    /// <summary>Tracks a resume request until the dispatcher timing tick publishes it.</summary>
+    private bool _resumePending;
+
     /// <summary>Tracks completion of the current run.</summary>
     private bool _completed;
 
@@ -331,6 +334,7 @@ public class Clock : DispatcherObject
         VerifyAccess();
         _running = true;
         _paused = false;
+        _resumePending = false;
         _completed = false;
         _position = 0;
         _pendingSeek = null;
@@ -344,6 +348,7 @@ public class Clock : DispatcherObject
         VerifyAccess();
         Advance();
         _paused = true;
+        _resumePending = false;
         Evaluate();
     }
 
@@ -383,13 +388,20 @@ public class Clock : DispatcherObject
         Evaluate();
     }
 
-    /// <summary>Resumes timing from a new monotonic anchor.</summary>
+    /// <summary>Queues resume from a new monotonic anchor for the next dispatcher timing tick.</summary>
     internal void Resume()
     {
         VerifyAccess();
-        _paused = false;
+        if (!_paused)
+        {
+            return;
+        }
+
+        _resumePending = true;
         _lastTimestamp = Dispatcher.TimeProvider.GetTimestamp();
-        Evaluate();
+        var begin = _timeline.BeginTime;
+        var local = Math.Clamp((_position - (begin?.Ticks ?? 0)) * _timeline.SpeedRatio, -double.MaxValue, double.MaxValue);
+        UpdateScheduling(local, begin.HasValue);
     }
 
     /// <summary>Validates and queues or publishes a root-time movement.</summary>
@@ -483,6 +495,7 @@ public class Clock : DispatcherObject
     {
         VerifyAccess();
         _running = false;
+        _resumePending = false;
         _pendingSeek = null;
         Evaluate();
     }
@@ -552,6 +565,12 @@ public class Clock : DispatcherObject
     private void Advance()
     {
         var now = Dispatcher.TimeProvider.GetTimestamp();
+        if (_resumePending)
+        {
+            _paused = false;
+            _resumePending = false;
+        }
+
         if (_pendingSeek.HasValue)
         {
             ApplyPendingSeek();
@@ -764,7 +783,7 @@ public class Clock : DispatcherObject
     /// <param name="hasBegin">Whether activation is enabled.</param>
     private void UpdateScheduling(double local, bool hasBegin)
     {
-        var needsTick = _pendingSeek.HasValue || (_running && !_paused && hasBegin && local < _activeTicks);
+        var needsTick = _pendingSeek.HasValue || (_running && (!_paused || _resumePending) && hasBegin && local < _activeTicks);
         var scheduler = AnimationScheduler.Get(Dispatcher);
         if (needsTick)
         {

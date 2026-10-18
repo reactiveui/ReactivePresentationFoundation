@@ -289,6 +289,71 @@ public sealed class LinearGradientRenderingTests
         await Assert.That(rendered.GetPixel(CenterX, CenterY).Alpha).IsEqualTo((byte)0);
     }
 
+    /// <summary>Checks one opacity clock invalidates and repaints ordinary and retained gradient owners alike.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task SharedGradientOpacityClockRepaintsControlAndRetainedVisual()
+    {
+        const double baseOpacity = 0.8;
+        const double destinationOpacity = 0.2;
+        const int durationSeconds = 4;
+        const int reverseQuarterSeekSeconds = 5;
+        const int repeatIterations = 2;
+        const byte animatedAlpha = 89;
+        const byte restoredAlpha = 204;
+        var brush = Horizontal(Colors.Red, Colors.Blue);
+        brush.Opacity = baseOpacity;
+        var border = new System.Windows.Controls.Border
+        {
+            Width = SurfaceWidth,
+            Height = SurfaceHeight,
+            Background = brush,
+        };
+        border.Measure(new(SurfaceWidth, SurfaceHeight));
+        border.Arrange(new(0, 0, SurfaceWidth, SurfaceHeight));
+        var visual = Rectangle(brush, new(0, 0, SurfaceWidth, SurfaceHeight));
+        var controlInvalidations = 0;
+        var retainedInvalidations = 0;
+        border.Invalidated += (_, _) => controlInvalidations++;
+        visual.Invalidated += (_, _) => retainedInvalidations++;
+
+        var animation = new System.Windows.Media.Animation.DoubleAnimation(baseOpacity, destinationOpacity, TimeSpan.FromSeconds(durationSeconds))
+            { AutoReverse = true, RepeatBehavior = new(repeatIterations) };
+        var clock = animation.CreateClock();
+        SKColor controlPixel;
+        SKColor retainedPixel;
+        try
+        {
+            clock.Controller!.Pause();
+            brush.ApplyAnimationClock(Brush.OpacityProperty, clock);
+            var controlBeforeSeek = controlInvalidations;
+            var retainedBeforeSeek = retainedInvalidations;
+            clock.Controller.SeekAlignedToLastTick(TimeSpan.FromSeconds(reverseQuarterSeekSeconds), System.Windows.Media.Animation.TimeSeekOrigin.BeginTime);
+            using var control = Render(border);
+            using var retained = Render(visual);
+            controlPixel = control.GetPixel(CenterX, CenterY);
+            retainedPixel = retained.GetPixel(CenterX, CenterY);
+
+            await Assert.That(controlInvalidations).IsGreaterThan(controlBeforeSeek);
+            await Assert.That(retainedInvalidations).IsGreaterThan(retainedBeforeSeek);
+            await Assert.That(controlPixel.Alpha).IsEqualTo(animatedAlpha);
+            await Assert.That(retainedPixel.Alpha).IsEqualTo(animatedAlpha);
+            await Assert.That(ChannelDistance(controlPixel, retainedPixel)).IsLessThanOrEqualTo(PixelTolerance);
+        }
+        finally
+        {
+            clock.Controller!.Remove();
+        }
+
+        using var restoredControl = Render(border);
+        using var restoredRetained = Render(visual);
+        await Assert.That(restoredControl.GetPixel(CenterX, CenterY).Alpha).IsEqualTo(restoredAlpha);
+        await Assert.That(restoredRetained.GetPixel(CenterX, CenterY).Alpha).IsEqualTo(restoredAlpha);
+        await Assert.That(brush.Opacity).IsEqualTo(baseOpacity);
+        await Assert.That(brush.HasAnimatedProperties).IsFalse();
+    }
+
     /// <summary>Creates a horizontal relative linear gradient.</summary>
     /// <param name="start">The start color.</param>
     /// <param name="end">The end color.</param>

@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace RetainedDrawingParitySample;
 
@@ -29,7 +30,7 @@ public partial class MainWindow : Window
             Environment.GetCommandLineArgs().Contains("--full", StringComparer.OrdinalIgnoreCase);
         if (fullRequested)
         {
-            RunFullScenario();
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, (Action)RunFullScenario);
             return;
         }
 
@@ -110,12 +111,13 @@ public partial class MainWindow : Window
         GradientCard.UseBoundaryStressGradient();
         var gradientBoundaryStress = GradientCard.VerifyBoundaryStressGradient();
         var gradientFrozenClone = GradientCard.VerifyCloneAndFreeze();
+        var gradientAnimationClock = GradientCard.UseAnimationClock() && GradientCard.VerifyAnimationClock();
         var gradientDynamicResource = GradientCard.UseDynamicResourceGradient() && GradientCard.VerifyDynamicResourceGradient();
         var passed = Array.TrueForAll(
         [
             baseline, livePaint, replaced, cleared, restored,
             gradientBaseline, gradientMutation, gradientRepeat, gradientAbsolute,
-            gradientScRgb, gradientReflect, gradientBoundaryStress, gradientFrozenClone, gradientDynamicResource,
+            gradientScRgb, gradientReflect, gradientBoundaryStress, gradientFrozenClone, gradientAnimationClock, gradientDynamicResource,
         ],
         static value => value);
         Status.Text = $"Full retained drawing and linear-gradient scenario: {(passed ? "PASS" : "FAIL")}";
@@ -134,6 +136,7 @@ public partial class MainWindow : Window
             string.Create(CultureInfo.InvariantCulture, $"gradient-reflect={gradientReflect}"),
             string.Create(CultureInfo.InvariantCulture, $"gradient-boundary-stress={gradientBoundaryStress}"),
             string.Create(CultureInfo.InvariantCulture, $"gradient-frozen-clone={gradientFrozenClone}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-animation-clock={gradientAnimationClock}"),
             string.Create(CultureInfo.InvariantCulture, $"gradient-dynamic-resource={gradientDynamicResource}"),
             GradientCard.Receipt);
     }

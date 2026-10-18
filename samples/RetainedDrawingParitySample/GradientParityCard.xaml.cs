@@ -81,6 +81,10 @@ public partial class GradientParityCard : UserControl
     /// <summary>Restores the baseline shared gradient graph.</summary>
     public void ResetGradient()
     {
+        StopAnimationClock();
+        _animationClockPassed = false;
+        _animationClockDetails = NotRun;
+        _dynamicResourcePassed = false;
         _brush = new()
         {
             StartPoint = new(0, 0),
@@ -162,6 +166,7 @@ public partial class GradientParityCard : UserControl
     /// <returns>Whether the complete WPF-compatible resource scenario passed.</returns>
     public bool UseDynamicResourceGradient()
     {
+        StopAnimationClock();
         Resources[DynamicAccentKey] = DynamicAccentInitial;
         var template = (LinearGradientBrush)Resources[DynamicBrushKey];
         _brush = template.Clone();
@@ -350,7 +355,8 @@ public partial class GradientParityCard : UserControl
             $"offsets={_brush.GradientStops[0].Offset:F2},{_brush.GradientStops[1].Offset:F2},{_brush.GradientStops[2].Offset:F2}; " +
             $"mapping={_brush.MappingMode}; " +
             $"spread={_brush.SpreadMethod}; interpolation={_brush.ColorInterpolationMode}; opacity={_brush.Opacity:F2}; " +
-            $"dynamic-resource={VerifyDynamicResourceGradient()}; accent={_brush.GradientStops[0].Color}; can-freeze={_brush.CanFreeze}");
+            $"dynamic-resource={VerifyDynamicResourceGradient()}; animation-clock={_animationClockPassed}; animation-details={_animationClockDetails}; " +
+            $"accent={_brush.GradientStops[0].Color}; can-freeze={_brush.CanFreeze}");
         GradientStatus.Text = $"{scenario}: {(passed ? "PASS" : "FAIL")} | {Receipt}";
     }
 }

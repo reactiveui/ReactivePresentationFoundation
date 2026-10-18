@@ -9,6 +9,15 @@
       <GradientStop Color="#FF8B5CF6" Offset="0.52" />
       <GradientStop Color="#FFF59E0B" Offset="1" />
     </LinearGradientBrush>
+    <DoubleAnimation x:Key="GradientOpacityAnimation"
+                     From="0.8" To="0.2" BeginTime="0:0:0" Duration="0:0:4"
+                     AutoReverse="True" RepeatBehavior="2x"
+                     FillBehavior="HoldEnd" SpeedRatio="1"
+                     IsAdditive="False" IsCumulative="False" />
+    <DoubleAnimation x:Key="GradientAdditiveAnimation"
+                     From="0.1" By="0" BeginTime="0:0:0" Duration="0:0:4"
+                     FillBehavior="HoldEnd" SpeedRatio="1"
+                     IsAdditive="True" IsCumulative="False" />
   </UserControl.Resources>
   <Border Padding="14" BorderBrush="#FF90A4BC" BorderThickness="1" Background="White">
     <Grid>
@@ -23,7 +32,7 @@
         <TextBlock FontSize="18" FontWeight="SemiBold" Text="LinearGradientBrush compatibility" />
         <TextBlock Margin="0,4,0,0"
                    TextWrapping="Wrap"
-                   Text="One mutable WPF brush graph paints an ordinary Border and a retained DrawingVisual. Stop edits, coordinate mapping, spread, opacity, DynamicResource inheritance, clone, and deep freeze remain live across both paths." />
+                   Text="One mutable WPF brush graph paints an ordinary Border and a retained DrawingVisual. Stop edits, mapping, spread, DynamicResource inheritance, controllable animation clocks, cloning, and deep freeze remain live across both paths." />
       </StackPanel>
 
       <Grid Grid.Row="1" Margin="0,10,0,0">
@@ -56,6 +65,9 @@
           <Button Margin="8,0,0,0" Padding="10,5" Click="OnBoundaryStress" Content="Boundary stress" />
           <Button Margin="8,0,0,0" Padding="10,5" Click="OnVerifyClone" Content="Clone + deep freeze" />
           <Button Margin="8,0,0,0" Padding="10,5" Click="OnDynamicResource" Content="Dynamic resource" />
+        </StackPanel>
+        <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+          <Button Padding="10,5" Click="OnAnimationClock" Content="Animation clocks" />
         </StackPanel>
       </StackPanel>
 

@@ -7,6 +7,12 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks library dictionary registration and custom control construction.</summary>
 public sealed class ResourceCompilerTests
 {
+    /// <summary>The shared page source name.</summary>
+    private const string ViewXaml = "View.xaml";
+
+    /// <summary>The shared generated page source name.</summary>
+    private const string GeneratedView = "Host.View.g.cs";
+
     /// <summary>Ensures color and linear-gradient resources retain nested DynamicResource expressions.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
@@ -16,7 +22,7 @@ public sealed class ResourceCompilerTests
         _ = Directory.CreateDirectory(directory);
         try
         {
-            await File.WriteAllTextAsync(Path.Combine(directory, "View.xaml"), """
+            await File.WriteAllTextAsync(Path.Combine(directory, ViewXaml), """
                 <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                              x:Class="Host.View">
@@ -32,11 +38,50 @@ public sealed class ResourceCompilerTests
                 """);
             var output = Path.Combine(directory, "obj");
             RPF.Xaml.Compiler.Compiler.Compile(directory, output, "Host");
-            var source = await File.ReadAllTextAsync(Path.Combine(output, "Host.View.g.cs"));
+            var source = await File.ReadAllTextAsync(Path.Combine(output, GeneratedView));
             await Assert.That(source).Contains("[\"DynamicAccentColor\"] = global::System.Windows.Media.Color.Parse(\"#FF0EA5E9\")");
             await Assert.That(source).Contains("new global::System.Windows.DynamicResourceExtension(\"DynamicAccentColor\").ProvideValue(null!)");
             await Assert.That(source).Contains("global::System.Windows.Media.GradientStop.ColorProperty");
             await Assert.That(source).Contains(".GradientStops.Add(");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Ensures DoubleAnimation resources retain deterministic WPF clock settings.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task DoubleAnimationResourcesCompileAdvancedTimingSettings()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, ViewXaml), """
+                <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             x:Class="Host.View">
+                  <UserControl.Resources>
+                    <DoubleAnimation x:Key="OpacityAnimation"
+                                     From="0.8" To="0.2" By="0" BeginTime="0:0:0" Duration="0:0:4"
+                                     AutoReverse="True" RepeatBehavior="2x"
+                                     FillBehavior="HoldEnd" SpeedRatio="1"
+                                     IsAdditive="False" IsCumulative="False" />
+                  </UserControl.Resources>
+                </UserControl>
+                """);
+            var output = Path.Combine(directory, "obj");
+            RPF.Xaml.Compiler.Compiler.Compile(directory, output, "Host");
+            var source = await File.ReadAllTextAsync(Path.Combine(output, GeneratedView));
+            await Assert.That(source).Contains("new global::System.Windows.Media.Animation.DoubleAnimation()");
+            await Assert.That(source).Contains(".By = 0d");
+            await Assert.That(source).Contains(".BeginTime = global::System.TimeSpan.FromTicks(0L)");
+            await Assert.That(source).Contains(".Duration = new global::System.Windows.Duration(global::System.TimeSpan.FromTicks(40000000L))");
+            await Assert.That(source).Contains(".RepeatBehavior = new global::System.Windows.Media.Animation.RepeatBehavior(2d)");
+            await Assert.That(source).Contains(".AutoReverse = true");
+            await Assert.That(source).Contains(".FillBehavior = global::System.Windows.Media.Animation.FillBehavior.HoldEnd");
         }
         finally
         {
@@ -134,7 +179,7 @@ public sealed class ResourceCompilerTests
         _ = Directory.CreateDirectory(directory);
         try
         {
-            await File.WriteAllTextAsync(Path.Combine(directory, "View.xaml"), """
+            await File.WriteAllTextAsync(Path.Combine(directory, ViewXaml), """
                 <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                              xmlns:library="clr-namespace:Widgets.Controls;assembly=Widgets" x:Class="Host.View">
@@ -151,7 +196,7 @@ public sealed class ResourceCompilerTests
                 """);
             var output = Path.Combine(directory, "obj");
             RPF.Xaml.Compiler.Compiler.Compile(directory, output, "Host");
-            var source = await File.ReadAllTextAsync(Path.Combine(output, "Host.View.g.cs"));
+            var source = await File.ReadAllTextAsync(Path.Combine(output, GeneratedView));
             await Assert.That(source).Contains("new global::Widgets.Controls.StatusCard()");
             await Assert.That(source).Contains("internal global::Widgets.Controls.StatusCard Card");
             await Assert.That(source).Contains("IsChecked = true");

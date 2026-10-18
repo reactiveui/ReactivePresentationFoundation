@@ -19,6 +19,9 @@ internal sealed class ResourceEmitter
     /// <summary>The shared opacity property name.</summary>
     private const string OpacityName = "Opacity";
 
+    /// <summary>The supported scalar animation resource name.</summary>
+    private const string DoubleAnimationName = "DoubleAnimation";
+
     /// <summary>The dictionary declaration name.</summary>
     private const string DictionaryElement = "ResourceDictionary";
 
@@ -139,6 +142,7 @@ internal sealed class ResourceEmitter
                 "Binding" => _emitter.EmitBindingResource(element, dictionary),
                 "SolidColorBrush" => EmitBrush(element),
                 "LinearGradientBrush" => EmitLinearGradientBrush(element, dictionary),
+                DoubleAnimationName => EmitDoubleAnimation(element),
                 ColorName => EmitColor(element),
                 "String" => EmitString(element),
                 _ => EmitObject(element),
@@ -204,7 +208,7 @@ internal sealed class ResourceEmitter
     /// <param name="name">The declaration name.</param>
     /// <returns>Whether the name has dedicated construction semantics.</returns>
     private static bool IsBuiltInResource(string name) =>
-        name is "String" or ColorName or "SolidColorBrush" or "LinearGradientBrush" or
+        name is "String" or ColorName or "SolidColorBrush" or "LinearGradientBrush" or DoubleAnimationName or
             "Style" or "ControlTemplate" or "DataTemplate" or DictionaryElement;
 
     /// <summary>Compiles a dictionary key.</summary>
@@ -533,6 +537,45 @@ internal sealed class ResourceEmitter
         return variable;
     }
 
+    /// <summary>Compiles a keyed DoubleAnimation with deterministic WPF timing literals.</summary>
+    /// <param name="element">The animation declaration.</param>
+    /// <returns>The constructed animation variable.</returns>
+    private string EmitDoubleAnimation(XElement element)
+    {
+        ValidateAttributes(
+            element,
+            ["From", "To", "By", "BeginTime", "Duration", "FillBehavior", "RepeatBehavior", "AutoReverse", "SpeedRatio", "IsAdditive", "IsCumulative"]);
+        if (element.HasElements)
+        {
+            throw _syntax.Error(element, "DoubleAnimation does not support property elements.");
+        }
+
+        var variable = _emitter.NextVariable();
+        Append($"var {variable} = new global::System.Windows.Media.Animation.DoubleAnimation();");
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            {
+                continue;
+            }
+
+            var value = attribute.Name.LocalName switch
+            {
+                "From" or "To" or "By" => FiniteDouble(attribute),
+                "BeginTime" => TimeSpanValue(attribute, allowNegative: true),
+                "Duration" => DurationValue(attribute),
+                "FillBehavior" => AnimationEnumValue(attribute, "FillBehavior", ["HoldEnd", "Stop"]),
+                "RepeatBehavior" => RepeatBehaviorValue(attribute),
+                "AutoReverse" or "IsAdditive" or "IsCumulative" => BooleanValue(attribute),
+                "SpeedRatio" => PositiveDouble(attribute),
+                _ => throw _syntax.Error(attribute, "Unsupported DoubleAnimation property."),
+            };
+            Append($"{variable}.{attribute.Name.LocalName} = {value};");
+        }
+
+        return variable;
+    }
+
     /// <summary>Compiles one gradient stop, including local static and DynamicResource expressions.</summary>
     /// <param name="element">The stop declaration.</param>
     /// <param name="brush">The receiving brush variable.</param>
@@ -636,6 +679,91 @@ internal sealed class ResourceEmitter
     private string EnumValue(XAttribute attribute, string type, string[] values) => values.Contains(attribute.Value, StringComparer.Ordinal)
         ? $"global::System.Windows.Media.{type}.{attribute.Value}"
         : throw _syntax.Error(attribute, $"Unsupported {type} value.");
+
+    /// <summary>Compiles a defined animation enumeration value.</summary>
+    /// <param name="attribute">The enum attribute.</param>
+    /// <param name="type">The animation enum type name.</param>
+    /// <param name="values">The accepted public names.</param>
+    /// <returns>The qualified enum expression.</returns>
+    private string AnimationEnumValue(XAttribute attribute, string type, string[] values) => values.Contains(attribute.Value, StringComparer.Ordinal)
+        ? $"global::System.Windows.Media.Animation.{type}.{attribute.Value}"
+        : throw _syntax.Error(attribute, $"Unsupported {type} value.");
+
+    /// <summary>Compiles a strict Boolean literal.</summary>
+    /// <param name="attribute">The Boolean attribute.</param>
+    /// <returns>The lower-case C# literal.</returns>
+    private string BooleanValue(XAttribute attribute)
+    {
+        if (!bool.TryParse(attribute.Value.Trim(), out var value))
+        {
+            throw _syntax.Error(attribute, "Expected True or False.");
+        }
+
+        return value ? "true" : "false";
+    }
+
+    /// <summary>Compiles an invariant nonnegative Duration literal.</summary>
+    /// <param name="attribute">The duration attribute.</param>
+    /// <returns>The Duration expression.</returns>
+    private string DurationValue(XAttribute attribute)
+    {
+        var text = attribute.Value.Trim();
+        return text is "Automatic" or "Forever"
+            ? $"global::System.Windows.Duration.{text}"
+            : $"new global::System.Windows.Duration({TimeSpanValue(attribute, allowNegative: false)})";
+    }
+
+    /// <summary>Compiles an invariant repeat count, duration, or Forever literal.</summary>
+    /// <param name="attribute">The repeat attribute.</param>
+    /// <returns>The RepeatBehavior expression.</returns>
+    private string RepeatBehaviorValue(XAttribute attribute)
+    {
+        var text = attribute.Value.Trim();
+        if (text == "Forever")
+        {
+            return "global::System.Windows.Media.Animation.RepeatBehavior.Forever";
+        }
+
+        if (text.EndsWith('x'))
+        {
+            var countText = text[..^1];
+            if (!double.TryParse(countText, NumberStyles.Float, CultureInfo.InvariantCulture, out var count) || !double.IsFinite(count) || count < 0)
+            {
+                throw _syntax.Error(attribute, "RepeatBehavior count must be a finite nonnegative number followed by 'x'.");
+            }
+
+            return $"new global::System.Windows.Media.Animation.RepeatBehavior({count.ToString("R", CultureInfo.InvariantCulture)}d)";
+        }
+
+        return $"new global::System.Windows.Media.Animation.RepeatBehavior({TimeSpanValue(attribute, allowNegative: false)})";
+    }
+
+    /// <summary>Compiles a positive finite scalar.</summary>
+    /// <param name="attribute">The scalar attribute.</param>
+    /// <returns>The invariant C# literal.</returns>
+    private string PositiveDouble(XAttribute attribute)
+    {
+        if (!double.TryParse(attribute.Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value) || value <= 0)
+        {
+            throw _syntax.Error(attribute, "Expected a positive finite number.");
+        }
+
+        return $"{value.ToString("R", CultureInfo.InvariantCulture)}d";
+    }
+
+    /// <summary>Compiles a TimeSpan as stable ticks.</summary>
+    /// <param name="attribute">The timespan attribute.</param>
+    /// <param name="allowNegative">Whether negative values are accepted.</param>
+    /// <returns>The invariant TimeSpan expression.</returns>
+    private string TimeSpanValue(XAttribute attribute, bool allowNegative)
+    {
+        if (!TimeSpan.TryParse(attribute.Value.Trim(), CultureInfo.InvariantCulture, out var value) || (!allowNegative && value < TimeSpan.Zero))
+        {
+            throw _syntax.Error(attribute, "Expected a valid nonnegative TimeSpan.");
+        }
+
+        return $"global::System.TimeSpan.FromTicks({value.Ticks.ToString(CultureInfo.InvariantCulture)}L)";
+    }
 
     /// <summary>Compiles a finite double literal.</summary>
     /// <param name="attribute">The source location.</param>
