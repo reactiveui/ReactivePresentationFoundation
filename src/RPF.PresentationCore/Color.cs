@@ -12,6 +12,7 @@ namespace System.Windows.Media;
 #nullable disable annotations
 
 /// <summary>A mutable color with synchronized sRGB bytes and linear scRGB channels.</summary>
+[System.ComponentModel.TypeConverter(typeof(ColorConverter))]
 [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public struct Color : IFormattable, IEquatable<Color>
 {
