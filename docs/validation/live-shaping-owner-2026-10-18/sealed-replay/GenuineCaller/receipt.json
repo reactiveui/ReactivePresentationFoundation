@@ -1,0 +1,20 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/recovery-v1882-harness/LiveShapingOwnerParityV1855/CallerHost/bin/Release/net10.0/linux-x64/CallerHost.dll",
+    "/tmp/recovery-v1881-actor",
+    "/tmp/recovery-v1882-harness/LiveShapingOwnerParityV1855/GenuineCaller/bin/Release/net10.0/linux-x64/LiveShapingReferenceCallerV1855.dll",
+    "-"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T01:40:06.0647694+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.2933294,
+  "TimeoutSeconds": 180,
+  "Stdout": "/tmp/markup-contracts-v1958-owner-sealed-replay/GenuineCaller/stdout.log",
+  "Stderr": "/tmp/markup-contracts-v1958-owner-sealed-replay/GenuineCaller/stderr.log",
+  "Error": null
+}

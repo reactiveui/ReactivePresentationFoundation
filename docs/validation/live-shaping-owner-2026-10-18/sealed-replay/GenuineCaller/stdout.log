@@ -1,0 +1,110 @@
+[
+  {
+    "id": "identity",
+    "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "noPrerequisites": true,
+    "sourceAssignable": true
+  },
+  {
+    "id": "capabilities",
+    "sorting": true,
+    "filtering": false,
+    "grouping": true
+  },
+  {
+    "id": "state",
+    "sorting": null,
+    "filtering": null,
+    "grouping": null
+  },
+  {
+    "id": "state",
+    "sorting": false,
+    "filtering": false,
+    "grouping": false
+  },
+  {
+    "id": "state",
+    "sorting": true,
+    "filtering": true,
+    "grouping": true
+  },
+  {
+    "id": "state",
+    "sorting": null,
+    "filtering": null,
+    "grouping": null
+  },
+  {
+    "id": "properties",
+    "index": 0,
+    "values": [
+      "Name",
+      null
+    ],
+    "stable": true
+  },
+  {
+    "id": "properties",
+    "index": 1,
+    "values": [
+      "Name",
+      null
+    ],
+    "stable": true
+  },
+  {
+    "id": "properties",
+    "index": 2,
+    "values": [
+      "Name",
+      null
+    ],
+    "stable": true
+  },
+  {
+    "id": "notifications",
+    "values": [
+      "Add",
+      "Add",
+      "Add",
+      "Replace",
+      "Move",
+      "Remove",
+      "Reset",
+      "Add",
+      "Add",
+      "Add",
+      "Replace",
+      "Move",
+      "Remove",
+      "Reset",
+      "Add",
+      "Add",
+      "Add",
+      "Replace",
+      "Move",
+      "Remove",
+      "Reset"
+    ]
+  },
+  {
+    "id": "public-and-independent",
+    "sorting": true,
+    "filtering": false,
+    "grouping": null,
+    "noEnumerable": true
+  },
+  {
+    "id": "null-collections",
+    "sorting": true,
+    "filtering": true,
+    "grouping": true
+  },
+  {
+    "id": "dispatch",
+    "GetCalls": 18,
+    "SetCalls": 12,
+    "capabilities": 3
+  }
+]
