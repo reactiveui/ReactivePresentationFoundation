@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [embedded object metrics guide](docs/text-embedded-object-metrics.md) covers the constructor, exact double-bit storage, reference identity and derivation of TextEmbeddedObjectMetrics. Its [scoped validation record](docs/validation/text-embedded-object-metrics-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, 38-check genuine-reference consumer replay and whole new-file coverage. Embedded-object production, glyph measurement, layout and native formatter integration remain outside scope.
+
 The [TextTabProperties guide](docs/text-tab-properties.md) covers the four-argument tab-stop data carrier and existing alignment enum. Its [scoped validation record](docs/validation/text-tab-properties-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, 40-check genuine-reference consumer replay and whole new-file coverage. Tab calculation, shaping and native formatter integration remain outside scope.
 
 The [paragraph width guide](docs/minmax-paragraph-width.md) covers default values, component equality and XOR hashing for MinMaxParagraphWidth. Its [scoped validation record](docs/validation/minmax-paragraph-width-2026-10-18/README.md) records actual-product tests, public metadata comparison, genuine-reference consumer replay and whole new-file coverage. Formatter integration and a public nondefault-value producer remain absent.
