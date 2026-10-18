@@ -1,0 +1,18 @@
+Source guidance: pinned .NET WPF source supplied for Desktop 10.0.13 work.
+Commit: 4726a1a94599e1c2aa090f5326e2ca930f016c7d
+Origin: https://codeload.github.com/dotnet/wpf/tar.gz/4726a1a94599e1c2aa090f5326e2ca930f016c7d
+Archive SHA256: 468c6d66698d00c1e7fbb42c777cfb3c2f6d9af59c4742a4c6fe6ea4d151ecac
+Persistent complete original archive: /workspace/scratch/genuine-source-recovery-v3035/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d.tar.gz
+
+Retained original files, copied without modification:
+04c1ce4a86abac8d4a8522fb36fca71e55bb112d26bf6d4d6f622d2c97a87415  XmlAttributeProperties.upstream.cs.txt
+  Original member: src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Markup/XmlAttributeProperties.cs
+f6277015a283775696b55f4c4b2648d62a7c3f5d5fcabff34d77ab4eef7145e0  XamlReaderConstants.upstream.cs.txt
+  Original member: src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Markup/XamlReaderConstants.cs
+ae48df11a335dc1a615f4f938b69cba73bcf4485c4f97af49b38efb0f216353b  LICENSE.TXT
+  Original member: LICENSE.TXT
+
+The retained original source is MIT licensed to the .NET Foundation. The adapted product file retains MIT attribution.
+The implementation uses only the non-PBTCOMPILER, non-Lookups public API branch. The definition namespace literal is from XamlReaderConstants.cs line 31.
+Internal parser-only lookup fields/method metadata are not required by the existing engine and are not added as stubs.
+This record establishes source provenance only. No Windows runtime execution, metadata extraction or behavioral measurements were performed by this agent.
