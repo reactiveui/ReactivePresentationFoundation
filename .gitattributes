@@ -209,3 +209,9 @@ validation/NavigationEventArgsParityV1480/Guidance/** -text -whitespace
 validation/NavigationFailedEventArgsParityV1481/Guidance/** -text -whitespace
 validation/DpiScaleParityV1482/Guidance/** -text -whitespace
 validation/DpiChangedEventArgsParityV1483/Guidance/** -text -whitespace
+
+# Preserve hash-pinned typography source and runtime-license bytes.
+validation/TextRunTypographyPropertiesParityV2497/evidence/TextRunTypographyProperties.cs -text -whitespace
+validation/TextRunTypographyPropertiesParityV2497/evidence/DWriteFontFeature.h -text -whitespace
+validation/TextRunTypographyPropertiesParityV2497/evidence/DWriteFontFeatureTag.h -text -whitespace
+validation/TextRunTypographyPropertiesParityV2497/evidence/DirectWriteForwarder.LICENSE -text -whitespace
