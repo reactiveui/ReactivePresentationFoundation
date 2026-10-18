@@ -15,20 +15,17 @@ internal sealed partial class BindingValueObserver
             return _nonvisualSource;
         }
 
-        var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
-        for (var current = _target.InheritanceContext; current is not null && visited.Add(current); current = current.InheritanceContext)
+        var current = FrameworkMentorResolver.Find(_target);
+        if (current is FrameworkElement element)
         {
-            if (current is FrameworkElement element)
-            {
-                SetNonvisualMentor(element);
-                return element.DataContext;
-            }
+            SetNonvisualMentor(element);
+            return element.DataContext;
+        }
 
-            if (current is FrameworkContentElement contentElement)
-            {
-                SetNonvisualMentor(contentElement);
-                return contentElement.DataContext;
-            }
+        if (current is FrameworkContentElement contentElement)
+        {
+            SetNonvisualMentor(contentElement);
+            return contentElement.DataContext;
         }
 
         SetNonvisualMentor(null);

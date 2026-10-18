@@ -7,6 +7,43 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks library dictionary registration and custom control construction.</summary>
 public sealed class ResourceCompilerTests
 {
+    /// <summary>Ensures color and linear-gradient resources retain nested DynamicResource expressions.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task GradientResourcesCompileNestedDynamicColorReferences()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, "View.xaml"), """
+                <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             x:Class="Host.View">
+                  <UserControl.Resources>
+                    <Color x:Key="DynamicAccentColor">#FF0EA5E9</Color>
+                    <LinearGradientBrush x:Key="DynamicGradientBrush" StartPoint="0,0" EndPoint="1,0">
+                      <GradientStop Color="{DynamicResource DynamicAccentColor}" Offset="0" />
+                      <GradientStop Color="#FF8B5CF6" Offset="0.52" />
+                      <GradientStop Color="#FFF59E0B" Offset="1" />
+                    </LinearGradientBrush>
+                  </UserControl.Resources>
+                </UserControl>
+                """);
+            var output = Path.Combine(directory, "obj");
+            RPF.Xaml.Compiler.Compiler.Compile(directory, output, "Host");
+            var source = await File.ReadAllTextAsync(Path.Combine(output, "Host.View.g.cs"));
+            await Assert.That(source).Contains("[\"DynamicAccentColor\"] = global::System.Windows.Media.Color.Parse(\"#FF0EA5E9\")");
+            await Assert.That(source).Contains("new global::System.Windows.DynamicResourceExtension(\"DynamicAccentColor\").ProvideValue(null!)");
+            await Assert.That(source).Contains("global::System.Windows.Media.GradientStop.ColorProperty");
+            await Assert.That(source).Contains(".GradientStops.Add(");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     /// <summary>Ensures brush opacity is retained and unsupported attributes have source diagnostics.</summary>
     /// <param name="resource">The resource declaration.</param>
     /// <param name="valid">Whether the declaration is supported.</param>

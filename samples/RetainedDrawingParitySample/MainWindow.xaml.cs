@@ -110,11 +110,12 @@ public partial class MainWindow : Window
         GradientCard.UseBoundaryStressGradient();
         var gradientBoundaryStress = GradientCard.VerifyBoundaryStressGradient();
         var gradientFrozenClone = GradientCard.VerifyCloneAndFreeze();
+        var gradientDynamicResource = GradientCard.UseDynamicResourceGradient() && GradientCard.VerifyDynamicResourceGradient();
         var passed = Array.TrueForAll(
         [
             baseline, livePaint, replaced, cleared, restored,
             gradientBaseline, gradientMutation, gradientRepeat, gradientAbsolute,
-            gradientScRgb, gradientReflect, gradientBoundaryStress, gradientFrozenClone,
+            gradientScRgb, gradientReflect, gradientBoundaryStress, gradientFrozenClone, gradientDynamicResource,
         ],
         static value => value);
         Status.Text = $"Full retained drawing and linear-gradient scenario: {(passed ? "PASS" : "FAIL")}";
@@ -133,6 +134,7 @@ public partial class MainWindow : Window
             string.Create(CultureInfo.InvariantCulture, $"gradient-reflect={gradientReflect}"),
             string.Create(CultureInfo.InvariantCulture, $"gradient-boundary-stress={gradientBoundaryStress}"),
             string.Create(CultureInfo.InvariantCulture, $"gradient-frozen-clone={gradientFrozenClone}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-dynamic-resource={gradientDynamicResource}"),
             GradientCard.Receipt);
     }
 

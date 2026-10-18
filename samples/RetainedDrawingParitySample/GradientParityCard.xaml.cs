@@ -23,6 +23,12 @@ public partial class GradientParityCard : UserControl
     /// <summary>The tolerance used for exact assigned scalar state.</summary>
     private const double ScalarTolerance = 0.0001;
 
+    /// <summary>The resource key consumed by the nested DynamicResource stop.</summary>
+    private const string DynamicAccentKey = "DynamicAccentColor";
+
+    /// <summary>The resource key for the expression-bearing brush template.</summary>
+    private const string DynamicBrushKey = "DynamicGradientBrush";
+
     /// <summary>The short repeated-axis endpoint.</summary>
     private static readonly Point SpreadEndPoint = new(0.34, 0.72);
 
@@ -47,8 +53,20 @@ public partial class GradientParityCard : UserControl
     /// <summary>The live-mutated middle color.</summary>
     private static readonly Color MutatedMiddle = Color.FromRgb(0xEC, 0x48, 0x99);
 
+    /// <summary>The initial nested DynamicResource color.</summary>
+    private static readonly Color DynamicAccentInitial = Color.FromRgb(0x0E, 0xA5, 0xE9);
+
+    /// <summary>The live replacement nested DynamicResource color.</summary>
+    private static readonly Color DynamicAccentUpdated = Color.FromRgb(0x22, 0xC5, 0x5E);
+
+    /// <summary>The independent clone-owner DynamicResource color.</summary>
+    private static readonly Color DynamicCloneAccent = Color.FromRgb(0xF9, 0x73, 0x16);
+
     /// <summary>The shared brush graph.</summary>
     private LinearGradientBrush _brush = null!;
+
+    /// <summary>Remembers the complete DynamicResource clone and replacement proof.</summary>
+    private bool _dynamicResourcePassed;
 
     /// <summary>Initializes a new instance of the <see cref="GradientParityCard"/> class.</summary>
     public GradientParityCard()
@@ -140,6 +158,39 @@ public partial class GradientParityCard : UserControl
         Report("Out-of-range clipping and duplicate-end transition", VerifyBoundaryStressGradient());
     }
 
+    /// <summary>Exercises nested DynamicResource inheritance, replacement, clone, snapshot, and freeze behavior.</summary>
+    /// <returns>Whether the complete WPF-compatible resource scenario passed.</returns>
+    public bool UseDynamicResourceGradient()
+    {
+        Resources[DynamicAccentKey] = DynamicAccentInitial;
+        var template = (LinearGradientBrush)Resources[DynamicBrushKey];
+        _brush = template.Clone();
+        ControlSwatch.Background = _brush;
+        RetainedSwatch.SetBrush(_brush);
+
+        var initialResolved = _brush.GradientStops[0].Color == DynamicAccentInitial;
+        var expressionClone = _brush.Clone();
+        var currentClone = _brush.CloneCurrentValue();
+        var cloneDetached = expressionClone.GradientStops[0].Color == Colors.Transparent && !expressionClone.CanFreeze;
+        var currentSnapshot = currentClone.GradientStops[0].Color == DynamicAccentInitial && currentClone.CanFreeze;
+        currentClone.Freeze();
+        currentSnapshot &= currentClone.IsFrozen && currentClone.GradientStops[0].IsFrozen;
+
+        var cloneOwner = new Border();
+        cloneOwner.Resources[DynamicAccentKey] = DynamicCloneAccent;
+        cloneOwner.Background = expressionClone;
+        var cloneResolved = expressionClone.GradientStops[0].Color == DynamicCloneAccent;
+
+        Resources[DynamicAccentKey] = DynamicAccentUpdated;
+        var replacementResolved = _brush.GradientStops[0].Color == DynamicAccentUpdated;
+        var cloneIndependent = expressionClone.GradientStops[0].Color == DynamicCloneAccent;
+        _dynamicResourcePassed = initialResolved && cloneDetached && currentSnapshot && cloneResolved &&
+            replacementResolved && cloneIndependent && !_brush.CanFreeze;
+        Report("Nested DynamicResource inheritance and expression cloning", _dynamicResourcePassed);
+        GC.KeepAlive(cloneOwner);
+        return _dynamicResourcePassed;
+    }
+
     /// <summary>Creates, mutates, and deeply freezes an independent graph copy.</summary>
     /// <returns>Whether clone and freeze semantics are intact.</returns>
     public bool VerifyCloneAndFreeze()
@@ -202,6 +253,14 @@ public partial class GradientParityCard : UserControl
     public bool VerifyBoundaryStressGradient() => VerifySharedIdentity() &&
         VerifyBoundaryBrushState() &&
         VerifyBoundaryStops();
+
+    /// <summary>Verifies the final live DynamicResource state shared by both paint paths.</summary>
+    /// <returns>Whether the nested resource scenario remains intact.</returns>
+    public bool VerifyDynamicResourceGradient() => _dynamicResourcePassed &&
+        VerifySharedIdentity() &&
+        _brush.GradientStops.Count == 3 &&
+        _brush.GradientStops[0].Color == DynamicAccentUpdated &&
+        !_brush.CanFreeze;
 
     /// <summary>Compares finite scalar values using the sample's deterministic tolerance.</summary>
     /// <param name="left">The first value.</param>
@@ -269,6 +328,11 @@ public partial class GradientParityCard : UserControl
     /// <param name="e">The routed event.</param>
     private void OnVerifyClone(object sender, RoutedEventArgs e) => _ = VerifyCloneAndFreeze();
 
+    /// <summary>Runs nested DynamicResource compatibility checks from the interactive button.</summary>
+    /// <param name="sender">The invoking button.</param>
+    /// <param name="e">The routed event.</param>
+    private void OnDynamicResource(object sender, RoutedEventArgs e) => _ = UseDynamicResourceGradient();
+
     /// <summary>Verifies ordinary and retained owners share the exact brush identity.</summary>
     /// <returns>Whether the owner graph remains shared.</returns>
     private bool VerifySharedIdentity() =>
@@ -285,7 +349,8 @@ public partial class GradientParityCard : UserControl
             $"shared={VerifySharedIdentity()}; stops={_brush.GradientStops.Count}; " +
             $"offsets={_brush.GradientStops[0].Offset:F2},{_brush.GradientStops[1].Offset:F2},{_brush.GradientStops[2].Offset:F2}; " +
             $"mapping={_brush.MappingMode}; " +
-            $"spread={_brush.SpreadMethod}; interpolation={_brush.ColorInterpolationMode}; opacity={_brush.Opacity:F2}");
+            $"spread={_brush.SpreadMethod}; interpolation={_brush.ColorInterpolationMode}; opacity={_brush.Opacity:F2}; " +
+            $"dynamic-resource={VerifyDynamicResourceGradient()}; accent={_brush.GradientStops[0].Color}; can-freeze={_brush.CanFreeze}");
         GradientStatus.Text = $"{scenario}: {(passed ? "PASS" : "FAIL")} | {Receipt}";
     }
 }

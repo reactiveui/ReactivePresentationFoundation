@@ -608,6 +608,11 @@ public partial class DependencyObject : DispatcherObject
             return frozen.TryGetValue(dp, out var captured) ? captured : GetFrozenDefault(dp);
         }
 
+        if (this is not Freezable { IsGraphOperationActive: true })
+        {
+            ReadLocalExpression(dp)?.RefreshValueBeforeRead();
+        }
+
         if (HasStoredValue(dp))
         {
             return _properties!.GetValue(dp.Storage);

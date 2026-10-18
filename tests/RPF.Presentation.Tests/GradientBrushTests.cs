@@ -38,6 +38,9 @@ public sealed class GradientBrushTests
     /// <summary>An undefined enum backing value.</summary>
     private const int UndefinedEnumValue = 99;
 
+    /// <summary>A private identity used for nested DynamicResource checks.</summary>
+    private static readonly object DynamicAccentKey = new();
+
     /// <summary>The explicit constructor start point.</summary>
     private static readonly Point ExplicitStart = new(0.2, 0.3);
 
@@ -171,6 +174,115 @@ public sealed class GradientBrushTests
         await Assert.That(currentFrozen.IsFrozen).IsTrue();
     }
 
+    /// <summary>Checks a stop resolves DynamicResource through its brush owner and tracks owner changes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicResourceStopsFollowBrushOwnerScopesAndReparenting()
+    {
+        var stop = CreateDynamicResourceStop();
+        var brush = new LinearGradientBrush(new GradientStopCollection([stop]), new(0, 0), new(1, 0));
+        var first = new Border();
+        first.Resources[DynamicAccentKey] = Colors.Red;
+        first.Background = brush;
+
+        var firstValue = stop.Color;
+        first.Resources[DynamicAccentKey] = Colors.LimeGreen;
+        var firstReplacement = stop.Color;
+        first.Background = null;
+        var detached = stop.Color;
+        first.Resources[DynamicAccentKey] = Colors.Yellow;
+        var detachedAfterMutation = stop.Color;
+
+        var second = new Border();
+        second.Resources[DynamicAccentKey] = Colors.Blue;
+        second.Background = brush;
+        var secondValue = stop.Color;
+        second.Resources[DynamicAccentKey] = Colors.Orange;
+        var secondReplacement = stop.Color;
+
+        await Assert.That(firstValue).IsEqualTo(Colors.Red);
+        await Assert.That(firstReplacement).IsEqualTo(Colors.LimeGreen);
+        await Assert.That(detached).IsEqualTo(Colors.Transparent);
+        await Assert.That(detachedAfterMutation).IsEqualTo(Colors.Transparent);
+        await Assert.That(secondValue).IsEqualTo(Colors.Blue);
+        await Assert.That(secondReplacement).IsEqualTo(Colors.Orange);
+    }
+
+    /// <summary>Checks DynamicResource expressions follow WPF clone, current-value, and freeze semantics.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicResourceStopsCloneAndFreezeAccordingToWpf()
+    {
+        var sourceStop = CreateDynamicResourceStop();
+        var source = new LinearGradientBrush(new GradientStopCollection([sourceStop]), new(0, 0), new(1, 0));
+        var sourceOwner = new Border();
+        sourceOwner.Resources[DynamicAccentKey] = Colors.Blue;
+        sourceOwner.Background = source;
+        _ = sourceStop.Color;
+
+        var clone = source.Clone();
+        var currentClone = source.CloneCurrentValue();
+        var currentFrozen = (LinearGradientBrush)source.GetCurrentValueAsFrozen();
+        var cloneStop = clone.GradientStops[0];
+        var currentCloneStop = currentClone.GradientStops[0];
+        var currentFrozenStop = currentFrozen.GradientStops[0];
+
+        var cloneDetached = cloneStop.Color;
+        var currentSnapshot = currentCloneStop.Color;
+        var cloneOwner = new Border();
+        cloneOwner.Resources[DynamicAccentKey] = Colors.Purple;
+        cloneOwner.Background = clone;
+        var cloneAttached = cloneStop.Color;
+        cloneOwner.Resources[DynamicAccentKey] = Colors.DeepSkyBlue;
+        var cloneReplacement = cloneStop.Color;
+
+        sourceOwner.Resources[DynamicAccentKey] = Colors.Orange;
+        var sourceReplacement = sourceStop.Color;
+
+        await Assert.That(cloneDetached).IsEqualTo(Colors.Transparent);
+        await Assert.That(currentSnapshot).IsEqualTo(Colors.Blue);
+        await Assert.That(cloneAttached).IsEqualTo(Colors.Purple);
+        await Assert.That(cloneReplacement).IsEqualTo(Colors.DeepSkyBlue);
+        await Assert.That(sourceReplacement).IsEqualTo(Colors.Orange);
+        await Assert.That(currentCloneStop.Color).IsEqualTo(Colors.Blue);
+        await Assert.That(currentFrozenStop.Color).IsEqualTo(Colors.Blue);
+        await Assert.That(source.CanFreeze).IsFalse();
+        await Assert.That(clone.CanFreeze).IsFalse();
+        await Assert.That(() => source.Freeze()).Throws<InvalidOperationException>();
+        await Assert.That(() => source.GetAsFrozen()).Throws<InvalidOperationException>();
+        await Assert.That(currentClone.CanFreeze).IsTrue();
+        await Assert.That(currentFrozen.IsFrozen).IsTrue();
+        currentClone.Freeze();
+        await Assert.That(currentClone.IsFrozen).IsTrue();
+    }
+
+    /// <summary>Checks volatile nested resources reevaluate on reads without mutating freeze feasibility checks.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task VolatileDynamicResourceStopReevaluatesOutsideFreezeSnapshots()
+    {
+        var dictionary = new VolatileResourceDictionary
+        {
+            [DynamicAccentKey] = Colors.Black,
+            Replacement = Colors.Red,
+        };
+        var stop = CreateDynamicResourceStop();
+        var brush = new LinearGradientBrush(new GradientStopCollection([stop]), new(0, 0), new(1, 0));
+        var owner = new Border { Background = brush };
+        owner.Resources.MergedDictionaries.Add(dictionary);
+
+        var first = stop.Color;
+        dictionary.Replacement = Colors.Blue;
+        var second = stop.Color;
+        var callsBeforeFreezeCheck = dictionary.Calls;
+        var canFreeze = brush.CanFreeze;
+
+        await Assert.That(first).IsEqualTo(Colors.Red);
+        await Assert.That(second).IsEqualTo(Colors.Blue);
+        await Assert.That(dictionary.Calls).IsEqualTo(callsBeforeFreezeCheck);
+        await Assert.That(canFreeze).IsFalse();
+    }
+
     /// <summary>Checks graph freezing reaches the collection and every nested stop.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
@@ -300,6 +412,33 @@ public sealed class GradientBrushTests
         await Assert.That(frozen[0].IsFrozen).IsTrue();
         await Assert.That(currentFrozen.IsFrozen).IsTrue();
         await Assert.That(currentFrozen[0].IsFrozen).IsTrue();
+    }
+
+    /// <summary>Creates a stop whose color is supplied by an unattached DynamicResource expression.</summary>
+    /// <returns>The expression-bearing stop.</returns>
+    private static GradientStop CreateDynamicResourceStop()
+    {
+        var stop = new GradientStop(Colors.Black, 0);
+        stop.SetValue(GradientStop.ColorProperty, new DynamicResourceExtension(DynamicAccentKey).ProvideValue(null!));
+        return stop;
+    }
+
+    /// <summary>Returns a new color for every request and forbids consumer caching.</summary>
+    private sealed class VolatileResourceDictionary : ResourceDictionary
+    {
+        /// <summary>Gets or sets the value returned by the resource hook.</summary>
+        internal object Replacement { get; set; } = Colors.Transparent;
+
+        /// <summary>Gets the number of materialized requests.</summary>
+        internal int Calls { get; private set; }
+
+        /// <inheritdoc/>
+        protected override void OnGettingValue(object key, ref object value, out bool canCache)
+        {
+            Calls++;
+            value = Replacement;
+            canCache = false;
+        }
     }
 
     /// <summary>Supplies a live explicit source for Freezable binding-copy checks.</summary>

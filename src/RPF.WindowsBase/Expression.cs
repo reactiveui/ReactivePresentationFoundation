@@ -74,6 +74,10 @@ public class Expression
     /// <summary>Releases expression-owned resources after its detached lifetime has been claimed.</summary>
     internal virtual void ReleaseOwnedResources() { }
 
+    /// <summary>Refreshes a volatile expression immediately before its effective value is read.</summary>
+    /// <remarks>The default expression has no read-time work.</remarks>
+    internal virtual void RefreshValueBeforeRead() { }
+
     /// <summary>Creates an independently owned expression for a cloned Freezable property.</summary>
     /// <param name="target">The clone receiving the expression.</param>
     /// <param name="property">The cloned property identity.</param>

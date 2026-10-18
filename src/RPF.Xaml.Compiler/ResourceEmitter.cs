@@ -13,11 +13,20 @@ internal sealed class ResourceEmitter
     /// <summary>The setter value attribute.</summary>
     private const string ValueAttribute = "Value";
 
+    /// <summary>The shared color element and property name.</summary>
+    private const string ColorName = "Color";
+
+    /// <summary>The shared opacity property name.</summary>
+    private const string OpacityName = "Opacity";
+
     /// <summary>The dictionary declaration name.</summary>
     private const string DictionaryElement = "ResourceDictionary";
 
     /// <summary>The static resource extension prefix.</summary>
     private const string StaticPrefix = "{StaticResource ";
+
+    /// <summary>The dynamic resource extension prefix.</summary>
+    private const string DynamicPrefix = "{DynamicResource ";
 
     /// <summary>The browser navigation source property name.</summary>
     private const string SourcePropertyName = "Source";
@@ -129,6 +138,8 @@ internal sealed class ResourceEmitter
                 "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),
                 "Binding" => _emitter.EmitBindingResource(element, dictionary),
                 "SolidColorBrush" => EmitBrush(element),
+                "LinearGradientBrush" => EmitLinearGradientBrush(element, dictionary),
+                ColorName => EmitColor(element),
                 "String" => EmitString(element),
                 _ => EmitObject(element),
             };
@@ -192,7 +203,9 @@ internal sealed class ResourceEmitter
     /// <summary>Checks resource names whose construction has built-in semantics.</summary>
     /// <param name="name">The declaration name.</param>
     /// <returns>Whether the name has dedicated construction semantics.</returns>
-    private static bool IsBuiltInResource(string name) => name is "String" or "SolidColorBrush" or "Style" or "ControlTemplate" or "DataTemplate" or DictionaryElement;
+    private static bool IsBuiltInResource(string name) =>
+        name is "String" or ColorName or "SolidColorBrush" or "LinearGradientBrush" or
+            "Style" or "ControlTemplate" or "DataTemplate" or DictionaryElement;
 
     /// <summary>Compiles a dictionary key.</summary>
     /// <param name="element">The element input.</param>
@@ -449,14 +462,198 @@ internal sealed class ResourceEmitter
     /// <returns>The constructed brush expression.</returns>
     private string EmitBrush(XElement element)
     {
-        ValidateAttributes(element, ["Color", "Opacity"]);
+        ValidateAttributes(element, [ColorName, OpacityName]);
         if (element.HasElements)
         {
             throw _syntax.Error(element, "SolidColorBrush does not support property elements.");
         }
 
-        var expression = $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(Required(element, "Color"))}))";
-        return element.Attribute("Opacity") is { } opacity ? expression + $" {{ Opacity = {_values.Parse(opacity)} }}" : expression;
+        var expression = $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(Required(element, ColorName))}))";
+        return element.Attribute(OpacityName) is { } opacity ? expression + $" {{ Opacity = {_values.Parse(opacity)} }}" : expression;
+    }
+
+    /// <summary>Compiles a keyed Color value without changing it into a brush.</summary>
+    /// <param name="element">The color declaration.</param>
+    /// <returns>The parsed color expression.</returns>
+    private string EmitColor(XElement element)
+    {
+        ValidateAttributes(element, []);
+        if (element.HasElements)
+        {
+            throw _syntax.Error(element, "Color resources cannot contain elements.");
+        }
+
+        return $"global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(element.Value.Trim())})";
+    }
+
+    /// <summary>Compiles a linear-gradient resource and its expression-bearing stop graph.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <param name="dictionary">The live resource lookup expression.</param>
+    /// <returns>The constructed brush variable.</returns>
+    private string EmitLinearGradientBrush(XElement element, string dictionary)
+    {
+        ValidateAttributes(element, ["StartPoint", "EndPoint", "MappingMode", "SpreadMethod", "ColorInterpolationMode", OpacityName]);
+        var variable = _emitter.NextVariable();
+        Append($"var {variable} = new global::System.Windows.Media.LinearGradientBrush();");
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            {
+                continue;
+            }
+
+            var value = attribute.Name.LocalName switch
+            {
+                "StartPoint" or "EndPoint" => Point(attribute),
+                "MappingMode" => EnumValue(attribute, "BrushMappingMode", ["RelativeToBoundingBox", "Absolute"]),
+                "SpreadMethod" => EnumValue(attribute, "GradientSpreadMethod", ["Pad", "Reflect", "Repeat"]),
+                "ColorInterpolationMode" => EnumValue(attribute, "ColorInterpolationMode", ["SRgbLinearInterpolation", "ScRgbLinearInterpolation"]),
+                OpacityName => _values.Parse(attribute),
+                _ => throw _syntax.Error(attribute, "Unsupported linear-gradient property."),
+            };
+            Append($"{variable}.{attribute.Name.LocalName} = {value};");
+        }
+
+        foreach (var child in element.Elements())
+        {
+            if (child.Name.LocalName == "LinearGradientBrush.GradientStops")
+            {
+                ValidateAttributes(child, []);
+                foreach (var stop in child.Elements())
+                {
+                    EmitGradientStop(stop, variable, dictionary);
+                }
+
+                continue;
+            }
+
+            EmitGradientStop(child, variable, dictionary);
+        }
+
+        return variable;
+    }
+
+    /// <summary>Compiles one gradient stop, including local static and DynamicResource expressions.</summary>
+    /// <param name="element">The stop declaration.</param>
+    /// <param name="brush">The receiving brush variable.</param>
+    /// <param name="dictionary">The captured resource lookup expression.</param>
+    private void EmitGradientStop(XElement element, string brush, string dictionary)
+    {
+        if (element.Name.LocalName != "GradientStop")
+        {
+            throw _syntax.Error(element, "LinearGradientBrush requires GradientStop elements.");
+        }
+
+        ValidateAttributes(element, [ColorName, "Offset"]);
+        if (element.HasElements)
+        {
+            throw _syntax.Error(element, "GradientStop does not support property elements.");
+        }
+
+        var variable = _emitter.NextVariable();
+        Append($"var {variable} = new global::System.Windows.Media.GradientStop();");
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration || attribute.Name.Namespace == XamlSyntax.Language)
+            {
+                continue;
+            }
+
+            EmitGradientStopValue(attribute, variable, dictionary);
+        }
+
+        Append($"{brush}.GradientStops.Add({variable});");
+    }
+
+    /// <summary>Compiles one literal or resource-backed stop property.</summary>
+    /// <param name="attribute">The source property.</param>
+    /// <param name="variable">The stop variable.</param>
+    /// <param name="dictionary">The captured resource lookup expression.</param>
+    private void EmitGradientStopValue(XAttribute attribute, string variable, string dictionary)
+    {
+        var property = attribute.Name.LocalName;
+        var propertyIdentity = $"global::System.Windows.Media.GradientStop.{property}Property";
+        if (attribute.Value.StartsWith(DynamicPrefix, StringComparison.Ordinal))
+        {
+            var key = MarkupKey(attribute, DynamicPrefix);
+            Append($"{variable}.SetValue({propertyIdentity}, new global::System.Windows.DynamicResourceExtension({XamlSyntax.Quote(key)}).ProvideValue(null!));");
+            return;
+        }
+
+        string value;
+        if (attribute.Value.StartsWith(StaticPrefix, StringComparison.Ordinal))
+        {
+            var key = MarkupKey(attribute, StaticPrefix);
+            var type = property == ColorName ? "global::System.Windows.Media.Color" : "double";
+            value = $"({type}){dictionary}[{XamlSyntax.Quote(key)}]";
+        }
+        else
+        {
+            value = property == ColorName
+                ? $"global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)})"
+                : FiniteDouble(attribute);
+        }
+
+        Append($"{variable}.{property} = {value};");
+    }
+
+    /// <summary>Parses a string-key resource markup extension.</summary>
+    /// <param name="attribute">The markup-bearing attribute.</param>
+    /// <param name="prefix">The expected extension prefix.</param>
+    /// <returns>The resource key.</returns>
+    private string MarkupKey(XAttribute attribute, string prefix)
+    {
+        if (!attribute.Value.EndsWith('}'))
+        {
+            throw _syntax.Error(attribute, "Resource markup requires a closing brace.");
+        }
+
+        var key = attribute.Value[prefix.Length..^1].Trim();
+        return key.Length != 0 && !key.StartsWith('{')
+            ? key
+            : throw _syntax.Error(attribute, "GradientStop resource markup requires a string key.");
+    }
+
+    /// <summary>Compiles a finite two-component Point literal.</summary>
+    /// <param name="attribute">The point attribute.</param>
+    /// <returns>The Point construction expression.</returns>
+    private string Point(XAttribute attribute)
+    {
+        var parts = attribute.Value.Split(',');
+        if (parts.Length != 2)
+        {
+            throw _syntax.Error(attribute, "Expected two finite point components.");
+        }
+
+        return $"new global::System.Windows.Point({FiniteDouble(attribute, parts[0])}, {FiniteDouble(attribute, parts[1])})";
+    }
+
+    /// <summary>Compiles a defined media enumeration value.</summary>
+    /// <param name="attribute">The enum attribute.</param>
+    /// <param name="type">The media enum type name.</param>
+    /// <param name="values">The accepted public names.</param>
+    /// <returns>The qualified enum expression.</returns>
+    private string EnumValue(XAttribute attribute, string type, string[] values) => values.Contains(attribute.Value, StringComparer.Ordinal)
+        ? $"global::System.Windows.Media.{type}.{attribute.Value}"
+        : throw _syntax.Error(attribute, $"Unsupported {type} value.");
+
+    /// <summary>Compiles a finite double literal.</summary>
+    /// <param name="attribute">The source location.</param>
+    /// <returns>The invariant double expression.</returns>
+    private string FiniteDouble(XAttribute attribute) => FiniteDouble(attribute, attribute.Value);
+
+    /// <summary>Compiles a finite double component.</summary>
+    /// <param name="attribute">The source location.</param>
+    /// <param name="text">The numeric text.</param>
+    /// <returns>The invariant double expression.</returns>
+    private string FiniteDouble(XAttribute attribute, string text)
+    {
+        if (!double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !double.IsFinite(value))
+        {
+            throw _syntax.Error(attribute, "Expected a finite number.");
+        }
+
+        return $"{value.ToString("R", CultureInfo.InvariantCulture)}d";
     }
 
     /// <summary>Compiles a language namespace string resource.</summary>

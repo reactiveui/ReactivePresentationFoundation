@@ -72,6 +72,9 @@ public abstract partial class Freezable : DependencyObject
     /// <summary>Gets whether the object's immutable snapshot have been published.</summary>
     public bool IsFrozen => Volatile.Read(ref _publication)?.Completed == true;
 
+    /// <summary>Gets whether a freeze graph snapshot currently reserves this mutable object.</summary>
+    internal bool IsGraphOperationActive => _operationDepth != 0;
+
     /// <summary>Gets the unique live inheritance-context owner, or null for ambiguous ownership.</summary>
     internal override DependencyObject? InheritanceContext => GetInheritanceContext();
 

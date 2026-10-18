@@ -23,6 +23,9 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <summary>The weak, key-filtered invalidation callback.</summary>
     private EventHandler? _resourceInvalidating;
 
+    /// <summary>The inheritance-context notification owned by a nonframework target.</summary>
+    private EventHandler? _inheritanceContextChanged;
+
     /// <summary>The immutable scope snapshot from the last resolution attempt.</summary>
     private volatile ResourceDictionary[] _scopes = [];
 
@@ -126,6 +129,10 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
             };
             _resourceChanged = handler;
             ResourceDictionary.Changed += handler;
+
+            EventHandler contextChanged = (_, _) => RefreshForInheritanceContext(weak);
+            _inheritanceContextChanged = contextChanged;
+            ExpressionTarget.InheritanceContextChanged += contextChanged;
         }
 
         _ = RefreshResource();
@@ -181,6 +188,40 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
         _resourceChanged = null;
         ResourceDictionary.Invalidating -= _resourceInvalidating;
         _resourceInvalidating = null;
+        ExpressionTarget.InheritanceContextChanged -= _inheritanceContextChanged;
+        _inheritanceContextChanged = null;
+    }
+
+    /// <inheritdoc/>
+    internal override void RefreshValueBeforeRead()
+    {
+        if (ExpressionTarget is FrameworkElement or FrameworkContentElement || IsRefreshingResource)
+        {
+            return;
+        }
+
+        _ = RefreshResource();
+    }
+
+    /// <inheritdoc/>
+    internal override Expression CopyForFreezable(DependencyObject target, DependencyProperty property)
+    {
+        var copy = new ResourceReferenceExpression(resourceKey);
+        _ = copy.TryAttachTarget(target, property);
+        return copy;
+    }
+
+    /// <summary>Refreshes one live target without letting its process-wide weak subscriptions capture it.</summary>
+    /// <param name="weak">The resource expression's weak identity.</param>
+    private static void RefreshForInheritanceContext(WeakReference<ResourceReferenceExpression> weak)
+    {
+        if (!weak.TryGetTarget(out var expression) || !expression.ExpressionTarget.CheckAccess())
+        {
+            return;
+        }
+
+        expression._resourceInvalid = true;
+        _ = expression.RefreshResource();
     }
 
     /// <summary>Captures element and application scopes without invoking resource value hooks.</summary>
@@ -188,7 +229,7 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     private ResourceDictionary[] CaptureScopes()
     {
         List<ResourceDictionary> scopes = [];
-        for (DependencyObject? ancestor = ExpressionTarget is FrameworkElement or FrameworkContentElement ? ExpressionTarget : null;
+        for (DependencyObject? ancestor = FrameworkMentorResolver.Find(ExpressionTarget);
              ancestor is not null;
              ancestor = FrameworkElement.GetResourceParent(ancestor))
         {
@@ -216,12 +257,13 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <returns>The resource value or null.</returns>
     private object? FindResourceValue(out bool canCache, out bool found)
     {
-        if (ExpressionTarget is FrameworkElement element)
+        var mentor = FrameworkMentorResolver.Find(ExpressionTarget);
+        if (mentor is FrameworkElement element)
         {
             return element.TryFindResource(resourceKey, out canCache, out found);
         }
 
-        if (ExpressionTarget is FrameworkContentElement content)
+        if (mentor is FrameworkContentElement content)
         {
             return FrameworkElement.TryFindResource(content, resourceKey, out canCache, out found);
         }
