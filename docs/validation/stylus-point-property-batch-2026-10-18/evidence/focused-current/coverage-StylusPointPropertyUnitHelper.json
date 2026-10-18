@@ -1,0 +1,32 @@
+{
+  "reportPath": "/workspace/scratch/stylus-focused-current-v3760/coverage.cobertura.xml",
+  "reportSha256": "C32B9A9E6C6B1432F7AB79AAC20A70BB2019C6AD95BD134F33966061E73E9915",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 1,
+    "total": 1,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/StylusPointPropertyUnitHelper.cs",
+      "sourceSha256": "FE178749E344FE88B1DCFB0083155416759B4092BD3688C62171E2E150125DA4",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 16,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        }
+      ]
+    }
+  ]
+}

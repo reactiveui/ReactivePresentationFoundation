@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 518 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 511 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Core/RPF.Core.csproj (in 518 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj (in 484 ms).
+  Restored /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 2 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 13 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net9.0]
+  SystemWindowsExtensionsOwner -> /tmp/stylus-current-four-target-v3762-net9.0/bin/SystemWindowsExtensionsOwner/release/RPF.System.Xaml.Build.dll
+  RPF.Core -> /tmp/stylus-current-four-target-v3762-net9.0/bin/RPF.Core/release_net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /tmp/stylus-current-four-target-v3762-net9.0/bin/RPF.System.Xaml/release_net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /tmp/stylus-current-four-target-v3762-net9.0/bin/RPF.WindowsBase/release_net9.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /tmp/stylus-current-four-target-v3762-net9.0/bin/RPF.Input.Manipulations/release_net9.0/System.Windows.Input.Manipulations.dll

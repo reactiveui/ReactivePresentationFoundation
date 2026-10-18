@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "src/RPF.PresentationCore/RPF.PresentationCore.csproj",
+    "-c",
+    "Release",
+    "-f",
+    "net11.0",
+    "--artifacts-path",
+    "/tmp/stylus-current-four-target-v3762-net11.0",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:05:18.9886224+00:00",
+  "ExitCode": 137,
+  "TimedOut": true,
+  "ElapsedSeconds": 180.6030967,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/stylus-current-four-target-v3762/core-net11.0/stdout.log",
+  "Stderr": "/workspace/scratch/stylus-current-four-target-v3762/core-net11.0/stderr.log",
+  "Error": null
+}

@@ -1,0 +1,25 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/recovery-v1201-tools/coverage-source/bin/ChangedCodeCoverage.dll",
+    "--report",
+    "/workspace/scratch/stylus-focused-current-v3760/coverage.cobertura.xml",
+    "--file",
+    "src/RPF.PresentationCore/StylusPointProperties.cs",
+    "--source-root",
+    "/workspace/ReactivePresentationFoundation",
+    "--receipt",
+    "/workspace/scratch/stylus-focused-current-v3760/coverage-StylusPointProperties.json"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:04:17.7870303+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.5962431,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/stylus-focused-current-v3760/gate-StylusPointProperties/stdout.log",
+  "Stderr": "/workspace/scratch/stylus-focused-current-v3760/gate-StylusPointProperties/stderr.log",
+  "Error": null
+}
