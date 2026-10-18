@@ -45,7 +45,7 @@ internal static class DefaultValueConverter
     /// <param name="value">The source or target value.</param>
     /// <param name="targetType">The requested property type.</param>
     /// <param name="culture">The binding conversion culture.</param>
-    /// <param name="tryParse">Whether reverse conversion should prefer static Parse methods.</param>
+    /// <param name="tryParse">Whether primitive reverse conversion should prefer static Parse methods.</param>
     /// <returns>The converted value, or the unavailable sentinel.</returns>
     private static object? ConvertCore(object? value, Type targetType, CultureInfo culture, bool tryParse)
     {
@@ -81,7 +81,7 @@ internal static class DefaultValueConverter
     /// <param name="value">The non-null value.</param>
     /// <param name="targetType">The non-nullable target type.</param>
     /// <param name="culture">The binding conversion culture.</param>
-    /// <param name="tryParse">Whether reverse conversion should prefer static Parse methods.</param>
+    /// <param name="tryParse">Whether primitive reverse conversion should prefer static Parse methods.</param>
     /// <returns>The converted value or the unavailable sentinel.</returns>
     private static object? ConvertValue(object value, Type targetType, CultureInfo culture, bool tryParse)
     {
@@ -93,7 +93,7 @@ internal static class DefaultValueConverter
                 : SystemConvert.ChangeType(value, targetType, culture);
         }
 
-        return tryParse && TryParse(value, targetType, culture, out var converted)
+        return TryParse(value, targetType, culture, out var converted)
             ? converted
             : ConvertWithTypeConverters(value, targetType, culture);
     }
@@ -111,7 +111,7 @@ internal static class DefaultValueConverter
         _ => SystemConvertTypes.Contains(sourceType) && SystemConvertTypes.Contains(targetType),
     };
 
-    /// <summary>Uses the WPF reverse-conversion Parse preference before TypeConverter or System.Convert.</summary>
+    /// <summary>Tries static Parse before TypeConverter in both directions and System.Convert in reverse.</summary>
     /// <param name="value">The proposed string value.</param>
     /// <param name="targetType">The requested source type.</param>
     /// <param name="culture">The binding culture.</param>

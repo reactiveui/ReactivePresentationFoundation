@@ -1,0 +1,49 @@
+{
+  "reportPath": "/tmp/default-parse-coverage-v3503/coverage.cobertura.xml",
+  "reportSha256": "AA846E251919E4D8C8AA1A03AE74A07BEA58232A5EB02F9E5670F4B738E421D4",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 3,
+    "total": 3,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/DefaultValueConverter.cs",
+      "sourceSha256": "F24033B91021D939E4FA0991347482036CE88C4ABC270B7830ECDC19E2043836",
+      "ranges": [
+        {
+          "start": 96,
+          "end": 98
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 96,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 97,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 98,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

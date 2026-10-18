@@ -1,0 +1,17 @@
+
+  In process file artifacts produced:
+    - /tmp/default-parse-coverage-v3503/coverage.cobertura.xml
+    - /tmp/default-parse-coverage-v3503/results/FocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/default-parse-build-v3482/bin/FocusedTests/release/FocusedTests.dll (net10.0|x64)
+  total: 6
+  failed: 0
+  succeeded: 6
+  skipped: 0
+  duration: 1s 763ms
+
+  Code Coverage Summary:
+    Total - Line: 7.7%
+    Total - Block: N/A
+    PresentationFramework - Line: 7.7%
+    PresentationFramework - Block: N/A

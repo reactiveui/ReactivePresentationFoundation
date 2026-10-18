@@ -1,0 +1,2 @@
+/tmp/default-parse-build-v3482/bin/FocusedTests/release/PresentationFramework.dll: OK
+/tmp/default-parse-build-v3482/bin/FocusedTests/release/PresentationFramework.pdb: OK
