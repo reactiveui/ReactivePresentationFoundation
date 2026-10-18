@@ -54,6 +54,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The [paragraph width guide](docs/minmax-paragraph-width.md) covers default values, component equality and XOR hashing for MinMaxParagraphWidth. Its [scoped validation record](docs/validation/minmax-paragraph-width-2026-10-18/README.md) records actual-product tests, public metadata comparison, genuine-reference consumer replay and whole new-file coverage. Formatter integration and a public nondefault-value producer remain absent.
+
 The [CharacterHit guide](docs/character-hit.md) covers signed component storage, value equality and XOR hashing. Its [scoped validation record](docs/validation/character-hit-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, genuine-reference caller replay and whole new-file coverage. Text layout and hit-testing integration remain outside this contract.
 
 The [logical tree traversal guide](docs/logical-tree-traversal.md) and [accepted record](docs/validation/logical-tree-traversal-2026-10-18/README.md) cover five helper methods and the FCE.LogicalChildren hook: strict build, genuine SDK caller, raw scoped metadata equality and 100% whole new-file line/branch coverage. The source-only archive is independently verified. BringIntoView, document-range generation and full FCE/helper parity remain outside acceptance.
