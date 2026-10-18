@@ -40,23 +40,28 @@ public sealed partial class NonvisualOneWayBindingTests
         await Assert.That(rejected.Adds).IsEqualTo(0);
     }
 
-    /// <summary>Source immutability support does not accidentally admit either mutable Freezable or Animatable targets.</summary>
+    /// <summary>Mutable Freezable and Animatable targets support explicit OneWay sources.</summary>
     /// <param name="animation">Selects the animation test case.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task FreezableTargetsRemainRejected(bool animation)
+    public async Task FreezableTargetsSupportExplicitOneWaySources(bool animation)
     {
         DependencyObject target = animation ? new AnimationTarget() : new FrozenSource();
         target.SetValue(ValueProperty, ChangedValue);
         var source = new NotificationSource();
         var error = Capture(() => BindingOperations.SetBinding(target, ValueProperty, Define(source)));
-        var value = target.GetValue(ValueProperty);
-        await Assert.That(error).IsTypeOf<NotSupportedException>();
-        await Assert.That(value).IsEqualTo(ChangedValue);
-        await Assert.That(source.Reads).IsEqualTo(0);
-        await Assert.That(source.Adds).IsEqualTo(0);
+        var initial = target.GetValue(ValueProperty);
+        source.Number = LaterValue;
+        var changed = target.GetValue(ValueProperty);
+        BindingOperations.ClearBinding(target, ValueProperty);
+        await Assert.That(error).IsNull();
+        await Assert.That(initial).IsEqualTo(InitialValue);
+        await Assert.That(changed).IsEqualTo(LaterValue);
+        await Assert.That(source.Reads).IsEqualTo(TwoTransfers);
+        await Assert.That(source.Adds).IsEqualTo(1);
+        await Assert.That(source.Removes).IsEqualTo(1);
     }
 
     /// <summary>Shutdown before pumping drops queued work; later foreign notifications do not invoke owner accessors.</summary>

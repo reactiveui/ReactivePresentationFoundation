@@ -36,6 +36,15 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Retains the admitted nonvisual live-source policy independently of mutable definitions.</summary>
     private readonly bool _observeNonvisualSource;
 
+    /// <summary>Retains the admitted explicit source independently of mutable binding definitions.</summary>
+    private readonly object? _nonvisualSource;
+
+    /// <summary>Identifies a nonvisual source resolved through a Freezable inheritance-context chain.</summary>
+    private readonly bool _usesNonvisualContext;
+
+    /// <summary>Retains the framework mentor whose DataContext is currently observed.</summary>
+    private DependencyObject? _nonvisualMentor;
+
     /// <summary>Stores the owner value.</summary>
     private object? _owner;
 
@@ -76,8 +85,22 @@ internal sealed partial class BindingValueObserver : IDisposable
     internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, object source, string path, bool observeSource)
         : this(target, binding, changed, path)
     {
-        Root = source;
+        _nonvisualSource = source;
         _observeNonvisualSource = observeSource;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
+    /// <param name="target">The admitted nonvisual owner.</param>
+    /// <param name="binding">The retained definition.</param>
+    /// <param name="changed">The change callback.</param>
+    /// <param name="path">The immutable path snapshot.</param>
+    /// <param name="observeSource">Whether the admitted mode requires live source notifications.</param>
+    internal BindingValueObserver(DependencyObject target, Binding binding, Action changed, string path, bool observeSource)
+        : this(target, binding, changed, path)
+    {
+        _observeNonvisualSource = observeSource;
+        _usesNonvisualContext = true;
+        target.InheritanceContextChanged += ContextChanged;
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingValueObserver"/> class.</summary>
@@ -158,7 +181,15 @@ internal sealed partial class BindingValueObserver : IDisposable
                 return;
             }
 
-            Value = _hasPreviousData && _segments.Length == 0 ? null : DependencyProperty.UnsetValue;
+            if (_usesNonvisualContext && _nonvisualMentor is null)
+            {
+                Value = Binding.DoNothing;
+            }
+            else
+            {
+                Value = _hasPreviousData && _segments.Length == 0 ? null : DependencyProperty.UnsetValue;
+            }
+
             return;
         }
 
@@ -212,6 +243,12 @@ internal sealed partial class BindingValueObserver : IDisposable
         if (_target is FrameworkElement element)
         {
             element.DataContextChanged -= ContextChanged;
+        }
+
+        if (_usesNonvisualContext)
+        {
+            _target.InheritanceContextChanged -= ContextChanged;
+            SetNonvisualMentor(null);
         }
 
         _owner = null;

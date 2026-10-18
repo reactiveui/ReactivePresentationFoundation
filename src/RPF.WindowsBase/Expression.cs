@@ -74,6 +74,13 @@ public class Expression
     /// <summary>Releases expression-owned resources after its detached lifetime has been claimed.</summary>
     internal virtual void ReleaseOwnedResources() { }
 
+    /// <summary>Creates an independently owned expression for a cloned Freezable property.</summary>
+    /// <param name="target">The clone receiving the expression.</param>
+    /// <param name="property">The cloned property identity.</param>
+    /// <returns>The independently owned expression copy.</returns>
+    internal virtual Expression CopyForFreezable(DependencyObject target, DependencyProperty property) =>
+        throw new InvalidOperationException("This expression does not support Freezable cloning.");
+
     /// <summary>Begins a newer owned value request.</summary>
     /// <returns>The version checked after application callbacks.</returns>
     internal ulong BeginValueRequest()

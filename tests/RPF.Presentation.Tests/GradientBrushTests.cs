@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
@@ -30,6 +31,9 @@ public sealed class GradientBrushTests
 
     /// <summary>The midpoint stop offset.</summary>
     private const double HalfOffset = 0.5;
+
+    /// <summary>The second inherited stop offset used after reparenting.</summary>
+    private const double ThreeQuarterOffset = 0.75;
 
     /// <summary>An undefined enum backing value.</summary>
     private const int UndefinedEnumValue = 99;
@@ -104,6 +108,67 @@ public sealed class GradientBrushTests
         await Assert.That(clone.GradientStops[0]).IsNotSameReferenceAs(sourceStop);
         await Assert.That(sourceStop.Color).IsEqualTo(Colors.Blue);
         await Assert.That(sourceStop.Offset).IsEqualTo(QuarterOffset);
+    }
+
+    /// <summary>Checks nested stops refresh inherited values when the shared brush graph is detached and reparented.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task NestedStopsFollowBrushInheritanceContextAcrossOwners()
+    {
+        var stop = new GradientStop(Colors.Red, 0);
+        var brush = new LinearGradientBrush(new GradientStopCollection([stop]), new(0, 0), new(1, 0));
+        var firstContext = new { Value = QuarterOffset };
+        var secondContext = new { Value = ThreeQuarterOffset };
+        _ = BindingOperations.SetBinding(stop, GradientStop.OffsetProperty, new Binding(nameof(firstContext.Value)));
+        var first = new Border { DataContext = firstContext, Background = brush };
+
+        var inheritedFirst = stop.Offset;
+        first.DataContext = null;
+        var nullContext = stop.Offset;
+        first.DataContext = firstContext;
+        var restoredContext = stop.Offset;
+        first.Background = null;
+        var detached = stop.Offset;
+        var second = new Border { DataContext = secondContext, Background = brush };
+        var inheritedSecond = stop.Offset;
+
+        await Assert.That(inheritedFirst).IsEqualTo(QuarterOffset);
+        await Assert.That(nullContext).IsEqualTo(default(double));
+        await Assert.That(restoredContext).IsEqualTo(QuarterOffset);
+        await Assert.That(detached).IsEqualTo(QuarterOffset);
+        await Assert.That(inheritedSecond).IsEqualTo(ThreeQuarterOffset);
+        GC.KeepAlive(second);
+    }
+
+    /// <summary>Checks WPF binding participation in Freezable freeze and copy operations.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BoundStopsBlockFreezeAndCloneAccordingToWpf()
+    {
+        var source = new OffsetSource(QuarterOffset);
+        var stop = new GradientStop(Colors.Red, 0);
+        _ = BindingOperations.SetBinding(
+            stop,
+            GradientStop.OffsetProperty,
+            new Binding(nameof(OffsetSource.Value)) { Source = source });
+
+        var clone = stop.Clone();
+        var currentClone = stop.CloneCurrentValue();
+        var currentFrozen = (GradientStop)stop.GetCurrentValueAsFrozen();
+        source.Value = ThreeQuarterOffset;
+
+        await Assert.That(stop.CanFreeze).IsFalse();
+        await Assert.That(() => stop.Freeze()).Throws<InvalidOperationException>();
+        await Assert.That(() => stop.GetAsFrozen()).Throws<InvalidOperationException>();
+        await Assert.That(BindingOperations.IsDataBound(clone, GradientStop.OffsetProperty)).IsTrue();
+        await Assert.That(BindingOperations.IsDataBound(currentClone, GradientStop.OffsetProperty)).IsFalse();
+        await Assert.That(BindingOperations.IsDataBound(currentFrozen, GradientStop.OffsetProperty)).IsFalse();
+        await Assert.That(clone.Offset).IsEqualTo(ThreeQuarterOffset);
+        await Assert.That(currentClone.Offset).IsEqualTo(QuarterOffset);
+        await Assert.That(currentFrozen.Offset).IsEqualTo(QuarterOffset);
+        await Assert.That(clone.CanFreeze).IsFalse();
+        await Assert.That(currentClone.CanFreeze).IsTrue();
+        await Assert.That(currentFrozen.IsFrozen).IsTrue();
     }
 
     /// <summary>Checks graph freezing reaches the collection and every nested stop.</summary>
@@ -235,5 +300,30 @@ public sealed class GradientBrushTests
         await Assert.That(frozen[0].IsFrozen).IsTrue();
         await Assert.That(currentFrozen.IsFrozen).IsTrue();
         await Assert.That(currentFrozen[0].IsFrozen).IsTrue();
+    }
+
+    /// <summary>Supplies a live explicit source for Freezable binding-copy checks.</summary>
+    private sealed class OffsetSource : INotifyPropertyChanged
+    {
+        /// <summary>Stores the live stop offset.</summary>
+        private double _value;
+
+        /// <summary>Initializes a new instance of the <see cref="OffsetSource"/> class.</summary>
+        /// <param name="value">The initial stop offset.</param>
+        internal OffsetSource(double value) => _value = value;
+
+        /// <inheritdoc/>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>Gets or sets the live stop offset.</summary>
+        public double Value
+        {
+            get => _value;
+            set
+            {
+                _value = value;
+                PropertyChanged?.Invoke(this, new(nameof(Value)));
+            }
+        }
     }
 }

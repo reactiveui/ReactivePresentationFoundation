@@ -144,7 +144,6 @@ public sealed partial class NonvisualOneTimeBindingTests
     /// <param name="mode">The deferred source mode.</param>
     /// <returns>The assertion task.</returns>
     [Test]
-    [Arguments(BindingMode.Default)]
     [Arguments(BindingMode.TwoWay)]
     [Arguments(BindingMode.OneWayToSource)]
     public async Task UnsupportedDirectionsRejectBeforeReplacingOwner(BindingMode mode)
@@ -163,7 +162,7 @@ public sealed partial class NonvisualOneTimeBindingTests
         await Assert.That(attempted.Adds).IsEqualTo(0);
     }
 
-    /// <summary>Freezable targets remain explicitly deferred before source-side effects.</summary>
+    /// <summary>Mutable Freezable targets accept snapshots while frozen targets reject before source-side effects.</summary>
     /// <param name="animation">Whether the target also has animation semantics.</param>
     /// <param name="frozen">Whether the target is immutable.</param>
     /// <returns>The assertion task.</returns>
@@ -172,7 +171,7 @@ public sealed partial class NonvisualOneTimeBindingTests
     [Arguments(false, true)]
     [Arguments(true, false)]
     [Arguments(true, true)]
-    public async Task DeferredFreezeAndCloneTargetsDoNotPartiallyAttach(bool animation, bool frozen)
+    public async Task FreezableTargetsAcceptSnapshotsUntilFrozen(bool animation, bool frozen)
     {
         Freezable target = animation ? new AnimationTarget() : new FreezableTarget();
         if (frozen)
@@ -182,8 +181,24 @@ public sealed partial class NonvisualOneTimeBindingTests
 
         var source = new ValueSource();
         var error = Capture(() => BindingOperations.SetBinding(target, PlainProperty, Define(source)));
-        await Assert.That(error).IsTypeOf<NotSupportedException>();
-        await Assert.That(source.Reads).IsEqualTo(0);
+        var value = target.GetValue(PlainProperty);
+        var binding = BindingOperations.GetBindingBase(target, PlainProperty);
+        if (frozen)
+        {
+            await Assert.That(error).IsTypeOf<InvalidOperationException>();
+            await Assert.That(value).IsEqualTo(0);
+            await Assert.That(binding).IsNull();
+            await Assert.That(source.Reads).IsEqualTo(0);
+        }
+        else
+        {
+            await Assert.That(error).IsNull();
+            await Assert.That(value).IsEqualTo(SourceValue);
+            await Assert.That(binding).IsNotNull();
+            await Assert.That(source.Reads).IsEqualTo(1);
+            BindingOperations.ClearBinding(target, PlainProperty);
+        }
+
         await Assert.That(source.Adds).IsEqualTo(0);
     }
 

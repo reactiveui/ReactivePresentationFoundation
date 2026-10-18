@@ -29,6 +29,12 @@ public partial class GradientParityCard : UserControl
     /// <summary>The absolute endpoint used to verify device-independent coordinate mapping.</summary>
     private static readonly Point AbsoluteEndPoint = new(360, 100);
 
+    /// <summary>The inset axis start used to expose padded boundary colors.</summary>
+    private static readonly Point BoundaryStartPoint = new(60, 0);
+
+    /// <summary>The inset axis end used to expose an exact duplicate-stop transition.</summary>
+    private static readonly Point BoundaryEndPoint = new(300, 0);
+
     /// <summary>The baseline first color.</summary>
     private static readonly Color BaselineStart = Color.FromRgb(0x06, 0xB6, 0xD4);
 
@@ -118,6 +124,22 @@ public partial class GradientParityCard : UserControl
         Report("Linear-light scRGB interpolation", VerifyScRgbInterpolation());
     }
 
+    /// <summary>Selects WPF's clipped out-of-range interpolation and duplicate-end hard transition.</summary>
+    public void UseBoundaryStressGradient()
+    {
+        _brush.MappingMode = BrushMappingMode.Absolute;
+        _brush.StartPoint = BoundaryStartPoint;
+        _brush.EndPoint = BoundaryEndPoint;
+        _brush.SpreadMethod = GradientSpreadMethod.Pad;
+        _brush.ColorInterpolationMode = ColorInterpolationMode.SRgbLinearInterpolation;
+        _brush.Opacity = 1;
+        _brush.GradientStops.Clear();
+        _brush.GradientStops.Add(new(Colors.Red, -1));
+        _brush.GradientStops.Add(new(Colors.Lime, 1));
+        _brush.GradientStops.Add(new(Colors.Blue, 1));
+        Report("Out-of-range clipping and duplicate-end transition", VerifyBoundaryStressGradient());
+    }
+
     /// <summary>Creates, mutates, and deeply freezes an independent graph copy.</summary>
     /// <returns>Whether clone and freeze semantics are intact.</returns>
     public bool VerifyCloneAndFreeze()
@@ -175,11 +197,37 @@ public partial class GradientParityCard : UserControl
     public bool VerifyScRgbInterpolation() => VerifySharedIdentity() &&
         _brush.ColorInterpolationMode == ColorInterpolationMode.ScRgbLinearInterpolation;
 
+    /// <summary>Verifies the advanced clipping and equal-offset stop graph.</summary>
+    /// <returns>Whether WPF boundary semantics remain shared by both paint paths.</returns>
+    public bool VerifyBoundaryStressGradient() => VerifySharedIdentity() &&
+        VerifyBoundaryBrushState() &&
+        VerifyBoundaryStops();
+
     /// <summary>Compares finite scalar values using the sample's deterministic tolerance.</summary>
     /// <param name="left">The first value.</param>
     /// <param name="right">The second value.</param>
     /// <returns>Whether the values are close.</returns>
     private static bool Close(double left, double right) => Math.Abs(left - right) < ScalarTolerance;
+
+    /// <summary>Verifies the advanced boundary brush configuration.</summary>
+    /// <returns>Whether the boundary mapping and interpolation state is exact.</returns>
+    private bool VerifyBoundaryBrushState() =>
+        _brush.MappingMode == BrushMappingMode.Absolute &&
+        _brush.StartPoint == BoundaryStartPoint &&
+        _brush.EndPoint == BoundaryEndPoint &&
+        _brush.SpreadMethod == GradientSpreadMethod.Pad &&
+        _brush.ColorInterpolationMode == ColorInterpolationMode.SRgbLinearInterpolation &&
+        Close(_brush.Opacity, 1);
+
+    /// <summary>Verifies the clipped and duplicate-boundary stop graph.</summary>
+    /// <returns>Whether the boundary stops retain exact WPF-compatible state.</returns>
+    private bool VerifyBoundaryStops() => _brush.GradientStops.Count == 3 &&
+        _brush.GradientStops[0].Color == Colors.Red &&
+        Close(_brush.GradientStops[0].Offset, -1) &&
+        _brush.GradientStops[1].Color == Colors.Lime &&
+        Close(_brush.GradientStops[1].Offset, 1) &&
+        _brush.GradientStops[2].Color == Colors.Blue &&
+        Close(_brush.GradientStops[2].Offset, 1);
 
     /// <summary>Resets the gradient from the interactive button.</summary>
     /// <param name="sender">The invoking button.</param>
@@ -211,6 +259,11 @@ public partial class GradientParityCard : UserControl
     /// <param name="e">The routed event.</param>
     private void OnScRgb(object sender, RoutedEventArgs e) => UseScRgbInterpolation();
 
+    /// <summary>Selects out-of-range and duplicate-stop boundary behavior from the interactive button.</summary>
+    /// <param name="sender">The invoking button.</param>
+    /// <param name="e">The routed event.</param>
+    private void OnBoundaryStress(object sender, RoutedEventArgs e) => UseBoundaryStressGradient();
+
     /// <summary>Checks clone and freeze behavior from the interactive button.</summary>
     /// <param name="sender">The invoking button.</param>
     /// <param name="e">The routed event.</param>
@@ -230,7 +283,8 @@ public partial class GradientParityCard : UserControl
         Receipt = string.Create(
             CultureInfo.InvariantCulture,
             $"shared={VerifySharedIdentity()}; stops={_brush.GradientStops.Count}; " +
-            $"middle={_brush.GradientStops[1].Offset:F2}; mapping={_brush.MappingMode}; " +
+            $"offsets={_brush.GradientStops[0].Offset:F2},{_brush.GradientStops[1].Offset:F2},{_brush.GradientStops[2].Offset:F2}; " +
+            $"mapping={_brush.MappingMode}; " +
             $"spread={_brush.SpreadMethod}; interpolation={_brush.ColorInterpolationMode}; opacity={_brush.Opacity:F2}");
         GradientStatus.Text = $"{scenario}: {(passed ? "PASS" : "FAIL")} | {Receipt}";
     }

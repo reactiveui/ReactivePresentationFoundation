@@ -16,21 +16,7 @@ public static class BindingOperations
         ArgumentNullException.ThrowIfNull(dp);
         ArgumentNullException.ThrowIfNull(binding);
         var owner = GetTarget(target);
-        if (owner is FrameworkElement element)
-        {
-            return element.SetBinding(dp, binding);
-        }
-
-        if (owner is Freezable || binding is not Binding { Mode: var mode, Source: { } source } single ||
-            mode is not (BindingMode.OneTime or BindingMode.OneWay) || !string.IsNullOrEmpty(single.ElementName) || single.RelativeSource is not null)
-        {
-            throw new NotSupportedException("Nonvisual binding targets currently support a nonnull explicit Source and OneTime or OneWay mode only.");
-        }
-
-        var path = single.Path?.Path ?? string.Empty;
-        var expression = new BindingExpression(owner, dp, single, source, path, mode);
-        owner.AttachLocalExpression(dp, expression);
-        return expression;
+        return owner is FrameworkElement element ? element.SetBinding(dp, binding) : SetNonvisualBinding(owner, dp, binding);
     }
 
     /// <summary>Attaches a binding using the named-property RPF extension.</summary>
@@ -108,5 +94,50 @@ public static class BindingOperations
         ArgumentNullException.ThrowIfNull(target);
         target.VerifyAccess();
         return target;
+    }
+
+    /// <summary>Validates the nonvisual binding shape independently of source and mode admission.</summary>
+    /// <param name="binding">The requested definition.</param>
+    /// <returns>The admitted single-source binding.</returns>
+    private static Binding GetNonvisualBinding(BindingBase binding)
+    {
+        if (binding is Binding single && string.IsNullOrEmpty(single.ElementName) && single.RelativeSource is null)
+        {
+            return single;
+        }
+
+        throw new NotSupportedException("Nonvisual binding targets currently support single-source bindings without ElementName or RelativeSource.");
+    }
+
+    /// <summary>Attaches one admitted nonvisual binding.</summary>
+    /// <param name="owner">The verified target.</param>
+    /// <param name="dp">The target property.</param>
+    /// <param name="binding">The requested binding.</param>
+    /// <returns>The active expression.</returns>
+    private static BindingExpression SetNonvisualBinding(DependencyObject owner, DependencyProperty dp, BindingBase binding)
+    {
+        var single = GetNonvisualBinding(binding);
+        var mode = single.Mode == BindingMode.Default ? BindingMode.OneWay : single.Mode;
+        ValidateNonvisualSource(owner, single, mode);
+        var path = single.Path?.Path ?? string.Empty;
+        var expression = single.Source is { } source
+            ? new BindingExpression(owner, dp, single, source, path, mode)
+            : new BindingExpression(owner, dp, single, path, mode);
+        owner.AttachLocalExpression(dp, expression);
+        return expression;
+    }
+
+    /// <summary>Validates the nonvisual source route and effective mode.</summary>
+    /// <param name="owner">The target owner.</param>
+    /// <param name="binding">The admitted binding.</param>
+    /// <param name="mode">The resolved mode.</param>
+    private static void ValidateNonvisualSource(DependencyObject owner, Binding binding, BindingMode mode)
+    {
+        if (mode is BindingMode.OneTime or BindingMode.OneWay && (binding.Source is not null || owner is Freezable))
+        {
+            return;
+        }
+
+        throw new NotSupportedException("Nonvisual binding targets currently support OneTime or OneWay mode and require either an explicit Source or a Freezable inheritance context.");
     }
 }

@@ -249,6 +249,9 @@ public abstract partial class Freezable
         /// <summary>Gets whether a mutable non-Freezable dependency object is retained.</summary>
         internal bool HasMutableDependencyObject { get; private set; }
 
+        /// <summary>Gets whether a live expression prevents immutable publication.</summary>
+        internal bool HasExpression { get; private set; }
+
         /// <summary>Captures values after reserving the node against callback mutation.</summary>
         internal void Capture()
         {
@@ -292,7 +295,11 @@ public abstract partial class Freezable
         {
             foreach (var value in values)
             {
-                if (value is Freezable child)
+                if (value is Expression)
+                {
+                    HasExpression = true;
+                }
+                else if (value is Freezable child)
                 {
                     _ = Children.Add(child);
                 }
@@ -458,7 +465,8 @@ public abstract partial class Freezable
         /// <returns>The node's phase result.</returns>
         private bool ProcessReservedNode(Freezable node, bool checking, Dictionary<Freezable, bool> complete)
         {
-            var result = !graph.Nodes[node].HasMutableDependencyObject && node.FreezeCore(checking);
+            var snapshot = graph.Nodes[node];
+            var result = !snapshot.HasExpression && !snapshot.HasMutableDependencyObject && node.FreezeCore(checking);
             if (result)
             {
                 result = ProcessChildren(node, checking);
@@ -580,7 +588,18 @@ public abstract partial class Freezable
                 var value = useCurrentValue ? source.ReadCurrentCloneValue(property) : source.ReadLocalValue(property);
                 if (value != DependencyProperty.UnsetValue)
                 {
-                    target.SetValue(property, value is Freezable child ? CloneNode(child) : value);
+                    if (value is Expression expression)
+                    {
+                        target.AttachLocalExpression(property, expression.CopyForFreezable(target, property));
+                        continue;
+                    }
+
+                    var copy = value switch
+                    {
+                        Freezable child => CloneNode(child),
+                        _ => value,
+                    };
+                    target.SetValue(property, copy);
                 }
             }
         }

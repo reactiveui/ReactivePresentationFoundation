@@ -15,7 +15,7 @@ internal sealed partial class BindingValueObserver
     {
         if (_target is not FrameworkElement)
         {
-            return Root;
+            return ResolveNonvisualSource();
         }
 
         if (_binding.Source is { } source)

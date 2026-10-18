@@ -5,7 +5,8 @@ namespace System.Windows;
 
 /// <summary>Provides deep cloning, graph change notification and an immutable shareable state.</summary>
 /// <remarks>
-/// Animation clocks, expressions and inheritance-context binding resolution are not implemented.
+/// Animation clocks and unsupported expression families are not copied by this base implementation.
+/// Data-binding expressions participate in freezing, cloning, and inheritance-context resolution.
 /// Derived classes must use the preamble/postscript methods for CLR fields and implement their clone/freeze hooks.
 /// Unseen mutable dependency-object metadata defaults are rejected after freezing.
 /// </remarks>

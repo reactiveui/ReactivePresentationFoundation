@@ -22,7 +22,7 @@ internal static class SkiaBrushPaintFactory
     private const float LinearSrgbThreshold = 0.0031308F;
 
     /// <summary>The number of encoded segments used to approximate one linear-light stop interval.</summary>
-    private const int LinearInterpolationSubdivisions = 32;
+    private const int LinearInterpolationSubdivisions = 256;
 
     /// <summary>The unit interval contributes one evaluated stop at each boundary.</summary>
     private const int BoundaryStopCount = 2;
@@ -216,20 +216,28 @@ internal static class SkiaBrushPaintFactory
             return stops;
         }
 
-        var clipped = new List<StopSnapshot>(stops.Length + BoundaryStopCount)
+        var clipped = new List<StopSnapshot>(stops.Length + BoundaryStopCount);
+        var hasStartBoundary = Array.Exists(stops, static stop => NormalizeOffset(stop.Offset).CompareTo(0) == 0);
+        var hasEndBoundary = Array.Exists(stops, static stop => NormalizeOffset(stop.Offset).CompareTo(1) == 0);
+        if (!hasStartBoundary)
         {
-            new(EvaluateColor(stops, 0, interpolationMode), 0, -1),
-        };
+            clipped.Add(new(EvaluateColor(stops, 0, interpolationMode), 0, -1));
+        }
+
         for (var index = 0; index < stops.Length; index++)
         {
             var offset = NormalizeOffset(stops[index].Offset);
-            if (offset > 0 && offset < 1)
+            if (offset >= 0 && offset <= 1)
             {
                 clipped.Add(stops[index] with { Offset = offset });
             }
         }
 
-        clipped.Add(new(EvaluateColor(stops, 1, interpolationMode), 1, int.MaxValue));
+        if (!hasEndBoundary)
+        {
+            clipped.Add(new(EvaluateColor(stops, 1, interpolationMode), 1, int.MaxValue));
+        }
+
         return [.. clipped];
     }
 
@@ -273,10 +281,10 @@ internal static class SkiaBrushPaintFactory
                 Lerp(lower.Color.ScG, upper.Color.ScG, amount),
                 Lerp(lower.Color.ScB, upper.Color.ScB, amount))
             : Color.FromArgb(
-                ToChannelByte(Lerp(lower.Color.A, upper.Color.A, amount)),
-                ToChannelByte(Lerp(lower.Color.R, upper.Color.R, amount)),
-                ToChannelByte(Lerp(lower.Color.G, upper.Color.G, amount)),
-                ToChannelByte(Lerp(lower.Color.B, upper.Color.B, amount)));
+                InterpolateByte(lower.Color.A, upper.Color.A, amount),
+                InterpolateByte(lower.Color.R, upper.Color.R, amount),
+                InterpolateByte(lower.Color.G, upper.Color.G, amount),
+                InterpolateByte(lower.Color.B, upper.Color.B, amount));
     }
 
     /// <summary>Maps a WPF brush point to device-independent content coordinates.</summary>
@@ -338,6 +346,13 @@ internal static class SkiaBrushPaintFactory
     /// <param name="value">The normalized channel.</param>
     /// <returns>The encoded channel.</returns>
     private static byte ToChannelByte(double value) => (byte)Math.Round(Math.Clamp(value, 0, 1) * byte.MaxValue);
+
+    /// <summary>Interpolates an encoded eight-bit color channel without re-normalizing the byte-space result.</summary>
+    /// <param name="start">The starting channel.</param>
+    /// <param name="end">The ending channel.</param>
+    /// <param name="amount">The interval fraction.</param>
+    /// <returns>The rounded encoded channel.</returns>
+    private static byte InterpolateByte(byte start, byte end, float amount) => (byte)Math.Round(Lerp(start, end, amount));
 
     /// <summary>Stores one stop value and its stable source position.</summary>
     /// <param name="Color">The stop color.</param>

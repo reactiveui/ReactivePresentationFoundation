@@ -199,7 +199,6 @@ public sealed partial class NonvisualOneWayBindingTests
     /// <param name="mode">Selects the mode test case.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments(BindingMode.Default)]
     [Arguments(BindingMode.TwoWay)]
     [Arguments(BindingMode.OneWayToSource)]
     public async Task UnsupportedModesDoNotRetireLiveOwner(BindingMode mode)
@@ -220,5 +219,27 @@ public sealed partial class NonvisualOneWayBindingTests
         await Assert.That(raw).IsSameReferenceAs(expression);
         await Assert.That(rejected.Reads).IsEqualTo(0);
         await Assert.That(rejected.Adds).IsEqualTo(0);
+    }
+
+    /// <summary>Default mode resolves to a live OneWay binding for nonvisual targets.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultModeUsesOneWayForNonvisualTargets()
+    {
+        var source = new NotificationSource();
+        var target = new DependencyObject();
+        var definition = Define(source);
+        definition.Mode = BindingMode.Default;
+        var expression = BindingOperations.SetBinding(target, ValueProperty, definition);
+        var initial = target.GetValue(ValueProperty);
+        source.Number = ChangedValue;
+        var changed = target.GetValue(ValueProperty);
+        var raw = target.ReadLocalValue(ValueProperty);
+        BindingOperations.ClearBinding(target, ValueProperty);
+        await Assert.That(initial).IsEqualTo(InitialValue);
+        await Assert.That(changed).IsEqualTo(ChangedValue);
+        await Assert.That(raw).IsSameReferenceAs(expression);
+        await Assert.That(source.Adds).IsEqualTo(1);
+        await Assert.That(source.Removes).IsEqualTo(1);
     }
 }

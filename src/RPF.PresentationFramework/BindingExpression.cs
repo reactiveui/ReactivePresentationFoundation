@@ -28,6 +28,15 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Stores whether the target belongs to a template.</summary>
     private readonly bool _template;
 
+    /// <summary>Retains the explicit source captured for a nonvisual expression.</summary>
+    private readonly object? _nonvisualSource;
+
+    /// <summary>Retains the source path captured for a nonvisual expression.</summary>
+    private readonly string? _nonvisualPath;
+
+    /// <summary>Identifies a nonvisual expression that resolves through inheritance context.</summary>
+    private readonly bool _usesNonvisualContext;
+
     /// <summary>Stores the targetSubscription value.</summary>
     private IDisposable? _targetSubscription;
 
@@ -108,7 +117,25 @@ public sealed partial class BindingExpression : BindingExpressionBase
     {
         _mode = mode;
         _trigger = UpdateSourceTrigger.Explicit;
+        _nonvisualSource = source;
+        _nonvisualPath = path;
         _source = new(target, binding, SourceChanged, source, path, mode == BindingMode.OneWay);
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
+    /// <param name="target">The nonvisual Freezable target.</param>
+    /// <param name="property">The writable target identity.</param>
+    /// <param name="binding">The retained definition.</param>
+    /// <param name="path">The captured source path.</param>
+    /// <param name="mode">The admitted mode captured before application callbacks.</param>
+    internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding, string path, BindingMode mode)
+        : base(target, property, binding)
+    {
+        _mode = mode;
+        _trigger = UpdateSourceTrigger.Explicit;
+        _nonvisualPath = path;
+        _usesNonvisualContext = true;
+        _source = new(target, binding, SourceChanged, path, mode == BindingMode.OneWay);
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
@@ -257,6 +284,15 @@ public sealed partial class BindingExpression : BindingExpressionBase
     {
         exception = UnwrapException(exception);
         return exception is StackOverflowException or OutOfMemoryException or ThreadAbortException or System.Security.SecurityException;
+    }
+
+    /// <inheritdoc/>
+    internal override Expression CopyForFreezable(DependencyObject target, DependencyProperty property)
+    {
+        var path = _nonvisualPath ?? string.Empty;
+        return _usesNonvisualContext
+            ? new BindingExpression(target, property, ParentBinding, path, _mode)
+            : new BindingExpression(target, property, ParentBinding, _nonvisualSource!, path, _mode);
     }
 
     /// <inheritdoc/>

@@ -36,6 +36,9 @@ public sealed class LinearGradientRenderingTests
     /// <summary>The opacity used by the live mutation check.</summary>
     private const double HalfOpacity = 0.5;
 
+    /// <summary>The midpoint of the gradient axis.</summary>
+    private const double HalfOffset = 0.5;
+
     /// <summary>The expected alpha after applying half opacity.</summary>
     private const byte HalfAlpha = 128;
 
@@ -50,6 +53,21 @@ public sealed class LinearGradientRenderingTests
 
     /// <summary>The maximum red/blue difference at a WPF-interpolated midpoint.</summary>
     private const int MidpointChannelTolerance = 8;
+
+    /// <summary>The encoded channel expected halfway between a full and empty byte channel.</summary>
+    private const int ExpectedMidpointChannel = 128;
+
+    /// <summary>The WPF-rendered first pixel of a 64-pixel black-to-white scRGB gradient.</summary>
+    private const int ExpectedNearBlackChannel = 20;
+
+    /// <summary>The permitted channel distance from the native WPF near-black sample.</summary>
+    private const int NearBlackTolerance = 4;
+
+    /// <summary>The start of an inset absolute gradient axis.</summary>
+    private const int InsetAxisStart = 16;
+
+    /// <summary>The end of an inset absolute gradient axis.</summary>
+    private const int InsetAxisEnd = 48;
 
     /// <summary>The live-mutated first-stop offset.</summary>
     private const double MutatedOffset = 0.25;
@@ -167,7 +185,72 @@ public sealed class LinearGradientRenderingTests
         var axisEnd = rendered.GetPixel(SurfaceWidth - 1, CenterY);
 
         await Assert.That(Math.Abs(axisStart.Red - axisStart.Blue)).IsLessThanOrEqualTo(MidpointChannelTolerance);
+        await Assert.That(Math.Abs(axisStart.Red - ExpectedMidpointChannel)).IsLessThanOrEqualTo(MidpointChannelTolerance);
+        await Assert.That((int)axisStart.Green).IsLessThanOrEqualTo(MidpointChannelTolerance);
         await Assert.That(axisEnd.Blue).IsGreaterThan(axisEnd.Red);
+    }
+
+    /// <summary>Checks unsorted source stops render identically to the equivalent ordered collection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task UnsortedStopsMatchSortedStops()
+    {
+        var unsorted = new LinearGradientBrush(
+            new GradientStopCollection([new(Colors.Blue, 1), new(Colors.Red, 0), new(Colors.Lime, HalfOffset)]),
+            new(0, 0),
+            new(1, 0));
+        var sorted = new LinearGradientBrush(
+            new GradientStopCollection([new(Colors.Red, 0), new(Colors.Lime, HalfOffset), new(Colors.Blue, 1)]),
+            new(0, 0),
+            new(1, 0));
+
+        using var unsortedBitmap = Render(Rectangle(unsorted, new(0, 0, SurfaceWidth, SurfaceHeight)));
+        using var sortedBitmap = Render(Rectangle(sorted, new(0, 0, SurfaceWidth, SurfaceHeight)));
+
+        await Assert.That(MaximumScanlineDistance(unsortedBitmap, sortedBitmap)).IsLessThanOrEqualTo(PixelTolerance);
+    }
+
+    /// <summary>Checks duplicate axis-boundary stops retain WPF hard-transition and Pad colors.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DuplicateBoundaryStopsPreserveHardTransitions()
+    {
+        var duplicateStart = AbsoluteInset(
+            new(Colors.Red, 0),
+            new(Colors.Blue, 0),
+            new(Colors.Blue, 1));
+        var duplicateEnd = AbsoluteInset(
+            new(Colors.Red, 0),
+            new(Colors.Lime, 1),
+            new(Colors.Blue, 1));
+
+        using var startBitmap = Render(Rectangle(duplicateStart, new(0, 0, SurfaceWidth, SurfaceHeight)));
+        using var endBitmap = Render(Rectangle(duplicateEnd, new(0, 0, SurfaceWidth, SurfaceHeight)));
+        var beforeStart = startBitmap.GetPixel(InsetAxisStart - 1, CenterY);
+        var atStart = startBitmap.GetPixel(InsetAxisStart, CenterY);
+        var beforeEnd = endBitmap.GetPixel(InsetAxisEnd - 1, CenterY);
+        var atEnd = endBitmap.GetPixel(InsetAxisEnd, CenterY);
+
+        await Assert.That(beforeStart.Red).IsGreaterThan(beforeStart.Blue);
+        await Assert.That(atStart.Blue).IsGreaterThan(atStart.Red);
+        await Assert.That(beforeEnd.Green).IsGreaterThan(beforeEnd.Blue);
+        await Assert.That(atEnd.Blue).IsGreaterThan(atEnd.Green);
+    }
+
+    /// <summary>Checks scRGB interpolation retains WPF precision near the nonlinear transfer curve's origin.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ScRgbInterpolationMatchesWpfNearBlackSample()
+    {
+        var brush = Horizontal(Colors.Black, Colors.White);
+        brush.ColorInterpolationMode = ColorInterpolationMode.ScRgbLinearInterpolation;
+
+        using var rendered = Render(Rectangle(brush, new(0, 0, SurfaceWidth, SurfaceHeight)));
+        var nearBlack = rendered.GetPixel(0, CenterY);
+
+        await Assert.That(Math.Abs(nearBlack.Red - ExpectedNearBlackChannel)).IsLessThanOrEqualTo(NearBlackTolerance);
+        await Assert.That(nearBlack.Green).IsEqualTo(nearBlack.Red);
+        await Assert.That(nearBlack.Blue).IsEqualTo(nearBlack.Red);
     }
 
     /// <summary>Checks scRGB interpolation retains unbounded source channels instead of reconstructing bytes.</summary>
@@ -212,6 +295,18 @@ public sealed class LinearGradientRenderingTests
     /// <returns>The gradient brush.</returns>
     private static LinearGradientBrush Horizontal(Color start, Color end) => new(start, end, new(0, 0), new(1, 0));
 
+    /// <summary>Creates a padded absolute gradient with an inset axis.</summary>
+    /// <param name="stops">The source stops.</param>
+    /// <returns>The configured gradient brush.</returns>
+    private static LinearGradientBrush AbsoluteInset(params GradientStop[] stops) => new(
+        new GradientStopCollection(stops),
+        new(InsetAxisStart, 0),
+        new(InsetAxisEnd, 0))
+    {
+        MappingMode = BrushMappingMode.Absolute,
+        SpreadMethod = GradientSpreadMethod.Pad,
+    };
+
     /// <summary>Creates one retained rectangle.</summary>
     /// <param name="brush">The retained brush.</param>
     /// <param name="rectangle">The drawing bounds.</param>
@@ -243,4 +338,19 @@ public sealed class LinearGradientRenderingTests
     private static int ChannelDistance(SKColor left, SKColor right) => Math.Max(
         Math.Max(Math.Abs(left.Red - right.Red), Math.Abs(left.Green - right.Green)),
         Math.Max(Math.Abs(left.Blue - right.Blue), Math.Abs(left.Alpha - right.Alpha)));
+
+    /// <summary>Compares the complete interior scanline of two rendered gradients.</summary>
+    /// <param name="left">The first rendered gradient.</param>
+    /// <param name="right">The second rendered gradient.</param>
+    /// <returns>The largest channel distance.</returns>
+    private static int MaximumScanlineDistance(SKBitmap left, SKBitmap right)
+    {
+        var maximum = 0;
+        for (var x = 0; x < SurfaceWidth; x++)
+        {
+            maximum = Math.Max(maximum, ChannelDistance(left.GetPixel(x, CenterY), right.GetPixel(x, CenterY)));
+        }
+
+        return maximum;
+    }
 }
