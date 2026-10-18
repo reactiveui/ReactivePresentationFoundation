@@ -1,5 +1,7 @@
 # RPF consumer guides
 
+The [FamilyTypefaceCollection guide](../family-typeface-collection.md) explains mutable face storage, equality-based lookup, copying and live enumeration. Its [validation record](../validation/family-typeface-collection-2026-10-18/README.md) retains passing portable and actual-main results, bounded source/output binding, and the shared archive status (`PASS, independent review V2955`). This scope supplies no public construction or FontFamily owner path.
+
 The [FontFamilyMap guide](../font-family-map.md) explains standalone Unicode ranges, language/target storage and scale validation. Its [validation record](../validation/font-family-map-2026-10-18/README.md) retains passing portable and actual-main results, bounded source/output binding, and the shared archive status (`PASS, independent review V2955`). Composite-font ownership and native font integration remain outside scope.
 
 The [CharacterMetrics guide](../character-metrics.md) covers invariant metric strings, atomic validation, mutable values and canonical equality/hash behavior. Its [dated validation record](../validation/character-metrics-2026-10-18/README.md) records passing net10.0 compilation, actual-product behavior, exact metadata, 140-check genuine-reference replay and whole two-file coverage. Public device-font dictionary ownership is covered by the FamilyTypeface guide below; formatter integration remains outside scope.

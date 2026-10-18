@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable FamilyTypefaceCollection resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotConvertType" xml:space="preserve"><value>No se puede convertir el tipo "{0}" en "{1}"</value></data>
+  <data name="Collection_CopyTo_ArrayCannotBeMultidimensional" xml:space="preserve"><value>No se puede pasar una matriz multidimensional al método CopyTo de una colección.</value></data>
+  <data name="Collection_CopyTo_IndexGreaterThanOrEqualToArrayLength" xml:space="preserve"><value>El valor del parámetro "{0}" es igual a o mayor que la longitud del valor del parámetro "{1}".</value></data>
+  <data name="Collection_CopyTo_NumberOfElementsExceedsArrayLength" xml:space="preserve"><value>El número de elementos de esta colección es mayor que el espacio disponible desde "{0}" hasta el final del destino "{1}".</value></data>
+  <data name="CompositeFont_DuplicateTypeface" xml:space="preserve"><value>FontFamily no puede tener más de un FamilyTypeface con el mismo Style, Weight y Stretch.</value></data>
+  <data name="Enumerator_VerifyContext" xml:space="preserve"><value>No hay ningún objeto actual para devolver.</value></data>
+</root>
