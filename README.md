@@ -112,6 +112,8 @@ The [FrameworkContentElement resources guide](docs/framework-content-resources.m
 
 Resource and Freezable guides cover [dynamic resources](docs/dynamic-resources.md), [FreezableCollection<T>](docs/freezable-collection.md), [inheritance contexts](docs/freezable-inheritance-contexts.md), and [clone callbacks](docs/freezable-clone-callbacks.md). Their linked evidence defines the accepted behavior and coverage scope; Binding/resource-expression mentoring through Freezable contexts and complete WPF parity remain outside that acceptance. The [XAML markup-extension receiver guide](docs/xaml-markup-receiver.md) describes receiver dispatch and its separate validation limits.
 
+The [IReceiveMarkupExtension compatibility guide](docs/receive-markup-extension.md) describes the deprecated WindowsBase declaration, verified metadata, compiler restrictions and bounded consumer dispatch; the declaration does not establish runtime XAML dispatch.
+
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
 [XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
