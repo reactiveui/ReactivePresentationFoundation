@@ -165,3 +165,5 @@ The [ValidationResult guide](../validation-result.md) covers stored results, sha
 The [hierarchical virtualization constraints guide](../hierarchical-virtualization-constraints.md) describes the canonical contract and its verified scope.
 
 The [hierarchical header desired sizes guide](../hierarchical-virtualization-header-desired-sizes.md) describes the canonical contract and its verified scope.
+
+The [hierarchical item desired sizes guide](../hierarchical-virtualization-item-desired-sizes.md) describes the canonical contract and its verified scope.

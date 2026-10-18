@@ -271,3 +271,5 @@ The [ValidationResult guide](docs/validation-result.md) covers shared success, p
 The [hierarchical virtualization constraints guide](docs/hierarchical-virtualization-constraints.md) describes the canonical contract and its verified scope.
 
 The [hierarchical header desired sizes guide](docs/hierarchical-virtualization-header-desired-sizes.md) describes the canonical contract and its verified scope.
+
+The [hierarchical item desired sizes guide](docs/hierarchical-virtualization-item-desired-sizes.md) describes the canonical contract and its verified scope.
