@@ -275,3 +275,5 @@ The [hierarchical header desired sizes guide](docs/hierarchical-virtualization-h
 The [hierarchical item desired sizes guide](docs/hierarchical-virtualization-item-desired-sizes.md) describes the canonical contract and its verified scope.
 
 The [DocumentPage guide](docs/document-page.md) describes the canonical contract and its verified scope.
+
+The [PageRange guide](docs/page-range.md) describes the canonical contract and its verified scope.
