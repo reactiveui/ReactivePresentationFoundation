@@ -6,7 +6,7 @@ using System.Windows;
 namespace RPF.WindowsBase.Tests;
 
 /// <summary>Verifies owner metadata preserves one inherited callback for each effective property change.</summary>
-public sealed class DependencyPropertyMetadataTests
+public sealed partial class DependencyPropertyMetadataTests
 {
     /// <summary>The second distinct effective property value.</summary>
     private const int SecondValue = 2;
@@ -14,7 +14,7 @@ public sealed class DependencyPropertyMetadataTests
     /// <summary>The notification recorded by the original owner's metadata callback.</summary>
     private const string OriginalCallbackName = "original";
 
-    /// <summary>Multiple additional owners share default callbacks without multiplying any owner's notifications.</summary>
+    /// <summary>Unrelated additional owners do not inherit ordinary original-owner callbacks.</summary>
     /// <returns>The asynchronous assertion result.</returns>
     [Test]
     public async Task DefaultMetadataAdditionalOwnersKeepCallbacksSingle()
@@ -36,8 +36,8 @@ public sealed class DependencyPropertyMetadataTests
         original.SetValue(property, SecondValue);
         var originalAfterRegistration = callbacks - previous;
         await Assert.That(beforeRegistration).IsEqualTo(1);
-        await Assert.That(firstAdditional).IsEqualTo(1);
-        await Assert.That(secondAdditional).IsEqualTo(1);
+        await Assert.That(firstAdditional).IsEqualTo(0);
+        await Assert.That(secondAdditional).IsEqualTo(0);
         await Assert.That(originalAfterRegistration).IsEqualTo(1);
     }
 

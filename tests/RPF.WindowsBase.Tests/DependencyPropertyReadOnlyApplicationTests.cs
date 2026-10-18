@@ -26,9 +26,9 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
         var key = Register($"SuccessfulApplication_{attached}", attached, metadata, metadata.Validate);
         var property = key.DependencyProperty;
         Check(metadata.ObservedReadOnly && property.ReadOnly, "The existing key must establish read-only authority before OnApply.");
-        Check(ReferenceEquals(metadata.AppliedProperty, property) && metadata.TargetType is null, "Initial application must receive the returned identity and a null override target.");
+        Check(ReferenceEquals(metadata.AppliedProperty, property) && metadata.TargetType == (attached ? null : typeof(Owner)), "Initial application must receive the returned identity and the registration-mode target.");
         Check(!metadata.SealedDuringApplication && metadata.Sealed, "Metadata must seal only after application and validation complete.");
-        Check(string.Join(',', metadata.Trace) == "apply,validate", "The read-only fix must preserve application before default validation.");
+        Check(string.Join(',', metadata.Trace) == (attached ? "apply,validate" : "validate,apply,validate"), "Ordinary registration validates the fresh default before owner application and validates the final owner default afterward.");
         var owner = new Owner();
         Check(Capture(() => owner.SetValue(property, AssignedValue)) is InvalidOperationException, "Public property writes must still require authorization.");
         owner.Assign(key, AssignedValue);
@@ -60,7 +60,7 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
         var metadata = new ApplicationMetadata();
         if (failValidation)
         {
-            metadata.ValidationAction = () => throw expected;
+            metadata.ApplicationAction = () => metadata.ValidationAction = () => throw expected;
         }
         else
         {
@@ -72,7 +72,7 @@ public sealed partial class DependencyPropertyReadOnlyApplicationTests
         var failedProperty = metadata.AppliedProperty ?? throw new InvalidOperationException("Application did not receive a property.");
         Check(failedProperty.ReadOnly && !metadata.Sealed, "A failed private identity remains read-only while its metadata stays retryable.");
         Check(!DependencyProperty.CaptureApplicableDefaults(typeof(Owner)).ContainsKey(failedProperty), "Failure before completed validation must not publish a weak registration.");
-        Check(string.Join(',', metadata.Trace) == ExpectedFailureTrace(failValidation), "The failure must retain the original callback ordering without later validation after application fails.");
+        Check(string.Join(',', metadata.Trace) == (attached ? string.Empty : "validate,") + ExpectedFailureTrace(failValidation), "The failure must retain the original callback ordering without later validation after application fails.");
         metadata.ApplicationAction = null;
         metadata.ValidationAction = null;
         metadata.Trace.Clear();

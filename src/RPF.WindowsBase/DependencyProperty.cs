@@ -115,7 +115,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata, ValidateValueCallback validateValueCallback)
 #nullable restore annotations
-        => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, false);
+        => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, false, false);
 
     /// <summary>Performs the register attached operation.</summary>
     /// <param name = "name">The name value.</param>
@@ -136,7 +136,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata)
 #nullable restore annotations
-        => Register(name, propertyType, ownerType, defaultMetadata);
+        => RegisterAttached(name, propertyType, ownerType, defaultMetadata, null);
 
     /// <summary>Registers an attached property with requested-value validation.</summary>
     /// <param name="name">The property name.</param>
@@ -148,7 +148,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata, ValidateValueCallback validateValueCallback)
 #nullable restore annotations
-        => Register(name, propertyType, ownerType, defaultMetadata, validateValueCallback);
+        => RegisterCore(name, propertyType, ownerType, defaultMetadata, validateValueCallback, false, true);
 
     /// <summary>Registers a read-only property and returns its authorization key.</summary>
     /// <param name="name">The property name.</param>
@@ -171,7 +171,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata, ValidateValueCallback validateValueCallback)
 #nullable restore annotations
-        => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, true)._readOnlyKey!;
+        => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, true, false)._readOnlyKey!;
 
     /// <summary>Registers a read-only attached property.</summary>
     /// <param name="name">The property name.</param>
@@ -182,7 +182,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata)
 #nullable restore annotations
-        => RegisterReadOnly(name, propertyType, ownerType, defaultMetadata);
+        => RegisterAttachedReadOnly(name, propertyType, ownerType, defaultMetadata, null);
 
     /// <summary>Registers a validated read-only attached property.</summary>
     /// <param name="name">The property name.</param>
@@ -194,7 +194,7 @@ public sealed partial class DependencyProperty
 #nullable disable annotations
     public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata, ValidateValueCallback validateValueCallback)
 #nullable restore annotations
-        => RegisterReadOnly(name, propertyType, ownerType, defaultMetadata, validateValueCallback);
+        => RegisterCore(name, propertyType, ownerType, defaultMetadata, validateValueCallback, true, true)._readOnlyKey!;
 
     /// <summary>Checks whether a value is compatible with the registered property type.</summary>
     /// <param name="value">The proposed value.</param>
@@ -300,7 +300,7 @@ public sealed partial class DependencyProperty
         if (typeMetadata is not null)
         {
             EnsureWritable();
-            AddOwnerMetadata(ownerType, typeMetadata);
+            OverrideMetadataCore(ownerType, typeMetadata);
         }
 
         lock (RegistrationGate)
@@ -392,16 +392,23 @@ public sealed partial class DependencyProperty
     /// <param name="typeMetadata">The optional metadata.</param>
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <param name="readOnly">Whether application must observe read-only authority.</param>
+    /// <param name="attached">Whether supplied metadata provides defaults for every owner.</param>
     /// <returns>The fully applied property and its original optional authorization key.</returns>
-    private static DependencyProperty RegisterCore(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback, bool readOnly)
+    private static DependencyProperty RegisterCore(
+        string name,
+        Type propertyType,
+        Type ownerType,
+        PropertyMetadata? typeMetadata,
+        ValidateValueCallback? validateValueCallback,
+        bool readOnly,
+        bool attached)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(propertyType);
         ArgumentNullException.ThrowIfNull(ownerType);
         CheckNameAvailable(name, ownerType);
-        var metadata = typeMetadata ?? new PropertyMetadata();
-        metadata.CheckSealed();
-        metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
+        typeMetadata?.CheckSealed();
+        var metadata = PrepareRegistrationMetadata(propertyType, typeMetadata, attached);
         var property = new DependencyProperty(name, propertyType, ownerType, metadata, validateValueCallback);
         if (readOnly)
         {
@@ -409,6 +416,11 @@ public sealed partial class DependencyProperty
         }
 
         metadata.Apply(property, null);
+        if (!attached && (typeMetadata is not null || readOnly))
+        {
+            property.OverrideMetadataCore(ownerType, typeMetadata ?? new PropertyMetadata());
+        }
+
         property.Storage = new(name, metadata.DefaultValue);
         lock (RegistrationGate)
         {
@@ -417,6 +429,23 @@ public sealed partial class DependencyProperty
         }
 
         return property;
+    }
+
+    /// <summary>Prepares global registration defaults before property identity and authority are created.</summary>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="typeMetadata">The optional supplied metadata.</param>
+    /// <param name="attached">Whether supplied metadata provides defaults for every owner.</param>
+    /// <returns>The global default metadata, ready for application.</returns>
+    private static PropertyMetadata PrepareRegistrationMetadata(Type propertyType, PropertyMetadata? typeMetadata, bool attached)
+    {
+        var metadata = attached ? typeMetadata ?? new PropertyMetadata() : new PropertyMetadata();
+        if (!attached && typeMetadata is not null && !ReferenceEquals(typeMetadata.DefaultValue, UnsetValue))
+        {
+            metadata.DefaultValue = typeMetadata.DefaultValue;
+        }
+
+        metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
+        return metadata;
     }
 
     /// <summary>Reserves an identity before metadata callbacks can observe the property.</summary>
@@ -523,58 +552,10 @@ public sealed partial class DependencyProperty
                 throw new ArgumentException("Metadata is already registered for this type.", nameof(forType));
             }
 
-            typeMetadata.MergeWith(GetMetadata(forType.BaseType ?? OwnerType), this);
+            typeMetadata.MergeWith(forType.BaseType is { } baseType ? GetMetadata(baseType) : DefaultMetadata, this);
             typeMetadata.Apply(this, forType);
             _metadata.Add(forType, typeMetadata);
             _resolvedMetadata.Clear();
         }
-    }
-
-    /// <summary>Applies explicit metadata for an additional owner using WPF's owner-boundary merge rule.</summary>
-    /// <param name="ownerType">The additional owner.</param>
-    /// <param name="typeMetadata">The requested owner metadata.</param>
-    private void AddOwnerMetadata(Type ownerType, PropertyMetadata typeMetadata)
-    {
-        var inheritedOwner = HasRegisteredOwnerInBaseTypes(ownerType.BaseType);
-        lock (_metadataGate)
-        {
-            if (_metadata.ContainsKey(ownerType))
-            {
-                throw new ArgumentException("Metadata is already registered for this type.", nameof(ownerType));
-            }
-
-            if (inheritedOwner)
-            {
-                typeMetadata.MergeWith(GetMetadata(ownerType.BaseType!), this);
-            }
-            else
-            {
-                typeMetadata.SetDefaultFrom(DefaultMetadata);
-            }
-
-            typeMetadata.Apply(this, ownerType);
-            _metadata.Add(ownerType, typeMetadata);
-            _resolvedMetadata.Clear();
-        }
-    }
-
-    /// <summary>Determines whether a base type already owns this property identity.</summary>
-    /// <param name="baseType">The nearest base type.</param>
-    /// <returns>Whether metadata should merge through that inheritance chain.</returns>
-    private bool HasRegisteredOwnerInBaseTypes(Type? baseType)
-    {
-        lock (RegistrationGate)
-        {
-            for (var type = baseType; type is not null; type = type.BaseType)
-            {
-                if (OwnerType == type ||
-                    (PropertiesByName.TryGetValue((type, Name), out var property) && ReferenceEquals(property, this)))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 }
