@@ -161,3 +161,5 @@ The [GeneralTransform3DCollection guide](../general-transform3d-collection.md) c
 The [GeneralTransform3DGroup guide](../general-transform3d-group.md) covers ordered composition, inverse transforms, and default child collections.
 
 The [ValidationResult guide](../validation-result.md) covers stored results, shared success, payload identity equality and hashing; its evidence does not certify broader binding integration.
+
+The [hierarchical virtualization constraints guide](../hierarchical-virtualization-constraints.md) describes the canonical contract and its verified scope.
