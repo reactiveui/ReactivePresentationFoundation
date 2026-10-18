@@ -1,3 +1,2 @@
-# Preserve retained actor, fixture and raw process evidence byte-for-byte.
-* -text
-fixtures/* whitespace=-blank-at-eol,-blank-at-eof
+# Preserve snapshots and raw process evidence, including original CRLF/whitespace.
+* -text whitespace=-blank-at-eol,-blank-at-eof
