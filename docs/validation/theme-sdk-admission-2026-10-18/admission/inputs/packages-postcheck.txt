@@ -1,0 +1,10 @@
+/tmp/ten-enum-feed-v3437/RPF.PresentationFramework.Aero.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.PresentationFramework.Aero2.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.PresentationFramework.AeroLite.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.PresentationFramework.Classic.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.PresentationFramework.Luna.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.PresentationFramework.Royale.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.ReachFramework.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.System.Printing.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.UIAutomationClient.0.0.0-preview.0.nupkg: OK
+/tmp/ten-enum-feed-v3437/RPF.UIAutomationProvider.0.0.0-preview.0.nupkg: OK

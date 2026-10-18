@@ -50,6 +50,12 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Aero" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Aero2" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.AeroLite" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Classic" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Luna" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Royale" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.System.Xaml" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Input.Manipulations" Version="$(RPFVersion)" />
@@ -73,6 +79,12 @@
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Aero" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Aero2" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.AeroLite" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Classic" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Luna" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.PresentationFramework.Royale" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.System.Xaml" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Input.Manipulations" VersionOverride="$(RPFVersion)" />
@@ -120,6 +132,30 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.System.Printing/RPF.System.Printing.csproj')">
     <PackageReference Remove="RPF.System.Printing" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.System.Printing/RPF.System.Printing.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Aero/RPF.PresentationFramework.Aero.csproj')">
+    <PackageReference Remove="RPF.PresentationFramework.Aero" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Aero/RPF.PresentationFramework.Aero.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj')">
+    <PackageReference Remove="RPF.PresentationFramework.Aero2" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.AeroLite/RPF.PresentationFramework.AeroLite.csproj')">
+    <PackageReference Remove="RPF.PresentationFramework.AeroLite" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.AeroLite/RPF.PresentationFramework.AeroLite.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Classic/RPF.PresentationFramework.Classic.csproj')">
+    <PackageReference Remove="RPF.PresentationFramework.Classic" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Classic/RPF.PresentationFramework.Classic.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Luna/RPF.PresentationFramework.Luna.csproj')">
+    <PackageReference Remove="RPF.PresentationFramework.Luna" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Luna/RPF.PresentationFramework.Luna.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj')">
+    <PackageReference Remove="RPF.PresentationFramework.Royale" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj" />
   </ItemGroup>
   <!-- The source SDK uses the same implementation and legacy runtime closure
        as the canonical package plus the output-free Facade entry point. -->

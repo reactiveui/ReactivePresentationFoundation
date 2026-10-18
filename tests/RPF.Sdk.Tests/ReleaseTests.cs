@@ -24,6 +24,8 @@ public sealed class ReleaseTests
     [
         "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
         "RPF.Ribbon",
+        "RPF.PresentationFramework.Aero", "RPF.PresentationFramework.Aero2", "RPF.PresentationFramework.AeroLite",
+        "RPF.PresentationFramework.Classic", "RPF.PresentationFramework.Luna", "RPF.PresentationFramework.Royale",
         "RPF.UIAutomationTypes",
         "RPF.UIAutomationClient", "RPF.UIAutomationProvider", "RPF.ReachFramework", "RPF.System.Printing",
         "RPF.Input.Manipulations",
@@ -115,12 +117,20 @@ public sealed class ReleaseTests
     /// <param name="expected">The expected refusal text.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("missing", "exactly twenty-seven")]
-    [Arguments("missing-canonical", "exactly twenty-seven")]
-    [Arguments("missing-RPF.UIAutomationClient", "exactly twenty-seven")]
-    [Arguments("missing-RPF.UIAutomationProvider", "exactly twenty-seven")]
-    [Arguments("missing-RPF.ReachFramework", "exactly twenty-seven")]
-    [Arguments("missing-RPF.System.Printing", "exactly twenty-seven")]
+    [Arguments("missing", "exactly thirty-three")]
+    [Arguments("missing-canonical", "exactly thirty-three")]
+    [Arguments("missing-RPF.UIAutomationClient", "exactly thirty-three")]
+    [Arguments("missing-RPF.UIAutomationProvider", "exactly thirty-three")]
+    [Arguments("missing-RPF.ReachFramework", "exactly thirty-three")]
+    [Arguments("missing-RPF.System.Printing", "exactly thirty-three")]
+    [Arguments("missing-RPF.PresentationFramework.Aero", "exactly thirty-three")]
+    [Arguments("missing-RPF.PresentationFramework.Aero2", "exactly thirty-three")]
+    [Arguments("missing-RPF.PresentationFramework.AeroLite", "exactly thirty-three")]
+    [Arguments("missing-RPF.PresentationFramework.Classic", "exactly thirty-three")]
+    [Arguments("missing-RPF.PresentationFramework.Luna", "exactly thirty-three")]
+    [Arguments("missing-RPF.PresentationFramework.Royale", "exactly thirty-three")]
+    [Arguments("extra", "exactly thirty-three")]
+    [Arguments("unknown", "identity or version")]
     [Arguments(VersionCommand, "identity or version")]
     [Arguments("duplicate", "identity or version")]
     public async Task InvalidPackageSetsFailBeforeCredentials(string kind, string expected)
@@ -150,14 +160,15 @@ public sealed class ReleaseTests
     /// <returns>A task completing after package construction.</returns>
     private static async Task WritePackages(string directory, string kind)
     {
-        for (var index = 0; index < PackageIds.Length; index++)
+        for (var index = 0; index < PackageIds.Length + (kind == "extra" ? 1 : 0); index++)
         {
-            if ((kind == "missing-canonical" && PackageIds[index] == "RPF.WindowsBase.Canonical") || kind == $"missing-{PackageIds[index]}")
+            var packageId = index < PackageIds.Length ? PackageIds[index] : "RPF.Unknown";
+            if ((kind == "missing-canonical" && packageId == "RPF.WindowsBase.Canonical") || kind == $"missing-{packageId}")
             {
                 continue;
             }
 
-            var id = kind == "duplicate" ? PackageIds[0] : PackageIds[index];
+            var id = FixturePackageIdentity(packageId, index, kind);
             var version = kind == VersionCommand ? "0.1.2" : "0.1.1";
             await using var archive = await ZipFile.OpenAsync(Path.Combine(directory, $"package-{index}.nupkg"), ZipArchiveMode.Create, CancellationToken.None);
             var entry = archive.CreateEntry("package.nuspec");
@@ -165,6 +176,21 @@ public sealed class ReleaseTests
             await using var writer = new StreamWriter(stream);
             await writer.WriteAsync($"<package xmlns=\"http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd\"><metadata><id>{id}</id><version>{version}</version></metadata></package>");
         }
+    }
+
+    /// <summary>Selects the requested malformed identity for a package fixture.</summary>
+    /// <param name="packageId">The canonical identity selected by the fixture loop.</param>
+    /// <param name="index">The package position.</param>
+    /// <param name="kind">The malformed package-set scenario.</param>
+    /// <returns>The identity to write in the package specification.</returns>
+    private static string FixturePackageIdentity(string packageId, int index, string kind)
+    {
+        if (kind == "duplicate")
+        {
+            return PackageIds[0];
+        }
+
+        return kind == "unknown" && index == 0 ? "RPF.Unknown" : packageId;
     }
 
     /// <summary>Initializes a local git history without modifying the working repository.</summary>

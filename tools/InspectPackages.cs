@@ -55,6 +55,12 @@ internal static class InspectPackages
             with(comparer: StringComparer.Ordinal),
             "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework",
             "RPF.Ribbon",
+            "RPF.PresentationFramework.Aero",
+            "RPF.PresentationFramework.Aero2",
+            "RPF.PresentationFramework.AeroLite",
+            "RPF.PresentationFramework.Classic",
+            "RPF.PresentationFramework.Luna",
+            "RPF.PresentationFramework.Royale",
             "RPF.UIAutomationTypes",
             "RPF.UIAutomationClient",
             "RPF.UIAutomationProvider",
@@ -528,7 +534,7 @@ internal static class InspectPackages
         /// <param name="id">Package identity.</param>
         internal static void Validate(ZipArchive archive, string id)
         {
-            if (id is not ("RPF.UIAutomationClient" or "RPF.UIAutomationProvider" or "RPF.ReachFramework" or "RPF.System.Printing"))
+            if (!IsEnumOwnerPackageId(id))
             {
                 return;
             }
@@ -559,6 +565,20 @@ internal static class InspectPackages
                 throw new InvalidDataException($"{id} must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0.");
             }
         }
+
+        /// <summary>Identifies package IDs requiring the strict enum-owner policy.</summary>
+        /// <param name="id">Package ID to classify.</param>
+        /// <returns>Whether the package owns an admitted enum contract.</returns>
+        internal static bool IsEnumOwnerPackageId(string id) =>
+            id is "RPF.UIAutomationClient" or "RPF.UIAutomationProvider" or "RPF.ReachFramework" or "RPF.System.Printing" ||
+            IsThemeOwnerPackageId(id);
+
+        /// <summary>Identifies the exact admitted theme package IDs.</summary>
+        /// <param name="id">Package ID to classify.</param>
+        /// <returns>Whether the package owns an admitted theme contract.</returns>
+        private static bool IsThemeOwnerPackageId(string id) =>
+            id is "RPF.PresentationFramework.Aero" or "RPF.PresentationFramework.Aero2" or "RPF.PresentationFramework.AeroLite" or
+                "RPF.PresentationFramework.Classic" or "RPF.PresentationFramework.Luna" or "RPF.PresentationFramework.Royale";
     }
 
     /// <summary>Requires the four canonical managed assets of the BCL-only manipulations package.</summary>
@@ -827,7 +847,7 @@ internal static class InspectPackages
                 return;
             }
 
-            if (packageId is "RPF.UIAutomationClient" or "RPF.UIAutomationProvider" or "RPF.ReachFramework" or "RPF.System.Printing")
+            if (EnumOwnerPackageInspector.IsEnumOwnerPackageId(packageId))
             {
                 ValidateEnumOwner(entry, metadata, assembly, packageId[4..]);
                 return;

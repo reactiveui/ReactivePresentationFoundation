@@ -1,0 +1,10 @@
+/tmp/ten-owner-runtime-v3443/PresentationFramework.Aero.dll: OK
+/tmp/ten-owner-runtime-v3443/PresentationFramework.Aero2.dll: OK
+/tmp/ten-owner-runtime-v3443/PresentationFramework.AeroLite.dll: OK
+/tmp/ten-owner-runtime-v3443/PresentationFramework.Classic.dll: OK
+/tmp/ten-owner-runtime-v3443/PresentationFramework.Luna.dll: OK
+/tmp/ten-owner-runtime-v3443/PresentationFramework.Royale.dll: OK
+/tmp/ten-owner-runtime-v3443/ReachFramework.dll: OK
+/tmp/ten-owner-runtime-v3443/System.Printing.dll: OK
+/tmp/ten-owner-runtime-v3443/UIAutomationClient.dll: OK
+/tmp/ten-owner-runtime-v3443/UIAutomationProvider.dll: OK

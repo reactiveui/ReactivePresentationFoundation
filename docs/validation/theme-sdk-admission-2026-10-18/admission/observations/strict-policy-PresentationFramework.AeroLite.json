@@ -1,0 +1,46 @@
+{
+  "actualOwner": "/tmp/ten-owner-runtime-v3443/PresentationFramework.AeroLite.dll",
+  "metadataOnlyNegativeFixtures": [
+    {
+      "mutation": "name",
+      "path": "lib/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.AeroLite.dll."
+    },
+    {
+      "mutation": "version",
+      "path": "lib/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.AeroLite.dll."
+    },
+    {
+      "mutation": "culture",
+      "path": "lib/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.AeroLite.dll."
+    },
+    {
+      "mutation": "key",
+      "path": "lib/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.AeroLite.dll."
+    },
+    {
+      "mutation": "flag",
+      "path": "lib/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.AeroLite.dll."
+    },
+    {
+      "mutation": "retargetable",
+      "path": "lib/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.AeroLite.dll."
+    },
+    {
+      "mutation": "windows-runtime",
+      "path": "lib/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.AeroLite.dll."
+    },
+    {
+      "mutation": "path",
+      "path": "tools/net10.0/PresentationFramework.AeroLite.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: tools/net10.0/PresentationFramework.AeroLite.dll."
+    }
+  ],
+  "wrongPackage": "RPF.UIAutomationClient"
+}

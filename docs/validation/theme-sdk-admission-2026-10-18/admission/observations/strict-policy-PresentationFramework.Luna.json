@@ -1,0 +1,46 @@
+{
+  "actualOwner": "/tmp/ten-owner-runtime-v3443/PresentationFramework.Luna.dll",
+  "metadataOnlyNegativeFixtures": [
+    {
+      "mutation": "name",
+      "path": "lib/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Luna.dll."
+    },
+    {
+      "mutation": "version",
+      "path": "lib/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Luna.dll."
+    },
+    {
+      "mutation": "culture",
+      "path": "lib/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Luna.dll."
+    },
+    {
+      "mutation": "key",
+      "path": "lib/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Luna.dll."
+    },
+    {
+      "mutation": "flag",
+      "path": "lib/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Luna.dll."
+    },
+    {
+      "mutation": "retargetable",
+      "path": "lib/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Luna.dll."
+    },
+    {
+      "mutation": "windows-runtime",
+      "path": "lib/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Luna.dll."
+    },
+    {
+      "mutation": "path",
+      "path": "tools/net10.0/PresentationFramework.Luna.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: tools/net10.0/PresentationFramework.Luna.dll."
+    }
+  ],
+  "wrongPackage": "RPF.UIAutomationClient"
+}

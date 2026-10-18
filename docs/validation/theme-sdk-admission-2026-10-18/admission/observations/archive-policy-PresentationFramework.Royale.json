@@ -1,0 +1,46 @@
+{
+  "actualPackage": "/tmp/ten-enum-feed-v3437/RPF.PresentationFramework.Royale.0.0.0-preview.0.nupkg",
+  "mutations": [
+    {
+      "mutation": "duplicate",
+      "extra": "lib/net10.0/PresentationFramework.Royale.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.PresentationFramework.Royale: lib/net10.0/PresentationFramework.Royale.dll."
+    },
+    {
+      "mutation": "ref",
+      "extra": "ref/net10.0/PresentationFramework.Royale.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.PresentationFramework.Royale: ref/net10.0/PresentationFramework.Royale.dll."
+    },
+    {
+      "mutation": "tools",
+      "extra": "tools/net10.0/PresentationFramework.Royale.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.PresentationFramework.Royale: tools/net10.0/PresentationFramework.Royale.dll."
+    },
+    {
+      "mutation": "runtime",
+      "extra": "runtimes/win-x64/lib/net10.0/PresentationFramework.Royale.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.PresentationFramework.Royale: runtimes/win-x64/lib/net10.0/PresentationFramework.Royale.dll."
+    },
+    {
+      "mutation": "uppercase-extension",
+      "extra": "lib/net10.0/PresentationFramework.Royale.DLL",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.PresentationFramework.Royale: lib/net10.0/PresentationFramework.Royale.DLL."
+    },
+    {
+      "mutation": "wrong-owner-path",
+      "extra": "lib/net10.0/WindowsBase.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/WindowsBase.dll."
+    },
+    {
+      "mutation": "missing",
+      "extra": null,
+      "error": "RPF.PresentationFramework.Royale must contain exactly one canonical DLL for each of net8.0, net9.0, net10.0 and net11.0."
+    },
+    {
+      "mutation": "unexpected-framework",
+      "extra": "lib/net7.0/PresentationFramework.Royale.dll",
+      "error": "Unexpected or duplicate enum owner DLL in RPF.PresentationFramework.Royale: lib/net7.0/PresentationFramework.Royale.dll."
+    }
+  ],
+  "fixture": "Actual package copies with one archive-level mutation each; no complete-feed claim"
+}

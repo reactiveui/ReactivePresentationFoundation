@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "mismatchedTypes": [],
+  "comparison": "Exact selected raw REF/candidate contracts, including all attributes and type flags; no normalization",
+  "runtimeMetadataParityEvaluated": false,
+  "boundary": "Reference metadata is compilation authority. Exact genuine runtime metadata is a separate root-owned gate."
+}

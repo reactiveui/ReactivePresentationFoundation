@@ -1,0 +1,46 @@
+{
+  "actualOwner": "/tmp/ten-owner-runtime-v3443/PresentationFramework.Classic.dll",
+  "metadataOnlyNegativeFixtures": [
+    {
+      "mutation": "name",
+      "path": "lib/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Classic.dll."
+    },
+    {
+      "mutation": "version",
+      "path": "lib/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Classic.dll."
+    },
+    {
+      "mutation": "culture",
+      "path": "lib/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Classic.dll."
+    },
+    {
+      "mutation": "key",
+      "path": "lib/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Classic.dll."
+    },
+    {
+      "mutation": "flag",
+      "path": "lib/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Classic.dll."
+    },
+    {
+      "mutation": "retargetable",
+      "path": "lib/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Classic.dll."
+    },
+    {
+      "mutation": "windows-runtime",
+      "path": "lib/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Classic.dll."
+    },
+    {
+      "mutation": "path",
+      "path": "tools/net10.0/PresentationFramework.Classic.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: tools/net10.0/PresentationFramework.Classic.dll."
+    }
+  ],
+  "wrongPackage": "RPF.UIAutomationClient"
+}

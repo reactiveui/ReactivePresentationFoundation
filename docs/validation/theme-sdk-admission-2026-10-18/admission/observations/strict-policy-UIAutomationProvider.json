@@ -1,0 +1,46 @@
+{
+  "actualOwner": "/tmp/ten-owner-runtime-v3443/UIAutomationProvider.dll",
+  "metadataOnlyNegativeFixtures": [
+    {
+      "mutation": "name",
+      "path": "lib/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/UIAutomationProvider.dll."
+    },
+    {
+      "mutation": "version",
+      "path": "lib/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/UIAutomationProvider.dll."
+    },
+    {
+      "mutation": "culture",
+      "path": "lib/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/UIAutomationProvider.dll."
+    },
+    {
+      "mutation": "key",
+      "path": "lib/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/UIAutomationProvider.dll."
+    },
+    {
+      "mutation": "flag",
+      "path": "lib/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/UIAutomationProvider.dll."
+    },
+    {
+      "mutation": "retargetable",
+      "path": "lib/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/UIAutomationProvider.dll."
+    },
+    {
+      "mutation": "windows-runtime",
+      "path": "lib/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/UIAutomationProvider.dll."
+    },
+    {
+      "mutation": "path",
+      "path": "tools/net10.0/UIAutomationProvider.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: tools/net10.0/UIAutomationProvider.dll."
+    }
+  ],
+  "wrongPackage": "RPF.UIAutomationClient"
+}

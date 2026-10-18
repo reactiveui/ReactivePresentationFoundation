@@ -1,0 +1,46 @@
+{
+  "actualOwner": "/tmp/ten-owner-runtime-v3443/PresentationFramework.Aero2.dll",
+  "metadataOnlyNegativeFixtures": [
+    {
+      "mutation": "name",
+      "path": "lib/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Aero2.dll."
+    },
+    {
+      "mutation": "version",
+      "path": "lib/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Aero2.dll."
+    },
+    {
+      "mutation": "culture",
+      "path": "lib/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Aero2.dll."
+    },
+    {
+      "mutation": "key",
+      "path": "lib/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Aero2.dll."
+    },
+    {
+      "mutation": "flag",
+      "path": "lib/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Aero2.dll."
+    },
+    {
+      "mutation": "retargetable",
+      "path": "lib/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Aero2.dll."
+    },
+    {
+      "mutation": "windows-runtime",
+      "path": "lib/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: lib/net10.0/PresentationFramework.Aero2.dll."
+    },
+    {
+      "mutation": "path",
+      "path": "tools/net10.0/PresentationFramework.Aero2.dll",
+      "error": "Unexpected enum owner assembly identity or payload path: tools/net10.0/PresentationFramework.Aero2.dll."
+    }
+  ],
+  "wrongPackage": "RPF.UIAutomationClient"
+}

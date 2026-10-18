@@ -1,6 +1,6 @@
 # WPF theme enum contracts
 
-The theme projects supply seven public `System.Int32` enum declarations and 51 named literals in `Microsoft.Windows.Themes`, split across six physical assembly owners. These pure declarations have successful project builds for `net8.0`, `net9.0`, `net10.0` and `net11.0`. All seven `net10.0` contracts match both pinned genuine WPF 10.0.13 reference and implementation metadata. SDK selection, packages and genuine consumer compilation remain pending separate SDK33 acceptance; project validation alone does not establish SDK availability.
+The theme projects supply seven public `System.Int32` enum declarations and 51 named literals in `Microsoft.Windows.Themes`, split across six physical assembly owners. These pure declarations have successful project builds for `net8.0`, `net9.0`, `net10.0` and `net11.0`. All seven `net10.0` contracts match both pinned genuine WPF 10.0.13 reference and implementation metadata. All six owners are registered in the 33-package SDK catalog. Actual validation passes 11 SDK evaluation tests, 42 focused ten-owner package/loader/policy cases and genuine-reference-compiled binding for all seven theme enums; the [theme SDK admission record](validation/theme-sdk-admission-2026-10-18/README.md) retains the evidence and limits.
 
 | Project/package identity | Physical assembly | Enum declarations | Literals |
 | --- | --- | --- | ---: |
@@ -11,7 +11,9 @@ The theme projects supply seven public `System.Int32` enum declarations and 51 n
 | `RPF.PresentationFramework.Luna` | `PresentationFramework.Luna` | `ScrollGlyph`, `ThemeColor` | 10 |
 | `RPF.PresentationFramework.Royale` | `PresentationFramework.Royale` | `ScrollGlyph` | 7 |
 
-The repeated full name `Microsoft.Windows.Themes.ScrollGlyph` denotes five distinct assembly-owned types. Preserve the physical owner when selecting a reference or comparing metadata. Consumers referencing multiple owners may need explicit reference aliases to disambiguate the same full type name; actual consumer compilation has not yet been verified.
+The repeated full name `Microsoft.Windows.Themes.ScrollGlyph` denotes five distinct assembly-owned types. Preserve the physical owner when selecting a reference or comparing metadata. Consumers referencing multiple owners may need explicit reference aliases to disambiguate the same full type name. The passing genuine-reference caller uses aliases for all six owners and checks 51 literals, parsing and roundtrips on standalone .NET 10.0.13.
+
+For portable WPF Library and Exe consumers, SDK evaluation tests verify selection of all six packages at `RPFVersion`, using `VersionOverride` when central package management is enabled. Source-backed selection additionally requires `RPF_SOURCE_VERSION` and each individual project to exist. No separate theme opt-in is required. A full 33-package feed, installed-SDK consumer and separate missing-project scenarios remain unverified.
 
 For Aero, Aero2, Luna and Royale, `ScrollGlyph` declares `None = 0`, `LeftArrow = 1`, `RightArrow = 2`, `UpArrow = 3`, `DownArrow = 4`, `VerticalGripper = 5`, and `HorizontalGripper = 6`. AeroLite declares only `None = 0`, `VerticalGripper = 1`, and `HorizontalGripper = 2`; numeric gripper values differ by owner.
 

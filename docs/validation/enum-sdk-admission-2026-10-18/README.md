@@ -1,5 +1,7 @@
 # Four enum owners: SDK and package admission — 2026-10-18
 
+Historical 27-package admission record. Its measurements and retained inputs describe the four-owner section at capture time. Current six-theme/33-package source policy and fresh validation are tracked in the separate [theme SDK admission record](../theme-sdk-admission-2026-10-18/README.md); the results below are not measurements of that later scope.
+
 Four additional owners are registered in the 27-package catalog; all 18 focused admission cases and 46 genuine-reference-compiled typed enum bindings pass. The measured changed scope passes 109/109 executable lines and 88/88 branches (100% each). This record separates SDK selection, package and loader policy, typed binding, and enum metadata results.
 
 | Package | Physical CLR owner | Selected enums | Genuine runtime metadata | Genuine reference metadata |

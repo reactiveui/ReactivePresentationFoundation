@@ -1,0 +1,23 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Core/release_net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Input.Manipulations/release_net10.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.PresentationCore/release_net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.PresentationFramework/release_net10.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Wpf.Skia/release_net10.0/RPF.Wpf.Skia.dll
+  RPF.BuildTools -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.BuildTools/release/RPF.BuildTools.dll
+  RPF.Xaml.Compiler -> /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Xaml.Compiler/release/RPF.Xaml.Compiler.dll
+/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/ReleaseTests.cs(161,5): error SST1442: Reduce the branching complexity of this method from 11 to at most 10 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1442.md) [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/ReleaseTests.cs(161,5): error SST1443: Reduce the nested-flow complexity of this method from 17 to at most 15 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1443.md) [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/ReleaseTests.cs(171,60): error SST1147: Extract this nested conditional expression into an independent statement (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1147.md) [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/ReleaseTests.cs(161,5): error SST1442: Reduce the branching complexity of this method from 11 to at most 10 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1442.md) [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/ReleaseTests.cs(161,5): error SST1443: Reduce the nested-flow complexity of this method from 17 to at most 15 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1443.md) [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/ReleaseTests.cs(171,60): error SST1147: Extract this nested conditional expression into an independent statement (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1147.md) [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:02:20.41

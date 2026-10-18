@@ -3,11 +3,16 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Sdk.Tests;
 
-/// <summary>Checks all four added owners using the SDK's real evaluation reports.</summary>
+/// <summary>Checks enum owners using the SDK's real evaluation reports.</summary>
 public sealed partial class SdkTests
 {
-    /// <summary>The four added package and project owners.</summary>
-    private static readonly string[] NextEnumOwners = ["UIAutomationClient", "UIAutomationProvider", "ReachFramework", "System.Printing"];
+    /// <summary>The admitted package and project owners, including all six theme owners.</summary>
+    private static readonly string[] NextEnumOwners =
+    [
+        "UIAutomationClient", "UIAutomationProvider", "ReachFramework", "System.Printing",
+        "PresentationFramework.Aero", "PresentationFramework.Aero2", "PresentationFramework.AeroLite",
+        "PresentationFramework.Classic", "PresentationFramework.Luna", "PresentationFramework.Royale",
+    ];
 
     /// <summary>Requires exactly one reference and the correct version metadata for each new owner.</summary>
     /// <param name="source">Whether source project references are selected.</param>

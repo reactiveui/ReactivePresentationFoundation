@@ -135,6 +135,12 @@ namespace RPF.Tools
             [
                 "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
                 "RPF.Ribbon",
+                "RPF.PresentationFramework.Aero",
+                "RPF.PresentationFramework.Aero2",
+                "RPF.PresentationFramework.AeroLite",
+                "RPF.PresentationFramework.Classic",
+                "RPF.PresentationFramework.Luna",
+                "RPF.PresentationFramework.Royale",
                 "RPF.UIAutomationTypes",
                 "RPF.UIAutomationClient",
                 "RPF.UIAutomationProvider",
@@ -147,7 +153,7 @@ namespace RPF.Tools
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly twenty-seven first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly thirty-three first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -383,6 +389,23 @@ namespace RPF.Tools
             name.Equals("WindowsBase.dll", StringComparison.Ordinal) ||
             name.Equals("PresentationCore.dll", StringComparison.Ordinal) ||
             name.Equals("PresentationFramework.dll", StringComparison.Ordinal) ||
+            IsCanonicalThemePayload(name) || IsCanonicalContractPayload(name);
+
+        /// <summary>Checks the exact admitted theme library filenames.</summary>
+        /// <param name="name">The managed library filename.</param>
+        /// <returns>Whether the payload is an admitted theme library.</returns>
+        private static bool IsCanonicalThemePayload(string name) =>
+            name.Equals("PresentationFramework.Aero.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationFramework.Aero2.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationFramework.AeroLite.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationFramework.Classic.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationFramework.Luna.dll", StringComparison.Ordinal) ||
+            name.Equals("PresentationFramework.Royale.dll", StringComparison.Ordinal);
+
+        /// <summary>Checks the remaining canonical contract library filenames.</summary>
+        /// <param name="name">The managed library filename.</param>
+        /// <returns>Whether the payload is an admitted contract library.</returns>
+        private static bool IsCanonicalContractPayload(string name) =>
             name.Equals("System.Xaml.dll", StringComparison.Ordinal) ||
             name.Equals("System.Windows.Controls.Ribbon.dll", StringComparison.Ordinal) ||
             name.Equals("System.Windows.Input.Manipulations.dll", StringComparison.Ordinal) ||

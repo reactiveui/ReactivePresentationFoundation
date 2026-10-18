@@ -11,11 +11,16 @@ using System.Text.Json.Nodes;
 using RPF.BuildTools;
 using RPF.Wpf.Compatibility;
 
-/// <summary>Admission through root-built product actors and four actual canonical owner packages.</summary>
+/// <summary>Admission through root-built product actors and ten actual canonical owner packages.</summary>
 [NotInParallel]
 public sealed class AdmissionCases
 {
-    private static readonly string[] Owners = ["UIAutomationClient", "UIAutomationProvider", "ReachFramework", "System.Printing"];
+    private static readonly string[] Owners =
+    [
+        "UIAutomationClient", "UIAutomationProvider", "ReachFramework", "System.Printing",
+        "PresentationFramework.Aero", "PresentationFramework.Aero2", "PresentationFramework.AeroLite",
+        "PresentationFramework.Classic", "PresentationFramework.Luna", "PresentationFramework.Royale",
+    ];
     private static Inputs Input => JsonSerializer.Deserialize<Inputs>(File.ReadAllText(Environment.GetEnvironmentVariable("NEXT_ENUM_INPUTS") ?? throw new InvalidOperationException("Root-prepared real inputs required.")))!;
     private static string Identity(string owner) => owner + ", Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35";
 
@@ -25,6 +30,12 @@ public sealed class AdmissionCases
     [Arguments("UIAutomationProvider")]
     [Arguments("ReachFramework")]
     [Arguments("System.Printing")]
+    [Arguments("PresentationFramework.Aero")]
+    [Arguments("PresentationFramework.Aero2")]
+    [Arguments("PresentationFramework.AeroLite")]
+    [Arguments("PresentationFramework.Classic")]
+    [Arguments("PresentationFramework.Luna")]
+    [Arguments("PresentationFramework.Royale")]
     public void ActualOwnerPackageIsAdmitted(string owner)
     {
         var input = Input;
@@ -32,11 +43,11 @@ public sealed class AdmissionCases
         var inspect = LoadActor(input.InspectActor);
         var release = LoadActor(input.ReleaseActor);
         string id = "RPF." + owner;
-        Require(PackageProjectMap.PackageIds.Count == 27 && PackageProjectMap.PackageIds.Distinct(StringComparer.Ordinal).Count() == 27, "Packaging map requires 27 distinct packages.");
+        Require(PackageProjectMap.PackageIds.Count == 33 && PackageProjectMap.PackageIds.Distinct(StringComparer.Ordinal).Count() == 33, "Packaging map requires 33 distinct packages.");
         foreach (string name in Owners)
             Require(PackageProjectMap.PackageIds.Count(value => value == "RPF." + name) == 1 && PackageProjectMap.GetProjectPath("RPF." + name) == "src/RPF." + name + "/RPF." + name + ".csproj", "Actual source registration differs: " + name);
         var ids = (HashSet<string>)inspect.GetType("RPF.Tools.InspectPackages+PackageInspectionRunner", true)!.GetField("ExpectedIds", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
-        Require(ids.Count == 27 && Owners.All(name => ids.Contains("RPF." + name)), "Inspection catalog omitted added packages.");
+        Require(ids.Count == 33 && Owners.All(name => ids.Contains("RPF." + name)), "Inspection catalog omitted added packages.");
         var remaining = new HashSet<string>(ids, StringComparer.Ordinal);
         object?[] arguments = [remaining, id, "0.1.1", null];
         Invoke(inspect, "RPF.Tools.InspectPackages+PackageCatalog", "ValidateIdentity", arguments);
@@ -92,6 +103,12 @@ public sealed class AdmissionCases
     [Arguments("UIAutomationProvider")]
     [Arguments("ReachFramework")]
     [Arguments("System.Printing")]
+    [Arguments("PresentationFramework.Aero")]
+    [Arguments("PresentationFramework.Aero2")]
+    [Arguments("PresentationFramework.AeroLite")]
+    [Arguments("PresentationFramework.Classic")]
+    [Arguments("PresentationFramework.Luna")]
+    [Arguments("PresentationFramework.Royale")]
     public void ActualOwnerArchivePolicyRejectsMalformedPayloadSets(string owner)
     {
         var input = Input;
@@ -147,7 +164,7 @@ public sealed class AdmissionCases
 
     /// <summary>Rejects an actually incomplete package set before any signing or publishing credentials.</summary>
     [Test]
-    public void FourActualPackagesAreRejectedAsIncompleteRelease()
+    public void ActualOwnerPackagesAreRejectedAsIncompleteRelease()
     {
         var input = Input;
         var directory = Directory.CreateTempSubdirectory("next-enum-release-");
@@ -157,8 +174,8 @@ public sealed class AdmissionCases
             Exception? failure = null;
             try { Invoke(LoadActor(input.ReleaseActor), "RPF.Tools.Release", "Packages", [directory.FullName, "0.1.1"]); }
             catch (InvalidDataException error) { failure = error; }
-            Require(failure?.Message == "Release requires exactly twenty-seven first-party NuGet packages.", "Incomplete actual set must be rejected by package-count policy.");
-            Record("incomplete-release", new { actualPackageCount = 4, expectedPackageCount = 27, error = failure!.Message, completeFeedClaim = false });
+            Require(failure?.Message == "Release requires exactly thirty-three first-party NuGet packages.", "Incomplete actual set must be rejected by package-count policy.");
+            Record("incomplete-release", new { actualPackageCount = Owners.Length, expectedPackageCount = 33, error = failure!.Message, completeFeedClaim = false });
         }
         finally { directory.Delete(true); }
     }
@@ -174,6 +191,7 @@ public sealed class AdmissionCases
         {
             Require(!(bool)Invoke(inspect, "RPF.Tools.InspectPackages+ManagedAssemblyInspector", "IsSupportedAssemblyName", [owner])!, "New owner must require its strict package policy.");
             Probe(release, "RPF.Tools.Release", "IsCanonicalManagedPayload", owner + ".dll");
+            Probe(inspect, "RPF.Tools.InspectPackages+EnumOwnerPackageInspector", "IsEnumOwnerPackageId", "RPF." + owner);
         }
         foreach (string existing in new[] { "WindowsBase.dll", "PresentationCore.dll", "PresentationFramework.dll", "System.Xaml.dll", "System.Windows.Controls.Ribbon.dll", "System.Windows.Input.Manipulations.dll", "UIAutomationTypes.dll" })
             Probe(release, "RPF.Tools.Release", "IsCanonicalManagedPayload", existing);
@@ -196,6 +214,12 @@ public sealed class AdmissionCases
     [Arguments("UIAutomationProvider")]
     [Arguments("ReachFramework")]
     [Arguments("System.Printing")]
+    [Arguments("PresentationFramework.Aero")]
+    [Arguments("PresentationFramework.Aero2")]
+    [Arguments("PresentationFramework.AeroLite")]
+    [Arguments("PresentationFramework.Classic")]
+    [Arguments("PresentationFramework.Luna")]
+    [Arguments("PresentationFramework.Royale")]
     public void PublicLoaderAdmitsLocalOwnersAndFailsClosed(string owner)
     {
         var input = Input;
@@ -284,6 +308,12 @@ public sealed class AdmissionCases
     [Arguments("UIAutomationProvider")]
     [Arguments("ReachFramework")]
     [Arguments("System.Printing")]
+    [Arguments("PresentationFramework.Aero")]
+    [Arguments("PresentationFramework.Aero2")]
+    [Arguments("PresentationFramework.AeroLite")]
+    [Arguments("PresentationFramework.Classic")]
+    [Arguments("PresentationFramework.Luna")]
+    [Arguments("PresentationFramework.Royale")]
     public void ActualStrictPolicyRejectsIndependentIdentityChanges(string owner)
     {
         var input = Input;

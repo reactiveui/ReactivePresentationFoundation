@@ -1,0 +1,29 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "/tmp/four-owner-focused-v3363/bin/Focused/release/NextEnumOwnerAdmissionV3346.dll",
+    "--coverage",
+    "--coverage-settings",
+    "/workspace/scratch/theme-admission-coverage-v3443/coverage-settings.xml",
+    "--coverage-output",
+    "/tmp/theme-admission-coverage-v3443/coverage.cobertura.xml",
+    "--coverage-output-format",
+    "cobertura",
+    "--results-directory",
+    "/tmp/theme-admission-coverage-v3443/results"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T17:30:53.9175406+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 6.8671744,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/theme-admission-coverage-v3443/run/stdout.log",
+  "Stderr": "/workspace/scratch/theme-admission-coverage-v3443/run/stderr.log",
+  "Error": null
+}

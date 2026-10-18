@@ -25,6 +25,12 @@
     <Project Path="src/RPF.Rendering/RPF.Rendering.csproj" />
     <Project Path="src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Project Path="src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <Project Path="src/RPF.PresentationFramework.Aero/RPF.PresentationFramework.Aero.csproj" />
+    <Project Path="src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" />
+    <Project Path="src/RPF.PresentationFramework.AeroLite/RPF.PresentationFramework.AeroLite.csproj" />
+    <Project Path="src/RPF.PresentationFramework.Classic/RPF.PresentationFramework.Classic.csproj" />
+    <Project Path="src/RPF.PresentationFramework.Luna/RPF.PresentationFramework.Luna.csproj" />
+    <Project Path="src/RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj" />
     <Project Path="src/RPF.Ribbon/RPF.Ribbon.csproj" />
     <Project Path="src/RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
     <Project Path="src/RPF.UIAutomationClient/RPF.UIAutomationClient.csproj" />

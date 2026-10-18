@@ -60,10 +60,22 @@ internal sealed class CompatibilityLoadContext(string applicationPath) : Assembl
     /// <param name="name">The requested assembly name.</param>
     /// <returns>Whether the name requires a portable contract assembly.</returns>
     private static bool IsPortableContractOwner(string name) =>
+        IsPortableThemeOwner(name) ||
         string.Equals(name, "UIAutomationTypes", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "UIAutomationClient", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "UIAutomationProvider", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "ReachFramework", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "System.Printing", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, "System.Windows.Extensions", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Identifies the exact theme owners using case-insensitive assembly binding.</summary>
+    /// <param name="name">The requested assembly name.</param>
+    /// <returns>Whether the name requires a portable theme assembly.</returns>
+    private static bool IsPortableThemeOwner(string name) =>
+        string.Equals(name, "PresentationFramework.Aero", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "PresentationFramework.Aero2", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "PresentationFramework.AeroLite", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "PresentationFramework.Classic", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "PresentationFramework.Luna", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, "PresentationFramework.Royale", StringComparison.OrdinalIgnoreCase);
 }
