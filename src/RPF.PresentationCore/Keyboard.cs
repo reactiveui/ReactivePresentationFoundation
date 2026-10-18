@@ -101,6 +101,11 @@ public static class Keyboard
             ClearUnacquiredFocus(element, generation, ref failure);
         }
 
+        if (!ReferenceEquals(previous, _focusedElement))
+        {
+            CommandManager.InvalidateRequerySuggested();
+        }
+
         failure?.Throw();
         return _focusedElement!;
     }

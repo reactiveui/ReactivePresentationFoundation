@@ -1,0 +1,19 @@
+<UserControl x:Class="RoutedCommandParitySample.EditorPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:RoutedCommandParitySample">
+  <UserControl.CommandBindings>
+    <CommandBinding Command="{x:Static local:WorkspaceCommands.Clear}"
+                    CanExecute="OnCanClear"
+                    Executed="OnClear" />
+  </UserControl.CommandBindings>
+  <Border Background="#FFFFFF" BorderBrush="#CBD5E0" BorderThickness="1" Padding="12">
+    <StackPanel>
+      <TextBlock Text="Reusable editor target" FontSize="17" Foreground="#1A365D" />
+      <TextBlock Text="The Clear command is handled here; Save and Promote continue to the containing workspace."
+                 Margin="0,3,0,9" TextWrapping="Wrap" Foreground="#4A5568" />
+      <TextBox x:Name="EditorText" MinHeight="74" TextWrapping="Wrap" TextChanged="OnEditorTextChanged" />
+      <TextBlock x:Name="EditorState" Margin="0,8,0,0" Text="Clean" Foreground="#2D3748" />
+    </StackPanel>
+  </Border>
+</UserControl>

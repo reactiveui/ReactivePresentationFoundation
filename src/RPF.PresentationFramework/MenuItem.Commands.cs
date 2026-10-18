@@ -67,13 +67,22 @@ public partial class MenuItem : ICommandSource
         }
 
         var parameter = CommandParameter;
+        var target = CommandTarget ?? this;
         var version = _commandVersion;
-        if (!command.CanExecute(parameter) || version != _commandVersion || !ReferenceEquals(command, Command))
+        if (!(command is RoutedCommand routed ? routed.CanExecute(parameter, target) : command.CanExecute(parameter)) ||
+            version != _commandVersion || !ReferenceEquals(command, Command))
         {
             return;
         }
 
-        command.Execute(parameter);
+        if (command is RoutedCommand routedCommand)
+        {
+            routedCommand.Execute(parameter, target);
+        }
+        else
+        {
+            command.Execute(parameter);
+        }
     }
 
     /// <summary>Detaches the old source and installs one weak subscription for the new command.</summary>
@@ -181,7 +190,8 @@ public partial class MenuItem : ICommandSource
         _queryingCommand = true;
         try
         {
-            canExecute = command is null || (_commandSubscription is not null && command.CanExecute(CommandParameter));
+            canExecute = command is null || (_commandSubscription is not null &&
+                (command is RoutedCommand routed ? routed.CanExecute(CommandParameter, CommandTarget ?? this) : command.CanExecute(CommandParameter)));
         }
         finally
         {
@@ -219,6 +229,9 @@ public partial class MenuItem : ICommandSource
         /// <summary>Stores the menu item's UI dispatcher without retaining the menu item.</summary>
         private readonly Dispatcher _dispatcher;
 
+        /// <summary>Retains the delegate while routed commands hold weak requery subscriptions.</summary>
+        private readonly EventHandler _handler;
+
         /// <summary>Coalesces worker notifications into one queued operation.</summary>
         private int _pending;
 
@@ -242,6 +255,7 @@ public partial class MenuItem : ICommandSource
             _owner = new(owner);
             _command = command;
             _dispatcher = owner.Dispatcher;
+            _handler = OnCanExecuteChanged;
         }
 
         /// <summary>Detaches the command notification handler exactly once.</summary>
@@ -253,7 +267,7 @@ public partial class MenuItem : ICommandSource
                 return;
             }
 
-            _command.CanExecuteChanged -= OnCanExecuteChanged;
+            _command.CanExecuteChanged -= _handler;
         }
 
         /// <summary>Subscribes after the owner has published the subscription identity.</summary>
@@ -261,7 +275,7 @@ public partial class MenuItem : ICommandSource
         {
             try
             {
-                _command.CanExecuteChanged += OnCanExecuteChanged;
+                _command.CanExecuteChanged += _handler;
             }
             finally
             {

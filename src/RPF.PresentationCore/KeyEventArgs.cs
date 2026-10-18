@@ -7,7 +7,8 @@ namespace System.Windows.Input;
 /// <param name="key">The physical key.</param>
 /// <param name="modifiers">The held modifiers.</param>
 /// <param name="isRepeat">Whether the key press repeats.</param>
-public class KeyEventArgs(Key key, ModifierKeys modifiers = ModifierKeys.None, bool isRepeat = false) : RoutedEventArgs
+public class KeyEventArgs(Key key, ModifierKeys modifiers = ModifierKeys.None, bool isRepeat = false)
+    : KeyboardEventArgs(Keyboard.PrimaryDevice, Environment.TickCount)
 {
     /// <summary>Gets the physical key.</summary>
     public Key Key { get; } = key;

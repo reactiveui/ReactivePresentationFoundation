@@ -1,0 +1,20 @@
+<UserControl x:Class="RoutedCommandParitySample.CommandToolbar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:RoutedCommandParitySample">
+  <StackPanel>
+    <Menu Background="#EDF2F7">
+      <MenuItem Header="Commands">
+        <MenuItem x:Name="SaveMenuItem" Header="Save" Command="{x:Static local:WorkspaceCommands.Save}" CommandParameter="menu-save" />
+        <MenuItem x:Name="PromoteMenuItem" Header="Promote" Command="{x:Static local:WorkspaceCommands.Promote}" CommandParameter="menu-promote" />
+        <MenuItem x:Name="ClearMenuItem" Header="Clear" Command="{x:Static local:WorkspaceCommands.Clear}" CommandParameter="menu-clear" />
+      </MenuItem>
+    </Menu>
+    <WrapPanel Margin="0,8,0,0">
+      <Button x:Name="SaveButton" Content="Save (Ctrl+S)" Command="{x:Static local:WorkspaceCommands.Save}" CommandParameter="button-save" Margin="0,0,8,0" Padding="10,5" />
+      <Button x:Name="PromoteButton" Content="Promote (Ctrl+P)" Command="{x:Static local:WorkspaceCommands.Promote}" CommandParameter="button-promote" Margin="0,0,8,0" Padding="10,5" />
+      <Button x:Name="ClearButton" Content="Clear locally" Command="{x:Static local:WorkspaceCommands.Clear}" CommandParameter="button-clear" Padding="10,5" />
+    </WrapPanel>
+    <TextBlock x:Name="ToolbarState" Margin="0,7,0,0" Text="Command targets pending" Foreground="#4A5568" />
+  </StackPanel>
+</UserControl>

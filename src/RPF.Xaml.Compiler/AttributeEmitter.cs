@@ -533,6 +533,12 @@ internal sealed class AttributeEmitter
     /// <returns>Whether markup was emitted.</returns>
     private bool EmitMarkup(XAttribute attribute, string type, string variable, bool template)
     {
+        if (StaticMemberMarkup.TryParse(attribute, _syntax, out var staticMember))
+        {
+            _ = _statements.AppendLine(Assignment(type, variable, attribute.Name.LocalName, staticMember, template));
+            return true;
+        }
+
         if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal))
         {
             EmitBinding(attribute, variable, template);

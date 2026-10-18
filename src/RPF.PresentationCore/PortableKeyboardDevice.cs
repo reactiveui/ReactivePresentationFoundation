@@ -7,6 +7,9 @@ namespace System.Windows.Input;
 internal sealed class PortableKeyboardDevice : KeyboardDevice
 {
     /// <inheritdoc/>
+    public override IInputElement? Target => FocusedElement;
+
+    /// <inheritdoc/>
     public override IInputElement? FocusedElement
     {
         get
