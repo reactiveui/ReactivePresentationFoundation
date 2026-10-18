@@ -1,0 +1,16 @@
+# Two enum Serializable gaps: private source proposal
+
+The actual full 310-type audit at `/tmp/printing-flag-enum-results-v3612/summary.json` reports 620 exact owner-qualified comparisons, zero extraction errors, **runtime 308 equal / 2 different** and **REF 270 equal / 40 different**. Its candidate is a mixed pinned DLL set, not a current source rebuild. The only runtime differences are:
+
+| Owner | Type | Raw `/contract/flags` difference |
+| --- | --- | --- |
+| PresentationCore | `System.Windows.Input.TabletHardwareCapabilities` | genuine runtime `Public, Sealed, Serializable`; candidate `Public, Sealed` |
+| PresentationFramework | `System.Windows.Navigation.JournalOwnership` | genuine runtime `Public, Sealed, Serializable`; candidate `Public, Sealed` |
+
+Both candidate types equal genuine REF in this audit. The current repository files have the same original SHA256 values as the audited source records: `f83c17bcf04ed9f7500b2115754f21d5687fbb66921efd96d22db03475d5cf90` and `910402fe7fa0ab8f1aec1f16e8d8655858fb667b0566ff366102df63c8def4fd`, respectively. Neither file is generated from a `schema/` template; each has one declaration under `src/`.
+
+`serializable.patch` adds exactly `[Serializable]` to the two source declarations. Complete proposed copies are under `proposed/src/`. No constants, other attributes, signatures, or comments change. The annotation is expressible in ordinary C#; no binary repair is indicated. An earlier independent private proposal, `/workspace/scratch/enum-serializable-fix-v3517`, contains pinned upstream source and REF excerpts plus MIT license and SHA256 records. The source pin is dotnet/wpf commit `4726a1a94599e1c2aa090f5326e2ca930f016c7d`: implementation source has `[Flags][Serializable]` for TabletHardwareCapabilities and `[Serializable]` for JournalOwnership, while its REF source omits `Serializable` for both. The source excerpts corroborate the metadata distinction; the metadata audit is the direct runtime/REF proof.
+
+Genuine 10.0.13 metadata pins from the v3612 manifests, independently checked against the local files: PresentationCore REF `bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5`, runtime `0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31`; PresentationFramework REF `bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8`, runtime `c6950a0d6addfb7a365c11fe0aa82a4677043a263102f1779aa9be8fd3624019`. See `/workspace/scratch/printing-flag-enum-inputs-v3612/{reference,runtime,candidate,targets}.tsv` and the audit summary for owner-qualified rows.
+
+Expected after root applies and rebuilds: these two genuine runtime rows become equal, and their REF rows become explicit `/contract/flags` differences. The present 40 REF differences remain and become 42 if no other metadata changes; **310 raw REF passes are not attainable by this runtime source fix**. This is an expectation, not a new audit result. Root should verify compiled metadata on all target frameworks, unchanged enum literals, and the appropriate low-impact checks. Attribute-only declarations have no executable line or branch denominator (coverage N/A if root confirms). No managed code, builds, Git operations, or live writes were performed in this task.

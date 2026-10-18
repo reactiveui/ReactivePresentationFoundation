@@ -12,6 +12,12 @@ The subsequent [full metadata audit](validation/enum-full-metadata-audit-2026-10
 
 The 26 REF differences comprise 25 COM-attribute rows (21 UIAutomationTypes, NavigateDirection, and three ReachFramework enums) plus WindowsBase TextFormattingMode's `TypeForwardedFromAttribute`. These candidate declarations match genuine runtime metadata but differ from genuine REF. The 16 runtime differences comprise 14 System.Printing `BeforeFieldInit` flags and two missing `Serializable` flags: PresentationCore TabletHardwareCapabilities and PresentationFramework JournalOwnership. Both new Serializable cases match REF. REF and runtime inherently disagree on these metadata declarations; no normalization or subtraction converts them to passes. A proposed source fix does not change the retained mixed-candidate baseline.
 
+The later [Serializable enum validation](validation/serializable-enums-2026-10-18/README.md)
+records the accepted runtime-authoritative correction. It preserves this mixed
+candidate as historical evidence while showing runtime 310/310 equality on
+`net8.0`, `net9.0`, and `net10.0`, plus the explicit framework-identity boundary
+for `net11.0`.
+
 The earlier v3511 attempt failed bootstrap with 930 extraction errors and is retained only as failed evidence. Root fixed the metadata context's core assembly identity and rebuilt v3513 before the completed run. The packet separately retains root's official-runtime package preflight stdout and [passing actual-helper controls](validation/enum-full-metadata-audit-2026-10-18/controls/README.md): two narrow baselines, eleven actual PE mutants and three structured preflight rejections across 16 isolated workers. These one-target controls do not replace the full batch or change its comparison totals. This is neither a fresh unified current-HEAD audit nor a Windows behavior or overall platform completion claim.
 
 ## Remaining passive contract inventory

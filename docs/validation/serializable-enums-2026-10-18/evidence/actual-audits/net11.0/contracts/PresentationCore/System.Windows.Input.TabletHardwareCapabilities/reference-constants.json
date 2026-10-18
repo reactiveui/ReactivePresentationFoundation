@@ -1,0 +1,37 @@
+[
+  {
+    "name": "HardProximity",
+    "typeCode": "Int32",
+    "value": "04000000"
+  },
+  {
+    "name": "Integrated",
+    "typeCode": "Int32",
+    "value": "01000000"
+  },
+  {
+    "name": "None",
+    "typeCode": "Int32",
+    "value": "00000000"
+  },
+  {
+    "name": "StylusHasPhysicalIds",
+    "typeCode": "Int32",
+    "value": "08000000"
+  },
+  {
+    "name": "StylusMustTouch",
+    "typeCode": "Int32",
+    "value": "02000000"
+  },
+  {
+    "name": "SupportsPressure",
+    "typeCode": "Int32",
+    "value": "00000040"
+  },
+  {
+    "name": "value__",
+    "typeCode": null,
+    "value": null
+  }
+]

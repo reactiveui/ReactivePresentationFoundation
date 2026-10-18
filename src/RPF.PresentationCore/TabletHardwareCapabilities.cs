@@ -5,6 +5,7 @@ namespace System.Windows.Input;
 
 /// <summary>Defines the canonical TabletHardwareCapabilities input values.</summary>
 [Flags]
+[Serializable]
 public enum TabletHardwareCapabilities
 {
     /// <summary>Identifies None.</summary>

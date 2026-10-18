@@ -5,6 +5,7 @@ namespace System.Windows.Navigation;
 
 /// <summary>Specifies whether a <c>System.Windows.Controls.Frame</c> uses its own journal. <c>System.Windows.Navigation.JournalOwnership</c> is used by the
 /// <c>System.Windows.Controls.Frame.JournalOwnership</c> property.</summary>
+[Serializable]
 public enum JournalOwnership
 {
     /// <summary>Whether or not this <c>System.Windows.Controls.Frame</c> will create and use its own journal depends on its parent.</summary>

@@ -1,0 +1,138 @@
+{
+  "source": "/tmp/default-parse-build-v3482/bin/RPF.PresentationCore/release_net9.0/PresentationCore.dll",
+  "sha256": "bc34b6d2246e8c143b930431b06375b727f96374c2616d6beecca9b67e0a2fba",
+  "mvid": "67e2a464-709a-4c8c-9a91-c00f467e6312",
+  "contract": {
+    "name": "System.Windows.Input.TabletHardwareCapabilities",
+    "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, Sealed, Serializable",
+    "baseType": "System.Enum",
+    "attributes": [
+      {
+        "type": "System.FlagsAttribute",
+        "constructor": "System.Void .ctor()",
+        "arguments": [],
+        "named": []
+      }
+    ],
+    "generics": [],
+    "interfaces": [
+      "System.IComparable",
+      "System.IConvertible",
+      "System.IFormattable",
+      "System.ISpanFormattable"
+    ],
+    "constructors": [],
+    "methods": [],
+    "fields": [
+      {
+        "Name": "HardProximity",
+        "type": "System.Windows.Input.TabletHardwareCapabilities, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "4",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "Integrated",
+        "type": "System.Windows.Input.TabletHardwareCapabilities, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "1",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "None",
+        "type": "System.Windows.Input.TabletHardwareCapabilities, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "0",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "StylusHasPhysicalIds",
+        "type": "System.Windows.Input.TabletHardwareCapabilities, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "8",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "StylusMustTouch",
+        "type": "System.Windows.Input.TabletHardwareCapabilities, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "2",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "SupportsPressure",
+        "type": "System.Windows.Input.TabletHardwareCapabilities, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "1073741824",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "value__",
+        "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "Public, SpecialName, RTSpecialName",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": null,
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "properties": [],
+    "events": [],
+    "nestedTypes": []
+  }
+}

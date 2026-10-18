@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Automatic",
+    "typeCode": "Int32",
+    "value": "00000000"
+  },
+  {
+    "name": "OwnsJournal",
+    "typeCode": "Int32",
+    "value": "01000000"
+  },
+  {
+    "name": "UsesParentJournal",
+    "typeCode": "Int32",
+    "value": "02000000"
+  },
+  {
+    "name": "value__",
+    "typeCode": null,
+    "value": null
+  }
+]

@@ -37,3 +37,11 @@ The strict PresentationCore v127 Release gate passed with 32.40 seconds, 0 warni
 This is declaration-only coverage, not executable behavior coverage. The produced PE has zero method definitions on these enum types, and its matching portable PDB (same full GUID, stamp, and age) has zero source sequence points for the 21 source files. The proof is retained in `validation/InputEnumContractsParity/records-root-v127/declaration-proof.json` for MVID `dae87b65-37f4-436c-b683-ea7df9dbeefb`; coverage is therefore N/A for this precisely proven cohort. This does not assign any runtime or test coverage percentage to PresentationCore as a whole.
 
 The canonical comparison was independently reproduced, passed its self-check, and rejected all 19 retained negative controls. Canonical evidence describes the WindowsDesktop 10.0.13 reference metadata only; no Microsoft code was executed. See [the parity gate README](../validation/InputEnumContractsParity/README.md) and its retained comparison records for the detailed method and artifacts.
+
+## Current runtime metadata note — 18 October 2026
+
+`TabletHardwareCapabilities` now follows the genuine WPF runtime's
+`Serializable` flag. WPF's generated reference assembly omits that flag, so
+the earlier exact-REF result above remains a historical result for its recorded
+actor. See the [current contract guide](serializable-enum-contracts.md) and
+[four-target validation record](validation/serializable-enums-2026-10-18/README.md).

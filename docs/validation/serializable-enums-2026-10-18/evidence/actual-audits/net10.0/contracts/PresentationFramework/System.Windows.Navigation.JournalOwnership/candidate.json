@@ -1,0 +1,86 @@
+{
+  "source": "/tmp/passive-candidate-v3741/PresentationFramework.dll",
+  "sha256": "d6267facd63553f6e7fc56121a15b170f235c5b47a9b65340d325c2b77fb5335",
+  "mvid": "f378a30d-3103-4146-beca-fcf1b8998a0d",
+  "contract": {
+    "name": "System.Windows.Navigation.JournalOwnership",
+    "assembly": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, Sealed, Serializable",
+    "baseType": "System.Enum",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [
+      "System.IComparable",
+      "System.IConvertible",
+      "System.IFormattable",
+      "System.ISpanFormattable"
+    ],
+    "constructors": [],
+    "methods": [],
+    "fields": [
+      {
+        "Name": "Automatic",
+        "type": "System.Windows.Navigation.JournalOwnership, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "0",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "OwnsJournal",
+        "type": "System.Windows.Navigation.JournalOwnership, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "1",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "UsesParentJournal",
+        "type": "System.Windows.Navigation.JournalOwnership, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, Literal, HasDefault",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": "2",
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "value__",
+        "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "Public, SpecialName, RTSpecialName",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": null,
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "properties": [],
+    "events": [],
+    "nestedTypes": []
+  }
+}
