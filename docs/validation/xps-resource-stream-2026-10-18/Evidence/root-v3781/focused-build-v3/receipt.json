@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "validation/ReachXpsResourceStreamParityV3757/ReachXpsResourceStreamParityV3757.csproj",
+    "-c",
+    "Release",
+    "-f",
+    "net10.0",
+    "--artifacts-path",
+    "/tmp/xps-resource-stream-root-v3781/net10-v3",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:33:20.64817+00:00",
+  "ExitCode": 1,
+  "TimedOut": false,
+  "ElapsedSeconds": 16.3858,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/xps-resource-stream-root-v3781/focused-build-v3/stdout.log",
+  "Stderr": "/workspace/scratch/xps-resource-stream-root-v3781/focused-build-v3/stderr.log",
+  "Error": null
+}

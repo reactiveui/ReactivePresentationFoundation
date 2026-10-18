@@ -1,0 +1,23 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/abstract-metadata-build-v3350/bin/AbstractContractMetadata/release/AbstractContractMetadata.dll",
+    "extract-profile",
+    "genuine-runtime-owners-v3340",
+    "/workspace/scratch/passive-metadata-inputs-v3741/runtime.tsv",
+    "78fe1fb29e78dd78ada35e90ba89c945b78f6a64272a1eef3c797e146accc5d5",
+    "/tmp/uia27-full-metadata-v3415/runtime/ReachFramework.dll",
+    "System.Windows.Xps.Serialization.XpsResourceStream"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:36:17.9200708+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.4431475,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/xps-resource-stream-root-v3781/metadata/extract-runtime-v2/stdout.log",
+  "Stderr": "/workspace/scratch/xps-resource-stream-root-v3781/metadata/extract-runtime-v2/stderr.log",
+  "Error": null
+}

@@ -244,3 +244,6 @@ validation/RoutedEventDispatchV3152/evidence/** -text -whitespace
 # Preserve exact diagnostic-carrier authority and measured evidence bytes.
 validation/DiagnosticCarriersParityV3607/Guidance/** -text -whitespace
 docs/validation/diagnostic-carriers-2026-10-18/** -text -whitespace
+# Preserve exact XPS carrier authority and measured evidence bytes.
+validation/ReachXpsResourceStreamParityV3757/Guidance/** -text -whitespace
+docs/validation/xps-resource-stream-2026-10-18/** -text -whitespace

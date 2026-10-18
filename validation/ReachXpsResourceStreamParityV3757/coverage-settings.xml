@@ -1,0 +1,7 @@
+<Configuration>
+  <CodeCoverage>
+    <ModulePaths>
+      <Include><ModulePath>.*ReachFramework\.dll$</ModulePath></Include>
+    </ModulePaths>
+  </CodeCoverage>
+</Configuration>

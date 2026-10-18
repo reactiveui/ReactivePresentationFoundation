@@ -1,0 +1,14 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 257 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.ReachFramework/RPF.ReachFramework.csproj (in 296 ms).
+  Restored /workspace/ReactivePresentationFoundation/validation/ReachXpsResourceStreamParityV3757/ReachXpsResourceStreamParityV3757.csproj (in 307 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/ReachXpsResourceStreamParityV3757/ReachXpsResourceStreamParityV3757.csproj]
+  SystemWindowsExtensionsOwner -> /tmp/xps-resource-stream-root-v3781/net10-v5/bin/SystemWindowsExtensionsOwner/release/RPF.System.Xaml.Build.dll
+  RPF.ReachFramework -> /tmp/xps-resource-stream-root-v3781/net10-v5/bin/RPF.ReachFramework/release_net10.0/ReachFramework.dll
+  ReachXpsResourceStreamParityV3757 -> /tmp/xps-resource-stream-root-v3781/net10-v5/bin/ReachXpsResourceStreamParityV3757/release/ReachXpsResourceStreamParityV3757.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.65

@@ -1,0 +1,25 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/recovery-v1201-tools/coverage-source/bin/ChangedCodeCoverage.dll",
+    "--report",
+    "/workspace/scratch/xps-resource-stream-root-v3781/coverage.cobertura.xml",
+    "--manifest",
+    "validation/ReachXpsResourceStreamParityV3757/coverage-scope.json",
+    "--source-root",
+    "/workspace/ReactivePresentationFoundation",
+    "--receipt",
+    "/workspace/scratch/xps-resource-stream-root-v3781/coverage-result.json"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:35:12.2202441+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.1696853,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/xps-resource-stream-root-v3781/coverage-gate/stdout.log",
+  "Stderr": "/workspace/scratch/xps-resource-stream-root-v3781/coverage-gate/stderr.log",
+  "Error": null
+}

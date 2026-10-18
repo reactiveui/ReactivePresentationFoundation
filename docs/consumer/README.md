@@ -86,6 +86,7 @@ For specific dispatcher, markup, resource and event contracts:
 - Input values: [input enum contracts](../input-enum-contracts.md) and [KeyInterop numeric virtual-key conversion](../key-interop.md), without keyboard-layout or text translation.
 - Media values: [media enum contracts](../media-enum-contracts.md) and [Int32Collection conversion and its validation limits](../int32-collection-conversion.md).
 - Presentation values: [layout, drag/drop, diagnostics, ink, interop, animation, effects, and imaging enum contracts](../presentation-enum-contracts.md), plus the passive [diagnostic event carriers](../diagnostic-event-carriers.md).
+- XPS values: the passive [XpsResourceStream carrier](../xps-resource-stream.md), without XPS packaging, serialization, signing, or printing services.
 - Framework values: [95 PresentationFramework enum declarations and consumer migration requirements](../validation/framework-enum-contracts-2026-10-17/README.md).
 - Text and font values: [text enum contracts](../text-enum-contracts.md).
 - Key frame timing: [KeyTime and its converter](../key-time.md).
