@@ -140,6 +140,8 @@ The [TextFormattingMode contract guide](docs/text-formatting-mode-contract.md) d
 
 The [Color value-core guide](docs/color-value-core.md) explains synchronized byte/linear channels, alpha rounding, equality, formatting and migration from earlier preview binaries. The [numeric API evidence](docs/validation/color-numeric-api-2026-10-18/README.md) covers arithmetic and approximate comparison; [ColorConverter](docs/color-converter.md) documents culture-aware ordinary-color conversion and discovery. The [historical value-core evidence](docs/validation/color-value-core-2026-10-18/README.md) retains its original measurements and then-current gaps. The [named-colors guide](docs/named-colors.md) describes the 141 static properties and the sealed Colors class. ICC and rendering remain outside these contracts.
 
+The [pixel format channel mask guide](docs/pixel-format-channel-mask.md) covers default null masks, read-only byte snapshots, equality and hashing. Its [scoped validation record](docs/validation/pixel-format-channel-mask-2026-10-18/README.md) records the metadata, behavior and coverage checks. PixelFormat producer integration remains absent.
+
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
 [XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
