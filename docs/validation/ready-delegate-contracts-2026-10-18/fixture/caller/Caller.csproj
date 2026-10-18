@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><AssemblyName>ReadyDelegateContractsReferenceCaller</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><UseSharedCompilation>false</UseSharedCompilation>
+    <GenuineRefDirectory>/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0</GenuineRefDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Caller.cs" />
+    <Reference Include="WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"><HintPath>$(GenuineRefDirectory)/WindowsBase.dll</HintPath><Private>false</Private><SpecificVersion>true</SpecificVersion></Reference>
+    <Reference Include="PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"><HintPath>$(GenuineRefDirectory)/PresentationFramework.dll</HintPath><Private>false</Private><SpecificVersion>true</SpecificVersion></Reference>
+  </ItemGroup>
+  <Target Name="PinGenuineReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GenuineRefDirectory)/WindowsBase.dll') or !Exists('$(GenuineRefDirectory)/PresentationFramework.dll')" Text="Both genuine 10.0.13 REF owners required." />
+    <GetFileHash Files="$(GenuineRefDirectory)/WindowsBase.dll" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="PinnedWindowsBase" /></GetFileHash>
+    <Error Condition="'%(PinnedWindowsBase.FileHash)' != 'F1D0D54F72C01996D00C3B2705AF5A43640E011B109B058430995C44C58A732C'" Text="Wrong genuine WB REF bytes." />
+    <GetFileHash Files="$(GenuineRefDirectory)/PresentationFramework.dll" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="PinnedPresentationFramework" /></GetFileHash>
+    <Error Condition="'%(PinnedPresentationFramework.FileHash)' != 'BC08E2CDC2396A5BA481C77184C529C201E6D234DE4D7B5773241A61CF1A02A8'" Text="Wrong genuine PF REF bytes." />
+  </Target>
+  <Target Name="RemoveCoreWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.Identity)' != 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'" /></ItemGroup>
+  </Target>
+</Project>

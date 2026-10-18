@@ -31,3 +31,5 @@ The assembly is `PresentationFramework.dll`. Portable controls, binding and temp
 
 The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
 
+
+[Initializing-new-item callbacks](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/ready-delegate-contracts.md) provide `System.Windows.Controls.InitializingNewItemEventHandler` with the existing event-args payload. The linked managed evidence covers sender/item/argument identity and multicast behavior; it does not establish DataGrid item creation or event production.

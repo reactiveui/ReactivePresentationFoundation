@@ -1,0 +1,1637 @@
+{
+  "selectedCallableAbiPassed": true,
+  "runtime": "10.0.13",
+  "readyToRun": "0",
+  "physicalOwnerCount": 2,
+  "physicalCandidateCount": 2,
+  "actualSupportCount": 0,
+  "selectedTypes": 4,
+  "delegateTypes": 2,
+  "selectedMemberRefs": 20,
+  "selectedCallsites": 34,
+  "callbackCalls": 34,
+  "threadMatrixCases": 16,
+  "itemIdentityCases": 12,
+  "guardedAlcNativeRequestsObserved": 0,
+  "defaultWpfAssemblyCount": 0,
+  "nativeObservationScope": "Only requests reaching GuardedContext.LoadUnmanagedDll. Direct P/Invoke, NativeLibrary.Load, other ALCs and runtime/native activity require independent root observation.",
+  "ownerComparisons": [
+    {
+      "owner": "WindowsBase",
+      "selectedCallableAbiMatches": true
+    },
+    {
+      "owner": "PresentationFramework",
+      "selectedCallableAbiMatches": true
+    }
+  ],
+  "fullMetadataParityEvaluated": false,
+  "productBodyProofEvaluated": false,
+  "productNativeSourcePeGuardEvaluated": false,
+  "processNativeObservationEvaluated": false,
+  "backendBoundary": "Managed typed delegate callbacks only. No Windows execution, native messages, message pumping, DataGrid event production or BeginInvoke/EndInvoke support is exercised or claimed.",
+  "manifest": {
+    "Path": "/tmp/ready-delegate-official-binding-v3531/root-inputs.json",
+    "Sha256": "017ba785c3587163354db104b43c8253d01aa01e518e70c77b84e74925463d99"
+  },
+  "host": {
+    "Path": "/tmp/ready-delegate-fixture-build-v3526/bin/Host/release/ReadyDelegateCandidateHost.dll",
+    "Sha256": "2a4d75703d815094e36e0c52f0894d7c638c19ac12a790152d79fed242bab186",
+    "Identity": "ReadyDelegateCandidateHost, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Mvid": "b47043ad-6f0a-41fb-b3bb-997ecb057299"
+  },
+  "caller": {
+    "Path": "/tmp/ready-delegate-official-binding-v3531/caller/ReadyDelegateContractsReferenceCaller.dll",
+    "Sha256": "8d10e94ff7fa9581c2709a068597fd6fc8d5a8292673271d0366dcf9bb399d77",
+    "Identity": "ReadyDelegateContractsReferenceCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Mvid": "33389922-06fc-4729-96ca-35d785f36dd5"
+  },
+  "candidates": {
+    "WindowsBase": {
+      "Path": "/tmp/ready-delegate-official-binding-v3531/candidates/WindowsBase.dll",
+      "Sha256": "1569eafc8370e8f6ad29087beda0430ec04c08a339862341e20daedf9632a6ae",
+      "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "4a9bd632-52d4-4987-ab0d-233b10ca1095"
+    },
+    "PresentationFramework": {
+      "Path": "/tmp/ready-delegate-official-binding-v3531/candidates/PresentationFramework.dll",
+      "Sha256": "c6950a0d6addfb7a365c11fe0aa82a4677043a263102f1779aa9be8fd3624019",
+      "Identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "eabbfb6a-5827-4079-836f-8bd5a531e293"
+    }
+  },
+  "genuineReferences": [
+    {
+      "Name": "WindowsBase",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+        "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Mvid": "0210c10e-3f40-4433-a8ae-b9ef829db0cb"
+      }
+    },
+    {
+      "Name": "PresentationFramework",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "Sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+        "Identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Mvid": "800492ad-d4f6-46d8-9b86-7fec4a69c9b4"
+      }
+    }
+  ],
+  "sourcePins": [
+    {
+      "Path": "/workspace/scratch/ready-delegate-host-hardening-v3505/caller/Caller.cs",
+      "Sha256": "ed7b9dc58f4de67516f5f62dacf02be06385a2140554129985d75e3d7821b728"
+    },
+    {
+      "Path": "/workspace/scratch/ready-delegate-host-hardening-v3505/caller/Caller.csproj",
+      "Sha256": "28f6163a52e4336ce32c60fe8436305427d0d756f107593e8b32d20e3519e101"
+    },
+    {
+      "Path": "/workspace/scratch/ready-delegate-host-hardening-v3505/host/Host.csproj",
+      "Sha256": "622fd7cabd72b376576de3c222177420497dad83d33370c10902bc11c2eb0c4e"
+    },
+    {
+      "Path": "/workspace/scratch/ready-delegate-host-hardening-v3505/host/Metadata.cs",
+      "Sha256": "819ade13512626c3f413cae7a13c0c3859352240bc4b46dd0d2bc30e57edfdc0"
+    },
+    {
+      "Path": "/workspace/scratch/ready-delegate-host-hardening-v3505/host/Program.cs",
+      "Sha256": "fcd73f8052fd5bcc4de0228c2ae9d9b702d3036610e582016445f360ccea2cfd"
+    }
+  ],
+  "delegatedBcl": [
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.dll",
+      "Sha256": "f4f4667910c7070f3ce8707cf84faf55ab71cdfaee17f4a019fd31fe69fb09f4",
+      "Identity": "System.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "fc26ab3c-1952-4db2-b719-7f72d0a240d7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Json.dll",
+      "Sha256": "14eedb06fd8e45bf2a8ab823b43ae8ce5bdfc57e86dbe92fc8dfe0c5b089ab75",
+      "Identity": "System.Text.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "8264eee2-1249-43d7-838e-86e86f898df4"
+    }
+  ],
+  "loaded": [
+    {
+      "FullName": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "runtimeLocation": "",
+      "pinnedSourcePath": "/tmp/ready-delegate-official-binding-v3531/candidates/WindowsBase.dll",
+      "mvid": "4a9bd632-52d4-4987-ab0d-233b10ca1095",
+      "fullPublicKey": "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9"
+    },
+    {
+      "FullName": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "runtimeLocation": "",
+      "pinnedSourcePath": "/tmp/ready-delegate-official-binding-v3531/candidates/PresentationFramework.dll",
+      "mvid": "eabbfb6a-5827-4079-836f-8bd5a531e293",
+      "fullPublicKey": "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9"
+    },
+    {
+      "FullName": "ReadyDelegateContractsReferenceCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "runtimeLocation": "",
+      "pinnedSourcePath": "/tmp/ready-delegate-official-binding-v3531/caller/ReadyDelegateContractsReferenceCaller.dll",
+      "mvid": "33389922-06fc-4729-96ca-35d785f36dd5",
+      "fullPublicKey": ""
+    }
+  ],
+  "globalLoads": {
+    "baseline": [
+      {
+        "FullName": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.CoreLib.dll",
+        "mvid": "9f81bf37-7ee9-46d6-8148-5938d2a8d041",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001008D56C76F9E8649383049F383C44BE0EC204181822A6C31CF5EB7EF486944D032188EA1D3920763712CCB12D75FB77E9811149E6148E5D32FBAAB37611C1878DDC19E20EF135D0CB2CFF2BFEC3D115810C3D9069638FE4BE215DBF795861920E5AB6F7DB2E2CEEF136AC23D5DD2BF031700AEC232F6C6B1C785B4305C123B37AB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "ReadyDelegateCandidateHost, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtimeLocation": "/tmp/ready-delegate-fixture-build-v3526/bin/Host/release/ReadyDelegateCandidateHost.dll",
+        "mvid": "b47043ad-6f0a-41fb-b3bb-997ecb057299",
+        "fullPublicKey": "",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+        "mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Collections, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.dll",
+        "mvid": "80a40162-cc03-4a37-9989-413917847275",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Metadata, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Metadata.dll",
+        "mvid": "9e06a026-1500-4ab5-a230-acbffe86a660",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Collections.Immutable, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.Immutable.dll",
+        "mvid": "0538facd-379c-4456-a6d6-c53b8cfdd950",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Text.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Json.dll",
+        "mvid": "8264eee2-1249-43d7-838e-86e86f898df4",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.dll",
+        "mvid": "fc26ab3c-1952-4db2-b719-7f72d0a240d7",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Runtime.Loader, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Loader.dll",
+        "mvid": "975094bf-7e49-4d8e-95db-f26c1f0dc591",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Runtime.InteropServices, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.InteropServices.dll",
+        "mvid": "3656710e-40ca-4f25-b543-0c0ba61aabdc",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Console, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Console.dll",
+        "mvid": "4abf036b-539c-43c5-bbd8-f9a2dff42094",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Security.Cryptography, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.dll",
+        "mvid": "a12a3e45-bc59-4a89-bd32-3fc8957a2ed4",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Threading, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.dll",
+        "mvid": "b676d393-443f-45de-878d-419c355db75f",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.IO.Pipelines, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Pipelines.dll",
+        "mvid": "7091cb39-b527-40fd-a6cc-44385be1b728",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Memory, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Memory.dll",
+        "mvid": "ab5f932b-20af-420e-a026-f5c5f3e7c230",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Collections.Concurrent, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.Concurrent.dll",
+        "mvid": "0b0182b9-9a74-44da-8bcb-7fb0bfb3f63f",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Text.Encodings.Web, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encodings.Web.dll",
+        "mvid": "16c933e6-4b77-4653-b08b-16c86455df0a",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Text.Encoding.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encoding.Extensions.dll",
+        "mvid": "95f4ddef-b9dd-4c6c-90f2-3131c0650070",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Numerics.Vectors, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Numerics.Vectors.dll",
+        "mvid": "d9938878-b148-4aa2-8d55-af7869f059b2",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Private.Uri, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.Uri.dll",
+        "mvid": "46ebacb7-623a-4692-b7e5-a0bc009b745c",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Emit.ILGeneration, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Emit.ILGeneration.dll",
+        "mvid": "1f2c3922-558f-4d41-9f41-485e37044f9e",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Emit.Lightweight, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Emit.Lightweight.dll",
+        "mvid": "579fb1a6-2c97-429e-bdd7-a7af6289c240",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Primitives.dll",
+        "mvid": "2a63a500-c69a-4ac0-b319-6d1809665fd7",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.IO.MemoryMappedFiles, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.MemoryMappedFiles.dll",
+        "mvid": "c58c75b0-31af-4665-bbb3-df8a10b0ad32",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      }
+    ],
+    "assemblyLoadEvents": [
+      {
+        "FullName": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "runtimeLocation": "",
+        "mvid": "4a9bd632-52d4-4987-ab0d-233b10ca1095",
+        "fullPublicKey": "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9",
+        "context": "\u0022ReadyDelegateGuarded\u0022 GuardedContext #1",
+        "isDefault": false
+      },
+      {
+        "FullName": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "runtimeLocation": "",
+        "mvid": "eabbfb6a-5827-4079-836f-8bd5a531e293",
+        "fullPublicKey": "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9",
+        "context": "\u0022ReadyDelegateGuarded\u0022 GuardedContext #1",
+        "isDefault": false
+      },
+      {
+        "FullName": "ReadyDelegateContractsReferenceCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtimeLocation": "",
+        "mvid": "33389922-06fc-4729-96ca-35d785f36dd5",
+        "fullPublicKey": "",
+        "context": "\u0022ReadyDelegateGuarded\u0022 GuardedContext #1",
+        "isDefault": false
+      }
+    ],
+    "finalInventory": [
+      {
+        "FullName": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.CoreLib.dll",
+        "mvid": "9f81bf37-7ee9-46d6-8148-5938d2a8d041",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001008D56C76F9E8649383049F383C44BE0EC204181822A6C31CF5EB7EF486944D032188EA1D3920763712CCB12D75FB77E9811149E6148E5D32FBAAB37611C1878DDC19E20EF135D0CB2CFF2BFEC3D115810C3D9069638FE4BE215DBF795861920E5AB6F7DB2E2CEEF136AC23D5DD2BF031700AEC232F6C6B1C785B4305C123B37AB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "ReadyDelegateCandidateHost, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtimeLocation": "/tmp/ready-delegate-fixture-build-v3526/bin/Host/release/ReadyDelegateCandidateHost.dll",
+        "mvid": "b47043ad-6f0a-41fb-b3bb-997ecb057299",
+        "fullPublicKey": "",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+        "mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Collections, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.dll",
+        "mvid": "80a40162-cc03-4a37-9989-413917847275",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Metadata, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Metadata.dll",
+        "mvid": "9e06a026-1500-4ab5-a230-acbffe86a660",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Collections.Immutable, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.Immutable.dll",
+        "mvid": "0538facd-379c-4456-a6d6-c53b8cfdd950",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Text.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Json.dll",
+        "mvid": "8264eee2-1249-43d7-838e-86e86f898df4",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.dll",
+        "mvid": "fc26ab3c-1952-4db2-b719-7f72d0a240d7",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Runtime.Loader, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Loader.dll",
+        "mvid": "975094bf-7e49-4d8e-95db-f26c1f0dc591",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Runtime.InteropServices, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.InteropServices.dll",
+        "mvid": "3656710e-40ca-4f25-b543-0c0ba61aabdc",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Console, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Console.dll",
+        "mvid": "4abf036b-539c-43c5-bbd8-f9a2dff42094",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Security.Cryptography, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.dll",
+        "mvid": "a12a3e45-bc59-4a89-bd32-3fc8957a2ed4",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Threading, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.dll",
+        "mvid": "b676d393-443f-45de-878d-419c355db75f",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.IO.Pipelines, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Pipelines.dll",
+        "mvid": "7091cb39-b527-40fd-a6cc-44385be1b728",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Memory, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Memory.dll",
+        "mvid": "ab5f932b-20af-420e-a026-f5c5f3e7c230",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Collections.Concurrent, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.Concurrent.dll",
+        "mvid": "0b0182b9-9a74-44da-8bcb-7fb0bfb3f63f",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Text.Encodings.Web, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encodings.Web.dll",
+        "mvid": "16c933e6-4b77-4653-b08b-16c86455df0a",
+        "fullPublicKey": "00240000048000009400000006020000002400005253413100040000010001004B86C4CB78549B34BAB61A3B1800E23BFEB5B3EC390074041536A7E3CBD97F5F04CF0F857155A8928EAA29EBFD11CFBBAD3BA70EFEA7BDA3226C6A8D370A4CD303F714486B6EBC225985A638471E6EF571CC92A4613C00B8FA65D61CCEE0CBE5F36330C9A01F4183559F1BEF24CC2917C6D913E3A541333A1D05D9BED22B38CB",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Text.Encoding.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encoding.Extensions.dll",
+        "mvid": "95f4ddef-b9dd-4c6c-90f2-3131c0650070",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Numerics.Vectors, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Numerics.Vectors.dll",
+        "mvid": "d9938878-b148-4aa2-8d55-af7869f059b2",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Private.Uri, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.Uri.dll",
+        "mvid": "46ebacb7-623a-4692-b7e5-a0bc009b745c",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Emit.ILGeneration, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Emit.ILGeneration.dll",
+        "mvid": "1f2c3922-558f-4d41-9f41-485e37044f9e",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Emit.Lightweight, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Emit.Lightweight.dll",
+        "mvid": "579fb1a6-2c97-429e-bdd7-a7af6289c240",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.Reflection.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Primitives.dll",
+        "mvid": "2a63a500-c69a-4ac0-b319-6d1809665fd7",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "System.IO.MemoryMappedFiles, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "runtimeLocation": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.MemoryMappedFiles.dll",
+        "mvid": "c58c75b0-31af-4665-bbb3-df8a10b0ad32",
+        "fullPublicKey": "002400000480000094000000060200000024000052534131000400000100010007D1FA57C4AED9F0A32E84AA0FAEFD0DE9E8FD6AEC8F87FB03766C834C99921EB23BE79AD9D5DCC1DD9AD236132102900B723CF980957FC4E177108FC607774F29E8320E92EA05ECE4E821C0A5EFE8F1645C4C0C93C1AB99285D622CAA652C1DFAD63D745D6F2DE5F17E5EAF0FC4963D261C8A12436518206DC093344D5AD293",
+        "context": "\u0022Default\u0022 System.Runtime.Loader.DefaultAssemblyLoadContext #0",
+        "isDefault": true
+      },
+      {
+        "FullName": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "runtimeLocation": "",
+        "mvid": "4a9bd632-52d4-4987-ab0d-233b10ca1095",
+        "fullPublicKey": "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9",
+        "context": "\u0022ReadyDelegateGuarded\u0022 GuardedContext #1",
+        "isDefault": false
+      },
+      {
+        "FullName": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "runtimeLocation": "",
+        "mvid": "eabbfb6a-5827-4079-836f-8bd5a531e293",
+        "fullPublicKey": "0024000004800000940000000602000000240000525341310004000001000100B5FC90E7027F67871E773A8FDE8938C81DD402BA65B9201D60593E96C492651E889CC13F1415EBB53FAC1131AE0BD333C5EE6021672D9718EA31A8AEBD0DA0072F25D87DBA6FC90FFD598ED4DA35E44C398C454307E8E33B8426143DAEC9F596836F97C8F74750E5975C64E2189F45DEF46B2A2B1247ADC3652BF5C308055DA9",
+        "context": "\u0022ReadyDelegateGuarded\u0022 GuardedContext #1",
+        "isDefault": false
+      },
+      {
+        "FullName": "ReadyDelegateContractsReferenceCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "runtimeLocation": "",
+        "mvid": "33389922-06fc-4729-96ca-35d785f36dd5",
+        "fullPublicKey": "",
+        "context": "\u0022ReadyDelegateGuarded\u0022 GuardedContext #1",
+        "isDefault": false
+      }
+    ],
+    "violations": [],
+    "boundary": "All observed loads must be captured caller/candidate/support in guarded ALC, pinned host in Default, or exact pinned active-runtime DLL in Default. Running runtime/host bootstrap provenance and process-level native observation are separate root gates."
+  },
+  "runtimePins": [
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.XPath.XDocument.dll",
+      "Sha256": "672967cc8cd817dc17101eb640bc52254e843846dbde43920f21652f9203da50",
+      "Identity": "System.Xml.XPath.XDocument, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "4638baa5-011d-4662-b01d-19d28281eb54"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Web.HttpUtility.dll",
+      "Sha256": "c5c00a6ab2dc118f9901b0b790a0f7519ba44c57e97b34e72e294ba623c64751",
+      "Identity": "System.Web.HttpUtility, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "115ded2e-2c9d-4e97-ab0a-bb3e5d1aaf13"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Transactions.Local.dll",
+      "Sha256": "9866eb15d0d0ee67216284f97a05e8248858084eaa046231cfb9ca0ba133019f",
+      "Identity": "System.Transactions.Local, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "6424d9ae-8b2c-4ad5-9f2f-fac16488ea04"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Tasks.Parallel.dll",
+      "Sha256": "4c47db285546521b8836a7bb7e38b9ca8c069c01ed3a3bb2978b0dd14ba83357",
+      "Identity": "System.Threading.Tasks.Parallel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "5605d379-ffb0-40aa-800a-668953c79044"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Tasks.Dataflow.dll",
+      "Sha256": "97e669e2695403624a602972838cb02a0e2b9cfcf18786535b3f5e0c516a1435",
+      "Identity": "System.Threading.Tasks.Dataflow, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "008ce841-619f-4762-b307-322f60050d18"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.dll",
+      "Sha256": "944033ad4d0cffb8de02a4de904261db08b0e7af4032adc0d22a9655bf239278",
+      "Identity": "System.Threading, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "b676d393-443f-45de-878d-419c355db75f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Channels.dll",
+      "Sha256": "5496ed6c71488f7a401f48169dc2e5d57b81d74a61cfc55c6584c3aa80017f3a",
+      "Identity": "System.Threading.Channels, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "9169adb6-51e8-415f-a2f4-57aee63cd8a7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.AccessControl.dll",
+      "Sha256": "f05ec8a355815611f50d872dff15a5a520a7c1d56fe811d426049c8d031a5e67",
+      "Identity": "System.Threading.AccessControl, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "787d279e-69b5-4e98-93e3-37c159dafa2c"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.RegularExpressions.dll",
+      "Sha256": "d6aa536e4f318533743499a726b12ff550aebc34afd8324d2267406f02e14fe9",
+      "Identity": "System.Text.RegularExpressions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "416cf702-6e32-4875-b5ad-dfe10fd32f30"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Json.dll",
+      "Sha256": "14eedb06fd8e45bf2a8ab823b43ae8ce5bdfc57e86dbe92fc8dfe0c5b089ab75",
+      "Identity": "System.Text.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "8264eee2-1249-43d7-838e-86e86f898df4"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encodings.Web.dll",
+      "Sha256": "dbbfc41d1b15f426c77d74fffea99aafbeb327ac9cfc4cd6e298f89ecaad882d",
+      "Identity": "System.Text.Encodings.Web, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "16c933e6-4b77-4653-b08b-16c86455df0a"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encoding.CodePages.dll",
+      "Sha256": "63d97454efdbec082e3c53211eeeddbd5fde3c5b127bc610f373a198df18115e",
+      "Identity": "System.Text.Encoding.CodePages, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "7c1e6597-06d2-4029-bd97-b0134f36497a"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Principal.Windows.dll",
+      "Sha256": "365ed81510826806f6a31590891fe9c0bd6229d17fd7af2e3f2a3198d51a112c",
+      "Identity": "System.Security.Principal.Windows, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "9dbd0d91-1ad8-4279-9106-85b377f0d3aa"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.dll",
+      "Sha256": "0cdbec5378d85c5841ec8d1b01a794888e003d184e62171e32ec60b4738874e4",
+      "Identity": "System.Security.Cryptography, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "a12a3e45-bc59-4a89-bd32-3fc8957a2ed4"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Claims.dll",
+      "Sha256": "cccf1d533e2b8139cf55310340f8002d15db86c53c744e968e69f46596416723",
+      "Identity": "System.Security.Claims, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "32fefb7a-159b-411d-9424-09db67ed2470"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.AccessControl.dll",
+      "Sha256": "d2b6ab47475c9aef8c3177b532fd81ba180d3c57a86c6b5b6651897bc9569488",
+      "Identity": "System.Security.AccessControl, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "aa8ae8c6-120a-4add-82d7-ed962a4134e7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Serialization.Primitives.dll",
+      "Sha256": "c13bb29ca25d2a1ecbd5e2095a0d78193b4d63a1334f40e0d0e08c3362363e50",
+      "Identity": "System.Runtime.Serialization.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "92ec167d-414c-404d-9044-d0b7095e3bc7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Serialization.Formatters.dll",
+      "Sha256": "a2d3859b5031ec72f966997ad481f44764fef0ca5f80478ef7f154d4ca7ed3d4",
+      "Identity": "System.Runtime.Serialization.Formatters, Version=8.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "0ea5451c-0b01-4a6d-88de-3942b6b7e446"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Numerics.dll",
+      "Sha256": "e39f7e18a1e8e55909ccb55a8fcbe72d7dc517bf7a917831f41789ac11dfa62c",
+      "Identity": "System.Runtime.Numerics, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "acb51786-2cb0-4a8a-8a30-c88f11ace1e7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.InteropServices.JavaScript.dll",
+      "Sha256": "395388521964063ad6231a7a680dd19916b4c64c53199253db7080c615462ac1",
+      "Identity": "System.Runtime.InteropServices.JavaScript, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "bacd6f43-88be-40cb-90a5-4b829cfd2487"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.InteropServices.dll",
+      "Sha256": "6fb98df38126bc44a49fadc3623077f55f74dc2057e31e3ee36b42d6276cb071",
+      "Identity": "System.Runtime.InteropServices, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "3656710e-40ca-4f25-b543-0c0ba61aabdc"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.CompilerServices.VisualC.dll",
+      "Sha256": "351473a37c97a8a6c02b563e9c3c2789e40354063d15ada5ba065cb9f5c51247",
+      "Identity": "System.Runtime.CompilerServices.VisualC, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "e51ced36-e817-44b8-aa6f-0e4196117913"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Resources.Writer.dll",
+      "Sha256": "1081a1a2094183f6153b0b025a5a5a82031a593f54327c15033498c6661a4eb2",
+      "Identity": "System.Resources.Writer, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "3eb94ec8-763b-4a5a-ba2e-7a1feba658c0"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.TypeExtensions.dll",
+      "Sha256": "a061a301692c7e338930cbcf8a939ecd7874bc1007d9bc756f050d6056a45de9",
+      "Identity": "System.Reflection.TypeExtensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "8e32751c-2fe5-47a0-a84a-74cb573e2f77"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Metadata.dll",
+      "Sha256": "44c9bdc9f55531ed61d89d2bc36adbf40739e5d76e3ecca5f08fe76cf9ed376d",
+      "Identity": "System.Reflection.Metadata, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "9e06a026-1500-4ab5-a230-acbffe86a660"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Emit.dll",
+      "Sha256": "751d63e2fb917b1957af5097050a8c7d6a33b90af1111ea1cba827557599681e",
+      "Identity": "System.Reflection.Emit, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "240e33f3-6341-475c-815c-fa09b00a6e75"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.DispatchProxy.dll",
+      "Sha256": "53e06ce4aa091d4348f8adc300bab05799db26f2143e7d91d1f6944c16a7387d",
+      "Identity": "System.Reflection.DispatchProxy, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "fedad57a-2d98-456b-a98e-96642dc2a71a"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.Xml.Linq.dll",
+      "Sha256": "48e7f4b8f203ab4e0c8ab271de8d8a6fec3364568f4a81d60d21a0ed3ecaa536",
+      "Identity": "System.Private.Xml.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "f325a3ae-68d7-47d1-b02a-bfdadc42e6c7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.Xml.dll",
+      "Sha256": "025330653ce1cb5d4b41352cb8e7ea337e88cf046ea82d8011af8bc3957df994",
+      "Identity": "System.Private.Xml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "8e5d0151-1c5b-4ed5-8694-9ae52014d5c6"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.Uri.dll",
+      "Sha256": "3db52e8ff0b57d77303a25bcf852f80f5a9dc3fcf2e0fe3f9536b9bd1f0989cc",
+      "Identity": "System.Private.Uri, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "46ebacb7-623a-4692-b7e5-a0bc009b745c"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.DataContractSerialization.dll",
+      "Sha256": "6f2ac2441dc3190bda8bf74992eea2dd46a06089cd54d75bc744a4861cdedb99",
+      "Identity": "System.Private.DataContractSerialization, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "91f83f57-c0f0-49db-ad8e-454d607f6432"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ObjectModel.dll",
+      "Sha256": "fad05b1bcf6fccc4f236c47647d3815e621146012cabd2d78848053a5e936082",
+      "Identity": "System.ObjectModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "0e95581d-a4ed-40b2-80bc-0c451b1dd416"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.WebSockets.dll",
+      "Sha256": "616d052f75ae675bc898d07379083f351b070c3b12dda8364a829501347a0ffc",
+      "Identity": "System.Net.WebSockets, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "b8815fb3-4d59-4e8c-b867-20d35618c1b6"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.WebSockets.Client.dll",
+      "Sha256": "acaf453cab16eda9f6cb263e4948c22d9fe5a649b20f06a3b1805bd7ec5e9289",
+      "Identity": "System.Net.WebSockets.Client, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "56c78427-ce16-44b9-aa8a-bbe62f1bedfb"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.WebProxy.dll",
+      "Sha256": "776c09716c22562be4fce87a15922f8f09b95b568f7e526041d2d2ef75f1dfb2",
+      "Identity": "System.Net.WebProxy, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "2804518a-884c-4789-b519-57ba2d156d41"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.WebHeaderCollection.dll",
+      "Sha256": "4103d505574a4bfd9c0663d6636aa3828571e5f3793aab6ee1d2b6bd859c78e3",
+      "Identity": "System.Net.WebHeaderCollection, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "0dee1b55-3ee1-4398-8091-859fb1fe4812"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.WebClient.dll",
+      "Sha256": "675e55e21ffba3a1ee72f6cd01383f4ce0566db23f12e6acd317d6efd1d53413",
+      "Identity": "System.Net.WebClient, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "cb01b5cd-e4cd-44d9-8ead-68da39b53483"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Sockets.dll",
+      "Sha256": "6d38f6e3001494e745043fc6c73a8a59cde3cf745e9039752cb5c236c5d67a57",
+      "Identity": "System.Net.Sockets, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "d22eee41-6153-4908-93f6-30e3e98d4eab"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.ServerSentEvents.dll",
+      "Sha256": "404323f0c57c0cfbd9ad7203170731459cfa5ec559ee2efb7d0c9614abffa387",
+      "Identity": "System.Net.ServerSentEvents, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "2a454ab4-7415-4dc9-a179-d8a7ffb46240"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Security.dll",
+      "Sha256": "b0356021a68be0cdf570dac0c99fcabccf66d945ba1e047bdf058ac85dba85ef",
+      "Identity": "System.Net.Security, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "34d82c85-05aa-424b-854c-3a52da5dfdf5"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Requests.dll",
+      "Sha256": "7e120951e14b69eacbbba198fbfe2a964291947c787f81d922d7c0bc834e4f7e",
+      "Identity": "System.Net.Requests, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "f3237f60-13aa-4da0-a089-47d50f87a98b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Quic.dll",
+      "Sha256": "e16666e27190dff7ffd058ea678b12f07e8b0d4d4f84cf3a45ca9cdad99d9046",
+      "Identity": "System.Net.Quic, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "bf3d4973-e3c5-4bd8-aea3-10ca3e061776"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Primitives.dll",
+      "Sha256": "ba4f28ebed7c1fdb6394165c49039b69b245410ae35d408225b8808e0a62fade",
+      "Identity": "System.Net.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "d32b70a6-c4cb-4f77-a6ad-6912e24423f5"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Ping.dll",
+      "Sha256": "10581f0e543aac641048a194422f12ec9264b74b2f253d68e5f3eabb92ecc40b",
+      "Identity": "System.Net.Ping, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "28c536be-9153-4761-8a31-f937e252a397"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.NetworkInformation.dll",
+      "Sha256": "4a444a4317748bafd8cef1a37894872f03db2e17dd7b998a7d665e9d54438468",
+      "Identity": "System.Net.NetworkInformation, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "d86536c6-806c-4270-98dc-5fef98a08b76"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.NameResolution.dll",
+      "Sha256": "4e941fa8bfe44ba7f8fccbf46ef49b19e819f8c4dd4a8784d43779d889920aa8",
+      "Identity": "System.Net.NameResolution, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "458d6052-f96d-4369-94f9-381c488d69a9"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Mail.dll",
+      "Sha256": "cb1aec873fd404c286b63b2555cb11e91cf0eb84e57ab467295523bc0d0b4d7c",
+      "Identity": "System.Net.Mail, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "14f9c0c6-01f7-48e1-91f2-a6278d1ba2a5"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.HttpListener.dll",
+      "Sha256": "0762e2950fb65e0929cff2606f16ca840e0e123ffab1d3e2b5ec3248a9f6a83d",
+      "Identity": "System.Net.HttpListener, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "4442ece6-8a03-4c26-9a0c-0ac44ad24aab"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Http.Json.dll",
+      "Sha256": "7c7a42eab42ee32c3a0c208f52e3470407ccd1f119bf012f6808eb2463374e7c",
+      "Identity": "System.Net.Http.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "59d94698-e3dd-4677-93c9-ac863f0fe780"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.Http.dll",
+      "Sha256": "d616060cfe1f0583d029a442e39d8e565c6e034899ca414733858f87df0c4bbf",
+      "Identity": "System.Net.Http, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "dcf2c752-03ed-4e66-817f-b395706d3bd9"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Memory.dll",
+      "Sha256": "f194e001b2d2769c135df86b95120524b8c66b3a2c421c445567d5283b053c9e",
+      "Identity": "System.Memory, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "ab5f932b-20af-420e-a026-f5c5f3e7c230"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.Queryable.dll",
+      "Sha256": "3b801db20a98073d5d228ed8f64a89653895bf5e864ec13c320ff3db009d1886",
+      "Identity": "System.Linq.Queryable, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "98844860-9530-482c-8a7b-9e6539c449f1"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.Parallel.dll",
+      "Sha256": "edfa7c67ba99ff43c09e9e5600bcc6831233e73a2332133646c1041d567ffadb",
+      "Identity": "System.Linq.Parallel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "03d639a0-6546-432b-b783-b8e3e9021f7b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.Expressions.dll",
+      "Sha256": "ec7e0543b745953353502545498e850f913c4ef619d7f5278d6f0f150b34dee8",
+      "Identity": "System.Linq.Expressions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "a057e009-f036-455c-95ca-56823a550363"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.dll",
+      "Sha256": "f4f4667910c7070f3ce8707cf84faf55ab71cdfaee17f4a019fd31fe69fb09f4",
+      "Identity": "System.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "fc26ab3c-1952-4db2-b719-7f72d0a240d7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Linq.AsyncEnumerable.dll",
+      "Sha256": "969c4c4a5cbbb4768f4c4f70fd0b9d5ba8c1963c0c491a8787404e45d1f74e02",
+      "Identity": "System.Linq.AsyncEnumerable, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "ed3d866c-5229-470c-95c4-99da18727d42"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Pipes.dll",
+      "Sha256": "d2ee83ae33ad50657e07332c3e666ef1a0d896bbccbd44485b71ded832cbea41",
+      "Identity": "System.IO.Pipes, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "79b020c9-5a51-44f3-9be6-8d5e4516dc44"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Pipes.AccessControl.dll",
+      "Sha256": "5f2cbd7375e512dc2dee1e2cc2e22ed0fcf9178a93159af308113a227310e2af",
+      "Identity": "System.IO.Pipes.AccessControl, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "ec3bd737-933f-4545-aca3-696e155b3d89"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Pipelines.dll",
+      "Sha256": "c8f7085e346d460c0f5f003f3f8cbc8662e6972481bf0646c60094b93232c312",
+      "Identity": "System.IO.Pipelines, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "7091cb39-b527-40fd-a6cc-44385be1b728"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.MemoryMappedFiles.dll",
+      "Sha256": "926cacd97b6731c1c002c29a6b21caeb9af0f6c42457f2724c26af4d664685d6",
+      "Identity": "System.IO.MemoryMappedFiles, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c58c75b0-31af-4665-bbb3-df8a10b0ad32"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.IsolatedStorage.dll",
+      "Sha256": "a8970b1b961040091c110b2d9a9cb7ed1f84d150acecacc5f27fde2e48e44374",
+      "Identity": "System.IO.IsolatedStorage, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "5e1cd228-9e70-4392-ab3c-e670d0ede1e6"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.FileSystem.Watcher.dll",
+      "Sha256": "954731b1d94a4e94d5d1ca13d6b3be84693231edd206dcfcd0b3923d5b695b8e",
+      "Identity": "System.IO.FileSystem.Watcher, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "48f0868e-0b97-48d1-9524-e75eb4d425a3"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.FileSystem.DriveInfo.dll",
+      "Sha256": "57f8e5c8d9304817e9f78bcdd3621c11bc7765484e44f0e95b0cfb2f2e899a1e",
+      "Identity": "System.IO.FileSystem.DriveInfo, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "97ab42d3-b3fb-4ded-a12c-28e384cf10c7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.FileSystem.AccessControl.dll",
+      "Sha256": "6beeea4a8d9fbbd83dca3f5e6591faf2a69d5abb6befa4cb27e9d73bc74c65a1",
+      "Identity": "System.IO.FileSystem.AccessControl, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "34f688b5-5e38-4e6a-89e8-74fd0e454f36"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Compression.ZipFile.dll",
+      "Sha256": "8cffb5898c0d53b4f6d945f1380b76ee0ef6327ded77856716ae65b91749d79f",
+      "Identity": "System.IO.Compression.ZipFile, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "c6f34d48-8c4a-482e-a84e-ad32bdca1639"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Compression.dll",
+      "Sha256": "716370ae55fc018735479dc38d30c43770a194f4795b5f9cdc5ad2dc713b8fd9",
+      "Identity": "System.IO.Compression, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "8257db6e-77d3-42e2-9eb3-ea413a81b6f6"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Compression.Brotli.dll",
+      "Sha256": "c66fda55aa019b90b5cb50a6ec069079532e2d9f3c0b2720aad1220b1c2a0110",
+      "Identity": "System.IO.Compression.Brotli, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "0dd56e90-35c5-4f42-8e6b-50209ef78d34"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Formats.Tar.dll",
+      "Sha256": "575afe10e59dab59953022ac54d30d21aef3bbe99eb4268e742a0edabe3d9f2e",
+      "Identity": "System.Formats.Tar, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "8281c5db-af91-45ce-877d-869c38b9d98e"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Formats.Asn1.dll",
+      "Sha256": "ec5721f93002f245c620276e428452dfabdf21d0c26e7008abefcafff5ce507d",
+      "Identity": "System.Formats.Asn1, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "3e9f14bb-b7de-413d-b6aa-7b732c74c4ae"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Drawing.Primitives.dll",
+      "Sha256": "185c993a7250abf82cc7eb20a8f53e51acc04e661feef7d69721d9d69d1bff3a",
+      "Identity": "System.Drawing.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "e9fe581f-ef4a-4e5c-a127-70d496f85ffa"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.TraceSource.dll",
+      "Sha256": "e39881aac61bcb9aad4fed94a1bd8d814f04ccda35adc8686683b5a6aabd17d4",
+      "Identity": "System.Diagnostics.TraceSource, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "be26cd03-98cd-44de-b6f7-fcbd0ae87219"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.TextWriterTraceListener.dll",
+      "Sha256": "f5015ca5faeebafc669dd704f6c3f601cb6d924f64f11bbf5625df4152f21540",
+      "Identity": "System.Diagnostics.TextWriterTraceListener, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "04881d60-b4c6-479f-bebb-79928ce11034"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.StackTrace.dll",
+      "Sha256": "6028761e864eade1753d06bd2c4ded5cc80d70b3280a6bc85152efdb4a0960b0",
+      "Identity": "System.Diagnostics.StackTrace, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "475d26ae-1ea2-4e2d-8229-3ba8ea07b16d"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.Process.dll",
+      "Sha256": "ebbe6500ec760ab9557163f08c0b02f13fc7c121d77ea36d6872bbea8e7e25fa",
+      "Identity": "System.Diagnostics.Process, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "a0c6d594-3f15-4193-8525-0858410efe41"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.FileVersionInfo.dll",
+      "Sha256": "143088ea89e901ca2df59a27ac1e561bd42bd78ae8c203a18d39d7a761e818d6",
+      "Identity": "System.Diagnostics.FileVersionInfo, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "3fe6aa08-9b36-4f2a-9162-73e9becaf03e"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.DiagnosticSource.dll",
+      "Sha256": "da7d3f3c04ef61d5d6304021a37e5ee51a576641b6652161b1b677b06ef2bb2e",
+      "Identity": "System.Diagnostics.DiagnosticSource, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "74f4d243-ebcd-4af4-9549-31bcd65a0313"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Data.Common.dll",
+      "Sha256": "6122e9bc97d432bddb146b490510b160f0c8ab7e0ce89fa8847fd858166123a1",
+      "Identity": "System.Data.Common, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "77f467fd-b7f1-43b2-9f83-cc8118b56f19"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Console.dll",
+      "Sha256": "7c6a8fd880909130f0279e9669d162e45e5db0e0963d5e32495c3c2a3305dffc",
+      "Identity": "System.Console, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "4abf036b-539c-43c5-bbd8-f9a2dff42094"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ComponentModel.TypeConverter.dll",
+      "Sha256": "341ffacd21ff006d538472038e1c4d42cc75b26ddd95a6cf6006b5b24f114a87",
+      "Identity": "System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "06cc5553-3296-49b1-b9f0-05c08847a892"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ComponentModel.Primitives.dll",
+      "Sha256": "bd3c3a35e14172a986d56e8e24407ba7643204ad995b6ecde60689d7b550a973",
+      "Identity": "System.ComponentModel.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "01836499-d1f7-4b84-8574-9bb854965115"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ComponentModel.EventBasedAsync.dll",
+      "Sha256": "22346a3aee9ce1961fa36ca9816b4ed17b7835c4b32283af05dc4c3c90e716b6",
+      "Identity": "System.ComponentModel.EventBasedAsync, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "40d2a5e9-6d1b-4217-a7f7-cd113ab146d7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ComponentModel.dll",
+      "Sha256": "2abe3fd998af0eeb082c3bde444995be44cf94f7875888886d4732a8462874fb",
+      "Identity": "System.ComponentModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "0a64038c-b9f5-4046-a5ad-edcf8399ac3f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ComponentModel.Annotations.dll",
+      "Sha256": "dd7e80e916063085b9c058fb495166f4dffe9b2b502a598589eda730dcc417b5",
+      "Identity": "System.ComponentModel.Annotations, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "d0457b8d-b143-4cd4-981d-092c0e205b2b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.Specialized.dll",
+      "Sha256": "1778a3dbfdfd9f2303b21db1919bb4ad7f7cf3b36294c4b170a84a727eb8ade8",
+      "Identity": "System.Collections.Specialized, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "51321496-a933-408c-987e-a8b36634b3ee"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.NonGeneric.dll",
+      "Sha256": "1f92ea3c230d2b4cef1d4eb9327b3cd6516fded8e70f91e40ffceda17fe41559",
+      "Identity": "System.Collections.NonGeneric, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "e8e52fdb-54dd-4155-8e0f-143f2b7bb06b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.Immutable.dll",
+      "Sha256": "436274e38b0d4ef6c3e375fbe7a7d464bdba020dfca2ae7fe63de87f6796c87f",
+      "Identity": "System.Collections.Immutable, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "0538facd-379c-4456-a6d6-c53b8cfdd950"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.dll",
+      "Sha256": "7ae47f8046afb2517bced030b168a6c97c204b8bfa003a28e1ab6b743cf8f24d",
+      "Identity": "System.Collections, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "80a40162-cc03-4a37-9989-413917847275"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Collections.Concurrent.dll",
+      "Sha256": "7d7e3b3cc26b1d6a473bfcad2b6f26f47da1c7fcd987b9f33ddf03715916e0dc",
+      "Identity": "System.Collections.Concurrent, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "0b0182b9-9a74-44da-8bcb-7fb0bfb3f63f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/Microsoft.Win32.Registry.dll",
+      "Sha256": "7d0c170816f319325da46541e4f37f4fa749d34dcfd3b7abfdacdc6f24ee33b1",
+      "Identity": "Microsoft.Win32.Registry, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "5120042d-2bcb-4e56-81a5-60dde9bb1f61"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/Microsoft.VisualBasic.Core.dll",
+      "Sha256": "f5d76b33d2acde27ea83b2a6846c2c8ccbb0fced26a63b86418abb5a0e706697",
+      "Identity": "Microsoft.VisualBasic.Core, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "3855882f-2730-44af-bb2e-f72b1328b089"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/Microsoft.CSharp.dll",
+      "Sha256": "4a99825b3345cee71c9a18f95921edeec0199d36359690b0b00b67f74a09fa3c",
+      "Identity": "Microsoft.CSharp, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "6b6631be-4846-438d-8f0f-0ef14cd5c405"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/WindowsBase.dll",
+      "Sha256": "11b1d0cff8b2fb0e0f73d7de44e5d9dc0ee092575c1ccddb2cc15ae3a5e4cbd0",
+      "Identity": "WindowsBase, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "df566c10-e1a7-4ba3-9722-706b5142b49c"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.XPath.dll",
+      "Sha256": "7dccae585a421796d2d8f5d45ad4a696ae88303d9a42a32aa60bc1cf16cd31ae",
+      "Identity": "System.Xml.XPath, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "b2789e3d-48f0-4ee5-a15b-43497143fb52"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.XmlSerializer.dll",
+      "Sha256": "4d6b4a4632964a5c920bd57adf71f070ba87fe1542ab90c8a456b30e633aa4cc",
+      "Identity": "System.Xml.XmlSerializer, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "48dae57c-91f9-45bd-ae4d-3e3f0ba2bceb"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.XmlDocument.dll",
+      "Sha256": "2f0859fadc2032b94ae09b5cf2fa0dfd58d2da9a100e302a7642f3d144365638",
+      "Identity": "System.Xml.XmlDocument, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "3808f3a8-0a3f-44c4-9b14-faf1695b0b31"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.XDocument.dll",
+      "Sha256": "3cda941cd272afa7683831a962ee7ec9bb4280b54d33597e51650e7ba9988b86",
+      "Identity": "System.Xml.XDocument, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "abb33894-e20f-4aea-b397-296e12e7a1b3"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.Serialization.dll",
+      "Sha256": "c10f91fd65f050e3b594564924ef938549ffed71e7cdceb8281c23507e249f1c",
+      "Identity": "System.Xml.Serialization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "dca01081-72b7-495d-96af-aa12d83201d7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.ReaderWriter.dll",
+      "Sha256": "c4f6229b72e5a9eeebaad8105a3c2ad7021b7cb45f80fee194d6abbab4998b6a",
+      "Identity": "System.Xml.ReaderWriter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "4d0a0a2a-73c5-4350-a2ca-4d8c55c13432"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.Linq.dll",
+      "Sha256": "3dec21015684a1f348703dec85794f9eeb0f5ef9ad5fde834df6163d08c0d202",
+      "Identity": "System.Xml.Linq, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "891d3abe-f236-44c5-bb70-b3cd34d39820"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Xml.dll",
+      "Sha256": "64a55c6f24bde4332bdf30847d10d27b95359f8988b889abd9b6a2a7b989ceb2",
+      "Identity": "System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "f9c74155-a97d-4ba1-819c-336b580f7bb9"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Windows.dll",
+      "Sha256": "33a56068a814f4fcccadc2208a08ebeea2fc714335a440e517f5c4801f1d0c7d",
+      "Identity": "System.Windows, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "8ae181f9-9300-46be-b216-6eff92236aee"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Web.dll",
+      "Sha256": "7b9a77eb1efe24b7d6cd07101d436eb0476e971d575ee624d8cde4e387bbf6f1",
+      "Identity": "System.Web, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "01fb8567-e72b-4ca3-bbdc-91331c8f9cf2"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ValueTuple.dll",
+      "Sha256": "9973d402bd95ba55e3d7df227ea95f13ea9a06c12199ace06e2ffcac53a3a38a",
+      "Identity": "System.ValueTuple, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "3f4b84b3-74ac-40eb-a632-bf2ffbcca3d0"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Transactions.dll",
+      "Sha256": "7c2737b7f266cb412a8641a85e9c997d044ec1c685dec08d05c1c15303aeb22e",
+      "Identity": "System.Transactions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "bbaa82c1-ed54-40f4-84f3-dbd770dd2d4d"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Timer.dll",
+      "Sha256": "8fd30fa4c41dcc0204e536227ce1cb6d1757cef74e6cc6e15566b54bc207bdc8",
+      "Identity": "System.Threading.Timer, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c8373368-40e0-4fbc-aa68-1a9375f11e84"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.ThreadPool.dll",
+      "Sha256": "e18e9a162959a6266217dfa4970de21a198936a47a1cd5ed50a97932f8554840",
+      "Identity": "System.Threading.ThreadPool, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "b5108360-841a-4860-be67-07c06960efdc"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Thread.dll",
+      "Sha256": "8f73f688d6f8079d0a642481a7dd7a47d6119948d2e09fcb9129d2aa615d5836",
+      "Identity": "System.Threading.Thread, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "eacd10c0-10fe-44b1-a77c-632a1148472c"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Tasks.Extensions.dll",
+      "Sha256": "4eddddc951e7a3c0470e315392d4f5b626632cf801d9e4f5a1f675fbf2e00f62",
+      "Identity": "System.Threading.Tasks.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "9ad0e98b-53e1-4376-bc85-4b40b6fac76f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Tasks.dll",
+      "Sha256": "d5560344816be3b8b44cebedb0e73fe9bd7d4b44c222c27a55ba871d0ba813bc",
+      "Identity": "System.Threading.Tasks, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "0ba2d4e4-9be9-4b64-a863-c9cb5fc56373"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Threading.Overlapped.dll",
+      "Sha256": "25f4494bfc19f751910a5d3b957be26791817385b7b0651372b3c6fe2dda4cd8",
+      "Identity": "System.Threading.Overlapped, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "4fc4dd62-b3f3-4d8b-ae2d-97397167873b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encoding.Extensions.dll",
+      "Sha256": "2ae51d14b16c04f2102f828f0ff7fe42ecc0ac73ed88139ead380d557c457fb8",
+      "Identity": "System.Text.Encoding.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "95f4ddef-b9dd-4c6c-90f2-3131c0650070"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Text.Encoding.dll",
+      "Sha256": "f1e65ab033db89f70009f32472bd0e06600e4cb5dd9cee9641967d89882927f6",
+      "Identity": "System.Text.Encoding, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "845de834-a321-47c5-9018-8e886b9eff30"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ServiceProcess.dll",
+      "Sha256": "065486be60303350e39f2ff2b16b28d0d984658ad5ab11e3d7e43b91e1db5d15",
+      "Identity": "System.ServiceProcess, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "f8b7f067-9364-442a-9f16-299df5d14116"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ServiceModel.Web.dll",
+      "Sha256": "bc1e72f16c5e5c78881c8338d90fe1266fde8e7a887931af475981c14f7e753c",
+      "Identity": "System.ServiceModel.Web, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "3377ed21-cbe4-4138-b8eb-8439bfa7d6e5"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.SecureString.dll",
+      "Sha256": "4d7f30b3477f47b8e9b9b3b8db2cb159ac4de8cb6cb637a204088d31a1150fe4",
+      "Identity": "System.Security.SecureString, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "b62fa547-0972-496c-a08f-7c49299a85cc"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Principal.dll",
+      "Sha256": "d8c6f239f31f6832b67eab9acc3bdca8e76b7bf6121d78fb44fa578ca1d5b4ff",
+      "Identity": "System.Security.Principal, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "8df2cac9-48c2-4329-a65a-f06607b1b001"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.dll",
+      "Sha256": "64caaca40c9e7a9ba090cb494b4eb8d513f7beb1e7a160336f3ae5bb3808c2d6",
+      "Identity": "System.Security, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c6265558-add9-4454-bbbc-10fb8e389fdd"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.X509Certificates.dll",
+      "Sha256": "b8e71837cc08f0dd13284f4952213171969fcde3f3ca69604746a81a4e924ccd",
+      "Identity": "System.Security.Cryptography.X509Certificates, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c75b6c06-0db2-4aec-a8de-5dde49daa92c"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.Primitives.dll",
+      "Sha256": "04b96686a046a5b8a66b168a6c207075000a0270eb952c66c09b68f86fb4f98b",
+      "Identity": "System.Security.Cryptography.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "7d01fc95-1403-4580-9080-10e47c0e2c13"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.OpenSsl.dll",
+      "Sha256": "01661e912b3146079087ee3b6ef16c206b6d4466a71f797b8931d27f65ce6508",
+      "Identity": "System.Security.Cryptography.OpenSsl, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "e28db829-2cfb-4266-8b73-608dcb110ccd"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.Encoding.dll",
+      "Sha256": "9d717154066ac95d8df466d793a7c0cd65fad87bf6d1ddcd9cd438727f1e3895",
+      "Identity": "System.Security.Cryptography.Encoding, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "35105222-e5ba-423a-bb67-aa30b0ce4149"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.Csp.dll",
+      "Sha256": "0319a9161a4645e0e1cffe302849732eda05e56de9069d231a5e2e7a7f560351",
+      "Identity": "System.Security.Cryptography.Csp, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "4832f7de-bee7-4faa-b97e-46e9ad5e6ede"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.Cng.dll",
+      "Sha256": "e5a9970f00c8fe2c0b50fb14116f8752cc342fa668ff4fcf45e66770db45e833",
+      "Identity": "System.Security.Cryptography.Cng, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "796c4184-611c-46ee-80f9-367cbc247861"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Security.Cryptography.Algorithms.dll",
+      "Sha256": "bbad66460d11b1bde60161aedbc42655d20d2a573f8b5d4f2647e346434504d9",
+      "Identity": "System.Security.Cryptography.Algorithms, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c5492df4-c0ee-4154-a652-851cc54151ae"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Serialization.Xml.dll",
+      "Sha256": "f27a4b89db02da4de3696a42d6e74312f3544549e8591f2861f946df63ab1e65",
+      "Identity": "System.Runtime.Serialization.Xml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "8d92db39-4036-422b-a43d-3bda44dcff69"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Serialization.Json.dll",
+      "Sha256": "cd1103b9715f1d6cfeccf287456f8731abfe9cf500be03c453df1038fcf97139",
+      "Identity": "System.Runtime.Serialization.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c9cc2867-55ff-486c-b74e-321f15fd52d3"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Serialization.dll",
+      "Sha256": "52e45c5d0810c6e25fc0ed6762cd09f8f3878a086feef4ba16c38b8d0b2b63ca",
+      "Identity": "System.Runtime.Serialization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "05a28408-ee6d-4ee7-a512-7d0c653a1e17"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Loader.dll",
+      "Sha256": "fc50300de5a99bce14051c80591e07e8ec24955f726ef7523d4c250f65209a80",
+      "Identity": "System.Runtime.Loader, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "975094bf-7e49-4d8e-95db-f26c1f0dc591"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Intrinsics.dll",
+      "Sha256": "53a868629ac22a62432b9e2fd2596521b88360bc135e11c9bbd8e95b57b10309",
+      "Identity": "System.Runtime.Intrinsics, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "f696342c-be64-4b66-bd77-480711b51dc8"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.InteropServices.RuntimeInformation.dll",
+      "Sha256": "a2e76c6a1df200db9c33609e05b492fe9e119f3141bb12938bbc5469b28a4cf6",
+      "Identity": "System.Runtime.InteropServices.RuntimeInformation, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "57172be8-c812-4895-b68f-146ba65f6345"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Handles.dll",
+      "Sha256": "ee1a74dc142fa9e237ad766033fd91b7d3eac683867ac728dc59b7c94f0eb96e",
+      "Identity": "System.Runtime.Handles, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "e9c6e64a-81a9-4834-8825-6f8982b30ca2"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.Extensions.dll",
+      "Sha256": "5e7f59d42c2aef4ecc4d3944348daef1d139c0ab79abcbdc5ac200d9176baa5b",
+      "Identity": "System.Runtime.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "f0850ca7-046d-48b5-b598-48ef4c1b81e0"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.dll",
+      "Sha256": "39b2fd77c6a959dda812bd73ef87150f509712ade8da2b60ac6e82810236feeb",
+      "Identity": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "53b53b9f-03d1-4b1b-ac97-c46a6b3cfc4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Runtime.CompilerServices.Unsafe.dll",
+      "Sha256": "11cd582ee1438b3ea6cd4f5ccce319ef7d0e9d32e2d68a73f4c3f6de8250ef40",
+      "Identity": "System.Runtime.CompilerServices.Unsafe, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "5efb03f7-8e92-488f-bdf1-6241565317b7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Resources.ResourceManager.dll",
+      "Sha256": "ad249c9695c7bee250397c4eab58f5d3a94804c290d304699946f4b7b495e235",
+      "Identity": "System.Resources.ResourceManager, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c96e381a-9b8a-4112-8158-f441d1c9346c"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Resources.Reader.dll",
+      "Sha256": "172e841890c789233913c1a7b5556ec6d30193578c23a59bb6c87611ac1094ca",
+      "Identity": "System.Resources.Reader, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "60c05f1a-dfe2-4cca-b0e6-0b3f1cb2549f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Primitives.dll",
+      "Sha256": "bba28fedec22aa9da25d9bced1403d7f8dcb488e0ba8d1b18d8f2db85e62e804",
+      "Identity": "System.Reflection.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "2a63a500-c69a-4ac0-b319-6d1809665fd7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Extensions.dll",
+      "Sha256": "1e235491854738c8422a272a56e1e57b4b7b5bbf2aa9986f59c91c74122e8947",
+      "Identity": "System.Reflection.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "22d4896b-521b-4d55-b019-035fcbff62e2"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Emit.Lightweight.dll",
+      "Sha256": "e7160ee9ab391aba3b785d2d6bb6238e53fcfbb79eb2b5b6152d39df0789c08e",
+      "Identity": "System.Reflection.Emit.Lightweight, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "579fb1a6-2c97-429e-bdd7-a7af6289c240"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.Emit.ILGeneration.dll",
+      "Sha256": "9d63159625a4cd0378e2984bacc1f7e9d6ae4bcf6786a9b8c0f180357b0f2fc2",
+      "Identity": "System.Reflection.Emit.ILGeneration, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "1f2c3922-558f-4d41-9f41-485e37044f9e"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Reflection.dll",
+      "Sha256": "a9eea73af75dc6eb6400ad5ff68389684b6595cb9678fda705272cb52eceeaa0",
+      "Identity": "System.Reflection, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "1e7cdefd-89b7-4cf7-b1a4-ded72f3fde4b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Numerics.Vectors.dll",
+      "Sha256": "cfb25ffd087ec5697f25cf2b2c46882a88e1757a715325e165620f434a21b0cd",
+      "Identity": "System.Numerics.Vectors, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "d9938878-b148-4aa2-8d55-af7869f059b2"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Numerics.dll",
+      "Sha256": "c64ec24fb698a427fcc2ecfa98920772b98135c0c0618448ba286446ca432d80",
+      "Identity": "System.Numerics, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "1f771bce-47aa-44de-aad7-9d5f6757a668"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.ServicePoint.dll",
+      "Sha256": "555f55a6f6be3110666224258488371f9baee1c47c09ba6eaf5245998aa03f7a",
+      "Identity": "System.Net.ServicePoint, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "7c65ffda-48cf-4daf-a34a-ce485c570a8e"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Net.dll",
+      "Sha256": "ae45f3df8e37ed1983f42fcb0e7ca732b83aa03696594ec2d5697c9c41e2b34d",
+      "Identity": "System.Net, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "f778d126-8c4b-4861-9bad-346bbccad0a8"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.UnmanagedMemoryStream.dll",
+      "Sha256": "58f9eb7c1884f051d2e1d5ec0b9508e888a88beec8fe22967edb1d10f9cbe327",
+      "Identity": "System.IO.UnmanagedMemoryStream, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "51ed69be-02d6-4612-b605-b84c49c2180b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.FileSystem.Primitives.dll",
+      "Sha256": "2fab65c881d5b62c1dc14e8031c210ddd7328cc092319f276011965c7f2c2acf",
+      "Identity": "System.IO.FileSystem.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "d018812f-44fe-4e4b-a6eb-57d282c0138f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.FileSystem.dll",
+      "Sha256": "581cff7d4aa7e525c1a4ba4e4c0155e2588be796480916a28e1e1f049f9f9321",
+      "Identity": "System.IO.FileSystem, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "7eebd330-1e9c-4077-9e41-ae6a78505a80"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.dll",
+      "Sha256": "7c7c9d25d712cffa9e0dc93e752c616249a7098ff39ee179b6c953a1007f1607",
+      "Identity": "System.IO, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "f6841f39-e38b-4ca5-b84c-eff74f48e4e0"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.IO.Compression.FileSystem.dll",
+      "Sha256": "53dff201b1e28329b02e319fcb6ded173498087ff5705d05d178d2cdeffcc89b",
+      "Identity": "System.IO.Compression.FileSystem, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "0fa76f32-de34-4e22-820a-2d4eb9a9ab5f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Globalization.Extensions.dll",
+      "Sha256": "05ce842dea973cf70f2fb9e44ff269664fd96ace0b3837cde6c1493184915390",
+      "Identity": "System.Globalization.Extensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "8bb549dd-705d-4e18-beea-ac88e8323dc7"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Globalization.dll",
+      "Sha256": "4b8da3084a26108766911f9a6f4954fd9e8ccb8472f34d3970013b2fa77692db",
+      "Identity": "System.Globalization, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "e05c5fe5-b798-4baf-955b-cad6175d34ea"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Globalization.Calendars.dll",
+      "Sha256": "2b2b4e75c58b05c714a04c62ba41fde8a5c688fad7c48048ec343ddb575e3396",
+      "Identity": "System.Globalization.Calendars, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "1cd53f65-698a-4395-8ce1-f5896175b6c8"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Dynamic.Runtime.dll",
+      "Sha256": "548b68eecccbc1e8b9e35615f135226481062fa4954a63c8951518ea89c3ba59",
+      "Identity": "System.Dynamic.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "8b06208a-c613-4d3e-9796-f38cea0ddec8"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Drawing.dll",
+      "Sha256": "874d8da155fa07b634a6934e697427503d52baad15c5789b03b8dace7433bcd3",
+      "Identity": "System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "09d4e992-9225-44e6-8b69-ce26f9da139e"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.dll",
+      "Sha256": "8b25e3d3336a364d5c44dbc5052a0879e85348aea5a6e2a3763379ad65098f61",
+      "Identity": "System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "4b3e0416-0696-4785-ad91-7550eee78ed1"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.Tracing.dll",
+      "Sha256": "e1553a04888fd9348b9ba23c920fed05fdddf4cdd47ad347dc887af84521eabe",
+      "Identity": "System.Diagnostics.Tracing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "318ea583-5e12-4d11-b7d3-98f182ad096e"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.Tools.dll",
+      "Sha256": "85f4e9022380bfe46bd568f6a6c8b05a670b4645e356e6a77f164031ead05121",
+      "Identity": "System.Diagnostics.Tools, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "b595741e-f9e7-4f87-ba26-dfc8cdd627b5"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.Debug.dll",
+      "Sha256": "7f5040c44d6704d6d92227d6cde5ece2fc22176c93e217f2c5fda969c8e84ea1",
+      "Identity": "System.Diagnostics.Debug, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "abd2cb9f-a8db-4581-a04f-0a17e604534d"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Diagnostics.Contracts.dll",
+      "Sha256": "fc479f589078ddd7a63b2635ac1d6a0e02ea4318cfe8af680961bf666ad0d8e2",
+      "Identity": "System.Diagnostics.Contracts, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c8bc3bd1-16c2-469d-b335-992d04fcaa79"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Data.dll",
+      "Sha256": "0b94d8b29c34e4ddad1bb5fd304be28dc3e08aef017b56c5b0624b07af588c62",
+      "Identity": "System.Data, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "22e26425-7ac4-4b30-99db-fefbbfd43f39"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Data.DataSetExtensions.dll",
+      "Sha256": "1530720d4393a63514621734001a04597d0e35fc16f4b8a774c938d47883e34c",
+      "Identity": "System.Data.DataSetExtensions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "9bac7837-7457-4eb8-be3d-41830c28d82b"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Core.dll",
+      "Sha256": "6011b6cd6591d7c4c48468513340c477f04ca2765808e9c7e80ed98891858f0b",
+      "Identity": "System.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "67f5492d-bd1f-431e-86be-7489036cfc04"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Configuration.dll",
+      "Sha256": "e5ffa6409446e8a608e4cc7f0c0d39562a075230fbf61d32ec314e02462fe7d3",
+      "Identity": "System.Configuration, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "a5223396-6772-483d-bb7d-684581b5d598"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.ComponentModel.DataAnnotations.dll",
+      "Sha256": "51b101b79f68fd702ffcee9eae4aff09737798b5c42a70bfe9788155b64ad256",
+      "Identity": "System.ComponentModel.DataAnnotations, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "875605f8-5d94-4447-bcd0-4d60d7958b14"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Buffers.dll",
+      "Sha256": "015009d81a7f0100146a2ce904121684a11af304100710058bf6a7e8bb2826f4",
+      "Identity": "System.Buffers, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "fb88aba2-5040-4d0a-bb05-914912825823"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.AppContext.dll",
+      "Sha256": "825778128e91f3e65f1e2df0e972f1ca827518ce589120231ee13d481e696c5d",
+      "Identity": "System.AppContext, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "b92b81ae-61b6-4ef4-9713-2f49639891ca"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/netstandard.dll",
+      "Sha256": "bd752a47f24b1c26c960e19271e740c7301ad9fbdaa3718ed4b65c05473f6486",
+      "Identity": "netstandard, Version=2.1.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "Mvid": "9c70a4b2-cc28-4834-bb11-a556d41e9963"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/mscorlib.dll",
+      "Sha256": "955ac1b81e52216facf457609a7178f97dac72104dedc3cb3e469aaa7f613aa0",
+      "Identity": "mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Mvid": "f3ee266b-bdab-4215-9f71-60cd7fd348a0"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/Microsoft.Win32.Primitives.dll",
+      "Sha256": "5fa2bfb4d3d7022cfc11957617e9989e5fa61a471a720ff26b1bfc7d1d9d6406",
+      "Identity": "Microsoft.Win32.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "c1347b26-dc78-41d6-835a-840f602c753f"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/Microsoft.VisualBasic.dll",
+      "Sha256": "b5869ff6e0c6df9801662785ac58f278a6799c813c573103a75c310d5a377a79",
+      "Identity": "Microsoft.VisualBasic, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "Mvid": "08458754-887e-450a-9b5d-b7cdd4ba4d4c"
+    },
+    {
+      "Path": "/tmp/recovery-v1201-runtime13/shared/Microsoft.NETCore.App/10.0.13/System.Private.CoreLib.dll",
+      "Sha256": "11a0f23df9fbb128743f372b0583528aac702f6b534706bfc28bfcd54dae6907",
+      "Identity": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "Mvid": "9f81bf37-7ee9-46d6-8148-5938d2a8d041"
+    }
+  ],
+  "immutableInputScope": "Manifest, sources, host metadata, genuine authorities, caller, candidates and support captured once; caller/candidates/support loaded from those read-only byte snapshots. Running host and runtime bootstrap require root provenance. Path postchecks do not identify executed bytes."
+}

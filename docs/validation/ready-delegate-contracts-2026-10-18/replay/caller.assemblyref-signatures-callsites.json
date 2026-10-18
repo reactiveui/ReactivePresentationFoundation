@@ -1,0 +1,275 @@
+{
+  "assemblyRefs": [
+    "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+  ],
+  "selectedMemberRefs": 20,
+  "selectedCallsiteCount": 34,
+  "selectedCallsites": [
+    {
+      "Token": 167772227,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772228,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "Invoke",
+      "Signature": "32:0:2(System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0026,Boolean\u0026)-\u003EVoid",
+      "Opcode": "callvirt"
+    },
+    {
+      "Token": 167772227,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772227,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772228,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "Invoke",
+      "Signature": "32:0:2(System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0026,Boolean\u0026)-\u003EVoid",
+      "Opcode": "callvirt"
+    },
+    {
+      "Token": 167772227,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772227,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772228,
+      "DeclaringType": "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "Invoke",
+      "Signature": "32:0:2(System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0026,Boolean\u0026)-\u003EVoid",
+      "Opcode": "callvirt"
+    },
+    {
+      "Token": 167772232,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:1(Object)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772233,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772234,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "Invoke",
+      "Signature": "32:0:2(Object,System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+      "Opcode": "callvirt"
+    },
+    {
+      "Token": 167772232,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:1(Object)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772233,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772233,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772234,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "Invoke",
+      "Signature": "32:0:2(Object,System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+      "Opcode": "callvirt"
+    },
+    {
+      "Token": 167772233,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772233,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": ".ctor",
+      "Signature": "32:0:2(Object,IntPtr)-\u003EVoid",
+      "Opcode": "newobj"
+    },
+    {
+      "Token": 167772234,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "Invoke",
+      "Signature": "32:0:2(Object,System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+      "Opcode": "callvirt"
+    },
+    {
+      "Token": 167772236,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "set_hwnd",
+      "Signature": "32:0:1(IntPtr)-\u003EVoid",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772237,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "set_message",
+      "Signature": "32:0:1(Int32)-\u003EVoid",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772238,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "set_wParam",
+      "Signature": "32:0:1(IntPtr)-\u003EVoid",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772239,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "set_lParam",
+      "Signature": "32:0:1(IntPtr)-\u003EVoid",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772240,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "set_time",
+      "Signature": "32:0:1(Int32)-\u003EVoid",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772241,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "set_pt_x",
+      "Signature": "32:0:1(Int32)-\u003EVoid",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772242,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "set_pt_y",
+      "Signature": "32:0:1(Int32)-\u003EVoid",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772243,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_hwnd",
+      "Signature": "32:0:0()-\u003EIntPtr",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772244,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_message",
+      "Signature": "32:0:0()-\u003EInt32",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772245,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_wParam",
+      "Signature": "32:0:0()-\u003EIntPtr",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772246,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_lParam",
+      "Signature": "32:0:0()-\u003EIntPtr",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772247,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_time",
+      "Signature": "32:0:0()-\u003EInt32",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772248,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_pt_x",
+      "Signature": "32:0:0()-\u003EInt32",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772249,
+      "DeclaringType": "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_pt_y",
+      "Signature": "32:0:0()-\u003EInt32",
+      "Opcode": "call"
+    },
+    {
+      "Token": 167772262,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_NewItem",
+      "Signature": "32:0:0()-\u003EObject",
+      "Opcode": "callvirt"
+    },
+    {
+      "Token": 167772262,
+      "DeclaringType": "System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Name": "get_NewItem",
+      "Signature": "32:0:0()-\u003EObject",
+      "Opcode": "callvirt"
+    }
+  ],
+  "emittedSignatures": [
+    "System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::.ctor:32:0:1(Object)-\u003EVoid",
+    "System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_NewItem:32:0:0()-\u003EObject",
+    "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::.ctor:32:0:2(Object,IntPtr)-\u003EVoid",
+    "System.Windows.Controls.InitializingNewItemEventHandler, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::Invoke:32:0:2(Object,System.Windows.Controls.InitializingNewItemEventArgs, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35)-\u003EVoid",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_hwnd:32:0:0()-\u003EIntPtr",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_lParam:32:0:0()-\u003EIntPtr",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_message:32:0:0()-\u003EInt32",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_pt_x:32:0:0()-\u003EInt32",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_pt_y:32:0:0()-\u003EInt32",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_time:32:0:0()-\u003EInt32",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::get_wParam:32:0:0()-\u003EIntPtr",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::set_hwnd:32:0:1(IntPtr)-\u003EVoid",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::set_lParam:32:0:1(IntPtr)-\u003EVoid",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::set_message:32:0:1(Int32)-\u003EVoid",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::set_pt_x:32:0:1(Int32)-\u003EVoid",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::set_pt_y:32:0:1(Int32)-\u003EVoid",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::set_time:32:0:1(Int32)-\u003EVoid",
+    "System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::set_wParam:32:0:1(IntPtr)-\u003EVoid",
+    "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::.ctor:32:0:2(Object,IntPtr)-\u003EVoid",
+    "System.Windows.Interop.ThreadMessageEventHandler, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35::Invoke:32:0:2(System.Windows.Interop.MSG, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0026,Boolean\u0026)-\u003EVoid"
+  ],
+  "msgAccessors": 14,
+  "payloadConstructors": 1,
+  "getters": 1,
+  "delegateConstructors": 2,
+  "delegateInvokes": 2
+}

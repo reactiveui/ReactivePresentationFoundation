@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  Restored /tmp/ready-delegate-global-controls-v3532/source/caller/Caller.csproj (in 212 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/ready-delegate-global-controls-v3532/source/caller/Caller.csproj]
+  Caller -> /tmp/ready-delegate-global-controls-v3532/build/bin/Caller/release/ReadyDelegateContractsReferenceCaller.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /tmp/ready-delegate-probe-caller-v3532.binlog
+
+Time Elapsed 00:00:03.00

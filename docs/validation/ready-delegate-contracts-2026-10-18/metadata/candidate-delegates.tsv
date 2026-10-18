@@ -1,0 +1,2 @@
+delegate	/tmp/ready-delegate-metadata-v3515/candidate/WindowsBase.dll	System.Windows.Interop.ThreadMessageEventHandler
+delegate	/tmp/ready-delegate-metadata-v3515/candidate/PresentationFramework.dll	System.Windows.Controls.InitializingNewItemEventHandler

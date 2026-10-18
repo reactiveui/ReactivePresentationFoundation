@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/ready-delegate-host-hardening-v3505/prepare/Prepare.csproj (in 332 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/scratch/ready-delegate-host-hardening-v3505/prepare/Prepare.csproj]
+  Prepare -> /tmp/ready-delegate-fixture-build-v3526/bin/Prepare/release/Prepare.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+BinaryLogger wrote to: /tmp/ready-delegate-fixture-prepare-v3526.binlog
+
+Time Elapsed 00:00:04.61

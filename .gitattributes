@@ -225,5 +225,6 @@ docs/validation/client-side-provider-description-2026-10-18/** -text -whitespace
 docs/validation/simple-event-carriers-2026-10-18/** -text -whitespace
 docs/validation/binding-validation-parity-2026-10-18/default-parse/** -text -whitespace
 docs/validation/enum-full-metadata-audit-2026-10-18/** -text -whitespace
+docs/validation/ready-delegate-contracts-2026-10-18/** -text -whitespace
 validation/SimpleEventCarriersParityV3336/Guidance/** -text -whitespace
 validation/ReadyDelegateContractsV3427/Guidance/** -text -whitespace

@@ -1,0 +1,23 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "/tmp/ready-delegate-fixture-build-v3526/bin/Host/release/ReadyDelegateCandidateHost.dll",
+    "/tmp/ready-delegate-negative-results-v3530/manifest-sha/root-inputs.json",
+    "07f924afaa9f914bd46e85bd1c933ee29cb51b76d26e14c4663ae44ae9a9dfa2",
+    "/tmp/ready-delegate-negative-results-v3530/manifest-sha/evidence"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T18:33:14.3163253+00:00",
+  "ExitCode": 2,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.5444927,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/ready-delegate-negative-v3530-manifest-sha/stdout.log",
+  "Stderr": "/workspace/scratch/ready-delegate-negative-v3530-manifest-sha/stderr.log",
+  "Error": null
+}

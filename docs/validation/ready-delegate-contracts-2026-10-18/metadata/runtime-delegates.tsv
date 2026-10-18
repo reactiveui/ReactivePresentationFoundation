@@ -1,0 +1,2 @@
+delegate	/tmp/uia27-full-metadata-v3415/runtime/WindowsBase.dll	System.Windows.Interop.ThreadMessageEventHandler
+delegate	/tmp/uia27-full-metadata-v3415/runtime/PresentationFramework.dll	System.Windows.Controls.InitializingNewItemEventHandler

@@ -1,0 +1,69 @@
+{
+  "Owners": [
+    {
+      "Name": "WindowsBase",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+        "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Mvid": "0210c10e-3f40-4433-a8ae-b9ef829db0cb"
+      },
+      "Candidate": {
+        "Path": "/tmp/ready-delegate-binding-v3528/candidates/WindowsBase.dll",
+        "Sha256": "4f094fad976ad8bf4b2061be086cead5674b31e6aa9de28bb43bddc39ddde54c",
+        "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Mvid": "144d2382-7897-4ba9-91e4-f89f45098a07"
+      }
+    },
+    {
+      "Name": "PresentationFramework",
+      "GenuineReference": {
+        "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "Sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+        "Identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Mvid": "800492ad-d4f6-46d8-9b86-7fec4a69c9b4"
+      },
+      "Candidate": {
+        "Path": "/tmp/ready-delegate-binding-v3528/candidates/PresentationFramework.dll",
+        "Sha256": "01f56dfaba8fe4e218a0ed670fdae3e4a8b634ccc0282c2cabccb8d6976888f5",
+        "Identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Mvid": "194e4d72-4de2-47ed-9c79-262388d45097"
+      }
+    }
+  ],
+  "SupportClosure": [],
+  "Caller": {
+    "Path": "/tmp/ready-delegate-global-controls-v3532/caller/ReadyDelegateContractsReferenceCaller.dll",
+    "Sha256": "b52f6018aa41b5bf8716647c00a25c94c701e38f675473b8f00210d259eee80d",
+    "Identity": "ReadyDelegateContractsReferenceCaller, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Mvid": "46703cd8-ec94-404d-9cd8-c3edfd29ce16"
+  },
+  "Host": {
+    "Path": "/tmp/ready-delegate-fixture-build-v3526/bin/Host/release/ReadyDelegateCandidateHost.dll",
+    "Sha256": "2a4d75703d815094e36e0c52f0894d7c638c19ac12a790152d79fed242bab186",
+    "Identity": "ReadyDelegateCandidateHost, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "Mvid": "b47043ad-6f0a-41fb-b3bb-997ecb057299"
+  },
+  "SourcePins": [
+    {
+      "Path": "/tmp/ready-delegate-global-controls-v3532/source/caller/Caller.cs",
+      "Sha256": "a528e6ef1dde1e20a737d858acb306ca4c4394bb5facdec470ef9078b84996aa"
+    },
+    {
+      "Path": "/tmp/ready-delegate-global-controls-v3532/source/caller/Caller.csproj",
+      "Sha256": "28f6163a52e4336ce32c60fe8436305427d0d756f107593e8b32d20e3519e101"
+    },
+    {
+      "Path": "/tmp/ready-delegate-global-controls-v3532/source/host/Host.csproj",
+      "Sha256": "622fd7cabd72b376576de3c222177420497dad83d33370c10902bc11c2eb0c4e"
+    },
+    {
+      "Path": "/tmp/ready-delegate-global-controls-v3532/source/host/Metadata.cs",
+      "Sha256": "819ade13512626c3f413cae7a13c0c3859352240bc4b46dd0d2bc30e57edfdc0"
+    },
+    {
+      "Path": "/tmp/ready-delegate-global-controls-v3532/source/host/Program.cs",
+      "Sha256": "fcd73f8052fd5bcc4de0228c2ae9d9b702d3036610e582016445f360ccea2cfd"
+    }
+  ]
+}

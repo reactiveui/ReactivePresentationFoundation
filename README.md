@@ -291,3 +291,5 @@ The [hierarchical item desired sizes guide](docs/hierarchical-virtualization-ite
 The [DocumentPage guide](docs/document-page.md) describes the canonical contract and its verified scope.
 
 The [PageRange guide](docs/page-range.md) describes the canonical contract and its verified scope.
+
+[Thread-message and initializing-new-item callbacks](docs/ready-delegate-contracts.md) document two standalone managed delegate declarations using the existing MSG and event-args payloads. The linked record retains four-target builds, exact genuine REF/runtime metadata checks and a 34-callback managed replay. Its scope excludes message pumping, native Windows messages and DataGrid event production.

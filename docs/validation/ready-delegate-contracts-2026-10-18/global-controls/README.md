@@ -1,0 +1,5 @@
+# Managed load-audit controls
+
+`source/` is the separate injected caller/host snapshot from the actual v3532 build. `root-inputs.json` and `manifest.sha256` pin that caller; normal positive replays use the different unchanged caller documented in their own manifests. `run-ready-delegate-global-v3532.sh` is retained procedure source, not an additional execution by the documentation agent. Each control folder retains its actual process receipt/stdout/stderr, failure JSON and caller metadata inspection.
+
+Five desired guards passed: unknown-default, load-file, other-alc, direct-guard-stream, and no-default-pf-v3535. The original no-default-wpf folder is a retained WindowsBase CLR FileLoad setup failure and must not be counted as a guard demonstration. The PF retry reused the v3532 injected caller/manifest and `no-default-wpf` mode with PresentationFramework.dll as RPF_NEGATIVE_ASSEMBLY_PATH, producing the recorded global-audit rejection. Exact root executable/arguments are in its receipt; no attempt binaries are copied.
