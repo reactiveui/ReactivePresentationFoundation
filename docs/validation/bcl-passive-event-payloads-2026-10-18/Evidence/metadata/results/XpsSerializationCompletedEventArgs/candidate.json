@@ -1,0 +1,92 @@
+{
+  "source": "/tmp/payload-six-metadata-v3581/candidate/ReachFramework.dll",
+  "sha256": "d7926898b45263b958dbfd107608b27ff75be87d06d9fab545a48f10bd7d7f1e",
+  "mvid": "7bd88158-b12e-4ef1-b73a-1388aa65a9d7",
+  "contract": {
+    "name": "System.Windows.Xps.Serialization.XpsSerializationCompletedEventArgs",
+    "assembly": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.ComponentModel.AsyncCompletedEventArgs",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "canceled",
+            "Position": 0,
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "state",
+            "Position": 1,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "exception",
+            "Position": 2,
+            "type": "System.Exception, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [],
+    "fields": [],
+    "properties": [],
+    "events": [],
+    "nestedTypes": []
+  }
+}

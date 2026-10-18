@@ -1,0 +1,278 @@
+{
+  "source": "/tmp/uia27-full-metadata-v3415/reference/ReachFramework.dll",
+  "sha256": "e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482",
+  "mvid": "571c56cf-cca1-4431-b77f-f4a9e8a7803e",
+  "contract": {
+    "name": "System.Windows.Xps.Serialization.XpsSerializationProgressChangedEventArgs",
+    "assembly": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.ComponentModel.ProgressChangedEventArgs",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "writingLevel",
+            "Position": 0,
+            "type": "System.Windows.Xps.Serialization.XpsWritingProgressChangeLevel, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "pageNumber",
+            "Position": 1,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "progressPercentage",
+            "Position": 2,
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "userToken",
+            "Position": 3,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "get_PageNumber",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_WritingLevel",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Xps.Serialization.XpsWritingProgressChangeLevel, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [
+      {
+        "Name": "PageNumber",
+        "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_PageNumber",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "WritingLevel",
+        "type": "System.Windows.Xps.Serialization.XpsWritingProgressChangeLevel, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_WritingLevel",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Windows.Xps.Serialization.XpsWritingProgressChangeLevel, ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "events": [],
+    "nestedTypes": []
+  }
+}

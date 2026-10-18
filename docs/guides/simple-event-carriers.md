@@ -42,3 +42,67 @@ The resize constructor copies the supplied `Size`, and its getter returns a valu
 These types provide event data and callable delegate contracts. They do not produce resize or packaging events, create windows, call native APIs, or run an XPS packaging backend. Caller-invoked handlers do not demonstrate framework event dispatch or genuine Windows behavior.
 
 See the [validation scope and source authority](../validation/simple-event-carriers-2026-10-18/README.md) for the acceptance status and evidence boundary.
+
+## Completion and XPS progress payloads
+
+These three public, unsealed payload classes inherit their completion or progress state from `System.ComponentModel`. Their namespaces and physical assembly owners are:
+
+| Payload and companion delegate | Namespace | Physical assembly owner |
+| --- | --- | --- |
+| `XpsSerializationCompletedEventArgs`, `XpsSerializationCompletedEventHandler` | `System.Windows.Xps.Serialization` | `ReachFramework` |
+| `XpsSerializationProgressChangedEventArgs`, `XpsSerializationProgressChangedEventHandler` | `System.Windows.Xps.Serialization` | `ReachFramework` |
+| `WritingCompletedEventArgs`, `WritingCompletedEventHandler` | `System.Windows.Documents.Serialization` | `PresentationFramework` |
+
+The exact public constructors are:
+
+```csharp
+public XpsSerializationCompletedEventArgs(bool canceled, object state, Exception exception);
+public XpsSerializationProgressChangedEventArgs(
+    XpsWritingProgressChangeLevel writingLevel, int pageNumber,
+    int progressPercentage, object userToken);
+public WritingCompletedEventArgs(bool cancelled, object state, Exception exception);
+```
+
+Named arguments use `canceled` for XPS completion and `cancelled` for writing completion. All reference parameters preserve the genuine WPF API's oblivious nullability; `state`, `userToken` and `exception` can be null.
+
+Both completion classes derive from `AsyncCompletedEventArgs` and add no properties. They pass the exception, cancellation flag and state to the BCL base constructor. Read the inherited getter-only `Error`, `Cancelled` and `UserState` properties for those values. `Error` and `UserState` retain the supplied object identities, including null. An error and cancellation can coexist, and these inherited property getters remain readable in either condition. Construction and reading these properties do not throw the supplied error or a cancellation exception. Neither completion class adds a result getter that calls the protected BCL `RaiseExceptionIfNecessary` method.
+
+The progress class derives from `ProgressChangedEventArgs`. Its own getter-only `XpsWritingProgressChangeLevel WritingLevel` and `int PageNumber` return the supplied values. Its inherited getter-only `int ProgressPercentage` and `object UserState` return `progressPercentage` and `userToken`. There is no range validation or clamping: negative page numbers, percentages below zero or above 100, the full signed integer range and undefined writing-level enum values are preserved. State is a retained object reference, not a deep copy, so later changes to the referenced object remain visible.
+
+Their delegates return `void` with these exact parameters:
+
+```csharp
+public delegate void XpsSerializationCompletedEventHandler(object sender, XpsSerializationCompletedEventArgs e);
+public delegate void XpsSerializationProgressChangedEventHandler(object sender, XpsSerializationProgressChangedEventArgs e);
+public delegate void WritingCompletedEventHandler(object sender, WritingCompletedEventArgs e);
+```
+
+For example, callers can create payloads and invoke their own callbacks:
+
+```csharp
+using System;
+using System.Windows.Documents.Serialization;
+using System.Windows.Xps.Serialization;
+
+object state = new object();
+var completed = new XpsSerializationCompletedEventArgs(
+    canceled: true, state: state, exception: null);
+XpsSerializationCompletedEventHandler onCompleted = (sender, e) =>
+    Console.WriteLine($"Cancelled: {e.Cancelled}, error: {e.Error}");
+onCompleted(null, completed);
+
+var progress = new XpsSerializationProgressChangedEventArgs(
+    writingLevel: (XpsWritingProgressChangeLevel)123,
+    pageNumber: -1, progressPercentage: 120, userToken: state);
+XpsSerializationProgressChangedEventHandler onProgress = (sender, e) =>
+    Console.WriteLine($"Page {e.PageNumber}: {e.ProgressPercentage}%");
+onProgress(null, progress);
+
+var written = new WritingCompletedEventArgs(
+    cancelled: false, state: state, exception: null);
+WritingCompletedEventHandler onWritten = (sender, e) =>
+    Console.WriteLine(e.UserState);
+onWritten(null, written);
+```
+
+These are pure managed payloads and caller-invoked callbacks. They do not start writing or serialization, produce events, implement framework dispatch, or supply a writer, PrintTicket pipeline or backend. See the separate [BCL payload validation packet](../validation/bcl-passive-event-payloads-2026-10-18/README.md) for the current acceptance status and pinned source authority; results for the resize and packaging types above do not establish acceptance for these additional types.

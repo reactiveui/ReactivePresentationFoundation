@@ -1,0 +1,1 @@
+System.IO.InvalidDataException: Global assembly load audit rejected: Prepare, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null: Unknown Default assembly (host tools are limited to the pinned host).

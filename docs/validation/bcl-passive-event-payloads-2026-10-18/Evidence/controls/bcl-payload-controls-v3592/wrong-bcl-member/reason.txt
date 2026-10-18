@@ -1,0 +1,1 @@
+System.IO.InvalidDataException: Only separately checked typed inherited BCL getter calls are permitted.

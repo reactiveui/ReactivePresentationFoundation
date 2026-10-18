@@ -1,0 +1,23 @@
+Telemetry
+---------
+Microsoft Testing Platform collects usage data in order to help us improve your experience. The data is collected by Microsoft and are not shared with anyone.
+You can opt-out of telemetry by setting the TESTINGPLATFORM_TELEMETRY_OPTOUT or DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about Microsoft Testing Platform telemetry: https://aka.ms/testingplatform/telemetry
+
+  In process file artifacts produced:
+    - /workspace/scratch/bcl-payload-reach-test-v3571/results/coverage.cobertura.xml
+    - /workspace/scratch/bcl-payload-reach-test-v3571/results/ReachFocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/default-parse-build-v3482/bin/ReachFocusedTests/release/ReachFocusedTests.dll (net10.0|x64)
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 628ms
+
+  Code Coverage Summary:
+    Total - Line: 57.1%
+    Total - Block: N/A
+    ReachFramework - Line: 57.1%
+    ReachFramework - Block: N/A

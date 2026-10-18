@@ -1,0 +1,17 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/bin/bash",
+  "ExecutableSha256": "223FE8564B60636BC738B6178D3BA9A50EF7D791266B0EFAE6363BB716E4C47F",
+  "Arguments": [
+    "/workspace/scratch/bcl-payload-load-probe-v3591/build.sh"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T19:11:07.1308927+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 8.0964378,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/bcl-payload-guard-build-v3591/stdout.log",
+  "Stderr": "/workspace/scratch/bcl-payload-guard-build-v3591/stderr.log",
+  "Error": null
+}

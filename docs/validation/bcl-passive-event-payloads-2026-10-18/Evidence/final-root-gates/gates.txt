@@ -1,0 +1,1 @@
+PASS: metadata equality, delegate bodies, typed replays, build/test/control exits, whole-file coverage and captured actor/document hashes.

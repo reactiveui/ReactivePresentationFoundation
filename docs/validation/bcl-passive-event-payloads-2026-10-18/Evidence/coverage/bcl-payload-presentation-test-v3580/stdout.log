@@ -1,0 +1,23 @@
+Telemetry
+---------
+Microsoft Testing Platform collects usage data in order to help us improve your experience. The data is collected by Microsoft and are not shared with anyone.
+You can opt-out of telemetry by setting the TESTINGPLATFORM_TELEMETRY_OPTOUT or DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about Microsoft Testing Platform telemetry: https://aka.ms/testingplatform/telemetry
+
+  In process file artifacts produced:
+    - /workspace/scratch/bcl-payload-presentation-test-v3580/results/coverage.cobertura.xml
+    - /workspace/scratch/bcl-payload-presentation-test-v3580/results/PresentationFocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/default-parse-build-v3482/bin/PresentationFocusedTests/release/PresentationFocusedTests.dll (net10.0|x64)
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0
+  duration: 1s 359ms
+
+  Code Coverage Summary:
+    Total - Line: 0.0%
+    Total - Block: N/A
+    PresentationFramework - Line: 0.0%
+    PresentationFramework - Block: N/A

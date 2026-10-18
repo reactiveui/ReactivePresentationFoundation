@@ -1,0 +1,9 @@
+manifest-sha	2	System.IO.InvalidDataException: Canonical lowercase SHA-256 file pin mismatch: /workspace/scratch/bcl-payload-controls-v3592/manifest-sha/root-inputs.json
+file-sha	2	System.IO.InvalidDataException: Canonical lowercase SHA-256 file pin mismatch: /workspace/scratch/bcl-payload-controls-v3592/file-sha/candidates/PresentationFramework.dll
+mvid	2	System.IO.FileLoadException: Captured bytes/full identity/MVID/full key/runtime location/context mismatch: /workspace/scratch/bcl-payload-controls-v3592/mvid/candidates/PresentationFramework.dll
+identity	2	System.IO.FileLoadException: Captured bytes/full identity/MVID/full key/runtime location/context mismatch: /workspace/scratch/bcl-payload-controls-v3592/identity/candidates/PresentationFramework.dll
+extra-file	2	System.IO.InvalidDataException: Isolated directory must contain exactly its pinned DLLs.
+extra-directory	2	System.IO.InvalidDataException: Isolated directory must contain exactly its pinned DLLs.
+wrong-member	2	System.IO.InvalidDataException: Exactly 11 selected genuine MemberRefs/callsites in the common NoInlining Exercise helper are required.
+wrong-bcl-member	2	System.IO.InvalidDataException: Only separately checked typed inherited BCL getter calls are permitted.
+unused-support	2	System.IO.InvalidDataException: Exact actual support closure differs; remove unused admissions or supply missing real dependencies.

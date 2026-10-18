@@ -1,0 +1,38 @@
+{
+  "reportPath": "/workspace/scratch/bcl-payload-presentation-test-v3580/results/coverage.cobertura.xml",
+  "reportSha256": "ADA7A198136826D4A847F6D5B1AE31B2CACEF741FB44A8E02FE362961E826B85",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Documents/Serialization/WritingCompletedEventArgs.cs",
+      "sourceSha256": "D6B0DF09F6FB036A53118F31E4D93622E33D39C71919D0B021C74CA1005B37FF",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 23,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 25,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}
