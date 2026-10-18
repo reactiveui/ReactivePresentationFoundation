@@ -1,0 +1,6 @@
+/workspace/ReactivePresentationFoundation/src/RPF.ReachFramework/PrintTicketScope.cs:9:/// <summary>PrintTicket keyword scoping prefix.</summary>
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/PixelFormatChannelMask.cs:4:// Adapted from dotnet/wpf v10.0.13 PixelFormat.cs:
+/workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/RustMediaSession.cs:458:        var valid = frame.PixelFormat == NativeProtocol.PixelRgba8888 &&
+/workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/NativeFrame.cs:45:    /// <summary>The PixelFormat ABI field.</summary>
+/workspace/ReactivePresentationFoundation/src/RPF.Media.Rust/NativeFrame.cs:46:    internal uint PixelFormat;
+/workspace/ReactivePresentationFoundation/src/RPF.Baml/BamlKnownTypes.cs:467:        "System.Windows.Media.PixelFormat",

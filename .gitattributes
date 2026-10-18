@@ -228,3 +228,5 @@ docs/validation/enum-full-metadata-audit-2026-10-18/** -text -whitespace
 docs/validation/ready-delegate-contracts-2026-10-18/** -text -whitespace
 validation/SimpleEventCarriersParityV3336/Guidance/** -text -whitespace
 validation/ReadyDelegateContractsV3427/Guidance/** -text -whitespace
+# Preserve the pinned passive-contract discovery snapshot.
+docs/validation/passive-contract-inventory-2026-10-18/** -text -whitespace

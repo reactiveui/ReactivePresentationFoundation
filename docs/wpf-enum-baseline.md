@@ -14,6 +14,12 @@ The 26 REF differences comprise 25 COM-attribute rows (21 UIAutomationTypes, Nav
 
 The earlier v3511 attempt failed bootstrap with 930 extraction errors and is retained only as failed evidence. Root fixed the metadata context's core assembly identity and rebuilt v3513 before the completed run. The packet separately retains root's official-runtime package preflight stdout and [passing actual-helper controls](validation/enum-full-metadata-audit-2026-10-18/controls/README.md): two narrow baselines, eleven actual PE mutants and three structured preflight rejections across 16 isolated workers. These one-target controls do not replace the full batch or change its comparison totals. This is neither a fresh unified current-HEAD audit nor a Windows behavior or overall platform completion claim.
 
+## Remaining passive contract inventory
+
+The retained audit found matching enum literals, values and underlying types for all 310 scoped definitions in its mixed candidate snapshot. The 42 full-metadata differences above remain failures. The [follow-up inventory](validation/passive-contract-inventory-2026-10-18/README.md) classifies all 442 excluded enums: 317 belong to Windows Forms, Visual Basic or desktop drawing/design APIs, and 125 to shared .NET ancillary dependencies. The three excluded WPF/UIA ancillary or integration owners contain zero enums. No additional eligible WPF-owned enum was identified; dependency ownership must remain genuine.
+
+The structure discovery snapshot at main `8c5fb9ea`, before root integrated six previously untracked BCL payload types, found **zero additional independent passive structs ready for implementation**. It prioritized seven dependent structures: RoutedEventHandlerInfo, DataGridClipboardCellContent, DataGridCellInfo, StylusPoint, HwndSourceParameters, System.Printing.ValidationResult and PixelFormat. Their dispatch, missing payload, validation, windowing, printing or imaging dependencies require real implementation work. It also identified sixteen nested UIAutomationClient information structures requiring live or cached automation state. The [retained structure inventory](validation/passive-contract-inventory-2026-10-18/structs/inspection.md) records the snapshot's exact owners, dependencies and source coordinates. Existing declarations are discovery exclusions, not fresh parity certifications; subsequent carrier work requires reassessment and this inventory does not close the implementation backlog.
+
 ## Original 62-definition worklist
 
 Namespace prefixes apply to every name in the corresponding row.
