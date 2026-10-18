@@ -43,6 +43,6 @@ The recently added project-runtime-identity bootstrap rebuilt a task DLL after M
 
 ## Compatibility boundary
 
-General drawing geometry, transforms, group opacity, gradient brushes, `DrawingGroup`, `ContainerVisual` and advanced pens remain ordinary Portable RPF compatibility work. They are not classified as Windows-only.
+Primitive rectangle and ellipse geometry are covered by the later [primitive geometry parity record](../primitive-geometry-parity-2026-10-18/README.md). Path/line geometry, transforms, group opacity, radial/image/visual brushes, `DrawingGroup`, `ContainerVisual` and advanced pens remain ordinary Portable RPF compatibility work. They are not classified as Windows-only.
 
 `D3DImage`, HWND/`VisualTarget` hosting, Direct3D device sharing, Windows shell integration, COM/OLE and Windows automation integrations depend on Windows platform facilities and are documented as Windows-only.

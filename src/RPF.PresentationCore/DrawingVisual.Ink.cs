@@ -41,7 +41,7 @@ public partial class DrawingVisual
         {
             if (command is ClipDrawCommand clip)
             {
-                clips.Add(new(clip.CurrentRect, clip.CurrentRadiusX, clip.CurrentRadiusY));
+                clips.Add(new(clip.CurrentRect, clip.CurrentRadiusX, clip.CurrentRadiusY, clip.IsEllipse));
             }
             else if (command is PopDrawCommand)
             {
@@ -67,19 +67,18 @@ public partial class DrawingVisual
     /// <returns>Whether the command contributes visible ink.</returns>
     private static bool TryCreateInkRegion(DrawCommand command, IReadOnlyList<DrawingClip> clips, out DrawingInkRegion region)
     {
+        if (command is RectangleDrawCommand rectangle)
+        {
+            return TryCreateRectangleInkRegion(rectangle, clips, out region);
+        }
+
+        if (command is GeometryDrawCommand geometry)
+        {
+            return TryCreateGeometryInkRegion(geometry, clips, out region);
+        }
+
         switch (command)
         {
-            case RectangleDrawCommand rectangle when !rectangle.Rect.IsEmpty && (rectangle.Brush is not null || rectangle.Pen is not null):
-            {
-                var thickness = Math.Max(0, rectangle.Pen?.Thickness ?? 0);
-                var bounds = thickness > 0
-                    ? Rect.Inflate(rectangle.Rect, thickness * Half, thickness * Half)
-                    : rectangle.Rect;
-                return TryClipRegion(
-                    new(bounds, SnapshotClips(clips), rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY, rectangle.Brush is not null, thickness),
-                    out region);
-            }
-
             case FormattedTextDrawCommand formatted:
                 return TryClipRegion(
                     DrawingInkRegion.CreateRectangle(
@@ -122,6 +121,92 @@ public partial class DrawingVisual
                 return RejectRegion(out region);
         }
     }
+
+    /// <summary>Creates retained ink for an ordinary rectangle command.</summary>
+    /// <param name="rectangle">The rectangle command.</param>
+    /// <param name="clips">The active clips.</param>
+    /// <param name="region">The resulting ink region.</param>
+    /// <returns>Whether the rectangle contributes visible ink.</returns>
+    private static bool TryCreateRectangleInkRegion(
+        RectangleDrawCommand rectangle,
+        IReadOnlyList<DrawingClip> clips,
+        out DrawingInkRegion region)
+    {
+        if (rectangle.Rect.IsEmpty || (rectangle.Brush is null && rectangle.Pen is null))
+        {
+            return RejectRegion(out region);
+        }
+
+        var thickness = Math.Max(0, rectangle.Pen?.Thickness ?? 0);
+        var bounds = thickness > 0 ? Rect.Inflate(rectangle.Rect, thickness * Half, thickness * Half) : rectangle.Rect;
+        return TryClipRegion(
+            new(bounds, SnapshotClips(clips), rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY, rectangle.Brush is not null, thickness, false),
+            out region);
+    }
+
+    /// <summary>Creates retained ink for a live primitive geometry.</summary>
+    /// <param name="command">The geometry command.</param>
+    /// <param name="clips">The active clips.</param>
+    /// <param name="region">The resulting ink region.</param>
+    /// <returns>Whether the geometry contributes visible ink.</returns>
+    private static bool TryCreateGeometryInkRegion(
+        GeometryDrawCommand command,
+        IReadOnlyList<DrawingClip> clips,
+        out DrawingInkRegion region)
+    {
+        var shape = command.Geometry.Bounds;
+        if (!CanDrawGeometry(command, shape))
+        {
+            return RejectRegion(out region);
+        }
+
+        var thickness = GetPenThickness(command.Pen);
+        var bounds = InflateForStroke(shape, thickness);
+        var (radiusX, radiusY, isEllipse) = GetGeometryShape(command.Geometry);
+        return TryClipRegion(
+            new(
+                bounds,
+                SnapshotClips(clips),
+                shape,
+                radiusX,
+                radiusY,
+                command.Brush is not null,
+                thickness,
+                isEllipse),
+            out region);
+    }
+
+    /// <summary>Checks whether a geometry command has paint and nondegenerate bounds.</summary>
+    /// <param name="command">The command.</param>
+    /// <param name="shape">The current geometry bounds.</param>
+    /// <returns>Whether the command can contribute ink.</returns>
+    private static bool CanDrawGeometry(GeometryDrawCommand command, Rect shape) =>
+        (command.Brush is not null || command.Pen is not null) &&
+        !shape.IsEmpty &&
+        shape.Width > 0 &&
+        shape.Height > 0;
+
+    /// <summary>Returns a nonnegative stroke thickness.</summary>
+    /// <param name="pen">The optional pen.</param>
+    /// <returns>The effective thickness.</returns>
+    private static double GetPenThickness(Pen? pen) => pen is null ? 0 : Math.Max(0, pen.Thickness);
+
+    /// <summary>Inflates shape bounds by half a visible stroke.</summary>
+    /// <param name="shape">The uninflated shape.</param>
+    /// <param name="thickness">The effective thickness.</param>
+    /// <returns>The ink bounds.</returns>
+    private static Rect InflateForStroke(Rect shape, double thickness) =>
+        thickness > 0 ? Rect.Inflate(shape, thickness * Half, thickness * Half) : shape;
+
+    /// <summary>Extracts the shape-specific data required by point hit testing.</summary>
+    /// <param name="geometry">The live geometry.</param>
+    /// <returns>The corner radii and ellipse discriminator.</returns>
+    private static (double RadiusX, double RadiusY, bool IsEllipse) GetGeometryShape(Geometry geometry) => geometry switch
+    {
+        RectangleGeometry rectangle => (rectangle.RadiusX, rectangle.RadiusY, false),
+        EllipseGeometry => (0, 0, true),
+        _ => (0, 0, false),
+    };
 
     /// <summary>Copies the active clip stack into an immutable command snapshot.</summary>
     /// <param name="clips">The active clips.</param>
@@ -236,7 +321,8 @@ public partial class DrawingVisual
     /// <param name="Bounds">The clip bounds.</param>
     /// <param name="RadiusX">The horizontal corner radius.</param>
     /// <param name="RadiusY">The vertical corner radius.</param>
-    private readonly record struct DrawingClip(Rect Bounds, double RadiusX, double RadiusY);
+    /// <param name="IsEllipse">Whether the clip is elliptical.</param>
+    private readonly record struct DrawingClip(Rect Bounds, double RadiusX, double RadiusY, bool IsEllipse);
 
     /// <summary>Describes a retained rectangular or rounded-rectangular ink contribution.</summary>
     /// <param name="Bounds">The clipped enclosing bounds.</param>
@@ -246,6 +332,7 @@ public partial class DrawingVisual
     /// <param name="RadiusY">The vertical corner radius.</param>
     /// <param name="HasFill">Whether the geometry has a fill.</param>
     /// <param name="PenThickness">The stroke thickness.</param>
+    /// <param name="IsEllipse">Whether the shape is elliptical.</param>
     private sealed record DrawingInkRegion(
         Rect Bounds,
         IReadOnlyList<DrawingClip> Clips,
@@ -253,7 +340,8 @@ public partial class DrawingVisual
         double RadiusX,
         double RadiusY,
         bool HasFill,
-        double PenThickness)
+        double PenThickness,
+        bool IsEllipse)
     {
         /// <summary>Gets the empty sentinel used by failed creation paths.</summary>
         internal static DrawingInkRegion Empty { get; } = CreateRectangle(Rect.Empty, []);
@@ -263,7 +351,7 @@ public partial class DrawingVisual
         /// <param name="clips">The active clips.</param>
         /// <returns>The retained region.</returns>
         internal static DrawingInkRegion CreateRectangle(Rect bounds, IReadOnlyList<DrawingClip> clips) =>
-            new(bounds, clips, bounds, 0, 0, true, 0);
+            new(bounds, clips, bounds, 0, 0, true, 0, false);
 
         /// <summary>Tests a retained ink region from its containing visual.</summary>
         /// <param name="region">The retained region.</param>
@@ -304,6 +392,24 @@ public partial class DrawingVisual
             return (normalizedX * normalizedX) + (normalizedY * normalizedY) <= NormalizedRadius;
         }
 
+        /// <summary>Tests an axis-aligned ellipse.</summary>
+        /// <param name="ellipse">The ellipse bounds.</param>
+        /// <param name="point">The point.</param>
+        /// <returns>Whether the point lies in the ellipse.</returns>
+        private static bool ContainsEllipse(Rect ellipse, Point point)
+        {
+            if (ellipse.IsEmpty || ellipse.Width <= 0 || ellipse.Height <= 0)
+            {
+                return false;
+            }
+
+            var radiusX = ellipse.Width * Half;
+            var radiusY = ellipse.Height * Half;
+            var normalizedX = (point.X - (ellipse.X + radiusX)) / radiusX;
+            var normalizedY = (point.Y - (ellipse.Y + radiusY)) / radiusY;
+            return (normalizedX * normalizedX) + (normalizedY * normalizedY) <= NormalizedRadius;
+        }
+
         /// <summary>Tests clipped fill and stroke geometry.</summary>
         /// <param name="point">The local point.</param>
         /// <returns>Whether this ink contains the point.</returns>
@@ -314,7 +420,7 @@ public partial class DrawingVisual
                 return false;
             }
 
-            if (HasFill && ContainsRoundedRectangle(Shape, RadiusX, RadiusY, point))
+            if (HasFill && ContainsShape(Shape, point))
             {
                 return true;
             }
@@ -329,7 +435,10 @@ public partial class DrawingVisual
         {
             foreach (var clip in Clips)
             {
-                if (!ContainsRoundedRectangle(clip.Bounds, clip.RadiusX, clip.RadiusY, point))
+                var contains = clip.IsEllipse
+                    ? ContainsEllipse(clip.Bounds, point)
+                    : ContainsRoundedRectangle(clip.Bounds, clip.RadiusX, clip.RadiusY, point);
+                if (!contains)
                 {
                     return false;
                 }
@@ -344,6 +453,11 @@ public partial class DrawingVisual
         private bool ContainsStroke(Point point)
         {
             var half = PenThickness * Half;
+            if (IsEllipse)
+            {
+                return ContainsEllipseStroke(point, half);
+            }
+
             var outer = Rect.Inflate(Shape, half, half);
             var hasRoundedCorners = RadiusX > 0 && RadiusY > 0;
             var outerRadiusX = hasRoundedCorners ? RadiusX + half : 0;
@@ -360,5 +474,28 @@ public partial class DrawingVisual
                 hasRoundedCorners ? Math.Max(0, RadiusY - half) : 0,
                 point);
         }
+
+        /// <summary>Tests the stroked band of an ellipse.</summary>
+        /// <param name="point">The point.</param>
+        /// <param name="halfThickness">Half the stroke thickness.</param>
+        /// <returns>Whether the point lies in the elliptical stroke.</returns>
+        private bool ContainsEllipseStroke(Point point, double halfThickness)
+        {
+            if (!ContainsEllipse(Rect.Inflate(Shape, halfThickness, halfThickness), point))
+            {
+                return false;
+            }
+
+            var inner = Rect.Inflate(Shape, -halfThickness, -halfThickness);
+            return inner.IsEmpty || inner.Width <= 0 || inner.Height <= 0 || !ContainsEllipse(inner, point);
+        }
+
+        /// <summary>Tests the region's uninflated fill shape.</summary>
+        /// <param name="shape">The shape bounds.</param>
+        /// <param name="point">The point.</param>
+        /// <returns>Whether the point lies within the shape.</returns>
+        private bool ContainsShape(Rect shape, Point point) => IsEllipse
+            ? ContainsEllipse(shape, point)
+            : ContainsRoundedRectangle(shape, RadiusX, RadiusY, point);
     }
 }

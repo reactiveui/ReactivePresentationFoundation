@@ -19,6 +19,11 @@ public partial class DrawingVisual
                 geometry.VerifyAccess();
                 _ = geometries.Add(geometry);
             }
+            else if (command is GeometryDrawCommand geometryCommand)
+            {
+                geometryCommand.Geometry.VerifyAccess();
+                _ = geometries.Add(geometryCommand.Geometry);
+            }
         }
 
         return geometries;

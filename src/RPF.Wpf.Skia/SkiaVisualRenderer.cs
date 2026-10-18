@@ -8,6 +8,9 @@ namespace RPF.Wpf.Skia;
 /// <summary>Provides skia visual renderer behavior.</summary>
 public sealed partial class SkiaVisualRenderer
 {
+    /// <summary>The number of radii spanning an ellipse diameter.</summary>
+    private const float EllipseDiameterScale = 2;
+
     /// <summary>Caches native image handles for the lifetime of each bitmap snapshot.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Media.Imaging.BitmapSource, SKImage> Images = new();
 
@@ -86,6 +89,57 @@ public sealed partial class SkiaVisualRenderer
         stroke.Style = SKPaintStyle.Stroke;
         stroke.StrokeWidth = (float)pen.Thickness;
         canvas.DrawRoundRect(rect, (float)command.RadiusX, (float)command.RadiusY, stroke);
+    }
+
+    /// <summary>Draws one retained rectangle or ellipse geometry using its live values.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="command">The live geometry command.</param>
+    private static void DrawGeometry(SKCanvas canvas, GeometryDrawCommand command)
+    {
+        var bounds = command.Geometry.Bounds;
+        if (bounds.IsEmpty || bounds.Width <= 0 || bounds.Height <= 0)
+        {
+            return;
+        }
+
+        var rectangle = new SKRect((float)bounds.X, (float)bounds.Y, (float)bounds.Right, (float)bounds.Bottom);
+        if (command.Brush is not null)
+        {
+            using var fill = SkiaBrushPaintFactory.Create(command.Brush, bounds);
+            DrawGeometryShape(canvas, command.Geometry, rectangle, fill);
+        }
+
+        if (command.Pen is not { } pen)
+        {
+            return;
+        }
+
+        using var stroke = SkiaBrushPaintFactory.Create(pen.Brush, bounds);
+        stroke.Style = SKPaintStyle.Stroke;
+        stroke.StrokeWidth = (float)pen.Thickness;
+        DrawGeometryShape(canvas, command.Geometry, rectangle, stroke);
+    }
+
+    /// <summary>Dispatches a supported geometry shape to Skia.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="geometry">The live geometry.</param>
+    /// <param name="bounds">The current bounds.</param>
+    /// <param name="paint">The fill or stroke paint.</param>
+    private static void DrawGeometryShape(SKCanvas canvas, Geometry geometry, SKRect bounds, SKPaint paint)
+    {
+        if (geometry is EllipseGeometry)
+        {
+            canvas.DrawOval(bounds, paint);
+            return;
+        }
+
+        if (geometry is RectangleGeometry rectangle)
+        {
+            canvas.DrawRoundRect(bounds, (float)rectangle.RadiusX, (float)rectangle.RadiusY, paint);
+            return;
+        }
+
+        throw new NotSupportedException($"Geometry type '{geometry.GetType().FullName}' cannot be rendered.");
     }
 
     /// <summary>Draws an immutable raw or encoded image snapshot.</summary>
@@ -190,7 +244,15 @@ public sealed partial class SkiaVisualRenderer
             (float)(clipBounds.X + clipBounds.Width),
             (float)(clipBounds.Y + clipBounds.Height));
         _ = canvas.Save();
-        if (clip.CurrentRadiusX > 0 && clip.CurrentRadiusY > 0)
+        if (clip.IsEllipse)
+        {
+            using var ellipseClip = new SKRoundRect(
+                clipRect,
+                clipRect.Width / EllipseDiameterScale,
+                clipRect.Height / EllipseDiameterScale);
+            canvas.ClipRoundRect(ellipseClip, antialias: true);
+        }
+        else if (clip.CurrentRadiusX > 0 && clip.CurrentRadiusY > 0)
         {
             using var roundedClip = new SKRoundRect(
                 clipRect,
@@ -313,6 +375,10 @@ public sealed partial class SkiaVisualRenderer
         if (command is RectangleDrawCommand rectangle)
         {
             DrawRectangle(canvas, rectangle);
+        }
+        else if (command is GeometryDrawCommand geometry)
+        {
+            DrawGeometry(canvas, geometry);
         }
         else if (command is TextDrawCommand text)
         {

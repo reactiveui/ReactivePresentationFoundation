@@ -51,6 +51,15 @@ public partial class MainWindow : Window
         Report("Live retained brush mutation", Scene.VerifyLivePaint());
     }
 
+    /// <summary>Mutates and validates a live retained ellipse.</summary>
+    /// <param name="sender">The invoking control.</param>
+    /// <param name="e">The routed event.</param>
+    private void OnMutateGeometry(object sender, RoutedEventArgs e)
+    {
+        Scene.MutateLiveGeometry();
+        Report("Live retained ellipse mutation", Scene.VerifyGeometryMutation());
+    }
+
     /// <summary>Replaces and validates the front drawing command list.</summary>
     /// <param name="sender">The invoking control.</param>
     /// <param name="e">The routed event.</param>
@@ -89,6 +98,9 @@ public partial class MainWindow : Window
         var baseline = Scene.VerifyBaseline();
         Scene.MutateLivePaint();
         var livePaint = Scene.VerifyLivePaint();
+        Scene.MutateLiveGeometry();
+        var liveGeometry = Scene.VerifyGeometryMutation();
+        var geometryClone = Scene.VerifyGeometryCloneAndFreeze();
         Scene.ReplaceFrontDrawing();
         var replaced = Scene.VerifyReplacement();
         Scene.ClearFrontDrawing();
@@ -115,30 +127,39 @@ public partial class MainWindow : Window
         var gradientDynamicResource = GradientCard.UseDynamicResourceGradient() && GradientCard.VerifyDynamicResourceGradient();
         var passed = Array.TrueForAll(
         [
-            baseline, livePaint, replaced, cleared, restored,
+            baseline, livePaint, liveGeometry, geometryClone, replaced, cleared, restored,
             gradientBaseline, gradientMutation, gradientRepeat, gradientAbsolute,
             gradientScRgb, gradientReflect, gradientBoundaryStress, gradientFrozenClone, gradientAnimationClock, gradientDynamicResource,
         ],
         static value => value);
+        PublishFullScenario(
+            passed,
+            [
+            ("baseline", baseline), ("live-paint", livePaint), ("live-geometry", liveGeometry),
+            ("geometry-clone-freeze", geometryClone), ("replaced", replaced), ("cleared", cleared),
+            ("restored", restored), ("gradient-baseline", gradientBaseline), ("gradient-mutation", gradientMutation),
+            ("gradient-repeat", gradientRepeat), ("gradient-absolute", gradientAbsolute), ("gradient-scRGB", gradientScRgb),
+            ("gradient-reflect", gradientReflect), ("gradient-boundary-stress", gradientBoundaryStress),
+            ("gradient-frozen-clone", gradientFrozenClone), ("gradient-animation-clock", gradientAnimationClock),
+            ("gradient-dynamic-resource", gradientDynamicResource),
+            ]);
+    }
+
+    /// <summary>Publishes the complete deterministic scenario receipt.</summary>
+    /// <param name="passed">Whether every check passed.</param>
+    /// <param name="checks">The named semantic checks.</param>
+    private void PublishFullScenario(bool passed, IReadOnlyList<(string Name, bool Passed)> checks)
+    {
+        var receipt = new string[checks.Count + 1];
+        for (var index = 0; index < checks.Count; index++)
+        {
+            var check = checks[index];
+            receipt[index] = string.Create(CultureInfo.InvariantCulture, $"{check.Name}={check.Passed}");
+        }
+
+        receipt[^1] = GradientCard.Receipt;
         Status.Text = $"Full retained drawing and linear-gradient scenario: {(passed ? "PASS" : "FAIL")}";
-        Receipt.Text = string.Join(
-            " | ",
-            string.Create(CultureInfo.InvariantCulture, $"baseline={baseline}"),
-            string.Create(CultureInfo.InvariantCulture, $"live-paint={livePaint}"),
-            string.Create(CultureInfo.InvariantCulture, $"replaced={replaced}"),
-            string.Create(CultureInfo.InvariantCulture, $"cleared={cleared}"),
-            string.Create(CultureInfo.InvariantCulture, $"restored={restored}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-baseline={gradientBaseline}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-mutation={gradientMutation}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-repeat={gradientRepeat}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-absolute={gradientAbsolute}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-scRGB={gradientScRgb}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-reflect={gradientReflect}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-boundary-stress={gradientBoundaryStress}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-frozen-clone={gradientFrozenClone}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-animation-clock={gradientAnimationClock}"),
-            string.Create(CultureInfo.InvariantCulture, $"gradient-dynamic-resource={gradientDynamicResource}"),
-            GradientCard.Receipt);
+        Receipt.Text = string.Join(" | ", receipt);
     }
 
     /// <summary>Displays one scenario result and current paint state.</summary>

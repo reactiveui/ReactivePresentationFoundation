@@ -16,4 +16,7 @@ public sealed record ClipDrawCommand(Rect Rect, Geometry? Geometry = null) : Dra
 
     /// <summary>Gets the current vertical corner radius.</summary>
     public double CurrentRadiusY => Geometry is RectangleGeometry rectangle ? rectangle.RadiusY : 0;
+
+    /// <summary>Gets whether the live clip has elliptical rather than rectangular shape.</summary>
+    public bool IsEllipse => Geometry is EllipseGeometry;
 }
