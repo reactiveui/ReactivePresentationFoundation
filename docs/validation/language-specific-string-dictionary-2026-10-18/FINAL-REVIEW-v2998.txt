@@ -1,0 +1,94 @@
+PASS — fresh independent final archive/evidence review v2998.
+
+Reviewed the actual v2994 archive, extracted payload, selected sources, receipts,
+source/context bindings and documentation boundaries. Read-only ordinary shell,
+jq, tar, diff and SHA checks only; no authored script, managed program, build,
+test, Git operation, source modification or new seal. Only this review note written.
+
+Archive: /workspace/scratch/dictionary-sealed-v2994/DICTIONARY-source-evidence.tar.gz
+SHA256 f872aafe2df8c1c49dc8fa3facd5a72ffbcb3bd0422cb9d0a7b1bb7dc505acde
+Bytes 3390152 (below 8388608).
+INPUTS.tsv: 3451 rows = 3371 fixed + 71 completed + 9 sealer/self inputs;
+SHA256 60f85f929ab17e8e26005c0384c94fbf5b0c6e29c1748b6cf6a6b77781012748.
+2011 unique lowercase CAS blobs; 2014 physical files; 2013 payload checksum entries
+plus checksum manifest. PAYLOAD-SHA256SUMS SHA256
+527d7fd24daeb4b2eb8ab528d5eb03190c15d13b4edd5d5f61d8d1f2bdeca4c2.
+
+Independent checksum verification of all extracted manifest entries passes. Archive,
+expected and extracted inventories agree. Tar comparison reports only the expected
+Uid/Gid differences from root-normalized packaging and no content/size/time/mode
+difference. Member paths match the exact safe CAS/top-level grammar; only regular
+files/directories, no links or special members. Logical aliases have no ASCII
+case-fold collisions. All 3451 original input hashes and CAS sizes rechecked; all
+60 omission SHA/size pins rechecked. Nonempty blobs pass text checks and all blobs
+pass PE/ELF/PDB/gzip/zip magic exclusion. No binary/archive payload found.
+
+Complete actual snapshot inventory matches all 1694 frozen-snapshot entries;
+all 1180 retained PDB source files are present. Six-pair receipt is successful,
+identityAndAllSourcesVerified=true, sourceCount=1180. Independently joined all
+1180 document SHA values against both retained source and mapped snapshot inputs.
+Actor manifests retain 8 baseline + 2 supplemental DLL identities and the complete
+42-file binary inventory, with all 3 manifests included. Actor bytes remain external
+among the 60 physically checked omissions. Historical failed freezes/1183 expectation
+are not substituted for this actual receipt.
+
+Evidence retained and checked: whole-file coverage 148/148 lines and 36/36 branches,
+exactly two files with ranges=null. Raw report SHA256
+09f21600065d7de40a827d807a70171f082f0155bbd2c9717d1d64739e17f4e1.
+Raw XML contains 64 selected method/accessor/constructor bodies, every one with
+line-rate=1 and branch-rate=1; resource zero branches remain N/A. Actual fixture
+reports pass plain10, covered9, restored1 with zero failed/skipped. Prior independent
+v2962 full source/body/catalog review remains retained, with its then-pending gates
+honestly historical. Restoration manifests each contain 173 entries and byte-match;
+retirement records make no current expanded-binary claim. Recoverable private tar
+pin rechecked: 18688450 bytes, SHA256
+8086a593c21098879ad942580fbfd14e85ef8cde10a38f73b3f72dd032670ecc.
+
+Independent jq deep equality passes candidate raw contract against both genuine
+reference and runtime contracts. Actual comparator records 703 leaf and 351
+cardinality rejections. Qualified contracts deep-equal: 9 attributes, zero named
+arguments, physical actor owner/MVID/SHA retained. Named-member declared
+FieldType/PropertyType remains outside that schema; no generalized proof claimed.
+Actual caller records ten completed sections/bitmap1023, not an assertion count.
+Controls actual receipt/log, 2 positives, 28 forensic sets, absent negative receipts
+and retained independent v2973 exact-cause review support the scoped control claim.
+Outer-seal/parser and deeper resealed identity distinctions remain explicit.
+
+Actual strict installed-main v2980 receipt exits0 without timeout and reports 0W/E,
+79.7273198 seconds wrapper; v2984 actual main run passes9, failed0/skipped0,
+676ms test duration. Prior timeout/style/launcher failures remain labeled failures.
+Main context/source pins match current files; all 171 recursively listed physical
+DLL/PDB SHA/size identities match and exactly cover the current output inventory.
+This is root-reviewed source/output binding, NOT new independent main PDB provenance
+or historical runtime hash proof. Frozen2937 actor identity stays separate.
+
+Both main product C# files equal frozen/fixture bytes; all 28 main catalogs equal
+fixture copies. Retained product/expected/canonical TSVs agree for 14 catalogs and
+84 values. Genuine original source and full MIT license are retained; authority is
+4726a1a94599e1c2aa090f5326e2ca930f016c7d / WPF10.0.13. Attribution is present.
+Actual fixture test SHA aceddf72ee6cc8166a48dcba6e8fd2263bf39e98164cc870146520d728a53252
+remains unchanged; main test SHA
+74e7999e02fd6bc1f9e7453b4e33aa38a744211ca6e42a0070c2009c56a3c3db is separately pinned.
+Read full fixture/main diff: constants, static lambdas, typed-creation/layout and
+justified test suppressions preserve the nine methods/157 lexical assertion sites,
+rank probes and five explicit pair-removal overload fixes. No new coverage claimed
+for the styled test bytes. Historical root-binding-v2944 is explicitly obsolete.
+
+All four v2986 installed docs match their archive-selected mirrors. Public packet
+README and SOURCE-SHA256SUMS are retained pre-seal state. Their PENDING language,
+and sealer proposal PENDING-GATES, are historical snapshots; RETENTION.md explains
+later acceptance. No impossible requirement to embed this future review or final
+archive hash inside the immutable archive. Root may publish separate acceptance
+identifying the unchanged archive and superseding the historical pending wording.
+No Windows/native-font/rendering/FontFamily owner/full-WPF-parity claim is inferred.
+No blocker found within these archive/evidence/source/document boundaries.
+
+Key input pins:
+fixed selection 902057228390224fe0bb6b61c553fe675b2475e35aeb50f353c909af7a4b8c4d
+completed selection 6f36080fbd3208aa95575d287a39e8d2b091e6b817adb0d656ac5c0aeceb3cb7
+omissions dc7bfdabd3b00b941d65ee1f8e1714bebb902ff26c945ac052923f72650105fa
+sealer 55165e510b7524f3fae10e08cb15a60e42d97326b19018b772a0eb5dfcf51528
+prepare-pending 6383b0857e1cbf6e2e2590d5b1d1bac58e00cdb0ee2685df5fbd274cb89c8bc0
+main context 6f20b4b3df9d848154b45459eb8fc44c6c8f2e943bcfb4262b59fc39f61d280b
+main source pins 24d7b32944c17449fd6b9d0665f1e08d35d47017f064d1bb9e9995423c053176
+controls review 2975c1cf5ba8eea924fdd513b277ca37641ed9be4c2f8201e857c54f87ac0160

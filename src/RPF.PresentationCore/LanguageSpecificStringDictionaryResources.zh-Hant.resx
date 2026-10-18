@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable LanguageSpecificStringDictionary resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotConvertType" xml:space="preserve">
+    <value>無法將類型 '{0}' 轉換為 '{1}'。</value>
+  </data>
+  <data name="Collection_CopyTo_ArrayCannotBeMultidimensional" xml:space="preserve">
+    <value>無法傳遞多維度陣列至集合上的 CopyTo 方法。</value>
+  </data>
+  <data name="Collection_CopyTo_IndexGreaterThanOrEqualToArrayLength" xml:space="preserve">
+    <value>'{0}' 參數值等於或大於 '{1}' 參數值的長度。</value>
+  </data>
+  <data name="Collection_CopyTo_NumberOfElementsExceedsArrayLength" xml:space="preserve">
+    <value>此集合中的項目數，大於從 '{0}' 到目的地 '{1}' 結尾的可用空間。</value>
+  </data>
+  <data name="Enumerator_VerifyContext" xml:space="preserve">
+    <value>沒有可傳回的目前物件。</value>
+  </data>
+  <data name="UnexpectedParameterType" xml:space="preserve">
+    <value>參數是非預期的類型 '{0}'。類型應為 '{1}'。</value>
+  </data>
+</root>

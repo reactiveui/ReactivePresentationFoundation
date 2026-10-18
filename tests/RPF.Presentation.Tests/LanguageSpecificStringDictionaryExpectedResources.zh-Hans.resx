@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable LanguageSpecificStringDictionary resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotConvertType" xml:space="preserve">
+    <value>无法将类型“{0}”转换为“{1}”。</value>
+  </data>
+  <data name="Collection_CopyTo_ArrayCannotBeMultidimensional" xml:space="preserve">
+    <value>无法将多维数组传递到集合上的 CopyTo 方法。</value>
+  </data>
+  <data name="Collection_CopyTo_IndexGreaterThanOrEqualToArrayLength" xml:space="preserve">
+    <value>“{0}”参数值等于或大于“{1}”参数值的长度。</value>
+  </data>
+  <data name="Collection_CopyTo_NumberOfElementsExceedsArrayLength" xml:space="preserve">
+    <value>此集合中元素的数量大于从“{0}”到目标“{1}”末尾的可用空间。</value>
+  </data>
+  <data name="Enumerator_VerifyContext" xml:space="preserve">
+    <value>没有当前对象要返回。</value>
+  </data>
+  <data name="UnexpectedParameterType" xml:space="preserve">
+    <value>参数是意外的类型“{0}”。预期类型为“{1}”。</value>
+  </data>
+</root>
