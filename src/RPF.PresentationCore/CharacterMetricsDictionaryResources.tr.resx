@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable CharacterMetricsDictionary resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotConvertStringToType" xml:space="preserve">
+    <value>'{0}' dize değeri '{1}' türüne dönüştürülemiyor.</value>
+  </data>
+  <data name="CannotConvertType" xml:space="preserve">
+    <value>'{0}' türü '{1}' olarak dönüştürülemiyor.</value>
+  </data>
+  <data name="CodePointOutOfRange" xml:space="preserve">
+    <value>'{0}' karakteri Unicode kod noktası aralığı dışında.</value>
+  </data>
+  <data name="CollectionDuplicateKey" xml:space="preserve">
+    <value>'{0}' anahtarı koleksiyonda zaten var.</value>
+  </data>
+  <data name="Collection_CopyTo_ArrayCannotBeMultidimensional" xml:space="preserve">
+    <value>Bir koleksiyonda CopyTo yöntemine çok boyutlu dizi geçirilemez.</value>
+  </data>
+  <data name="Collection_CopyTo_IndexGreaterThanOrEqualToArrayLength" xml:space="preserve">
+    <value>'{0}' parametre değeri '{1}' parametre değerinin uzunluğuna eşit veya daha büyük.</value>
+  </data>
+  <data name="Collection_CopyTo_NumberOfElementsExceedsArrayLength" xml:space="preserve">
+    <value>Bu koleksiyondaki öğe sayısı, '{0}' ile '{1}' hedefinin sonuna kadar olan kullanılabilir alandan daha büyük.</value>
+  </data>
+  <data name="Enumerator_VerifyContext" xml:space="preserve">
+    <value>Döndürülecek geçerli nesne yok.</value>
+  </data>
+</root>
