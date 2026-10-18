@@ -7,4 +7,5 @@
   <Project Path="LogicalTreeResourceSample/LogicalTreeResourceSample.csproj" />
   <Project Path="RuntimeXamlSample/RuntimeXamlSample.csproj" />
   <Project Path="TaskBoard/TaskBoard.csproj" />
+  <Project Path="Viewport3DParitySample/Viewport3DParitySample.csproj" />
 </Solution>
