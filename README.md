@@ -118,6 +118,8 @@ The [InternalTypeHelper contract](docs/internal-type-helper.md) describes the fi
 
 The [markup primitives guide](docs/markup-primitives.md) covers MarkupObject and MarkupProperty metadata, default getters and internal construction boundaries. These abstract contracts do not supply a MarkupWriter or a public object factory.
 
+The [IEasingFunction contract guide](docs/easing-function-contract.md) describes the direct PresentationCore interface, verified consumer dispatch and consumer-supplied transformation. Animation engine integration remains outside this declaration.
+
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
 [XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
