@@ -22,7 +22,7 @@ internal sealed class AttributeValues
         "IsDirectionReversed", "IsMoveToPointEnabled", "IsIndeterminate",
         "IsExpanded", "HasHeader", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "RetainsContent",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
-        "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled",
+        "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled", "ValidatesOnTargetUpdated",
     ];
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>
@@ -217,6 +217,7 @@ internal sealed class AttributeValues
         "VerticalScrollBarVisibility" or "HorizontalScrollBarVisibility" or "ScrollViewer.VerticalScrollBarVisibility" or "ScrollViewer.HorizontalScrollBarVisibility"
             => $"global::System.Windows.Controls.ScrollBarVisibility.{attribute.Value}",
         "TextDecorations" => $"global::System.Windows.TextDecorations.{attribute.Value}",
+        "ValidationStep" => $"global::System.Windows.Controls.ValidationStep.{attribute.Value}",
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
     };

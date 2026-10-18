@@ -24,17 +24,38 @@ internal sealed class BindingMarkupParser
     internal string Parse(XAttribute attribute, string resourceLookup)
     {
         var values = ReadOptions(attribute, ExtractBody(attribute));
-        var path = values.Remove("Path", out var parsedPath) ? parsedPath : string.Empty;
-        var properties = new List<string>();
-        AddMode(attribute, values, properties);
-        AddUpdateSourceTrigger(attribute, values, properties);
-        AddValidationOptions(attribute, values, properties);
-        AddElementName(attribute, values, properties);
-        AddRelativeSource(attribute, values, properties);
-        AddConverter(attribute, values, resourceLookup, properties);
-        AddConverterParameter(attribute, values, properties);
-        ValidateOptionNames(attribute, values);
-        return BuildExpression(path, properties);
+        return ParseOptions(attribute, attribute.Parent ?? throw _syntax.Error(attribute, "Binding requires an owning element."), values, resourceLookup);
+    }
+
+    /// <summary>Parses a Binding object element and returns its complete C# expression.</summary>
+    /// <param name="element">The binding object element.</param>
+    /// <param name="resourceLookup">A C# lookup expression containing a {0} quoted-key placeholder.</param>
+    /// <param name="allowKey">Whether a resource declaration may carry x:Key.</param>
+    /// <returns>The generated binding expression.</returns>
+    internal string Parse(XElement element, string resourceLookup, bool allowKey)
+    {
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration)
+            {
+                continue;
+            }
+
+            if (allowKey && attribute.Name == XamlSyntax.Language + "Key")
+            {
+                continue;
+            }
+
+            if (attribute.Name.Namespace != XNamespace.None)
+            {
+                throw _syntax.Error(attribute, "Binding object attributes must be unqualified.");
+            }
+
+            values.Add(attribute.Name.LocalName, attribute.Value);
+        }
+
+        return ParseOptions(element, element, values, resourceLookup);
     }
 
     /// <summary>Builds a binding expression while preserving the legacy compact form for simple paths.</summary>
@@ -59,6 +80,27 @@ internal sealed class BindingMarkupParser
         }
 
         return true;
+    }
+
+    /// <summary>Validates normalized Binding options and builds their shared initializer.</summary>
+    /// <param name="source">The source node used for diagnostics.</param>
+    /// <param name="context">The namespace context used for nested type references.</param>
+    /// <param name="values">The normalized option values.</param>
+    /// <param name="resourceLookup">A C# lookup expression containing a {0} quoted-key placeholder.</param>
+    /// <returns>The generated binding expression.</returns>
+    private string ParseOptions(XObject source, XElement context, Dictionary<string, string> values, string resourceLookup)
+    {
+        var path = values.Remove("Path", out var parsedPath) ? parsedPath : string.Empty;
+        var properties = new List<string>();
+        AddMode(source, values, properties);
+        AddUpdateSourceTrigger(source, values, properties);
+        AddValidationOptions(source, values, properties);
+        AddElementName(source, values, properties);
+        AddRelativeSource(source, context, values, properties);
+        AddConverter(source, values, resourceLookup, properties);
+        AddConverterParameter(source, values, properties);
+        ValidateOptionNames(source, values);
+        return BuildExpression(path, properties);
     }
 
     /// <summary>Checks the outer markup and extracts the extension body.</summary>
@@ -86,7 +128,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The binding attribute.</param>
     /// <param name="body">The extracted extension body.</param>
     /// <returns>The option map.</returns>
-    private Dictionary<string, string> ReadOptions(XAttribute attribute, string body)
+    private Dictionary<string, string> ReadOptions(XObject attribute, string body)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var part in SplitOptions(attribute, body))
@@ -105,7 +147,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The binding attribute.</param>
     /// <param name="part">One top-level option.</param>
     /// <returns>The normalized name and value.</returns>
-    private (string Name, string Value) ParseOption(XAttribute attribute, string part)
+    private (string Name, string Value) ParseOption(XObject attribute, string part)
     {
         var option = part.Trim();
         if (option.Length == 0)
@@ -133,7 +175,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The source attribute.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    private void AddMode(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    private void AddMode(XObject attribute, Dictionary<string, string> values, List<string> properties)
     {
         if (!values.Remove("Mode", out var mode))
         {
@@ -152,7 +194,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The source attribute.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    private void AddUpdateSourceTrigger(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    private void AddUpdateSourceTrigger(XObject attribute, Dictionary<string, string> values, List<string> properties)
     {
         if (!values.Remove("UpdateSourceTrigger", out var trigger))
         {
@@ -171,7 +213,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The source attribute.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    private void AddValidationOptions(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    private void AddValidationOptions(XObject attribute, Dictionary<string, string> values, List<string> properties)
     {
         AddBooleanOption(attribute, values, properties, "ValidatesOnExceptions");
         AddBooleanOption(attribute, values, properties, "ValidatesOnDataErrors");
@@ -184,7 +226,7 @@ internal sealed class BindingMarkupParser
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
     /// <param name="name">The option name.</param>
-    private void AddBooleanOption(XAttribute attribute, Dictionary<string, string> values, List<string> properties, string name)
+    private void AddBooleanOption(XObject attribute, Dictionary<string, string> values, List<string> properties, string name)
     {
         if (!values.Remove(name, out var text))
         {
@@ -203,7 +245,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The source attribute.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    private void AddElementName(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    private void AddElementName(XObject attribute, Dictionary<string, string> values, List<string> properties)
     {
         if (!values.Remove("ElementName", out var name))
         {
@@ -225,9 +267,10 @@ internal sealed class BindingMarkupParser
 
     /// <summary>Adds a shared relative-source mode when present.</summary>
     /// <param name="attribute">The source attribute.</param>
+    /// <param name="context">The namespace context used for ancestor type references.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    private void AddRelativeSource(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    private void AddRelativeSource(XObject attribute, XElement context, Dictionary<string, string> values, List<string> properties)
     {
         if (!values.Remove("RelativeSource", out var source))
         {
@@ -237,7 +280,7 @@ internal sealed class BindingMarkupParser
         var options = ReadOptions(attribute, ExtractRelativeBody(attribute, source));
         var mode = ReadRelativeMode(attribute, options);
         var expression = mode == FindAncestorMode
-            ? BuildAncestorSource(attribute, options)
+            ? BuildAncestorSource(attribute, context, options)
             : $"new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.{mode})";
         if (options.Count != 0)
         {
@@ -251,7 +294,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The source binding attribute.</param>
     /// <param name="source">The complete relative-source extension.</param>
     /// <returns>The trimmed extension body.</returns>
-    private string ExtractRelativeBody(XAttribute attribute, string source)
+    private string ExtractRelativeBody(XObject attribute, string source)
     {
         const string prefix = "{RelativeSource";
         if (!source.StartsWith(prefix, StringComparison.Ordinal) || !source.EndsWith('}'))
@@ -272,7 +315,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The source binding attribute.</param>
     /// <param name="options">The remaining relative-source options.</param>
     /// <returns>The supported relative mode name.</returns>
-    private string ReadRelativeMode(XAttribute attribute, Dictionary<string, string> options)
+    private string ReadRelativeMode(XObject attribute, Dictionary<string, string> options)
     {
         var positional = options.Remove("Path", out var mode);
         if (options.Remove("Mode", out var named))
@@ -296,11 +339,12 @@ internal sealed class BindingMarkupParser
 
     /// <summary>Resolves ancestor qualifiers using the owning XAML namespace context.</summary>
     /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="context">The namespace context used for ancestor type references.</param>
     /// <param name="options">The remaining relative-source options.</param>
     /// <returns>The ancestor constructor expression.</returns>
-    private string BuildAncestorSource(XAttribute attribute, Dictionary<string, string> options)
+    private string BuildAncestorSource(XObject attribute, XElement context, Dictionary<string, string> options)
     {
-        if (!options.Remove("AncestorType", out var ancestorType) || attribute.Parent is not { } parent)
+        if (!options.Remove("AncestorType", out var ancestorType))
         {
             throw _syntax.Error(attribute, "FindAncestor requires an AncestorType.");
         }
@@ -312,7 +356,7 @@ internal sealed class BindingMarkupParser
             throw _syntax.Error(attribute, "AncestorLevel must be a positive integer.");
         }
 
-        var type = ResolveAncestorType(attribute, parent, ancestorType);
+        var type = ResolveAncestorType(attribute, context, ancestorType);
         return $"new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.FindAncestor, typeof({type}), {level.ToString(CultureInfo.InvariantCulture)})";
     }
 
@@ -321,9 +365,9 @@ internal sealed class BindingMarkupParser
     /// <param name="parent">The owning XAML element.</param>
     /// <param name="value">The plain or x:Type ancestor name.</param>
     /// <returns>The qualified ancestor type.</returns>
-    private string ResolveAncestorType(XAttribute attribute, XElement parent, string value)
+    private string ResolveAncestorType(XObject attribute, XElement parent, string value)
     {
-        var name = ExtractAncestorType(attribute, value);
+        var name = ExtractAncestorType(attribute, parent, value);
         var parts = name.Split(':');
         if (parts.Length > 2 || !AreIdentifiers(parts))
         {
@@ -349,9 +393,10 @@ internal sealed class BindingMarkupParser
 
     /// <summary>Unwraps the supported x:Type extension while rejecting malformed nested markup.</summary>
     /// <param name="attribute">The source binding attribute.</param>
+    /// <param name="context">The namespace context used for the x:Type prefix.</param>
     /// <param name="value">The ancestor type option.</param>
     /// <returns>The type's XML qualified name.</returns>
-    private string ExtractAncestorType(XAttribute attribute, string value)
+    private string ExtractAncestorType(XObject attribute, XElement context, string value)
     {
         if (!value.StartsWith('{'))
         {
@@ -372,7 +417,7 @@ internal sealed class BindingMarkupParser
 
         var extension = body[..separator].Split(':');
         if (extension.Length != 2 || !XamlSyntax.IsIdentifier(extension[0]) || extension[1] != "Type" ||
-            attribute.Parent?.GetNamespaceOfPrefix(extension[0]) != XamlSyntax.Language)
+            context.GetNamespaceOfPrefix(extension[0]) != XamlSyntax.Language)
         {
             throw _syntax.Error(attribute, "AncestorType requires a valid x:Type extension.");
         }
@@ -383,7 +428,7 @@ internal sealed class BindingMarkupParser
     /// <summary>Rejects malformed CLR namespace text before it can become generated C#.</summary>
     /// <param name="attribute">The source binding attribute.</param>
     /// <param name="value">The declared XML namespace.</param>
-    private void ValidateAncestorNamespace(XAttribute attribute, string value)
+    private void ValidateAncestorNamespace(XObject attribute, string value)
     {
         const string prefix = "clr-namespace:";
         if (!value.StartsWith(prefix, StringComparison.Ordinal))
@@ -404,7 +449,7 @@ internal sealed class BindingMarkupParser
     /// <param name="values">The remaining options.</param>
     /// <param name="resourceLookup">The quoted-key lookup expression format.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    private void AddConverter(XAttribute attribute, Dictionary<string, string> values, string resourceLookup, List<string> properties)
+    private void AddConverter(XObject attribute, Dictionary<string, string> values, string resourceLookup, List<string> properties)
     {
         if (!values.Remove("Converter", out var converter))
         {
@@ -431,7 +476,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The source attribute.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    private void AddConverterParameter(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    private void AddConverterParameter(XObject attribute, Dictionary<string, string> values, List<string> properties)
     {
         if (!values.Remove("ConverterParameter", out var parameter))
         {
@@ -449,7 +494,7 @@ internal sealed class BindingMarkupParser
     /// <summary>Rejects option names that were not consumed by supported parsers.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <param name="values">The unconsumed options.</param>
-    private void ValidateOptionNames(XAttribute attribute, Dictionary<string, string> values)
+    private void ValidateOptionNames(XObject attribute, Dictionary<string, string> values)
     {
         foreach (var name in values.Keys)
         {
@@ -464,7 +509,7 @@ internal sealed class BindingMarkupParser
     /// <param name="attribute">The binding attribute for diagnostics.</param>
     /// <param name="body">The markup text after the Binding name.</param>
     /// <returns>The top-level comma-delimited options.</returns>
-    private List<string> SplitOptions(XAttribute attribute, string body)
+    private List<string> SplitOptions(XObject attribute, string body)
     {
         var result = new List<string>();
         var start = 0;

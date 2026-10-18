@@ -127,6 +127,7 @@ internal sealed class ResourceEmitter
             {
                 "Style" => EmitStyle(element, dictionary),
                 "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),
+                "Binding" => _emitter.EmitBindingResource(element, dictionary),
                 "SolidColorBrush" => EmitBrush(element),
                 "String" => EmitString(element),
                 _ => EmitObject(element),

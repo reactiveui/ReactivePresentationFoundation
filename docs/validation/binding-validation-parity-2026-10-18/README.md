@@ -3,20 +3,22 @@
 The shared `BindingValidationParitySample` was built and run serially as native Microsoft WPF, Windows Portable RPF, WSL2 Portable RPF through X11, and WSL2 Portable RPF through native Wayland. All four hosts displayed the same final receipt:
 
 ```text
-PASS | custom-rejected=True | min=True | max=True | data-source-updated=True | data-recovered=True | notify-multiple=True | notify-delta=True | notify-recovered=True | exception-rejected=True | exception-recovered=True | events=5/5
+PASS | xaml-object=True | custom-rejected=True | min=True | max=True | data-source-updated=True | data-recovered=True | notify-multiple=True | notify-delta=True | notify-recovered=True | exception-rejected=True | exception-recovered=True | events=5/5
 ```
 
-The scenario proves raw custom-rule rejection, accepted boundaries, post-write `IDataErrorInfo`, two simultaneous `INotifyDataErrorInfo` errors with stable delta removal, independent asynchronous recovery, exception filtering, attached validation collections, routed added/removed events, trigger-driven visuals, and composed `UserControl` feedback.
+The scenario proves canonical Binding object-element compilation, default numeric-to-string conversion, a XAML-created validation-rule collection, raw custom-rule rejection, accepted boundaries, post-write `IDataErrorInfo`, two simultaneous `INotifyDataErrorInfo` errors with stable delta removal, independent asynchronous recovery, exception filtering, attached validation collections, routed added/removed events, trigger-driven visuals, and composed `UserControl` feedback. Ordered multi-rule emission is covered separately by the compiler tests.
 
 | Host | Result | Evidence | SHA-256 |
 |---|---|---|---|
-| Windows Microsoft WPF | PASS, 5/5 event pairs | [windows-wpf.png](windows-wpf.png) | `2C44491D68CB6D42ADE92DA3F8A9ADE8E7DFA46E457AC0F0FB6D68AC05153C11` |
-| Windows Portable RPF | PASS, 5/5 event pairs | [windows-rpf.png](windows-rpf.png) | `EAFBF59A948E2850970E15BD70C2321AAF0323ED5B90C6F1870D5D86FC2DCD01` |
-| WSL2 X11 | PASS, 5/5 event pairs | [wsl2-x11.png](wsl2-x11.png) | `FE9D5028076461858FB5E925A5B0B204CD4E4D0667AF9ED4E766FB40963AFB30` |
-| WSL2 native Wayland | PASS, 5/5 event pairs | [wsl2-wayland.png](wsl2-wayland.png) | `CAFA76D3980A004CED3DA5BD144FBDE742F4D6512DD69F65A1FC8395997BCFDE` |
+| Windows Microsoft WPF | PASS, XAML object binding, 5/5 event pairs | [windows-wpf.png](windows-wpf.png) | `9EFA5AD20A0698F6E21F39BE1076A7BE884B2825934942453CC9F0945230C21D` |
+| Windows Portable RPF | PASS, XAML object binding, 5/5 event pairs | [windows-rpf.png](windows-rpf.png) | `79875CBB646DAF55CA2EBDD98A057061D3B4ACA75C46CE615E587374B75F6C92` |
+| WSL2 X11 | PASS, XAML object binding, 5/5 event pairs | [wsl2-x11.png](wsl2-x11.png) | `747D3257C1E86E6B19FCC57D17511F1B4C0CF8C7D70C6EC3B01E05E1B9661E5D` |
+| WSL2 native Wayland | PASS, XAML object binding, 5/5 event pairs | [wsl2-wayland.png](wsl2-wayland.png) | `C244FF855C5C4A832F56236139DF01C2B602B4AB9660B494EF589250DFB3E3DE` |
 
 The focused TUnit validation suite passed 48/48 with no skips. Focused coverage reported 96.27% line and 90.00% branch coverage for `BindingExpressionBase`, 84.79% line and 77.69% branch coverage for `BindingExpression`, 82.68% line and 75.00% branch coverage for `Validation`, and 100% line and branch coverage for `ValidationRule`. It includes reentrant rule and event retirement, nonvisual cleanup, staged owner substitution, exception-filter suppression/content/error cases, single-pair TwoWay `IDataErrorInfo` publication, accepted-value transfer-cache parity, explicit-plus-implicit rule ordering, multi-error deltas, self-referential property/entity providers, invoke-before-store registration replacement, provider lifetime, throwing providers, and weak notification lifetime.
 
+The property-element extension added focused TUnit compiler and default-conversion checks. After synchronizing the final upstream API-contract additions, the serial gates passed all 2,231 Presentation tests and 513 of 514 SDK tests, with the remaining SDK test skipped because Windows symbolic-link creation was unavailable. Full-suite coverage reported 91.40% line/79.17% branch for `BindingElementEmitter`, 93.65% line/66.00% branch for `DefaultValueConverter`, and 100% line/branch coverage for `BindingExpression.ConvertProposedValue`.
+
 The Portable windows use platform-specific chrome, font rasterization, and spacing, but control hierarchy, state, error text, event order, final values, and recovery match native WPF for the single-binding validation surface exercised here. `BindingGroup` and transactional multi-binding/row validation remain a separate portable framework gap and are excluded from this claim; they are not Windows-only. The default WPF adorner overlay also remains a portable overlay-layer gap. Direct3D sharing, HWND/`VisualTarget` hosting, Windows shell, COM/OLE, and Windows UI Automation are Windows-only integrations.
 
-The shared sample composes validation-rule instances in code so the same definitions run on every backend. Inline Boolean validation flags and `Validation.HasError` triggers are compiler-covered, but canonical property-element `<Binding.ValidationRules>` and nested `<Binding>` syntax remain a separate XAML compiler gap and are not exercised by this parity claim.
+The shared sample now declares the age converter and custom rule through a keyed Binding resource with `<Binding.ValidationRules>`, and separately executes a direct `<TextBlock.Text><Binding ... /></TextBlock.Text>` object element. The portable compiler preserves rule declaration order and accepts the shared validation flags. Arbitrary Binding child properties such as `<Binding.Converter>` and options beyond the compiler's bounded attribute set remain future compiler work rather than Windows-only capabilities.

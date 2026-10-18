@@ -35,10 +35,10 @@ env -u DISPLAY WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir L
   dotnet "$app_dir/BindingValidationParitySample.SourceSdk.dll" --full
 ```
 
-Each run should end in the same `PASS` receipt with `notify-multiple=True`, `notify-delta=True`, and `events=5/5`.
+Each run should end in the same `PASS` receipt with `xaml-object=True`, `notify-multiple=True`, `notify-delta=True`, and `events=5/5`.
 
 The WPF default validation adorner overlay is not yet part of this validation claim. The shared sample uses `Validation.HasError` style triggers and inline error content so feedback remains near-identical on Windows WPF, Windows RPF, X11, and Wayland. This is a portable overlay-layer gap, not a Windows-only capability.
 
 The scenario covers single-binding validation. `BindingGroup` and transactional multi-binding or row-level validation remain a separate portable framework gap, are not Windows-only, and are excluded from this claim.
 
-The sample builds its validation-rule collection in shared code. Inline Boolean validation flags and `Validation.HasError` triggers are compiler-covered, while canonical property-element `<Binding.ValidationRules>` and nested `<Binding>` syntax remain a separate XAML compiler gap and are outside this run matrix.
+The run matrix compiles and executes a direct canonical `<TextBlock.Text><Binding ... /></TextBlock.Text>` object element and a keyed Binding resource containing an ordered `<Binding.ValidationRules>` collection with a custom scalar-configured rule. Arbitrary Binding child properties such as `<Binding.Converter>` and Binding options beyond the compiler's supported attribute set remain separate portable compiler gaps.

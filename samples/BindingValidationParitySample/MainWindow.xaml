@@ -5,6 +5,22 @@
         Title="Binding validation parity"
         Width="1320"
         Height="780">
+  <Window.Resources>
+    <local:IntegerTextConverter x:Key="IntegerTextConverter" />
+    <Binding x:Key="AgeValidationBinding"
+             Path="Age"
+             Mode="TwoWay"
+             UpdateSourceTrigger="Explicit"
+             Converter="{StaticResource IntegerTextConverter}"
+             NotifyOnValidationError="True">
+      <Binding.ValidationRules>
+        <local:AgeRangeRule Minimum="21"
+                            Maximum="130"
+                            ValidationStep="RawProposedValue"
+                            ValidatesOnTargetUpdated="False" />
+      </Binding.ValidationRules>
+    </Binding>
+  </Window.Resources>
   <DockPanel Background="#F7FAFC">
     <StackPanel DockPanel.Dock="Top" Margin="24,20,24,8">
       <TextBlock Text="Advanced binding validation parity"
@@ -15,6 +31,14 @@
                  Text="One shared WPF source exercises staged custom rules, IDataErrorInfo, multiple INotifyDataErrorInfo errors, exception filtering, attached error collections, bubbling events, style triggers, and composed UserControls."
                  TextWrapping="Wrap"
                  Foreground="#4A5568" />
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+        <TextBlock Text="Canonical nested Binding snapshot: " Foreground="#4A5568" />
+        <TextBlock x:Name="CanonicalBindingSnapshot" FontWeight="SemiBold" Foreground="#234E52">
+          <TextBlock.Text>
+            <Binding Path="Age" Mode="OneTime" />
+          </TextBlock.Text>
+        </TextBlock>
+      </StackPanel>
       <WrapPanel>
         <Button Content="Invalid age text" Padding="10,7" Margin="0,0,8,8" Click="OnInvalidAge" />
         <Button Content="Minimum age" Padding="10,7" Margin="0,0,8,8" Click="OnMinimumAge" />

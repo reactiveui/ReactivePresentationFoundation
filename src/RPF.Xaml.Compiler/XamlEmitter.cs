@@ -343,6 +343,13 @@ internal sealed partial class XamlEmitter
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Template = {value};");
     }
 
+    /// <summary>Emits a Binding object used as a keyed resource.</summary>
+    /// <param name="binding">The Binding resource declaration.</param>
+    /// <param name="dictionary">The resource dictionary lookup expression.</param>
+    /// <returns>The generated Binding variable.</returns>
+    internal string EmitBindingResource(XElement binding, string dictionary) =>
+        new BindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
+
     /// <summary>Checks content hosts.</summary>
     /// <param name="name">The name value.</param>
     /// <returns>The computed result.</returns>

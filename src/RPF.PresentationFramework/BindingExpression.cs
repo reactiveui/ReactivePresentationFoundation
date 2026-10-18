@@ -352,6 +352,21 @@ public sealed partial class BindingExpression : BindingExpressionBase
         ReleaseBindingResources();
     }
 
+    /// <summary>Checks whether a non-sentinel converter result still needs WPF's default conversion.</summary>
+    /// <param name="value">The converter result.</param>
+    /// <param name="targetType">The required assignment type.</param>
+    /// <returns>Whether a default conversion must be chained.</returns>
+    private static bool NeedsDefaultConversion(object? value, Type targetType)
+    {
+        if (value is null || ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
+        {
+            return false;
+        }
+
+        var conversionType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+        return !targetType.IsInstanceOfType(value) && !conversionType.IsInstanceOfType(value);
+    }
+
     /// <summary>Attempts one owned release while preserving the first cleanup exception.</summary>
     /// <param name="subscription">The captured owned subscription.</param>
     /// <param name="failure">The first captured cleanup failure, if any.</param>
@@ -616,9 +631,29 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <summary>Converts the proposed target value back to the source type.</summary>
     /// <param name="value">The raw target value.</param>
     /// <returns>The converted or unchanged proposed value.</returns>
-    private object? ConvertProposedValue(object? value) => ParentBinding.Converter is { } converter
-        ? converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture)
-        : value;
+    private object? ConvertProposedValue(object? value)
+    {
+        var culture = ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+        var rawValue = value;
+        value = ParentBinding.Converter is { } converter
+            ? converter.ConvertBack(value, _source.ValueType, ParentBinding.ConverterParameter, culture)
+            : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+        if (NeedsDefaultConversion(value, _source.ValueType))
+        {
+            value = DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+        }
+
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue) && ValidationError is null)
+        {
+            UpdateValidationError(new(
+                ConversionValidationRule.Instance,
+                this,
+                $"Value '{rawValue}' could not be converted.",
+                null));
+        }
+
+        return value;
+    }
 
     /// <summary>Checks transfer sentinels and expression lifetime before a source write.</summary>
     /// <param name="value">The converted proposed value.</param>
@@ -1299,12 +1334,18 @@ public sealed partial class BindingExpression : BindingExpressionBase
     /// <returns>The converted value or the unchanged unavailable/do-nothing sentinel.</returns>
     private object? ConvertSourceValue(object? value)
     {
-        return !ReferenceEquals(value, DependencyProperty.UnsetValue) && !ReferenceEquals(value, Binding.DoNothing) && ParentBinding.Converter is { } converter
-            ? converter.Convert(
-                value,
-                TargetProperty?.PropertyType ?? GetClrProperty().PropertyType,
-                ParentBinding.ConverterParameter,
-                ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture)
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
+        {
+            return value;
+        }
+
+        var targetType = TargetProperty?.PropertyType ?? GetClrProperty().PropertyType;
+        var culture = ParentBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+        value = ParentBinding.Converter is { } converter
+            ? converter.Convert(value, targetType, ParentBinding.ConverterParameter, culture)
+            : DefaultValueConverter.Convert(value, targetType, culture);
+        return NeedsDefaultConversion(value, targetType)
+            ? DefaultValueConverter.Convert(value, targetType, culture)
             : value;
     }
 

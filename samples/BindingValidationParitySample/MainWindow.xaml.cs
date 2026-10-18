@@ -53,6 +53,7 @@ public partial class MainWindow : Window
     protected override void OnInitialized(EventArgs e)
     {
         base.OnInitialized(e);
+        DataContext = _model;
         ConfigureBindings();
         Validation.AddErrorHandler(this, OnValidationError);
         Loaded += OnLoaded;
@@ -75,15 +76,8 @@ public partial class MainWindow : Window
     /// <summary>Configures the four native binding validation paths.</summary>
     private void ConfigureBindings()
     {
-        var age = new Binding(nameof(ValidationModel.Age))
-        {
-            Source = _model,
-            Mode = BindingMode.TwoWay,
-            UpdateSourceTrigger = UpdateSourceTrigger.Explicit,
-            Converter = new IntegerTextConverter(),
-            NotifyOnValidationError = true,
-        };
-        age.ValidationRules.Add(new AgeRangeRule { Minimum = MinimumAge, Maximum = MaximumAge });
+        var age = (Binding)FindResource("AgeValidationBinding");
+        age.Source = _model;
         AgeField.Configure("Custom ValidationRule", "Raw text must be an integer from 21 through 130. Invalid input remains visible while the integer source is preserved.", age);
 
         CodeField.Configure(
@@ -262,7 +256,9 @@ public partial class MainWindow : Window
         var exceptionRecovered = !GuardedField.HasError && _model.GuardedValue == AcceptedGuardedValue;
 
         var eventsMatched = _eventTracker.Matches(ExpectedEventPairs);
+        var xamlObjectBinding = CanonicalBindingSnapshot.Text == InitialAge.ToString(CultureInfo.InvariantCulture);
         var pass = All(
+            xamlObjectBinding,
             customRejected,
             minimumAccepted,
             maximumAccepted,
@@ -275,12 +271,11 @@ public partial class MainWindow : Window
             exceptionRecovered,
             eventsMatched,
             !AnyErrors());
-        var eventReceipt = $"events={_eventTracker.AddedErrors}/{_eventTracker.RemovedErrors}";
         UpdateReceipt(
-            $"custom-rejected={customRejected} | min={minimumAccepted} | max={maximumAccepted} | " +
+            $"xaml-object={xamlObjectBinding} | custom-rejected={customRejected} | min={minimumAccepted} | max={maximumAccepted} | " +
             $"data-source-updated={dataErrorPublished} | data-recovered={dataErrorRecovered} | " +
             $"notify-multiple={notifyMultiple} | notify-delta={notifyDelta} | notify-recovered={notifyRecovered} | " +
-            $"exception-rejected={exceptionRejected} | exception-recovered={exceptionRecovered} | {eventReceipt}",
+            $"exception-rejected={exceptionRejected} | exception-recovered={exceptionRecovered} | events={_eventTracker.AddedErrors}/{_eventTracker.RemovedErrors}",
             pass);
     }
 

@@ -38,6 +38,11 @@ internal sealed partial class XamlEmitter
     /// <returns>Whether a specialized property was emitted.</returns>
     private bool EmitSpecializedProperty(XElement child, string variable, bool template)
     {
+        if (new BindingElementEmitter(_syntax, this).EmitProperty(child, variable, template))
+        {
+            return true;
+        }
+
         var customOwner = child.Parent is { } parent && XamlTypes.IsCustomClrElement(parent);
         if (!customOwner && new SceneEmitter(_syntax, this).EmitProperty(child, variable, template))
         {
