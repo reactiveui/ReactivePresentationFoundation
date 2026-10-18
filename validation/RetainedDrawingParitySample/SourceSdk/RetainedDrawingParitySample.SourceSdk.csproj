@@ -22,6 +22,7 @@
     <Compile Include="../../../samples/RetainedDrawingParitySample/*.cs" Link="%(Filename)%(Extension)" />
     <ApplicationDefinition Include="../../../samples/RetainedDrawingParitySample/App.xaml" Link="App.xaml" />
     <Page Include="../../../samples/RetainedDrawingParitySample/MainWindow.xaml" Link="MainWindow.xaml" />
+    <Page Include="../../../samples/RetainedDrawingParitySample/GradientParityCard.xaml" Link="GradientParityCard.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">
     <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />

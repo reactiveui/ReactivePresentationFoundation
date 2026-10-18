@@ -31,6 +31,6 @@ RPF_RETAINED_DRAWING_SCENARIO=full WAYLAND_DISPLAY=wayland-0 LD_LIBRARY_PATH="$a
   env -u DISPLAY dotnet "$app_dir/RetainedDrawingParitySample.SourceSdk.dll"
 ```
 
-All four hosts must report the same five-part full-scenario `PASS` receipt. Exact bounds, visual identity, ancestry, clipping, and point-hit winners are semantic gates; font rasterization and antialiasing are visual comparisons.
+All four hosts must report the same retained-drawing and linear-gradient full-scenario `PASS` receipt. Exact bounds, visual identity, ancestry, clipping, point-hit winners, shared gradient identity, nested stop state, mapping/spread state, and deep-freeze state are semantic gates; font rasterization and edge antialiasing are visual comparisons.
 
-Portable RPF gaps such as general 2D geometry, drawing transforms, group opacity, gradients, drawing groups, container visuals, and advanced mutable pens remain normal compatibility work. Only OS integrations such as `D3DImage`, HWND/`VisualTarget`, Direct3D device sharing, Windows shell, COM/OLE, and Windows automation are classified as Windows-only.
+Portable RPF gaps such as general 2D geometry, drawing transforms, group opacity, radial/image/visual brushes, drawing groups, container visuals, and advanced mutable pens remain normal compatibility work. Only OS integrations such as `D3DImage`, HWND/`VisualTarget`, Direct3D device sharing, Windows shell, COM/OLE, and Windows automation are classified as Windows-only.

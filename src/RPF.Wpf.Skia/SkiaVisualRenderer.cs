@@ -72,7 +72,7 @@ public sealed partial class SkiaVisualRenderer
         var rect = new SKRect((float)command.Rect.X, (float)command.Rect.Y, (float)(command.Rect.X + command.Rect.Width), (float)(command.Rect.Y + command.Rect.Height));
         if (command.Brush is not null)
         {
-            using var fill = CreatePaint(command.Brush);
+            using var fill = SkiaBrushPaintFactory.Create(command.Brush, command.Rect);
             canvas.DrawRoundRect(rect, (float)command.RadiusX, (float)command.RadiusY, fill);
         }
 
@@ -81,23 +81,10 @@ public sealed partial class SkiaVisualRenderer
             return;
         }
 
-        using var stroke = CreatePaint(pen.Brush);
+        using var stroke = SkiaBrushPaintFactory.Create(pen.Brush, command.Rect);
         stroke.Style = SKPaintStyle.Stroke;
         stroke.StrokeWidth = (float)pen.Thickness;
         canvas.DrawRoundRect(rect, (float)command.RadiusX, (float)command.RadiusY, stroke);
-    }
-
-    /// <summary>Performs the create paint operation.</summary>
-    /// <param name = "brush">The brush value.</param>
-    /// <returns>The operation result.</returns>
-    private static SKPaint CreatePaint(Brush brush)
-    {
-        var color = brush is SolidColorBrush solid ? solid.Color : throw new NotSupportedException("Only solid color brushes can be rendered.");
-        return new SKPaint
-        {
-            Color = new(color.R, color.G, color.B, (byte)Math.Round(color.A * brush.Opacity)),
-            IsAntialias = true
-        };
     }
 
     /// <summary>Draws an immutable raw or encoded image snapshot.</summary>
@@ -174,15 +161,18 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="text">The retained text command.</param>
     private static void DrawText(SKCanvas canvas, TextDrawCommand text)
     {
-        using var paint = CreatePaint(text.Foreground);
         using var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize);
         if (SkiaFontProvider.Covers(font, text.Text))
         {
+            var bounds = new Rect(text.Origin.X, text.Origin.Y, font.MeasureText(text.Text), font.Spacing);
+            using var paint = SkiaBrushPaintFactory.Create(text.Foreground, bounds);
             canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
         }
         else
         {
             using var layout = SkiaTextLayout.Create(text.Text, text.FontSize, SkiaFontProvider.DefaultTypeface);
+            var bounds = new Rect(text.Origin.X, text.Origin.Y, layout.Width, layout.Height);
+            using var paint = SkiaBrushPaintFactory.Create(text.Foreground, bounds);
             layout.Draw(canvas, (float)text.Origin.X, (float)text.Origin.Y, (float)text.FontSize, paint);
         }
     }
@@ -279,8 +269,9 @@ public sealed partial class SkiaVisualRenderer
         }
         else if (command is FormattedTextDrawCommand formatted)
         {
-            using var paint = CreatePaint(formatted.Text.Foreground);
             using var layout = SkiaTextLayout.Create(formatted.Text.Text, formatted.Text.FontSize, formatted.Text.Typeface);
+            var bounds = new Rect(formatted.Origin.X, formatted.Origin.Y, layout.Width, layout.Height);
+            using var paint = SkiaBrushPaintFactory.Create(formatted.Text.Foreground, bounds);
             layout.Draw(canvas, (float)formatted.Origin.X, (float)formatted.Origin.Y, (float)formatted.Text.FontSize, paint);
         }
         else if (command is VisualDrawCommand embedded)

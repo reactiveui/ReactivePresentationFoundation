@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:RetainedDrawingParitySample"
         Title="Retained DrawingVisual parity"
         Width="1040"
-        Height="760"
+        Height="980"
         Background="#FFF5F8FC">
   <Grid Margin="24">
     <Grid.RowDefinitions>
@@ -12,13 +12,14 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
     <StackPanel>
       <TextBlock FontSize="26" FontWeight="SemiBold" Text="Retained DrawingVisual parity" />
       <TextBlock Margin="0,6,0,0"
                  TextWrapping="Wrap"
-                 Text="One shared source tree verifies retained drawing replacement, live Freezable paint mutation, formatted text, rounded geometry clips, ink bounds, visual ancestry, painter order, and shape-aware hit testing." />
+                 Text="One shared source tree verifies retained drawing replacement, live Freezable paint graphs, linear gradients, mapping and spread modes, formatted text, rounded geometry clips, ink bounds, visual ancestry, painter order, and shape-aware hit testing." />
     </StackPanel>
 
     <StackPanel Grid.Row="1" Margin="0,14,0,10" Orientation="Horizontal">
@@ -57,5 +58,7 @@
         </StackPanel>
       </Border>
     </Grid>
+
+    <local:GradientParityCard x:Name="GradientCard" Grid.Row="4" Margin="0,14,0,0" />
   </Grid>
 </Window>

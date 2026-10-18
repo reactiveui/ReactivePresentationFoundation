@@ -77,7 +77,8 @@ public partial class MainWindow : Window
     private void ResetScene()
     {
         Scene.ResetScene();
-        Report("Baseline retained bounds, ancestry, clip, and hit order", Scene.VerifyBaseline());
+        GradientCard.ResetGradient();
+        Report("Baseline retained bounds, ancestry, clip, hit order, and shared gradient", Scene.VerifyBaseline() && GradientCard.VerifyBaseline());
     }
 
     /// <summary>Runs every mutation and leaves a visually distinctive verified final scene.</summary>
@@ -94,15 +95,51 @@ public partial class MainWindow : Window
         Scene.ResetScene();
         Scene.MutateLivePaint();
         var restored = Scene.VerifyLivePaint();
-        var passed = baseline && livePaint && replaced && cleared && restored;
-        Status.Text = $"Full retained drawing scenario: {(passed ? "PASS" : "FAIL")}";
+        GradientCard.ResetGradient();
+        var gradientBaseline = GradientCard.VerifyBaseline();
+        GradientCard.MutateGradient();
+        var gradientMutation = GradientCard.VerifyMutation();
+        GradientCard.UseRepeatSpread();
+        var gradientRepeat = GradientCard.VerifySpread(System.Windows.Media.GradientSpreadMethod.Repeat);
+        GradientCard.UseAbsoluteMapping();
+        var gradientAbsolute = GradientCard.VerifyAbsoluteMapping();
+        GradientCard.UseScRgbInterpolation();
+        var gradientScRgb = GradientCard.VerifyScRgbInterpolation();
+        GradientCard.UseReflectSpread();
+        var gradientReflect = GradientCard.VerifySpread(System.Windows.Media.GradientSpreadMethod.Reflect);
+        var gradientFrozenClone = GradientCard.VerifyCloneAndFreeze();
+        var passed = Array.TrueForAll(
+        [
+            baseline,
+            livePaint,
+            replaced,
+            cleared,
+            restored,
+            gradientBaseline,
+            gradientMutation,
+            gradientRepeat,
+            gradientAbsolute,
+            gradientScRgb,
+            gradientReflect,
+            gradientFrozenClone,
+        ],
+        static value => value);
+        Status.Text = $"Full retained drawing and linear-gradient scenario: {(passed ? "PASS" : "FAIL")}";
         Receipt.Text = string.Join(
             " | ",
             string.Create(CultureInfo.InvariantCulture, $"baseline={baseline}"),
             string.Create(CultureInfo.InvariantCulture, $"live-paint={livePaint}"),
             string.Create(CultureInfo.InvariantCulture, $"replaced={replaced}"),
             string.Create(CultureInfo.InvariantCulture, $"cleared={cleared}"),
-            string.Create(CultureInfo.InvariantCulture, $"restored={restored}"));
+            string.Create(CultureInfo.InvariantCulture, $"restored={restored}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-baseline={gradientBaseline}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-mutation={gradientMutation}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-repeat={gradientRepeat}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-absolute={gradientAbsolute}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-scRGB={gradientScRgb}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-reflect={gradientReflect}"),
+            string.Create(CultureInfo.InvariantCulture, $"gradient-frozen-clone={gradientFrozenClone}"),
+            GradientCard.Receipt);
     }
 
     /// <summary>Displays one scenario result and current paint state.</summary>
