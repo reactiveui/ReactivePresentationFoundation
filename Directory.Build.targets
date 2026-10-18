@@ -6,6 +6,12 @@
     <!-- UsingTask is evaluated before targets run, so its assembly location
          must be known here and passed explicitly to the bootstrap build. -->
     <_RPFProjectRuntimeIdentityTaskOutput>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/bin/$(Configuration)/net8.0/</_RPFProjectRuntimeIdentityTaskOutput>
+    <_RPFProjectRuntimeIdentityTaskArtifactsRoot>$(ArtifactsPath)</_RPFProjectRuntimeIdentityTaskArtifactsRoot>
+    <!-- The owner's isolated props file is its SDK default artifacts root. -->
+    <_RPFProjectRuntimeIdentityTaskArtifactsRoot Condition="'$(_ArtifactsPathLocationType)' == 'DirectoryBuildPropsFolder'">$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/artifacts</_RPFProjectRuntimeIdentityTaskArtifactsRoot>
+    <!-- The ownership project has one target framework, so the SDK artifacts
+         pivot contains the lower-case configuration without the consumer TFM. -->
+    <_RPFProjectRuntimeIdentityTaskOutput Condition="'$(UseArtifactsOutput)' == 'true'">$(_RPFProjectRuntimeIdentityTaskArtifactsRoot)/$(ArtifactsBinOutputName)/SystemWindowsExtensionsOwner/$(Configuration.ToLowerInvariant())/</_RPFProjectRuntimeIdentityTaskOutput>
     <_RPFProjectRuntimeIdentityTaskAssembly>$(_RPFProjectRuntimeIdentityTaskOutput)RPF.System.Xaml.Build.dll</_RPFProjectRuntimeIdentityTaskAssembly>
   </PropertyGroup>
   <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml'">
@@ -17,8 +23,10 @@
           DependsOnTargets="ResolveReferences"
           Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true'">
     <!-- Explicit Build also supports direct invocation of the SDK deps targets.
-         These removals match the existing ownership-task bootstrap isolation. -->
-    <MSBuild Projects="$(_RPFProjectRuntimeIdentityTaskProject)" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;PackageId;OutDir" Properties="Configuration=$(Configuration);OutputPath=$(_RPFProjectRuntimeIdentityTaskOutput);AppendTargetFrameworkToOutputPath=false;UseArtifactsOutput=false" Condition="!Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
+         These removals match the existing ownership-task bootstrap isolation.
+         Inherit artifacts globals as restore did. Forwarding consumer-local
+         artifacts values changes the isolated owner's restored intermediates. -->
+    <MSBuild Projects="$(_RPFProjectRuntimeIdentityTaskProject)" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;PackageId;OutDir" Properties="Configuration=$(Configuration);OutputPath=$(_RPFProjectRuntimeIdentityTaskOutput);AppendTargetFrameworkToOutputPath=false" Condition="!Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
   </Target>
   <!-- Separate hooks are required: both SDK targets can run during publish. -->
   <Target Name="RPFRepairBuildProjectRuntimeIdentity"

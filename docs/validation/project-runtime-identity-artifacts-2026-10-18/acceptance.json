@@ -1,0 +1,20 @@
+{
+  "status": "PASS_BOUNDED_ARTIFACTS_TASK_PATH_REPAIR",
+  "archive": "evidence.tar.gz",
+  "archiveSha256": "9f4ca1ed12410d207821130b65734e76a62b3dfa1707d5ce9df8acd92e1e98c6",
+  "archiveBytes": 158688,
+  "payloadFiles": 93,
+  "payloadHashes": 92,
+  "originalInputs": 95,
+  "independentReview": "independent-review-v2856/REVIEW.md",
+  "productionCSharpChanged": 0,
+  "managedXmlCoverage": "N/A",
+  "newRegressionCases": 8,
+  "fullSuitePassed": 36,
+  "mainIntegration": {
+    "targetFramework": "net10.0",
+    "strict": true,
+    "processSeconds": 73.4774807
+  },
+  "supersedes": "This postseal acceptance supersedes only pending sealing/extraction/independent-approval statements in the immutable preapproval archive snapshot. Four standard layouts and stated platform/customization limits remain."
+}
