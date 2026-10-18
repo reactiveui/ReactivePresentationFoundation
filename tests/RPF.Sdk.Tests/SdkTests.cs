@@ -264,7 +264,8 @@ public sealed partial class SdkTests
     public async Task InstalledSdkUsesCanonicalFoundationAndFacadePackages(bool centralVersions)
     {
         var result = await EvaluateAsync(
-            $"<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType><ManagePackageVersionsCentrally>{centralVersions}</ManagePackageVersionsCentrally><RPFVersion>1.2.3</RPFVersion>");
+            "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType>" +
+            $"<ManagePackageVersionsCentrally>{centralVersions}</ManagePackageVersionsCentrally><RPFVersion>1.2.3</RPFVersion>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
         var metadata = centralVersions ? "||1.2.3" : "|1.2.3|";
         await Assert.That(result.Output).Contains(CanonicalFoundationPackage + metadata);
