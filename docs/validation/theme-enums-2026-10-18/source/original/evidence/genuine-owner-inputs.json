@@ -1,0 +1,62 @@
+[
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Aero.dll",
+    "Sha256": "8335F332CE0C245563F5F4BEEBF612D7F8211B9FFAFF5747B04B4D8AF1E9A438",
+    "Length": 35664
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Aero.xml",
+    "Sha256": "23E7E64623E92A07E4635E3047FFCF4919817BE5B1BF11E02E0647BD753AAE78",
+    "Length": 30813
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Aero2.dll",
+    "Sha256": "836569514B1761DD558F3F69642F4012AF3FF045BEC73F59F9883402E7975330",
+    "Length": 35624
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Aero2.xml",
+    "Sha256": "C5BB2C329AC58513D5E049E0CD5CD0444DF8338559DEE94E34F715D45DDCD2EE",
+    "Length": 30814
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.AeroLite.dll",
+    "Sha256": "932537EA5AB262230110AE00B7A4FE7839EACE8F60AC1712441F5FDAC01B7C8D",
+    "Length": 33576
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.AeroLite.xml",
+    "Sha256": "DC6AFE831970D17501C29C4390B243406078898E47ACB8FA3FDA0449B18E8230",
+    "Length": 17458
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Classic.dll",
+    "Sha256": "76FF0E920E7339F39F8A7920B2058722DB414677D9BA921805E53A258D009B82",
+    "Length": 34088
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Classic.xml",
+    "Sha256": "3A122CE7B3086FFCF92212B63E4517270FF6D696ACB46A589C2E6FFC609C7CA4",
+    "Length": 17886
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Luna.dll",
+    "Sha256": "8E2529F6638459944BDD4809AAFA826AEB79C8AB36CF0E583208F6700BF78973",
+    "Length": 35664
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Luna.xml",
+    "Sha256": "AB2CDCB9DBB453B13B530DD9B511C8A4BAB12820349FE3E829CDC66FE741DC12",
+    "Length": 28557
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Royale.dll",
+    "Sha256": "A537046AC2E3004FBBD67346DE671D6C44DE167BFF5E8A4E2D236A1E87A24E62",
+    "Length": 35152
+  },
+  {
+    "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.Royale.xml",
+    "Sha256": "4754959AC6B66338822493DE40EB18D52768CC963415E6A3A2F155BE6FFD814C",
+    "Length": 27870
+  }
+]

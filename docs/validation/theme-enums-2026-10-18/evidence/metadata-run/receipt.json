@@ -1,0 +1,17 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/bin/bash",
+  "ExecutableSha256": "223FE8564B60636BC738B6178D3BA9A50EF7D791266B0EFAE6363BB716E4C47F",
+  "Arguments": [
+    "/workspace/scratch/run-theme-enum-metadata-v3410.sh"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T17:10:46.8644281+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 6.2977228,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/theme-enum-metadata-run-v3410/stdout.log",
+  "Stderr": "/workspace/scratch/theme-enum-metadata-run-v3410/stderr.log",
+  "Error": null
+}

@@ -1,0 +1,9 @@
+/workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj:5:    <AssemblyName>System.Windows.Input.Manipulations</AssemblyName>
+/workspace/ReactivePresentationFoundation/src/RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj:5:    <AssemblyName>UIAutomationTypes</AssemblyName>
+/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.LegacyShim/RPF.WindowsBase.LegacyShim.csproj:3:    <AssemblyName>RPF.WindowsBase</AssemblyName>
+/workspace/ReactivePresentationFoundation/src/RPF.Ribbon/RPF.Ribbon.csproj:4:    <AssemblyName>System.Windows.Controls.Ribbon</AssemblyName>
+/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj:5:    <AssemblyName>RPF.WindowsBase.Facade</AssemblyName>
+/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/RPF.WindowsBase.csproj:5:    <AssemblyName>WindowsBase</AssemblyName>
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj:6:    <AssemblyName>PresentationCore</AssemblyName>
+/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/RPF.System.Xaml.csproj:4:    <AssemblyName>System.Xaml</AssemblyName><PackageId>RPF.System.Xaml</PackageId>
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj:5:    <AssemblyName>PresentationFramework</AssemblyName>
