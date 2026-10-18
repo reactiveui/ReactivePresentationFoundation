@@ -15,7 +15,8 @@
     <_RPFProjectRuntimeIdentityTaskAssembly>$(_RPFProjectRuntimeIdentityTaskOutput)RPF.System.Xaml.Build.dll</_RPFProjectRuntimeIdentityTaskAssembly>
   </PropertyGroup>
   <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml'">
-    <ProjectReference Include="$(_RPFProjectRuntimeIdentityTaskProject)" Exclude="@(ProjectReference)" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <ProjectReference Update="$(_RPFProjectRuntimeIdentityTaskProject)" BuildReference="false" Condition="Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
+    <ProjectReference Include="$(_RPFProjectRuntimeIdentityTaskProject)" Exclude="@(ProjectReference)" ReferenceOutputAssembly="false" PrivateAssets="all" BuildReference="false" />
   </ItemGroup>
   <UsingTask TaskName="RPF.System.Xaml.Build.RepairProjectRuntimeIdentity" AssemblyFile="$(_RPFProjectRuntimeIdentityTaskAssembly)" />
   <Target Name="RPFPrepareProjectRuntimeIdentityTask"

@@ -57,7 +57,7 @@ public sealed class ProjectRuntimeIdentityTaskLoadTests
         var taskPath = (await File.ReadAllTextAsync(pathReport)).Trim();
         Check(File.Exists(taskPath), $"MSBuild registered a missing task assembly: {taskPath}");
         CheckTaskPaths(files.DirectoryPath, owner, layout, taskPath);
-        await CheckExistingTaskAsync(files.DirectoryPath, arguments, taskPath, buildReferences);
+        await CheckExistingTaskAsync(files.DirectoryPath, arguments, taskPath);
     }
 
     /// <summary>Copies only source and writes an isolated consumer project.</summary>
@@ -165,20 +165,14 @@ public sealed class ProjectRuntimeIdentityTaskLoadTests
     /// <param name="directory">The isolated source root.</param>
     /// <param name="arguments">The successful probe arguments to reuse.</param>
     /// <param name="taskPath">The actual registered task assembly path.</param>
-    /// <param name="buildReferences">Whether the probe enabled project-reference builds.</param>
     /// <returns>The asynchronous preparation and assertion.</returns>
-    private static async Task CheckExistingTaskAsync(string directory, List<string> arguments, string taskPath, bool buildReferences)
+    private static async Task CheckExistingTaskAsync(string directory, List<string> arguments, string taskPath)
     {
         // With references already resolved, the existing-file guard must preserve the loaded task.
         var timestamp = DateTime.UnixEpoch.AddDays(1);
         File.SetLastWriteTimeUtc(taskPath, timestamp);
         _ = arguments.Remove("-restore");
         arguments[arguments.IndexOf("-t:LoadTaskProbe")] = "-t:RPFPrepareProjectRuntimeIdentityTask";
-        if (buildReferences)
-        {
-            arguments.Add("-p:BuildProjectReferences=false");
-        }
-
         await RunMSBuildAsync(directory, arguments);
         Check(File.GetLastWriteTimeUtc(taskPath) == timestamp, "Preparing an existing task unnecessarily rebuilt its assembly.");
     }
