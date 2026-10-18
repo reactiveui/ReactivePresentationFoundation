@@ -4,6 +4,8 @@
 
 ## SDK options and package replacements
 
+The [foundation migration guide](../foundation-ownership.md) describes the 22-package source contract installed in the main working tree. `RPF.WindowsBase.Canonical` supplies WindowsBase.dll; existing `RPF.WindowsBase` supplies the unsigned legacy shim; `RPF.WindowsBase.Facade` carries dependencies and four `_._` assets with no DLL. Portable SDK references add canonical and Facade in both ordinary and central-version modes. Source substitution uses the implementation and legacy-shim projects. WindowsWpf receives neither portable foundation package. The separately pinned producer passes strict foundation/Compatibility builds for all four TFMs; feed `0.0.0-preview.2669` passes its exact eight-ID graph and 20 compile cases (16 positive build/reference/deps/publish inventories plus four expected canonical-only PF negatives). All 16 package runtimes, the packaged 80-check legacy caller and 16 source/installed SDK evaluations pass in the [dossier](../validation/foundation-ownership-2026-10-18/README.md); historical 21-package results below retain their original scope. Actual main net10.0 WindowsBase build, 759/759 tests, bounded source/output context binding and mechanical source-only archive checks pass. Fresh independent archive review V2901 and scoped managed acceptance pass. This eight-package feed is not a complete 22-package release.
+
 These options are implemented in [Sdk.props](../../src/RPF.Sdk/Sdk/Sdk.props) and [Sdk.targets](../../src/RPF.Sdk/Sdk/Sdk.targets). Set properties in the project or pass `-p:Name=Value`.
 
 | Option | Default / accepted values | Purpose |
@@ -46,7 +48,7 @@ The vendor names are illustrative, not packages provided by RPF. Supply real com
 | Project/backend | Packages automatically added when `UseWPF=true` |
 | --- | --- |
 | Native Windows app/library | `RPF.Reactive` alongside Microsoft WPF |
-| Portable app/library | `RPF.PresentationFramework`, `RPF.Reactive`, `RPF.System.Xaml`, `RPF.Input.Manipulations`, `RPF.WindowsBase.Facade` |
+| Portable app/library (migrated foundation source) | `RPF.PresentationFramework`, `RPF.Reactive`, `RPF.System.Xaml`, `RPF.Input.Manipulations`, `RPF.WindowsBase.Canonical`, `RPF.WindowsBase.Facade` |
 | Portable `Exe` / `WinExe`, additionally | `RPF.Wpf.Skia`, `RPF.Platform.Rust`, `RPF.Wpf.Compatibility`, `RPF.Baml`; `RPF.Browser.Servo`, `RPF.Media.Rust` and `RPF.Viewport.Rust` unless opted out; `RPF.Native` only when opted in |
 
 [RPF.Ribbon](../../src/RPF.Ribbon/README.md) is an optional explicit package for `RibbonControlLength`, `RibbonControlLengthConverter` and `RibbonControlLengthUnitType` in the canonical `System.Windows.Controls.Ribbon` assembly. Add it at the matching artifact version through `RPFPortablePackageReference` for a project that selects both backends, or a `PackageReference` in a portable-only/headless project. The SDK does not add it automatically. Ribbon controls, layout, rendering, resources and themes remain unsupported.

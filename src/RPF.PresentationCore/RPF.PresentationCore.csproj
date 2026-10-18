@@ -9,7 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
-    <ProjectReference Include="../RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
     <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <Compile Include="../RPF.PresentationFramework/Clipboard.cs" Link="Clipboard.cs" />
     <Compile Include="../RPF.PresentationFramework/DataFormats.cs" Link="DataFormats.cs" />

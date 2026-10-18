@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><GenerateWpfApi>true</GenerateWpfApi></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
-    <ProjectReference Include="../../src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />

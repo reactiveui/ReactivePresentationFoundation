@@ -22,7 +22,7 @@ public sealed class ReleaseTests
     /// <summary>The first-party package identities.</summary>
     private static readonly string[] PackageIds =
     [
-        "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
+        "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
         "RPF.Ribbon",
         "RPF.Input.Manipulations",
         "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
@@ -113,7 +113,8 @@ public sealed class ReleaseTests
     /// <param name="expected">The expected refusal text.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("missing", "exactly twenty-one")]
+    [Arguments("missing", "exactly twenty-two")]
+    [Arguments("missing-canonical", "exactly twenty-two")]
     [Arguments(VersionCommand, "identity or version")]
     [Arguments("duplicate", "identity or version")]
     public async Task InvalidPackageSetsFailBeforeCredentials(string kind, string expected)
@@ -145,6 +146,11 @@ public sealed class ReleaseTests
     {
         for (var index = 0; index < PackageIds.Length; index++)
         {
+            if (kind == "missing-canonical" && PackageIds[index] == "RPF.WindowsBase.Canonical")
+            {
+                continue;
+            }
+
             var id = kind == "duplicate" ? PackageIds[0] : PackageIds[index];
             var version = kind == VersionCommand ? "0.1.2" : "0.1.1";
             await using var archive = await ZipFile.OpenAsync(Path.Combine(directory, $"package-{index}.nupkg"), ZipArchiveMode.Create, CancellationToken.None);

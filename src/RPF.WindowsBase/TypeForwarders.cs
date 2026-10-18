@@ -3,4 +3,4 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 
-[assembly: TypeForwardedTo(typeof(System.Windows.Data.DataSourceProvider))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Markup.ContentPropertyAttribute))]

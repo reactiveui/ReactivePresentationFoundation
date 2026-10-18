@@ -53,6 +53,7 @@
     <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.System.Xaml" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Input.Manipulations" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.WindowsBase.Canonical" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Facade" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' != 'true'">
@@ -70,6 +71,7 @@
     <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.System.Xaml" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Input.Manipulations" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.WindowsBase.Canonical" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">
@@ -88,6 +90,13 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.Input.Manipulations/RPF.Input.Manipulations.csproj')">
     <PackageReference Remove="RPF.Input.Manipulations" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
+  </ItemGroup>
+  <!-- The source SDK uses the same implementation and legacy runtime closure
+       as the canonical package plus the output-free Facade entry point. -->
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.WindowsBase/RPF.WindowsBase.csproj') and Exists('$(MSBuildThisFileDirectory)../../RPF.WindowsBase.LegacyShim/RPF.WindowsBase.LegacyShim.csproj')">
+    <PackageReference Remove="RPF.WindowsBase.Canonical;RPF.WindowsBase.Facade" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.WindowsBase.LegacyShim/RPF.WindowsBase.LegacyShim.csproj" />
   </ItemGroup>
   <!-- ProjectReference does not propagate the Pack-only native items from
        RPF.Platform.Rust. Source-backed executable validation therefore links

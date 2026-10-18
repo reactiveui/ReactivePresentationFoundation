@@ -18,6 +18,15 @@ public sealed partial class SdkTests
     /// <summary>The portable manipulation package identity.</summary>
     private const string ManipulationsPackage = "RPF.Input.Manipulations";
 
+    /// <summary>The physical canonical WindowsBase implementation package.</summary>
+    private const string CanonicalFoundationPackage = "RPF.WindowsBase.Canonical";
+
+    /// <summary>The package-only foundation compatibility entry point.</summary>
+    private const string FoundationFacadePackage = "RPF.WindowsBase.Facade";
+
+    /// <summary>The source project supplying the old unsigned assembly identity.</summary>
+    private const string LegacyFoundationProject = "RPF.WindowsBase.LegacyShim.csproj";
+
     /// <summary>The SDK project directory name.</summary>
     private const string SdkProjectName = "RPF.Sdk";
 
@@ -98,6 +107,8 @@ public sealed partial class SdkTests
         var result = await EvaluateAsync(string.Empty);
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).DoesNotContain("RPF.Input.Manipulations");
+        await Assert.That(result.Output).DoesNotContain(CanonicalFoundationPackage);
+        await Assert.That(result.Output).DoesNotContain(FoundationFacadePackage);
     }
 
     /// <summary>Ensures portable WinForms integration emits a compatibility warning.</summary>
@@ -175,6 +186,9 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net8.0-windows");
         await Assert.That(result.Output).DoesNotContain("RPF.PresentationFramework");
         await Assert.That(result.Output).DoesNotContain("RPF.Input.Manipulations");
+        await Assert.That(result.Output).DoesNotContain(CanonicalFoundationPackage);
+        await Assert.That(result.Output).DoesNotContain(FoundationFacadePackage);
+        await Assert.That(result.Output).DoesNotContain(LegacyFoundationProject);
     }
 
     /// <summary>Ensures Windows designer evaluations retain native WPF.</summary>
@@ -210,7 +224,7 @@ public sealed partial class SdkTests
         var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;");
-        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade");
+        await Assert.That(result.Output).Contains(LegacyFoundationProject);
         await Assert.That(result.Output).Contains("RPF.System.Xaml");
         await Assert.That(result.Output).DoesNotContain($"{ManipulationsPackage}|RPF_SOURCE_VERSION|");
         await Assert.That(result.Output).Contains("projects=").And.Contains($"{ManipulationsPackage}.csproj");
@@ -221,19 +235,41 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).DoesNotContain("WpfBootstrap.cs");
     }
 
-    /// <summary>Replaces the source SDK manipulation package for both package version modes.</summary>
+    /// <summary>Replaces source foundation and manipulation packages in both version modes.</summary>
     /// <param name="centralVersions">Whether central package management is enabled.</param>
     /// <returns>The asynchronous test.</returns>
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task SourceSdkUsesManipulationsProject(bool centralVersions)
+    public async Task SourceSdkUsesFoundationAndManipulationsProjects(bool centralVersions)
     {
         var result = await EvaluateAsync(
             $"<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType><ManagePackageVersionsCentrally>{centralVersions}</ManagePackageVersionsCentrally>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).DoesNotContain($"{ManipulationsPackage}|RPF_SOURCE_VERSION|");
+        await Assert.That(result.Output).DoesNotContain($"{ManipulationsPackage}||RPF_SOURCE_VERSION");
+        await Assert.That(result.Output).DoesNotContain(CanonicalFoundationPackage);
+        await Assert.That(result.Output).DoesNotContain(FoundationFacadePackage);
         await Assert.That(result.Output).Contains("projects=").And.Contains($"{ManipulationsPackage}.csproj");
+        await Assert.That(result.Output).Contains("RPF.WindowsBase/RPF.WindowsBase.csproj");
+        await Assert.That(result.Output).Contains(LegacyFoundationProject);
+    }
+
+    /// <summary>Includes canonical and compatibility entry packages with explicit release version metadata.</summary>
+    /// <param name="centralVersions">Whether central package management is enabled.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task InstalledSdkUsesCanonicalFoundationAndFacadePackages(bool centralVersions)
+    {
+        var result = await EvaluateAsync(
+            $"<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType><ManagePackageVersionsCentrally>{centralVersions}</ManagePackageVersionsCentrally><RPFVersion>1.2.3</RPFVersion>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        var metadata = centralVersions ? "||1.2.3" : "|1.2.3|";
+        await Assert.That(result.Output).Contains(CanonicalFoundationPackage + metadata);
+        await Assert.That(result.Output).Contains(FoundationFacadePackage + metadata);
+        await Assert.That(result.Output).DoesNotContain(LegacyFoundationProject);
     }
 
     /// <summary>Copies the source-built platform host using the package-equivalent RID name.</summary>
@@ -366,7 +402,7 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).Contains("RPF.Platform.Rust");
         await Assert.That(result.Output).Contains(CompatibilityPackage);
         await Assert.That(result.Output).Contains(BamlPackage);
-        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|");
+        await Assert.That(result.Output).Contains(LegacyFoundationProject);
         if (geometry)
         {
             await Assert.That(result.Output).Contains(GeometryPackage);
@@ -389,6 +425,7 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).Contains("RPF.Wpf.Compatibility||1.2.3");
         await Assert.That(result.Output).Contains("RPF.Baml||1.2.3");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade||1.2.3");
+        await Assert.That(result.Output).Contains("RPF.WindowsBase.Canonical||1.2.3");
         await Assert.That(result.Output).Contains("RPF.System.Xaml||1.2.3");
         await Assert.That(result.Output).Contains("RPF.Input.Manipulations||1.2.3");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|");

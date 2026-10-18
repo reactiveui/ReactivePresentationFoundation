@@ -53,7 +53,7 @@ internal static class InspectPackages
         private static readonly HashSet<string> ExpectedIds =
         [
             with(comparer: StringComparer.Ordinal),
-            "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
+            "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework",
             "RPF.Ribbon",
             "RPF.Input.Manipulations",
             "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
@@ -83,6 +83,7 @@ internal static class InspectPackages
                 PackagePayloadInspector.Validate(archive, identity.Id, identity.Version, allowPartialNative, nativeReports);
                 PackageLicensingInspector.Validate(archive, metadata);
                 PackageReadmeInspector.Validate(archive, metadata, identity.Id);
+                FoundationPackageInspector.Validate(archive, metadata, identity.Id, identity.Version);
                 ManagedFrameworkInspector.Validate(archive, identity.Id);
             }
 
@@ -254,13 +255,172 @@ internal static class InspectPackages
             using var stream = entry.Open();
             using var copy = new MemoryStream();
             stream.CopyTo(copy);
-            var source = Path.Combine("src", id, readmeName);
+            var projectName = id switch
+            {
+                "RPF.WindowsBase.Canonical" => "RPF.WindowsBase",
+                "RPF.WindowsBase" => "RPF.WindowsBase.LegacyShim",
+                _ => id,
+            };
+            var source = Path.Combine("src", projectName, readmeName);
             if (copy.ToArray().AsSpan().SequenceEqual(File.ReadAllBytes(source)))
             {
                 return;
             }
 
             throw new InvalidDataException($"{id} package README differs from {source}.");
+        }
+    }
+
+    /// <summary>Checks the canonical implementation, legacy shim, and output-free entry point.</summary>
+    internal static class FoundationPackageInspector
+    {
+        /// <summary>Required runtime target frameworks.</summary>
+        private static readonly string[] Frameworks = ["net8.0", "net9.0", "net10.0", "net11.0"];
+
+        /// <summary>Validates the exact foundation payloads and dependency groups.</summary>
+        /// <param name="archive">Package archive.</param>
+        /// <param name="metadata">Package metadata.</param>
+        /// <param name="id">Package identity.</param>
+        /// <param name="version">Release version.</param>
+        internal static void Validate(ZipArchive archive, XElement metadata, string id, string version)
+        {
+            if (id is not ("RPF.WindowsBase.Canonical" or "RPF.WindowsBase" or "RPF.WindowsBase.Facade"))
+            {
+                return;
+            }
+
+            var expected = new HashSet<string>(StringComparer.Ordinal);
+            var facade = id == "RPF.WindowsBase.Facade";
+            var assembly = id == "RPF.WindowsBase.Canonical" ? "WindowsBase" : "RPF.WindowsBase";
+            foreach (var framework in Frameworks)
+            {
+                _ = expected.Add(facade ? $"lib/{framework}/_._" : $"lib/{framework}/{assembly}.dll");
+            }
+
+            foreach (var entry in archive.Entries)
+            {
+                if (facade && (entry.FullName.StartsWith("lib/", StringComparison.OrdinalIgnoreCase) || entry.FullName.StartsWith("ref/", StringComparison.OrdinalIgnoreCase)))
+                {
+                    if (!expected.Remove(entry.FullName))
+                    {
+                        throw new InvalidDataException($"Unexpected or duplicate output-free foundation entry point asset: {entry.FullName}.");
+                    }
+
+                    continue;
+                }
+
+                if (!entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (!expected.Remove(entry.FullName))
+                {
+                    throw new InvalidDataException($"Unexpected or duplicate foundation DLL in {id}: {entry.FullName}.");
+                }
+
+                ValidateAssembly(entry, id);
+            }
+
+            if (expected.Count != 0)
+            {
+                throw new InvalidDataException($"{id} is missing required foundation assets: {string.Join(", ", expected)}.");
+            }
+
+            ValidateDependencies(metadata, id, version);
+        }
+
+        /// <summary>Requires exact direct dependencies in every supported framework.</summary>
+        /// <param name="metadata">Package metadata.</param>
+        /// <param name="id">Foundation package ID.</param>
+        /// <param name="version">Required common release version.</param>
+        private static void ValidateDependencies(XElement metadata, string id, string version)
+        {
+            string[] required = id switch
+            {
+                "RPF.WindowsBase.Canonical" => ["RPF.Core", "RPF.System.Xaml", "ReactiveUI.Primitives"],
+                "RPF.WindowsBase" => ["RPF.WindowsBase.Canonical", "RPF.PresentationFramework", "ReactiveUI.Primitives", "AngleSharp"],
+                _ => ["RPF.WindowsBase", "ReactiveUI.Primitives", "AngleSharp"],
+            };
+            // CPM promotes these existing transitive pins into the nuspec.
+            var centralVersions = XDocument.Load("Directory.Packages.props").Descendants("PackageVersion")
+                .ToDictionary(item => (string)item.Attribute("Include")!, item => (string)item.Attribute("Version")!, StringComparer.Ordinal);
+            var ns = metadata.Name.Namespace;
+            var frameworks = new HashSet<string>(Frameworks, StringComparer.Ordinal);
+            var dependencies = metadata.Element(ns + "dependencies") ?? throw new InvalidDataException($"{id} dependencies are missing.");
+            foreach (var group in dependencies.Elements())
+            {
+                var framework = group.Attribute("targetFramework")?.Value ?? string.Empty;
+                if (group.Name != ns + "group" || !frameworks.Remove(framework))
+                {
+                    throw new InvalidDataException($"Unexpected or duplicate {id} dependency framework: {framework}.");
+                }
+
+                var remaining = new HashSet<string>(required, StringComparer.Ordinal);
+                foreach (var dependency in group.Elements())
+                {
+                    var dependencyId = dependency.Attribute("id")?.Value ?? string.Empty;
+                    var expectedVersion = dependencyId is "ReactiveUI.Primitives" or "AngleSharp" ? centralVersions[dependencyId] : version;
+                    if (dependency.Name != ns + "dependency" || !remaining.Remove(dependencyId) ||
+                        dependency.Attribute("version")?.Value != expectedVersion || dependency.Attribute("exclude")?.Value is not (null or "Build,Analyzers"))
+                    {
+                        throw new InvalidDataException($"Unexpected dependency identity, version, or exclusion in {id}/{framework}.");
+                    }
+                }
+
+                if (remaining.Count != 0)
+                {
+                    throw new InvalidDataException($"{id}/{framework} is missing required dependencies.");
+                }
+            }
+
+            if (frameworks.Count != 0)
+            {
+                throw new InvalidDataException($"{id} is missing supported dependency frameworks.");
+            }
+        }
+
+        /// <summary>Requires physical canonical definitions and the unsigned legacy forwarding identity.</summary>
+        /// <param name="entry">Managed DLL payload.</param>
+        /// <param name="id">Package ID.</param>
+        private static void ValidateAssembly(ZipArchiveEntry entry, string id)
+        {
+            using var stream = entry.Open();
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            copy.Position = 0;
+            using var pe = new PEReader(copy);
+            var metadata = pe.GetMetadataReader();
+            var definition = metadata.GetAssemblyDefinition();
+            var canonical = id == "RPF.WindowsBase.Canonical";
+            var expectedName = canonical ? "WindowsBase" : "RPF.WindowsBase";
+            var expectedVersion = canonical ? new Version(10, 0, 0, 0) : new Version(0, 0, 0, 0);
+            var publicKey = metadata.GetBlobBytes(definition.PublicKey);
+            byte[] expectedKey = canonical ? File.ReadAllBytes("build/keys/microsoft-wpf-public.snk") : [];
+            if (metadata.GetString(definition.Name) != expectedName || definition.Version != expectedVersion ||
+                metadata.GetString(definition.Culture).Length != 0 || !publicKey.AsSpan().SequenceEqual(expectedKey) ||
+                ((definition.Flags & System.Reflection.AssemblyFlags.PublicKey) != 0) != canonical)
+            {
+                throw new InvalidDataException($"Unexpected foundation assembly identity: {entry.FullName}.");
+            }
+
+            var requiredTypes = new HashSet<string>(["System.Windows.DependencyObject", "System.Windows.DependencyProperty"], StringComparer.Ordinal);
+            foreach (var handle in metadata.TypeDefinitions)
+            {
+                var type = metadata.GetTypeDefinition(handle);
+                var name = metadata.GetString(type.Name);
+                if (!canonical && name != "<Module>")
+                {
+                    throw new InvalidDataException($"Legacy shim contains an implementation TypeDef: {name}.");
+                }
+
+                _ = requiredTypes.Remove($"{metadata.GetString(type.Namespace)}.{name}");
+            }
+
+            if ((canonical && requiredTypes.Count != 0) || (!canonical && metadata.ExportedTypes.Count == 0))
+            {
+                throw new InvalidDataException($"Missing canonical foundation definitions or legacy forwarders: {entry.FullName}.");
+            }
         }
     }
 
@@ -727,7 +887,7 @@ internal static class InspectPackages
         /// <param name="id">Package ID.</param>
         internal static void Validate(ZipArchive archive, string id)
         {
-            if (id == "RPF.Sdk")
+            if (id == "RPF.Sdk" || id == "RPF.WindowsBase.Facade")
             {
                 return;
             }

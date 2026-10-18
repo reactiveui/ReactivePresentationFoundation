@@ -19,13 +19,14 @@ MinVer derives package versions from `v`-prefixed Git tags and commit height, wi
 | Component | Responsibility |
 | --- | --- |
 | RPF.Core | Reactive property storage using ReactiveUI.Primitives |
-| RPF.WindowsBase | Dependency properties, geometry and dispatcher |
+| RPF.WindowsBase.Canonical | Real dependency-property, Freezable, geometry and dispatcher definitions in public-signed WindowsBase 10 |
+| RPF.WindowsBase | Unsigned legacy assembly forwarding old type routes to WindowsBase and PresentationFramework |
 | RPF.PresentationCore | Visuals, drawing contracts and input/events |
 | RPF.PresentationFramework | Application, window, layout, templates and binding |
 | [RPF.Ribbon](../src/RPF.Ribbon/README.md) | Explicitly referenced RibbonControlLength, RibbonControlLengthConverter and RibbonControlLengthUnitType contracts under System.Windows.Controls.Ribbon; Ribbon controls and UI remain unsupported |
 | [RPF.Input.Manipulations](../src/RPF.Input.Manipulations/README.md) | BCL-only canonical manipulation/inertia processors, parameter and behavior types, deltas, velocities and event payloads; [actual-source acceptance](validation/manipulations-processors-2026-10-17/README.md) covers all 15 types/171 rows and 11,684 genuine observations on Linux/.NET 10. All four TFMs build; strict other-TFM metadata retains BCL version differences. Fresh full SDK/package delivery, native manipulation and gesture integration remain pending |
 | RPF.Wpf.Compatibility | Isolated assembly loading for unchanged WPF references |
-| RPF.WindowsBase.Facade | WindowsBase type forwarding to the portable engine |
+| RPF.WindowsBase.Facade | Dependency-only compatibility package; four framework placeholders and no DLL |
 | RPF.Baml / RPF.System.Xaml | Compiled resource loading and component connection contracts |
 | RPF.Reactive | Primitives observation and UI scheduling adapters for both backends |
 | RPF.Wpf.Skia | CPU rendering, text measurement and hit testing |
@@ -34,6 +35,8 @@ MinVer derives package versions from `v`-prefixed Git tags and commit height, wi
 | Rust crates | Fixed-width native geometry and window/pixel ABI |
 
 Public WPF-shaped types retain necessary API inheritance. Internal stores and platform services use composition. All first-party native code is Rust; Skia remains an external dependency.
+
+The [foundation ownership and migration guide](foundation-ownership.md) explains the migrated package IDs, assembly identities and three retired noncanonical routes. The source is installed in the main working tree. Separately pinned foundation/Compatibility builds pass for all four TFMs. The eight-ID `0.0.0-preview.2669` graph and 16 build/reference/deps/publish inventories pass, with four expected canonical-only PF negatives; package runtime, package legacy-caller and SDK evaluation gates pass. Actual main net10.0 WindowsBase build, 759/759 tests, bounded source/output context binding and mechanical source-only archive checks pass. Fresh independent archive review V2901 and scoped managed acceptance pass. The complete 22-package native release, Windows execution and full WPF parity remain pending. This does not announce a published package set.
 
 ## Portable limits
 
@@ -53,7 +56,7 @@ The extended samples exercise Unicode insertion, selection, deletion and binding
 
 Change the SDK to `RPF.Sdk` in both the application and available WPF control-library projects. Keep their XAML, code-behind, `UseWPF`, Windows target framework and project references. The SDK compiles portable XAML members and resource factories into the library; the application supplies the Skia renderer and Rust host. Control libraries therefore do not require native assets of their own.
 
-Precompiled Microsoft WPF control assemblies reference Microsoft assembly identities and `WindowsBase`. The generated portable launcher enters an isolated assembly load context before constructing the application. That context resolves presentation assemblies to RPF and uses a WindowsBase facade forwarding to RPF.WindowsBase. Tests execute an unchanged Microsoft-SDK-compiled dependency-property control; separate tests hydrate genuine Microsoft-SDK BAML. This proves those fixtures, not every Microsoft control. The BAML known-ID tables retain the upstream Microsoft MIT license and attribution.
+Precompiled Microsoft WPF control assemblies reference Microsoft assembly identities and `WindowsBase`. The generated portable launcher enters an isolated assembly load context before constructing the application. In the foundation candidate, canonical WindowsBase contains the actual foundation definitions; the unsigned RPF.WindowsBase shim preserves old RPF-qualified routes. Earlier unchanged Microsoft-SDK-compiled dependency-property controls and genuine Microsoft-SDK BAML tests retain their original actor scope; they do not certify this migration or every Microsoft control. The BAML known-ID tables retain the upstream Microsoft MIT license and attribution.
 
 The canonical Manipulations assembly follows the portable loader's app-local and resolver-mapped selection policy. The [17 October 2026 actual-loader validation](validation/manipulations-loader-2026-10-17/README.md) records 47 public host calls, a separate Default-context preload, and 100% coverage of the changed predicate's 3 executable lines and 16 branches. Its current actor and earlier package-consumer evidence are separate cohorts.
 

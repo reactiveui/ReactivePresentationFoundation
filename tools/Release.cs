@@ -133,7 +133,7 @@ namespace RPF.Tools
         {
             string[] expected =
             [
-                "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
+                "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.WindowsBase.Canonical", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
                 "RPF.Ribbon",
                 "RPF.Input.Manipulations",
                 "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Linux.DBus",
@@ -142,7 +142,7 @@ namespace RPF.Tools
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly twenty-one first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly twenty-two first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);

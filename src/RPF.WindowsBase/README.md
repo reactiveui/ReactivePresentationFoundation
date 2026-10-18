@@ -1,29 +1,11 @@
-# RPF.WindowsBase
+# RPF.WindowsBase.Canonical
 
-Portable dependency properties, dispatcher services and foundational geometry.
+Real portable foundation definitions in `WindowsBase.dll`, version 10.0.0.0, public-key token `31bf3856ad364e35`. The source project remains `RPF.WindowsBase.csproj`; its package ID is `RPF.WindowsBase.Canonical`, the new 22nd package in the planned release set.
 
-RPF is a development preview. Packages are not yet published to a public NuGet feed; obtain the matching package set from a release artifact or build a local feed. Keep all RPF package versions aligned.
+Reference `RPF.WindowsBase.Canonical` at the exact matching artifact version for headless dependency properties, Freezable, dispatcher and foundational geometry. Ordinary XAML applications should use `RPF.Sdk` to select the backend and complete graph. Keep all first-party package versions aligned.
 
-## Use
+Canonical WindowsBase has 99 accessible definitions, including the 12 former Facade definitions. It depends on Core/System.Xaml, with no PresentationCore, PresentationFramework or legacy-shim AssemblyRef. `CornerRadius`, `Thickness` and `PropertyPath` are real PresentationFramework definitions. The three old noncanonical strong WindowsBase routes for those types are removed; affected precompiled callers require rebuilding against PresentationFramework. Their unsigned legacy routes remain available through `RPF.WindowsBase`.
 
-Use through `RPF.Sdk` for application code using `System.Windows.DependencyObject`, dependency properties and `System.Windows.Threading.Dispatcher`. Low-level integrations can reference this package explicitly.
+Public signing uses publicly available identity metadata; it supplies neither a Microsoft private signature nor Microsoft provenance. This defined subset does not establish complete WPF parity, Windows runtime behavior or release readiness. Packages remain development previews; use the matching local feed or verified release artifact.
 
-Add `<PackageReference Include="RPF.WindowsBase" Version="YOUR_ARTIFACT_VERSION" />` using the exact version from that feed. For ordinary XAML applications, start with RPF.Sdk so it selects a consistent backend and dependency graph.
-
-## Requirements and limits
-
-The assembly is `RPF.WindowsBase.dll`. It supplies a defined WPF-shaped subset; dispatcher ownership and property precedence must be validated for your application.
-
-## Consumer documentation
-
-- [Nonvisual binding and raw local expression behavior](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/nonvisual-one-time-bindings.md)
-- [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)
-- [Architecture, backend selection and compatibility](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/architecture-and-compatibility.md)
-- [Sorting criteria and observable sort descriptions](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/sort-descriptions.md)
-- [Group descriptions and notifications](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/group-descriptions.md)
-- [ICollectionView interface and application-owned views](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/collection-view-interface.md)
-- [Sort collection notification and Empty validation](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/validation/sort-description-collection-correction/README.md)
-
-The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
-
+See [foundation ownership and migration](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/foundation-ownership.md) and its dated validation dossier for actual main build/759-test evidence, completed bounded context binding and mechanical archive checks; fresh archive review V2901 and scoped managed acceptance pass. The package includes the repository MIT LICENSE and product icon; external dependencies retain their own licenses.

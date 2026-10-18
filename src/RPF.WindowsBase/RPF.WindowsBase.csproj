@@ -1,10 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup>
     <GenerateWpfApi>true</GenerateWpfApi>
-    <AssemblyName>RPF.WindowsBase</AssemblyName>
-    <PackageId>RPF.WindowsBase</PackageId>
+    <AssemblyName>WindowsBase</AssemblyName>
+    <PackageId>RPF.WindowsBase.Canonical</PackageId>
   </PropertyGroup>
   <ItemGroup>
+    <!-- These definitions retain their source and now belong to the real WindowsBase implementation. -->
+    <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableAttribute.cs" Link="AttachedPropertyBrowsableAttribute.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableForTypeAttribute.cs" Link="AttachedPropertyBrowsableForTypeAttribute.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/ICollectionViewFactory.cs" Link="ICollectionViewFactory.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/IEditableCollectionView.cs" Link="IEditableCollectionView.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/IEditableCollectionViewAddNewItem.cs" Link="IEditableCollectionViewAddNewItem.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/NewItemPlaceholderPosition.cs" Link="NewItemPlaceholderPosition.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/ComponentModel/ICollectionViewLiveShaping.cs" Link="ComponentModel/ICollectionViewLiveShaping.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/IReceiveMarkupExtension.cs" Link="Markup/IReceiveMarkupExtension.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/InternalTypeHelper.cs" Link="Markup/InternalTypeHelper.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/Markup/Primitives/MarkupObject.cs" Link="Markup/Primitives/MarkupObject.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/Markup/Primitives/MarkupProperty.cs" Link="Markup/Primitives/MarkupProperty.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/Media/TextFormattingMode.cs" Link="Media/TextFormattingMode.cs" />
     <ProjectReference Include="../RPF.Core/RPF.Core.csproj" />
     <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <Using Include="RPF.Core" />

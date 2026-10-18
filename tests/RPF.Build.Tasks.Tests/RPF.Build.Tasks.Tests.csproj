@@ -10,7 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj" />
-    <ProjectReference Include="../../src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
+    <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Reference Include="Microsoft.Build.Framework" HintPath="$(MSBuildBinPath)/Microsoft.Build.Framework.dll" Private="true" ExternallyResolved="true" />
     <Reference Include="Microsoft.Build.Utilities.Core" HintPath="$(MSBuildBinPath)/Microsoft.Build.Utilities.Core.dll" Private="true" ExternallyResolved="true" />

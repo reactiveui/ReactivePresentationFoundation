@@ -593,34 +593,24 @@ namespace RPF.Tools
 
             await Run(DotNet, [PublishCommand, "src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj", "-c", ReleaseConfiguration, "-o", compiler, DisableBuildServers]);
             _ = Directory.CreateDirectory(Full(PackageFeed));
-            foreach (var name in new[]
-            {
-                "RPF.Core",
-                "RPF.Reactive",
-                "RPF.WindowsBase",
-                "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.Ribbon", "RPF.Input.Manipulations",
-                "RPF.WindowsBase.Facade",
-                "RPF.System.Xaml",
-                "RPF.Baml",
-                "RPF.Wpf.Compatibility",
-                "RPF.Rendering",
-                "RPF.Rendering.Skia",
-                "RPF.Native",
-                "RPF.Wpf.Skia",
-                "RPF.Platform.Rust",
-                "RPF.Linux.DBus",
-                "RPF.Media.Rust",
-                "RPF.Viewport.Rust",
-                "RPF.Browser.Servo",
-                "RPF.Sdk"
-            }
-            )
-            {
-                await Run(DotNet, ["pack", $"src/{name}/{name}.csproj", "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers,
-                    $"-p:MinVerVersionOverride={packageVersion}", $"-p:RPFNativeAssetsRoot={nativeSnapshot}", $"-p:RPFServoAdapterAssetsRoot={servoSnapshot}"]);
-            }
+            await PackProjects(packageVersion, nativeSnapshot, servoSnapshot, Run);
 
             await ConfigureSamples();
+        }
+
+        /// <summary>Packs the ordered first-party projects using the supplied process runner.</summary>
+        /// <param name="packageVersion">The version shared by all packages.</param>
+        /// <param name="nativeSnapshot">The validated native library snapshot.</param>
+        /// <param name="servoSnapshot">The validated Servo adapter snapshot.</param>
+        /// <param name="run">The process runner, awaited before packing the next project.</param>
+        /// <returns>The sequential package operation.</returns>
+        private async Task PackProjects(string packageVersion, string nativeSnapshot, string servoSnapshot, Func<string, IEnumerable<string>, Task> run)
+        {
+            foreach (var name in PackageProjectMap.PackageIds)
+            {
+                await run(DotNet, ["pack", PackageProjectMap.GetProjectPath(name), "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers,
+                    $"-p:MinVerVersionOverride={packageVersion}", $"-p:RPFNativeAssetsRoot={nativeSnapshot}", $"-p:RPFServoAdapterAssetsRoot={servoSnapshot}"]);
+            }
         }
 
         /// <summary>Runs verification with a clean repository-local package cache.</summary>

@@ -28,7 +28,7 @@ managed runtime, using an isolated virtual display and the XTest runtime library
 
 Packing requires all twelve core/window libraries and all six adapters, validates
 source fingerprints, binary hashes and architecture, and copies verified inputs
-into an isolated package snapshot. It produces twenty-one NuGet packages with managed
+into an isolated package snapshot. With the foundation migration it produces twenty-two NuGet packages with managed
 .NET 8–11 runtime assets and compiler tooling for .NET 10/11. All six hosts build,
 publish and run the TUnit and unchanged-source sample fixtures against that exact
 package set. Signing waits for every gate to finish successfully. This workflow
@@ -68,7 +68,7 @@ The copied `setup-ssign` action installs checksum-verified, pinned ssign and jsi
 downloads. `tools/Release.cs` creates a private temporary Linux runtime directory,
 signs first-party PE payloads and packages sequentially using the Certum remote
 session and an RFC3161 timestamp, verifies every package against the configured
-certificate, and removes the session cache even on failure. The twenty-one identities and their planned
+certificate, and removes the session cache even on failure. The twenty-two identities and their planned
 version are checked before signing, publication, and release creation.
 
 When enabled, publication downloads the immutable `signed-nuget` artifact and verifies the full
@@ -96,7 +96,7 @@ After the package verification/signing gates, the workflow builds the VS Code an
 Rider plugins from the same pinned source SHA at the planned release version.
 The [plugin release helper](../tools/PluginRelease.cs) validates their package
 identities, version metadata, bundled host and canonical branding before signing.
-The compiler is bundled tooling and has no separate NuGet release identity. The twenty-one-package set includes the optional `RPF.Ribbon` value/converter/enum package and the BCL-only `RPF.Input.Manipulations` Manipulator2D package. Ribbon UI and manipulation/inertia processors remain outside their implemented scope.
+The compiler is bundled tooling and has no separate NuGet release identity. The planned twenty-two-package set adds `RPF.WindowsBase.Canonical`, keeps `RPF.WindowsBase` as a legacy shim and makes `RPF.WindowsBase.Facade` dependency-only. It includes the optional `RPF.Ribbon` value/converter/enum package and the BCL-only `RPF.Input.Manipulations` Manipulator2D package. Ribbon UI and manipulation/inertia processors remain outside their implemented scope.
 
 The plugin job uses the existing Certum secret names and PKCS11 module supplied
 by `setup-ssign`. It publishes a separate `signed-plugins` artifact:
@@ -148,3 +148,5 @@ release creation requires `createGitHubRelease`.
 
 The actions and release setup originate from CrissCross under the MIT license;
 see `.github/actions/NOTICE.md` for attribution.
+
+The [foundation migration](foundation-ownership.md) is installed in the main working tree and passes its separately pinned managed package and final changed-tool gates. Actual main net10.0 WindowsBase build, 759/759 tests, bounded source/output context binding and mechanical source-only archive checks pass. Fresh independent archive review V2901 and scoped managed acceptance pass. Its eight runtime packages plus the ninth SDK package are not a complete twenty-two-package native release; the recording-runner pack-loop tests produce no packages. Historical twenty-one-package receipts retain their frozen actors and counts.
