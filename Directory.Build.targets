@@ -18,7 +18,7 @@
           Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true'">
     <!-- Explicit Build also supports direct invocation of the SDK deps targets.
          These removals match the existing ownership-task bootstrap isolation. -->
-    <MSBuild Projects="$(_RPFProjectRuntimeIdentityTaskProject)" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;PackageId;OutDir" Properties="Configuration=$(Configuration);OutputPath=$(_RPFProjectRuntimeIdentityTaskOutput);AppendTargetFrameworkToOutputPath=false;UseArtifactsOutput=false" />
+    <MSBuild Projects="$(_RPFProjectRuntimeIdentityTaskProject)" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;PackageId;OutDir" Properties="Configuration=$(Configuration);OutputPath=$(_RPFProjectRuntimeIdentityTaskOutput);AppendTargetFrameworkToOutputPath=false;UseArtifactsOutput=false" Condition="!Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
   </Target>
   <!-- Separate hooks are required: both SDK targets can run during publish. -->
   <Target Name="RPFRepairBuildProjectRuntimeIdentity"
