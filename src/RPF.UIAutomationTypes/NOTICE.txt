@@ -11,3 +11,8 @@ The accompanying DOTNET-WPF-LICENSE.txt reproduces that license.
 Adaptations select only the public enumeration declarations and documentation;
 the upstream identifier classes, runtime implementation, and native backend
 are not included. Original per-file .NET Foundation license headers are retained.
+
+The additional text styles adapt Text/TextEnums.cs; ProviderOptions adapts
+Provider/IRawElementProviderSimple.cs under the same upstream source location
+and pinned commit. Only ProviderOptions is selected from that provider file;
+no provider interface or implementation is included.

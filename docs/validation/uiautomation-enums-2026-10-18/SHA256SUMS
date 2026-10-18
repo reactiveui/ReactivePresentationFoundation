@@ -1,5 +1,5 @@
 a045c6b033f02c3da33d9dee10cf83b0bec49dcf3b5eae149e606124c59c6e08  docs/validation/uiautomation-enums-2026-10-18/.gitattributes
-d85ce24bd93b24749238f4c52fac4d4ea646bbf3276073ef3951e97b3ae53751  docs/validation/uiautomation-enums-2026-10-18/README.md
+1f606e7691de3ed3ae1551f479a831326a680d89b14e0f8e3ca7b4f9472c3981  docs/validation/uiautomation-enums-2026-10-18/README.md
 fdd5b834f28120d7b0208fcaa0ba68ac93539cae1092aaa27c67901b193aa43c  docs/validation/uiautomation-enums-2026-10-18/binaries/EnumMetadataGate.dll
 851c0c4344233a0e68b89126e0f2aa686bd9c9461899b242f5c0616c082105f9  docs/validation/uiautomation-enums-2026-10-18/binaries/UIAutomationTypes.dll
 1817c74a7fc14ce0c99fa5ca4e979348c91af753d189900cbcd2872872f6be56  docs/validation/uiautomation-enums-2026-10-18/binaries/UiaEnumCandidateHost.dll
@@ -24,6 +24,7 @@ df34a397ba2422722c8eeb9cd4b2ed991d76a6b7d9df43ddeff90247feeefa39  docs/validatio
 088a193f2e1a796d477559aa143fb0649bb59ac9c68b4d3a1666fbec995c83d4  docs/validation/uiautomation-enums-2026-10-18/coverage/current-v3283.cobertura.xml.gz
 9f674bd9dda5e41afd37c0cfe700fda50af27b12484bdd476f4aa8c430a35731  docs/validation/uiautomation-enums-2026-10-18/coverage/current-v3309.cobertura.xml.gz
 4072bc074835550fb508c997939468c16e7e235d2d80f346c3559ad89007a820  docs/validation/uiautomation-enums-2026-10-18/coverage/historical-v3263.cobertura.xml.gz
+20534e5e07caedbe7d130bd736d6f8f9c17106e2c4b2d55cdc2229005968c9bb  docs/validation/uiautomation-enums-2026-10-18/guide-at-seventeen-enums.md
 77e4c1fd7b19f92b8250ae01dc1c5e94a36af6035e125b0e00a189194d0930a5  docs/validation/uiautomation-enums-2026-10-18/package/RPF.UIAutomationTypes.0.0.0-preview.0.nupkg
 5c1fecbe07873927c2fb983622c750dfbcbe06275a7def745dcfae5d53132842  docs/validation/uiautomation-enums-2026-10-18/raw/enum-metadata-tool-build-v3158/receipt.json
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/validation/uiautomation-enums-2026-10-18/raw/enum-metadata-tool-build-v3158/stderr.log
@@ -513,4 +514,3 @@ c6ec6aa4d90eab9c6f0e039ed9e6474e0ccbf7c9062ac5931bc8ca0ade67bddf  docs/validatio
 be245fb5a43bc86db6d34691ea0033e39b4d0427d74876b34c1726baff9a91db  docs/validation/uiautomation-enums-2026-10-18/upstream/TogglePatternIdentifiers.cs
 8a56bfaf18f09ae6221b26a10faff518d2b70896d0da8d7c81d7f4d7a0c1478f  docs/validation/uiautomation-enums-2026-10-18/upstream/TreeScope.cs
 e2c8559e1440f42fe51d7c574a88fd0915b041afebf9497a9e05bd1216d7317a  docs/validation/uiautomation-enums-2026-10-18/upstream/WindowPatternIdentifiers.cs
-20534e5e07caedbe7d130bd736d6f8f9c17106e2c4b2d55cdc2229005968c9bb  docs/wpf-uiautomation-enum-contracts.md

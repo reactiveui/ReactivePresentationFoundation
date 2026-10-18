@@ -1,0 +1,9 @@
+{
+  "Repository": "/workspace/ReactivePresentationFoundation",
+  "Package": "/tmp/uia25-enum-feed-v3338/RPF.UIAutomationTypes.0.0.0-preview.0.nupkg",
+  "Owner": "/tmp/uia25-runtime-replay-v3337/candidate/UIAutomationTypes.dll",
+  "Caller": "/tmp/uia-admission-focused-v3238/bin/Caller/release/UIAutomationAdmissionCaller.dll",
+  "GenuineCaller": "/tmp/uia-runtime-replay-v3212/caller/UiaEnumGenuineCaller.dll",
+  "InspectActor": "/tmp/uia-admission-tools-v3228/bin/InspectPackages/release/InspectPackages.dll",
+  "ReleaseActor": "/tmp/uia-admission-tools-v3228/bin/Release/release/Release.dll"
+}

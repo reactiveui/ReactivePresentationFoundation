@@ -1,0 +1,24 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "/tmp/uia-admission-focused-v3238/bin/Focused/release/UIAutomationOwnerAdmissionV3149.dll",
+    "--treenode-filter",
+    "/*/*/AdmissionCases/ActualNewPackageHasOneCanonicalPayloadPerFramework",
+    "--results-directory",
+    "/tmp/uia25-package-check-v3342/results"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T16:29:39.9389223+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 1.8260787,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/uia25-package-check-v3342/run/stdout.log",
+  "Stderr": "/workspace/scratch/uia25-package-check-v3342/run/stderr.log",
+  "Error": null
+}
