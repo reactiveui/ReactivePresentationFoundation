@@ -14,13 +14,45 @@ public sealed class BuildInfrastructureTests
         var document = XDocument.Load(Path.Combine(FindRoot(), "Directory.Build.targets"));
         var target = FindGeneratorTarget(document)
             ?? throw new InvalidDataException("RPFGenerateWpfEventApi was not found.");
-        var output = target.Element("PropertyGroup")?.Element("RPFGeneratedWpfEventApi")?.Value ?? string.Empty;
+        var propertyGroup = target.Element("PropertyGroup");
+        var output = propertyGroup?.Element("RPFGeneratedWpfEventApi")?.Value ?? string.Empty;
         var command = target.Element("Exec")?.Attribute("Command")?.Value ?? string.Empty;
 
         await Assert.That(output).Contains("System.IO.Path]::GetFullPath");
         await Assert.That(output).Contains("$(IntermediateOutputPath)WpfEventApi.g.cs");
         await Assert.That(command).Contains("$(RPFGeneratedWpfEventApi)");
         await Assert.That(command).DoesNotContain("$(MSBuildProjectDirectory)/$(RPFGeneratedWpfEventApi)");
+    }
+
+    /// <summary>Ensures validation builds can isolate file-based generator caches.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task EventApiGeneratorAllowsIsolatedCacheRoot()
+    {
+        var document = XDocument.Load(Path.Combine(FindRoot(), "Directory.Build.targets"));
+        var target = FindGeneratorTarget(document)
+            ?? throw new InvalidDataException("RPFGenerateWpfEventApi was not found.");
+        var propertyGroup = target.Element("PropertyGroup");
+        var generatorRoot = propertyGroup?.Element("RPFWpfGeneratorRoot")?.Value ?? string.Empty;
+        var generatorDirectory = propertyGroup?.Element("RPFWpfGeneratorDirectory")?.Value ?? string.Empty;
+
+        await Assert.That(generatorRoot).Contains("artifacts/generators");
+        await Assert.That(generatorDirectory).StartsWith("$(RPFWpfGeneratorRoot)/");
+    }
+
+    /// <summary>Ensures template source mapping follows an arbitrarily relocated generated output.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task EventApiGeneratorResolvesRelocatedTemplatePath()
+    {
+        var root = FindRoot();
+        var generator = await File.ReadAllTextAsync(Path.Combine(root, "tools", "GenerateWpfEventApi.cs"));
+        var template = await File.ReadAllTextAsync(Path.Combine(root, "schema", "browser-core-api.cs.template"));
+
+        await Assert.That(generator).Contains("Path.GetRelativePath(Path.GetDirectoryName(destination)!, templatePath)");
+        await Assert.That(generator).Contains("Replace(TemplatePathToken, templateSourcePath, StringComparison.Ordinal)");
+        await Assert.That(template).Contains("#line 53 \"{{RPF_TEMPLATE_PATH}}\"");
+        await Assert.That(template).DoesNotContain("../../../../../schema/browser-core-api.cs.template");
     }
 
     /// <summary>Finds the generated event API build target.</summary>

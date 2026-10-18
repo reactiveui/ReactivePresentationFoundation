@@ -49,7 +49,7 @@ namespace RPF.Presentation
         /// <param name="newDpi">The display scale after the transition.</param>
         /// <param name="routedEvent">The routed event associated with the transition.</param>
         /// <returns>Event data describing the display scaling transition.</returns>
-#line 53 "../../../../../schema/browser-core-api.cs.template"
+#line 53 "{{RPF_TEMPLATE_PATH}}"
         public static System.Windows.DpiChangedEventArgs Create(System.Windows.DpiScale oldDpi, System.Windows.DpiScale newDpi, System.Windows.RoutedEvent routedEvent) => new(oldDpi, newDpi, routedEvent, null);
 #line default
     }

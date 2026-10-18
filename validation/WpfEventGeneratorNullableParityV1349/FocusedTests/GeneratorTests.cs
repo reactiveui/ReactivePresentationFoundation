@@ -41,7 +41,9 @@ public sealed class GeneratorTests
             foreach (var template in document.RootElement.GetProperty("templates").EnumerateArray())
             {
                 if (template.GetProperty("project").GetString() != project) continue;
-                var text = File.ReadAllText(Path.Combine(root, "schema", template.GetProperty("path").GetString()!));
+                var templatePath = Path.Combine(root, "schema", template.GetProperty("path").GetString()!);
+                var sourcePath = Path.GetRelativePath(Path.GetDirectoryName(destination)!, templatePath).Replace('\\', '/');
+                var text = File.ReadAllText(templatePath).Replace("{{RPF_TEMPLATE_PATH}}", sourcePath, StringComparison.Ordinal);
                 Require(output.Contains(text, StringComparison.Ordinal), "Missing complete template.");
             }
             var frozen = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
