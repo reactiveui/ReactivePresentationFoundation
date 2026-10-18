@@ -1,0 +1,2 @@
+4ad52265c84914e8264bc71068256118d51d977b6e360462d8f86e8c2c7f5ea1  docs/validation/writing-cancellation-progress-2026-10-18/Evidence/focused-tests/WritingFocusedTests.csproj
+96cb06e96170fbeab8d8bb30e65eca14b4e1de64d949d98297aa608826385b9e  docs/validation/writing-cancellation-progress-2026-10-18/Evidence/focused-tests/WritingPayloadTests.cs

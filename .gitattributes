@@ -233,3 +233,8 @@ docs/validation/passive-contract-inventory-2026-10-18/** -text -whitespace
 # Preserve exact BCL-derived carrier authority and root evidence bytes.
 docs/validation/bcl-passive-event-payloads-2026-10-18/** -text -whitespace
 validation/BclPassiveEventPayloadsParityV3547/Guidance/** -text -whitespace
+# Preserve the typed-return and writing-carrier authority and measured evidence.
+docs/validation/return-carrier-2026-10-18/** -text -whitespace
+docs/validation/writing-cancellation-progress-2026-10-18/** -text -whitespace
+validation/ReturnEventCarriersParityV3586/Guidance/** -text -whitespace
+validation/WritingProgressCarriersParityV3587/Guidance/** -text -whitespace

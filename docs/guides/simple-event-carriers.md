@@ -106,3 +106,42 @@ onWritten(null, written);
 ```
 
 These are pure managed payloads and caller-invoked callbacks. They do not start writing or serialization, produce events, implement framework dispatch, or supply a writer, PrintTicket pipeline or backend. See the separate [BCL payload validation packet](../validation/bcl-passive-event-payloads-2026-10-18/README.md) for the current acceptance status and pinned source authority; results for the resize and packaging types above do not establish acceptance for these additional types.
+## Writing cancellation and progress payloads
+
+`WritingCancelledEventArgs`, `WritingProgressChangedEventArgs` and their companion delegates belong to `System.Windows.Documents.Serialization` in physical `PresentationFramework`. Both payload classes are public and unsealed. Their public constructors and delegates are:
+
+```csharp
+public WritingCancelledEventArgs(Exception exception);
+public WritingProgressChangedEventArgs(
+    WritingProgressChangeLevel writingLevel, int number,
+    int progressPercentage, object state);
+public delegate void WritingCancelledEventHandler(object sender, WritingCancelledEventArgs e);
+public delegate void WritingProgressChangedEventHandler(object sender, WritingProgressChangedEventArgs e);
+```
+
+The reference parameters retain genuine WPF's oblivious nullability. The cancellation payload derives directly from `EventArgs`. Its getter-only `Exception Error` returns the supplied exception reference, including null. Reading `Error` does not throw that exception. This class has no `Cancelled` or `UserState` property and does not inherit the BCL completion contract described above.
+
+The progress payload derives from the real BCL `ProgressChangedEventArgs`. Its own getter-only `WritingProgressChangeLevel WritingLevel` and `int Number` return the supplied level and sequence number. Inherited `int ProgressPercentage` and `object UserState` return the percentage and state passed unchanged to the BCL constructor. No validation or clamping is added: undefined enum values, negative sequence numbers and percentages outside 0–100, including the full signed integer range, are preserved. `Number` is this type's property; the XPS progress payload above calls its corresponding value `PageNumber`. State retains object identity, including null, and later mutations of a referenced object remain visible.
+
+For example, callers can create these payloads and invoke their own handlers:
+
+```csharp
+using System;
+using System.Windows.Documents.Serialization;
+
+var error = new InvalidOperationException("Writing stopped");
+var cancelled = new WritingCancelledEventArgs(exception: error);
+WritingCancelledEventHandler onCancelled = (sender, e) =>
+    Console.WriteLine(e.Error);
+onCancelled(null, cancelled);
+
+object state = new object();
+var progress = new WritingProgressChangedEventArgs(
+    writingLevel: (WritingProgressChangeLevel)123,
+    number: -1, progressPercentage: 120, state: state);
+WritingProgressChangedEventHandler onProgress = (sender, e) =>
+    Console.WriteLine($"Item {e.Number}: {e.ProgressPercentage}%");
+onProgress(null, progress);
+```
+
+These contracts carry data and support caller-invoked callbacks. They do not start a writing operation, produce cancellation or progress events, implement framework dispatch, or provide a serializer, writer, PrintTicket pipeline or backend. Root approved these four contracts within the recorded managed test and metadata scope, subject to final packet checks in the separate [writing payload validation dossier](../validation/writing-cancellation-progress-2026-10-18/README.md); earlier payload results do not satisfy their gates.

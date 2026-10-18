@@ -1,0 +1,1 @@
+PASS: six selected type metadata contracts, three actor delegate proofs, four-target builds, nine focused tests, three whole-file coverage scopes and packet/actor hashes.

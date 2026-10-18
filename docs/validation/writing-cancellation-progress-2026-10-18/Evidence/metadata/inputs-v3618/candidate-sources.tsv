@@ -1,0 +1,11 @@
+RPF.Core.dll	3e10871b8ce3dc0426c5bcee26337a4850653fd5fb2172a41d9794d804a479ef	/tmp/default-parse-build-v3482/bin/RPF.Core/release_net10.0/RPF.Core.dll
+System.Xaml.dll	3597248839ff1ac8e2d4646d771d114534892ac4d63c45e83e12be19a3bc0b16	/tmp/default-parse-build-v3482/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
+WindowsBase.dll	d6e4ecdcd7a8a58055151041de77e41e0fb8061079ca696f114288b26b991918	/tmp/default-parse-build-v3482/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
+System.Windows.Input.Manipulations.dll	21f118bcd25e0282bf1b0575aeaf0e87088489b0722189004d8f3020de9f92f3	/tmp/default-parse-build-v3482/bin/RPF.Input.Manipulations/release_net10.0/System.Windows.Input.Manipulations.dll
+PresentationCore.dll	e5906e1de1f5b6ce6840555269f3f369dac95abe73031ca1e33226c56fcb7c91	/tmp/default-parse-build-v3482/bin/RPF.PresentationCore/release_net10.0/PresentationCore.dll
+PresentationFramework.dll	0523ee560652121a959425105a6d4fb7fe5edc65ad1df1544520d5a441aaf863	/tmp/default-parse-build-v3482/bin/RPF.PresentationFramework/release_net10.0/PresentationFramework.dll
+ReachFramework.dll	d7926898b45263b958dbfd107608b27ff75be87d06d9fab545a48f10bd7d7f1e	/tmp/default-parse-build-v3482/bin/RPF.ReachFramework/release_net10.0/ReachFramework.dll
+UIAutomationTypes.dll	f710bc29cfa8bfe903bfe4a613cedc423937be4530b39a41599e0bb6c270f5d5	/tmp/ready-delegate-metadata-v3515/candidate/UIAutomationTypes.dll
+UIAutomationProvider.dll	39a725d5990edd5543f4b9913316fe2833039c65ac2a96e802597ae40c34183a	/tmp/ready-delegate-metadata-v3515/candidate/UIAutomationProvider.dll
+UIAutomationClient.dll	f90400a9288414ba3a2546dadb92711420eb5b5c3d656f5b36f5f1a851a0cc2d	/tmp/ready-delegate-metadata-v3515/candidate/UIAutomationClient.dll
+System.Printing.dll	187a08835d779cfdb732d0d62272f4a860359738f3ea501c8c72b74890d1de7f	/tmp/ready-delegate-metadata-v3515/candidate/System.Printing.dll

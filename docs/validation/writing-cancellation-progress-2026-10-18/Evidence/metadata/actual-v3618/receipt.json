@@ -1,0 +1,18 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/bin/bash",
+  "ExecutableSha256": "223FE8564B60636BC738B6178D3BA9A50EF7D791266B0EFAE6363BB716E4C47F",
+  "Arguments": [
+    "/workspace/scratch/return-writing-metadata-v3618/run-root-only.sh",
+    "f6bc2de7751874bbeef899685e21ee580c07b771f0b089d513db458832a2a20b"
+  ],
+  "WorkingDirectory": "/workspace",
+  "StartedUtc": "2026-10-18T19:25:33.9323585+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 6.8030994,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/return-writing-metadata-actual-v3618/stdout.log",
+  "Stderr": "/workspace/scratch/return-writing-metadata-actual-v3618/stderr.log",
+  "Error": null
+}

@@ -1,0 +1,23 @@
+Telemetry
+---------
+Microsoft Testing Platform collects usage data in order to help us improve your experience. The data is collected by Microsoft and are not shared with anyone.
+You can opt-out of telemetry by setting the TESTINGPLATFORM_TELEMETRY_OPTOUT or DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about Microsoft Testing Platform telemetry: https://aka.ms/testingplatform/telemetry
+
+  In process file artifacts produced:
+    - /workspace/scratch/return-writing-tests-v3625/Writing/results/coverage.cobertura.xml
+    - /workspace/scratch/return-writing-tests-v3625/Writing/results/WritingFocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/default-parse-build-v3482/bin/WritingFocusedTests/release/WritingFocusedTests.dll (net10.0|x64)
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 558ms
+
+  Code Coverage Summary:
+    Total - Line: 100.0%
+    Total - Block: N/A
+    PresentationFramework - Line: 100.0%
+    PresentationFramework - Block: N/A

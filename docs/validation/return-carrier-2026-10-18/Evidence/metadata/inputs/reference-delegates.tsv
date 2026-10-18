@@ -1,0 +1,3 @@
+delegate	/tmp/uia27-full-metadata-v3415/reference/PresentationFramework.dll	System.Windows.Navigation.ReturnEventHandler`1
+delegate	/tmp/uia27-full-metadata-v3415/reference/PresentationFramework.dll	System.Windows.Documents.Serialization.WritingCancelledEventHandler
+delegate	/tmp/uia27-full-metadata-v3415/reference/PresentationFramework.dll	System.Windows.Documents.Serialization.WritingProgressChangedEventHandler
