@@ -86,17 +86,19 @@ internal static class WpfBootstrap
         }
 #endif
 #if RPF_RUST_VIEWPORT
-        if (ViewportServices.Provider is null)
+        if (ViewportServices.Provider is not null)
         {
-            var viewport = new RustViewportProvider();
-            if (ViewportServices.CompareExchangeProvider(viewport, null) is null)
-            {
-                _viewport = viewport;
-            }
-            else
-            {
-                viewport.Dispose();
-            }
+            return;
+        }
+
+        var viewport = new RustViewportProvider();
+        if (ViewportServices.CompareExchangeProvider(viewport, null) is null)
+        {
+            _viewport = viewport;
+        }
+        else
+        {
+            viewport.Dispose();
         }
 #endif
     }

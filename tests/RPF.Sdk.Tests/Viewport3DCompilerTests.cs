@@ -310,6 +310,39 @@ public sealed partial class Viewport3DCompilerTests
         await Assert.That(error.Message).Contains("Named scene objects in templates");
     }
 
+    /// <summary>Accepts WPF's explicit PresentationCore CLR namespace for implemented scene types.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PresentationCoreClrNamespaceUsesTypedSceneEmitter()
+    {
+        const string Media3DNamespace = "clr-namespace:System.Windows.Media.Media3D;assembly=PresentationCore";
+        var element = XElement.Parse(
+            $$"""
+            <media3d:MeshGeometry3D xmlns:media3d="{{Media3DNamespace}}"
+                                        Positions="0,0,0 1,0,0 0,1,0"
+                                        TriangleIndices="0 1 2" />
+            """);
+        var emitter = new XamlEmitter(new(ScenePage));
+
+        _ = emitter.Emit(element, null, false);
+
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("new global::System.Windows.Media.Media3D.MeshGeometry3D()");
+        await Assert.That(generated).Contains(".Positions = global::System.Windows.Media.Media3D.Point3DCollection.Parse");
+        await Assert.That(generated).Contains(".TriangleIndices = global::System.Windows.Media.Int32Collection.Parse");
+    }
+
+    /// <summary>Keeps an unrelated CLR type with a scene-like local name on the custom object path.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SameLocalNameInCustomClrNamespaceDoesNotUseSceneEmitter()
+    {
+        var element = XElement.Parse("<custom:ModelVisual3D xmlns:custom=\"clr-namespace:CustomScene\" />");
+
+        await Assert.That(SceneTypes.IsScene(element)).IsFalse();
+        await Assert.That(XamlTypes.IsCustomClrElement(element)).IsTrue();
+    }
+
     /// <summary>Composes a real scene page from independently prepared resource, visual and camera declarations.</summary>
     /// <param name="camera">The actual implemented camera type.</param>
     /// <param name="explicitChildren">Whether to use explicit viewport children.</param>

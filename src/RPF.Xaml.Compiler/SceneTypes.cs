@@ -206,7 +206,29 @@ internal static class SceneTypes
     /// <summary>Checks whether an element uses the actual presentation scene contracts.</summary>
     /// <param name="element">The source declaration.</param>
     /// <returns>Whether it is a supported scene node or viewport.</returns>
-    internal static bool IsScene(XElement element) => element.Name.NamespaceName == PresentationNamespace && (element.Name.LocalName == ViewportType || Contains(element.Name.LocalName));
+    internal static bool IsScene(XElement element)
+    {
+        var name = element.Name.LocalName;
+        if (name != ViewportType && !Contains(name))
+        {
+            return false;
+        }
+
+        if (element.Name.NamespaceName == PresentationNamespace)
+        {
+            return true;
+        }
+
+        if (!element.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var expected = name == ViewportType
+            ? "global::System.Windows.Controls.Viewport3D"
+            : Qualify(name);
+        return XamlTypes.Resolve(element) == expected;
+    }
 
     /// <summary>Checks whether a scene type exists in the implemented runtime.</summary>
     /// <param name="name">The unqualified public type.</param>
