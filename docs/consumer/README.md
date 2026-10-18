@@ -1,5 +1,7 @@
 # RPF consumer guides
 
+The [project runtime identity guide](../project-runtime-identity.md) explains the SDK 11 project-name/output-name mismatch that can make canonical typed-attribute binding fail after a successful build. The [bounded repair record](../validation/project-runtime-identity-2026-10-18/README.md) retains the failing baseline, passing build/publish and clean custom-output probes, restored main-project filters and 28 passing actual-task tests with 100% whole new-file line/branch coverage.
+
 The [collapsed range guide](../text-collapsed-range.md) covers the sealed result payload, unrestricted signed values, exact width-bit storage and inherited reference identity. Its [scoped validation record](../validation/text-collapsed-range-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, twelve bounded genuine-reference public-shape/null-path checks and whole new-file coverage. Public construction, a populated-range producer and formatter integration remain absent.
 
 The [embedded object metrics guide](../text-embedded-object-metrics.md) covers the constructor, exact double-bit storage, reference identity and derivation of TextEmbeddedObjectMetrics. Its [scoped validation record](../validation/text-embedded-object-metrics-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, 38-check genuine-reference consumer replay and whole new-file coverage. Embedded-object production, glyph measurement, layout and native formatter integration remain outside scope.

@@ -1,4 +1,44 @@
 <Project>
+  <!-- This project already supplies the independently built ownership task. Its
+       own Directory.Build.targets is isolated, preventing a bootstrap cycle. -->
+  <PropertyGroup>
+    <_RPFProjectRuntimeIdentityTaskProject>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj</_RPFProjectRuntimeIdentityTaskProject>
+    <!-- UsingTask is evaluated before targets run, so its assembly location
+         must be known here and passed explicitly to the bootstrap build. -->
+    <_RPFProjectRuntimeIdentityTaskOutput>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/bin/$(Configuration)/net8.0/</_RPFProjectRuntimeIdentityTaskOutput>
+    <_RPFProjectRuntimeIdentityTaskAssembly>$(_RPFProjectRuntimeIdentityTaskOutput)RPF.System.Xaml.Build.dll</_RPFProjectRuntimeIdentityTaskAssembly>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml'">
+    <ProjectReference Include="$(_RPFProjectRuntimeIdentityTaskProject)" Exclude="@(ProjectReference)" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <UsingTask TaskName="RPF.System.Xaml.Build.RepairProjectRuntimeIdentity" AssemblyFile="$(_RPFProjectRuntimeIdentityTaskAssembly)" />
+  <Target Name="RPFPrepareProjectRuntimeIdentityTask"
+          BeforeTargets="GenerateBuildDependencyFile;GeneratePublishDependencyFile"
+          DependsOnTargets="ResolveReferences"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true'">
+    <!-- Explicit Build also supports direct invocation of the SDK deps targets.
+         These removals match the existing ownership-task bootstrap isolation. -->
+    <MSBuild Projects="$(_RPFProjectRuntimeIdentityTaskProject)" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;PackageId;OutDir" Properties="Configuration=$(Configuration);OutputPath=$(_RPFProjectRuntimeIdentityTaskOutput);AppendTargetFrameworkToOutputPath=false;UseArtifactsOutput=false" />
+  </Target>
+  <!-- Separate hooks are required: both SDK targets can run during publish. -->
+  <Target Name="RPFRepairBuildProjectRuntimeIdentity"
+          AfterTargets="GenerateBuildDependencyFile"
+          DependsOnTargets="RPFPrepareProjectRuntimeIdentityTask"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true'">
+    <ItemGroup>
+      <_RPFBuildProjectRuntimeReferences Include="@(ReferencePath)" Condition="'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'" />
+    </ItemGroup>
+    <RPF.System.Xaml.Build.RepairProjectRuntimeIdentity DependencyFile="$(ProjectDepsFilePath)" References="@(_RPFBuildProjectRuntimeReferences)" />
+  </Target>
+  <Target Name="RPFRepairPublishProjectRuntimeIdentity"
+          AfterTargets="GeneratePublishDependencyFile"
+          DependsOnTargets="RPFPrepareProjectRuntimeIdentityTask"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true' and '$(_UseBuildDependencyFile)' != 'true' and '$(PublishAot)' != 'true'">
+    <ItemGroup>
+      <_RPFPublishProjectRuntimeReferences Include="@(ReferencePath)" Condition="'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'" />
+    </ItemGroup>
+    <RPF.System.Xaml.Build.RepairProjectRuntimeIdentity DependencyFile="$(IntermediateDepsFilePath)" References="@(_RPFPublishProjectRuntimeReferences)" />
+  </Target>
   <Target Name="RPFRemoveSourceWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseWPF)' != 'true'">
     <ItemGroup>
       <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" />
