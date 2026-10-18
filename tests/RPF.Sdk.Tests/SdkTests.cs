@@ -15,6 +15,9 @@ public sealed partial class SdkTests
     /// <summary>The isolated assembly host package identity.</summary>
     private const string CompatibilityPackage = "RPF.Wpf.Compatibility";
 
+    /// <summary>The portable manipulation package identity.</summary>
+    private const string ManipulationsPackage = "RPF.Input.Manipulations";
+
     /// <summary>The native designer property report.</summary>
     private const string NativeDesignerReport = "backend=WindowsWpf;wpf=true;tfm=net10.0-windows";
 
@@ -194,12 +197,28 @@ public sealed partial class SdkTests
         await Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade");
         await Assert.That(result.Output).Contains("RPF.System.Xaml");
-        await Assert.That(result.Output).Contains("RPF.Input.Manipulations|RPF_SOURCE_VERSION|");
+        await Assert.That(result.Output).DoesNotContain($"{ManipulationsPackage}|RPF_SOURCE_VERSION|");
+        await Assert.That(result.Output).Contains("projects=").And.Contains($"{ManipulationsPackage}.csproj");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Skia");
         await Assert.That(result.Output).DoesNotContain("RPF.Baml");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Compatibility");
         await Assert.That(result.Output).DoesNotContain(GeometryPackage);
         await Assert.That(result.Output).DoesNotContain("WpfBootstrap.cs");
+    }
+
+    /// <summary>Replaces the source SDK manipulation package for both package version modes.</summary>
+    /// <param name="centralVersions">Whether central package management is enabled.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SourceSdkUsesManipulationsProject(bool centralVersions)
+    {
+        var result = await EvaluateAsync(
+            $"<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType><ManagePackageVersionsCentrally>{centralVersions}</ManagePackageVersionsCentrally>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).DoesNotContain($"{ManipulationsPackage}|RPF_SOURCE_VERSION|");
+        await Assert.That(result.Output).Contains("projects=").And.Contains($"{ManipulationsPackage}.csproj");
     }
 
     /// <summary>Ensures geometry packages require an explicit application option.</summary>
@@ -345,6 +364,7 @@ public sealed partial class SdkTests
                              Text="backend=$(RPFEffectiveBackend);wpf=$(UseWPF);tfm=$(TargetFramework);portable=$(RPFPortableWpf);packages=@(PackageReference);compile=@(Compile)" />
                     <Message Importance="high" Text="versions=@(PackageReference->'%(Identity)|%(Version)|%(VersionOverride)')" />
                     <Message Importance="high" Text="assets=@(PackageReference->'%(Identity)|%(ExcludeAssets)')" />
+                    <Message Importance="high" Text="projects=@(ProjectReference->'%(Identity)')" />
                     <Message Importance="high" Text="generated=$(RPFGeneratedFullPath)" />
                     <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
                     <Message Importance="high" Text="icon=$(ApplicationIcon);" />

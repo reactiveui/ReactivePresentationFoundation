@@ -82,6 +82,13 @@
     <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Browser.Servo" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
   </ItemGroup>
+  <!-- Source-backed SDK validation replaces the package added to the portable
+       profile with its repository project. The Exists guard deliberately keeps
+       an unexpanded RPF_SOURCE_VERSION invalid in an installed SDK package. -->
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(RPFVersion)' == 'RPF_SOURCE_VERSION' and Exists('$(MSBuildThisFileDirectory)../../RPF.Input.Manipulations/RPF.Input.Manipulations.csproj')">
+    <PackageReference Remove="RPF.Input.Manipulations" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
+  </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
   <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(RPFEnableWebBrowser)' == 'true'">
     <DefineConstants>$(DefineConstants);RPF_ENABLE_WEB_BROWSER</DefineConstants>
