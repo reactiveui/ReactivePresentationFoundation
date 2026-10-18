@@ -13,6 +13,39 @@ public sealed class ColumnDefinitionCollection : Collection<ColumnDefinition>
     /// <param name="owner">The owning grid.</param>
     internal ColumnDefinitionCollection(Grid owner) => _owner = owner;
 
+    /// <summary>Removes a range of definitions from the collection.</summary>
+    /// <param name="index">The zero-based index of the first definition to remove.</param>
+    /// <param name="count">The number of definitions to remove.</param>
+    public void RemoveRange(int index, int count)
+    {
+        if (index < 0 || index >= Count)
+        {
+            throw new ArgumentOutOfRangeException("Index is out of collection's boundary.");
+        }
+
+        if (count < 0)
+        {
+            throw new ArgumentOutOfRangeException("Count must be zero or positive.");
+        }
+
+        if (Count - index < count)
+        {
+            throw new ArgumentException("Requested range is out of collection's boundary.");
+        }
+
+        if (count == 0)
+        {
+            base.SetItem(index, this[index]);
+        }
+
+        for (var remaining = count; remaining > 0; remaining--)
+        {
+            RemoveItem(index + remaining - 1);
+        }
+
+        _owner.InvalidateMeasure();
+    }
+
     /// <inheritdoc/>
     protected override void InsertItem(int index, ColumnDefinition item)
     {

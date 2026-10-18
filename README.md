@@ -128,6 +128,8 @@ The [IKeyFrameAnimation contract guide](docs/key-frame-animation-contract.md) do
 
 The [IInputLanguageSource contract guide](docs/input-language-source-contract.md) documents culture/list properties and initialization dispatch using consumer-owned state. The declaration supplies no input-language manager, registration or OS language switching.
 
+See [Grid definition RemoveRange](docs/grid-remove-range.md) for row/column range removal, validation and zero-count behavior, bounded WPF compatibility, and measured focused validation.
+
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
 [XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
