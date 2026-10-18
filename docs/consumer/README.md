@@ -163,3 +163,5 @@ The [GeneralTransform3DGroup guide](../general-transform3d-group.md) covers orde
 The [ValidationResult guide](../validation-result.md) covers stored results, shared success, payload identity equality and hashing; its evidence does not certify broader binding integration.
 
 The [hierarchical virtualization constraints guide](../hierarchical-virtualization-constraints.md) describes the canonical contract and its verified scope.
+
+The [hierarchical header desired sizes guide](../hierarchical-virtualization-header-desired-sizes.md) describes the canonical contract and its verified scope.

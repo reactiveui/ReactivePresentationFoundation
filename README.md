@@ -269,3 +269,5 @@ The portable manipulation owner has [all 15 types and 171 strict rows accepted i
 The [ValidationResult guide](docs/validation-result.md) covers shared success, payload identity equality and hashing. Its [shared managed API evidence](docs/validation/managed-api-cohort-2026-10-18/README.md) includes exact metadata, bounded genuine observations, 100% measured changed-product coverage, integrated tests and an independently checked source archive.
 
 The [hierarchical virtualization constraints guide](docs/hierarchical-virtualization-constraints.md) describes the canonical contract and its verified scope.
+
+The [hierarchical header desired sizes guide](docs/hierarchical-virtualization-header-desired-sizes.md) describes the canonical contract and its verified scope.
