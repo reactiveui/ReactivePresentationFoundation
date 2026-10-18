@@ -1,7 +1,7 @@
 // Named colour values observed through the public native WPF API.
 namespace System.Windows.Media
 {
-public static partial class Colors
+public sealed partial class Colors
 {
     /// <summary>Gets the named AliceBlue value.</summary>
     public static Color AliceBlue => Color.FromArgb(255, 240, 248, 255);

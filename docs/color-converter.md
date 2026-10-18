@@ -25,7 +25,7 @@ Descriptor output always identifies `Color.FromArgb(byte, byte, byte, byte)` wit
 
 ## Scope and evidence
 
-The retained RPF `Color.Parse` extension still accepts generated names, `#RRGGBB` and `#AARRGGBB`; it does not gain short hex, scRGB or culture-aware converter behavior. `BrushConverter` is unchanged, and converter discovery does not establish complete brush, XAML receiver or rendering behavior. The 141-name lookup does not establish full `Colors` declaration parity.
+The retained RPF `Color.Parse` extension still accepts generated names, `#RRGGBB` and `#AARRGGBB`; it does not gain short hex, scRGB or culture-aware converter behavior. `BrushConverter` is unchanged, and converter discovery does not establish complete brush, XAML receiver or rendering behavior. The 141-name lookup is separate from the [Colors class contract](named-colors.md); this converter cohort did not validate Colors declarations.
 
 Trimmed text beginning with `ContextColor` followed by a literal space, ignoring case, explicitly throws `NotSupportedException` for unsupported ICC profile colors. No profile/context/native state or ICC APIs are added. Diagnostics use retained English resources; localized UI-culture diagnostics, genuine Windows WPF runtime behavior and native layout are outside the evidence scope.
 

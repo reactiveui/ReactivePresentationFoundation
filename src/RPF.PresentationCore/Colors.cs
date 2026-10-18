@@ -4,10 +4,15 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides colors behavior.</summary>
-public static partial class Colors
+public sealed partial class Colors
 {
     /// <summary>The opaque alpha and maximum RGB channel value.</summary>
     private const byte MaximumChannelValue = byte.MaxValue;
+
+    /// <summary>Initializes a new instance of the <see cref="Colors"/> class.</summary>
+    private Colors()
+    {
+    }
 
     /// <summary>Gets the transparent.</summary>
     public static Color Transparent => new(0, MaximumChannelValue, MaximumChannelValue, MaximumChannelValue);
