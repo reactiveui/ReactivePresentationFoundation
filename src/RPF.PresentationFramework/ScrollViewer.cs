@@ -156,6 +156,7 @@ public partial class ScrollViewer : ContentControl
         UsesComposedContent = true;
         _viewport.SetContent(_presentation);
         AddChildVisual(_viewport);
+        AddHandler(FrameworkElement.RequestBringIntoViewEvent, new RequestBringIntoViewEventHandler(OnRequestBringIntoView));
     }
 
     /// <summary>Gets or sets the horizontal scrolling policy.</summary>

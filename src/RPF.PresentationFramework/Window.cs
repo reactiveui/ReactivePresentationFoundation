@@ -48,6 +48,15 @@ public partial class Window : ContentControl
     /// <summary>Prevents repeated Closed notifications after a callback throws or reenters cleanup.</summary>
     private bool _closedNotificationAttempted;
 
+    /// <summary>Initializes the default window navigation scope.</summary>
+    static Window()
+    {
+        IsTabStopProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(false));
+        Input.KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
+        Input.KeyboardNavigation.ControlTabNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
+        Input.KeyboardNavigation.DirectionalNavigationProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(Input.KeyboardNavigationMode.Cycle));
+    }
+
     /// <summary>Initializes a new instance of the <see cref="Window"/> class.</summary>
     public Window()
     {

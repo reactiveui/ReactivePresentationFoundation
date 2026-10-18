@@ -29,6 +29,8 @@ internal sealed class BindingElementEmitter
         "Grid.Row", "Grid.Column", "Grid.RowSpan", "Grid.ColumnSpan",
         "TextSearch.Text", "TextSearch.TextPath",
         "ScrollViewer.HorizontalScrollBarVisibility", "ScrollViewer.VerticalScrollBarVisibility", "ScrollViewer.CanContentScroll",
+        "KeyboardNavigation.TabIndex", "KeyboardNavigation.IsTabStop", "KeyboardNavigation.TabNavigation",
+        "KeyboardNavigation.ControlTabNavigation", "KeyboardNavigation.DirectionalNavigation",
     ];
 
     /// <summary>The source diagnostics.</summary>
@@ -133,10 +135,17 @@ internal sealed class BindingElementEmitter
     /// <param name="ownerQualifiedName">The owner-qualified source property name.</param>
     /// <param name="propertyName">The unqualified target property name.</param>
     /// <returns>The dependency-property expression or quoted CLR property name.</returns>
-    private static string BindingTarget(string ownerQualifiedName, string propertyName) =>
-        AttachedBindingTargets.Contains(ownerQualifiedName) || ownerQualifiedName.StartsWith("ToolTipService.", StringComparison.Ordinal)
+    private static string BindingTarget(string ownerQualifiedName, string propertyName)
+    {
+        if (ownerQualifiedName.StartsWith("KeyboardNavigation.", StringComparison.Ordinal))
+        {
+            return $"global::System.Windows.Input.{ownerQualifiedName}Property";
+        }
+
+        return AttachedBindingTargets.Contains(ownerQualifiedName) || ownerQualifiedName.StartsWith("ToolTipService.", StringComparison.Ordinal)
             ? $"global::System.Windows.Controls.{ownerQualifiedName}Property"
             : XamlSyntax.Quote(propertyName);
+    }
 
     /// <summary>Normalizes supported assignment spellings to the same dependency-property identity.</summary>
     /// <param name="owner">The element receiving the assignment.</param>

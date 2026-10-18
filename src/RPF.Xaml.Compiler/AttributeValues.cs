@@ -23,6 +23,7 @@ internal sealed class AttributeValues
         "IsExpanded", "HasHeader", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "RetainsContent",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
         "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled", "ValidatesOnTargetUpdated",
+        "IsTabStop", "KeyboardNavigation.IsTabStop",
     ];
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>
@@ -31,7 +32,7 @@ internal sealed class AttributeValues
         with(comparer: StringComparer.Ordinal),
         "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength", "Grid.Row", "Grid.Column", "Grid.RowSpan", "Grid.ColumnSpan",
         "SelectedIndex", "Rows", "Columns", "FirstColumn", "Delay", "Interval", "InitialShowDelay", "ShowDuration", "BetweenShowDelay",
-        "Panel.ZIndex",
+        "Panel.ZIndex", "TabIndex", "KeyboardNavigation.TabIndex",
     ];
 
     /// <summary>The finite floating-point properties accepted by the compiler.</summary>
@@ -123,6 +124,27 @@ internal sealed class AttributeValues
     private static bool IsAutomaticCanvasOffset(string name, double number) =>
         name is "Canvas.Left" or "Canvas.Top" or "Canvas.Right" or "Canvas.Bottom" && double.IsNaN(number);
 
+    /// <summary>Checks whether a property contains a keyboard-navigation mode.</summary>
+    /// <param name="property">The property name.</param>
+    /// <returns>Whether the property contains a navigation mode.</returns>
+    private static bool IsKeyboardNavigationModeProperty(string property) =>
+        property is "KeyboardNavigation.TabNavigation" or "KeyboardNavigation.ControlTabNavigation" or "KeyboardNavigation.DirectionalNavigation";
+
+    /// <summary>Checks a parsed integer against property-specific ranges.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The parsed value.</param>
+    /// <returns>Whether the value is valid.</returns>
+    private static bool IsValidInteger(string property, int value)
+    {
+        if (property is "Panel.ZIndex" or "TabIndex" or "KeyboardNavigation.TabIndex")
+        {
+            return true;
+        }
+
+        var minimum = property == "SelectedIndex" ? -1 : 0;
+        return value >= minimum && (value != 0 || property is not ("Grid.RowSpan" or "Grid.ColumnSpan"));
+    }
+
     /// <summary>Compiles text, resource, and scalar forms for a literal.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
@@ -192,8 +214,16 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The generated scalar value expression.</returns>
-    private string ParseScalar(XAttribute attribute, string property) => property switch
-    {
+    private string ParseScalar(XAttribute attribute, string property) => IsKeyboardNavigationModeProperty(property)
+        ? KeyboardNavigationMode(attribute)
+        : ParseStandardScalar(attribute, property);
+
+    /// <summary>Compiles supported non-navigation scalar values.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="property">The target property.</param>
+    /// <returns>The generated scalar expression.</returns>
+    private string ParseStandardScalar(XAttribute attribute, string property) => property switch
+        {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
         "HorizontalContentAlignment" => $"global::System.Windows.HorizontalAlignment.{attribute.Value}",
         "VerticalContentAlignment" => $"global::System.Windows.VerticalAlignment.{attribute.Value}",
@@ -220,7 +250,18 @@ internal sealed class AttributeValues
         "ValidationStep" => $"global::System.Windows.Controls.ValidationStep.{attribute.Value}",
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
-    };
+        };
+
+    /// <summary>Compiles one defined keyboard-navigation mode.</summary>
+    /// <param name="attribute">The source mode attribute.</param>
+    /// <returns>The typed enumeration expression.</returns>
+    private string KeyboardNavigationMode(XAttribute attribute)
+    {
+        var names = new[] { "Continue", "Once", "Cycle", "None", "Contained", "Local" };
+        return names.Contains(attribute.Value, StringComparer.Ordinal)
+            ? $"global::System.Windows.Input.KeyboardNavigationMode.{attribute.Value}"
+            : throw _syntax.Error(attribute, "Keyboard navigation mode must be Continue, Once, Cycle, None, Contained, or Local.");
+    }
 
     /// <summary>Compiles a defined TextBox casing literal.</summary>
     /// <param name="attribute">The source casing attribute.</param>
@@ -325,11 +366,9 @@ internal sealed class AttributeValues
     /// <returns>The invariant integer literal.</returns>
     private string Integer(XAttribute attribute, string property)
     {
-        if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ||
-            (property != "Panel.ZIndex" && value < (property == "SelectedIndex" ? -1 : 0)) ||
-            (property is "Grid.RowSpan" or "Grid.ColumnSpan" && value == 0))
+        if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || !IsValidInteger(property, value))
         {
-            throw _syntax.Error(attribute, property == "Panel.ZIndex" ? "Expected a signed integer." : "Expected a non-negative integer.");
+            throw _syntax.Error(attribute, property is "Panel.ZIndex" or "TabIndex" or "KeyboardNavigation.TabIndex" ? "Expected a signed integer." : "Expected a non-negative integer.");
         }
 
         return value.ToString(CultureInfo.InvariantCulture);

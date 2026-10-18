@@ -39,6 +39,13 @@ internal static class XamlTypes
         "UniformGrid", "RepeatButton", "Thumb", "Popup",
     ];
 
+    /// <summary>Presentation types declared in the input namespace.</summary>
+    private static readonly HashSet<string> InputTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "KeyboardNavigation",
+    ];
+
     /// <summary>Resolves an element type.</summary>
     /// <param name="element">The source element.</param>
     /// <returns>The qualified C# name.</returns>
@@ -96,6 +103,11 @@ internal static class XamlTypes
             return $"global::System.Windows.Controls.Primitives.{name}";
         }
 
+        if (InputTypes.Contains(name))
+        {
+            return $"global::System.Windows.Input.{name}";
+        }
+
         if (IsCore(name))
         {
             return $"global::System.Windows.{name}";
@@ -126,27 +138,7 @@ internal static class XamlTypes
             throw new InvalidDataException($"Unsupported XML namespace '{ns}'.");
         }
 
-        if (SceneTypes.Contains(name))
-        {
-            return SceneTypes.Qualify(name);
-        }
-
-        if (DocumentTypes.Contains(name))
-        {
-            return $"global::System.Windows.Documents.{name}";
-        }
-
-        if (PrimitiveTypes.Contains(name))
-        {
-            return $"global::System.Windows.Controls.Primitives.{name}";
-        }
-
-        if (!IsCore(name) && !IsControl(name))
-        {
-            throw new InvalidDataException($"Unsupported element '{name}'.");
-        }
-
-        return $"global::System.Windows.{(IsCore(name) ? string.Empty : "Controls.")}{name}";
+        return KnownFrameworkType(name) ?? throw new InvalidDataException($"Unsupported element '{name}'.");
     }
 
     /// <summary>Checks supported presentation controls.</summary>

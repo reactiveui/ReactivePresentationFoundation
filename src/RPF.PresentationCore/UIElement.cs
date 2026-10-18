@@ -130,6 +130,20 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <returns>Whether focus was acquired.</returns>
     public bool Focus() => ReferenceEquals(Input.Keyboard.Focus(this), this);
 
+    /// <summary>Attempts to move keyboard focus in the requested direction.</summary>
+    /// <param name="request">The traversal request.</param>
+    /// <returns><see langword="true"/> when focus moved; otherwise, <see langword="false"/>.</returns>
+    public virtual bool MoveFocus(Input.TraversalRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return false;
+    }
+
+    /// <summary>Predicts the element that would receive directional keyboard focus.</summary>
+    /// <param name="direction">The directional navigation request.</param>
+    /// <returns>The predicted target, or null when no target is available.</returns>
+    public virtual DependencyObject? PredictFocus(Input.FocusNavigationDirection direction) => null;
+
     /// <summary>Dispatches a pointer press in element-local coordinates.</summary>
     /// <param name="position">The element-local position.</param>
     public void DispatchPointerPressed(Point position)
