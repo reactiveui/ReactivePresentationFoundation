@@ -135,6 +135,25 @@ public sealed class ContentAndItemsTests
         await Assert.That(VisualTreeHelper.GetChildrenCount(button)).IsEqualTo(1);
     }
 
+    /// <summary>Verifies generated string content inherits the template owner's foreground.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task ControlTemplateStringContentInheritsOwnerForeground()
+    {
+        var foreground = Brushes.White;
+        var button = new Button
+        {
+            Content = "label",
+            Foreground = foreground,
+            Template = new ControlTemplate { Factory = static _ => new ContentPresenter() }
+        };
+        button.Measure(new(AvailableExtent, AvailableExtent));
+        var presenter = (ContentPresenter)VisualTreeHelper.GetChild(button, 0);
+        var content = (TextBlock)VisualTreeHelper.GetChild(presenter, 0);
+        await Assert.That(presenter.Foreground).IsSameReferenceAs(foreground);
+        await Assert.That(content.Foreground).IsSameReferenceAs(foreground);
+    }
+
     /// <summary>Preserves explicit template attributes when owner content changes.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]

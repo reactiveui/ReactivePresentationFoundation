@@ -122,7 +122,9 @@ public sealed class FrameworkElementNameTests
     [Test]
     public async Task NameProhibitsActualAnimationClocksAndHeldSnapshots()
     {
-        var property = FrameworkElement.NameProperty.AddOwner(typeof(NameAnimationOwner));
+        var property = FrameworkElement.NameProperty.AddOwner(
+            typeof(NameAnimationOwner),
+            new FrameworkPropertyMetadata(string.Empty) { IsAnimationProhibited = true });
         var owner = new NameAnimationOwner();
         var timeline = new NameAnimation();
         var clock = timeline.CreateClock();

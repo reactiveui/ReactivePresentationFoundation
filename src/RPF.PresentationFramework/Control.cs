@@ -7,22 +7,34 @@ namespace System.Windows.Controls;
 public partial class Control : FrameworkElement
 {
     /// <summary>Identifies the font family.</summary>
-    public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(typeof(Control));
+    public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata { Inherits = true });
 
     /// <summary>Identifies the font weight.</summary>
-    public static readonly DependencyProperty FontWeightProperty = Documents.TextElement.FontWeightProperty.AddOwner(typeof(Control));
+    public static readonly DependencyProperty FontWeightProperty = Documents.TextElement.FontWeightProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata { Inherits = true });
 
     /// <summary>Identifies the font style.</summary>
-    public static readonly DependencyProperty FontStyleProperty = Documents.TextElement.FontStyleProperty.AddOwner(typeof(Control));
+    public static readonly DependencyProperty FontStyleProperty = Documents.TextElement.FontStyleProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata { Inherits = true });
 
     /// <summary>Identifies the font stretch.</summary>
-    public static readonly DependencyProperty FontStretchProperty = Documents.TextElement.FontStretchProperty.AddOwner(typeof(Control));
+    public static readonly DependencyProperty FontStretchProperty = Documents.TextElement.FontStretchProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata { Inherits = true });
 
     /// <summary>Identifies the font size.</summary>
-    public static readonly DependencyProperty FontSizeProperty = Documents.TextElement.FontSizeProperty.AddOwner(typeof(Control));
+    public static readonly DependencyProperty FontSizeProperty = Documents.TextElement.FontSizeProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata { Inherits = true });
 
     /// <summary>Identifies the foreground brush.</summary>
-    public static readonly DependencyProperty ForegroundProperty = Documents.TextElement.ForegroundProperty.AddOwner(typeof(Control));
+    public static readonly DependencyProperty ForegroundProperty = Documents.TextElement.ForegroundProperty.AddOwner(
+        typeof(Control),
+        new FrameworkPropertyMetadata { Inherits = true });
 
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = Panel.BackgroundProperty.AddOwner(

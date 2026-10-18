@@ -7,7 +7,7 @@ namespace System.Windows.Documents;
 public abstract partial class TextElement : FrameworkContentElement
 {
     /// <summary>Identifies the font family.</summary>
-    public static readonly DependencyProperty FontFamilyProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty FontFamilyProperty = DependencyProperty.RegisterAttached(
         nameof(FontFamily),
         typeof(FontFamily),
         typeof(TextElement),
@@ -16,7 +16,7 @@ public abstract partial class TextElement : FrameworkContentElement
             FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the font size.</summary>
-    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.RegisterAttached(
         nameof(FontSize),
         typeof(double),
         typeof(TextElement),
@@ -26,7 +26,7 @@ public abstract partial class TextElement : FrameworkContentElement
         static value => value is double size && double.IsFinite(size) && size > 0);
 
     /// <summary>Identifies the font weight.</summary>
-    public static readonly DependencyProperty FontWeightProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty FontWeightProperty = DependencyProperty.RegisterAttached(
         nameof(FontWeight),
         typeof(FontWeight),
         typeof(TextElement),
@@ -35,7 +35,7 @@ public abstract partial class TextElement : FrameworkContentElement
             FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the font style.</summary>
-    public static readonly DependencyProperty FontStyleProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty FontStyleProperty = DependencyProperty.RegisterAttached(
         nameof(FontStyle),
         typeof(FontStyle),
         typeof(TextElement),
@@ -44,7 +44,7 @@ public abstract partial class TextElement : FrameworkContentElement
             FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the font stretch.</summary>
-    public static readonly DependencyProperty FontStretchProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty FontStretchProperty = DependencyProperty.RegisterAttached(
         nameof(FontStretch),
         typeof(FontStretch),
         typeof(TextElement),
@@ -53,7 +53,7 @@ public abstract partial class TextElement : FrameworkContentElement
             FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Identifies the foreground brush.</summary>
-    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
+    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.RegisterAttached(
         nameof(Foreground),
         typeof(Brush),
         typeof(TextElement),

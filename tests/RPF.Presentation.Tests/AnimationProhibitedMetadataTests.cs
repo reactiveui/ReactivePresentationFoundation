@@ -13,7 +13,7 @@ public sealed class AnimationProhibitedMetadataTests
     public void ProhibitionRejectsClocksAndHeldSnapshotsBeforeMutation()
     {
         var property = DependencyProperty.Register("ProhibitedText", typeof(string), typeof(FrameworkElement), new UIPropertyMetadata(string.Empty, null, null, true));
-        _ = property.AddOwner(typeof(Owner));
+        _ = property.AddOwner(typeof(Owner), new UIPropertyMetadata(string.Empty, null, null, true));
         var owner = new Owner();
         var timeline = new StringTimeline();
         var clock = timeline.CreateClock();

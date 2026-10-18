@@ -8,7 +8,9 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
 {
     /// <summary>Identifies the inherited data context.</summary>
 #nullable disable annotations
-    public static readonly DependencyProperty DataContextProperty = FrameworkElement.DataContextProperty.AddOwner(typeof(FrameworkContentElement));
+    public static readonly DependencyProperty DataContextProperty = FrameworkElement.DataContextProperty.AddOwner(
+        typeof(FrameworkContentElement),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 #nullable restore annotations
 
     /// <summary>Identifies the explicit content style.</summary>

@@ -7,7 +7,9 @@ namespace System.Windows.Controls;
 public class ToolTip : ContentControl
 {
     /// <summary>Identifies whether explanatory content is presented.</summary>
-    public static readonly DependencyProperty IsOpenProperty = Primitives.Popup.IsOpenProperty.AddOwner(typeof(ToolTip));
+    public static readonly DependencyProperty IsOpenProperty = Primitives.Popup.IsOpenProperty.AddOwner(
+        typeof(ToolTip),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Identifies whether outside input leaves the tooltip open.</summary>
     public static readonly DependencyProperty StaysOpenProperty = Primitives.Popup.StaysOpenProperty.AddOwner(typeof(ToolTip));

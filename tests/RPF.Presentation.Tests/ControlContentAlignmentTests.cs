@@ -32,7 +32,7 @@ public sealed class ControlContentAlignmentTests
         await Assert.That(user.ReadLocalValue(Control.HorizontalContentAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         await Assert.That(Control.HorizontalContentAlignmentProperty.GetMetadata(typeof(UserControl)).DefaultValue).IsEqualTo(HorizontalAlignment.Stretch);
         await Assert.That(Control.VerticalContentAlignmentProperty.GetMetadata(typeof(UserControl)).DefaultValue).IsEqualTo(VerticalAlignment.Stretch);
-        var metadata = (FrameworkPropertyMetadata)Control.HorizontalContentAlignmentProperty.DefaultMetadata;
+        var metadata = (FrameworkPropertyMetadata)Control.HorizontalContentAlignmentProperty.GetMetadata(typeof(Control));
         await Assert.That(metadata.AffectsArrange).IsFalse();
         await Assert.That(metadata.AffectsMeasure).IsFalse();
         const int UndefinedAlignment = 4;
