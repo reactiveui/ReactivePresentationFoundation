@@ -1,6 +1,18 @@
 # Runtime build report follow-up
 
-## Latest external dashboard report — 2026-10-17 18:28 UTC
+## Latest external dashboard report — 2026-10-18 00:12 UTC
+
+The [report provenance and acceptance boundaries](validation/dashboard-build-report-2026-10-18/README.md) pin publication `d44973f60bc64513087c1cf36c6e0c9f9c7769ae` at 2026-10-18 00:12:08 UTC to tested source `eaaa28d5f037798663a4f90a01b07ed118dde0cd`, tree `5f231756d7ce19e1e927db7d9b76b7393fa4e04a`. This is an older tested source, not verification of later main changes. The report explicitly marks the previous 56 distinct analyzer failures resolved; those failures are historical, not the current blocker.
+
+Linux passed the full multi-target Release solution with zero warnings/errors, packed 21 fresh `.674` packages, published the dashboard, passed its non-skipped TUnit probe (1/1), recorded all 55 positive fields and exited normally. Dashboard coverage was 29.35% lines / 23.19% branches. This is dashboard smoke coverage, not executable change coverage or the full test suite.
+
+Windows passed native and first-party Servo builds, then failed with three missing compiler inputs: pinned WindowsDesktop reference version 8.0.32 for net8.0, and 10.0.13 for net10.0 and net11.0. The pinned 9.0.21 file existed and matched its expected hash. Fresh pack repeated those errors and added seven cascading MSB4181 failures, producing only the partial RPF.Core `.674` package. Windows dashboard publish, test, runtime and coverage were blocked. The published summaries do not supply original host logs or raw restore graph/cache artifacts.
+
+The restore declaration in the tested `build/PresentationCore.GenericForwarders.props` restricted its existing single multi-version `PackageDownload` item to evaluations with empty `TargetFramework`. NuGet collects download requirements during inner per-framework evaluations, where that property is populated. The correction removes this outer-only condition and updates its comment, preserving pinned versions, hashes, aliases, file checks and package-dependency behavior. Root applied this minimal correction. In the isolated four-framework fixture, the original graph was generated and its validator rejected the missing downloads; the corrected graph was generated and passed with exactly the three pinned downloads in each framework. The actual RPF.PresentationCore production-project graph also passed validation with the same exact three pinned downloads in all four target frameworks. Fresh-cache materialization and Windows acceptance remain unverified. Graph generation alone cannot prove download or runtime success. Linux's cached success does not establish correct restore declarations, and the Windows summaries do not establish a network or SDK cause.
+
+The Windows clipboard incident remains **OPEN / runtime acceptance HOLD**, with cause **UNKNOWN**. This run did not reach `RichTextBox.Copy()` and supplies no new clipboard observation. The earlier Open / Win32 5 / native status -6 result remains unresolved; AnyDesk was a sampled content owner, not an identified opener or established cause. External Servo engine verification and its five earlier failures remain open. Physical input/audio, hardware GPU behavior, desktop visual inspection and the full test suite remain outside this report's scope. Earlier sections below retain source-bound historical observations.
+
+## Historical external dashboard report — 2026-10-17 18:28 UTC
 
 The [retained report and provenance](validation/runtime-build-report-2026-10-17-1830/README.md) pin publication `55fe43d6a3ba8829c9bac079feaf95abeb3fafbb` to tested source `e5641bfb3255e053cb5856dcebe9753f9ce96a16`. Both hosts passed native and first-party Servo adapter helpers, full Release builds with zero warnings/errors, fresh packs of 21 `.606` packages, and dashboard publish. Consumed package and native-binary hashes matched the fresh outputs. Linux passed its single dashboard TUnit probe, with 55 positive report fields and a supplemental normal exit within six seconds.
 
@@ -8,7 +20,7 @@ Windows failed the single dashboard TUnit probe after `RichTextBox.Copy()` retur
 
 The tested source includes opener-history diagnostic commit `63e7e17ae363ad4df76ab10e0cb475ddb85e1e48`; read-only comparison confirms the native clipboard diagnostic files are unchanged through `e5641bfb`. This report exercises those diagnostics but does not resolve the incident. A subsequent same-process UI-thread Win32-context preflight diagnostic is in progress and has no accepted runtime result. Later root parity changes are outside this report's tested source. The report covers the dashboard scenario, not the full test suite, physical input/audio, hardware GPU behavior, external Servo engine or desktop visual inspection. Earlier source-bound observations below remain historical.
 
-## Current Windows clipboard diagnostic follow-up — 2026-10-17
+## Historical Windows clipboard diagnostic follow-up — 2026-10-17
 
 The [latest frozen report and opener-history dossier](validation/clipboard-opener-history-v1163/README.md) retain publication `25bb8809b150c464ebedf595c509641eb9dc2b88`, testing `cbc57dd30d25160787386a8fefc1f29821768635`. Both hosts built and packed 21 fresh `.584` packages with zero warnings/errors. Linux passed with 55 report lines. Windows `RichTextBox.Copy()` still failed at Open / Win32 5 / native STATUS -6 and exited normally with code 1 in 5.59 seconds. STATUS -6 is an operation result. The content-owner sample does not identify the opener or establish that AnyDesk caused the failure.
 
@@ -22,7 +34,9 @@ The [native clipboard repair dossier](validation/windows-clipboard-repair-2026-1
 
 The `CP_dashboard-runtime-reports` branch contains external build/runtime observations. It is inspected through the fetched `FETCH_HEAD` without checking out or merging that branch. Fetching a named branch alone does not update its remote-tracking ref. Fixes belong on `main`. A report's tested source, publication time and environment determine what it can establish; publication after a fix does not verify that fix when the report tested older source.
 
-## Latest CodeAnalysis qualification follow-up
+## Historical CodeAnalysis qualification follow-up
+
+These build failures describe older tested source. The latest 2026-10-18 report above marks the earlier analyzer failures resolved and identifies missing Windows reference inputs as the current build blocker.
 
 The [latest retained report](../validation/DashboardBuildReports/2026-10-17-478f97a3/LiveTestingErrors.md), published in commit `478f97a3220524302248086eea7f832231d6a909` at 2026-10-17 03:01:09 UTC, tests frozen source `36059808ce942e435b92170d9171fb00a9f84c1a`. The [triage and provenance](../validation/DashboardBuildReports/2026-10-17-478f97a3/TRIAGE.md) and [machine-readable handoff](../validation/DashboardBuildReports/2026-10-17-478f97a3/triage.json) distinguish this run from the older sections preserved in the report. Windows passed its unchanged clean-checkout guard on the case-insensitive filesystem, externally verifying the checkout-path correction at this source.
 
@@ -51,7 +65,7 @@ This is a read-only Git-path gate run on Linux. Its scope is case-insensitive fi
 
 ## Retained reports at 2026-10-16 21:34 UTC
 
-Four published report snapshots are retained with their original contents and provenance in [DashboardBuildReports](../validation/DashboardBuildReports/README.md). The latest inspected report-branch head is `c61fc82086d2f2a210dca5b786dbdd2f710be77d`. Its only change since the previous inspection adds resolution verification to `LiveTestingErrors.md` and retains the original failed-run account.
+Four published report snapshots are retained with their original contents and provenance in [DashboardBuildReports](../validation/DashboardBuildReports/README.md). The inspected report-branch head at that historical check was `c61fc82086d2f2a210dca5b786dbdd2f710be77d`. Its only change since the previous inspection adds resolution verification to `LiveTestingErrors.md` and retains the original failed-run account.
 
 | Publication UTC | Tested source | Observation | Current interpretation |
 |---|---|---|---|
@@ -82,11 +96,11 @@ The five Servo failures remain open. The popup test did not trace whether evalua
 
 The pending-close test now has a bounded failure-only public-state trace. Its fields, preservation limits and next-report handling are described in [Servo popup diagnostics](servo-popup-diagnostics.md). The trace source compiled locally, but no native Servo test ran, so it is not yet new runtime evidence.
 
-The latest tested source `89efbf36` predates both trace commits (`02c5ad23` for `SERVO_POPUP_PENDING_CLOSE_TRACE`, `25a902e3` for `SERVO_SCALED_INPUT_TRACE`). Neither marker appears in the new published report, and that report explicitly excludes external Servo engine verification. It supplies no new ordering evidence or resolution for the two pending-close and three initial-hover failures. A useful independent follow-up is a real-engine run at a source containing both diagnostics, retaining complete host logs/TRX, markers, source/tree, engine binary/version, framework and scale. No assertion change, retry or production fix is justified by the latest evidence.
+That historical tested source `89efbf36` predates both trace commits (`02c5ad23` for `SERVO_POPUP_PENDING_CLOSE_TRACE`, `25a902e3` for `SERVO_SCALED_INPUT_TRACE`). Neither marker appears in the new published report, and that report explicitly excludes external Servo engine verification. It supplies no new ordering evidence or resolution for the two pending-close and three initial-hover failures. A useful independent follow-up is a real-engine run at a source containing both diagnostics, retaining complete host logs/TRX, markers, source/tree, engine binary/version, framework and scale. No assertion change, retry or production fix is justified by the latest evidence.
 
 ## Next report check
 
-The latest inspected report head, `478f97a3220524302248086eea7f832231d6a909`, was published at 2026-10-17 03:01:09 UTC. Based on the user's roughly three-hour cadence, the next report is estimated at approximately **2026-10-17 06:01 UTC**; this is an estimate, not a publication guarantee. The earlier [22:37 UTC branch check](../validation/DashboardBuildReports/records/20261016-v65/check.json) found no new report at that time. No background polling or automation is installed by this documentation.
+The latest inspected report head, `d44973f60bc64513087c1cf36c6e0c9f9c7769ae`, was published at 2026-10-18 00:12:08 UTC. Based on the user's roughly three-hour cadence, the next report is estimated at approximately **2026-10-18 03:12 UTC**; this is an estimate, not a publication guarantee. The earlier [22:37 UTC branch check](../validation/DashboardBuildReports/records/20261016-v65/check.json) found no new report at that time. No background polling or automation is installed by this documentation.
 
 A read-only check can run while remaining on `main`:
 

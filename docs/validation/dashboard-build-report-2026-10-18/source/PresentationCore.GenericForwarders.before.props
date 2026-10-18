@@ -1,0 +1,47 @@
+<Project>
+  <!-- Genuine compiler contracts only: PackageDownload creates no runtime or
+       package dependency. PF already depends on PC; a reverse project/package
+       reference would create a cycle. Lower TFMs emit PF8/PF9 destinations,
+       which the runtime binds to the available canonical PF10 implementation. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != ''">
+    <_RPFGenericForwarderVersion>10.0.13</_RPFGenericForwarderVersion>
+    <_RPFGenericForwarderFramework>net10.0</_RPFGenericForwarderFramework>
+    <_RPFGenericForwarderHash>BC08E2CDC2396A5BA481C77184C529C201E6D234DE4D7B5773241A61CF1A02A8</_RPFGenericForwarderHash>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <_RPFGenericForwarderVersion>8.0.32</_RPFGenericForwarderVersion>
+    <_RPFGenericForwarderFramework>net8.0</_RPFGenericForwarderFramework>
+    <_RPFGenericForwarderHash>676A98B218136F877F716A43F8A11390FA0E1F8D84800253AD09A516235D7ED3</_RPFGenericForwarderHash>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net9.0'">
+    <_RPFGenericForwarderVersion>9.0.21</_RPFGenericForwarderVersion>
+    <_RPFGenericForwarderFramework>net9.0</_RPFGenericForwarderFramework>
+    <_RPFGenericForwarderHash>E0B51C9095C4FB6D517AF39D5EB87B75503B8934B67DA5922C2299BD2270E82B</_RPFGenericForwarderHash>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' != ''">
+    <_RPFGenericForwarderInput>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))microsoft.windowsdesktop.app.ref/$(_RPFGenericForwarderVersion)/ref/$(_RPFGenericForwarderFramework)/PresentationFramework.dll</_RPFGenericForwarderInput>
+  </PropertyGroup>
+  <!-- Restore evaluates all target frameworks together. Declare the package
+       identity once in the outer build and request every pinned compiler pack;
+       per-framework declarations are aggregated as duplicate downloads. -->
+  <ItemGroup Condition="'$(TargetFramework)' == ''">
+    <PackageDownload Include="Microsoft.WindowsDesktop.App.Ref" Version="[8.0.32];[9.0.21];[10.0.13]" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != ''">
+    <Reference Include="PresentationFramework">
+      <HintPath>$(_RPFGenericForwarderInput)</HintPath>
+      <Aliases>CanonicalFramework</Aliases>
+      <Private>false</Private>
+      <ExternallyResolved>true</ExternallyResolved>
+      <FindDependencies>false</FindDependencies>
+    </Reference>
+  </ItemGroup>
+  <Target Name="RPFVerifyGenericForwarderInput" BeforeTargets="ResolveAssemblyReferences" Condition="'$(TargetFramework)' != ''">
+    <Error Condition="'$(TargetFramework)' != 'net8.0' and '$(TargetFramework)' != 'net9.0' and '$(TargetFramework)' != 'net10.0' and '$(TargetFramework)' != 'net11.0'" Text="No reviewed generic forwarder compiler contract for $(TargetFramework)." />
+    <Error Condition="!Exists('$(_RPFGenericForwarderInput)')" Text="Restore the pinned Microsoft.WindowsDesktop.App.Ref compiler input before building PresentationCore: $(_RPFGenericForwarderInput)." />
+    <GetFileHash Files="$(_RPFGenericForwarderInput)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_RPFGenericForwarderActualHash" />
+    </GetFileHash>
+    <Error Condition="'$(_RPFGenericForwarderActualHash)' != '$(_RPFGenericForwarderHash)'" Text="Unexpected PresentationFramework compiler contract hash: $(_RPFGenericForwarderInput)." />
+  </Target>
+</Project>

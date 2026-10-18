@@ -21,10 +21,10 @@
   <PropertyGroup Condition="'$(TargetFramework)' != ''">
     <_RPFGenericForwarderInput>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))microsoft.windowsdesktop.app.ref/$(_RPFGenericForwarderVersion)/ref/$(_RPFGenericForwarderFramework)/PresentationFramework.dll</_RPFGenericForwarderInput>
   </PropertyGroup>
-  <!-- Restore evaluates all target frameworks together. Declare the package
-       identity once in the outer build and request every pinned compiler pack;
-       per-framework declarations are aggregated as duplicate downloads. -->
-  <ItemGroup Condition="'$(TargetFramework)' == ''">
+  <!-- NuGet collects downloads separately for each inner target framework.
+       Keep one multi-version declaration visible in every evaluation so all
+       pinned compiler packs are restored before the input checks run. -->
+  <ItemGroup>
     <PackageDownload Include="Microsoft.WindowsDesktop.App.Ref" Version="[8.0.32];[9.0.21];[10.0.13]" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' != ''">
