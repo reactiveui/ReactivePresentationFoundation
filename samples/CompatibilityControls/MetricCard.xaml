@@ -1,0 +1,33 @@
+<UserControl x:Class="CompatibilityControls.MetricCard"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="CardForeground" Color="#1A365D" />
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Border x:Name="Frame"
+          Padding="12"
+          Background="#EBF4FF"
+          BorderBrush="{Binding Accent, ElementName=Root}"
+          BorderThickness="2"
+          CornerRadius="8">
+    <StackPanel>
+      <TextBlock x:Name="MetricTitle"
+                 Text="{Binding Title, ElementName=Root}"
+                 Foreground="{StaticResource CardForeground}"
+                 FontWeight="SemiBold" />
+      <StackPanel Margin="0,10,0,0" Orientation="Horizontal">
+        <TextBlock x:Name="MetricValue"
+                   Text="{Binding Value, ElementName=Root}"
+                   Foreground="{StaticResource CardForeground}"
+                   FontSize="28" />
+        <TextBlock x:Name="MetricUnit"
+                   Text="{Binding Unit, ElementName=Root}"
+                   Foreground="{StaticResource CardForeground}"
+                   Margin="8,9,0,0" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

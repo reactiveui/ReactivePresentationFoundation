@@ -1,0 +1,31 @@
+<UserControl x:Class="CompatibilityControls.ActionCard"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="CardForeground" Color="#44337A" />
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Border x:Name="Frame"
+          Padding="12"
+          Background="#FAF5FF"
+          BorderBrush="#805AD5"
+          BorderThickness="2"
+          CornerRadius="8">
+    <StackPanel>
+      <TextBlock x:Name="ActionTitle"
+                 Text="{Binding Title, ElementName=Root}"
+                 Foreground="{StaticResource CardForeground}"
+                 FontWeight="SemiBold" />
+      <Button x:Name="ActionButton"
+              Content="{Binding ActionText, ElementName=Root}"
+              Margin="0,10,0,0"
+              Padding="10,7"
+              Click="OnRequest" />
+      <TextBlock Text="Bubbling routed event"
+                 Foreground="{StaticResource CardForeground}"
+                 Margin="0,8,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>
