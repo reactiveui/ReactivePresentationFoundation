@@ -1,0 +1,59 @@
+{
+  "schema": "portable-actual-session-git-guards-v2333",
+  "syntheticDotnetData": true,
+  "actualRootBuiltRunnerSha256": "fa1611f27d9b43c3cd3331bb82794540e32bc364e1efff8017216bdff163e22d",
+  "scope": "Actual Session Git guards with real isolated Git repositories; reflection bypasses only the executable entry point. Synthetic incompatible dotnet stops execution before build/native capture. No Windows capture, platform parity, or product coverage claim.",
+  "allCasesPassed": false,
+  "cases": [
+    {
+      "id": "exact-pinned-clean",
+      "passed": false,
+      "diagnostic": "System.IO.FileNotFoundException: Could not find file \u0027/tmp/pixel-capture-guard-fixtures-v2333.zjASzvlT/host-logs/exact-pinned-clean.dotnet-calls.txt\u0027.\nFile name: \u0027/tmp/pixel-capture-guard-fixtures-v2333.zjASzvlT/host-logs/exact-pinned-clean.dotnet-calls.txt\u0027\n   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64\u0026 fileLength, UnixFileMode\u0026 filePermissions, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable\u00601 unixCreateMode)\n   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)\n   at System.IO.File.ReadAllLines(String path, Encoding encoding)\n   at Program.RunCase(Fixture fixture, Case test, ConstructorInfo constructor, MethodInfo execute) in /tmp/pixel-capture-guard-tests-v2333/Program.cs:line 145\n   at Program.Main(String[] args) in /tmp/pixel-capture-guard-tests-v2333/Program.cs:line 36"
+    },
+    {
+      "id": "newer-ancestor-unrelated",
+      "passed": false,
+      "diagnostic": "System.IO.FileNotFoundException: Could not find file \u0027/tmp/pixel-capture-guard-fixtures-v2333.zjASzvlT/host-logs/newer-ancestor-unrelated.dotnet-calls.txt\u0027.\nFile name: \u0027/tmp/pixel-capture-guard-fixtures-v2333.zjASzvlT/host-logs/newer-ancestor-unrelated.dotnet-calls.txt\u0027\n   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String path, OpenFlags flags, Int32 mode, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64\u0026 fileLength, UnixFileMode\u0026 filePermissions, Boolean failForSymlink, Boolean\u0026 wasSymlink, Func\u00604 createOpenException)\n   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable\u00601 unixCreateMode)\n   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)\n   at System.IO.File.ReadAllLines(String path, Encoding encoding)\n   at Program.RunCase(Fixture fixture, Case test, ConstructorInfo constructor, MethodInfo execute) in /tmp/pixel-capture-guard-tests-v2333/Program.cs:line 145\n   at Program.Main(String[] args) in /tmp/pixel-capture-guard-tests-v2333/Program.cs:line 36"
+    },
+    {
+      "id": "committed-capture-change",
+      "passed": true,
+      "testedGate": "diff",
+      "status": "HOLD",
+      "expectedCommit": "cea65e174084429c8e051e9a5337dd385c9937e6",
+      "commit": "12a81eb5b49fa3eda3ed3d804039e00b1b38ca29",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "local-tracked-capture-change",
+      "passed": true,
+      "testedGate": "status",
+      "status": "HOLD",
+      "expectedCommit": "cea65e174084429c8e051e9a5337dd385c9937e6",
+      "commit": "cea65e174084429c8e051e9a5337dd385c9937e6",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "local-untracked-capture-file",
+      "passed": true,
+      "testedGate": "status",
+      "status": "HOLD",
+      "expectedCommit": "cea65e174084429c8e051e9a5337dd385c9937e6",
+      "commit": "cea65e174084429c8e051e9a5337dd385c9937e6",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "valid-known-nonancestor",
+      "passed": true,
+      "testedGate": "ancestor",
+      "status": "HOLD",
+      "expectedCommit": "dd3172b87623f852faf703b255afc10a4809332b",
+      "commit": "cea65e174084429c8e051e9a5337dd385c9937e6",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    }
+  ],
+  "failures": [
+    "exact-pinned-clean: Could not find file \u0027/tmp/pixel-capture-guard-fixtures-v2333.zjASzvlT/host-logs/exact-pinned-clean.dotnet-calls.txt\u0027.",
+    "newer-ancestor-unrelated: Could not find file \u0027/tmp/pixel-capture-guard-fixtures-v2333.zjASzvlT/host-logs/newer-ancestor-unrelated.dotnet-calls.txt\u0027."
+  ]
+}

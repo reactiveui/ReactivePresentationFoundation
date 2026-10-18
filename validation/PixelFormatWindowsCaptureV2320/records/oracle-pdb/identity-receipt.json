@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "identityAndAllSourcesVerified": true,
+  "actorDirectory": "/tmp/pixel-format-windows-capture-v2320/Oracle/bin/Release/net10.0-windows",
+  "originalSourceRoot": "/tmp/pixel-format-windows-capture-v2320",
+  "retainedSourceRoot": "/tmp/pixel-capture-oracle-sources-v2342",
+  "sourceCount": 4,
+  "modules": [
+    {
+      "dll": "/tmp/pixel-format-windows-capture-v2320/Oracle/bin/Release/net10.0-windows/Oracle.dll",
+      "pdb": "/tmp/pixel-format-windows-capture-v2320/Oracle/bin/Release/net10.0-windows/Oracle.pdb",
+      "dllSha256": "6E64F18A97FC15797836B56496CFF339E86CA1EB4BAC9B12CA080F8A7931CD88",
+      "pdbSha256": "4BF05F7137648A0BF6EA97CD26264BF81873328301B0225E2E7DBE74FF40FFCA",
+      "mvid": "4233ddc4-355f-4747-a419-e9b3434030e3",
+      "pdbGuid": "f5a58ad4-1b09-44d3-920e-4e9376d59836",
+      "pdbStamp": 3990182979,
+      "pdbAge": 1,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "D48AA5F5091BD384920E4E9376D59836435CD56D92EE371A3E887A925EB1A651",
+      "sourceCount": 4,
+      "identityAndAllSourcesVerified": true
+    }
+  ],
+  "documents": [
+    {
+      "dll": "Oracle.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/Oracle/Program.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/Oracle/Program.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000000.source",
+      "sha256": "7E4A1518149B6E648905F3078FBE8ECC8642A11C03AD550353028E883F199C78",
+      "length": 12794
+    },
+    {
+      "dll": "Oracle.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/Oracle/obj/Release/net10.0-windows/Oracle.GlobalUsings.g.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/Oracle/obj/Release/net10.0-windows/Oracle.GlobalUsings.g.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000001.source",
+      "sha256": "7EDAE69B7B83F15F0A18CD279829BD011A2F5DA720A54B569606E635305037DA",
+      "length": 177
+    },
+    {
+      "dll": "Oracle.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/Oracle/obj/Release/net10.0-windows/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/Oracle/obj/Release/net10.0-windows/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000002.source",
+      "sha256": "F79C1AD9A9FC76110B3655F5BFB5FF4E3168E9ADDCEFF05B937C0796F0EC34EB",
+      "length": 196
+    },
+    {
+      "dll": "Oracle.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/Oracle/obj/Release/net10.0-windows/Oracle.AssemblyInfo.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/Oracle/obj/Release/net10.0-windows/Oracle.AssemblyInfo.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000003.source",
+      "sha256": "9D507614B4AB117EBF5CC68389220E531CD25E3659A00ADAC7D125CE8B293997",
+      "length": 1088
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "/tmp/pixel-capture-guard-tests-v2333/bin/Release/net10.0/GuardTests.dll",
+    "/tmp/pixel-format-windows-capture-v2320/bin/Release/net10.0/PixelFormatWindowsCapture.dll",
+    "/tmp/pixel-capture-guard-fixtures-v2333.zjASzvlT/cases.json"
+  ],
+  "WorkingDirectory": "/tmp",
+  "StartedUtc": "2026-10-18T06:03:55.0513952+00:00",
+  "ExitCode": 1,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.3439442,
+  "TimeoutSeconds": 180,
+  "Stdout": "/tmp/pixel-capture-v2339-guards/stdout.log",
+  "Stderr": "/tmp/pixel-capture-v2339-guards/stderr.log",
+  "Error": null
+}

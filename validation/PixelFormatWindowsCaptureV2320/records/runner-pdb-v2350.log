@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "identityAndAllSourcesVerified": true,
+  "actorDirectory": "/tmp/pixel-format-windows-capture-v2320/bin/Release/net10.0",
+  "originalSourceRoot": "/tmp/pixel-format-windows-capture-v2320",
+  "retainedSourceRoot": "/tmp/pixel-capture-oracle-sources-v2342",
+  "sourceCount": 4,
+  "modules": [
+    {
+      "dll": "/tmp/pixel-format-windows-capture-v2320/bin/Release/net10.0/PixelFormatWindowsCapture.dll",
+      "pdb": "/tmp/pixel-format-windows-capture-v2320/bin/Release/net10.0/PixelFormatWindowsCapture.pdb",
+      "dllSha256": "FA1611F27D9B43C3CD3331BB82794540E32BC364E1EFFF8017216BDFF163E22D",
+      "pdbSha256": "835EB46E0EE748F62FE17D279E44F3DA25ACECC5ED2616D5AA077CFC408185CF",
+      "mvid": "53b523a7-ef4e-4256-8034-c360638525aa",
+      "pdbGuid": "fe2873dc-8c15-4a79-ab4f-5bc9c3107008",
+      "pdbStamp": 2896444873,
+      "pdbAge": 1,
+      "pdbIdOffset": 124,
+      "deterministicPdbChecksum": "DC7328FE158C79CAEB4F5BC9C3107008C93DA42CCFDBA6073F3F783759314B58",
+      "sourceCount": 4,
+      "identityAndAllSourcesVerified": true
+    }
+  ],
+  "documents": [
+    {
+      "dll": "PixelFormatWindowsCapture.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/Program.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/Program.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000000.source",
+      "sha256": "E58895E1D818D15C60AA703A954317B59B377CC0F42610D98CFC9186B9C8BD97",
+      "length": 11163
+    },
+    {
+      "dll": "PixelFormatWindowsCapture.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/obj/Release/net10.0/PixelFormatWindowsCapture.GlobalUsings.g.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/obj/Release/net10.0/PixelFormatWindowsCapture.GlobalUsings.g.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000001.source",
+      "sha256": "8F86A2CBF00FF3EEE0BDA2BC0EB5E1FC19C8544D5DC650C53D0132325956B592",
+      "length": 231
+    },
+    {
+      "dll": "PixelFormatWindowsCapture.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000002.source",
+      "sha256": "F79C1AD9A9FC76110B3655F5BFB5FF4E3168E9ADDCEFF05B937C0796F0EC34EB",
+      "length": 196
+    },
+    {
+      "dll": "PixelFormatWindowsCapture.dll",
+      "originalPath": "/tmp/pixel-format-windows-capture-v2320/obj/Release/net10.0/PixelFormatWindowsCapture.AssemblyInfo.cs",
+      "mappedSnapshotPath": "/tmp/pixel-capture-oracle-sources-v2342/obj/Release/net10.0/PixelFormatWindowsCapture.AssemblyInfo.cs",
+      "sourceOrigin": "retainedSnapshot",
+      "retainedFile": "sources/000003.source",
+      "sha256": "48039A15DAFE6F67EFFB2CF2F4DB077C126D04622013D75BD4DD4157A47C789E",
+      "length": 988
+    }
+  ]
+}

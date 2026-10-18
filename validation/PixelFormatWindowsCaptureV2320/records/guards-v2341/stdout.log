@@ -1,0 +1,64 @@
+{
+  "schema": "portable-actual-session-git-guards-v2333",
+  "syntheticDotnetData": true,
+  "actualRootBuiltRunnerSha256": "fa1611f27d9b43c3cd3331bb82794540e32bc364e1efff8017216bdff163e22d",
+  "scope": "Actual Session Git guards with real isolated Git repositories; reflection bypasses only the executable entry point. Synthetic incompatible dotnet stops execution before build/native capture. No Windows capture, platform parity, or product coverage claim.",
+  "allCasesPassed": true,
+  "cases": [
+    {
+      "id": "exact-pinned-clean",
+      "passed": true,
+      "testedGate": "runtime",
+      "status": "HOLD",
+      "expectedCommit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "commit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "newer-ancestor-unrelated",
+      "passed": true,
+      "testedGate": "runtime",
+      "status": "HOLD",
+      "expectedCommit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "commit": "c83451b129975cc49ccc273ffd983c7d34c5336f",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "committed-capture-change",
+      "passed": true,
+      "testedGate": "diff",
+      "status": "HOLD",
+      "expectedCommit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "commit": "5806160d795c264b3d9d94588592640662a655e9",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "local-tracked-capture-change",
+      "passed": true,
+      "testedGate": "status",
+      "status": "HOLD",
+      "expectedCommit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "commit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "local-untracked-capture-file",
+      "passed": true,
+      "testedGate": "status",
+      "status": "HOLD",
+      "expectedCommit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "commit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    },
+    {
+      "id": "valid-known-nonancestor",
+      "passed": true,
+      "testedGate": "ancestor",
+      "status": "HOLD",
+      "expectedCommit": "b7c34f238cb69e6b765bee326911c4d6f75d3db2",
+      "commit": "b60d61a1bcf1d21500ac120c43e8d84576ea64a5",
+      "sourceProjectScope": "validation/Capture source [literal]"
+    }
+  ],
+  "failures": []
+}

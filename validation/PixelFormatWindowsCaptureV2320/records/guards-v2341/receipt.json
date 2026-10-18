@@ -1,0 +1,18 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/pixel-capture-guard-tests-v2333/bin/Release/net10.0/GuardTests",
+  "ExecutableSha256": "2566ADC927A442A9019DFCAAB269A76A11585371864550757625E3ADF040FD88",
+  "Arguments": [
+    "/tmp/pixel-format-windows-capture-v2320/bin/Release/net10.0/PixelFormatWindowsCapture.dll",
+    "/tmp/pixel-capture-guard-fixtures-v2333.nX7gZfG5/cases.json"
+  ],
+  "WorkingDirectory": "/tmp",
+  "StartedUtc": "2026-10-18T06:04:53.8823518+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 0.3194619,
+  "TimeoutSeconds": 180,
+  "Stdout": "/tmp/pixel-capture-v2341-guards/stdout.log",
+  "Stderr": "/tmp/pixel-capture-v2341-guards/stderr.log",
+  "Error": null
+}
