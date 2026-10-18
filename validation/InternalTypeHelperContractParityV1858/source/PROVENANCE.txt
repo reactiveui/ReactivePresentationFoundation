@@ -54,12 +54,9 @@ pins, not a new candidate manifest. Root must separately seal the actual future
 candidate closure after integrating this proposal. Additional runtime dependency
 files, if used by unrelated harness code, require separate identity pins.
 
-A small read-only Node PE/metadata byte reader (inspect-pe.mjs.txt) independently
-located the official type and method rows; its raw output is official-pe-read.json.
-It does not build code, execute methods or assert a parity/coverage gate.
-The official constructor has RVA10116, token0x06000275, and actual IL bytes
-02 28 32 00 00 0a 2a (load this, call MemberRef0x0a000032, return).
-It is not a throw-null reference stub. The other five methods have RVA0.
-Root's compiled PE gate must independently validate the call target and complete
-constructor body for both official and candidate DLLs. Method bodies are compared
-by semantic target/operation, not by reference-specific token number.
+The preparer's historical JavaScript inspection source and output were removed
+from the published fixture. Root's C# Metadata/PeContracts.cs independently
+checks the official and candidate constructor call target, complete body shape,
+method flags and five abstract RVA-zero slots. Actual v1898 C# receipts are
+retained in the accepted source-bound dossier; the historical probe is not a
+replay prerequisite or accepted verifier.

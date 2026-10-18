@@ -38,9 +38,7 @@
 ./fixtures/executed/InternalTypeHelperContractParityV1858/source/SHA256SUMS: OK
 ./fixtures/executed/InternalTypeHelperContractParityV1858/source/frozen1711-declarations.jsonl: OK
 ./fixtures/executed/InternalTypeHelperContractParityV1858/source/frozen1711-worklist.json: OK
-./fixtures/executed/InternalTypeHelperContractParityV1858/source/inspect-pe.mjs.txt: OK
 ./fixtures/executed/InternalTypeHelperContractParityV1858/source/official-metadata.json: OK
-./fixtures/executed/InternalTypeHelperContractParityV1858/source/official-pe-read.json: OK
 ./fixtures/executed/InternalTypeHelperContractParityV1858/source/source-duplicate-search.txt: OK
 ./fixtures/executed/hash-verification.log: OK
 ./fixtures/public/InternalTypeHelperContractParityV1858/BODY-SCOPE.json: OK
@@ -71,9 +69,7 @@
 ./fixtures/public/InternalTypeHelperContractParityV1858/source/SHA256SUMS: OK
 ./fixtures/public/InternalTypeHelperContractParityV1858/source/frozen1711-declarations.jsonl: OK
 ./fixtures/public/InternalTypeHelperContractParityV1858/source/frozen1711-worklist.json: OK
-./fixtures/public/InternalTypeHelperContractParityV1858/source/inspect-pe.mjs.txt: OK
 ./fixtures/public/InternalTypeHelperContractParityV1858/source/official-metadata.json: OK
-./fixtures/public/InternalTypeHelperContractParityV1858/source/official-pe-read.json: OK
 ./fixtures/public/InternalTypeHelperContractParityV1858/source/source-duplicate-search.txt: OK
 ./fixtures/public/hash-verification.log: OK
 ./frozen-source/src/RPF.WindowsBase.Facade/InternalTypeHelper.cs: OK
