@@ -38,6 +38,11 @@ internal sealed partial class XamlEmitter
     /// <returns>Whether a specialized property was emitted.</returns>
     private bool EmitSpecializedProperty(XElement child, string variable, bool template)
     {
+        if (new BindingGroupElementEmitter(_syntax, this).EmitProperty(child, variable, template))
+        {
+            return true;
+        }
+
         if (new BindingElementEmitter(_syntax, this).EmitProperty(child, variable, template))
         {
             return true;

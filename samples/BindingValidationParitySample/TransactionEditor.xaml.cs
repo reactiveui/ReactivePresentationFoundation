@@ -40,15 +40,7 @@ public partial class TransactionEditor : UserControl
     {
         InitializeComponent();
         DataContext = _model;
-        _group = new()
-        {
-            Name = "OfferTerms",
-            NotifyOnValidationError = true,
-        };
-        _group.ValidationRules.Add(new OfferTermsRule { Item = _model });
-        TransactionRoot.BindingGroup = _group;
-        _ = PriceEditor.SetBinding(TextBox.TextProperty, CreateBinding(nameof(OfferTermsModel.Price)));
-        _ = DaysEditor.SetBinding(TextBox.TextProperty, CreateBinding(nameof(OfferTermsModel.DaysAvailable)));
+        _group = TransactionRoot.BindingGroup ?? throw new InvalidOperationException("The shared XAML transaction group was not created.");
         RefreshReceipt("Ready for a transaction", true);
     }
 
@@ -80,15 +72,6 @@ public partial class TransactionEditor : UserControl
         base.OnInitialized(e);
         Validation.AddErrorHandler(this, OnValidationError);
     }
-
-    /// <summary>Creates one ordinary default-trigger group member.</summary>
-    /// <param name="path">The model property path.</param>
-    /// <returns>The binding definition.</returns>
-    private static Binding CreateBinding(string path) => new(path)
-    {
-        Mode = BindingMode.TwoWay,
-        NotifyOnValidationError = true,
-    };
 
     /// <summary>Starts a model edit session.</summary>
     /// <param name="sender">The invoking button.</param>

@@ -21,6 +21,8 @@ The parent scenario also remained `PASS`, including `xaml-object=True`, validati
 
 The WPF and RPF images have expected platform-theme differences in window chrome, font metrics, and stock control styling. The control hierarchy, values, validation state, transaction state, and deterministic receipts match.
 
+The declarative compiler follow-up reran the same matrix after moving the group, its scalar options, its cross-field rule, and both named member Bindings from code-behind into `TransactionEditor.xaml`. Native WPF, Windows Portable RPF, WSL2 X11/XWayland, and WSL2 native Wayland again displayed the receipt above with no source divergence.
+
 ## Compatibility exercised
 
 - Inherited `FrameworkElement.BindingGroup` ownership and explicit `BindingGroupName` lookup, including an outer named group through an intervening differently named group.
@@ -32,9 +34,13 @@ The WPF and RPF images have expected platform-theme differences in window chrome
 - `ValidateWithoutUpdate`, `UpdateSources`, `BeginEdit`, `CancelEdit`, and `CommitEdit` with deterministic `IEditableObject` callbacks.
 - Rollback target refresh followed by a successful committed transaction.
 - A reusable composed `TransactionEditor` `UserControl` hosted by the existing validation sample.
+- Canonical `<StackPanel.BindingGroup>` compilation, bounded scalar group options, ordered `<BindingGroup.ValidationRules>`, and `BindingGroupName` in both inline and object Binding forms.
+- `BindingGroup.Name` isolation from visual namescope registration, including template use where a visual and a group share the same selection string.
 - Shared `ScrollViewer` layout behavior when WSLg constrains window height.
 
 The focused TUnit suite passed 7/7 tests. The complete `RPF.Presentation.Tests` regression suite passed 2,381/2,381 tests with serial execution. Focused coverage reported 70.16% line and 58.33% branch coverage for `System.Windows.Data.BindingGroup`; the remaining branches are primarily optional entity-error, shared-proposal, and failure-recovery paths outside this bounded increment.
+
+The declarative compiler follow-up added 9 focused TUnit cases, all passing. The complete SDK suite passed 618 tests plus one intentional Windows symbolic-link skip on both `net10.0` and `net11.0`. Focused coverage reported 90.70% line / 79.41% branch coverage for `BindingGroupElementEmitter` and 87.50% line / 66.67% branch coverage for the shared validation-rule collection emitter.
 
 ## Scope boundaries
 

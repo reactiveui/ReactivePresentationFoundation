@@ -22,18 +22,16 @@ public sealed class OfferTermsRule : ValidationRule
     {
     }
 
-    /// <summary>Gets or sets the model whose proposed values are inspected.</summary>
-    public OfferTermsModel? Item { get; set; }
-
     /// <inheritdoc/>
     public override ValidationResult Validate(object? value, CultureInfo cultureInfo) => ValidationResult.ValidResult;
 
     /// <inheritdoc/>
     public override ValidationResult Validate(object? value, CultureInfo cultureInfo, BindingGroup owner)
     {
-        if (Item is null ||
-            !owner.TryGetValue(Item, nameof(OfferTermsModel.Price), out var priceValue) ||
-            !owner.TryGetValue(Item, nameof(OfferTermsModel.DaysAvailable), out var daysValue) ||
+        var item = FindItem(owner);
+        if (item is null ||
+            !owner.TryGetValue(item, nameof(OfferTermsModel.Price), out var priceValue) ||
+            !owner.TryGetValue(item, nameof(OfferTermsModel.DaysAvailable), out var daysValue) ||
             priceValue is not int price ||
             daysValue is not int days)
         {
@@ -43,5 +41,21 @@ public sealed class OfferTermsRule : ValidationRule
         return price > LongOfferPriceThreshold && days < LongOfferMinimumDays
             ? new(false, "Offers above 100 must remain available for at least seven days.")
             : ValidationResult.ValidResult;
+    }
+
+    /// <summary>Finds the transaction model represented by the group without allocating a LINQ iterator.</summary>
+    /// <param name="owner">The validating binding group.</param>
+    /// <returns>The transaction model, if one is present.</returns>
+    private static OfferTermsModel? FindItem(BindingGroup owner)
+    {
+        foreach (var item in owner.Items)
+        {
+            if (item is OfferTermsModel model)
+            {
+                return model;
+            }
+        }
+
+        return null;
     }
 }

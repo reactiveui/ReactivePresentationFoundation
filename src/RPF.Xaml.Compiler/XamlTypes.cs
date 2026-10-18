@@ -108,6 +108,11 @@ internal static class XamlTypes
             return $"global::System.Windows.Input.{name}";
         }
 
+        if (name == "BindingGroup")
+        {
+            return "global::System.Windows.Data.BindingGroup";
+        }
+
         if (IsCore(name))
         {
             return $"global::System.Windows.{name}";
@@ -159,5 +164,5 @@ internal static class XamlTypes
     /// <summary>Checks types declared in the core presentation namespace.</summary>
     /// <param name="name">The name value.</param>
     /// <returns>The computed result.</returns>
-    private static bool IsCore(string name) => name is "Application" or "Window" or "ResourceDictionary" or "Style" or "Setter" or "DataTemplate";
+    private static bool IsCore(string name) => name is "Application" or "Window" or "FrameworkElement" or "ResourceDictionary" or "Style" or "Setter" or "DataTemplate";
 }

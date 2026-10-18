@@ -95,6 +95,7 @@ internal sealed class BindingMarkupParser
         AddMode(source, values, properties);
         AddUpdateSourceTrigger(source, values, properties);
         AddValidationOptions(source, values, properties);
+        AddBindingGroupName(source, values, properties);
         AddElementName(source, values, properties);
         AddRelativeSource(source, context, values, properties);
         AddConverter(source, values, resourceLookup, properties);
@@ -219,6 +220,25 @@ internal sealed class BindingMarkupParser
         AddBooleanOption(attribute, values, properties, "ValidatesOnDataErrors");
         AddBooleanOption(attribute, values, properties, "ValidatesOnNotifyDataErrors");
         AddBooleanOption(attribute, values, properties, "NotifyOnValidationError");
+    }
+
+    /// <summary>Adds the optional BindingGroup selector shared by markup and object Binding forms.</summary>
+    /// <param name="attribute">The source node.</param>
+    /// <param name="values">The remaining options.</param>
+    /// <param name="properties">The generated initializer properties.</param>
+    private void AddBindingGroupName(XObject attribute, Dictionary<string, string> values, List<string> properties)
+    {
+        if (!values.Remove("BindingGroupName", out var name))
+        {
+            return;
+        }
+
+        if (name.Contains('{', StringComparison.Ordinal) || name.Contains('}', StringComparison.Ordinal))
+        {
+            throw _syntax.Error(attribute, "BindingGroupName must be a string literal.");
+        }
+
+        properties.Add($"BindingGroupName = {XamlSyntax.Quote(name)}");
     }
 
     /// <summary>Adds one Boolean binding option with a source-located diagnostic.</summary>

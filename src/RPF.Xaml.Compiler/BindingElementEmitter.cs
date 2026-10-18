@@ -13,13 +13,6 @@ internal sealed class BindingElementEmitter
     /// <summary>The canonical validation-rule collection property name.</summary>
     private static readonly XName ValidationRulesName = XName.Get("Binding.ValidationRules", XamlTypes.PresentationNamespace);
 
-    /// <summary>The framework validation-rule elements that can be proven without loading application assemblies.</summary>
-    private static readonly HashSet<string> FrameworkRules =
-    [
-        with(comparer: StringComparer.Ordinal),
-        "DataErrorValidationRule", "ExceptionValidationRule",
-    ];
-
     /// <summary>The built-in attached properties whose declared owner must be retained.</summary>
     private static readonly HashSet<string> AttachedBindingTargets =
     [
@@ -43,6 +36,9 @@ internal sealed class BindingElementEmitter
     /// <summary>The shared Binding option parser.</summary>
     private readonly BindingMarkupParser _parser;
 
+    /// <summary>The shared validation-rule collection emitter.</summary>
+    private readonly ValidationRuleCollectionEmitter _rules;
+
     /// <summary>Initializes a new instance of the <see cref="BindingElementEmitter"/> class.</summary>
     /// <param name="syntax">The source diagnostics.</param>
     /// <param name="emitter">The shared page emitter.</param>
@@ -51,6 +47,7 @@ internal sealed class BindingElementEmitter
         _syntax = syntax;
         _emitter = emitter;
         _parser = new(syntax);
+        _rules = new(syntax, emitter);
     }
 
     /// <summary>Emits a Binding used as the value of a dependency-property element.</summary>
@@ -71,7 +68,7 @@ internal sealed class BindingElementEmitter
             return false;
         }
 
-        ValidateWhitespace(property, "A binding property element cannot contain text.");
+        _rules.ValidateWhitespace(property, "A binding property element cannot contain text.");
         ValidateSoleChild(property, binding);
 
         var parts = property.Name.LocalName.Split('.');
@@ -104,7 +101,7 @@ internal sealed class BindingElementEmitter
             throw _syntax.Error(binding, "Expected a Binding object element.");
         }
 
-        ValidateWhitespace(binding, "Binding object elements cannot contain direct text.");
+        _rules.ValidateWhitespace(binding, "Binding object elements cannot contain direct text.");
         XElement? validationRules = null;
         foreach (var child in binding.Elements())
         {
@@ -126,7 +123,7 @@ internal sealed class BindingElementEmitter
         _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = {expression};");
         if (validationRules is not null)
         {
-            EmitRules(validationRules, variable, template);
+            _rules.Emit(validationRules, variable, "Binding.ValidationRules", template);
         }
 
         return variable;
@@ -209,34 +206,6 @@ internal sealed class BindingElementEmitter
         }
     }
 
-    /// <summary>Populates the existing read-only ValidationRules collection in source order.</summary>
-    /// <param name="property">The ValidationRules property element.</param>
-    /// <param name="binding">The generated Binding variable.</param>
-    /// <param name="template">Whether rule objects belong to template content.</param>
-    private void EmitRules(XElement property, string binding, bool template)
-    {
-        foreach (var attribute in property.Attributes())
-        {
-            if (!attribute.IsNamespaceDeclaration)
-            {
-                throw _syntax.Error(attribute, "Binding.ValidationRules does not support attributes.");
-            }
-        }
-
-        ValidateWhitespace(property, "Binding.ValidationRules cannot contain text.");
-        foreach (var rule in property.Elements())
-        {
-            var frameworkRule = rule.Name.NamespaceName == XamlTypes.PresentationNamespace && FrameworkRules.Contains(rule.Name.LocalName);
-            if (!frameworkRule && !XamlTypes.IsCustomClrElement(rule))
-            {
-                throw _syntax.Error(rule, "Binding.ValidationRules requires ValidationRule objects.");
-            }
-
-            var value = _emitter.Emit(rule, null, template);
-            _ = _emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"{binding}.ValidationRules.Add({value});");
-        }
-    }
-
     /// <summary>Rejects attribute and property-element writes to the same binding target.</summary>
     /// <param name="property">The binding property element.</param>
     /// <param name="name">The target property name.</param>
@@ -263,20 +232,6 @@ internal sealed class BindingElementEmitter
                 AssignmentTarget(parent, sibling.Name.LocalName, sibling.Name.LocalName[(separator + 1)..]) == bindingTarget)
             {
                 throw _syntax.Error(property, $"Property '{name}' can be assigned only once.");
-            }
-        }
-    }
-
-    /// <summary>Rejects significant text while retaining ordinary indentation.</summary>
-    /// <param name="element">The containing element.</param>
-    /// <param name="message">The source diagnostic.</param>
-    private void ValidateWhitespace(XElement element, string message)
-    {
-        foreach (var node in element.Nodes())
-        {
-            if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))
-            {
-                throw _syntax.Error(text, message);
             }
         }
     }

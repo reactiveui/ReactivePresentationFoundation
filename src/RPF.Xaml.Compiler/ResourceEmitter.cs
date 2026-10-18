@@ -426,7 +426,10 @@ internal sealed class ResourceEmitter
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var element in root.DescendantsAndSelf())
         {
-            var name = element.Attribute(XamlSyntax.Language + "Name") ?? element.Attribute("Name");
+            var literalName = element.Name != XName.Get("BindingGroup", XamlTypes.PresentationNamespace)
+                ? element.Attribute("Name")
+                : null;
+            var name = element.Attribute(XamlSyntax.Language + "Name") ?? literalName;
             if (name is not null && !names.TryAdd(name.Value, XamlTypes.Resolve(element)))
             {
                 throw _syntax.Error(name, "Duplicate template element name.");
