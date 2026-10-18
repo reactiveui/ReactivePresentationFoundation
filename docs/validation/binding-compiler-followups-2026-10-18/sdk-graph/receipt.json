@@ -1,0 +1,30 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj",
+    "-c",
+    "Release",
+    "-f",
+    "net10.0",
+    "--no-restore",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-p:UseArtifactsOutput=true",
+    "-p:ArtifactsPath=/workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T15:42:51.1757335+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 18.9687054,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/sdk-uia-binding-build-v3242/stdout.log",
+  "Stderr": "/workspace/scratch/sdk-uia-binding-build-v3242/stderr.log",
+  "Error": null
+}

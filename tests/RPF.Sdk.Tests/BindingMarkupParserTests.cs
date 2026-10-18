@@ -156,7 +156,7 @@ public sealed class BindingMarkupParserTests
     {
         var attribute = Attribute("{Binding Value, Converter={StaticResource Format}, ConverterParameter=currency}");
         var expression = _parser.Parse(attribute, ResourceLookup);
-        await Assert.That(expression).Contains("Converter = (global::System.Windows.Data.IValueConverter)resources[\"Format\"]");
+        await Assert.That(expression).Contains("Converter = (global::System.Windows.Data.IValueConverter)(resources[\"Format\"])");
         await Assert.That(expression).Contains("ConverterParameter = \"currency\"");
     }
 

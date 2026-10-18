@@ -96,7 +96,7 @@ public sealed class BindingPropertyElementCompilerTests
         _ = emitter.Emit(root, null, false);
 
         var generated = emitter.Statements.ToString();
-        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IValueConverter)rpf0.Resources[\"IntegerConverter\"]");
+        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IValueConverter)(rpf0.Resources[\"IntegerConverter\"])");
         await Assert.That(generated).Contains("[\"AgeBinding\"] = rpf2;");
         await Assert.That(generated).Contains("rpf2.ValidationRules.Add(rpf3);");
     }

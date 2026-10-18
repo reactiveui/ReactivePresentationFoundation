@@ -1,0 +1,37 @@
+{
+  "reportPath": "/tmp/binding-converter-coverage-v3294/coverage.cobertura.xml",
+  "reportSha256": "A91B7A5E4492E9782BC18F9B12BF4F1987465E38CA3200EBA3942177305A000E",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 1,
+    "total": 1,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/BindingMarkupParser.cs",
+      "sourceSha256": "16AE48B6196574AC8EB0B490BFE5583CD496EA67E63BC7C914681273658D61DC",
+      "ranges": [
+        {
+          "start": 472,
+          "end": 472
+        }
+      ],
+      "executableLines": [
+        {
+          "number": 472,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

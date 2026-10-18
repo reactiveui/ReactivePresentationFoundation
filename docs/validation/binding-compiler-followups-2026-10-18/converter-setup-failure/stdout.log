@@ -1,0 +1,57 @@
+Telemetry
+---------
+Microsoft Testing Platform collects usage data in order to help us improve your experience. The data is collected by Microsoft and are not shared with anyone.
+You can opt-out of telemetry by setting the TESTINGPLATFORM_TELEMETRY_OPTOUT or DOTNET_CLI_TELEMETRY_OPTOUT environment variable to '1' or 'true' using your favorite shell.
+
+Read more about Microsoft Testing Platform telemetry: https://aka.ms/testingplatform/telemetry
+failed NestedBindingConverterCompilesAndUsesLexicalResources(False) (633ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] DirectoryNotFoundException: Could not find a part of the path '/tmp/recovery-v1201-runtime13/sdk'.
+    at System.IO.Enumeration.FileSystemEnumerator`1.CreateDirectoryHandle(String path, Boolean ignoreNotFound)
+    at System.IO.Enumeration.FileSystemEnumerator`1.Init()
+    at System.IO.Enumeration.FileSystemEnumerator`1..ctor(String directory, Boolean isNormalized, EnumerationOptions options)
+    at System.IO.Enumeration.FileSystemEnumerator`1..ctor(String directory, Boolean isNormalized, EnumerationOptions options, String expression)
+    at System.IO.Enumeration.FileSystemEnumerable`1.DelegateEnumerator..ctor(FileSystemEnumerable`1 enumerable, Boolean isNormalized)
+    at System.IO.Enumeration.FileSystemEnumerable`1..ctor(String directory, FindTransform transform, EnumerationOptions options, Boolean isNormalized, String expression)
+    at System.IO.Enumeration.FileSystemEnumerableFactory.UserDirectories(String directory, String expression, EnumerationOptions options)
+    at System.IO.Directory.InternalEnumeratePaths(String path, String searchPattern, SearchTarget searchTarget, EnumerationOptions enumerationOptions)
+    at System.IO.Directory.EnumerateDirectories(String path, String searchPattern, EnumerationOptions enumerationOptions)
+    at System.IO.Directory.EnumerateDirectories(String path)
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.FindCSharpCompiler() in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs:306
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.CompileAsync(String directory, String[] sources) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs:251
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.ExecuteAsync(String markup, String verify, String support) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs:148
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.NestedBindingConverterCompilesAndUsesLexicalResources(Boolean localConverter) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.BindingConverter.cs:46
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NestedBindingConverterCompilesAndUsesLexicalResources(True) (3ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] DirectoryNotFoundException: Could not find a part of the path '/tmp/recovery-v1201-runtime13/sdk'.
+    at System.IO.Enumeration.FileSystemEnumerator`1.CreateDirectoryHandle(String path, Boolean ignoreNotFound)
+    at System.IO.Enumeration.FileSystemEnumerator`1.Init()
+    at System.IO.Enumeration.FileSystemEnumerator`1..ctor(String directory, Boolean isNormalized, EnumerationOptions options)
+    at System.IO.Enumeration.FileSystemEnumerator`1..ctor(String directory, Boolean isNormalized, EnumerationOptions options, String expression)
+    at System.IO.Enumeration.FileSystemEnumerable`1.DelegateEnumerator..ctor(FileSystemEnumerable`1 enumerable, Boolean isNormalized)
+    at System.IO.Enumeration.FileSystemEnumerable`1..ctor(String directory, FindTransform transform, EnumerationOptions options, Boolean isNormalized, String expression)
+    at System.IO.Enumeration.FileSystemEnumerableFactory.UserDirectories(String directory, String expression, EnumerationOptions options)
+    at System.IO.Directory.InternalEnumeratePaths(String path, String searchPattern, SearchTarget searchTarget, EnumerationOptions enumerationOptions)
+    at System.IO.Directory.EnumerateDirectories(String path, String searchPattern, EnumerationOptions enumerationOptions)
+    at System.IO.Directory.EnumerateDirectories(String path)
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.FindCSharpCompiler() in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs:306
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.CompileAsync(String directory, String[] sources) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs:251
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.ExecuteAsync(String markup, String verify, String support) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs:148
+    at RPF.Sdk.Tests.FrameworkInitializationCompilerTests.NestedBindingConverterCompilesAndUsesLexicalResources(Boolean localConverter) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.BindingConverter.cs:46
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /tmp/binding-converter-coverage-v3289/coverage.cobertura.xml
+    - /tmp/binding-converter-coverage-v3289/results/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Sdk.Tests/release_net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 2
+  failed: 2
+  succeeded: 0
+  skipped: 0
+  duration: 2s 163ms
+
+  Code Coverage Summary:
+    Total - Line: 47.9%
+    Total - Block: N/A
+    RPF.Xaml.Compiler - Line: 47.9%
+    RPF.Xaml.Compiler - Block: N/A

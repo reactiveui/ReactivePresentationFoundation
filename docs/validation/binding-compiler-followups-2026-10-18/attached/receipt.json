@@ -1,0 +1,31 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "exec",
+    "--fx-version",
+    "10.0.13",
+    "RPF.Sdk.Tests.dll",
+    "--treenode-filter",
+    "/*/*/BindingAttachedAssignmentCompilerTests/*",
+    "--coverage",
+    "--coverage-settings",
+    "/workspace/scratch/binding-attached-tests-v3237/coverage-settings.xml",
+    "--coverage-output",
+    "/tmp/rpf-binding-coverage-v3244/attached/coverage.cobertura.xml",
+    "--coverage-output-format",
+    "cobertura",
+    "--results-directory",
+    "/tmp/rpf-binding-coverage-v3244/attached/results"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation/.artifacts/uia-binding-v3206/bin/RPF.Sdk.Tests/release_net10.0",
+  "StartedUtc": "2026-10-18T15:44:06.5774235+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 2.297107,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/binding-attached-tests-v3244/run/stdout.log",
+  "Stderr": "/workspace/scratch/binding-attached-tests-v3244/run/stderr.log",
+  "Error": null
+}

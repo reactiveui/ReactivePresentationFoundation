@@ -469,7 +469,7 @@ internal sealed class BindingMarkupParser
         }
 
         var lookup = resourceLookup.Replace("{0}", XamlSyntax.Quote(key), StringComparison.Ordinal);
-        properties.Add($"Converter = (global::System.Windows.Data.IValueConverter){lookup}");
+        properties.Add($"Converter = (global::System.Windows.Data.IValueConverter)({lookup})");
     }
 
     /// <summary>Adds a string converter parameter when present.</summary>

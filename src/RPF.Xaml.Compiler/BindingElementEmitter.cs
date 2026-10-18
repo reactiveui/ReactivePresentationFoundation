@@ -138,6 +138,24 @@ internal sealed class BindingElementEmitter
             ? $"global::System.Windows.Controls.{ownerQualifiedName}Property"
             : XamlSyntax.Quote(propertyName);
 
+    /// <summary>Normalizes supported assignment spellings to the same dependency-property identity.</summary>
+    /// <param name="owner">The element receiving the assignment.</param>
+    /// <param name="ownerQualifiedName">The source name, including an attached owner when present.</param>
+    /// <param name="propertyName">The instance property name or original attribute name.</param>
+    /// <returns>The canonical target used only for duplicate-assignment validation.</returns>
+    private static string AssignmentTarget(XElement owner, string ownerQualifiedName, string propertyName)
+    {
+        if (propertyName == "ToolTip" && !XamlTypes.IsCustomClrElement(owner))
+        {
+            return BindingTarget("ToolTipService.ToolTip", propertyName);
+        }
+
+        return propertyName is "HorizontalScrollBarVisibility" or "VerticalScrollBarVisibility" or "CanContentScroll" &&
+            XamlTypes.Resolve(owner) == "global::System.Windows.Controls.ScrollViewer"
+            ? BindingTarget($"ScrollViewer.{propertyName}", propertyName)
+            : BindingTarget(ownerQualifiedName, propertyName);
+    }
+
     /// <summary>Finds the sole Binding child without claiming unrelated property elements.</summary>
     /// <param name="property">The candidate property element.</param>
     /// <returns>The Binding child, or null when this emitter does not apply.</returns>
@@ -207,12 +225,17 @@ internal sealed class BindingElementEmitter
     /// <summary>Rejects attribute and property-element writes to the same binding target.</summary>
     /// <param name="property">The binding property element.</param>
     /// <param name="name">The target property name.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Security",
+        "SES1005",
+        Justification = "These comparisons check public XAML dependency-property names rather than secret authentication material.")]
     private void ValidateSingleAssignment(XElement property, string name)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A binding property element requires an owning element.");
+        var bindingTarget = AssignmentTarget(parent, property.Name.LocalName, name);
         foreach (var attribute in parent.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration && attribute.Name.LocalName == name)
+            if (!attribute.IsNamespaceDeclaration && AssignmentTarget(parent, attribute.Name.LocalName, attribute.Name.LocalName) == bindingTarget)
             {
                 throw _syntax.Error(property, $"Property '{name}' cannot be assigned by both an attribute and a property element.");
             }
@@ -220,7 +243,9 @@ internal sealed class BindingElementEmitter
 
         foreach (var sibling in parent.Elements())
         {
-            if (!ReferenceEquals(sibling, property) && sibling.Name == property.Name)
+            var separator = sibling.Name.LocalName.IndexOf('.', StringComparison.Ordinal);
+            if (!ReferenceEquals(sibling, property) && separator >= 0 &&
+                AssignmentTarget(parent, sibling.Name.LocalName, sibling.Name.LocalName[(separator + 1)..]) == bindingTarget)
             {
                 throw _syntax.Error(property, $"Property '{name}' can be assigned only once.");
             }
