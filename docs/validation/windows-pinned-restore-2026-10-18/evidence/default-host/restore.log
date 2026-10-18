@@ -1,0 +1,7 @@
+MSBuild version 18.12.0-1.26504.105+820230c38 for .NET
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Core/RPF.Core.csproj (in 2.85 sec).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 2.85 sec).
+  Restored /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 3 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 290 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 644 ms).

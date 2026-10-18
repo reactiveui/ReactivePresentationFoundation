@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/PresentationCore.GenericForwarders.props" />
+  <PropertyGroup>
+    <GenerateWpfApi>true</GenerateWpfApi>
+    <AssemblyName>PresentationCore</AssemblyName>
+    <PackageId>RPF.PresentationCore</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <Compile Include="../RPF.PresentationFramework/Clipboard.cs" Link="Clipboard.cs" />
+    <Compile Include="../RPF.PresentationFramework/DataFormats.cs" Link="DataFormats.cs" />
+    <Compile Include="../RPF.PresentationFramework/DataObject.cs" Link="DataObject.cs" />
+    <Compile Include="../RPF.PresentationFramework/IDataObject.cs" Link="IDataObject.cs" />
+    <Compile Include="../RPF.PresentationFramework/TextDataFormat.cs" Link="TextDataFormat.cs" />
+    <Compile Include="../RPF.PresentationFramework/IClipboardBackend.cs" Link="IClipboardBackend.cs" />
+    <Using Include="System.Threading.Lock" Alias="MediaFrameLock" Condition="'$(TargetFramework)' != 'net8.0'" />
+    <Using Include="System.Object" Alias="MediaFrameLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <Using Include="ReactiveUI.Primitives" />
+    <Using Include="ReactiveUI.Primitives.Disposables" />
+    <Using Include="RPF.Media" />
+    <Using Include="System.Windows.Media.Animation" />
+    <Using Include="System.Windows.Markup" />
+  </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
