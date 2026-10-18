@@ -491,24 +491,7 @@ public partial class FrameworkElement : UIElement
     /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
     /// <param name="found">Whether a dictionary contains the key.</param>
     /// <returns>The requested value or null.</returns>
-    internal object? TryFindResource(object resourceKey, out bool canCache, out bool found)
-    {
-        ArgumentNullException.ThrowIfNull(resourceKey);
-        VerifyAccess();
-        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
-        {
-            if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value, out canCache))
-            {
-                found = true;
-                return value;
-            }
-        }
-
-        canCache = true;
-        object? applicationValue = null;
-        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out applicationValue, out canCache) == true;
-        return found ? applicationValue : null;
-    }
+    internal object? TryFindResource(object resourceKey, out bool canCache, out bool found) => TryFindResource(this, resourceKey, out canCache, out found);
 
     /// <summary>Reads the effective value after resolving implicit styles.</summary>
     /// <param name="dp">The dependency property.</param>

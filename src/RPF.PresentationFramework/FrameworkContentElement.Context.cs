@@ -172,6 +172,11 @@ public partial class FrameworkContentElement
             TrackContentProperty(dp);
         }
 
+        if (GetLocalExpression(dp) is ResourceReferenceExpression { IsRefreshingResource: false } expression)
+        {
+            _ = expression.RefreshResource();
+        }
+
         return base.GetValueCore(dp);
     }
 

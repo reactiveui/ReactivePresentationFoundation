@@ -31,6 +31,12 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <summary>Whether the last resource permitted caching.</summary>
     private bool _canCache;
 
+    /// <summary>Counts all active resolutions so effective reads cannot recursively start another resolution.</summary>
+    private int _refreshDepth;
+
+    /// <summary>Gets whether a read must use the currently accepted value while a resolution is active.</summary>
+    internal bool IsRefreshingResource => _refreshDepth != 0;
+
     /// <summary>Gets whether an owner read must observe a pending resource invalidation.</summary>
     internal bool IsResourceInvalid => _resourceInvalid;
 
@@ -125,40 +131,38 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     /// <returns>Whether the resolved resource may be cached.</returns>
     internal bool RefreshResource()
     {
-        if (IsDetached)
+        _refreshDepth++;
+        try
         {
-            return true;
-        }
+            if (IsDetached)
+            {
+                return true;
+            }
 
-        var scopes = CaptureScopes();
-        if (!_resourceInvalid && _canCache && Enumerable.SequenceEqual(scopes, _scopes, ReferenceEqualityComparer.Instance))
-        {
-            return true;
-        }
+            var scopes = CaptureScopes();
+            if (!_resourceInvalid && _canCache && Enumerable.SequenceEqual(scopes, _scopes, ReferenceEqualityComparer.Instance))
+            {
+                return true;
+            }
 
-        _scopes = scopes;
-        _resourceInvalid = false;
-        _canCache = false;
-        var request = BeginValueRequest();
-        var canCache = true;
-        bool found;
-        object? value = null;
-        if (ExpressionTarget is FrameworkElement element)
-        {
-            value = element.TryFindResource(resourceKey, out canCache, out found);
-        }
-        else
-        {
-            found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out value, out canCache) == true;
-        }
+            _scopes = scopes;
+            _resourceInvalid = false;
+            _canCache = false;
+            var request = BeginValueRequest();
+            var value = FindResourceValue(out var canCache, out var found);
 
-        if (IsValueRequestCurrent(request))
-        {
-            _canCache = canCache;
-        }
+            if (IsValueRequestCurrent(request))
+            {
+                _canCache = canCache;
+            }
 
-        ExpressionTarget.SetExpressionValue(_property!, found && value is not null ? value : DependencyProperty.UnsetValue, this, request, false);
-        return canCache;
+            ExpressionTarget.SetExpressionValue(_property!, found && value is not null ? value : DependencyProperty.UnsetValue, this, request, false);
+            return canCache;
+        }
+        finally
+        {
+            _refreshDepth--;
+        }
     }
 
     /// <inheritdoc/>
@@ -180,11 +184,17 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
     private ResourceDictionary[] CaptureScopes()
     {
         List<ResourceDictionary> scopes = [];
-        for (DependencyObject? ancestor = ExpressionTarget is FrameworkElement ? ExpressionTarget : null; ancestor is not null; ancestor = Media.Visual.GetParentContext(ancestor))
+        for (DependencyObject? ancestor = ExpressionTarget is FrameworkElement or FrameworkContentElement ? ExpressionTarget : null;
+             ancestor is not null;
+             ancestor = Media.Visual.GetParentContext(ancestor))
         {
             if (ancestor is FrameworkElement element)
             {
                 scopes.Add(element.Resources);
+            }
+            else if (ancestor is FrameworkContentElement content)
+            {
+                scopes.Add(content.Resources);
             }
         }
 
@@ -194,6 +204,28 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
         }
 
         return [.. scopes];
+    }
+
+    /// <summary>Resolves a resource through its target's supported ownership scopes.</summary>
+    /// <param name="canCache">Whether the returned value can be cached.</param>
+    /// <param name="found">Whether any scope contains the key.</param>
+    /// <returns>The resource value or null.</returns>
+    private object? FindResourceValue(out bool canCache, out bool found)
+    {
+        if (ExpressionTarget is FrameworkElement element)
+        {
+            return element.TryFindResource(resourceKey, out canCache, out found);
+        }
+
+        if (ExpressionTarget is FrameworkContentElement content)
+        {
+            return FrameworkElement.TryFindResource(content, resourceKey, out canCache, out found);
+        }
+
+        canCache = true;
+        object? value = null;
+        found = Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out value, out canCache) == true;
+        return value;
     }
 
     /// <summary>Invalidates only matching keys in participating scopes, including equal-value assignments.</summary>
