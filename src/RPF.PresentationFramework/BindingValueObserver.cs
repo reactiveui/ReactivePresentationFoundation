@@ -106,6 +106,12 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Gets the resolved property type.</summary>
     internal Type ValueType => _leaf?.PropertyType ?? typeof(object);
 
+    /// <summary>Gets the object that owns the currently resolved leaf property.</summary>
+    internal object? SourceItem => _owner;
+
+    /// <summary>Gets the currently resolved leaf property name.</summary>
+    internal string? SourcePropertyName => _leaf?.Name;
+
     /// <summary>Gets the typed owner only for existing visual-context source routes.</summary>
     private FrameworkElement ContextTarget => (FrameworkElement)_target;
 

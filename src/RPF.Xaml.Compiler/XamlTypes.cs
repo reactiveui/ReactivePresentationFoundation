@@ -17,7 +17,7 @@ internal static class XamlTypes
     private static readonly HashSet<string> ContentTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider",
+        "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider", "Validation",
         "Menu", "MenuItem",
         "HeaderedContentControl", "HeaderedItemsControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
         "PasswordBox", "MediaElement", "Viewport3D", "GridSplitter", "ToolTip", "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator", "ListBox", "ListBoxItem", "TabControl", "TabItem",

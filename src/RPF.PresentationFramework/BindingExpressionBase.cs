@@ -1,11 +1,26 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Collections.ObjectModel;
+using System.Windows.Controls;
+
 namespace System.Windows.Data;
 
 /// <summary>Owns a binding expression's identity, update dispatch and attachment lifetime.</summary>
 public abstract class BindingExpressionBase : Expression, IWeakEventListener, IDisposable
 {
+    /// <summary>Tracks the validation errors currently published on the target.</summary>
+    private readonly List<ValidationError> _attachedValidationErrors = [];
+
+    /// <summary>Stores independently reported asynchronous validation errors.</summary>
+    private List<ValidationError> _notifyValidationErrors = [];
+
+    /// <summary>Stores the expression's current validation error.</summary>
+    private ValidationError? _validationError;
+
+    /// <summary>Invalidates an outer validation publication when an application callback reenters.</summary>
+    private ulong _validationRevision;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpressionBase"/> class.</summary>
     /// <param name="target">The target element.</param>
     /// <param name="property">The target dependency property, or null for the CLR-property extension.</param>
@@ -26,13 +41,39 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets the target dependency property, or null for the CLR-property extension.</summary>
     public DependencyProperty? TargetProperty { get; }
 
+    /// <summary>Gets whether this expression currently has a validation error.</summary>
+    public virtual bool HasError => HasValidationError;
+
+    /// <summary>Gets whether this expression currently has a validation error.</summary>
+    public virtual bool HasValidationError => _validationError is not null || _notifyValidationErrors.Count != 0;
+
+    /// <summary>Gets whether the target contains a proposed value not yet accepted by its source.</summary>
+    public bool IsDirty => IsDirtyCore;
+
+    /// <summary>Gets the current validation error, if any.</summary>
+    public virtual ValidationError? ValidationError => _validationError;
+
+    /// <summary>Gets the current validation errors, or null when the expression is valid.</summary>
+    public virtual ReadOnlyCollection<ValidationError>? ValidationErrors => CreateValidationErrors();
+
     /// <summary>Gets the target element supplying the source-resolution context.</summary>
     internal FrameworkElement TargetElement => (FrameworkElement)ExpressionTarget;
+
+    /// <summary>Gets the implementation-specific pending target state.</summary>
+    internal virtual bool IsDirtyCore => false;
 
     /// <summary>Copies the current target value to a supported source-writing binding.</summary>
     public virtual void UpdateSource()
     {
         VerifyAttached();
+    }
+
+    /// <summary>Runs target-side validation without writing the proposed value to the source.</summary>
+    /// <returns>Whether every raw and converted proposed-value rule accepted the current target value.</returns>
+    public bool ValidateWithoutUpdate()
+    {
+        VerifyAttached();
+        return ValidateWithoutUpdateCore();
     }
 
     /// <summary>Refreshes the source and transfers its value to the target.</summary>
@@ -49,14 +90,100 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
         GC.SuppressFinalize(this);
     }
 
-    /// <inheritdoc/>
-    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e) =>
-        managerType == typeof(BindingValueObserver) && sender is BindingValueObserver observer && !IsDetached && ReceiveSourceChange(observer);
-
     /// <summary>Routes a notification from this expression's retained source observer.</summary>
     /// <param name="observer">The observer forwarding an already resolved source change.</param>
     /// <returns>Whether this expression owns and handled the notification.</returns>
     internal abstract bool ReceiveSourceChange(BindingValueObserver observer);
+
+    /// <summary>Runs implementation-specific target-side validation without writing its source.</summary>
+    /// <returns>Whether the pending proposed value is valid.</returns>
+    internal virtual bool ValidateWithoutUpdateCore() => true;
+
+    /// <summary>Replaces the expression's error and synchronizes its target's attached validation state.</summary>
+    /// <param name="error">The new error, or null to clear the current error.</param>
+    internal void UpdateValidationError(ValidationError? error)
+    {
+        Target.VerifyAccess();
+        if (ReferenceEquals(_validationError, error))
+        {
+            return;
+        }
+
+        _validationError = error;
+        _validationRevision++;
+        ReconcileValidationErrors();
+    }
+
+    /// <summary>Replaces notification errors while preserving identities for unchanged payloads.</summary>
+    /// <param name="rule">The rule associated with notification validation.</param>
+    /// <param name="errorContents">The complete current notification payload set.</param>
+    internal void UpdateNotifyValidationErrors(ValidationRule rule, IReadOnlyList<object?> errorContents)
+    {
+        Target.VerifyAccess();
+        ArgumentNullException.ThrowIfNull(rule);
+        ArgumentNullException.ThrowIfNull(errorContents);
+        if (_notifyValidationErrors.Count == 0)
+        {
+            if (errorContents.Count == 0)
+            {
+                return;
+            }
+
+            _notifyValidationErrors = CreateNotifyValidationErrors(rule, errorContents);
+            _validationRevision++;
+            ReconcileValidationErrors();
+            return;
+        }
+
+        var toRemove = new List<ValidationError>(_notifyValidationErrors);
+        var toAdd = new List<object?>();
+        for (var index = errorContents.Count - 1; index >= 0; index--)
+        {
+            var content = errorContents[index];
+            var match = FindErrorContent(toRemove, content);
+            if (match >= 0)
+            {
+                toRemove.RemoveAt(match);
+            }
+            else
+            {
+                toAdd.Add(content);
+            }
+        }
+
+        if (toRemove.Count == 0 && toAdd.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var error in toRemove)
+        {
+            RemoveReference(_notifyValidationErrors, error);
+        }
+
+        foreach (var content in toAdd)
+        {
+            _notifyValidationErrors.Add(new(rule, this, content, null));
+        }
+
+        _validationRevision++;
+        ReconcileValidationErrors();
+    }
+
+    /// <summary>Clears every validation source during common expression retirement.</summary>
+    internal void ClearValidationErrors()
+    {
+        Target.VerifyAccess();
+        if (_validationError is null && _notifyValidationErrors.Count == 0 && _attachedValidationErrors.Count == 0)
+        {
+            return;
+        }
+
+        _validationError = null;
+        _notifyValidationErrors.Clear();
+        _validationRevision++;
+        ReconcileValidationErrors();
+    }
 
     /// <summary>Retires managed subscriptions on the owning thread.</summary>
     /// <param name="disposing">Whether to retire the managed expression lifetime.</param>
@@ -67,7 +194,175 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
             return;
         }
 
+        ClearValidationErrors();
         _ = DetachExpression();
+    }
+
+    /// <inheritdoc/>
+    bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e) =>
+        managerType == typeof(BindingValueObserver) && sender is BindingValueObserver observer && !IsDetached && ReceiveSourceChange(observer);
+
+    /// <summary>Finds the first error whose application payload equals the requested content.</summary>
+    /// <param name="errors">The candidate errors.</param>
+    /// <param name="content">The requested application payload.</param>
+    /// <returns>The matching index or -1.</returns>
+    private static int FindErrorContent(List<ValidationError> errors, object? content)
+    {
+        for (var index = errors.Count - 1; index >= 0; index--)
+        {
+            if (Equals(errors[index].ErrorContent, content))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Removes one exact validation-error instance without invoking application equality.</summary>
+    /// <param name="errors">The mutable error set.</param>
+    /// <param name="error">The exact error to remove.</param>
+    private static void RemoveReference(List<ValidationError> errors, ValidationError error)
+    {
+        for (var index = 0; index < errors.Count; index++)
+        {
+            if (ReferenceEquals(errors[index], error))
+            {
+                errors.RemoveAt(index);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Checks validation-error identity without invoking application equality code.</summary>
+    /// <param name="errors">The candidate errors.</param>
+    /// <param name="error">The requested object.</param>
+    /// <returns>Whether the exact error object is present.</returns>
+    private static bool ContainsReference(List<ValidationError> errors, ValidationError error)
+    {
+        for (var index = 0; index < errors.Count; index++)
+        {
+            if (ReferenceEquals(errors[index], error))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Synchronizes the desired validation set without allowing reentrant callbacks to publish stale errors.</summary>
+    private void ReconcileValidationErrors()
+    {
+        var revision = _validationRevision;
+        var desired = _validationError is null
+            ? new List<ValidationError>(_notifyValidationErrors)
+            : [_validationError, .. _notifyValidationErrors];
+        var notify = ParentBindingBase is Binding { NotifyOnValidationError: true };
+        if (!AttachDesiredErrors(desired, notify, revision) || !RemoveObsoleteErrors(desired, notify, revision) || !IsDetached)
+        {
+            return;
+        }
+
+        _validationError = null;
+        _notifyValidationErrors.Clear();
+    }
+
+    /// <summary>Attaches each newly desired error while the caller retains publication authority.</summary>
+    /// <param name="desired">The complete desired error set.</param>
+    /// <param name="notify">Whether routed notifications should be raised.</param>
+    /// <param name="revision">The caller's validation revision.</param>
+    /// <returns>Whether no application callback changed the validation revision.</returns>
+    private bool AttachDesiredErrors(List<ValidationError> desired, bool notify, ulong revision)
+    {
+        if (IsDetached)
+        {
+            return true;
+        }
+
+        foreach (var error in desired)
+        {
+            if (ContainsReference(_attachedValidationErrors, error))
+            {
+                continue;
+            }
+
+            _attachedValidationErrors.Add(error);
+            Validation.AddValidationError(error, Target, notify);
+            if (_validationRevision != revision)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Detaches errors no longer present while the caller retains publication authority.</summary>
+    /// <param name="desired">The complete desired error set.</param>
+    /// <param name="notify">Whether routed notifications should be raised.</param>
+    /// <param name="revision">The caller's validation revision.</param>
+    /// <returns>Whether no application callback changed the validation revision.</returns>
+    private bool RemoveObsoleteErrors(List<ValidationError> desired, bool notify, ulong revision)
+    {
+        for (var index = 0; index < _attachedValidationErrors.Count;)
+        {
+            var attached = _attachedValidationErrors[index];
+            if (ContainsReference(desired, attached))
+            {
+                index++;
+                continue;
+            }
+
+            _attachedValidationErrors.RemoveAt(index);
+            Validation.RemoveValidationError(attached, Target, notify);
+            if (_validationRevision != revision)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Creates a read-only snapshot of every current validation source.</summary>
+    /// <returns>Null or a current combined snapshot.</returns>
+    private ReadOnlyCollection<ValidationError>? CreateValidationErrors()
+    {
+        var count = _notifyValidationErrors.Count + (_validationError is null ? 0 : 1);
+        if (count == 0)
+        {
+            return null;
+        }
+
+        if (_validationError is null)
+        {
+            return new(_notifyValidationErrors);
+        }
+
+        var errors = new List<ValidationError>(count);
+        if (_validationError is { } primary)
+        {
+            errors.Add(primary);
+        }
+
+        errors.AddRange(_notifyValidationErrors);
+        return new(errors);
+    }
+
+    /// <summary>Creates an initial notification error set in provider order.</summary>
+    /// <param name="rule">The notification validation rule.</param>
+    /// <param name="errorContents">The provider's ordered error payloads.</param>
+    /// <returns>The corresponding validation errors.</returns>
+    private List<ValidationError> CreateNotifyValidationErrors(ValidationRule rule, IReadOnlyList<object?> errorContents)
+    {
+        var errors = new List<ValidationError>(errorContents.Count);
+        foreach (var content in errorContents)
+        {
+            errors.Add(new(rule, this, content, null));
+        }
+
+        return errors;
     }
 
     /// <summary>Rejects explicit updates after retirement or from a foreign thread.</summary>

@@ -18,7 +18,7 @@ internal sealed class AttributeValues
     private static readonly HashSet<string> BooleanProperties =
     [
         with(comparer: StringComparer.Ordinal),
-        "IsCheckable", "IsSubmenuOpen", "StaysOpenOnClick", "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
+        "IsCheckable", "IsSubmenuOpen", "StaysOpenOnClick", "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused", "HasError",
         "IsDirectionReversed", "IsMoveToPointEnabled", "IsIndeterminate",
         "IsExpanded", "HasHeader", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "RetainsContent",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",

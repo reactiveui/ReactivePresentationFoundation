@@ -64,13 +64,13 @@ public sealed class BindingTransferReentryTests
         await Assert.That(target.Height).IsEqualTo(CurrentValue);
     }
 
-    /// <summary>Checks a source-writing conversion does not queue an echo target transfer.</summary>
+    /// <summary>Checks TwoWay writes retransfer converted values while OneWayToSource writes do not.</summary>
     /// <param name="mode">The source-writing binding mode.</param>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
     [Arguments(BindingMode.TwoWay)]
     [Arguments(BindingMode.OneWayToSource)]
-    public async Task ConvertBackNotificationsDoNotEchoToTheTarget(BindingMode mode)
+    public async Task ConvertBackNotificationsRespectModeSpecificRetransfer(BindingMode mode)
     {
         var source = new Source { Number = InitialValue };
         var converter = new Converter { IncrementBack = true };
@@ -85,9 +85,11 @@ public sealed class BindingTransferReentryTests
         var actualSource = source.Number;
         var actualTarget = target.Height;
         var forwardsAfter = converter.Forwards;
+        var expectedTarget = mode == BindingMode.TwoWay ? ChangedValue + 1 : ChangedValue;
+        var expectedForwards = mode == BindingMode.TwoWay ? forwards + 1 : forwards;
         await Assert.That(actualSource).IsEqualTo(ChangedValue + 1);
-        await Assert.That(actualTarget).IsEqualTo(ChangedValue);
-        await Assert.That(forwardsAfter).IsEqualTo(forwards);
+        await Assert.That(actualTarget).IsEqualTo(expectedTarget);
+        await Assert.That(forwardsAfter).IsEqualTo(expectedForwards);
     }
 
     /// <summary>Checks an original converter failure wins over pending work and the expression can subsequently recover.</summary>

@@ -10,6 +10,9 @@ public sealed class BindingMarkupParserTests
     /// <summary>The resource lookup format used by these parser checks.</summary>
     private const string ResourceLookup = "resources[{0}]";
 
+    /// <summary>The source location prefix expected in parser diagnostics.</summary>
+    private const string DiagnosticPrefix = "View.xaml(2,";
+
     /// <summary>The source-located diagnostic helper.</summary>
     private readonly XamlSyntax _syntax = new("View.xaml");
 
@@ -54,6 +57,30 @@ public sealed class BindingMarkupParserTests
         await Assert.That(expression).Contains("BindingMode.TwoWay");
         await Assert.That(expression).Contains("UpdateSourceTrigger.PropertyChanged");
         await Assert.That(expression).Contains("RelativeSourceMode.TemplatedParent");
+    }
+
+    /// <summary>Verifies WPF validation switches survive generated binding initializers.</summary>
+    /// <returns>The asynchronous test task.</returns>
+    [Test]
+    public async Task ParseValidationOptionsEmitsBooleanInitializers()
+    {
+        var attribute = Attribute("{Binding Value, ValidatesOnExceptions=True, ValidatesOnDataErrors=true, ValidatesOnNotifyDataErrors=False, NotifyOnValidationError=TRUE}");
+        var expression = _parser.Parse(attribute, ResourceLookup);
+        await Assert.That(expression).Contains("ValidatesOnExceptions = true");
+        await Assert.That(expression).Contains("ValidatesOnDataErrors = true");
+        await Assert.That(expression).Contains("ValidatesOnNotifyDataErrors = false");
+        await Assert.That(expression).Contains("NotifyOnValidationError = true");
+    }
+
+    /// <summary>Verifies invalid validation switches produce source-located diagnostics.</summary>
+    /// <returns>The asynchronous test task.</returns>
+    [Test]
+    public async Task ParseInvalidValidationOptionReportsSourceDiagnostic()
+    {
+        var failure = await Assert.That(() => _parser.Parse(Attribute("{Binding Value, ValidatesOnExceptions=Sometimes}"), ResourceLookup)).Throws<InvalidDataException>();
+        var exception = await Assert.That(failure).IsNotNull();
+        await Assert.That(exception.Message).Contains(DiagnosticPrefix);
+        await Assert.That(exception.Message).Contains("requires True or False");
     }
 
     /// <summary>Checks that each shared relative source mode survives generated C#.</summary>
@@ -118,7 +145,7 @@ public sealed class BindingMarkupParserTests
     {
         var failure = await Assert.That(() => _parser.Parse(Attribute($"{{Binding Width, RelativeSource={{RelativeSource {relative}}}}}"), ResourceLookup)).Throws<InvalidDataException>();
         var exception = await Assert.That(failure).IsNotNull();
-        await Assert.That(exception.Message).Contains("View.xaml(2,");
+        await Assert.That(exception.Message).Contains(DiagnosticPrefix);
         await Assert.That(exception.Message).Contains(detail);
     }
 
@@ -145,7 +172,7 @@ public sealed class BindingMarkupParserTests
     {
         var failure = await Assert.That(() => _parser.Parse(Attribute(markup), ResourceLookup)).Throws<InvalidDataException>();
         var exception = await Assert.That(failure).IsNotNull();
-        await Assert.That(exception.Message).Contains("View.xaml(2,");
+        await Assert.That(exception.Message).Contains(DiagnosticPrefix);
         await Assert.That(exception.Message).Contains(diagnostic);
     }
 

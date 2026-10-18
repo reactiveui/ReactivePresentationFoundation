@@ -28,6 +28,7 @@ internal sealed class BindingMarkupParser
         var properties = new List<string>();
         AddMode(attribute, values, properties);
         AddUpdateSourceTrigger(attribute, values, properties);
+        AddValidationOptions(attribute, values, properties);
         AddElementName(attribute, values, properties);
         AddRelativeSource(attribute, values, properties);
         AddConverter(attribute, values, resourceLookup, properties);
@@ -164,6 +165,38 @@ internal sealed class BindingMarkupParser
         }
 
         properties.Add($"UpdateSourceTrigger = global::System.Windows.Data.UpdateSourceTrigger.{trigger}");
+    }
+
+    /// <summary>Adds supported Boolean validation options.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="values">The remaining options.</param>
+    /// <param name="properties">The generated initializer properties.</param>
+    private void AddValidationOptions(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    {
+        AddBooleanOption(attribute, values, properties, "ValidatesOnExceptions");
+        AddBooleanOption(attribute, values, properties, "ValidatesOnDataErrors");
+        AddBooleanOption(attribute, values, properties, "ValidatesOnNotifyDataErrors");
+        AddBooleanOption(attribute, values, properties, "NotifyOnValidationError");
+    }
+
+    /// <summary>Adds one Boolean binding option with a source-located diagnostic.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="values">The remaining options.</param>
+    /// <param name="properties">The generated initializer properties.</param>
+    /// <param name="name">The option name.</param>
+    private void AddBooleanOption(XAttribute attribute, Dictionary<string, string> values, List<string> properties, string name)
+    {
+        if (!values.Remove(name, out var text))
+        {
+            return;
+        }
+
+        if (!bool.TryParse(text, out var value))
+        {
+            throw _syntax.Error(attribute, $"Binding option '{name}' requires True or False.");
+        }
+
+        properties.Add($"{name} = {value.ToString().ToLowerInvariant()}");
     }
 
     /// <summary>Adds a named element source while rejecting ambiguous source options.</summary>

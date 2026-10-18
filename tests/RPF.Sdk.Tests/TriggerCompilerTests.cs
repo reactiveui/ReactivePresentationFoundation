@@ -55,6 +55,25 @@ public sealed class TriggerCompilerTests
         await Assert.That(source).Contains(".Name = \"Chrome\"");
     }
 
+    /// <summary>Verifies style triggers can observe an attached validation dependency property.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task CompilesAttachedValidationPropertyTrigger()
+    {
+        var source = await CompileAsync("""
+            <Style TargetType="TextBox">
+              <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                  <Setter Property="BorderThickness" Value="3" />
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+            """);
+        await Assert.That(source).Contains("global::System.Windows.Controls.Validation.HasErrorProperty");
+        await Assert.That(source).Contains("global::System.Windows.Controls.TextBox.BorderThicknessProperty");
+        await Assert.That(source).Contains(".Value = true;");
+    }
+
     /// <summary>Verifies unsupported declarations fail with source-located compiler diagnostics.</summary>
     /// <param name="resource">The unsupported declaration.</param>
     /// <returns>The asynchronous test.</returns>
