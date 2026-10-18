@@ -1,0 +1,70 @@
+<UserControl x:Class="KeyboardFocusSample.ContainerNavigationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Background="#EBF8FF" BorderBrush="#90CDF4" BorderThickness="1" Padding="14" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock Text="Container navigation modes" FontSize="18" Foreground="#1A365D" />
+      <TextBlock Text="Each card is a real KeyboardNavigation container: Continue, Local, Once, Cycle, None and Contained."
+                 Margin="0,4,0,10" TextWrapping="Wrap" Foreground="#2C5282" />
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Grid.Column="0" BorderBrush="#BEE3F8" BorderThickness="1" Padding="8" Margin="0,0,8,8">
+          <StackPanel x:Name="ContinueGroup" KeyboardNavigation.TabNavigation="Continue">
+            <TextBlock Text="Continue" FontWeight="Bold" />
+            <Button Content="Continue A" />
+            <Button Content="Continue B" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="0" Grid.Column="1" BorderBrush="#BEE3F8" BorderThickness="1" Padding="8" Margin="0,0,8,8">
+          <StackPanel x:Name="LocalGroup" KeyboardNavigation.TabNavigation="Local">
+            <TextBlock Text="Local" FontWeight="Bold" />
+            <Button Content="Local A" />
+            <Button Content="Local B" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="0" Grid.Column="2" BorderBrush="#BEE3F8" BorderThickness="1" Padding="8" Margin="0,0,0,8">
+          <StackPanel x:Name="OnceGroup" KeyboardNavigation.TabNavigation="Once">
+            <TextBlock Text="Once" FontWeight="Bold" />
+            <Button Content="Once A" />
+            <Button x:Name="OnceLast" Content="Once B" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Grid.Column="0" BorderBrush="#BEE3F8" BorderThickness="1" Padding="8" Margin="0,0,8,0">
+          <StackPanel x:Name="CycleGroup" KeyboardNavigation.TabNavigation="Cycle">
+            <TextBlock Text="Cycle" FontWeight="Bold" />
+            <Button x:Name="CycleFirst" Content="Cycle A" />
+            <Button x:Name="CycleLast" Content="Cycle B" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Grid.Column="1" BorderBrush="#BEE3F8" BorderThickness="1" Padding="8" Margin="0,0,8,0">
+          <StackPanel x:Name="NoneGroup" KeyboardNavigation.TabNavigation="None">
+            <TextBlock Text="None" FontWeight="Bold" />
+            <Button x:Name="NoneFirst" Content="None A" />
+            <Button Content="None B" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="1" Grid.Column="2" BorderBrush="#BEE3F8" BorderThickness="1" Padding="8">
+          <StackPanel x:Name="ContainedGroup" KeyboardNavigation.TabNavigation="Contained">
+            <TextBlock Text="Contained" FontWeight="Bold" />
+            <Button x:Name="ContainedFirst" Content="Contained A" />
+            <Button x:Name="ContainedLast" Content="Contained B" />
+          </StackPanel>
+        </Border>
+      </Grid>
+      <WrapPanel Margin="0,10,0,0">
+        <Button Content="Run container scenario" IsTabStop="False" Click="OnRunScenario" />
+        <Button Content="Focus None child" IsTabStop="False" Click="OnFocusNoneChild" />
+      </WrapPanel>
+      <TextBlock x:Name="Status" Text="Waiting for container scenario." TextWrapping="Wrap" Foreground="#2A4365" />
+    </StackPanel>
+  </Border>
+</UserControl>

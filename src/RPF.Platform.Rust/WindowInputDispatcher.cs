@@ -557,9 +557,9 @@ internal sealed class WindowInputDispatcher(UIElement root)
         FocusedTarget()?.RaiseEvent(new TextCompositionEventArgs(new Rune((int)scalar).ToString()) { RoutedEvent = UIElement.TextInputEvent });
     }
 
-    /// <summary>Moves focus through enabled visual descendants with wrapping.</summary>
+    /// <summary>Moves focus through enabled visual descendants when no framework navigation service accepts the request.</summary>
     /// <param name="backward">Whether traversal moves backward.</param>
-    private void MoveFocus(bool backward)
+    private void MoveFocusFallback(bool backward)
     {
         var targets = new List<UIElement>();
         CollectFocusTargets(root, targets);
@@ -595,6 +595,31 @@ internal sealed class WindowInputDispatcher(UIElement root)
             return;
         }
 
-        MoveFocus((input.Modifiers & ShiftModifier) != 0);
+        NavigateTab(target, (input.Modifiers & ShiftModifier) != 0);
+    }
+
+    /// <summary>Uses framework navigation for Tab and preserves legacy base-element traversal as a fallback.</summary>
+    /// <param name="target">The current input target, or null.</param>
+    /// <param name="backward">Whether Shift requests reverse traversal.</param>
+    private void NavigateTab(IInputElement? target, bool backward)
+    {
+        var entryDirection = backward ? FocusNavigationDirection.Last : FocusNavigationDirection.First;
+        var relativeDirection = backward ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next;
+        var direction = target is null ? entryDirection : relativeDirection;
+        var request = new TraversalRequest(direction);
+        var frameworkNavigation = target is FrameworkElement or FrameworkContentElement || (target is null && root is FrameworkElement);
+        var moved = target switch
+        {
+            UIElement element => element.MoveFocus(request),
+            ContentElement content => content.MoveFocus(request),
+            _ when root is FrameworkElement element => element.MoveFocus(request),
+            _ => false,
+        };
+        if (moved || frameworkNavigation)
+        {
+            return;
+        }
+
+        MoveFocusFallback(backward);
     }
 }

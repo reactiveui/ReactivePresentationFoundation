@@ -6,6 +6,12 @@ namespace System.Windows.Controls;
 /// <summary>Provides control behavior.</summary>
 public partial class Control : FrameworkElement
 {
+    /// <summary>Identifies the position of this control in ordered tab navigation.</summary>
+    public static readonly DependencyProperty TabIndexProperty = Input.KeyboardNavigation.TabIndexProperty.AddOwner(typeof(Control));
+
+    /// <summary>Identifies whether this control participates as a tab stop.</summary>
+    public static readonly DependencyProperty IsTabStopProperty = Input.KeyboardNavigation.IsTabStopProperty.AddOwner(typeof(Control));
+
     /// <summary>Identifies the font family.</summary>
     public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(
         typeof(Control),
@@ -111,6 +117,12 @@ public partial class Control : FrameworkElement
 
     /// <summary>Gets or sets the template.</summary>
     public ControlTemplate? Template { get => (ControlTemplate?)GetValue(TemplateProperty); set => SetValue(TemplateProperty, value); }
+
+    /// <summary>Gets or sets the position of this control in ordered tab navigation.</summary>
+    public int TabIndex { get => (int)GetValue(TabIndexProperty)!; set => SetValue(TabIndexProperty, value); }
+
+    /// <summary>Gets or sets whether this control participates as a tab stop.</summary>
+    public bool IsTabStop { get => (bool)GetValue(IsTabStopProperty)!; set => SetValue(IsTabStopProperty, value); }
 
     /// <summary>Gets the template root.</summary>
     protected FrameworkElement? TemplateRoot => _templateRoot;

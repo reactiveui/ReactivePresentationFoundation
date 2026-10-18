@@ -10,6 +10,7 @@ public class UserControl : ContentControl
     static UserControl()
     {
         FocusableProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
+        IsTabStopProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
         HorizontalContentAlignmentProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
         VerticalContentAlignmentProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
     }

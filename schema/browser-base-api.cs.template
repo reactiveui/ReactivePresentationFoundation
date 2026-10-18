@@ -25,7 +25,15 @@ namespace System.Windows.Input
     {
         /// <summary>Initializes a request in the specified direction.</summary>
         /// <param name="focusNavigationDirection">The direction in which focus should move.</param>
-        public TraversalRequest(FocusNavigationDirection focusNavigationDirection) => FocusNavigationDirection = focusNavigationDirection;
+        public TraversalRequest(FocusNavigationDirection focusNavigationDirection)
+        {
+            if (focusNavigationDirection is < FocusNavigationDirection.Next or > FocusNavigationDirection.Down)
+            {
+                throw new global::System.ComponentModel.InvalidEnumArgumentException(nameof(focusNavigationDirection), (int)focusNavigationDirection, typeof(FocusNavigationDirection));
+            }
+
+            FocusNavigationDirection = focusNavigationDirection;
+        }
         /// <summary>Gets or sets whether focus movement has wrapped past an end of the sequence.</summary>
         public bool Wrapped { get; set; }
         /// <summary>Gets the direction in which focus should move.</summary>

@@ -16,6 +16,9 @@ internal sealed class AttributeEmitter
     /// <summary>The prefix identifying ToolTipService attached properties.</summary>
     private const string ToolTipServicePrefix = "ToolTipService.";
 
+    /// <summary>The prefix identifying keyboard navigation attached properties.</summary>
+    private const string KeyboardNavigationPrefix = "KeyboardNavigation.";
+
     /// <summary>The browser navigation source property name.</summary>
     private const string SourcePropertyName = "Source";
 
@@ -92,7 +95,7 @@ internal sealed class AttributeEmitter
         "PasswordChar", "CaretBrush", "SelectionBrush", "SelectionTextBrush", "SelectionOpacity", "IsInactiveSelectionHighlightEnabled",
         "IsOpen", "StaysOpen", "Placement", "PlacementTarget", "HorizontalOffset", "VerticalOffset", "ToolTip",
         "Source", "Volume", "Balance", "IsMuted", "ScrubbingEnabled", "LoadedBehavior", "UnloadedBehavior", "Stretch", "StretchDirection",
-        "RetainsContent",
+        "RetainsContent", "TabIndex", "IsTabStop",
     ];
 
     /// <summary>The supported resource property cast types.</summary>
@@ -191,6 +194,13 @@ internal sealed class AttributeEmitter
         ["InitialShowDelay"] = "int",
         ["ShowDuration"] = "int",
         ["BetweenShowDelay"] = "int",
+        ["TabIndex"] = "int",
+        ["IsTabStop"] = "bool",
+        ["KeyboardNavigation.TabIndex"] = "int",
+        ["KeyboardNavigation.IsTabStop"] = "bool",
+        ["KeyboardNavigation.TabNavigation"] = "global::System.Windows.Input.KeyboardNavigationMode",
+        ["KeyboardNavigation.ControlTabNavigation"] = "global::System.Windows.Input.KeyboardNavigationMode",
+        ["KeyboardNavigation.DirectionalNavigation"] = "global::System.Windows.Input.KeyboardNavigationMode",
     };
 
     /// <summary>The source page diagnostics.</summary>
@@ -331,14 +341,23 @@ internal sealed class AttributeEmitter
     /// <summary>Checks attached properties whose assignments require their declared dependency-property owner.</summary>
     /// <param name="name">The owner-qualified property name.</param>
     /// <returns>Whether the property uses an attached owner.</returns>
-    private static bool IsAttachedProperty(string name) => IsPanelLayout(name) || name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal);
+    private static bool IsAttachedProperty(string name) => IsPanelLayout(name) || name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal) ||
+        name.StartsWith(KeyboardNavigationPrefix, StringComparison.Ordinal);
 
     /// <summary>Preserves attached-property owners in binding target expressions.</summary>
     /// <param name="name">The source property name.</param>
     /// <returns>The dependency-property expression or quoted CLR property name.</returns>
-    private static string BindingTarget(string name) => IsAttachedProperty(name)
-        ? $"global::System.Windows.Controls.{name}Property"
-        : XamlSyntax.Quote(name);
+    private static string BindingTarget(string name)
+    {
+        if (name.StartsWith(KeyboardNavigationPrefix, StringComparison.Ordinal))
+        {
+            return $"global::System.Windows.Input.{name}Property";
+        }
+
+        return IsAttachedProperty(name)
+            ? $"global::System.Windows.Controls.{name}Property"
+            : XamlSyntax.Quote(name);
+    }
 
     /// <summary>Resolves known UniformGrid properties directly to their dependency-property fields.</summary>
     /// <param name="attribute">The source binding attribute.</param>
@@ -355,8 +374,41 @@ internal sealed class AttributeEmitter
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether an attached property was emitted.</returns>
     private bool EmitAttachedProperty(XAttribute attribute, string variable, bool template) =>
-        EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) ||
+        EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) || EmitKeyboardNavigation(attribute, variable, template) ||
         EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template) || EmitToolTipSetting(attribute, variable, template);
+
+    /// <summary>Emits supported keyboard-navigation attached properties.</summary>
+    /// <param name="attribute">The attached property.</param>
+    /// <param name="variable">The target element.</param>
+    /// <param name="template">Whether the target belongs to a template.</param>
+    /// <returns>Whether this is a keyboard-navigation property.</returns>
+    private bool EmitKeyboardNavigation(XAttribute attribute, string variable, bool template)
+    {
+        var name = attribute.Name.LocalName;
+        if (!name.StartsWith(KeyboardNavigationPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var property = name[KeyboardNavigationPrefix.Length..];
+        if (property is not ("TabIndex" or "IsTabStop" or "TabNavigation" or "ControlTabNavigation" or "DirectionalNavigation"))
+        {
+            throw _syntax.Error(attribute, "Unsupported KeyboardNavigation setting.");
+        }
+
+        const string owner = "global::System.Windows.Input.KeyboardNavigation";
+        if (EmitMarkup(attribute, owner, variable, template))
+        {
+            return true;
+        }
+
+        var value = _values.Parse(attribute, name);
+        var statement = template
+            ? $"{variable}.SetTemplateValue({owner}.{property}Property, {value});"
+            : $"{owner}.Set{property}({variable}, {value});";
+        _ = _statements.AppendLine(statement);
+        return true;
+    }
 
     /// <summary>Rejects binding and live resource markup for PasswordBox's CLR password property.</summary>
     /// <param name="element">The owning visual.</param>

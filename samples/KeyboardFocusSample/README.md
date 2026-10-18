@@ -1,13 +1,21 @@
-# Keyboard focus compatibility sample
+# Advanced keyboard navigation compatibility sample
 
-This sample keeps the same XAML and code-behind for native Microsoft WPF and Portable RPF. It exercises `Keyboard.Focus(IInputElement)`, `UIElement.Focus()`, `ContentElement.Focus()`, focus-state dependency properties, focus events, reentrant focus redirection and eligibility cleanup when a focused control is disabled or collapsed. Eligibility changes also queue a `DispatcherPriority.ContextIdle` diagnostic so WPF's deferred focus reevaluation can be compared with RPF after the dispatcher has settled instead of relying only on the synchronous event-handler snapshot.
+This sample uses the same XAML and code-behind for native Microsoft WPF and Portable RPF. It expands the earlier focus-lifecycle demonstration into three reusable `UserControl` scenarios inspired by Microsoft’s official [ProgrammaticFocusControl](https://github.com/microsoft/WPF-Samples/tree/main/Input%20and%20Commands/ProgrammaticFocusControl) and [FocusVisualStyle](https://github.com/microsoft/WPF-Samples/tree/main/Elements/FocusVisualStyle) samples.
 
-The ordinary Tab path is intentionally visual-order only: `NameEntry`, `DetailsEntry`, then `SubmitButton`, with disabled and collapsed text boxes skipped. Use Tab and Shift+Tab to compare forward, reverse and wrapping behavior. The action buttons are not tab stops, so they can request each focus path without changing focus before their click handlers execute.
+The shared controls exercise:
 
-The text boxes also exercise WPF-compatible shared dependency-property identities for `Background`, `BorderBrush` and `BorderThickness`, including asymmetric border/padding layout, clipped text/selection/caret rendering and pointer-to-caret placement inside the content box.
+- `Keyboard.Focus(IInputElement)`, `UIElement.Focus()` and `ContentElement.Focus()`, including reentrant focus redirection and deferred eligibility cleanup;
+- signed and duplicate `TabIndex` values, stable tie ordering, `IsTabStop`, physical Tab/Shift+Tab/Ctrl+Tab integration and programmatic focus of a skipped tab stop;
+- `KeyboardNavigation.TabNavigation`, `ControlTabNavigation` and `DirectionalNavigation` attached properties;
+- all six WPF navigation container modes: `Continue`, `Local`, `Once`, `Cycle`, `None` and `Contained`;
+- side-effect-free `PredictFocus` and committing `MoveFocus` calls over arranged geometry;
+- bubbling `RequestBringIntoView` and focus-driven `ScrollViewer` reveal of the final off-screen target; and
+- compiler paths for attached literals and the corresponding dependency-property owner identities.
 
-Build with `-p:RPFBackend=Portable` for Windows or Linux RPF and `-p:RPFBackend=WindowsWpf` for native Microsoft WPF on Windows. Linux validation must cover both X11 (`WAYLAND_DISPLAY=`) and native Wayland (`DISPLAY=`).
+Pass `--full` or set `RPF_KEYBOARD_NAVIGATION_SCENARIO=full` to run the deterministic lifecycle, tab-order, container-mode and directional-navigation checks. A successful window displays `Full keyboard navigation scenario: PASS` with all four category values set to `True`.
 
-`FocusManager`, focus scopes, `KeyboardNavigation` attached properties, custom `TabIndex`/`IsTabStop` behavior and directional `MoveFocus`/`PredictFocus` are still portable framework gaps. They are not marked Windows-only. OS-global access keys, native HWND focus integration and Windows input-method services remain platform-specific and are outside this portable sample.
+Build the packaged sample with `-p:RPFBackend=Portable` for Windows or Linux RPF and `-p:RPFBackend=WindowsWpf` for native Microsoft WPF on Windows. Before the next package cut, `validation/KeyboardFocusSample/SourceSdk` links these exact files to the current repository projects and XAML compiler. Linux validation must cover both X11 (`WAYLAND_DISPLAY=`) and native Wayland (`DISPLAY=`).
 
-The four-backend physical and automated results are recorded in the [keyboard focus parity validation receipt](../../docs/validation/keyboard-focus-2026-10-17/README.md).
+Logical `FocusManager` scopes and focus-visual adorners remain portable compatibility work; they are deliberately not approximated here. Native `HWND` focus handoff, Win32 message integration, Windows input-method services, Windows accessibility providers and operating-system focus-cue settings are genuinely Windows-only. The portable sample keeps those platform integrations outside its shared contract.
+
+The four-host build, runtime and test evidence is recorded in the [advanced keyboard navigation parity receipt](../../docs/validation/keyboard-navigation-parity-2026-10-18/README.md).

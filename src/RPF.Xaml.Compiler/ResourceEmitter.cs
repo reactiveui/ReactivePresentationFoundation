@@ -172,7 +172,7 @@ internal sealed class ResourceEmitter
         var (owner, name, targetName) = ResolveSetterProperty(setter, target, names);
         ValidateHeaderedItemsSetter(setter, owner, name);
 
-        var value = SetterValue(setter, dictionary, name);
+        var value = SetterValue(setter, dictionary, owner, name);
         var initializer = targetName is null ? string.Empty : $" {{ TargetName = {XamlSyntax.Quote(targetName.Value)} }}";
         Append($"{variable}.Setters.Add(new global::System.Windows.Setter({owner}.{name}Property, {value}){initializer});");
     }
@@ -321,9 +321,10 @@ internal sealed class ResourceEmitter
     /// <summary>Compiles a setter value.</summary>
     /// <param name="setter">The setter input.</param>
     /// <param name="dictionary">The dictionary input.</param>
-    /// <param name="name">The name input.</param>
+    /// <param name="owner">The dependency-property owner.</param>
+    /// <param name="name">The property name.</param>
     /// <returns>The computed result.</returns>
-    private string SetterValue(XElement setter, string dictionary, string name)
+    private string SetterValue(XElement setter, string dictionary, string owner, string name)
     {
         if (setter.Attribute(ValueAttribute) is not { } literal)
         {
@@ -337,9 +338,10 @@ internal sealed class ResourceEmitter
             return EmitValue(_syntax.SingleChild(valueProperty, "Setter.Value requires one value."), dictionary);
         }
 
+        var literalName = owner == "global::System.Windows.Input.KeyboardNavigation" ? $"KeyboardNavigation.{name}" : name;
         return literal.Value.StartsWith(StaticPrefix, StringComparison.Ordinal)
             ? Reference(setter, literal.Value, dictionary)
-            : _values.Parse(new(name, literal.Value));
+            : _values.Parse(new(literalName, literal.Value));
     }
 
     /// <summary>Emits a template factory.</summary>

@@ -5,6 +5,7 @@
 namespace RPF.Platform.Rust.Tests;
 
 /// <summary>Verifies platform input routing and keyboard packet validation.</summary>
+[NotInParallel]
 public sealed class WindowInputDispatcherTests
 {
     /// <summary>The ABI code for the A key.</summary>
@@ -166,6 +167,88 @@ public sealed class WindowInputDispatcherTests
         await Assert.That(lastSelected).IsTrue();
         await Assert.That(wrapped).IsTrue();
         await Assert.That(reversed).IsTrue();
+    }
+
+    /// <summary>Physical Tab packets use the shared WPF-compatible tab order and tab-stop rules.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PhysicalTabUsesKeyboardNavigationProperties()
+    {
+        const int LateTabIndex = 20;
+        const int SkippedTabIndex = -10;
+        var root = new Grid();
+        var late = new Button { Content = "late", TabIndex = LateTabIndex };
+        var skipped = new Button { Content = "skipped", TabIndex = SkippedTabIndex, IsTabStop = false };
+        var first = new Button { Content = "first", TabIndex = -1 };
+        _ = root.Children.Add(late);
+        _ = root.Children.Add(skipped);
+        _ = root.Children.Add(first);
+        _ = Keyboard.Focus(null);
+
+        var input = new WindowInputDispatcher(root);
+        input.Dispatch(new() { Version = 1, Kind = 1, Key = TabKeyCode });
+        var negativeTabIndexSelected = first.IsKeyboardFocused;
+        input.Dispatch(new() { Version = 1, Kind = 1, Key = TabKeyCode });
+        var skippedTabStop = late.IsKeyboardFocused && !skipped.IsKeyboardFocused;
+        input.Dispatch(new() { Version = 1, Kind = 1, Key = TabKeyCode, Modifiers = ShiftModifier });
+        var reverseUsesSameOrder = first.IsKeyboardFocused;
+        input.Deactivate();
+
+        await Assert.That(negativeTabIndexSelected).IsTrue();
+        await Assert.That(skippedTabStop).IsTrue();
+        await Assert.That(reverseUsesSameOrder).IsTrue();
+    }
+
+    /// <summary>A valid framework refusal does not fall through to legacy focus traversal.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PhysicalTabPreservesAllExcludedFrameworkTargets()
+    {
+        var root = new Grid();
+        var first = new Button { IsTabStop = false };
+        var second = new Button { IsTabStop = false };
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
+        _ = first.Focus();
+
+        var input = new WindowInputDispatcher(root);
+        input.Dispatch(new() { Version = 1, Kind = 1, Key = TabKeyCode });
+        var firstPreserved = first.IsKeyboardFocused;
+        var secondExcluded = !second.IsKeyboardFocused;
+        input.Deactivate();
+
+        await Assert.That(firstPreserved).IsTrue();
+        await Assert.That(secondExcluded).IsTrue();
+    }
+
+    /// <summary>Ctrl+Tab uses ControlTabNavigation independently of ordinary Tab navigation.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PhysicalControlTabUsesDedicatedContainerMode()
+    {
+        var root = new StackPanel();
+        var group = new StackPanel();
+        var first = new Button { Content = "first" };
+        var last = new Button { Content = "last" };
+        var after = new Button { Content = "after" };
+        _ = group.Children.Add(first);
+        _ = group.Children.Add(last);
+        _ = root.Children.Add(group);
+        _ = root.Children.Add(after);
+        KeyboardNavigation.SetTabNavigation(group, KeyboardNavigationMode.Cycle);
+        KeyboardNavigation.SetControlTabNavigation(group, KeyboardNavigationMode.Continue);
+
+        var input = new WindowInputDispatcher(root);
+        _ = last.Focus();
+        input.Dispatch(new() { Version = 1, Kind = 1, Key = TabKeyCode });
+        var ordinaryTabCycles = first.IsKeyboardFocused;
+        _ = last.Focus();
+        input.Dispatch(new() { Version = 1, Kind = 1, Key = TabKeyCode, Modifiers = ControlModifier });
+        var controlTabContinues = after.IsKeyboardFocused;
+        input.Deactivate();
+
+        await Assert.That(ordinaryTabCycles).IsTrue();
+        await Assert.That(controlTabContinues).IsTrue();
     }
 
     /// <summary>A handled Tab remains with the control that consumed it.</summary>
