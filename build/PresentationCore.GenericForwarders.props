@@ -27,6 +27,18 @@
   <ItemGroup>
     <PackageDownload Include="Microsoft.WindowsDesktop.App.Ref" Version="[8.0.32];[9.0.21];[10.0.13]" />
   </ItemGroup>
+  <!-- EnableWindowsTargeting can make ProcessFrameworkReferences request the
+       same pack for the current inner TFM. Replace every generated/current
+       identity with the one reviewed multi-version download before NuGet
+       collects restore inputs. -->
+  <Target Name="RPFDeduplicateGenericForwarderDownloads"
+          AfterTargets="ProcessFrameworkReferences"
+          BeforeTargets="CollectPackageDownloads">
+    <ItemGroup>
+      <PackageDownload Remove="Microsoft.WindowsDesktop.App.Ref" />
+      <PackageDownload Include="Microsoft.WindowsDesktop.App.Ref" Version="[8.0.32];[9.0.21];[10.0.13]" />
+    </ItemGroup>
+  </Target>
   <ItemGroup Condition="'$(TargetFramework)' != ''">
     <Reference Include="PresentationFramework">
       <HintPath>$(_RPFGenericForwarderInput)</HintPath>
