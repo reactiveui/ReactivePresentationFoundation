@@ -1,0 +1,24 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "run",
+    "--file",
+    "/workspace/scratch/ribbon-keytip-root-v3791/VerifyReferenceProjection.cs",
+    "--artifacts-path",
+    "/tmp/ribbon-keytip-projection-reference-v3803b",
+    "--",
+    "/workspace/scratch/ribbon-keytip-root-v3791/metadata-results/KeyTipAccessedEventArgs/reference.json",
+    "/workspace/scratch/ribbon-keytip-root-v3791/metadata-results/KeyTipAccessedEventArgs/candidate-reference.json"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:59:27.4009942+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 3.2559059,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/ribbon-keytip-root-v3791/metadata-diagnostic-reference-output-v2/stdout.log",
+  "Stderr": "/workspace/scratch/ribbon-keytip-root-v3791/metadata-diagnostic-reference-output-v2/stderr.log",
+  "Error": null
+}

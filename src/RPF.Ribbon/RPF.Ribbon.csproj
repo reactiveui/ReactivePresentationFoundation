@@ -7,6 +7,7 @@
   </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
     <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
   </ItemGroup>

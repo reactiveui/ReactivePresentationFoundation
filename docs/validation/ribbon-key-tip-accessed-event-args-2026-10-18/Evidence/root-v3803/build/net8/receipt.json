@@ -1,0 +1,31 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/workspace/toolchains/dotnet/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "build",
+    "src/RPF.Ribbon/RPF.Ribbon.csproj",
+    "-c",
+    "Release",
+    "-f",
+    "net8.0",
+    "--artifacts-path",
+    "/tmp/ribbon-keytip-root-v3791/owner-net8",
+    "--no-restore",
+    "--disable-build-servers",
+    "-nr:false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "-p:ChecksumAlgorithm=SHA256",
+    "-warnaserror"
+  ],
+  "WorkingDirectory": "/workspace/ReactivePresentationFoundation",
+  "StartedUtc": "2026-10-18T21:52:55.5262945+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 51.0980309,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/ribbon-keytip-root-v3791/owner-build-net8-v2/stdout.log",
+  "Stderr": "/workspace/scratch/ribbon-keytip-root-v3791/owner-build-net8-v2/stderr.log",
+  "Error": null
+}

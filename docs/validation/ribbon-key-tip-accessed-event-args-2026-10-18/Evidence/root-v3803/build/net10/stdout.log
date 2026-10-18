@@ -1,0 +1,14 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/RibbonKeyTipAccessedCarrierParityV3755/RibbonKeyTipAccessedCarrierParityV3755.csproj]
+  RPF.Core -> /tmp/ribbon-keytip-root-v3791/final-net10/bin/RPF.Core/release_net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /tmp/ribbon-keytip-root-v3791/final-net10/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /tmp/ribbon-keytip-root-v3791/final-net10/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /tmp/ribbon-keytip-root-v3791/final-net10/bin/RPF.Input.Manipulations/release_net10.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /tmp/ribbon-keytip-root-v3791/final-net10/bin/RPF.PresentationCore/release_net10.0/PresentationCore.dll
+  RPF.Ribbon -> /tmp/ribbon-keytip-root-v3791/final-net10/bin/RPF.Ribbon/release_net10.0/System.Windows.Controls.Ribbon.dll
+  RibbonKeyTipAccessedCarrierParityV3755 -> /tmp/ribbon-keytip-root-v3791/final-net10/bin/RibbonKeyTipAccessedCarrierParityV3755/release/RibbonKeyTipAccessedCarrierParityV3755.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:45.98
