@@ -33,7 +33,7 @@ public sealed class ServoFramePresenter : System.Windows.FrameworkElement
     /// <inheritdoc/>
     protected override void OnRender(System.Windows.Media.DrawingContext drawingContext)
     {
-        drawingContext.PushClip(new Rect(0, 0, ActualWidth, ActualHeight));
+        drawingContext.PushClip(new System.Windows.Rect(0, 0, ActualWidth, ActualHeight));
         if (_source is { } source)
         {
             drawingContext.DrawImage(source, new(0, 0, ActualWidth, ActualHeight));

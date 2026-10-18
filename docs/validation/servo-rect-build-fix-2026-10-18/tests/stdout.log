@@ -1,0 +1,17 @@
+
+  In process file artifacts produced:
+    - /workspace/scratch/servo-rect-v3072-evidence/coverage.cobertura.xml
+    - /workspace/scratch/servo-rect-v3072-evidence/results/RPF.Browser.Servo.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/family-main-artifacts-v2772/bin/RPF.Browser.Servo.Tests/release_net10.0/RPF.Browser.Servo.Tests.dll (net10.0|x64)
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 1s 111ms
+
+  Code Coverage Summary:
+    Total - Line: 1.9%
+    Total - Block: N/A
+    RPF.Browser.Servo - Line: 1.9%
+    RPF.Browser.Servo - Block: N/A

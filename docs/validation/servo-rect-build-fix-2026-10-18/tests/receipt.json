@@ -1,0 +1,28 @@
+{
+  "Tool": "BoundedProcessV1199 independent recovery implementation",
+  "Executable": "/tmp/recovery-v1201-runtime13/dotnet",
+  "ExecutableSha256": "3502C571A71E45A540A21C62F0A7963C60F5CE34BB039FD9C3BA144D0FCF99E9",
+  "Arguments": [
+    "RPF.Browser.Servo.Tests.dll",
+    "--treenode-filter",
+    "/*/*/ServoFramePresenterTests/*",
+    "--coverage",
+    "--coverage-settings",
+    "/workspace/scratch/servo-rect-v3072-evidence/coverage-settings.xml",
+    "--coverage-output",
+    "/workspace/scratch/servo-rect-v3072-evidence/coverage.cobertura.xml",
+    "--coverage-output-format",
+    "cobertura",
+    "--results-directory",
+    "/workspace/scratch/servo-rect-v3072-evidence/results"
+  ],
+  "WorkingDirectory": "/tmp/family-main-artifacts-v2772/bin/RPF.Browser.Servo.Tests/release_net10.0",
+  "StartedUtc": "2026-10-18T13:58:58.2196808+00:00",
+  "ExitCode": 0,
+  "TimedOut": false,
+  "ElapsedSeconds": 3.730459,
+  "TimeoutSeconds": 180,
+  "Stdout": "/workspace/scratch/servo-rect-v3072-covered/stdout.log",
+  "Stderr": "/workspace/scratch/servo-rect-v3072-covered/stderr.log",
+  "Error": null
+}
