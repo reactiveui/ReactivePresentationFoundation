@@ -51,4 +51,15 @@ public partial class FrameworkContentElement
     /// <param name="resourceKey">The requested key.</param>
     /// <returns>The stored value, or null when absent.</returns>
     public object TryFindResource(object resourceKey) => FrameworkElement.TryFindResource(this, resourceKey, out _, out _);
+
+    /// <summary>Assigns a live resource expression to a dependency property.</summary>
+    /// <param name="dp">The dependency property.</param>
+    /// <param name="name">The resource key.</param>
+    public void SetResourceReference(DependencyProperty dp, object name)
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        ArgumentNullException.ThrowIfNull(name);
+        VerifyAccess();
+        SetValue(dp, new ResourceReferenceExpression(name));
+    }
 }

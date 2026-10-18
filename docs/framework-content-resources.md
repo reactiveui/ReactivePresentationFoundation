@@ -57,9 +57,7 @@ var text = new Run();
 var group = new Span(text);
 var block = new Paragraph(group);
 block.Resources["LiveCaption"] = "First";
-text.SetValue(
-    Run.TextProperty,
-    new DynamicResourceExtension("LiveCaption").ProvideValue(null!));
+text.SetResourceReference(Run.TextProperty, "LiveCaption");
 // text.Text is "First".
 
 block.Resources = new ResourceDictionary { ["LiveCaption"] = "Second" };
@@ -81,6 +79,12 @@ default while retaining the expression. For `Run.TextProperty`, that default is
 the empty string. A later resource can supply a value again. Assigning an
 ordinary local value or calling `ClearValue` retires the expression. See
 [dynamic resources](dynamic-resources.md) for the existing expression contract.
+
+The canonical `FrameworkContentElement.SetResourceReference` method installs
+the same live expression through ordinary WPF application code. It validates
+the dependency property and resource key before replacing the current local
+value, so a shared-source document can use the same call on Microsoft WPF and
+Portable RPF without an adapter.
 
 Owner-thread content property reads refresh the expression before returning its
 effective value. A custom resource dictionary that declines caching is consulted
