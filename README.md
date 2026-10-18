@@ -114,6 +114,8 @@ Resource and Freezable guides cover [dynamic resources](docs/dynamic-resources.m
 
 The [IReceiveMarkupExtension compatibility guide](docs/receive-markup-extension.md) describes the deprecated WindowsBase declaration, verified metadata, compiler restrictions and bounded consumer dispatch; the declaration does not establish runtime XAML dispatch.
 
+The [InternalTypeHelper contract](docs/internal-type-helper.md) describes the five consumer-supplied abstract operations, external override access rules, and measured production constructor coverage. Markup compiler and BAML integration remain outside this contract.
+
 [XAML scalar type-converter receivers](docs/xaml-type-converter-receivers.md) covers bounded scalar dispatch, excluding initialization, all directives and dictionary receiver handling; Setter, style and trigger activation remain outside its scope.
 
 [XAML deferred loading](docs/xaml-deferred-loading.md) covers generic subtree capture, loader dispatch and factory namespace/settings snapshots. [Saved ambient parent context](docs/xaml-saved-ambient-context.md) now has bounded acceptance for generic writer services; framework template activation remains unaccepted.
