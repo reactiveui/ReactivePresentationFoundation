@@ -5,6 +5,7 @@ namespace System.Windows;
 
 /// <summary>Retains a resource key and publishes its current value through an owned local slot.</summary>
 /// <param name="resourceKey">The resource key to resolve.</param>
+[TypeConverter(typeof(Markup.ResourceReferenceExpressionConverter))]
 internal sealed class ResourceReferenceExpression(object resourceKey) : Expression
 {
     /// <summary>The property acquired on the first assignment.</summary>
@@ -33,6 +34,9 @@ internal sealed class ResourceReferenceExpression(object resourceKey) : Expressi
 
     /// <summary>Counts all active resolutions so effective reads cannot recursively start another resolution.</summary>
     private int _refreshDepth;
+
+    /// <summary>Gets the original key used to recreate the dynamic resource extension.</summary>
+    internal object ResourceKey => resourceKey;
 
     /// <summary>Gets whether a read must use the currently accepted value while a resolution is active.</summary>
     internal bool IsRefreshingResource => _refreshDepth != 0;
