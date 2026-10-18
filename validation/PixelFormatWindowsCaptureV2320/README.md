@@ -6,15 +6,18 @@ This standalone tool observes genuine Microsoft WPF on native Windows x64. It re
 
 ## Run on Windows
 
-Use native Windows x64, Git, and the genuine Microsoft x64 .NET 10 SDK, stable version 10.0.100 or later in the .NET 10 feature bands. `global.json` allows stable .NET 10 feature-band roll-forward and excludes prereleases. Install both genuine Microsoft x64 runtimes **Microsoft.NETCore.App 10.0.13** and **Microsoft.WindowsDesktop.App 10.0.13**. Runtime roll-forward is disabled. The oracle uses the exact WindowsDesktop targeting pack 10.0.13. The runner does not install software; normal SDK restore may obtain Microsoft framework reference packs.
+Use native Windows x64, Git, and the genuine Microsoft x64 .NET 10 SDK, stable version **10.0.402** or a later stable .NET 10 SDK accepted by this directory's `global.json` (`latestFeature`, prereleases excluded). Start `dotnet` from this capture directory so that scoped SDK policy applies. Install both genuine Microsoft x64 runtimes **Microsoft.NETCore.App 10.0.13** and **Microsoft.WindowsDesktop.App 10.0.13**; the SDK may ship newer runtimes and does not replace these exact prerequisites. Runtime roll-forward is disabled. The oracle uses the exact WindowsDesktop targeting pack 10.0.13. The runner does not install software; normal SDK restore may obtain Microsoft framework reference packs.
 
-From the repository checkout in Command Prompt, run these two commands. Replace `PUBLISHED_FULL_40_HEX_SHA` with the full reviewed commit supplied by the publishing owner:
+From the repository checkout root in PowerShell, run these commands. Replace `ROOT_PUBLISHED_FULL_SHA` with the full reviewed and published 40-hex capture-package commit supplied by the publishing owner:
 
-```text
+```powershell
 git pull --ff-only
-cd validation\PixelFormatWindowsCaptureV2320
-dotnet run --project PixelFormatWindowsCapture.csproj -c Release -- --expected-commit PUBLISHED_FULL_40_HEX_SHA
+if ($LASTEXITCODE -ne 0) { throw 'git pull failed; capture was not started.' }
+Set-Location -LiteralPath '.\validation\PixelFormatWindowsCaptureV2320' -ErrorAction Stop
+dotnet run --project PixelFormatWindowsCapture.csproj -c Release -- --expected-commit ROOT_PUBLISHED_FULL_SHA
 ```
+
+The original capture implementation publication `7edcc1ea2482e1b160de21c67ac4d42bc6107eb6` is historical provenance, not the expected-commit pin for this refreshed package. Use the newly supplied publication commit containing the reviewed SDK policy, documentation and manifests. Neither that historical capture commit nor the separate WPF implementation-source authority commit substitutes for the new capture-package pin.
 
 The expected commit must be an ancestor of HEAD. The complete capture project tree must match that commit and have no tracked or untracked local changes. Newer commits elsewhere, unrelated local edits, and unrelated untracked files are allowed. The runner records the actual HEAD and enforces an ancestor check, a project-scoped commit-to-HEAD diff, and project-scoped porcelain status with literal Git path handling.
 
