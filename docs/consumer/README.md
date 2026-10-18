@@ -1,5 +1,7 @@
 # RPF consumer guides
 
+The [collapsed range guide](../text-collapsed-range.md) covers the sealed result payload, unrestricted signed values, exact width-bit storage and inherited reference identity. Its [scoped validation record](../validation/text-collapsed-range-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, twelve bounded genuine-reference public-shape/null-path checks and whole new-file coverage. Public construction, a populated-range producer and formatter integration remain absent.
+
 The [embedded object metrics guide](../text-embedded-object-metrics.md) covers the constructor, exact double-bit storage, reference identity and derivation of TextEmbeddedObjectMetrics. Its [scoped validation record](../validation/text-embedded-object-metrics-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, 38-check genuine-reference consumer replay and whole new-file coverage. Embedded-object production, glyph measurement, layout and native formatter integration remain outside scope.
 
 The [TextTabProperties guide](../text-tab-properties.md) covers the four-argument tab-stop data carrier and existing alignment enum. Its [scoped validation record](../validation/text-tab-properties-2026-10-18/README.md) records actual-product tests, exact public metadata comparison, 40-check genuine-reference consumer replay and whole new-file coverage. Tab calculation, shaping and native formatter integration remain outside scope.
