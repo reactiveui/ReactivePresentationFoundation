@@ -1,0 +1,1227 @@
+{
+  "source": "/tmp/genuine-wpf-runtime-v2169/PresentationCore.dll",
+  "sha256": "0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31",
+  "mvid": "6cb5dedb-eea3-4832-9a08-c0225e9ff82f",
+  "contract": {
+    "name": "System.Windows.Media.NumberSubstitution",
+    "assembly": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.Object",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": null
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "source",
+            "Position": 0,
+            "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "cultureOverride",
+            "Position": 1,
+            "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "substitution",
+            "Position": 2,
+            "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "Equals",
+        "flags": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "obj",
+            "Position": 0,
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "GetCultureOverride",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [
+          {
+            "type": "System.ComponentModel.TypeConverterAttribute",
+            "constructor": "System.Void .ctor(System.Type)",
+            "arguments": [
+              {
+                "type": "System.Type",
+                "value": "System.Windows.CultureInfoIetfLanguageTagConverter"
+              }
+            ],
+            "named": []
+          },
+          {
+            "type": "System.Windows.AttachedPropertyBrowsableForTypeAttribute",
+            "constructor": "System.Void .ctor(System.Type)",
+            "arguments": [
+              {
+                "type": "System.Type",
+                "value": "System.Windows.DependencyObject"
+              }
+            ],
+            "named": []
+          }
+        ],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "target",
+            "Position": 0,
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_CultureOverride",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "GetHashCode",
+        "flags": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "SetCultureOverride",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "target",
+            "Position": 0,
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "value",
+            "Position": 1,
+            "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "SetCultureSource",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "target",
+            "Position": 0,
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "value",
+            "Position": 1,
+            "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "SetSubstitution",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "target",
+            "Position": 0,
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "value",
+            "Position": 1,
+            "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "set_CultureOverride",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "value",
+            "Position": 0,
+            "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "set_CultureSource",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "value",
+            "Position": 0,
+            "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "set_Substitution",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "value",
+            "Position": 0,
+            "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "GetCultureSource",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [
+          {
+            "type": "System.Windows.AttachedPropertyBrowsableForTypeAttribute",
+            "constructor": "System.Void .ctor(System.Type)",
+            "arguments": [
+              {
+                "type": "System.Type",
+                "value": "System.Windows.DependencyObject"
+              }
+            ],
+            "named": []
+          }
+        ],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "target",
+            "Position": 0,
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_CultureSource",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "GetSubstitution",
+        "flags": "Public, Static, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [
+          {
+            "type": "System.Windows.AttachedPropertyBrowsableForTypeAttribute",
+            "constructor": "System.Void .ctor(System.Type)",
+            "arguments": [
+              {
+                "type": "System.Type",
+                "value": "System.Windows.DependencyObject"
+              }
+            ],
+            "named": []
+          }
+        ],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "target",
+            "Position": 0,
+            "type": "System.Windows.DependencyObject, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "Unknown",
+              "write": "Unknown",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_Substitution",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [
+      {
+        "Name": "CultureOverrideProperty",
+        "type": "System.Windows.DependencyProperty, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, InitOnly",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": null,
+        "nullability": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "CultureSourceProperty",
+        "type": "System.Windows.DependencyProperty, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, InitOnly",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": null,
+        "nullability": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "SubstitutionProperty",
+        "type": "System.Windows.DependencyProperty, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "Public, Static, InitOnly",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "constant": null,
+        "nullability": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "properties": [
+      {
+        "Name": "CultureOverride",
+        "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "flags": "None",
+        "attributes": [
+          {
+            "type": "System.ComponentModel.TypeConverterAttribute",
+            "constructor": "System.Void .ctor(System.Type)",
+            "arguments": [
+              {
+                "type": "System.Type",
+                "value": "System.Windows.CultureInfoIetfLanguageTagConverter"
+              }
+            ],
+            "named": []
+          }
+        ],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_CultureOverride",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          },
+          {
+            "Name": "set_CultureOverride",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [
+              {
+                "Name": "value",
+                "Position": 0,
+                "type": "System.Globalization.CultureInfo, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullability": {
+                  "read": "Unknown",
+                  "write": "Unknown",
+                  "element": null,
+                  "arguments": []
+                },
+                "attributes": []
+              }
+            ],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "CultureSource",
+        "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_CultureSource",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          },
+          {
+            "Name": "set_CultureSource",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [
+              {
+                "Name": "value",
+                "Position": 0,
+                "type": "System.Windows.Media.NumberCultureSource, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullability": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "arguments": []
+                },
+                "attributes": []
+              }
+            ],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "Substitution",
+        "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_Substitution",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          },
+          {
+            "Name": "set_Substitution",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [
+              {
+                "Name": "value",
+                "Position": 0,
+                "type": "System.Windows.Media.NumberSubstitutionMethod, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "flags": "None",
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "requiredModifiers": [],
+                "optionalModifiers": [],
+                "nullability": {
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "arguments": []
+                },
+                "attributes": []
+              }
+            ],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "events": [],
+    "nestedTypes": []
+  }
+}

@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><PackageId>RPF.Wpf.Compatibility</PackageId></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" /><Using Include="System.Reflection" /><Using Include="System.Runtime.ExceptionServices" /><Using Include="System.Runtime.Loader" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" /><ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" /><Using Include="System.Reflection" /><Using Include="System.Runtime.ExceptionServices" /><Using Include="System.Runtime.Loader" /></ItemGroup>
 </Project>

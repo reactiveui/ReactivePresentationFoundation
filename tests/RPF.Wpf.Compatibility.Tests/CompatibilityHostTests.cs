@@ -1,6 +1,9 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+
 namespace RPF.Wpf.Compatibility.Tests;
 
 /// <summary>Exercises unchanged Microsoft WPF binaries in the portable loader.</summary>
@@ -34,6 +37,40 @@ public sealed class CompatibilityHostTests
             {
                 count++;
             }
+        }
+
+        return count;
+    }
+
+    /// <summary>Checks direct canonical browsability attribute ownership in the supported compatibility host context.</summary>
+    /// <returns>The number of attributes whose owners and metadata match.</returns>
+    public static int ReadBrowsabilityAttributeOwners()
+    {
+        const string FacadeIdentity = "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35";
+        var context = AssemblyLoadContext.GetLoadContext(typeof(CompatibilityHostTests).Assembly) ?? throw new InvalidOperationException();
+        var facade = context.LoadFromAssemblyName(new(new AssemblyName(FacadeIdentity).Name!));
+        var engine = typeof(System.Windows.DependencyObject).Assembly;
+        if (facade.FullName != FacadeIdentity)
+        {
+            throw new InvalidOperationException("WindowsBase does not expose the canonical strong assembly identity.");
+        }
+
+        if (engine.GetName().Name != "RPF.WindowsBase")
+        {
+            throw new InvalidOperationException("DependencyObject does not belong to the portable base engine.");
+        }
+
+        using var facadeStream = File.OpenRead(facade.Location);
+        using var engineStream = File.OpenRead(engine.Location);
+        using var facadePe = new PEReader(facadeStream);
+        using var enginePe = new PEReader(engineStream);
+        var facadeMetadata = facadePe.GetMetadataReader();
+        var engineMetadata = enginePe.GetMetadataReader();
+        var count = 0;
+        foreach (var type in new[] { typeof(System.Windows.AttachedPropertyBrowsableAttribute), typeof(System.Windows.AttachedPropertyBrowsableForTypeAttribute) })
+        {
+            AssertBrowsabilityOwner(type, facade, engine, facadeMetadata, engineMetadata);
+            count++;
         }
 
         return count;
@@ -134,6 +171,16 @@ public sealed class CompatibilityHostTests
         const int IdentityCount = 4;
         var result = await WpfCompatibilityHost.LaunchAsync(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReadCompatibilityIdentities));
         await Assert.That(result).IsEqualTo(IdentityCount);
+    }
+
+    /// <summary>Requires direct canonical browsability attribute definitions in the supported compatibility host context.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BrowsabilityAttributesHaveCanonicalDirectOwners()
+    {
+        const int AttributeCount = 2;
+        var result = await WpfCompatibilityHost.LaunchAsync(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReadBrowsabilityAttributeOwners));
+        await Assert.That(result).IsEqualTo(AttributeCount);
     }
 
     /// <summary>Checks the entry method exit code.</summary>
@@ -287,6 +334,84 @@ public sealed class CompatibilityHostTests
     public async Task RejectsEmptyApplicationPath()
     {
         await Assert.That(static () => WpfCompatibilityHost.Run(string.Empty, "Entry", "Run")).Throws<ArgumentException>();
+    }
+
+    /// <summary>Requires a single canonical definition without duplicate owners, exports or forwarders.</summary>
+    /// <param name="type">The browsability attribute type.</param>
+    /// <param name="facade">The canonical WindowsBase assembly.</param>
+    /// <param name="engine">The portable base engine assembly.</param>
+    /// <param name="facadeMetadata">The canonical assembly metadata.</param>
+    /// <param name="engineMetadata">The portable engine metadata.</param>
+    private static void AssertBrowsabilityOwner(Type type, Assembly facade, Assembly engine, MetadataReader facadeMetadata, MetadataReader engineMetadata)
+    {
+        if (type.Assembly == facade
+            && facade.GetType(type.FullName!, throwOnError: true) == type
+            && engine.GetType(type.FullName!, throwOnError: false) is null
+            && CountTypeDefinitions(facadeMetadata, type) == 1
+            && CountTypeDefinitions(engineMetadata, type) == 0
+            && !ExportsType(facadeMetadata, type)
+            && !ExportsType(engineMetadata, type)
+            && !ForwardsType(facade, type)
+            && !ForwardsType(engine, type))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"{type.FullName} must have one direct canonical WindowsBase owner without an engine duplicate, export or forwarder.");
+    }
+
+    /// <summary>Counts direct definitions matching a type's namespace and name.</summary>
+    /// <param name="metadata">The assembly metadata.</param>
+    /// <param name="type">The type to locate.</param>
+    /// <returns>The matching definition count.</returns>
+    private static int CountTypeDefinitions(MetadataReader metadata, Type type)
+    {
+        var count = 0;
+        foreach (var handle in metadata.TypeDefinitions)
+        {
+            var definition = metadata.GetTypeDefinition(handle);
+            if (metadata.GetString(definition.Namespace) == type.Namespace && metadata.GetString(definition.Name) == type.Name)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>Checks for an export matching a type's namespace and name.</summary>
+    /// <param name="metadata">The assembly metadata.</param>
+    /// <param name="type">The type to locate.</param>
+    /// <returns>Whether the assembly exports the type.</returns>
+    private static bool ExportsType(MetadataReader metadata, Type type)
+    {
+        foreach (var handle in metadata.ExportedTypes)
+        {
+            var export = metadata.GetExportedType(handle);
+            if (metadata.GetString(export.Namespace) == type.Namespace && metadata.GetString(export.Name) == type.Name)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks for a forwarded type with the requested full name.</summary>
+    /// <param name="assembly">The forwarding assembly.</param>
+    /// <param name="type">The type to locate.</param>
+    /// <returns>Whether the assembly forwards the type.</returns>
+    private static bool ForwardsType(Assembly assembly, Type type)
+    {
+        foreach (var forwarded in assembly.GetForwardedTypes())
+        {
+            if (forwarded.FullName == type.FullName)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Checks that the facade forwards the engine surface, canonical key enum and content metadata.</summary>

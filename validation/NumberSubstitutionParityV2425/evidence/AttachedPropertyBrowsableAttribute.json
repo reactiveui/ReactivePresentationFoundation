@@ -1,0 +1,37 @@
+{
+  "source": "/tmp/genuine-wpf-runtime-v2169/WindowsBase.dll",
+  "sha256": "1569eafc8370e8f6ad29087beda0430ec04c08a339862341e20daedf9632a6ae",
+  "mvid": "4a9bd632-52d4-4987-ab0d-233b10ca1095",
+  "contract": {
+    "name": "System.Windows.AttachedPropertyBrowsableAttribute",
+    "assembly": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "flags": "Public, Abstract, BeforeFieldInit",
+    "baseType": "System.Attribute",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Family, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": null
+      }
+    ],
+    "methods": [],
+    "fields": [],
+    "properties": [],
+    "events": [],
+    "nestedTypes": []
+  }
+}
