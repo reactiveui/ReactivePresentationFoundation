@@ -14,6 +14,12 @@ public abstract class HitTestResult
     {
     }
 
+    /// <summary>Initializes a new instance of the <see cref="HitTestResult"/> class with its retained visual.</summary>
+    /// <param name="visualHit">The visual reference to retain without validation.</param>
+#nullable disable annotations
+    internal HitTestResult(DependencyObject visualHit) => HitVisual = visualHit;
+#nullable restore annotations
+
     /// <summary>Gets the visual intersected by the query.</summary>
     public DependencyObject VisualHit => HitVisual!;
 
