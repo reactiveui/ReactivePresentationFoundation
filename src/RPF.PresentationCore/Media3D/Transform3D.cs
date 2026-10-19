@@ -16,6 +16,10 @@ public abstract class Transform3D : GeneralTransform3D
     public static Transform3D Identity { get; } = CreateIdentity();
 
     /// <summary>Gets the matrix represented by this transform.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Naming",
+        "CA1721",
+        Justification = "The canonical WPF contract requires the Transform3D.Value property name.")]
     public abstract Matrix3D Value
     {
         get;
