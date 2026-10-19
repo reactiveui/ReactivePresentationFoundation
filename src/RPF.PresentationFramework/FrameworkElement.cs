@@ -161,7 +161,15 @@ public partial class FrameworkElement : UIElement
 
     /// <summary>Gets resources in this element's lookup scope.</summary>
     [Markup.Ambient]
-    public ResourceDictionary Resources { get; } = [];
+    public ResourceDictionary Resources
+    {
+        get
+        {
+            field ??= new ResourceDictionary();
+            field.AddOwner(this);
+            return field;
+        }
+    }
 
     /// <summary>Gets or sets the explicit style.</summary>
     public Style? Style

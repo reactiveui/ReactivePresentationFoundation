@@ -127,6 +127,7 @@ public partial class XamlObjectWriter
         try
         {
             var value = extension.ProvideValue(provider);
+            handled = provider.IsLocallyAssignedValue(value);
             if (value is NameFixup { Direct: false } fixup)
             {
                 fixup.Extension = extension;

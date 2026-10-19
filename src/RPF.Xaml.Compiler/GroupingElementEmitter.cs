@@ -35,6 +35,9 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
     /// <summary>The group header string-format property name.</summary>
     private const string HeaderStringFormatName = "HeaderStringFormat";
 
+    /// <summary>The collection-view source property name.</summary>
+    private const string SourceName = "Source";
+
     /// <summary>The property-description member name.</summary>
     private const string PropertyNameName = "PropertyName";
 
@@ -281,6 +284,13 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
                 continue;
             }
 
+            if (attribute.Name.LocalName == SourceName &&
+                attribute.Value.StartsWith("{Binding", StringComparison.Ordinal))
+            {
+                EmitSourceBinding(attribute, lookup, variable);
+                continue;
+            }
+
             var value = AttributeValue(attribute, lookup);
             Append($"{variable}.{attribute.Name.LocalName} = {value};");
         }
@@ -297,6 +307,21 @@ internal sealed class GroupingElementEmitter(XamlSyntax syntax, XamlEmitter emit
         }
 
         Append($"{variable}.Filter += {attribute.Value};");
+    }
+
+    /// <summary>Emits a binding to the CollectionViewSource source dependency property.</summary>
+    /// <param name="attribute">The Source binding attribute.</param>
+    /// <param name="lookup">The lexical resource context.</param>
+    /// <param name="variable">The generated CollectionViewSource variable.</param>
+    private void EmitSourceBinding(XAttribute attribute, ResourceContext lookup, string variable)
+    {
+        var resourceLookup = lookup.UseSceneLookup
+            ? emitter.SceneLookup(lookup.Element, "{0}") ?? $"{lookup.Dictionary}[{{0}}]"
+            : $"{lookup.Dictionary}[{{0}}]";
+        var binding = new BindingMarkupParser(syntax).Parse(attribute, resourceLookup);
+        Append(
+            $"global::System.Windows.Data.BindingOperations.SetBinding({variable}, " +
+            $"global::System.Windows.Data.CollectionViewSource.SourceProperty, {binding});");
     }
 
     /// <summary>Emits supported property-element collections and object values.</summary>

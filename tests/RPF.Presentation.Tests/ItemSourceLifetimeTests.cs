@@ -15,8 +15,8 @@ public sealed class ItemSourceLifetimeTests
     /// <summary>The available extent for realizing a control's visual subtree.</summary>
     private const double Extent = 100;
 
-    /// <summary>The number of subscriptions before collecting one of two owners.</summary>
-    private const int InitialSubscriptionCount = 2;
+    /// <summary>The single source subscription owned by a shared default view.</summary>
+    private const int SourceViewSubscriptionCount = 1;
 
     /// <summary>The number of items after a source insertion.</summary>
     private const int UpdatedItemCount = 2;
@@ -31,24 +31,24 @@ public sealed class ItemSourceLifetimeTests
         var source = new NullSenderSource { item };
         var abandonedOwner = CreateAbandonedOwner(source);
         var liveOwner = new ItemsControl { ItemsSource = source };
-        await Assert.That(source.SubscriberCount).IsEqualTo(InitialSubscriptionCount);
+        await Assert.That(source.SubscriberCount).IsEqualTo(SourceViewSubscriptionCount);
 
         CollectAbandonedOwners();
         var ownerSurvived = abandonedOwner.TryGetTarget(out _);
         source.Add(addedItem);
 
         await Assert.That(ownerSurvived).IsFalse();
-        await Assert.That(source.SubscriberCount).IsEqualTo(1);
+        await Assert.That(source.SubscriberCount).IsEqualTo(SourceViewSubscriptionCount);
         await Assert.That(liveOwner.Items.Count).IsEqualTo(UpdatedItemCount);
         await Assert.That(liveOwner.Items[1]).IsSameReferenceAs(addedItem);
         GC.KeepAlive(source);
         GC.KeepAlive(liveOwner);
     }
 
-    /// <summary>Replacing a live owner's source immediately detaches the previous notification handler.</summary>
+    /// <summary>Replacing a live owner's source stops observing the previous shared view while each view retains its source subscription.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task ReplacingSourceDetachesOldSubscriptionAndReceivesNewChanges()
+    public async Task ReplacingSourceStopsObservingOldSharedViewAndReceivesNewChanges()
     {
         var firstSource = new NullSenderSource { new object() };
         var secondItem = new object();
@@ -61,8 +61,8 @@ public sealed class ItemSourceLifetimeTests
         var addedItem = new object();
         secondSource.Add(addedItem);
 
-        await Assert.That(firstSource.SubscriberCount).IsEqualTo(0);
-        await Assert.That(secondSource.SubscriberCount).IsEqualTo(1);
+        await Assert.That(firstSource.SubscriberCount).IsEqualTo(SourceViewSubscriptionCount);
+        await Assert.That(secondSource.SubscriberCount).IsEqualTo(SourceViewSubscriptionCount);
         await Assert.That(countAfterPreviousSourceChange).IsEqualTo(1);
         await Assert.That(owner.Items.Count).IsEqualTo(UpdatedItemCount);
         await Assert.That(owner.Items[0]).IsSameReferenceAs(secondItem);
@@ -86,7 +86,7 @@ public sealed class ItemSourceLifetimeTests
 
     /// <summary>Collects unreachable owners independently of the allocation helper's stack frame.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    [SuppressMessage("Performance", "PSH1021", Justification = "Deterministic collection is required to prove this weak-subscription lifetime regression.")]
+    [SuppressMessage("Performance", "PSH1021", Justification = "Canonical WPF contract: deterministic collection proves abandoned ItemsControl owners are not retained by weak source subscriptions.")]
     private static void CollectAbandonedOwners()
     {
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);

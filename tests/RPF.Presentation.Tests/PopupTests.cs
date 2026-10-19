@@ -549,7 +549,7 @@ public sealed class PopupTests
     /// <typeparam name="T">The result type.</typeparam>
     /// <param name="scenario">The synchronous UI scenario.</param>
     /// <returns>The completed result.</returns>
-    private static async Task<T> OnUiThread<T>(Func<TestHostFactory, T> scenario)
+    internal static async Task<T> OnUiThread<T>(Func<TestHostFactory, T> scenario)
     {
         var previousFactory = PresentationRuntime.HostFactory;
         var applicationField = typeof(Application).GetField("_current", BindingFlags.Static | BindingFlags.NonPublic)
@@ -583,7 +583,7 @@ public sealed class PopupTests
     }
 
     /// <summary>Creates deterministic desktop hosts for ownership and failure tests.</summary>
-    private sealed class TestHostFactory : IPresentationHostFactory
+    internal sealed class TestHostFactory : IPresentationHostFactory
     {
         /// <summary>Gets the created host instances.</summary>
         internal List<TestHost> Hosts { get; } = [];
@@ -606,7 +606,7 @@ public sealed class PopupTests
 
     /// <summary>Records presentation operations without allocating a native surface.</summary>
     /// <param name="failShow">Whether showing throws a deterministic failure.</param>
-    private sealed class TestHost(bool failShow) : IPopupWindowHost
+    internal sealed class TestHost(bool failShow) : IPopupWindowHost
     {
         /// <summary>Gets whether the host is open.</summary>
         public bool IsOpen { get; private set; }

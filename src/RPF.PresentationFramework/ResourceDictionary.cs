@@ -282,6 +282,7 @@ public partial class ResourceDictionary : IDictionary, IDictionary<object, objec
     /// <param name="mergedChange">The affected merged dictionaries, when applicable.</param>
     internal static void PublishMutation(bool publish, ResourceDictionary? dictionary = null, object? key = null, NotifyCollectionChangedEventArgs? mergedChange = null)
     {
+        dictionary?.SynchronizeInheritanceContexts();
         InvalidateMutation(dictionary, key, mergedChange);
         PublishChanged(publish, dictionary, key, mergedChange);
     }

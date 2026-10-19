@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 #nullable disable
 using System.ComponentModel;
+using System.Reflection;
 using System.Windows.Markup;
 
 namespace System.Xaml;
@@ -10,6 +11,12 @@ namespace System.Xaml;
 /// <summary>Supplies construction, conversion and markup extension services.</summary>
 public partial class XamlObjectWriter
 {
+    /// <summary>The canonical dependency-property identifier type without introducing a WindowsBase dependency.</summary>
+    private const string DependencyPropertyTypeName = "System.Windows.DependencyProperty";
+
+    /// <summary>The canonical binding-expression base type without introducing a PresentationFramework dependency.</summary>
+    private const string BindingExpressionBaseTypeName = "System.Windows.Data.BindingExpressionBase";
+
     /// <summary>Captures a value operation's destination and access to writer services.</summary>
     private sealed partial class WriterServiceProvider : ITypeDescriptorContext, IProvideValueTarget, IRootObjectProvider,
         IXamlSchemaContextProvider, IXamlNameResolver, IXamlNamespaceResolver, IXamlTypeResolver,
@@ -55,7 +62,7 @@ public partial class XamlObjectWriter
         public object TargetObject => _target?.Instance;
 
         /// <inheritdoc/>
-        public object TargetProperty => _member?.UnderlyingMember;
+        public object TargetProperty => ResolveTargetProperty();
 
         /// <inheritdoc/>
         public object RootObject => _writer._root;
@@ -130,6 +137,85 @@ public partial class XamlObjectWriter
 
         /// <summary>Notifies consumers that the root name scope has finished initialization.</summary>
         internal void CompleteScope() => _scopeComplete?.Invoke(this, EventArgs.Empty);
+
+        /// <summary>Checks whether a markup extension already installed its returned value in dependency-property storage.</summary>
+        /// <param name="value">The value returned by the markup extension.</param>
+        /// <returns>Whether the value is already the target's raw local value.</returns>
+        internal bool IsLocallyAssignedValue(object value)
+        {
+            var targetProperty = ResolveTargetProperty();
+            var targetObject = _target?.Instance;
+            if (targetObject is null || !string.Equals(targetProperty?.GetType().FullName, DependencyPropertyTypeName, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            return IsRawLocalValue(targetObject, targetProperty, value) || IsInstalledBindingExpression(targetObject, targetProperty, value);
+        }
+
+        /// <summary>Checks dependency-property storage without referencing WindowsBase.</summary>
+        /// <param name="targetObject">The dependency object.</param>
+        /// <param name="targetProperty">The dependency-property identifier.</param>
+        /// <param name="value">The markup extension result.</param>
+        /// <returns>Whether raw local storage contains the returned identity.</returns>
+        private static bool IsRawLocalValue(object targetObject, object targetProperty, object value)
+        {
+            var reader = targetObject.GetType().GetMethod(
+                "ReadLocalValue",
+                BindingFlags.Public | BindingFlags.Instance,
+                binder: null,
+                [targetProperty.GetType()],
+                modifiers: null);
+            return reader is not null && ReferenceEquals(reader.Invoke(targetObject, [targetProperty]), value);
+        }
+
+        /// <summary>Checks the public identity exposed by an installed binding expression without referencing PresentationFramework.</summary>
+        /// <param name="targetObject">The expected expression target.</param>
+        /// <param name="targetProperty">The expected dependency-property identifier.</param>
+        /// <param name="value">The markup extension result.</param>
+        /// <returns>Whether the returned binding expression already owns this target and property.</returns>
+        private static bool IsInstalledBindingExpression(object targetObject, object targetProperty, object value)
+        {
+            var valueType = value?.GetType();
+            while (valueType is not null && !string.Equals(valueType.FullName, BindingExpressionBaseTypeName, StringComparison.Ordinal))
+            {
+                valueType = valueType.BaseType;
+            }
+
+            if (valueType is null)
+            {
+                return false;
+            }
+
+            var expressionType = value.GetType();
+            var expressionTarget = expressionType.GetProperty("Target", BindingFlags.Public | BindingFlags.Instance)?.GetValue(value);
+            var expressionProperty = expressionType.GetProperty(nameof(TargetProperty), BindingFlags.Public | BindingFlags.Instance)?.GetValue(value);
+            return ReferenceEquals(expressionTarget, targetObject) && ReferenceEquals(expressionProperty, targetProperty);
+        }
+
+        /// <summary>Returns a dependency-property identifier when the XAML member fronts one.</summary>
+        /// <returns>The canonical property identifier, or the ordinary reflected member.</returns>
+        private object ResolveTargetProperty()
+        {
+            var reflectedMember = _member?.UnderlyingMember;
+            return _member is not null && (reflectedMember is PropertyInfo || (_member.IsAttachable && reflectedMember is MethodInfo))
+                ? ResolveDependencyProperty(reflectedMember)
+                : reflectedMember;
+        }
+
+        /// <summary>Finds the dependency-property field corresponding to a reflected CLR or attachable property.</summary>
+        /// <param name="reflectedMember">The CLR property or attachable accessor exposed by the schema member.</param>
+        /// <returns>The dependency-property identifier, or the reflected property when none exists.</returns>
+        private object ResolveDependencyProperty(object reflectedMember)
+        {
+            var ownerType = _member.IsAttachable ? _member.DeclaringType?.UnderlyingType : _target?.Instance?.GetType();
+            var field = ownerType?.GetField(
+                $"{_member.Name}Property",
+                BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+            return string.Equals(field?.FieldType.FullName, DependencyPropertyTypeName, StringComparison.Ordinal)
+                ? field.GetValue(null) ?? reflectedMember
+                : reflectedMember;
+        }
     }
 
     /// <summary>Exposes child writer creation independently of value operation services.</summary>

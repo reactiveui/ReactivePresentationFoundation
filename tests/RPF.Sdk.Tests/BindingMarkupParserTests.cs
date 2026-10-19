@@ -72,6 +72,32 @@ public sealed class BindingMarkupParserTests
         await Assert.That(expression).Contains("NotifyOnValidationError = true");
     }
 
+    /// <summary>Verifies direct-source selection retains the declared CollectionViewSource member path.</summary>
+    /// <returns>The asynchronous test task.</returns>
+    [Test]
+    public async Task ParseDirectCollectionViewSourcePreservesDeclaredPath()
+    {
+        var attribute = Attribute("{Binding Path=View, Source={StaticResource Grouped}, BindsDirectlyToSource=True}");
+        var expression = _parser.Parse(attribute, ResourceLookup);
+
+        await Assert.That(expression).Contains("Binding(\"View\")");
+        await Assert.That(expression).Contains("Source = resources[\"Grouped\"]");
+        await Assert.That(expression).Contains("BindsDirectlyToSource = true");
+        await Assert.That(expression).DoesNotContain("View.View");
+    }
+
+    /// <summary>Verifies direct-source selection rejects non-Boolean values at the source location.</summary>
+    /// <returns>The asynchronous test task.</returns>
+    [Test]
+    public async Task ParseInvalidDirectSourceOptionReportsSourceDiagnostic()
+    {
+        var failure = await Assert.That(() => _parser.Parse(Attribute("{Binding Value, BindsDirectlyToSource=Sometimes}"), ResourceLookup)).Throws<InvalidDataException>();
+        var exception = await Assert.That(failure).IsNotNull();
+
+        await Assert.That(exception.Message).Contains(DiagnosticPrefix);
+        await Assert.That(exception.Message).Contains("requires True or False");
+    }
+
     /// <summary>Verifies invalid validation switches produce source-located diagnostics.</summary>
     /// <returns>The asynchronous test task.</returns>
     [Test]

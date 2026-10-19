@@ -54,6 +54,27 @@ public sealed class GroupingElementEmitterTests
         await Assert.That(source).Contains("rpfInitialization0Failure?.EndInit()");
     }
 
+    /// <summary>A declarative source binding targets the dependency property inside initialization.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task EmitObjectCollectionViewSourceBindingUsesDependencyProperty()
+    {
+        var element = XElement.Parse($$$"""
+            <CollectionViewSource xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                x:Key="View" Source="{Binding Rows}" />
+            """);
+        var emitter = new XamlEmitter(new("BoundView.xaml"));
+        _ = new ResourceEmitter(new("BoundView.xaml"), emitter).EmitValue(element, "resources");
+        var source = emitter.CompleteInitialization();
+        var begin = source.IndexOf("Pending?.BeginInit();", StringComparison.Ordinal);
+        var binding = source.IndexOf("global::System.Windows.Data.BindingOperations.SetBinding(", StringComparison.Ordinal);
+        var end = source.IndexOf("rpfInitialization0Ending?.EndInit();", StringComparison.Ordinal);
+
+        await Assert.That(begin >= 0 && begin < binding && binding < end).IsTrue();
+        await Assert.That(source).Contains("global::System.Windows.Data.CollectionViewSource.SourceProperty, new global::System.Windows.Data.Binding(\"Rows\")");
+        await Assert.That(source).DoesNotContain(".Source = new global::System.Windows.Data.Binding");
+    }
+
     /// <summary>Group styles preserve typed resources, header factories and nested style order.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
@@ -95,10 +116,10 @@ public sealed class GroupingElementEmitterTests
         await Assert.That(firstStyle < lastStyle).IsTrue();
     }
 
-    /// <summary>A declarative source remains observable when its View is assigned after page initialization.</summary>
+    /// <summary>Static resource sources retain every declared path for runtime CollectionViewSource normalization.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
-    public async Task ParseBindingCollectionViewSourceResourceObservesViewProperty()
+    public async Task ParseBindingStaticResourceSourcePreservesDeclaredPaths()
     {
         var element = XElement.Parse($$$"""
             <StackPanel xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -108,6 +129,7 @@ public sealed class GroupingElementEmitterTests
               <TextBlock Text="{Binding Path=View, Source={StaticResource Grouped}}" />
               <TextBlock Text="{Binding Path=View.CurrentItem.Title, Source={StaticResource Grouped}}" />
               <TextBlock Text="{Binding Path=., Source={StaticResource Grouped}}" />
+              <TextBlock Text="{Binding Path=/Title, Source={StaticResource Grouped}}" />
               <TextBlock Text="{Binding Source={StaticResource Literal}}" />
               <ListBox><ListBox.ItemsSource><Binding Source="{StaticResource Grouped}" /></ListBox.ItemsSource></ListBox>
             </StackPanel>
@@ -116,18 +138,21 @@ public sealed class GroupingElementEmitterTests
         _ = emitter.Emit(element, null, false);
         var source = emitter.CompleteInitialization();
 
+        await Assert.That(source).Contains("Binding(\"CurrentItem.Title\") { Source =");
         await Assert.That(source).Contains("Binding(\"View\") { Source =");
         await Assert.That(source).Contains("Binding(\"View.CurrentItem.Title\") { Source =");
+        await Assert.That(source).Contains("Binding(\".\") { Source =");
+        await Assert.That(source).Contains("Binding(\"/Title\") { Source =");
         await Assert.That(source).DoesNotContain("Binding(\"View.View");
-        await Assert.That(source).DoesNotContain("Binding(\"View..");
+        await Assert.That(source).DoesNotContain("Binding(\"View./Title");
         await Assert.That(source).Contains("Binding(\"\") { Source =");
         await Assert.That(source).DoesNotContain("rpfViewSource.View");
     }
 
-    /// <summary>An opaque nearer dictionary prevents an outer resource from being misclassified.</summary>
+    /// <summary>Opaque nearer dictionaries do not alter explicitly declared source paths.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
-    public async Task ParseBindingOpaqueNearerDictionaryDoesNotAssumeOuterCollectionViewSource()
+    public async Task ParseBindingOpaqueNearerDictionaryPreservesDeclaredPath()
     {
         var element = XElement.Parse($$$"""
             <StackPanel xmlns="{{{PresentationNamespace}}}" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -170,7 +195,6 @@ public sealed class GroupingElementEmitterTests
     /// <returns>The asynchronous test.</returns>
     [Test]
     [Arguments("<GroupStyle><GroupStyle.Panel><ItemsPanelTemplate /></GroupStyle.Panel></GroupStyle>")]
-    [Arguments("<CollectionViewSource Source=\"{Binding Rows}\" />")]
     [Arguments("<CollectionViewSource><CollectionViewSource.GroupDescriptions><GroupStyle /></CollectionViewSource.GroupDescriptions></CollectionViewSource>")]
     [Arguments("<GroupStyle HidesIfEmpty=\"maybe\" />")]
     [Arguments("<ListBox><ListBox.GroupStyleSelector><GroupStyle /></ListBox.GroupStyleSelector></ListBox>")]

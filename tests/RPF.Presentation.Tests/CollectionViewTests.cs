@@ -203,6 +203,85 @@ public sealed class CollectionViewTests
         await Assert.That(((Row)view.CurrentItem).Name).IsEqualTo(ThirdName);
     }
 
+    /// <summary>A failed projection callback drains a re-entrant source mutation before preserving the original failure.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ProjectionFailureDrainsReentrantRefreshBeforeRethrow()
+    {
+        var source = new ObservableCollection<string> { FirstName, SecondName };
+        var view = new CollectionView(source);
+        var expected = new InvalidOperationException("Projection notification failed.");
+        var secondary = new NotSupportedException("Drained projection notification failed.");
+        var notificationCount = 0;
+        ((INotifyCollectionChanged)view).CollectionChanged += (_, _) =>
+        {
+            notificationCount++;
+            if (notificationCount == Two)
+            {
+                source.Add(ThirdName);
+                throw secondary;
+            }
+
+            if (notificationCount != 1)
+            {
+                return;
+            }
+
+            source.Clear();
+            throw expected;
+        };
+        Exception? observed = null;
+
+        try
+        {
+            source.RemoveAt(0);
+        }
+        catch (InvalidOperationException exception)
+        {
+            observed = exception;
+        }
+
+        await Assert.That(observed).IsSameReferenceAs(expected);
+        await Assert.That(notificationCount).IsEqualTo(Three);
+        await Assert.That(view.Count).IsEqualTo(1);
+        await Assert.That(view.GetItemAt(0)).IsEqualTo(ThirdName);
+        await Assert.That(view.IsEmpty).IsFalse();
+        await Assert.That(view.NeedsRefresh).IsFalse();
+    }
+
+    /// <summary>A continuously re-entrant refresh callback terminates with an explicit unstable-cycle failure.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ContinuouslyReentrantRefreshTerminatesWithUnstableCycleFailure()
+    {
+        const int MaximumReentrantRefreshPasses = 32;
+        var source = new ObservableCollection<string> { FirstName };
+        var view = new CollectionView(source);
+        var notificationCount = 0;
+        ((INotifyCollectionChanged)view).CollectionChanged += (_, _) =>
+        {
+            notificationCount++;
+            view.Refresh();
+        };
+        InvalidOperationException? observed = null;
+
+        try
+        {
+            source.Add(SecondName);
+        }
+        catch (InvalidOperationException exception)
+        {
+            observed = exception;
+        }
+
+        await Assert.That(observed).IsNotNull();
+        await Assert.That(observed!.Message).IsEqualTo("Collection view refresh callbacks contain an unstable feedback cycle.");
+        await Assert.That(notificationCount).IsEqualTo(MaximumReentrantRefreshPasses + 1);
+        await Assert.That(view.Count).IsEqualTo(Two);
+        await Assert.That(view.GetItemAt(1)).IsEqualTo(SecondName);
+        await Assert.That(view.NeedsRefresh).IsTrue();
+    }
+
     /// <summary>Default views share dispatcher identity while explicit sources own independent views.</summary>
     /// <returns>The assertion task.</returns>
     [Test]

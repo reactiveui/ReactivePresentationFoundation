@@ -6,13 +6,19 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies dropdown navigation and editable text presentation.</summary>
 public sealed class ComboBoxTests
 {
+    /// <summary>The reusable first item label.</summary>
+    private const string FirstItem = "first";
+
+    /// <summary>The expected presentation count after one reattachment.</summary>
+    private const int ExpectedPresentationTransitions = 2;
+
     /// <summary>Navigation selects endpoints and dropdown activation keys update state.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task KeyboardNavigationAndActivationUpdateSelectionAndOpenState()
     {
         var combo = new ComboBox();
-        _ = combo.Items.Add("first");
+        _ = combo.Items.Add(FirstItem);
         _ = combo.Items.Add("second");
         combo.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Down) { RoutedEvent = UIElement.KeyDownEvent });
         var afterDown = combo.SelectedIndex;
@@ -26,8 +32,57 @@ public sealed class ComboBoxTests
         await Assert.That(afterDown).IsEqualTo(0);
         await Assert.That(afterEnd).IsEqualTo(1);
         await Assert.That(afterHome).IsEqualTo(0);
-        await Assert.That(afterOpen).IsTrue();
+        await Assert.That(afterOpen).IsFalse();
         await Assert.That(combo.IsDropDownOpen).IsFalse();
+    }
+
+    /// <summary>A detached open request is presented on load, suspended on detach, and restored on reattachment.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    [NotInParallel]
+    public async Task DesiredDropDownStateTracksPresentationLifetime()
+    {
+        var result = await PopupTests.OnUiThread(static unusedFactory =>
+        {
+            var previousMeasurer = TextServices.Measurer;
+            TextServices.Measurer = new BrowserTestTextMeasurer();
+            var combo = new ComboBox();
+            _ = combo.Items.Add(FirstItem);
+            var opened = 0;
+            var closed = 0;
+            combo.DropDownOpened += (_, _) => opened++;
+            combo.DropDownClosed += (_, _) => closed++;
+            combo.IsDropDownOpen = true;
+            var deferred = !combo.IsDropDownOpen && Equals(combo.ReadLocalValue(ComboBox.IsDropDownOpenProperty), true) && opened == 0 && closed == 0;
+            var owner = new Window { Content = combo };
+            try
+            {
+                owner.Show();
+                var presented = combo.IsLoaded && combo.IsDropDownOpen && owner.OwnedWindows.Count == 1 && opened == 1 && closed == 0;
+                owner.Content = null;
+                combo.Dispatcher.Pump();
+                var suspended = !combo.IsLoaded && !combo.IsDropDownOpen && Equals(combo.ReadLocalValue(ComboBox.IsDropDownOpenProperty), true) &&
+                    owner.OwnedWindows.Count == 0 && opened == 1 && closed == 1;
+                owner.Content = combo;
+                combo.Dispatcher.Pump();
+                var restored = combo.IsLoaded && combo.IsDropDownOpen && owner.OwnedWindows.Count == 1 && opened == ExpectedPresentationTransitions && closed == 1;
+                combo.IsDropDownOpen = false;
+                var explicitlyClosed = !combo.IsDropDownOpen && owner.OwnedWindows.Count == 0 && opened == ExpectedPresentationTransitions && closed == ExpectedPresentationTransitions;
+                return (deferred, presented, suspended, restored, explicitlyClosed);
+            }
+            finally
+            {
+                combo.IsDropDownOpen = false;
+                owner.Close();
+                TextServices.Measurer = previousMeasurer;
+            }
+        });
+
+        await Assert.That(result.deferred).IsTrue();
+        await Assert.That(result.presented).IsTrue();
+        await Assert.That(result.suspended).IsTrue();
+        await Assert.That(result.restored).IsTrue();
+        await Assert.That(result.explicitlyClosed).IsTrue();
     }
 
     /// <summary>Committed text selects the matching item and updates the selection face.</summary>
@@ -50,7 +105,7 @@ public sealed class ComboBoxTests
     public async Task DisabledNavigationDoesNotChangeSelection()
     {
         var combo = new ComboBox { IsEnabled = false };
-        _ = combo.Items.Add("first");
+        _ = combo.Items.Add(FirstItem);
         combo.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Down) { RoutedEvent = UIElement.KeyDownEvent });
         await Assert.That(combo.SelectedIndex).IsEqualTo(-1);
     }

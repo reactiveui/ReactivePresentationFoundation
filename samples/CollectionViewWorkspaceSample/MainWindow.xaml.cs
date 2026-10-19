@@ -18,6 +18,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         PrimaryWorkspace.Configure("Primary collection workspace");
         SecondaryWorkspace.Configure("Secondary collection workspace");
+        PrimaryBoundSourceWorkspace.Configure("Primary declarative source workspace");
+        SecondaryBoundSourceWorkspace.Configure("Secondary declarative source workspace");
         Loaded += OnLoaded;
     }
 
@@ -87,20 +89,33 @@ public partial class MainWindow : Window
         }
 
         _running = true;
-        string receipt;
+        var receipt = await CreateReceiptWithFallbackAsync();
+        await PublishReceiptAsync(receipt);
+    }
+
+    /// <summary>Creates the scenario receipt and converts scenario failures into a receipt.</summary>
+    /// <returns>The scenario receipt.</returns>
+    private async Task<string> CreateReceiptWithFallbackAsync()
+    {
         try
         {
-            receipt = await CreateReceiptAsync();
+            return await CreateReceiptAsync();
         }
         catch (Exception exception)
         {
-            receipt = $"RPF_COLLECTION_VIEW_RECEIPT FAIL | {exception.GetType().Name}: {exception.Message}";
+            return $"RPF_COLLECTION_VIEW_RECEIPT FAIL | {exception.GetType().Name}: {exception.Message}";
         }
         finally
         {
             _running = false;
         }
+    }
 
+    /// <summary>Displays the receipt and writes it to the requested path.</summary>
+    /// <param name="receipt">The completed receipt.</param>
+    /// <returns>A task that completes after the optional receipt file is written.</returns>
+    private async Task PublishReceiptAsync(string receipt)
+    {
         FullScenarioStatus.Text = receipt;
         var path = GetReceiptPath();
         if (string.IsNullOrWhiteSpace(path))
@@ -115,6 +130,28 @@ public partial class MainWindow : Window
     /// <returns>The complete receipt.</returns>
     private async Task<string> CreateReceiptAsync()
     {
+        var classic = await RunClassicWorkspacesAsync();
+        var bound = await RunBoundWorkspacesAsync();
+        var grouping = await GroupingExamples.RunScenarioAsync();
+        var passed = classic.Primary && classic.Secondary && classic.Isolated &&
+            bound.Primary && bound.Secondary && bound.Isolated && grouping;
+        return string.Join(" | ", new[]
+        {
+            $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")}",
+            PrimaryWorkspace.LastReceipt,
+            SecondaryWorkspace.LastReceipt,
+            $"isolated={classic.Isolated}",
+            PrimaryBoundSourceWorkspace.LastReceipt,
+            SecondaryBoundSourceWorkspace.LastReceipt,
+            $"bound-isolated={bound.Isolated}",
+            GroupingExamples.LastReceipt,
+        });
+    }
+
+    /// <summary>Runs the original collection-view workspaces and checks instance isolation.</summary>
+    /// <returns>The two scenario results and their isolation result.</returns>
+    private async Task<(bool Primary, bool Secondary, bool Isolated)> RunClassicWorkspacesAsync()
+    {
         var secondarySource = SecondaryWorkspace.Model.SourceOrder;
         var secondaryView = SecondaryWorkspace.Model.ViewOrder;
         var primary = await PrimaryWorkspace.RunScenarioAsync("primary");
@@ -126,8 +163,21 @@ public partial class MainWindow : Window
         var isolated = primaryUnaffected && secondaryUnaffected &&
             !ReferenceEquals(PrimaryWorkspace.Model.Source, SecondaryWorkspace.Model.Source) &&
             !ReferenceEquals(PrimaryWorkspace.Model.View, SecondaryWorkspace.Model.View);
-        var grouping = await GroupingExamples.RunScenarioAsync();
-        var passed = primary && secondary && isolated && grouping;
-        return $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")} | {PrimaryWorkspace.LastReceipt} | {SecondaryWorkspace.LastReceipt} | isolated={isolated} | {GroupingExamples.LastReceipt}";
+        return (primary, secondary, isolated);
+    }
+
+    /// <summary>Runs the declaratively bound workspaces and checks instance isolation.</summary>
+    /// <returns>The two scenario results and their isolation result.</returns>
+    private async Task<(bool Primary, bool Secondary, bool Isolated)> RunBoundWorkspacesAsync()
+    {
+        var secondaryBoundSource = SecondaryBoundSourceWorkspace.Model.Source;
+        var primaryBound = await PrimaryBoundSourceWorkspace.RunScenarioAsync("primary-bound");
+        var secondaryBoundUnaffected = ReferenceEquals(secondaryBoundSource, SecondaryBoundSourceWorkspace.Model.Source);
+        var primaryBoundSource = PrimaryBoundSourceWorkspace.Model.Source;
+        var secondaryBound = await SecondaryBoundSourceWorkspace.RunScenarioAsync("secondary-bound");
+        var primaryBoundUnaffected = ReferenceEquals(primaryBoundSource, PrimaryBoundSourceWorkspace.Model.Source);
+        var boundIsolated = primaryBoundUnaffected && secondaryBoundUnaffected &&
+            PrimaryBoundSourceWorkspace.IsIsolatedFrom(SecondaryBoundSourceWorkspace);
+        return (primaryBound, secondaryBound, boundIsolated);
     }
 }

@@ -17,7 +17,9 @@ public partial class FrameworkContentElement
         get
         {
             VerifyAccess();
-            return _resources ??= new ResourceDictionary();
+            _resources ??= new ResourceDictionary();
+            _resources.AddOwner(this);
+            return _resources;
         }
 
         set
@@ -28,7 +30,10 @@ public partial class FrameworkContentElement
                 return;
             }
 
+            var previous = _resources;
             _resources = value;
+            previous?.RemoveOwner(this);
+            _resources?.AddOwner(this);
             ResourceDictionary.NotifyChanged();
         }
     }

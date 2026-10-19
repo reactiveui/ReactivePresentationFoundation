@@ -21,6 +21,7 @@
   <ItemGroup>
     <Compile Include="../../../samples/CollectionViewWorkspaceSample/*.cs" Link="%(Filename)%(Extension)" />
     <ApplicationDefinition Include="../../../samples/CollectionViewWorkspaceSample/App.xaml" Link="App.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/BoundSourceWorkspace.xaml" Link="BoundSourceWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/CollectionListView.xaml" Link="CollectionListView.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/CurrentItemView.xaml" Link="CurrentItemView.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/CollectionWorkspace.xaml" Link="CollectionWorkspace.xaml" />

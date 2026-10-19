@@ -170,6 +170,7 @@ internal sealed class ResourceDictionaryCollection : ObservableCollection<Resour
                 return;
             }
 
+            target.SynchronizeInheritanceContexts();
             ResourceDictionary.InvalidateMutation(target, mergedChange: change);
         }
 

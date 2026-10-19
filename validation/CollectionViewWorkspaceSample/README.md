@@ -2,7 +2,7 @@
 
 The SourceSdk project links the exact sample XAML and C# so Windows WPF and every Portable RPF route execute unchanged application sources. Build and run one route at a time.
 
-All routes use `--full --receipt=<path>`. Acceptance requires the receipt to begin `RPF_COLLECTION_VIEW_RECEIPT PASS`, contain `isolated=True` and `grouping[True]`, and report all twelve grouping checks as `True`. Expected final snapshots are:
+All routes use `--full --receipt=<path>`. Acceptance requires the receipt to begin `RPF_COLLECTION_VIEW_RECEIPT PASS`, contain `isolated=True`, `bound-isolated=True`, both `primary-bound[True]` and `secondary-bound[True]`, and `grouping[True]`. Each bound-source workspace must report `bound-source`, `bound-view`, `direct-source-binding`, `initial-detail`, `initial-currency`, `currency-next`, `source-replacement`, `view-reattachment`, and `detached-isolation` as `True`. Expected final grouping snapshots are:
 
 ```text
 owners=Engineering[Design,Implement]|Quality[Review]
@@ -10,19 +10,19 @@ nested=Engineering[2[Design],3[Implement]]|Quality[2[Review]]
 memberships=Planning[Design]|Shared[Design,Implement]|Delivery[Implement,Review]
 ```
 
-The routes below are repeatable validation instructions, not a claim that this increment has already passed them. Keep a separate receipt and screenshot per route.
+All four routes below passed on 2026-10-19 with the same deterministic receipt. The strict Windows builds reported 0 warnings and 0 errors; the strict Linux publish exited 0 without compiler or analyzer warnings or errors. The retained receipts, screenshots, executable hash and complete gate results are in the [master-detail evidence record](../../docs/validation/collection-view-master-detail-2026-10-19/README.md).
 
 ## Windows WPF
 
 ```powershell
-dotnet build validation/CollectionViewWorkspaceSample/SourceSdk/CollectionViewWorkspaceSample.SourceSdk.csproj -c Release -m:1 -p:RPFBackend=WindowsWpf
+dotnet build validation/CollectionViewWorkspaceSample/SourceSdk/CollectionViewWorkspaceSample.SourceSdk.csproj -c Release -m:1 -p:RPFBackend=WindowsWpf -p:RunAnalyzers=true -p:TreatWarningsAsErrors=true
 dotnet validation/CollectionViewWorkspaceSample/SourceSdk/bin/Release/net10.0-windows/CollectionViewWorkspaceSample.SourceSdk.dll --full --receipt=windows-wpf.txt
 ```
 
 ## Windows Portable RPF
 
 ```powershell
-dotnet build validation/CollectionViewWorkspaceSample/SourceSdk/CollectionViewWorkspaceSample.SourceSdk.csproj -c Release -m:1 -p:RPFBackend=Portable -p:RuntimeIdentifier=win-x64
+dotnet build validation/CollectionViewWorkspaceSample/SourceSdk/CollectionViewWorkspaceSample.SourceSdk.csproj -c Release -m:1 -p:RPFBackend=Portable -p:RuntimeIdentifier=win-x64 -p:RunAnalyzers=true -p:TreatWarningsAsErrors=true
 dotnet validation/CollectionViewWorkspaceSample/SourceSdk/bin/Release/net10.0/win-x64/CollectionViewWorkspaceSample.SourceSdk.dll --full --receipt=windows-rpf.txt
 ```
 
@@ -64,10 +64,12 @@ env -u DISPLAY RPF_BACKEND=wayland ./CollectionViewWorkspaceSample.SourceSdk \
 
 Do not substitute WSLg runtime paths on a native Linux desktop. To build inside Linux instead, use `Wsl.Isolated.props` as `CustomBeforeDirectoryBuildProps` so object files and generator outputs are isolated from Windows builds.
 
+This optional external native-Linux route was not available for the 2026-10-19 run. Both recorded Linux routes used WSL2/WSLg: one forced the X11/XWayland backend and one forced native Wayland. The same self-contained `linux-x64` publish served both routes.
+
 ## Scope and remaining gaps
 
-The receipt exercises explicit grouping, independent ungrouped default views, ordered nested groups, repeated membership, `CollectionViewGroup.Name` header templates, selection/currency and collection add/move/replace/remove/reset. It also refreshes explicitly after item property edits.
+The receipt exercises resource-inherited `CollectionViewSource.Source` binding, direct-source binding, slash current-item paths, equivalent explicit current-item paths, selector currency, complete source replacement, view reattachment, detached-source isolation, and two independently composed workspaces. It also covers explicit grouping, independent ungrouped default views, ordered nested groups, repeated membership, `CollectionViewGroup.Name` header templates, selection/currency and collection add/move/replace/remove/reset, including explicit refresh after item property edits.
 
-Portable gaps remain: `ItemsPanelTemplate`, `GroupStyle.Panel` and `GroupStyle.AlternationCount`; grouped ComboBox popup presentation (the sample's ComboBox checks selection/currency only); live shaping; editable collection transactions; slash (`/`) binding paths; bound `CollectionViewSource.Source`; automatic collection-view source classification through external or merged dictionaries. These are WPF compatibility work, not inherently Windows-only features.
+Portable gaps remain: `ItemsPanelTemplate`, `GroupStyle.Panel` and `GroupStyle.AlternationCount`; grouped ComboBox popup presentation (the sample's ComboBox checks selection/currency only); live shaping; and editable collection transactions. These are WPF compatibility work, not inherently Windows-only features. Runtime collection-view source recognition works through external and merged dictionaries and is no longer a lexical compiler-classification gap.
 
 Actual Windows-only integrations include HWND/Win32 hosting, Windows UI Automation providers, shell/COM integration and Windows-specific native hosting. Group data, headers, sorting, filtering and selector currency do not depend on those integrations.

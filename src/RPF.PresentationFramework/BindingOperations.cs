@@ -149,11 +149,11 @@ public static class BindingOperations
     /// <param name="mode">The resolved mode.</param>
     private static void ValidateNonvisualSource(DependencyObject owner, Binding binding, BindingMode mode)
     {
-        if (mode is BindingMode.OneTime or BindingMode.OneWay && (binding.Source is not null || owner is Freezable))
+        if (mode is BindingMode.OneTime or BindingMode.OneWay && (binding.Source is not null || owner is Freezable or CollectionViewSource))
         {
             return;
         }
 
-        throw new NotSupportedException("Nonvisual binding targets currently support OneTime or OneWay mode and require either an explicit Source or a Freezable inheritance context.");
+        throw new NotSupportedException("Nonvisual binding targets currently support OneTime or OneWay mode and require either an explicit Source or a supported inheritance context.");
     }
 }

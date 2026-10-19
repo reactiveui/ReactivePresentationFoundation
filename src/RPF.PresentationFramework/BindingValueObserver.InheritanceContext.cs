@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Data;
 
-/// <summary>Resolves nonvisual Freezable bindings through their framework inheritance-context mentor.</summary>
+/// <summary>Resolves nonvisual bindings through their framework inheritance-context mentor.</summary>
 internal sealed partial class BindingValueObserver
 {
     /// <summary>Resolves the captured explicit source or the current framework mentor's DataContext.</summary>
@@ -28,8 +28,12 @@ internal sealed partial class BindingValueObserver
             return contentElement.DataContext;
         }
 
-        SetNonvisualMentor(null);
-        return null;
+        return _nonvisualMentor switch
+        {
+            FrameworkElement previousElement => previousElement.DataContext,
+            FrameworkContentElement previousContentElement => previousContentElement.DataContext,
+            _ => null,
+        };
     }
 
     /// <summary>Moves DataContext observation to the currently resolved framework mentor.</summary>

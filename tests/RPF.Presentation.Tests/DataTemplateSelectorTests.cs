@@ -209,24 +209,38 @@ public sealed class DataTemplateSelectorTests
     /// <summary>An open ComboBox dropdown rebuilds generated buttons when its selector changes.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [NotInParallel]
     public async Task OpenComboBoxDropDownRefreshesAfterSelectorReplacement()
     {
-        var firstSelector = new RecordingSelector(static (_, _) => TextTemplate("first"));
-        var secondSelector = new RecordingSelector(static (_, _) => TextTemplate("second"));
-        var combo = new ComboBox { ItemTemplateSelector = firstSelector };
-        _ = combo.Items.Add(new QueueItem("combo", false));
-        combo.IsDropDownOpen = true;
+        var result = await PopupTests.OnUiThread(static unusedFactory =>
+        {
+            var firstSelector = new RecordingSelector(static (_, _) => TextTemplate("first"));
+            var secondSelector = new RecordingSelector(static (_, _) => TextTemplate("second"));
+            var combo = new ComboBox { ItemTemplateSelector = firstSelector };
+            _ = combo.Items.Add(new QueueItem("combo", false));
+            var owner = new Window { Content = combo };
+            try
+            {
+                owner.Show();
+                combo.IsDropDownOpen = true;
+                var dropDownField = typeof(ComboBox).GetField("_dropDown", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                var dropDown = dropDownField.GetValue(combo)!;
+                var panelField = dropDown.GetType().GetField("_panel", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                var panel = (StackPanel)panelField.GetValue(dropDown)!;
 
-        var dropDownField = typeof(ComboBox).GetField("_dropDown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        var dropDown = dropDownField.GetValue(combo)!;
-        var panelField = dropDown.GetType().GetField("_panel", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        var panel = new StackPanel();
-        panelField.SetValue(dropDown, panel);
+                combo.ItemTemplateSelector = secondSelector;
 
-        combo.ItemTemplateSelector = secondSelector;
+                return (panel.Children.Count, ((ComboBoxItem)panel.Children[0]).ContentTemplateSelector, secondSelector);
+            }
+            finally
+            {
+                combo.IsDropDownOpen = false;
+                owner.Close();
+            }
+        });
 
-        await Assert.That(panel.Children.Count).IsEqualTo(1);
-        await Assert.That(((Button)panel.Children[0]).ContentTemplateSelector).IsSameReferenceAs(secondSelector);
+        await Assert.That(result.Count).IsEqualTo(1);
+        await Assert.That(result.ContentTemplateSelector).IsSameReferenceAs(result.secondSelector);
     }
 
     /// <summary>Creates a fixed text template.</summary>

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Xaml;
 
 namespace RPF.Presentation.Tests;
@@ -46,6 +47,12 @@ public sealed class RuntimeXamlServicesTests
     /// <summary>An opacity that requires object-form serialization to preserve brush state.</summary>
     private const double PartialOpacity = 0.5;
 
+    /// <summary>The initial offset supplied to a runtime attachable-property binding.</summary>
+    private const double InitialOffset = 12.5;
+
+    /// <summary>The replacement offset supplied to a runtime attachable-property binding.</summary>
+    private const double UpdatedOffset = 27.75;
+
     /// <summary>Runtime loading resolves the WPF presentation namespace and implicit panel children.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
@@ -64,6 +71,28 @@ public sealed class RuntimeXamlServicesTests
         var serialized = XamlServices.Save(original);
         var result = XamlServices.Parse(serialized);
         await AssertGraph(result);
+    }
+
+    /// <summary>Runtime XAML resolves an attachable setter member to its dependency-property identifier before providing a binding.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task ParseInstallsBindingOnAttachableDependencyProperty()
+    {
+        const string markup = """
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    Canvas.Left="{Binding Offset}" />
+            """;
+        var target = await Assert.That(XamlServices.Parse(markup)).IsTypeOf<Border>();
+        var source = new OffsetModel { Offset = InitialOffset };
+        target!.DataContext = source;
+        var expression = target.GetBindingExpression(Canvas.LeftProperty);
+        var initial = Canvas.GetLeft(target);
+        source.Offset = UpdatedOffset;
+        var updated = Canvas.GetLeft(target);
+
+        await Assert.That(expression).IsNotNull();
+        await Assert.That(initial).IsEqualTo(InitialOffset);
+        await Assert.That(updated).IsEqualTo(UpdatedOffset);
     }
 
     /// <summary>Font-family metadata supplies the reversible converter required by object serialization.</summary>
@@ -141,5 +170,32 @@ public sealed class RuntimeXamlServicesTests
         await Assert.That(heading.FontSize).IsEqualTo(HeadingFontSize);
         await Assert.That(detail.Text).IsEqualTo("Nested content");
         await Assert.That(detail.Margin).IsEqualTo(new(0, DetailTopMargin, 0, 0));
+    }
+
+    /// <summary>Supplies a mutable offset to the runtime attachable-property binding.</summary>
+    private sealed class OffsetModel : INotifyPropertyChanged
+    {
+        /// <inheritdoc/>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>Gets or sets the canvas offset.</summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage(
+            "Style",
+            "SST1473",
+            Justification = "Canonical WPF contract: exact double identity controls whether this binding source publishes a dependency-property replacement.")]
+        public double Offset
+        {
+            get;
+            set
+            {
+                if (field.Equals(value))
+                {
+                    return;
+                }
+
+                field = value;
+                PropertyChanged?.Invoke(this, new(nameof(Offset)));
+            }
+        }
     }
 }

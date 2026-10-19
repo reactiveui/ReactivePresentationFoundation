@@ -32,6 +32,10 @@ public class Binding : BindingBase
     /// <summary>Gets or sets the source.</summary>
     public object? Source { get; set; }
 
+    /// <summary>Gets or sets whether a CollectionViewSource is used directly instead of its view.</summary>
+    [DefaultValue(false)]
+    public bool BindsDirectlyToSource { get; set; }
+
     /// <summary>Gets or sets the source name resolved in the target's nearest name scope.</summary>
     public string? ElementName { get; set; }
 

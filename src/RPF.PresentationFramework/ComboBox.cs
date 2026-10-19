@@ -12,7 +12,10 @@ public partial class ComboBox : Primitives.Selector
         nameof(IsDropDownOpen),
         typeof(bool),
         typeof(ComboBox),
-        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault)
+        {
+            CoerceValueCallback = static (owner, baseValue) => owner is ComboBox { IsLoaded: true } ? baseValue : false,
+        });
 
     /// <summary>Identifies the maximum dropdown height.</summary>
     public static readonly DependencyProperty MaxDropDownHeightProperty =
@@ -112,6 +115,9 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Stores the popup adapter.</summary>
     private ComboBoxDropDown? _dropDown;
 
+    /// <summary>Stores whether the desired dropdown currently owns a native presentation.</summary>
+    private bool _isDropDownPresented;
+
     /// <summary>Retains the selected visual projection across layout passes.</summary>
     private ComboBoxSelectionVisual? _selectionVisual;
 
@@ -137,7 +143,6 @@ public partial class ComboBox : Primitives.Selector
         AddChildVisual(_editor);
         _editor.TextChanged += HandleEditorTextChanged;
         _face.Click += (_, _) => SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-        Unloaded += (_, _) => SetCurrentValue(IsDropDownOpenProperty, false);
     }
 
     /// <summary>Gets or sets whether the dropdown is open.</summary>
@@ -298,6 +303,13 @@ public partial class ComboBox : Primitives.Selector
         _searchTime = now;
         var comparison = IsTextSearchCaseSensitive ? StringComparison.CurrentCulture : StringComparison.CurrentCultureIgnoreCase;
         e.Handled = TrySelectText(_search, comparison);
+    }
+
+    /// <summary>Re-coerces the requested dropdown state when presentation connectivity changes.</summary>
+    internal override void OnPresentationLifetimeChanged()
+    {
+        base.OnPresentationLifetimeChanged();
+        CoerceValue(IsDropDownOpenProperty);
     }
 
     /// <inheritdoc/>
@@ -654,13 +666,25 @@ public partial class ComboBox : Primitives.Selector
     private void UpdateDropDown()
     {
         ComboItems.Synchronize();
-        if (IsDropDownOpen)
+        if (IsDropDownOpen && IsLoaded)
         {
+            if (_isDropDownPresented)
+            {
+                return;
+            }
+
             (_dropDown ??= new(this)).Open();
+            _isDropDownPresented = true;
             DropDownOpened?.Invoke(this, EventArgs.Empty);
             return;
         }
 
+        if (!_isDropDownPresented)
+        {
+            return;
+        }
+
+        _isDropDownPresented = false;
         _dropDown?.Close();
         DropDownClosed?.Invoke(this, EventArgs.Empty);
     }

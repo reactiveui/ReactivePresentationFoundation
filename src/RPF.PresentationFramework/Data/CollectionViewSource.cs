@@ -56,6 +56,12 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Stores whether this source created and owns the current view.</summary>
     private bool _ownsView;
 
+    /// <summary>Stores the single accepted definition context until contexts become ambiguous.</summary>
+    private DependencyObject _inheritanceContext;
+
+    /// <summary>Records permanent ambiguity after a second context offer.</summary>
+    private bool _hasMultipleInheritanceContexts;
+
     /// <summary>Initializes static dependency-property state.</summary>
     static CollectionViewSource()
     {
@@ -125,6 +131,12 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Gets the group descriptions forwarded to the configured view.</summary>
     public ObservableCollection<GroupDescription> GroupDescriptions => _groupDescriptions;
 
+    /// <inheritdoc/>
+    internal override DependencyObject InheritanceContext => _inheritanceContext;
+
+    /// <inheritdoc/>
+    internal override bool HasMultipleInheritanceContexts => _hasMultipleInheritanceContexts;
+
     /// <summary>Returns the dispatcher-scoped default view for <paramref name="source"/>.</summary>
     /// <param name="source">An enumerable source or an existing view.</param>
     /// <returns>The shared default view.</returns>
@@ -171,6 +183,39 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         VerifyAccess();
         _deferLevel++;
         return new DeferToken(this);
+    }
+
+    /// <inheritdoc/>
+    internal override void AddInheritanceContext(DependencyObject context, DependencyProperty property)
+    {
+        if (_hasMultipleInheritanceContexts || ReferenceEquals(context, _inheritanceContext))
+        {
+            return;
+        }
+
+        if (_inheritanceContext is null)
+        {
+            _inheritanceContext = context;
+        }
+        else
+        {
+            _inheritanceContext = null;
+            _hasMultipleInheritanceContexts = true;
+        }
+
+        OnInheritanceContextChanged(EventArgs.Empty);
+    }
+
+    /// <inheritdoc/>
+    internal override void RemoveInheritanceContext(DependencyObject context, DependencyProperty property)
+    {
+        if (_hasMultipleInheritanceContexts || !ReferenceEquals(context, _inheritanceContext))
+        {
+            return;
+        }
+
+        _inheritanceContext = null;
+        OnInheritanceContextChanged(EventArgs.Empty);
     }
 
     /// <summary>Called after the source changes.</summary>

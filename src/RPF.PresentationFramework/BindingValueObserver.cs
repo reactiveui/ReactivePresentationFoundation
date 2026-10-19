@@ -31,7 +31,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     private readonly Dictionary<(Type Type, string Name), Reflection.PropertyInfo> _properties = [];
 
     /// <summary>Stores the source path segments.</summary>
-    private readonly string[] _segments;
+    private readonly BindingPathStep[] _segments;
 
     /// <summary>Retains the admitted nonvisual live-source policy independently of mutable definitions.</summary>
     private readonly bool _observeNonvisualSource;
@@ -113,11 +113,12 @@ internal sealed partial class BindingValueObserver : IDisposable
         _target = target;
         _binding = binding;
         _changed = changed;
-        _segments = path is "" or "." ? [] : path.Split('.');
+        _segments = BindingPathStep.Parse(path);
         _owners = new object?[_segments.Length];
         _pathProperties = new Reflection.PropertyInfo?[_segments.Length];
         _notificationSubscriptions = new IDisposable?[_segments.Length];
         _dependencySubscriptions = new IDisposable?[_segments.Length];
+        _currencySubscriptions = new CurrencySubscription?[_segments.Length];
     }
 
     /// <summary>Gets the resolved source value.</summary>
@@ -164,7 +165,7 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         var relativeRevision = CaptureRelativeSourceRevision();
-        var current = ResolveSource();
+        var current = NormalizeSource(ResolveSource(), relativeRevision);
         if (!IsCurrentRelativeSource(relativeRevision))
         {
             return;
@@ -187,7 +188,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             }
             else
             {
-                Value = _hasPreviousData && _segments.Length == 0 ? null : DependencyProperty.UnsetValue;
+                Value = _hasPreviousData && _segments is [{ Name.Length: 0, DrillIn: PathDrillIn.Never }] ? null : DependencyProperty.UnsetValue;
             }
 
             return;
@@ -257,6 +258,10 @@ internal sealed partial class BindingValueObserver : IDisposable
         Root = null;
         ClearNameSubscriptions();
         ClearRelativeSubscriptions();
+        var viewSource = _viewSourceSubscription;
+        _viewSourceSubscription = null;
+        _viewSource = null;
+        ReleaseSubscription(viewSource, ref failure);
         ClearSubscriptions(0, ref failure);
     }
 
@@ -268,12 +273,26 @@ internal sealed partial class BindingValueObserver : IDisposable
     {
         for (var index = 0; index < _segments.Length; index++)
         {
+            var step = _segments[index];
+            current = ResolveCurrentItem(current, step, index, relativeRevision);
+            if (!IsCurrentRelativeSource(relativeRevision))
+            {
+                return DependencyProperty.UnsetValue;
+            }
+
+            if (step.Name.Length == 0)
+            {
+                _owner = null;
+                _leaf = null;
+                continue;
+            }
+
             if (current is null)
             {
                 return ClearMissingRelativePath(index, relativeRevision);
             }
 
-            var name = _segments[index];
+            var name = step.Name;
             if (!TryResolveSegment(current, name, index, relativeRevision, out var property))
             {
                 return DependencyProperty.UnsetValue;
@@ -307,7 +326,7 @@ internal sealed partial class BindingValueObserver : IDisposable
             return property is not null;
         }
 
-        ClearSubscriptions(index, relativeRevision);
+        ClearSubscriptions(index, relativeRevision, preserveCurrency: true);
         if (!IsCurrentRelativeSource(relativeRevision))
         {
             return false;
@@ -335,7 +354,7 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <returns>The unavailable-source sentinel.</returns>
     private object ClearMissingRelativePath(int index, ulong? relativeRevision)
     {
-        ClearSubscriptions(index, relativeRevision);
+        ClearSubscriptions(index, relativeRevision, preserveCurrency: true);
         if (IsCurrentRelativeSource(relativeRevision))
         {
             _owner = null;
@@ -348,10 +367,11 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <summary>Processes binding property synchronization.</summary>
     /// <param name="start">The first segment to detach.</param>
     /// <param name="relativeRevision">The optional source request whose obsolete cleanup must stop.</param>
-    private void ClearSubscriptions(int start = 0, ulong? relativeRevision = null)
+    /// <param name="preserveCurrency">Whether the first slot still observes the view supplying a missing or replaced item.</param>
+    private void ClearSubscriptions(int start = 0, ulong? relativeRevision = null, bool preserveCurrency = false)
     {
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        ClearSubscriptions(start, ref failure, relativeRevision);
+        ClearSubscriptions(start, ref failure, relativeRevision, preserveCurrency);
         failure?.Throw();
     }
 
@@ -359,7 +379,8 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="start">The first segment to retire.</param>
     /// <param name="failure">The original or first cleanup failure.</param>
     /// <param name="relativeRevision">The optional current source request.</param>
-    private void ClearSubscriptions(int start, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure, ulong? relativeRevision = null)
+    /// <param name="preserveCurrency">Whether to retain the first currency subscription.</param>
+    private void ClearSubscriptions(int start, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure, ulong? relativeRevision = null, bool preserveCurrency = false)
     {
         for (var index = start; index < _segments.Length; index++)
         {
@@ -370,12 +391,19 @@ internal sealed partial class BindingValueObserver : IDisposable
 
             var notification = _notificationSubscriptions[index];
             var dependency = _dependencySubscriptions[index];
+            var currency = preserveCurrency && index == start ? null : _currencySubscriptions[index];
+            if (currency is not null)
+            {
+                _currencySubscriptions[index] = null;
+            }
+
             _notificationSubscriptions[index] = null;
             _dependencySubscriptions[index] = null;
             _owners[index] = null;
             _pathProperties[index] = null;
             ReleaseSubscription(notification, ref failure);
             ReleaseSubscription(dependency, ref failure);
+            ReleaseSubscription(currency, ref failure);
         }
     }
 

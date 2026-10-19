@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 using System.Windows.Threading;
 
 namespace System.Windows.Data;
@@ -14,6 +15,9 @@ namespace System.Windows.Data;
 #nullable disable annotations
 public class CollectionView : DispatcherObject, ICollectionView, INotifyPropertyChanged
 {
+    /// <summary>Limits refresh passes used to settle callback-driven projection invalidations.</summary>
+    private const int MaximumReentrantRefreshPasses = 32;
+
     /// <summary>Stores the enumerable projected by this view.</summary>
     private readonly IEnumerable _sourceCollection;
 
@@ -37,6 +41,9 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
 
     /// <summary>Serializes refreshes requested from projection publication callbacks.</summary>
     private bool _isPublishingProjection;
+
+    /// <summary>Ensures one publication owns the bounded re-entrant refresh drain.</summary>
+    private bool _isDrainingProjectionRefreshes;
 
     /// <summary>Stores whether source observation has been detached.</summary>
     private bool _detached;
@@ -365,22 +372,56 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
             return;
         }
 
-        _isPublishingProjection = true;
+        var ownsRefreshDrain = !_isDrainingProjectionRefreshes;
+        _isDrainingProjectionRefreshes = true;
+        ExceptionDispatchInfo failure = null;
         try
         {
-            PublishProjectionCore(newItems, preferredCurrentPosition, change);
+            _isPublishingProjection = true;
+            try
+            {
+                PublishProjectionCore(newItems, preferredCurrentPosition, change);
+            }
+            catch (Exception exception)
+            {
+                failure = ExceptionDispatchInfo.Capture(exception);
+            }
+            finally
+            {
+                _isPublishingProjection = false;
+            }
+
+            if (ownsRefreshDrain)
+            {
+                for (var pass = 0; _needsRefresh && pass < MaximumReentrantRefreshPasses; pass++)
+                {
+                    _needsRefresh = false;
+                    try
+                    {
+                        RefreshOverride();
+                    }
+                    catch (Exception exception)
+                    {
+                        failure ??= ExceptionDispatchInfo.Capture(exception);
+                    }
+                }
+
+                if (_needsRefresh && failure is null)
+                {
+                    failure = ExceptionDispatchInfo.Capture(
+                        new InvalidOperationException("Collection view refresh callbacks contain an unstable feedback cycle."));
+                }
+            }
         }
         finally
         {
-            _isPublishingProjection = false;
+            if (ownsRefreshDrain)
+            {
+                _isDrainingProjectionRefreshes = false;
+            }
         }
 
-        if (!_needsRefresh)
-        {
-            return;
-        }
-
-        RefreshOverride();
+        failure?.Throw();
     }
 
     /// <summary>Updates the current item and position without raising events.</summary>

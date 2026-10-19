@@ -12,6 +12,8 @@
       <TextBlock x:Name="FullScenarioStatus" Text="Full scenario not run." TextWrapping="Wrap" Foreground="#1A365D" Margin="0,0,0,10" />
       <local:CollectionWorkspace x:Name="PrimaryWorkspace" />
       <local:CollectionWorkspace x:Name="SecondaryWorkspace" />
+      <local:BoundSourceWorkspace x:Name="PrimaryBoundSourceWorkspace" />
+      <local:BoundSourceWorkspace x:Name="SecondaryBoundSourceWorkspace" />
       <local:GroupingWorkspace x:Name="GroupingExamples" />
     </StackPanel>
   </ScrollViewer>

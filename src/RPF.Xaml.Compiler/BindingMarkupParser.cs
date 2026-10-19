@@ -10,9 +10,6 @@ internal sealed class BindingMarkupParser
     /// <summary>The canonical ancestor mode name.</summary>
     private const string FindAncestorMode = "FindAncestor";
 
-    /// <summary>The resource dictionary element name.</summary>
-    private const string ResourceDictionaryName = "ResourceDictionary";
-
     /// <summary>The explicit source option name.</summary>
     private const string SourceOption = "Source";
 
@@ -104,136 +101,6 @@ internal sealed class BindingMarkupParser
         properties.Add($"StringFormat = {XamlSyntax.Quote(format)}");
     }
 
-    /// <summary>Finds the nearest lexical resource declaration without inspecting application assemblies.</summary>
-    /// <param name="context">The binding owner.</param>
-    /// <param name="key">The string resource key.</param>
-    /// <returns>Whether the visible declaration is a canonical CollectionViewSource.</returns>
-    private static bool IsCollectionViewSourceResource(XElement context, string key)
-    {
-        foreach (var ancestor in context.AncestorsAndSelf())
-        {
-            if (ancestor.Name.LocalName == ResourceDictionaryName)
-            {
-                var classification = ClassifyResource(ancestor, key);
-                if (classification != BindingResourceClassification.NotFound)
-                {
-                    return classification == BindingResourceClassification.CollectionViewSource;
-                }
-
-                continue;
-            }
-
-            foreach (var resource in ancestor.Elements())
-            {
-                if (!resource.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                var classification = ClassifyResource(ResourceDictionary(resource), key);
-                if (classification != BindingResourceClassification.NotFound)
-                {
-                    return classification == BindingResourceClassification.CollectionViewSource;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Selects a nested dictionary when a resource property wraps one.</summary>
-    /// <param name="resource">The resource property or dictionary.</param>
-    /// <returns>The effective dictionary element.</returns>
-    private static XElement ResourceDictionary(XElement resource)
-    {
-        foreach (var child in resource.Elements())
-        {
-            if (child.Name.LocalName == ResourceDictionaryName)
-            {
-                return child;
-            }
-        }
-
-        return resource;
-    }
-
-    /// <summary>Checks a dictionary for the requested resource and classifies opaque nearer scopes.</summary>
-    /// <param name="dictionary">The effective resource dictionary.</param>
-    /// <param name="key">The requested resource key.</param>
-    /// <returns>The lexical classification.</returns>
-    private static BindingResourceClassification ClassifyResource(XElement dictionary, string key)
-    {
-        var direct = ClassifyDirectResource(dictionary, key);
-        if (direct != BindingResourceClassification.NotFound)
-        {
-            return direct;
-        }
-
-        return dictionary.Attribute("Source") is not null
-            ? BindingResourceClassification.Opaque
-            : ClassifyNestedResources(dictionary, key);
-    }
-
-    /// <summary>Classifies a directly declared resource without entering nested dictionaries.</summary>
-    /// <param name="dictionary">The effective resource dictionary.</param>
-    /// <param name="key">The requested resource key.</param>
-    /// <returns>The direct declaration classification.</returns>
-    private static BindingResourceClassification ClassifyDirectResource(XElement dictionary, string key)
-    {
-        foreach (var entry in dictionary.Elements())
-        {
-            if (entry.Attribute(XamlSyntax.Language + "Key")?.Value == key)
-            {
-                return GroupingElementEmitter.IsObject(entry) && entry.Name.LocalName == "CollectionViewSource"
-                    ? BindingResourceClassification.CollectionViewSource
-                    : BindingResourceClassification.Other;
-            }
-        }
-
-        return BindingResourceClassification.NotFound;
-    }
-
-    /// <summary>Classifies nested dictionaries while stopping at merged opaque scopes.</summary>
-    /// <param name="dictionary">The effective resource dictionary.</param>
-    /// <param name="key">The requested resource key.</param>
-    /// <returns>The nested declaration classification.</returns>
-    private static BindingResourceClassification ClassifyNestedResources(XElement dictionary, string key)
-    {
-        foreach (var entry in dictionary.Elements())
-        {
-            if (entry.Name.LocalName == "ResourceDictionary.MergedDictionaries" && entry.HasElements)
-            {
-                return BindingResourceClassification.Opaque;
-            }
-
-            if (entry.Name.LocalName == ResourceDictionaryName)
-            {
-                var classification = ClassifyResource(entry, key);
-                if (classification != BindingResourceClassification.NotFound)
-                {
-                    return classification;
-                }
-            }
-        }
-
-        return BindingResourceClassification.NotFound;
-    }
-
-    /// <summary>Normalizes an explicit CollectionViewSource path without duplicating its View member.</summary>
-    /// <param name="path">The source binding path.</param>
-    /// <returns>The path rooted at the observable View property.</returns>
-    private static string NormalizeCollectionViewSourcePath(string path)
-    {
-        if (path.Length == 0 || path == ".")
-        {
-            return "View";
-        }
-
-        return path == "View" || path.StartsWith("View.", StringComparison.Ordinal)
-            ? path
-            : $"View.{path}";
-    }
-
     /// <summary>Validates normalized Binding options and builds their shared initializer.</summary>
     /// <param name="source">The source node used for diagnostics.</param>
     /// <param name="context">The namespace context used for nested type references.</param>
@@ -252,14 +119,11 @@ internal sealed class BindingMarkupParser
         AddMode(source, values, properties);
         AddUpdateSourceTrigger(source, values, properties);
         AddValidationOptions(source, values, properties);
+        AddBooleanOption(source, values, properties, "BindsDirectlyToSource");
         AddBindingGroupName(source, values, properties);
         AddElementName(source, values, properties);
         AddRelativeSource(source, context, values, properties);
-        if (AddSource(source, context, values, resourceLookup, properties))
-        {
-            path = NormalizeCollectionViewSourcePath(path);
-        }
-
+        AddSource(source, values, resourceLookup, properties);
         AddConverter(source, values, resourceLookup, properties);
         AddConverterParameter(source, values, properties);
         AddStringFormat(values, properties);
@@ -267,18 +131,16 @@ internal sealed class BindingMarkupParser
         return BuildExpression(path, properties);
     }
 
-    /// <summary>Resolves an explicit resource source and applies the WPF CollectionViewSource view substitution.</summary>
+    /// <summary>Resolves an explicit resource source while retaining the declared binding path.</summary>
     /// <param name="source">The source location.</param>
-    /// <param name="context">The lexical resource context.</param>
     /// <param name="values">The remaining options.</param>
     /// <param name="resourceLookup">The lexical lookup format.</param>
     /// <param name="properties">The generated initializer properties.</param>
-    /// <returns>Whether the source is a declared CollectionViewSource whose View path must remain observable.</returns>
-    private bool AddSource(XObject source, XElement context, Dictionary<string, string> values, string resourceLookup, List<string> properties)
+    private void AddSource(XObject source, Dictionary<string, string> values, string resourceLookup, List<string> properties)
     {
         if (!values.Remove(SourceOption, out var text))
         {
-            return false;
+            return;
         }
 
         const string prefix = "{StaticResource ";
@@ -296,7 +158,6 @@ internal sealed class BindingMarkupParser
 
         var lookup = resourceLookup.Replace("{0}", XamlSyntax.Quote(key), StringComparison.Ordinal);
         properties.Add($"Source = {lookup}");
-        return IsCollectionViewSourceResource(context, key);
     }
 
     /// <summary>Checks the outer markup and extracts the extension body.</summary>
