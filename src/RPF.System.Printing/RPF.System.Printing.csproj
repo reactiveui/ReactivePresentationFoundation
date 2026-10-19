@@ -4,7 +4,7 @@
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
     <AssemblyName>System.Printing</AssemblyName>
     <PackageId>RPF.System.Printing</PackageId>
-    <Description>Portable System.Printing enum contracts with canonical System.Printing ownership.</Description>
+    <Description>Portable System.Printing contracts with canonical System.Printing ownership.</Description>
     <GenerateWpfApi>false</GenerateWpfApi>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
@@ -19,6 +19,7 @@
     <Compile Include="PrintJobType.cs" />
     <Compile Include="PrintSystemDesiredAccess.cs" />
     <Compile Include="PrintSystemObjectLoadMode.cs" />
+    <Compile Include="PrintSystemObjectPropertyChangedEventArgs.cs" />
     <Compile Include="XpsDocumentNotificationLevel.cs" />
     <Compile Include="PrintQueueStringPropertyType.cs" />
     <Compile Include="PrintQueueIndexedProperty.cs" />

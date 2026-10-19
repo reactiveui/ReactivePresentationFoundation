@@ -1,0 +1,26 @@
+{
+  "wpfRelease": "v10.0.13",
+  "wpfCommit": "4726a1a94599e1c2aa090f5326e2ca930f016c7d",
+  "officialSource": {
+    "PrintSystemNotifications.hpp": "a8c2f21227c9382cbb6eba2012baf3787c92b381b639305c1df119f899d79742",
+    "PrintSystemNotifications.cpp": "31382148d16476f30c633395f8dcc0153dd94223641b9fc60b690d214db82dc0",
+    "System.Printing.ref.cs.lines-510-516": "1a1b8a9539ede2000f34434fe2e787130bd8d6ddac81304abaa88bf24930beab"
+  },
+  "officialReferenceAssembly": {
+    "package": "Microsoft.WindowsDesktop.App.Ref 10.0.13",
+    "path": "ref/net10.0/System.Printing.dll",
+    "sha256": "900ccf8ed04f6b0e492a1317b7917a9c59506509e23b80aa45e711b5502696fa"
+  },
+  "officialRuntimeAssembly": {
+    "package": "Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.13",
+    "packageSha256": "af044758d6bc23eca96b60c9ce13b38f211c3e736eef9458de3cadbbd3e20ff2",
+    "path": "runtimes/win-x64/lib/net10.0/System.Printing.dll",
+    "sha256": "baec1c6144c22e1caf67143530ee637aa85a87e6922a6d868e61393f211a679f"
+  },
+  "candidateSourceSha256": "c9ad4aa64e1b0c3108955eb559db5c693a3c3157879b96b2c9866d30e18b0cfc",
+  "deterministicPackage": {
+    "identity": "RPF.System.Printing/10.0.13-passive3988",
+    "sha256": "10c4ff52d1570ad05e74854c791cfc74139ddf94de0829202ab5bb38142e40a9",
+    "size": 69231
+  }
+}
