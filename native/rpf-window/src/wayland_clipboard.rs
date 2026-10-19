@@ -15,7 +15,7 @@ use smithay_client_toolkit::{
         data_offer::{DataOfferHandler, DragOffer, SelectionOffer},
         data_source::{CopyPasteSource, DataSourceHandler},
     },
-    delegate_data_device, delegate_registry, delegate_seat,
+    delegate_registry,
     registry::{ProvidesRegistryState, RegistryState},
     registry_handlers,
     seat::{Capability, SeatHandler, SeatState},
@@ -737,9 +737,8 @@ impl ProvidesRegistryState for State {
     registry_handlers![SeatState];
 }
 
-delegate_data_device!(State);
 delegate_registry!(State);
-delegate_seat!(State);
+smithay_client_toolkit::delegate_dispatch2!(State);
 
 #[cfg(test)]
 mod tests {
@@ -748,6 +747,37 @@ mod tests {
         ordered_external_mimes, published_payloads,
     };
     use crate::clipboard::records;
+
+    #[test]
+    fn delegated_and_direct_dispatch_share_the_clipboard_state_queue() {
+        fn assert_dispatch<I, U>()
+        where
+            I: wayland_client::Proxy,
+            super::State: wayland_client::Dispatch<I, U>,
+        {
+        }
+
+        use smithay_client_toolkit::{
+            data_device_manager::{
+                data_device::DataDeviceData, data_offer::DataOfferData, data_source::DataSourceData,
+            },
+            globals::GlobalData,
+            seat::SeatData,
+        };
+        use wayland_client::protocol::{
+            wl_data_device::WlDataDevice, wl_data_device_manager::WlDataDeviceManager,
+            wl_data_offer::WlDataOffer, wl_data_source::WlDataSource, wl_keyboard::WlKeyboard,
+            wl_pointer::WlPointer, wl_seat::WlSeat,
+        };
+
+        assert_dispatch::<WlDataDeviceManager, GlobalData>();
+        assert_dispatch::<WlDataDevice, DataDeviceData>();
+        assert_dispatch::<WlDataOffer, DataOfferData>();
+        assert_dispatch::<WlDataSource, DataSourceData<()>>();
+        assert_dispatch::<WlSeat, SeatData>();
+        assert_dispatch::<WlKeyboard, ()>();
+        assert_dispatch::<WlPointer, ()>();
+    }
 
     #[test]
     fn private_packet_preserves_distinct_and_binary_representations() {

@@ -42,6 +42,25 @@ The final 12 managed tests rerun the affected classes after constant-only style 
 
 See the [evidence index](validation/native-popup-scale-2026-10-17/README.md) for authoritative run locations and provenance boundaries, and the [controlled fixture instructions](../validation/WaylandControlledCompositorV1519/README.md) for replay. The bundle retains full LLVM JSON/LCOV reports as gzip files, merged profdata, profile hash manifests, source snapshots, tools, receipts, and hashes. Raw `.profraw` payloads and the executable binary tar remain local and are excluded from the bundle; the bundle does not contain every raw input payload.
 
+## SCTK 0.21.1 dispatch compatibility
+
+The later `smithay-client-toolkit` 0.21.1 update replaces the removed
+component-specific delegation macros with one `delegate_dispatch2!(State)`
+blanket delegate in each Wayland state. Registry delegation remains separate.
+The clipboard keyboard/pointer handlers and popup decoration-manager handler
+remain direct implementations because those user-data pairs are outside the
+blanket. The exact expansion forwards the callback's
+`&QueueHandle<State>` unchanged to both delegated event paths.
+
+The [bounded repair record](validation/sctk-delegate-dispatch2-2026-10-19/README.md)
+retains the locked/offline check and release build, the 56-pass native suite,
+focused clipboard and popup results, the AxisScroll compatibility assertion,
+nine controlled wire scenarios, and exact expansion evidence. Its changed-line
+result is 36/36 executable lines in the new tests; the two modified
+`AxisScroll::default()` initializer lines were also hit. Stable rustc supplied
+no mapped branch regions, so branch coverage is N/A. This repair evidence does
+not remeasure the earlier whole-method popup-scaling gate.
+
 ## Replaying the live callback check
 
 Use the native Rust dependencies, a private mode-0700 `XDG_RUNTIME_DIR`, an X11 display, and Weston with the backend, renderer, scale, and pointer seat described above. Set `WAYLAND_DISPLAY` to the private compositor socket. Bound both compositor and test lifetimes, and stop the compositor afterward. Run each ignored integration test in a fresh process because winit permits one event loop per process.

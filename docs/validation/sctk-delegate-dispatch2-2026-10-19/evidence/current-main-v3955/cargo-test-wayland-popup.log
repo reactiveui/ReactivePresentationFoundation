@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (.target/debug/deps/rpf_window-59e607ef1984bf09)
+
+running 7 tests
+test unix_window::linux_worker::wayland_popup::tests::delegated_and_direct_dispatch_share_the_popup_state_queue ... ok
+test unix_window::linux_worker::wayland_popup::tests::drain_keeps_sampled_scale_until_next_poll_and_reencodes_remaining_input ... ok
+test unix_window::linux_worker::wayland_popup::tests::popup_subtree_excludes_independent_later_roots ... ok
+test unix_window::linux_worker::wayland_popup::tests::queued_logical_positions_use_the_poll_epoch_in_both_scale_orders ... ok
+test unix_window::linux_worker::wayland_popup::tests::scale_export_preserves_order_buttons_leave_keyboard_and_wheel_deltas ... ok
+test unix_window::linux_worker::wayland_popup::tests::popup_surface_geometry_remains_logical_while_buffer_dimensions_scale ... ok
+test unix_window::linux_worker::wayland_popup::tests::scale_export_propagates_overflow_and_recovers_in_current_epoch ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.00s
+

@@ -59,14 +59,25 @@ fn axis(horizontal: (f64, i32), vertical: (f64, i32)) -> PointerEventKind {
             absolute: horizontal.0,
             discrete: horizontal.1,
             stop: false,
+            ..AxisScroll::default()
         },
         vertical: AxisScroll {
             absolute: vertical.0,
             discrete: vertical.1,
             stop: false,
+            ..AxisScroll::default()
         },
         source: None,
     }
+}
+
+#[test]
+fn axis_fixture_initializes_the_sctk_021_high_resolution_fields() {
+    let event = axis((1.5, 2), (-2.5, -3));
+    assert_eq!(
+        format!("{event:?}"),
+        "Axis { time: 1, horizontal: AxisScroll { absolute: 1.5, discrete: 2, value120: 0, relative_direction: None, stop: false }, vertical: AxisScroll { absolute: -2.5, discrete: -3, value120: 0, relative_direction: None, stop: false }, source: None }"
+    );
 }
 
 fn consecutive_framebuffers(manager: &mut Manager, id: u64) {

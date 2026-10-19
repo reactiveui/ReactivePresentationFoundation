@@ -11,12 +11,11 @@ use crate::{
 use smithay_client_toolkit::reexports::protocols::xdg::decoration::zv1::client::zxdg_decoration_manager_v1;
 use smithay_client_toolkit::reexports::protocols::xdg::shell::client::{
     xdg_positioner::{Anchor, ConstraintAdjustment, Gravity},
-    xdg_surface, xdg_toplevel, xdg_wm_base,
+    xdg_surface, xdg_toplevel,
 };
 use smithay_client_toolkit::{
     compositor::{CompositorHandler, CompositorState},
-    delegate_compositor, delegate_output, delegate_pointer, delegate_registry, delegate_seat,
-    delegate_shm, delegate_xdg_popup,
+    delegate_registry,
     globals::GlobalData,
     output::{OutputHandler, OutputState},
     registry::{ProvidesRegistryState, RegistryState},
@@ -1050,14 +1049,8 @@ impl ProvidesRegistryState for State {
     registry_handlers![OutputState, SeatState];
 }
 
-delegate_compositor!(State);
-delegate_output!(State);
-delegate_pointer!(State);
 delegate_registry!(State);
-delegate_seat!(State);
-delegate_shm!(State);
-delegate_xdg_popup!(State);
-wayland_client::delegate_dispatch!(State: [xdg_wm_base::XdgWmBase: GlobalData] => XdgShell);
+smithay_client_toolkit::delegate_dispatch2!(State);
 
 impl Dispatch<zxdg_decoration_manager_v1::ZxdgDecorationManagerV1, GlobalData> for State {
     fn event(
@@ -1093,6 +1086,45 @@ mod tests {
             }
             .into(),
         );
+    }
+
+    #[test]
+    fn delegated_and_direct_dispatch_share_the_popup_state_queue() {
+        fn assert_dispatch<I, U>()
+        where
+            I: wayland_client::Proxy,
+            super::State: wayland_client::Dispatch<I, U>,
+        {
+        }
+
+        use smithay_client_toolkit::reexports::protocols::{
+            xdg::decoration::zv1::client::zxdg_decoration_manager_v1::ZxdgDecorationManagerV1,
+            xdg::shell::client::{
+                xdg_popup::XdgPopup, xdg_surface::XdgSurface, xdg_wm_base::XdgWmBase,
+            },
+        };
+        use smithay_client_toolkit::{
+            compositor::SurfaceData,
+            globals::GlobalData,
+            output::OutputData,
+            seat::{SeatData, pointer::PointerData},
+            shell::xdg::popup::PopupData,
+        };
+        use wayland_client::protocol::{
+            wl_compositor::WlCompositor, wl_output::WlOutput, wl_pointer::WlPointer,
+            wl_seat::WlSeat, wl_shm::WlShm, wl_surface::WlSurface,
+        };
+
+        assert_dispatch::<WlCompositor, GlobalData>();
+        assert_dispatch::<WlSurface, SurfaceData<()>>();
+        assert_dispatch::<WlOutput, OutputData>();
+        assert_dispatch::<WlSeat, SeatData>();
+        assert_dispatch::<WlPointer, PointerData<()>>();
+        assert_dispatch::<WlShm, GlobalData>();
+        assert_dispatch::<XdgWmBase, GlobalData>();
+        assert_dispatch::<XdgSurface, PopupData>();
+        assert_dispatch::<XdgPopup, PopupData>();
+        assert_dispatch::<ZxdgDecorationManagerV1, GlobalData>();
     }
 
     #[test]
