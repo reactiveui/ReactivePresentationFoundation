@@ -27,6 +27,30 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     /// <summary>A temporary local scope used to verify inheritance shadowing.</summary>
     private const string LocalScope = "local-scope";
 
+    /// <summary>The independent editor witness first name.</summary>
+    private const string SecondaryEditorFirstName = "Alan";
+
+    /// <summary>The independent editor witness last name.</summary>
+    private const string SecondaryEditorLastName = "Turing";
+
+    /// <summary>The final primary editor first name.</summary>
+    private const string RefreshedEditorFirstName = "Grace";
+
+    /// <summary>The final primary editor last name.</summary>
+    private const string RefreshedEditorLastName = "Hopper";
+
+    /// <summary>The initial source-only target first name.</summary>
+    private const string SourceOnlyInitialFirstName = "Dorothy";
+
+    /// <summary>The initial source-only target last name.</summary>
+    private const string SourceOnlyInitialLastName = "Vaughan";
+
+    /// <summary>The edited source-only target first name.</summary>
+    private const string SourceOnlyEditedFirstName = "Mary";
+
+    /// <summary>The edited source-only target last name.</summary>
+    private const string SourceOnlyEditedLastName = "Jackson";
+
     /// <summary>The deliberately over-range current value.</summary>
     private const double UpperProbe = 125D;
 
@@ -44,6 +68,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     /// <summary>The expected route count after two requests.</summary>
     private const int ExpectedRouteCount = 2;
+
+    /// <summary>The expected aggregate reverse-conversion count for the source-only probe.</summary>
+    private const int ExpectedSourceOnlyConversionCount = 3;
 
     /// <summary>Prevents overlapping scenario runs.</summary>
     private bool _running;
@@ -87,6 +114,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Gets the model owned by the primary editable aggregate.</summary>
+    public PersonName PrimaryPerson { get; } = new() { FirstName = "Ada", LastName = "Lovelace" };
+
+    /// <summary>Gets the independent model owned by the secondary editable aggregate.</summary>
+    public PersonName SecondaryPerson { get; } = new() { FirstName = SecondaryEditorFirstName, LastName = SecondaryEditorLastName };
 
     /// <summary>Gets the primary heading.</summary>
     public string PrimaryHeading { get => _primaryHeading; private set => SetField(ref _primaryHeading, value); }
@@ -236,6 +269,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         var secondaryRevision = SecondaryCard.Revision;
         var secondaryParent = SecondaryCard.Parent;
+        var nameRules = await ExerciseEditableNamesAsync();
+        var oneWayToSource = ExerciseOneWayToSourceNames();
         var scopeRules = ExerciseScopeRules();
 
         var bindingBeforeCurrent = System.Windows.Data.BindingOperations.GetBindingExpression(PrimaryCard, AdvancedCard.ProgressProperty) is not null;
@@ -260,7 +295,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var namescopePass = FindName("HeadingText") is null && FindName("ProgressMeter") is null;
         var eventsPass = VerifyEvents();
         var isolated = secondaryRevision == SecondaryCard.Revision && secondaryPass;
-        var passed = primaryPass && secondaryPass && namescopePass && eventsPass && isolated;
+        var passed = primaryPass && secondaryPass && namescopePass && eventsPass && isolated && nameRules.Passed && oneWayToSource.Passed;
+        var oneWayContract = $"initial-reset={oneWayToSource.InitialReset},ignored={oneWayToSource.SourceChangeIgnored}," +
+            $"edit={oneWayToSource.EditWrite},refresh={oneWayToSource.ExplicitRefresh},retained={oneWayToSource.Retained}," +
+            $"convertBack={oneWayToSource.ConvertBackCount},types={oneWayToSource.TargetTypes}";
 
         return string.Join(" | ", new[]
         {
@@ -276,10 +314,106 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             $"inherited={AdvancedCard.GetScopeLabel(PrimaryCard) == AlternateScope}",
             $"reparented={ReferenceEquals(PrimaryCard.Parent, PrimaryRightHost)}",
             $"isolated={isolated}",
+            $"multibinding={nameRules.Passed}",
+            $"source-write={nameRules.SourceWrite}",
+            $"target-refresh={nameRules.TargetRefresh}",
+            $"invalid-edit={nameRules.InvalidEdit}",
+            $"editor-isolated={nameRules.Isolated}",
+            $"one-way-to-source={oneWayToSource.Passed}",
+            $"one-way-contract={oneWayContract}",
+            $"primary-editor={PrimaryNameEditor.DescribeContract()}",
             $"primary-contract={PrimaryCard.DescribeContract()}",
             $"binding-stages={bindingBeforeCurrent}/{_bindingAfterUpperCurrent}/{_bindingAfterLowerCurrent}/{bindingAfterCurrent}/{bindingAfterSource}/{bindingAfterReparent}",
             $"progress-after-source={progressAfterSource.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
         });
+    }
+
+    /// <summary>Exercises editable aggregate conversion, rejection, source refresh, and instance isolation.</summary>
+    /// <returns>The aggregate rule results.</returns>
+    private async Task<(bool Passed, bool SourceWrite, bool TargetRefresh, bool InvalidEdit, bool Isolated)> ExerciseEditableNamesAsync()
+    {
+        var installed = EditorsAreInstalled();
+        var secondaryText = SecondaryNameEditor.AggregateText;
+
+        PrimaryNameEditor.EditAggregate("missing-delimiter");
+        var invalidEdit = InvalidEditorValueWasRejected();
+
+        PrimaryNameEditor.EditAggregate("Katherine|Johnson");
+        var sourceWrite = EditedNameReachedSource();
+
+        PrimaryPerson.FirstName = RefreshedEditorFirstName;
+        PrimaryPerson.LastName = RefreshedEditorLastName;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var targetRefresh = PrimaryNameEditor.VerifyContract(RefreshedEditorFirstName, RefreshedEditorLastName);
+        var isolated = SecondaryEditorStayedIsolated(secondaryText);
+
+        return (installed && sourceWrite && targetRefresh && invalidEdit && isolated, sourceWrite, targetRefresh, invalidEdit, isolated);
+    }
+
+    /// <summary>Checks both compiled aggregate expressions.</summary>
+    /// <returns>Whether both bindings are installed.</returns>
+    private bool EditorsAreInstalled() => PrimaryNameEditor.HasInstalledTwoWayBinding && SecondaryNameEditor.HasInstalledTwoWayBinding;
+
+    /// <summary>Checks a rejected aggregate retained both original source values and its expression.</summary>
+    /// <returns>Whether rejection matched the WPF contract.</returns>
+    private bool InvalidEditorValueWasRejected() => PrimaryPerson.FirstName == "Ada" && PrimaryPerson.LastName == "Lovelace" &&
+        PrimaryNameEditor.HasInstalledTwoWayBinding;
+
+    /// <summary>Checks both split values reached the primary model with canonical source types.</summary>
+    /// <returns>Whether the reverse transfer passed.</returns>
+    private bool EditedNameReachedSource() => PrimaryPerson.FirstName == "Katherine" && PrimaryPerson.LastName == "Johnson" &&
+        PrimaryNameEditor.NameConverter.ConvertBackCallCount == ExpectedRouteCount && PrimaryNameEditor.NameConverter.LastTargetTypesMatch;
+
+    /// <summary>Checks the second reusable control and model remained untouched.</summary>
+    /// <param name="originalText">The second editor's initial aggregate.</param>
+    /// <returns>Whether isolation passed.</returns>
+    private bool SecondaryEditorStayedIsolated(string originalText) =>
+        SecondaryPerson.FirstName == SecondaryEditorFirstName && SecondaryPerson.LastName == SecondaryEditorLastName &&
+        SecondaryNameEditor.AggregateText == originalText && SecondaryNameEditor.NameConverter.ConvertBackCallCount == 0 &&
+        SecondaryNameEditor.VerifyContract(SecondaryEditorFirstName, SecondaryEditorLastName);
+
+    /// <summary>Exercises initial and live OneWayToSource aggregation plus an explicit target refresh.</summary>
+    /// <returns>Whether the complete source-only contract passed.</returns>
+    private (bool Passed, bool InitialReset, bool SourceChangeIgnored, bool EditWrite, bool ExplicitRefresh, bool Retained, int ConvertBackCount, bool TargetTypes) ExerciseOneWayToSourceNames()
+    {
+        var person = new PersonName { FirstName = "Initial", LastName = "Source" };
+        var converter = new DelimitedNameConverter();
+        var definition = new System.Windows.Data.MultiBinding
+        {
+            Converter = converter,
+            Mode = System.Windows.Data.BindingMode.OneWayToSource,
+            UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged,
+        };
+        definition.Bindings.Add(new System.Windows.Data.Binding(nameof(PersonName.FirstName)) { Source = person });
+        definition.Bindings.Add(new System.Windows.Data.Binding(nameof(PersonName.LastName)) { Source = person });
+        var target = new System.Windows.Controls.TextBox { Text = $"{SourceOnlyInitialFirstName}|{SourceOnlyInitialLastName}" };
+        var expression = target.SetBinding(System.Windows.Controls.TextBox.TextProperty, definition);
+        var initialReset = target.Text.Length == 0 && HasName(person, "Initial", "Source");
+
+        target.Text = $"{SourceOnlyInitialFirstName}|{SourceOnlyInitialLastName}";
+        var firstEditWrite = HasName(person, SourceOnlyInitialFirstName, SourceOnlyInitialLastName);
+
+        person.FirstName = RefreshedEditorFirstName;
+        person.LastName = RefreshedEditorLastName;
+        var sourceChangeIgnored = target.Text == $"{SourceOnlyInitialFirstName}|{SourceOnlyInitialLastName}";
+        target.Text = $"{SourceOnlyEditedFirstName}|{SourceOnlyEditedLastName}";
+        var editWrite = firstEditWrite && HasName(person, SourceOnlyEditedFirstName, SourceOnlyEditedLastName);
+        person.FirstName = "Katherine";
+        person.LastName = "Johnson";
+        expression.UpdateTarget();
+        var explicitRefresh = target.Text == "Katherine|Johnson";
+        var retained = ReferenceEquals(
+            System.Windows.Data.BindingOperations.GetMultiBindingExpression(target, System.Windows.Controls.TextBox.TextProperty),
+            expression);
+        System.Windows.Data.BindingOperations.ClearBinding(target, System.Windows.Controls.TextBox.TextProperty);
+
+        var passed = initialReset && sourceChangeIgnored && editWrite && explicitRefresh && retained &&
+            converter.ConvertBackCallCount == ExpectedSourceOnlyConversionCount && converter.LastTargetTypesMatch;
+        return (passed, initialReset, sourceChangeIgnored, editWrite, explicitRefresh, retained,
+            converter.ConvertBackCallCount, converter.LastTargetTypesMatch);
+
+        static bool HasName(PersonName candidate, string firstName, string lastName) =>
+            candidate.FirstName == firstName && candidate.LastName == lastName;
     }
 
     /// <summary>Exercises dependency-property validation and coercion.</summary>

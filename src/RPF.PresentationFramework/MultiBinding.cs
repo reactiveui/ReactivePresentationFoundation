@@ -81,9 +81,9 @@ public class MultiBinding : BindingBase, Markup.IAddChild
         var metadata = property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata;
         var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
         var mode = Mode == BindingMode.Default ? defaultMode : Mode;
-        if (mode is not (BindingMode.OneWay or BindingMode.OneTime))
+        if (mode is not (BindingMode.OneWay or BindingMode.OneTime or BindingMode.TwoWay or BindingMode.OneWayToSource))
         {
-            throw new NotSupportedException("MultiBinding currently supports OneWay and OneTime target transfer. Source-writing modes are not yet supported.");
+            throw new InvalidOperationException($"MultiBinding mode '{mode}' is not valid.");
         }
 
         ValidateChildren();
@@ -111,11 +111,6 @@ public class MultiBinding : BindingBase, Markup.IAddChild
             if (binding is not Binding child)
             {
                 throw new NotSupportedException(InvalidChildMessage);
-            }
-
-            if (child.Mode == BindingMode.OneWayToSource)
-            {
-                throw new NotSupportedException("A OneWayToSource child cannot participate in a target-reading MultiBinding.");
             }
 
             if (child.UpdateSourceTrigger is UpdateSourceTrigger.LostFocus or UpdateSourceTrigger.Explicit)

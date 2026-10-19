@@ -67,6 +67,57 @@ public sealed class MultiBindingCompilerTests
         await Assert.That(generated).Contains("new global::System.Windows.Data.Binding(\"LastName\")");
     }
 
+    /// <summary>Emits editable aggregate direction and the complete parent trigger contract.</summary>
+    /// <param name="trigger">The requested source-update trigger.</param>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    [Arguments("PropertyChanged")]
+    [Arguments("LostFocus")]
+    [Arguments("Explicit")]
+    public async Task TwoWayAggregateEmitsParentUpdateTrigger(string trigger)
+    {
+        var root = Parse($$"""
+            <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBox.Text>
+                <MultiBinding Converter="{StaticResource NameConverter}" Mode="TwoWay" UpdateSourceTrigger="{{trigger}}">
+                  <Binding Path="FirstName" />
+                  <Binding Path="LastName" />
+                </MultiBinding>
+              </TextBox.Text>
+            </TextBox>
+            """);
+        var emitter = new XamlEmitter(new("EditableMultiBinding.xaml"));
+
+        _ = emitter.Emit(root, null, false);
+
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("Mode = global::System.Windows.Data.BindingMode.TwoWay");
+        await Assert.That(generated).Contains($"UpdateSourceTrigger = global::System.Windows.Data.UpdateSourceTrigger.{trigger}");
+    }
+
+    /// <summary>Emits OneWayToSource for the parent and an individual child.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task OneWayToSourceEmitsForParentAndChild()
+    {
+        var root = Parse("""
+            <TextBox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+              <TextBox.Text>
+                <MultiBinding Converter="{StaticResource NameConverter}" Mode="OneWayToSource" UpdateSourceTrigger="PropertyChanged">
+                  <Binding Path="FirstName" Mode="OneWayToSource" />
+                </MultiBinding>
+              </TextBox.Text>
+            </TextBox>
+            """);
+        var emitter = new XamlEmitter(new("SourceOnlyMultiBinding.xaml"));
+
+        _ = emitter.Emit(root, null, false);
+
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("Mode = global::System.Windows.Data.BindingMode.OneWayToSource");
+        await Assert.That(generated).Contains("UpdateSourceTrigger = global::System.Windows.Data.UpdateSourceTrigger.PropertyChanged");
+    }
+
     /// <summary>Parenthesizes converter lookups that use lexical resource fallback expressions.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]

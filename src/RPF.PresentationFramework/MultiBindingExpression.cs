@@ -17,6 +17,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     /// <summary>Stores the admitted synchronization mode.</summary>
     private readonly BindingMode _mode;
 
+    /// <summary>Stores when target edits are copied back to the child sources.</summary>
+    private readonly UpdateSourceTrigger _trigger;
+
     /// <summary>Stores whether the target belongs to a template.</summary>
     private readonly bool _template;
 
@@ -35,6 +38,18 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     /// <summary>Remembers a newer child notification received during conversion.</summary>
     private bool _transferPending;
 
+    /// <summary>Observes accepted target edits while this expression remains installed.</summary>
+    private IDisposable? _targetSubscription;
+
+    /// <summary>Tracks whether target observation and lost-focus routing have been acquired.</summary>
+    private bool _initialized;
+
+    /// <summary>Prevents nested aggregate source writes.</summary>
+    private bool _updatingSource;
+
+    /// <summary>Stores whether the target contains an uncommitted aggregate edit.</summary>
+    private bool _isDirty;
+
     /// <summary>Initializes a new instance of the <see cref="MultiBindingExpression"/> class.</summary>
     /// <param name="target">The binding target.</param>
     /// <param name="property">The target dependency property.</param>
@@ -48,6 +63,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         var metadata = property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata;
         var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
         _mode = binding.Mode == BindingMode.Default ? defaultMode : binding.Mode;
+        _trigger = binding.UpdateSourceTrigger == UpdateSourceTrigger.Default
+            ? metadata?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged
+            : binding.UpdateSourceTrigger;
         _definitions = children;
     }
 
@@ -61,6 +79,15 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     internal override bool IsTemplate => _template;
 
     /// <inheritdoc/>
+    internal override bool IsDirtyCore => _isDirty;
+
+    /// <inheritdoc/>
+    internal override bool PreservesTargetAssignment => !IsDetached && WritesSource;
+
+    /// <summary>Gets whether target values can update the child sources.</summary>
+    private bool WritesSource => _mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
+
+    /// <inheritdoc/>
     public override void UpdateTarget()
     {
         base.UpdateTarget();
@@ -68,10 +95,66 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     }
 
     /// <inheritdoc/>
+    public override void UpdateSource()
+    {
+        base.UpdateSource();
+        if (IsDetached || _updatingSource || !WritesSource || !EnsureChildren())
+        {
+            return;
+        }
+
+        var values = ConvertProposedValue();
+        if (values is null || !WriteSourceValues(values) || IsDetached)
+        {
+            return;
+        }
+
+        _isDirty = false;
+        if (_mode != BindingMode.TwoWay)
+        {
+            return;
+        }
+
+        TransferTargetValue(true);
+    }
+
+    /// <inheritdoc/>
     internal override bool ReceiveSourceChange(BindingValueObserver observer) => false;
 
     /// <inheritdoc/>
-    internal override void RefreshExpression() => TransferTargetValue(true);
+    internal override void RefreshExpression()
+    {
+        Target.VerifyAccess();
+        if (IsDetached)
+        {
+            return;
+        }
+
+        var request = BeginValueRequest();
+        if (!_initialized && _mode == BindingMode.OneWayToSource)
+        {
+            var defaultValue = TargetProperty!.GetMetadata(Target.GetType()).DefaultValue;
+            Target.SetExpressionValue(TargetProperty, defaultValue, this, request, _template);
+            if (IsDetached)
+            {
+                return;
+            }
+        }
+
+        if (!_initialized && !InitializeTargetObservers(request))
+        {
+            return;
+        }
+
+        if (_mode == BindingMode.OneWayToSource)
+        {
+            UpdateSource();
+        }
+        else
+        {
+            TransferTargetValue(true);
+        }
+    }
 
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
@@ -81,6 +164,8 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             return;
         }
 
+        var targetSubscription = _targetSubscription;
+        _targetSubscription = null;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
@@ -103,6 +188,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             }
         }
 
+        CaptureRelease(targetSubscription is null ? null : () => targetSubscription.Dispose(), ref failure);
+        CaptureRelease(() => TargetElement.LostFocus -= TargetLostFocus, ref failure);
+
         failure?.Throw();
     }
 
@@ -112,6 +200,21 @@ public sealed class MultiBindingExpression : BindingExpressionBase
     /// <returns>Whether the dependency property accepts the value.</returns>
     private static bool IsValidTargetValue(DependencyProperty property, object? value) =>
         value is null ? !property.PropertyType.IsValueType || Nullable.GetUnderlyingType(property.PropertyType) is not null : property.IsValidValue(value);
+
+    /// <summary>Runs one cleanup action while retaining the first failure.</summary>
+    /// <param name="release">The cleanup action, when a resource was acquired.</param>
+    /// <param name="failure">The first captured cleanup failure.</param>
+    private static void CaptureRelease(Action? release, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            release?.Invoke();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
 
     /// <summary>Retires partially created children and retains both construction and cleanup failures.</summary>
     /// <param name="children">The candidate child storage.</param>
@@ -146,6 +249,91 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         return failure;
     }
 
+    /// <summary>Runs the parent reverse converter against the current aggregate target value.</summary>
+    /// <returns>The ordered child proposals, or null when the aggregate cannot be written.</returns>
+    private object?[]? ConvertProposedValue()
+    {
+        var converter = ParentMultiBinding.Converter;
+        if (converter is null)
+        {
+            return null;
+        }
+
+        var targetTypes = new Type[_children.Length];
+        for (var index = 0; index < targetTypes.Length; index++)
+        {
+            targetTypes[index] = _children[index].UsesDefaultConverter
+                ? _children[index].SourceType
+                : TargetProperty!.PropertyType;
+        }
+
+        var culture = ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+        var targetValue = Target.GetValue(TargetProperty!);
+        var values = converter.ConvertBack(targetValue!, targetTypes, ParentMultiBinding.ConverterParameter!, culture);
+        if (IsDetached || values is null)
+        {
+            return null;
+        }
+
+        var count = Math.Min(values.Length, _children.Length);
+        for (var index = 0; index < count; index++)
+        {
+            if (ReferenceEquals(values[index], DependencyProperty.UnsetValue))
+            {
+                return null;
+            }
+        }
+
+        return values;
+    }
+
+    /// <summary>Converts and writes every eligible child proposal.</summary>
+    /// <param name="values">The ordered parent converter results.</param>
+    /// <returns>Whether at least one source accepted a value.</returns>
+    private bool WriteSourceValues(object?[] values)
+    {
+        _updatingSource = true;
+        try
+        {
+            var count = Math.Min(values.Length, _children.Length);
+            var convertedValues = new object?[count];
+            for (var index = 0; index < count; index++)
+            {
+                var value = values[index];
+                if (!ReferenceEquals(value, Binding.DoNothing))
+                {
+                    value = _children[index].ConvertBack(value);
+                    if (ReferenceEquals(value, DependencyProperty.UnsetValue) || IsDetached)
+                    {
+                        return false;
+                    }
+                }
+
+                convertedValues[index] = value;
+            }
+
+            var wroteSource = false;
+            for (var index = 0; index < count && !IsDetached; index++)
+            {
+                var child = _children[index];
+                var value = convertedValues[index];
+                if (ReferenceEquals(value, Binding.DoNothing) || !child.WritesSource)
+                {
+                    continue;
+                }
+
+                child.SetSourceValue(value);
+                wroteSource = true;
+            }
+
+            return wroteSource;
+        }
+        finally
+        {
+            _updatingSource = false;
+        }
+    }
+
     /// <summary>Handles one already-refreshed child notification.</summary>
     private void ChildChanged()
     {
@@ -154,7 +342,12 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             return;
         }
 
-        if (_transferring)
+        if (_mode == BindingMode.OneWayToSource)
+        {
+            return;
+        }
+
+        if (_transferring || _updatingSource)
         {
             _transferPending = true;
             InvalidateValueRequest();
@@ -242,6 +435,7 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         if (!ReferenceEquals(value, Binding.DoNothing))
         {
             Target.SetExpressionValue(TargetProperty!, value, this, request, _template);
+            _isDirty = false;
         }
 
         CaptureOneTimeRoots();
@@ -329,6 +523,58 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         _children = children;
         _bindingExpressions = Array.AsReadOnly(expressions);
         return true;
+    }
+
+    /// <summary>Acquires target mutation and focus observations once.</summary>
+    /// <param name="request">The captured initialization request.</param>
+    /// <returns>Whether the expression still owns the observations.</returns>
+    private bool InitializeTargetObservers(ulong request)
+    {
+        if (WritesSource && TargetProperty is { } property && _targetSubscription is null)
+        {
+            var changes = Target.ObserveExpressionChanges(property, this, request);
+            if (changes is null || IsDetached)
+            {
+                return false;
+            }
+
+            var subscription = changes.Subscribe(new TargetObserver(this));
+            if (IsDetached || _initialized)
+            {
+                subscription.Dispose();
+                return !IsDetached;
+            }
+
+            _targetSubscription = subscription;
+        }
+
+        if (_initialized)
+        {
+            return !IsDetached;
+        }
+
+        _initialized = true;
+        TargetElement.LostFocus += TargetLostFocus;
+        if (!IsDetached)
+        {
+            return true;
+        }
+
+        TargetElement.LostFocus -= TargetLostFocus;
+        return false;
+    }
+
+    /// <summary>Copies a pending aggregate edit when focus leaves the target.</summary>
+    /// <param name="sender">The focus event source.</param>
+    /// <param name="args">The routed focus event data.</param>
+    private void TargetLostFocus(object? sender, RoutedEventArgs args)
+    {
+        if (_trigger != UpdateSourceTrigger.LostFocus || IsDetached)
+        {
+            return;
+        }
+
+        UpdateSource();
     }
 
     /// <summary>Reads the ordered converted child values.</summary>
@@ -437,6 +683,9 @@ public sealed class MultiBindingExpression : BindingExpressionBase
         /// <summary>Whether this child retains one value until its root changes or an explicit refresh occurs.</summary>
         private readonly bool _oneTime;
 
+        /// <summary>Stores whether the resolved child direction accepts source writes.</summary>
+        private readonly bool _writesSource;
+
         /// <summary>The source root associated with the retained one-time value.</summary>
         private object? _oneTimeRoot;
 
@@ -460,11 +709,21 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             _parent = parent;
             _binding = binding;
             _oneTime = binding.Mode == BindingMode.OneTime || (binding.Mode == BindingMode.Default && parent._mode == BindingMode.OneTime);
+            _writesSource = ResolveWritesSource(binding.Mode, property.GetMetadata(target.GetType()) as FrameworkPropertyMetadata);
             _source = new(target, binding, SourceChanged);
         }
 
         /// <summary>Gets the current source root.</summary>
         internal object? Root => _source.Root;
+
+        /// <summary>Gets the resolved source property's type.</summary>
+        internal Type SourceType => _source.ValueType;
+
+        /// <summary>Gets whether WPF supplies the resolved source type to the parent converter.</summary>
+        internal bool UsesDefaultConverter => _binding.Converter is null;
+
+        /// <summary>Gets whether this child accepts a reverse transfer from the parent.</summary>
+        internal bool WritesSource => _writesSource;
 
         /// <inheritdoc/>
         public override void UpdateTarget()
@@ -498,6 +757,29 @@ public sealed class MultiBindingExpression : BindingExpressionBase
             return value;
         }
 
+        /// <summary>Applies the child converter and default source-type conversion.</summary>
+        /// <param name="value">The corresponding parent converter result.</param>
+        /// <returns>The converted source value or transfer sentinel.</returns>
+        internal object? ConvertBack(object? value)
+        {
+            if (ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
+            {
+                return value;
+            }
+
+            var culture = _binding.ConverterCulture ?? _parent.ParentMultiBinding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture;
+            value = _binding.Converter is { } converter
+                ? converter.ConvertBack(value, _source.ValueType, _binding.ConverterParameter, culture)
+                : DefaultValueConverter.ConvertBack(value, _source.ValueType, culture);
+            return NeedsDefaultConversion(value, _source.ValueType)
+                ? DefaultValueConverter.ConvertBack(value, _source.ValueType, culture)
+                : value;
+        }
+
+        /// <summary>Writes one already converted result to the resolved child source.</summary>
+        /// <param name="value">The source value.</param>
+        internal void SetSourceValue(object? value) => _source.SetValue(value);
+
         /// <inheritdoc/>
         internal override bool ReceiveSourceChange(BindingValueObserver observer)
         {
@@ -528,6 +810,35 @@ public sealed class MultiBindingExpression : BindingExpressionBase
 
             base.Dispose(true);
             _source.Dispose();
+        }
+
+        /// <summary>Checks whether a converter result still needs default source conversion.</summary>
+        /// <param name="value">The candidate result.</param>
+        /// <param name="targetType">The resolved source type.</param>
+        /// <returns>Whether default conversion is required.</returns>
+        private static bool NeedsDefaultConversion(object? value, Type targetType)
+        {
+            if (value is null || ReferenceEquals(value, DependencyProperty.UnsetValue) || ReferenceEquals(value, Binding.DoNothing))
+            {
+                return false;
+            }
+
+            var conversionType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+            return !targetType.IsInstanceOfType(value) && !conversionType.IsInstanceOfType(value);
+        }
+
+        /// <summary>Resolves child Default against the target dependency property's metadata.</summary>
+        /// <param name="mode">The declared child direction.</param>
+        /// <param name="metadata">The target property metadata.</param>
+        /// <returns>Whether the effective child direction writes its source.</returns>
+        private static bool ResolveWritesSource(BindingMode mode, FrameworkPropertyMetadata? metadata)
+        {
+            if (mode == BindingMode.Default)
+            {
+                mode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
+            }
+
+            return mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
         }
 
         /// <summary>Applies the child converter while preserving transfer sentinels.</summary>
@@ -586,5 +897,33 @@ public sealed class MultiBindingExpression : BindingExpressionBase
 
         /// <summary>Routes actual source notifications through the expression listener contract.</summary>
         private void SourceChanged() => _ = ((IWeakEventListener)this).ReceiveWeakEvent(typeof(BindingValueObserver), _source, EventArgs.Empty);
+    }
+
+    /// <summary>Observes accepted target edits without treating source transfers as edits.</summary>
+    /// <param name="expression">The owning aggregate expression.</param>
+    private sealed class TargetObserver(MultiBindingExpression expression) : IObserver<RPF.Core.ReactivePropertyChange<object?>>
+    {
+        /// <inheritdoc/>
+        public void OnNext(RPF.Core.ReactivePropertyChange<object?> value)
+        {
+            if (expression.IsDetached || expression._transferring)
+            {
+                return;
+            }
+
+            expression._isDirty = true;
+            if (expression._trigger != UpdateSourceTrigger.PropertyChanged)
+            {
+                return;
+            }
+
+            expression.UpdateSource();
+        }
+
+        /// <inheritdoc/>
+        public void OnError(Exception error) { }
+
+        /// <inheritdoc/>
+        public void OnCompleted() { }
     }
 }

@@ -22,6 +22,7 @@
     <Compile Include="../../../samples/AdvancedUserControlLab/*.cs" Link="%(Filename)%(Extension)" />
     <ApplicationDefinition Include="../../../samples/AdvancedUserControlLab/App.xaml" Link="App.xaml" />
     <Page Include="../../../samples/AdvancedUserControlLab/AdvancedCard.xaml" Link="AdvancedCard.xaml" />
+    <Page Include="../../../samples/AdvancedUserControlLab/EditableNamePanel.xaml" Link="EditableNamePanel.xaml" />
     <Page Include="../../../samples/AdvancedUserControlLab/MainWindow.xaml" Link="MainWindow.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">

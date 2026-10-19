@@ -7,6 +7,7 @@ The first feature wave composes two independent reusable `UserControl` instances
 - ordinary, validated, coerced, and read-only dependency properties;
 - custom attached-property XAML syntax, live inheritance updates, local shadowing, clear-value restoration, and reparenting to a new scope;
 - `SetCurrentValue` preserving an installed binding;
+- editable two-way and one-way-to-source `MultiBinding` with `IMultiValueConverter.ConvertBack`, parent update triggers, per-child source conversion, explicit target refresh, binding-preserving CLR assignment, and independent control instances;
 - `ElementName` bindings inside an isolated control namescope;
 - local resources shadowed from the host scope;
 - paired tunnelling and bubbling routed events, including handled-event observation;

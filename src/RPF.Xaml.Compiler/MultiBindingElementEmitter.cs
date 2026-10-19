@@ -198,7 +198,7 @@ internal sealed class MultiBindingElementEmitter
     /// <summary>Parses one admitted synchronization mode.</summary>
     /// <param name="attribute">The Mode attribute.</param>
     /// <returns>The admitted enum member name.</returns>
-    private string ReadMode(XAttribute attribute) => attribute.Value is "Default" or "OneWay" or "OneTime"
+    private string ReadMode(XAttribute attribute) => attribute.Value is "Default" or "OneWay" or "OneTime" or "TwoWay" or "OneWayToSource"
         ? attribute.Value
         : throw _syntax.Error(attribute, $"Unsupported MultiBinding mode '{attribute.Value}'.");
 
