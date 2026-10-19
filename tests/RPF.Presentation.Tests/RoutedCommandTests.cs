@@ -32,6 +32,9 @@ public sealed class RoutedCommandTests
     /// <summary>The width and height used for command source hit testing.</summary>
     private const int CommandSourceSize = 40;
 
+    /// <summary>The maximum duration of the isolated dispatcher scenario.</summary>
+    private const int DispatcherScenarioTimeoutSeconds = 10;
+
     /// <summary>Queries tunnel from the root and then bubble from the explicit target.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -273,29 +276,42 @@ public sealed class RoutedCommandTests
     [Test]
     public async Task InvalidateRequerySuggestedUpdatesCommandSources()
     {
-        var target = new UIElement();
-        var allowed = false;
-        var queries = 0;
-        var command = new RoutedCommand();
-        _ = target.CommandBindings.Add(new(command, static (_, _) => { }, (_, e) =>
+        var completion = new TaskCompletionSource<(bool Initial, bool Refreshed, int RefreshQueries)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
         {
-            queries++;
-            e.CanExecute = allowed;
-        }));
-        var button = new Button { CommandTarget = target, Command = command };
-        var initial = button.IsEnabled;
-        var before = queries;
-        allowed = true;
-        CommandManager.InvalidateRequerySuggested();
-        CommandManager.InvalidateRequerySuggested();
-        button.Dispatcher.Pump();
-        var refreshed = button.IsEnabled;
-        var refreshQueries = queries - before;
-        button.Command = null;
+            try
+            {
+                var target = new UIElement();
+                var allowed = false;
+                var queries = 0;
+                var command = new RoutedCommand();
+                _ = target.CommandBindings.Add(new(command, static (_, _) => { }, (_, e) =>
+                {
+                    queries++;
+                    e.CanExecute = allowed;
+                }));
+                var button = new Button { CommandTarget = target, Command = command };
+                var initial = button.IsEnabled;
+                var before = queries;
+                allowed = true;
+                CommandManager.InvalidateRequerySuggested();
+                CommandManager.InvalidateRequerySuggested();
+                button.Dispatcher.Pump();
+                var result = (initial, button.IsEnabled, queries - before);
+                button.Command = null;
+                completion.SetResult(result);
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        }) { IsBackground = true };
+        thread.Start();
 
-        await Assert.That(initial).IsFalse();
-        await Assert.That(refreshed).IsTrue();
-        await Assert.That(refreshQueries).IsEqualTo(1);
+        var result = await completion.Task.WaitAsync(TimeSpan.FromSeconds(DispatcherScenarioTimeoutSeconds));
+        await Assert.That(result.Initial).IsFalse();
+        await Assert.That(result.Refreshed).IsTrue();
+        await Assert.That(result.RefreshQueries).IsEqualTo(1);
     }
 
     /// <summary>Removing command manager helpers removes the exact typed event registration.</summary>
