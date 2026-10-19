@@ -123,6 +123,62 @@ public partial class DependencyObject
         failure?.Throw();
     }
 
+    /// <summary>Validates an ordinary local request before a higher layer retires an external expression.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The requested value.</param>
+    internal void ValidateLocalValueRequest(DependencyProperty dependencyProperty, object? value)
+    {
+        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
+        }
+
+        VerifyMutationAccess();
+        ValidateChildAccess(value);
+        ValidateRequestedValue(dependencyProperty, value);
+    }
+
+    /// <summary>Commits a local request whose type, child affinity, and registered validator have already accepted it.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The accepted value.</param>
+    internal void SetValidatedLocalValue(DependencyProperty dependencyProperty, object? value)
+    {
+        var source = CaptureCurrentValueSource();
+        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
+        InvalidateInheritedValueRequest(dependencyProperty);
+        InitializeStorage(dependencyProperty);
+        var previous = ReadPublicationPreviousValue(dependencyProperty, GetValue(dependencyProperty));
+        if (IsSealed)
+        {
+            return;
+        }
+
+        var retired = ReadLocalExpression(dependencyProperty);
+        using var localPhase = retired is null ? null : BeginValuePublication(dependencyProperty);
+        (_localValues ??= [])[dependencyProperty] = value;
+        RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
+        RebaseCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
+        InvalidateOlderValuePublications(dependencyProperty, localPhase);
+        if (retired is null)
+        {
+            UpdateEffectiveValue(dependencyProperty, value, previous);
+            return;
+        }
+
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        TryReleaseLocalExpression(retired, ref failure);
+        try
+        {
+            UpdateEffectiveValue(dependencyProperty, value, previous, new(Phase: localPhase));
+        }
+        catch (Exception error)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Claims retirement before any resource release can reenter.</summary>
     /// <param name="expression">The captured old owner, if any.</param>
     private static void ReleaseLocalExpression(Expression? expression)
@@ -319,48 +375,8 @@ public partial class DependencyObject
             return;
         }
 
-        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
-        {
-            throw new ArgumentException(InvalidValueMessage, nameof(value));
-        }
-
-        VerifyMutationAccess();
-        var source = CaptureCurrentValueSource();
-        ValidateChildAccess(value);
-        ValidateRequestedValue(dependencyProperty, value);
-        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
-        InvalidateInheritedValueRequest(dependencyProperty);
-        InitializeStorage(dependencyProperty);
-        var previous = ReadPublicationPreviousValue(dependencyProperty, GetValue(dependencyProperty));
-        if (IsSealed)
-        {
-            return;
-        }
-
-        var retired = ReadLocalExpression(dependencyProperty);
-        using var localPhase = retired is null ? null : BeginValuePublication(dependencyProperty);
-        (_localValues ??= [])[dependencyProperty] = value;
-        RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
-        RebaseCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
-        InvalidateOlderValuePublications(dependencyProperty, localPhase);
-        if (retired is null)
-        {
-            UpdateEffectiveValue(dependencyProperty, value, previous);
-            return;
-        }
-
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        TryReleaseLocalExpression(retired, ref failure);
-        try
-        {
-            UpdateEffectiveValue(dependencyProperty, value, previous, new(Phase: localPhase));
-        }
-        catch (Exception error)
-        {
-            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
-        }
-
-        failure?.Throw();
+        ValidateLocalValueRequest(dependencyProperty, value);
+        SetValidatedLocalValue(dependencyProperty, value);
     }
 
     /// <summary>Clears an authorized local assignment.</summary>

@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="WpfSdkSwitch/WpfSdkSwitch.csproj" />
+  <Project Path="AdvancedUserControlLab/AdvancedUserControlLab.csproj" />
   <Project Path="CompatibilityControls/CompatibilityControls.csproj" />
   <Project Path="CompatibilityApp/CompatibilityApp.csproj" />
   <Project Path="CollectionViewWorkspaceSample/CollectionViewWorkspaceSample.csproj" />

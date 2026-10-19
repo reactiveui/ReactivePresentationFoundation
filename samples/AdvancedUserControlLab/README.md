@@ -1,0 +1,21 @@
+# Advanced UserControl parity lab
+
+This sample uses the same C# and XAML with genuine WPF and Reactive Presentation Foundation. The project SDK and validation wrapper are the only platform switch.
+
+The first feature wave composes two independent reusable `UserControl` instances and verifies:
+
+- ordinary, validated, coerced, read-only, and inherited attached dependency properties;
+- `SetCurrentValue` preserving an installed binding;
+- `ElementName` bindings inside an isolated control namescope;
+- local resources shadowed from the host scope;
+- paired tunnelling and bubbling routed events, including handled-event observation;
+- live reparenting and independent control state;
+- deterministic receipts suitable for Windows WPF, Windows RPF, Linux X11, and Linux Wayland comparison.
+
+The design follows the reusable-control, custom-routed-event, data-binding, resource, and template patterns in the [Microsoft WPF samples](https://github.com/microsoft/WPF-Samples). It intentionally uses only framework APIs.
+
+Run a bounded scenario with:
+
+```text
+AdvancedUserControlLab.exe --full --receipt=<path> --exit-after-receipt
+```

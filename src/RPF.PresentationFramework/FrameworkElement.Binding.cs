@@ -264,12 +264,48 @@ public partial class FrameworkElement
         expression?.Dispose();
     }
 
+    /// <summary>Validates a local replacement before retiring its one-way binding.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="value">The requested local value.</param>
+    /// <returns>Whether a captured one-way binding handled the request.</returns>
+    private bool TryReplaceValidatedBinding(DependencyProperty property, object? value)
+    {
+        var replaced = _bindings.GetValueOrDefault(property);
+        if (replaced is not { IsTemplate: false, PreservesTargetAssignment: false })
+        {
+            return false;
+        }
+
+        ValidateLocalValueRequest(property, value);
+        if (!ReferenceEquals(_bindings.GetValueOrDefault(property), replaced))
+        {
+            return true;
+        }
+
+        RemoveBinding(property);
+        if (ReferenceEquals(property, StyleProperty))
+        {
+            SetLocalStyle(value, true);
+        }
+        else
+        {
+            SetValidatedLocalValue(property, value);
+        }
+
+        return true;
+    }
+
     /// <summary>Applies an assignment while preserving the binding's target layer.</summary>
     /// <param name="property">The dependency property.</param>
     /// <param name="value">The requested local value.</param>
     /// <returns>Whether a source-writing binding handled the assignment.</returns>
     private bool TrySetBoundValue(DependencyProperty property, object? value)
     {
+        if (TryReplaceValidatedBinding(property, value))
+        {
+            return true;
+        }
+
         if (_bindings.TryGetValue(property, out var binding) && binding is { IsTemplate: false, PreservesTargetAssignment: true })
         {
             SetCurrentValue(property, value);

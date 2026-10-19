@@ -907,13 +907,22 @@ public partial class FrameworkElement : UIElement
 
     /// <summary>Restores a previous style when new trigger evaluation fails.</summary>
     /// <param name="value">The new local style.</param>
-    private void SetLocalStyle(object? value)
+    /// <param name="validated">Whether the dependency-property validator already accepted the value.</param>
+    private void SetLocalStyle(object? value, bool validated = false)
     {
         var previous = base.GetValueCore(StyleProperty);
         var wasLocal = HasLocalValue(StyleProperty);
         try
         {
-            base.SetValueCore(StyleProperty, value);
+            if (validated)
+            {
+                SetValidatedLocalValue(StyleProperty, value);
+            }
+            else
+            {
+                base.SetValueCore(StyleProperty, value);
+            }
+
             RefreshResources();
         }
         catch

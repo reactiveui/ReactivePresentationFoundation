@@ -1,0 +1,60 @@
+<Window x:Class="AdvancedUserControlLab.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AdvancedUserControlLab"
+        Title="Advanced UserControl parity lab"
+        Width="980"
+        Height="760"
+        Background="#EDF2F7">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel x:Name="WorkspaceRoot"
+                Margin="18">
+      <TextBlock Text="Advanced UserControl parity lab"
+                 FontSize="28"
+                 FontWeight="SemiBold"
+                 Foreground="#1A365D" />
+      <TextBlock Margin="0,4,0,12"
+                 TextWrapping="Wrap"
+                 Foreground="#4A5568"
+                 Text="The same source exercises validated and coerced dependency properties, a read-only dependency property, inherited attached state, isolated resources and namescopes, binding-preserving current values, paired tunnel/bubble events, reparenting, and independent reusable controls." />
+      <WrapPanel Margin="0,0,0,10">
+        <Button Content="Run full parity scenario"
+                Padding="12,6"
+                Click="OnRunFullScenario" />
+      </WrapPanel>
+      <TextBlock x:Name="FullScenarioStatus"
+                 Margin="0,0,0,12"
+                 Text="Full scenario not run."
+                 TextWrapping="Wrap"
+                 Foreground="#1A365D" />
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="18" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Grid.Column="0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border x:Name="PrimaryLeftHost" Grid.Column="0">
+            <local:AdvancedCard x:Name="PrimaryCard"
+                                Heading="{Binding PrimaryHeading}"
+                                Detail="{Binding PrimaryDetail}"
+                                Progress="{Binding PrimaryProgress}"
+                                Accent="#3182CE" />
+          </Border>
+          <Border x:Name="PrimaryRightHost" Grid.Column="2" />
+        </Grid>
+        <local:AdvancedCard x:Name="SecondaryCard"
+                            Grid.Column="2"
+                            Heading="{Binding SecondaryHeading}"
+                            Detail="{Binding SecondaryDetail}"
+                            Progress="{Binding SecondaryProgress}"
+                            Accent="#DD6B20" />
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</Window>
