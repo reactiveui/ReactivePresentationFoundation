@@ -18,6 +18,7 @@ The assembly is `PresentationFramework.dll`. Portable controls, binding and temp
 
 - [Text change event data and current control payloads](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/text-change-events.md)
 - [ResourceDictionaryInfo](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/resource-dictionary-info.md)
+- [CalendarDateChangedEventArgs passive carrier and producer boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/calendar-date-changed-event-args.md)
 - [CollectionViewRegisteringEventArgs passive carrier and producer boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/collection-view-registering-event-args.md)
 
 - [Resource expression conversion to DynamicResourceExtension](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/resource-reference-expression-converter.md)
