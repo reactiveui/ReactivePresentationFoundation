@@ -257,9 +257,11 @@ public sealed class CalendarDateChangedEventArgsTests
 
     private static void Require(bool condition, string message)
     {
-        if (!condition)
+        if (condition)
         {
-            throw new InvalidOperationException(message);
+            return;
         }
+
+        throw new InvalidOperationException(message);
     }
 }
