@@ -1,0 +1,4 @@
+scope	left	right	leftPaths	rightPaths	intersectionPaths	overlap	resolution	result
+predecessor-vs-private-cohort	24dea60c73b7a6fd519a875f875f30ef1ccf6428	dafe6b893291c21af4c6203ed3119b4fa87a66ff	91	39	4	README.md;docs/api-parity-worklist.md;docs/consumer/README.md;src/RPF.PresentationCore/README.md	preserve current navigation and add PropertyDataChanged entries	PASS
+private-vs-pushed-technical	46cee8616fc0fd84d39e6baa4f16956741cf79b3	b2db6483384eac30e8d79e8c52cb7015302c8922	32	32	32	all pushed technical paths	exact blob identity	PASS
+pushed-technical-vs-documentation-base	b2db6483384eac30e8d79e8c52cb7015302c8922	3c5d5a20f5794a9afbc175b4b6c0be0e8092f57a	3	11	0	-	preserve all GetPageCompleted paths; apply documentation overlay additively	PASS

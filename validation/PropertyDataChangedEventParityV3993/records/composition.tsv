@@ -1,5 +1,14 @@
 guard	expected	observed	result
-parent	24dea60c73b7a6fd519a875f875f30ef1ccf6428	24dea60c73b7a6fd519a875f875f30ef1ccf6428	PASS
-origin/main	24dea60c73b7a6fd519a875f875f30ef1ccf6428	24dea60c73b7a6fd519a875f875f30ef1ccf6428	PASS
-preserved-successors	EditableCollectionView;StylusPoint;StylusPointDescription	EditableCollectionView;StylusPoint;StylusPointDescription	PASS
-composition	private sparse worktree; candidate-owned paths only	private sparse worktree; candidate-owned paths only	PASS
+private-parent	24dea60c73b7a6fd519a875f875f30ef1ccf6428	24dea60c73b7a6fd519a875f875f30ef1ccf6428	PASS
+private-technical	46cee8616fc0fd84d39e6baa4f16956741cf79b3	46cee8616fc0fd84d39e6baa4f16956741cf79b3	PASS
+private-tree	6a7530e0b49e9638e72d047859f89ba83716a82a	6a7530e0b49e9638e72d047859f89ba83716a82a	PASS
+pushed-parent	dafe6b893291c21af4c6203ed3119b4fa87a66ff	dafe6b893291c21af4c6203ed3119b4fa87a66ff	PASS
+pushed-technical	b2db6483384eac30e8d79e8c52cb7015302c8922	b2db6483384eac30e8d79e8c52cb7015302c8922	PASS
+pushed-tree	c09e0f334494914047679f1bd30014434581ce62	c09e0f334494914047679f1bd30014434581ce62	PASS
+documentation-base	3c5d5a20f5794a9afbc175b4b6c0be0e8092f57a	3c5d5a20f5794a9afbc175b4b6c0be0e8092f57a	PASS
+documentation-base-tree	fd150d56bad6665e0343dea8be4d156907fd1b59	fd150d56bad6665e0343dea8be4d156907fd1b59	PASS
+origin/main-at-composition	3c5d5a20f5794a9afbc175b4b6c0be0e8092f57a	3c5d5a20f5794a9afbc175b4b6c0be0e8092f57a	PASS
+technical-subset	32 paths; exact private postimages	32 paths; exact private postimages	PASS
+predecessor-interval	11 commits; 91 paths; 4 navigation overlaps	11 commits; 91 paths; 4 navigation overlaps	PASS
+successor-interval	1 commit; 3 paths; 0 documentation overlaps	1 commit; 3 paths; 0 documentation overlaps	PASS
+composition	isolated exact-head clone; documentation/evidence paths only	isolated exact-head clone; documentation/evidence paths only	PASS
