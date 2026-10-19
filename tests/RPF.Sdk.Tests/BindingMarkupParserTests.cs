@@ -160,6 +160,21 @@ public sealed class BindingMarkupParserTests
         await Assert.That(expression).Contains("ConverterParameter = \"currency\"");
     }
 
+    /// <summary>Verifies composite string formats survive markup and object Binding forms.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task ParseStringFormatPreservesCompositeFormat()
+    {
+        var markupExpression = _parser.Parse(Attribute("{Binding Value, StringFormat=Source: {0}}"), ResourceLookup);
+        var element = XElement.Parse(
+            "<Binding xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Path='Value' StringFormat='Currency: {0:N2}' />",
+            LoadOptions.SetLineInfo);
+        var elementExpression = _parser.Parse(element, ResourceLookup, allowKey: false);
+
+        await Assert.That(markupExpression).Contains("StringFormat = \"Source: {0}\"");
+        await Assert.That(elementExpression).Contains("StringFormat = \"Currency: {0:N2}\"");
+    }
+
     /// <summary>Verifies invalid binding options report the original XAML file and line.</summary>
     /// <param name="markup">The malformed binding markup.</param>
     /// <param name="diagnostic">The diagnostic detail to expect.</param>

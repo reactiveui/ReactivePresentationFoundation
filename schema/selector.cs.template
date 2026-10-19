@@ -56,6 +56,7 @@ public abstract partial class Selector : ItemsControl
     /// <param name = "e">The removed and added items.</param>
     protected virtual void OnSelectionChanged(SelectionChangedEventArgs e) => RaiseEvent(e);
     private readonly SelectionCoordinator _selectionState = new();
+    private readonly SelectionCurrencyCoordinator _currencyState = new();
     /// <summary>Gets whether dependent selection values are currently being committed.</summary>
     internal bool IsSelectionUpdating => _selectionState.IsUpdating;
     /// <summary>Reconciles a known item occurrence without requiring a changed numeric index.</summary>
@@ -69,6 +70,7 @@ public abstract partial class Selector : ItemsControl
     {
         base.OnPropertyChanged(e);
         _selectionState.OnPropertyChanged(this, e);
+        _currencyState.OnPropertyChanged(this, e);
     }
 
     /// <summary>Reconciles selection after collection notifications.</summary>

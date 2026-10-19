@@ -82,6 +82,19 @@ internal sealed class BindingMarkupParser
         return true;
     }
 
+    /// <summary>Adds the WPF string format without interpreting its composite-format braces.</summary>
+    /// <param name="values">The remaining options.</param>
+    /// <param name="properties">The generated initializer properties.</param>
+    private static void AddStringFormat(Dictionary<string, string> values, List<string> properties)
+    {
+        if (!values.Remove("StringFormat", out var format))
+        {
+            return;
+        }
+
+        properties.Add($"StringFormat = {XamlSyntax.Quote(format)}");
+    }
+
     /// <summary>Validates normalized Binding options and builds their shared initializer.</summary>
     /// <param name="source">The source node used for diagnostics.</param>
     /// <param name="context">The namespace context used for nested type references.</param>
@@ -100,6 +113,7 @@ internal sealed class BindingMarkupParser
         AddRelativeSource(source, context, values, properties);
         AddConverter(source, values, resourceLookup, properties);
         AddConverterParameter(source, values, properties);
+        AddStringFormat(values, properties);
         ValidateOptionNames(source, values);
         return BuildExpression(path, properties);
     }

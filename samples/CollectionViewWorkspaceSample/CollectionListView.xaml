@@ -1,0 +1,13 @@
+<UserControl x:Class="CollectionViewWorkspaceSample.CollectionListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border BorderBrush="#CBD5E0" BorderThickness="1" Padding="8" Margin="0,0,8,0">
+    <StackPanel>
+      <TextBlock Text="Shared sorted / filtered view" FontSize="16" Foreground="#1A365D" />
+      <ListBox x:Name="Rows" ItemsSource="{Binding View}" DisplayMemberPath="Title"
+               IsSynchronizedWithCurrentItem="True" Height="112" Margin="0,6,0,6" />
+      <ComboBox x:Name="Chooser" ItemsSource="{Binding View}" DisplayMemberPath="Title"
+                IsSynchronizedWithCurrentItem="True" />
+    </StackPanel>
+  </Border>
+</UserControl>

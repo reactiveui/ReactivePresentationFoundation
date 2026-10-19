@@ -1,0 +1,33 @@
+<UserControl x:Class="CollectionViewWorkspaceSample.CollectionWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CollectionViewWorkspaceSample">
+  <Border BorderBrush="#A0AEC0" BorderThickness="1" Background="White" Padding="10" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock x:Name="WorkspaceTitle" FontSize="20" Foreground="#1A365D" />
+      <Grid Margin="0,6,0,8">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <local:CollectionListView x:Name="ListView" Grid.Column="0" />
+        <local:CurrentItemView Grid.Column="1" />
+      </Grid>
+      <WrapPanel>
+        <Button Content="Previous" Click="OnPrevious" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Next" Click="OnNext" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Toggle filter" Click="OnToggleFilter" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Deferred criteria" Click="OnDeferredCriteria" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Priority sort" Click="OnPrioritySort" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Add urgent" Click="OnAddUrgent" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Move source" Click="OnMoveSource" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Promote + refresh" Click="OnPromote" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Replace" Click="OnReplace" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Remove current" Click="OnRemove" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Reset" Click="OnReset" Padding="7,3" Margin="0,0,5,5" />
+      </WrapPanel>
+      <TextBlock Text="{Binding SourceOrder, StringFormat=Source: {0}}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding ViewOrder, StringFormat=View: {0}}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Currency, StringFormat=Currency: {0}}" />
+      <TextBlock Text="{Binding EventTrace, StringFormat=Trace: {0}}" TextWrapping="Wrap" Foreground="#4A5568" />
+      <TextBlock x:Name="ScenarioStatus" Text="Scenario not run." TextWrapping="Wrap" Foreground="#2F855A" Margin="0,4,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>

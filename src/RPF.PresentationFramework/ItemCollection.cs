@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.Runtime.ExceptionServices;
+using System.Windows.Data;
 
 namespace System.Windows.Controls;
 
@@ -24,6 +25,9 @@ public sealed class ItemCollection : ObservableCollection<object?>
     /// <summary>Stores the assigned source collection.</summary>
     private IEnumerable? _source;
 
+    /// <summary>Stores the active collection view projected from the assigned source.</summary>
+    private ICollectionView? _view;
+
     /// <summary>Stores the weak source event subscription.</summary>
     private SourceSubscription? _sourceSubscription;
 
@@ -36,6 +40,12 @@ public sealed class ItemCollection : ObservableCollection<object?>
 
     /// <summary>Gets whether items are supplied by an external source.</summary>
     public bool IsReadOnly => _source is not null;
+
+    /// <summary>Gets the assigned source without replacing its public identity with the active view.</summary>
+    internal IEnumerable? SourceCollection => _source;
+
+    /// <summary>Gets the view currently projected by this collection.</summary>
+    internal ICollectionView? CollectionView => _view;
 
     /// <summary>Adds a local item and returns its index.</summary>
     /// <param name="value">The item to add.</param>
@@ -64,7 +74,14 @@ public sealed class ItemCollection : ObservableCollection<object?>
         _sourceSubscription?.Detach();
         _sourceSubscription = null;
         _source = source;
-        if (_source is INotifyCollectionChanged current)
+        _view = source switch
+        {
+            null => null,
+            ICollectionView explicitView => explicitView,
+            _ => CollectionViewSource.GetDefaultView(source),
+        };
+
+        if (_view is INotifyCollectionChanged current)
         {
             _sourceSubscription = new(this, current);
         }
@@ -291,9 +308,10 @@ public sealed class ItemCollection : ObservableCollection<object?>
     {
         var previousCount = Items.Count;
         var snapshot = new List<object?>();
-        if (_source is not null)
+        var items = (IEnumerable?)_view ?? _source;
+        if (items is not null)
         {
-            foreach (var item in _source)
+            foreach (var item in items)
             {
                 snapshot.Add(item);
             }
