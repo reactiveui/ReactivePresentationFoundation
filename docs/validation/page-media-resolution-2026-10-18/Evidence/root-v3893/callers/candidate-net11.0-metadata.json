@@ -1,0 +1,128 @@
+{
+  "source": "/workspace/ReactivePresentationFoundation/validation/ReachPrintValueCarriersParityV3726/bin/Release/net11.0/PageMediaCandidateCaller.dll",
+  "sha256": "c577393e5ddc200d97d40066dcbd65813f15dbe5d72af1dec3a0d203c7f2bfb0",
+  "identity": {
+    "name": "PageMediaCandidateCaller",
+    "version": "0.0.0.0",
+    "culture": "",
+    "publicKey": "",
+    "flags": 0
+  },
+  "mvid": "fa29b0ce-9ffa-429e-bc51-0fe0cff50857",
+  "assemblyReferences": [
+    {
+      "token": 587202562,
+      "name": "ReachFramework",
+      "version": "10.0.0.0",
+      "culture": "",
+      "publicKeyOrToken": "31bf3856ad364e35",
+      "flags": 0
+    },
+    {
+      "token": 587202563,
+      "name": "System.Collections",
+      "version": "11.0.0.0",
+      "culture": "",
+      "publicKeyOrToken": "b03f5f7f11d50a3a",
+      "flags": 0
+    },
+    {
+      "token": 587202565,
+      "name": "System.Console",
+      "version": "11.0.0.0",
+      "culture": "",
+      "publicKeyOrToken": "b03f5f7f11d50a3a",
+      "flags": 0
+    },
+    {
+      "token": 587202561,
+      "name": "System.Runtime",
+      "version": "11.0.0.0",
+      "culture": "",
+      "publicKeyOrToken": "b03f5f7f11d50a3a",
+      "flags": 0
+    },
+    {
+      "token": 587202564,
+      "name": "System.Text.Json",
+      "version": "11.0.0.0",
+      "culture": "",
+      "publicKeyOrToken": "cc7b13ffcd2ddd51",
+      "flags": 0
+    }
+  ],
+  "selectedMemberReferences": [
+    {
+      "parent": "System.Printing.PageMediaSize",
+      "ownerAssembly": "ReachFramework",
+      "name": ".ctor",
+      "signatureBlob": "2001011169"
+    },
+    {
+      "parent": "System.Printing.PageMediaSize",
+      "ownerAssembly": "ReachFramework",
+      "name": ".ctor",
+      "signatureBlob": "2002010d0d"
+    },
+    {
+      "parent": "System.Printing.PageMediaSize",
+      "ownerAssembly": "ReachFramework",
+      "name": ".ctor",
+      "signatureBlob": "20030111690d0d"
+    },
+    {
+      "parent": "System.Printing.PageMediaSize",
+      "ownerAssembly": "ReachFramework",
+      "name": "get_Height",
+      "signatureBlob": "2000151165010d"
+    },
+    {
+      "parent": "System.Printing.PageMediaSize",
+      "ownerAssembly": "ReachFramework",
+      "name": "get_PageMediaSizeName",
+      "signatureBlob": "2000151165011169"
+    },
+    {
+      "parent": "System.Printing.PageMediaSize",
+      "ownerAssembly": "ReachFramework",
+      "name": "get_Width",
+      "signatureBlob": "2000151165010d"
+    },
+    {
+      "parent": "System.Printing.PageResolution",
+      "ownerAssembly": "ReachFramework",
+      "name": ".ctor",
+      "signatureBlob": "200101116d"
+    },
+    {
+      "parent": "System.Printing.PageResolution",
+      "ownerAssembly": "ReachFramework",
+      "name": ".ctor",
+      "signatureBlob": "2002010808"
+    },
+    {
+      "parent": "System.Printing.PageResolution",
+      "ownerAssembly": "ReachFramework",
+      "name": ".ctor",
+      "signatureBlob": "2003010808116d"
+    },
+    {
+      "parent": "System.Printing.PageResolution",
+      "ownerAssembly": "ReachFramework",
+      "name": "get_QualitativeResolution",
+      "signatureBlob": "200015116501116d"
+    },
+    {
+      "parent": "System.Printing.PageResolution",
+      "ownerAssembly": "ReachFramework",
+      "name": "get_X",
+      "signatureBlob": "20001511650108"
+    },
+    {
+      "parent": "System.Printing.PageResolution",
+      "ownerAssembly": "ReachFramework",
+      "name": "get_Y",
+      "signatureBlob": "20001511650108"
+    }
+  ]
+}

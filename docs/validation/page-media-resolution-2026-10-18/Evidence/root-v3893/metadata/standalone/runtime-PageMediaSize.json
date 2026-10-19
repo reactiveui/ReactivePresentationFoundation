@@ -1,0 +1,688 @@
+{
+  "source": "/workspace/scratch/bcl-payload-binding-v3584/official-candidates/ReachFramework.dll",
+  "sha256": "cf1d5720787ef5b35271db8a2b4a22cdbe7a6f7dba28ca69e293c8e1fe89d921",
+  "identity": "ReachFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+  "mvid": "b981520b-8217-4197-88b4-302cefe0a0b0",
+  "extractionLimitations": [
+    "Canonical base-definition identity is unavailable: MetadataLoadContext does not support MethodInfo.GetBaseDefinition. Declared virtual/newslot/final/abstract flags are retained in the contract.",
+    "Raw ECMA-335 rows and blobs are retained separately; exact semantic comparisons use the decoded contract because coded-index bytes are image-specific."
+  ],
+  "contract": {
+    "name": "System.Printing.PageMediaSize",
+    "assembly": "ReachFramework",
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "baseType": "System.Object",
+    "attributes": [],
+    "generics": [],
+    "interfaces": [],
+    "constructors": [
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "width",
+            "Position": 0,
+            "type": "System.Double",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "height",
+            "Position": 1,
+            "type": "System.Double",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "mediaSizeName",
+            "Position": 0,
+            "type": "System.Printing.PageMediaSizeName",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [
+          {
+            "Name": "mediaSizeName",
+            "Position": 0,
+            "type": "System.Printing.PageMediaSizeName",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "width",
+            "Position": 1,
+            "type": "System.Double",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          },
+          {
+            "Name": "height",
+            "Position": 2,
+            "type": "System.Double",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullability": {
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "arguments": []
+            },
+            "attributes": []
+          }
+        ],
+        "returns": null
+      }
+    ],
+    "methods": [
+      {
+        "Name": "get_Height",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Nullable\u00601[System.Double]",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_Width",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Nullable\u00601[System.Double]",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "get_PageMediaSizeName",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": false,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.Nullable\u00601[System.Printing.PageMediaSizeName]",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      },
+      {
+        "Name": "ToString",
+        "flags": "Public, Virtual, HideBySig",
+        "implementation": "IL",
+        "convention": "Standard, HasThis",
+        "virtualSlot": {
+          "isVirtual": true,
+          "isNewSlot": false,
+          "isFinal": false,
+          "isAbstract": false
+        },
+        "attributes": [],
+        "generics": [],
+        "parameters": [],
+        "returns": {
+          "Name": null,
+          "Position": -1,
+          "type": "System.String",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullability": {
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "arguments": []
+          },
+          "attributes": []
+        }
+      }
+    ],
+    "fields": [],
+    "properties": [
+      {
+        "Name": "Height",
+        "type": "System.Nullable\u00601[System.Double]",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_Height",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Nullable\u00601[System.Double]",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Nullable",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "PageMediaSizeName",
+        "type": "System.Nullable\u00601[System.Printing.PageMediaSizeName]",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_PageMediaSizeName",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Nullable\u00601[System.Printing.PageMediaSizeName]",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Nullable",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      },
+      {
+        "Name": "Width",
+        "type": "System.Nullable\u00601[System.Double]",
+        "flags": "None",
+        "attributes": [],
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "accessors": [
+          {
+            "Name": "get_Width",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "virtualSlot": {
+              "isVirtual": false,
+              "isNewSlot": false,
+              "isFinal": false,
+              "isAbstract": false
+            },
+            "attributes": [],
+            "generics": [],
+            "parameters": [],
+            "returns": {
+              "Name": null,
+              "Position": -1,
+              "type": "System.Nullable\u00601[System.Double]",
+              "flags": "None",
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "requiredModifiers": [],
+              "optionalModifiers": [],
+              "nullability": {
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "arguments": []
+              },
+              "attributes": []
+            }
+          }
+        ],
+        "indexes": [],
+        "nullability": {
+          "read": "Nullable",
+          "write": "Unknown",
+          "element": null,
+          "arguments": []
+        }
+      }
+    ],
+    "events": [],
+    "nestedTypes": []
+  },
+  "privateFields": [
+    {
+      "Name": "_mediaSizeName",
+      "type": "System.Nullable\u00601[System.Printing.PageMediaSizeName]",
+      "flags": 1,
+      "attributes": [],
+      "requiredModifiers": [],
+      "optionalModifiers": []
+    },
+    {
+      "Name": "_width",
+      "type": "System.Nullable\u00601[System.Double]",
+      "flags": 1,
+      "attributes": [],
+      "requiredModifiers": [],
+      "optionalModifiers": []
+    },
+    {
+      "Name": "_height",
+      "type": "System.Nullable\u00601[System.Double]",
+      "flags": 1,
+      "attributes": [],
+      "requiredModifiers": [],
+      "optionalModifiers": []
+    }
+  ],
+  "rawMetadata": {
+    "typeToken": 33554654,
+    "namespace": "System.Printing",
+    "name": "PageMediaSize",
+    "flags": 1048833,
+    "baseTypeToken": 16777240,
+    "layout": null,
+    "customAttributes": [],
+    "interfaces": [],
+    "fields": [
+      {
+        "token": 67110047,
+        "name": "_mediaSizeName",
+        "flags": 1,
+        "signatureBlob": "06151180F501118330",
+        "constant": null,
+        "customAttributes": []
+      },
+      {
+        "token": 67110048,
+        "name": "_width",
+        "flags": 1,
+        "signatureBlob": "06151180F5010D",
+        "constant": null,
+        "customAttributes": []
+      },
+      {
+        "token": 67110049,
+        "name": "_height",
+        "flags": 1,
+        "signatureBlob": "06151180F5010D",
+        "constant": null,
+        "customAttributes": []
+      }
+    ],
+    "methods": [
+      {
+        "token": 100664898,
+        "name": ".ctor",
+        "flags": 6278,
+        "implementationFlags": 0,
+        "relativeVirtualAddress": 851124,
+        "signatureBlob": "200101118330",
+        "parameters": [
+          {
+            "token": 134219651,
+            "sequence": 1,
+            "name": "mediaSizeName",
+            "flags": 0,
+            "constant": null,
+            "customAttributes": []
+          }
+        ],
+        "customAttributes": []
+      },
+      {
+        "token": 100664899,
+        "name": ".ctor",
+        "flags": 6278,
+        "implementationFlags": 0,
+        "relativeVirtualAddress": 851180,
+        "signatureBlob": "2002010D0D",
+        "parameters": [
+          {
+            "token": 134219652,
+            "sequence": 1,
+            "name": "width",
+            "flags": 0,
+            "constant": null,
+            "customAttributes": []
+          },
+          {
+            "token": 134219653,
+            "sequence": 2,
+            "name": "height",
+            "flags": 0,
+            "constant": null,
+            "customAttributes": []
+          }
+        ],
+        "customAttributes": []
+      },
+      {
+        "token": 100664900,
+        "name": ".ctor",
+        "flags": 6278,
+        "implementationFlags": 0,
+        "relativeVirtualAddress": 851224,
+        "signatureBlob": "2003011183300D0D",
+        "parameters": [
+          {
+            "token": 134219654,
+            "sequence": 1,
+            "name": "mediaSizeName",
+            "flags": 0,
+            "constant": null,
+            "customAttributes": []
+          },
+          {
+            "token": 134219655,
+            "sequence": 2,
+            "name": "width",
+            "flags": 0,
+            "constant": null,
+            "customAttributes": []
+          },
+          {
+            "token": 134219656,
+            "sequence": 3,
+            "name": "height",
+            "flags": 0,
+            "constant": null,
+            "customAttributes": []
+          }
+        ],
+        "customAttributes": []
+      },
+      {
+        "token": 100664901,
+        "name": "get_PageMediaSizeName",
+        "flags": 2182,
+        "implementationFlags": 0,
+        "relativeVirtualAddress": 851268,
+        "signatureBlob": "2000151180F501118330",
+        "parameters": [],
+        "customAttributes": []
+      },
+      {
+        "token": 100664902,
+        "name": "get_Width",
+        "flags": 2182,
+        "implementationFlags": 0,
+        "relativeVirtualAddress": 851276,
+        "signatureBlob": "2000151180F5010D",
+        "parameters": [],
+        "customAttributes": []
+      },
+      {
+        "token": 100664903,
+        "name": "get_Height",
+        "flags": 2182,
+        "implementationFlags": 0,
+        "relativeVirtualAddress": 851284,
+        "signatureBlob": "2000151180F5010D",
+        "parameters": [],
+        "customAttributes": []
+      },
+      {
+        "token": 100664904,
+        "name": "ToString",
+        "flags": 198,
+        "implementationFlags": 0,
+        "relativeVirtualAddress": 851292,
+        "signatureBlob": "20000E",
+        "parameters": [],
+        "customAttributes": []
+      }
+    ],
+    "properties": [
+      {
+        "token": 385876354,
+        "name": "PageMediaSizeName",
+        "flags": 0,
+        "signatureBlob": "2800151180F501118330",
+        "getterToken": 100664901,
+        "setterToken": 0,
+        "otherTokens": [],
+        "customAttributes": []
+      },
+      {
+        "token": 385876355,
+        "name": "Width",
+        "flags": 0,
+        "signatureBlob": "2800151180F5010D",
+        "getterToken": 100664902,
+        "setterToken": 0,
+        "otherTokens": [],
+        "customAttributes": []
+      },
+      {
+        "token": 385876356,
+        "name": "Height",
+        "flags": 0,
+        "signatureBlob": "2800151180F5010D",
+        "getterToken": 100664903,
+        "setterToken": 0,
+        "otherTokens": [],
+        "customAttributes": []
+      }
+    ],
+    "events": [],
+    "methodImplementations": []
+  }
+}

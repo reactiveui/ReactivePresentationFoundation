@@ -1,0 +1,36 @@
+PageMediaSize/PageResolution composed documentation validation
+Generated: 2026-10-19 UTC
+Base HEAD: 101a6779421b6f2a785809a47fc0b2271b42883e
+
+Destination SHA-256 hashes:
+7cf9df43dbcd7027399f7f352250640e2af7584bec0142d5d66b987aced1b189  README.md
+f78d47653a77b7d282015a8ecdad89d0119c5e5494ca70840dc48b23a16fc764  docs/api-parity-worklist.md
+bc2f577c63d0e4ba89b45b5a6a34822c2541bfc03c252fa9b9fa968984815f51  docs/consumer/README.md
+f29b6dd2c2548ba09cef1c791f8554ee546cf0db693baf0ce9f9d9547227685d  docs/consumer/compatibility-evidence.md
+b9e813bfae65442c6d87266a086f586ebeb99268bc6a9951660ead68ecedca91  docs/page-media-size-and-resolution.md
+79d986dd97357bed788b17690776a74d891737f6f7262db446aa6dd169539181  docs/validation/page-media-resolution-2026-10-18/README.md
+7e4be64259246a3eb957d86de364e8203a5b3bb98a1240d99609fd7eca14d9fd  docs/validation/page-media-resolution-2026-10-18/PINS.md
+
+Existence checks: PASS
+  docs/page-media-size-and-resolution.md
+  docs/validation/page-media-resolution-2026-10-18/README.md
+  docs/validation/page-media-resolution-2026-10-18/PINS.md
+
+Relative-link target checks: PASS
+  guide -> validation/page-media-resolution-2026-10-18/README.md
+  dossier -> ../../page-media-size-and-resolution.md
+  root navigation -> docs/page-media-size-and-resolution.md and docs/validation/page-media-resolution-2026-10-18/README.md
+  worklist navigation -> page-media-size-and-resolution.md and validation/page-media-resolution-2026-10-18/README.md
+  consumer navigation -> ../page-media-size-and-resolution.md and ../validation/page-media-resolution-2026-10-18/README.md
+
+Fragment cardinality checks: PASS
+  Each PageMedia guide/record link occurs exactly once in each updated navigation destination.
+  Guide-to-record and record-to-guide links each occur exactly once.
+
+Control-token scan: PASS (zero matches)
+  PENDING|TBD|TODO|ROOT-RESULTS|root must populate|replace this|Publication status
+
+Stale documentation-status scan: PASS (zero matches)
+  documentation integration/tracking remains open variants
+
+git diff --check for the seven documentation destinations: PASS

@@ -1,0 +1,1 @@
+The entries below preserve the implementation receipts previously collected in the root README. Counts, source hashes and platform observations belong to the named historical slice; they are not a single current full-product result. Follow the linked scoped guide and raw record before relying on a feature.

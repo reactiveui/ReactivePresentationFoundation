@@ -1,0 +1,8 @@
+destination	whole_file_sha256	lines	bytes	anchor_file	anchor_sha256	anchor_occurrences	guard
+README.md	9b262f329871fa638b801f0b0773f2a5d9256745fe41282e889298c2cbf39197	305	55672	preimages/README.anchor.md	969f2ead19d46967c5abd240560f5d5283885b599065dea8a59d523058d4935a	1	insert after exact anchor; preserve every other byte
+docs/api-parity-worklist.md	f16b6b657eae7d3ad46dbb94d5be221688a2112cced12000b1503850beb76627	232	60878	preimages/docs-api-parity-worklist.anchor.md	e0826126ea486924c4d6670536dc982eddbc180de900fd5c31fc5e288335a4d6	1	insert after exact three-line anchor; preserve every other byte
+docs/consumer/README.md	a8808d578e9f57d3cd63fe3759df8ef4ff986bf0427fe84b23d2bb1c8fe1624b	179	40998	preimages/docs-consumer-README.anchor.md	d7dd03deb35f4281a8fd8db4e0d9cbf213170b0ce66d98bfbbe837ad0c527347	1	insert after exact anchor; preserve every other byte
+docs/consumer/compatibility-evidence.md	cc1937bcfc985f883d2da1012857e6b094e513d22b70c4d69dbc4161fa911de1	328	94681	preimages/docs-consumer-compatibility-evidence.anchor.md	7a8a5e346b1e9f578622f5d2722fa903963a335d8d83e7f060b8e8c00b6df93b	1	insert after exact anchor; preserve every other byte
+docs/page-media-size-and-resolution.md	ABSENT	0	0	-	-	0	must remain absent before add
+docs/validation/page-media-resolution-2026-10-18/README.md	ABSENT	0	0	-	-	0	must remain absent before add; Evidence/ may already exist
+docs/validation/page-media-resolution-2026-10-18/PINS.md	ABSENT	0	0	-	-	0	must remain absent before add; Evidence/ may already exist

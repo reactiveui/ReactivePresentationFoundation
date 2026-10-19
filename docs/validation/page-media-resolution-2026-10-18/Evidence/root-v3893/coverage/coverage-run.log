@@ -1,0 +1,17 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/docs/validation/page-media-resolution-2026-10-18/Evidence/root-v3893/coverage/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/docs/validation/page-media-resolution-2026-10-18/Evidence/root-v3893/coverage/ReachPrintValueCarriersParityV3726-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/validation/ReachPrintValueCarriersParityV3726/bin/Release/net10.0/ReachPrintValueCarriersParityV3726.dll (net10.0|x64)
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 450ms
+
+  Code Coverage Summary:
+    Total - Line: 67.1%
+    Total - Block: N/A
+    ReachFramework - Line: 67.1%
+    ReachFramework - Block: N/A
