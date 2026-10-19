@@ -154,10 +154,15 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <returns>Whether focus was acquired.</returns>
     public bool Focus()
     {
-        var focused = Input.Keyboard.Focus(this);
+        var focused = Input.Keyboard.Focus(this, out var accepted);
         if (ReferenceEquals(focused, this))
         {
             return true;
+        }
+
+        if (accepted)
+        {
+            return false;
         }
 
         Input.FocusManager.RememberUnacquiredFocus(this);

@@ -99,6 +99,36 @@ public sealed class FocusManagerTests
         await Assert.That(second.IsFocused).IsFalse();
     }
 
+    /// <summary>A callback that clears an accepted focus request must not trigger a fallback retry.</summary>
+    /// <param name="content">Whether to exercise nonvisual content focus.</param>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CallbackCanceledFocusDoesNotRetry(bool content)
+    {
+        _ = Keyboard.Focus(null);
+        IInputElement target = content
+            ? new ContentElement { Focusable = true }
+            : new UIElement { Focusable = true };
+        var callbacks = 0;
+        target.AddHandler(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, _) =>
+        {
+            callbacks++;
+            _ = Keyboard.Focus(null);
+        }));
+
+        var acquired = target is ContentElement contentTarget ? contentTarget.Focus() : ((UIElement)target).Focus();
+        var focused = Keyboard.FocusedElement;
+        _ = Keyboard.Focus(null);
+
+        await Assert.That(acquired).IsFalse();
+        await Assert.That(callbacks).IsEqualTo(1);
+        await Assert.That(focused).IsNull();
+        await Assert.That(target.IsKeyboardFocused).IsFalse();
+        await Assert.That(FocusManager.GetFocusedElement((DependencyObject)target)).IsNull();
+    }
+
     /// <summary>An implicit root can retain logical focus even when keyboard eligibility rejects it.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

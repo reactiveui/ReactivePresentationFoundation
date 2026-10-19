@@ -156,10 +156,15 @@ public partial class ContentElement
     /// <returns>Whether this content holds focus after callbacks complete.</returns>
     public bool Focus()
     {
-        var focused = Input.Keyboard.Focus(this);
+        var focused = Input.Keyboard.Focus(this, out var accepted);
         if (ReferenceEquals(focused, this))
         {
             return true;
+        }
+
+        if (accepted)
+        {
+            return false;
         }
 
         Input.FocusManager.RememberUnacquiredFocus(this);
