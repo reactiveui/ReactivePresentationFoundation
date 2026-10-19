@@ -7,9 +7,11 @@ namespace System.Windows.Controls.Primitives;
 public class TabPanel : Panel
 {
     /// <summary>Measures every header with unbounded width and sums their widths into one row.</summary>
-    /// <param name="availableSize">The available space.</param>
+    /// <param name="constraint">The available space.</param>
     /// <returns>The row size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Panel override parameter name.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Panel override parameter name.")]
+    protected override Size MeasureOverride(Size constraint)
     {
         double width = 0;
         double height = 0;
@@ -19,7 +21,7 @@ public class TabPanel : Panel
             while (enumerator.MoveNext())
             {
                 var child = enumerator.Current;
-                child.Measure(new(double.PositiveInfinity, availableSize.Height));
+                child.Measure(new(double.PositiveInfinity, constraint.Height));
                 width += child.DesiredSize.Width;
                 height = Math.Max(height, child.DesiredSize.Height);
             }
@@ -33,8 +35,11 @@ public class TabPanel : Panel
     }
 
     /// <summary>Places each header at its running horizontal offset using the full row height.</summary>
-    /// <param name="finalSize">The final row size.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <param name="arrangeSize">The final row size.</param>
+    /// <returns>The arranged size.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Panel override parameter name.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Panel override parameter name.")]
+    protected override Size ArrangeOverride(Size arrangeSize)
     {
         double offset = 0;
         var enumerator = Children.GetLayoutEnumerator();
@@ -43,7 +48,7 @@ public class TabPanel : Panel
             while (enumerator.MoveNext())
             {
                 var child = enumerator.Current;
-                child.Arrange(new(offset, 0, child.DesiredSize.Width, finalSize.Height));
+                child.Arrange(new(offset, 0, child.DesiredSize.Width, arrangeSize.Height));
                 offset += child.DesiredSize.Width;
             }
         }
@@ -51,5 +56,7 @@ public class TabPanel : Panel
         {
             enumerator.Dispose();
         }
+
+        return arrangeSize;
     }
 }

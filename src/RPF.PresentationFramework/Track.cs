@@ -113,11 +113,36 @@ public class Track : FrameworkElement
         }
     }
 
-    /// <summary>Gets the parts as logical children in layout order.</summary>
-    protected internal override IEnumerator LogicalChildren => Parts().GetEnumerator();
-
     /// <summary>Gets the number of parts currently set.</summary>
     protected override int VisualChildrenCount => Parts().Count;
+
+    /// <summary>Converts a distance along the track into a value within the range.</summary>
+    /// <param name="horizontal">The horizontal distance from the start of the track.</param>
+    /// <param name="vertical">The vertical distance from the start of the track.</param>
+    /// <returns>The value at the distance.</returns>
+    public virtual double ValueFromDistance(double horizontal, double vertical)
+    {
+        var distance = IsHorizontal() ? horizontal : vertical;
+        var length = IsHorizontal() ? RenderSize.Width : RenderSize.Height;
+        var span = Math.Max(0, length - ThumbLength(length));
+        if (span <= 0)
+        {
+            return Minimum;
+        }
+
+        var fraction = Math.Clamp(distance / span, 0, 1);
+        if (IsDirectionReversed)
+        {
+            fraction = 1 - fraction;
+        }
+
+        return Minimum + (fraction * (Maximum - Minimum));
+    }
+
+    /// <summary>Converts a point within the track into a value within the range.</summary>
+    /// <param name="point">The point relative to the track.</param>
+    /// <returns>The value at the point.</returns>
+    public virtual double ValueFromPoint(Point point) => ValueFromDistance(point.X, point.Y);
 
     /// <summary>Gets the part at the requested index in layout order.</summary>
     /// <param name="index">The visual child index.</param>
