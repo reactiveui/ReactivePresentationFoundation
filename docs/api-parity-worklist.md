@@ -88,6 +88,10 @@ Current read-only probes identify additional work before the next dependent APIs
 
 These records distinguish delivered slices from remaining RPF gaps and dependency plans; they do not claim native WPF behavior observed on Linux. Inherited declarations also require care: `Animatable` already inherits the protected dependency-object serialization hook; adding a public instance `ShouldSerializeProperty` would invent an API. Its distinct canonical `ShouldSerializeStoredWeakReference` helper remains separate work.
 
+### Bounded accepted slices
+
+The [QueryContinueDrag payload slice](query-continue-drag-event.md) is bounded accepted for its passive managed carrier, delegate, exact localized validation behavior, and protected typed dispatch. Strict `RPF.PresentationCore` builds pass on `net8.0`, `net9.0`, `net10.0`, and `net11.0`; the analyzer-corrected `net10.0` fixture builds cleanly and passes all six focused tests; the selected executable files reach 20/20 lines and 6/6 branches; the final normal package has four primary DLL/XML pairs and 13 satellites per target; and retained WPF REF/runtime plus owner-build and package-build profiles pass selected declared-metadata and symbolic-IL gates. Per-TFM no-load resource-manifest extraction, the complete repository project matrix, the planned mutation suite, and broader evidence closure remain open. The full test-project build is blocked by unrelated `RoutedCommandTests` analyzer failures introduced by upstream commit `f14c3a52`. The current frozen machine worklists still record both types absent; this bounded acceptance does not change those historical counts or certify a drag service, event producer, input/native behavior, Windows execution, or either type as complete across WPF.
+
 ### Delivery records
 
 The undated JSON retains the reviewed Events-era metadata snapshot; the [f71c JSON](api-parity-worklist-2026-10-16-f71c.json) preserves `f71c0be1`. The current baseline is linked above. These delivery records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.

@@ -1,0 +1,17 @@
+package=RPF.PresentationCore.0.1.0-preview.0.822.nupkg
+package_size=1864756
+package_sha256=8e2ce7ca7e129ee7aa61d93b5988a5dd9fc36d7289cde54930d502fe355ebd87
+inventory_entries=67
+lib_dll_count=4
+lib_xml_count=4
+net8.0_satellite_count=13
+net9.0_satellite_count=13
+net10.0_satellite_count=13
+net11.0_satellite_count=13
+readme_byte_equal=yes
+readme_sha256=4efc1cd13173c7ac92b3938825205e3ba62d708c6b9a4548fd37d2c9ba3d88aa
+query_guide_link_count=1
+query_dossier_link_count=1
+test_or_validation_payload_entries=0
+package_asset_selected_metadata_il_equal_build=PASS
+final_repack_exit=0

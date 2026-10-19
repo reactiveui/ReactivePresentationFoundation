@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="1beda5c1-116c-4bf7-8b95-cd89324e5b8a" name="@12d5e0dfc773 2026-10-19 00:09:10.2049607" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-19T00:09:09.825433Z" queuing="2026-10-19T00:09:09.825433Z" start="2026-10-19T00:09:09.825433Z" finish="2026-10-19T00:09:10.205954Z" />
+  <TestSettings name="default" id="42b2c56b-d521-499f-b261-97d2a63c13c0">
+    <Deployment runDeploymentRoot="_12d5e0dfc773_2026-10-19_00_09_10.2049607" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="49055e92-9911-4a55-8cd9-ddb4abe9986e" testId="92282c9d-e0f4-7436-e4b1-c1e5265e7acb" testName="ConstructorPreservesEveryValidState" computerName="12d5e0dfc773" duration="00:00:00.0273564" startTime="2026-10-19T00:09:10.0155031+00:00" endTime="2026-10-19T00:09:10.0428595+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="49055e92-9911-4a55-8cd9-ddb4abe9986e" />
+    <UnitTestResult executionId="2ff69fe4-78d7-45e7-ab8b-ecb55717405b" testId="ab9e08c4-54a5-b01a-bc2a-fc3724f47113" testName="UndefinedKeyStateIsRetained" computerName="12d5e0dfc773" duration="00:00:00.0019574" startTime="2026-10-19T00:09:10.0545463+00:00" endTime="2026-10-19T00:09:10.0565037+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2ff69fe4-78d7-45e7-ab8b-ecb55717405b" />
+    <UnitTestResult executionId="a6506b01-ab0e-4c32-bd79-61acffad6cb1" testId="16a5fe0e-a706-17d6-3a5b-52daf474aece" testName="ActionAcceptsExactlyThreeValues" computerName="12d5e0dfc773" duration="00:00:00.0112740" startTime="2026-10-19T00:09:10.0571804+00:00" endTime="2026-10-19T00:09:10.0684544+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a6506b01-ab0e-4c32-bd79-61acffad6cb1" />
+    <UnitTestResult executionId="46bf1112-30fb-490c-bb32-738659ead8d3" testId="f00d8677-9296-3eb1-8202-0b791a98c8c2" testName="InvalidActionUsesEveryCanonicalCulture" computerName="12d5e0dfc773" duration="00:00:00.0202133" startTime="2026-10-19T00:09:10.0686554+00:00" endTime="2026-10-19T00:09:10.0888687+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="46bf1112-30fb-490c-bb32-738659ead8d3" />
+    <UnitTestResult executionId="1c6abaa1-7704-4abc-90f1-711f7d4e4e66" testId="a79b1b86-3aaa-2cf9-68f7-42bc272cb03f" testName="TypedDispatchPreservesIdentityMutationAndMulticastOrder" computerName="12d5e0dfc773" duration="00:00:00.0047031" startTime="2026-10-19T00:09:10.0890588+00:00" endTime="2026-10-19T00:09:10.0937619+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c6abaa1-7704-4abc-90f1-711f7d4e4e66" />
+    <UnitTestResult executionId="ee724463-6096-49bb-8b6c-efc9d0f70dfa" testId="5a30677d-2d13-bd62-36a5-ddff9361ab66" testName="MatchesPinnedShapeAndObliviousNullability" computerName="12d5e0dfc773" duration="00:00:00.0103846" startTime="2026-10-19T00:09:10.0939161+00:00" endTime="2026-10-19T00:09:10.1043007+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ee724463-6096-49bb-8b6c-efc9d0f70dfa" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ConstructorPreservesEveryValidState" storage="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/querycontinuedragparityv3785/release/querycontinuedragparityv3785.dll" id="92282c9d-e0f4-7436-e4b1-c1e5265e7acb">
+      <Execution id="49055e92-9911-4a55-8cd9-ddb4abe9986e" />
+      <TestMethod codeBase="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/QueryContinueDragParityV3785/release/QueryContinueDragParityV3785.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.QueryContinueDragEventArgsTests" name="ConstructorPreservesEveryValidState" />
+    </UnitTest>
+    <UnitTest name="UndefinedKeyStateIsRetained" storage="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/querycontinuedragparityv3785/release/querycontinuedragparityv3785.dll" id="ab9e08c4-54a5-b01a-bc2a-fc3724f47113">
+      <Execution id="2ff69fe4-78d7-45e7-ab8b-ecb55717405b" />
+      <TestMethod codeBase="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/QueryContinueDragParityV3785/release/QueryContinueDragParityV3785.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.QueryContinueDragEventArgsTests" name="UndefinedKeyStateIsRetained" />
+    </UnitTest>
+    <UnitTest name="ActionAcceptsExactlyThreeValues" storage="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/querycontinuedragparityv3785/release/querycontinuedragparityv3785.dll" id="16a5fe0e-a706-17d6-3a5b-52daf474aece">
+      <Execution id="a6506b01-ab0e-4c32-bd79-61acffad6cb1" />
+      <TestMethod codeBase="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/QueryContinueDragParityV3785/release/QueryContinueDragParityV3785.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.QueryContinueDragEventArgsTests" name="ActionAcceptsExactlyThreeValues" />
+    </UnitTest>
+    <UnitTest name="InvalidActionUsesEveryCanonicalCulture" storage="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/querycontinuedragparityv3785/release/querycontinuedragparityv3785.dll" id="f00d8677-9296-3eb1-8202-0b791a98c8c2">
+      <Execution id="46bf1112-30fb-490c-bb32-738659ead8d3" />
+      <TestMethod codeBase="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/QueryContinueDragParityV3785/release/QueryContinueDragParityV3785.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.QueryContinueDragEventArgsTests" name="InvalidActionUsesEveryCanonicalCulture" />
+    </UnitTest>
+    <UnitTest name="TypedDispatchPreservesIdentityMutationAndMulticastOrder" storage="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/querycontinuedragparityv3785/release/querycontinuedragparityv3785.dll" id="a79b1b86-3aaa-2cf9-68f7-42bc272cb03f">
+      <Execution id="1c6abaa1-7704-4abc-90f1-711f7d4e4e66" />
+      <TestMethod codeBase="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/QueryContinueDragParityV3785/release/QueryContinueDragParityV3785.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.QueryContinueDragEventArgsTests" name="TypedDispatchPreservesIdentityMutationAndMulticastOrder" />
+    </UnitTest>
+    <UnitTest name="MatchesPinnedShapeAndObliviousNullability" storage="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/querycontinuedragparityv3785/release/querycontinuedragparityv3785.dll" id="5a30677d-2d13-bd62-36a5-ddff9361ab66">
+      <Execution id="ee724463-6096-49bb-8b6c-efc9d0f70dfa" />
+      <TestMethod codeBase="/workspace/scratch/query-continue-drag-root-v3872/focused-net10.0/bin/QueryContinueDragParityV3785/release/QueryContinueDragParityV3785.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.QueryContinueDragEventArgsTests" name="MatchesPinnedShapeAndObliviousNullability" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="92282c9d-e0f4-7436-e4b1-c1e5265e7acb" executionId="49055e92-9911-4a55-8cd9-ddb4abe9986e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ab9e08c4-54a5-b01a-bc2a-fc3724f47113" executionId="2ff69fe4-78d7-45e7-ab8b-ecb55717405b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="16a5fe0e-a706-17d6-3a5b-52daf474aece" executionId="a6506b01-ab0e-4c32-bd79-61acffad6cb1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f00d8677-9296-3eb1-8202-0b791a98c8c2" executionId="46bf1112-30fb-490c-bb32-738659ead8d3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a79b1b86-3aaa-2cf9-68f7-42bc272cb03f" executionId="1c6abaa1-7704-4abc-90f1-711f7d4e4e66" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5a30677d-2d13-bd62-36a5-ddff9361ab66" executionId="ee724463-6096-49bb-8b6c-efc9d0f70dfa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="6" executed="6" passed="6" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="12d5e0dfc773" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="12d5e0dfc773/QueryContinueDragParityV3785-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

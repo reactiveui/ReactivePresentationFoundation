@@ -1,0 +1,21 @@
+ASSEMBLY PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35
+MVID 5ffc23f5-e83f-449c-8a66-bad06458db77
+TYPE System.Windows.QueryContinueDragEventHandler ATTRS Public, Sealed BASE System.MulticastDelegate
+METHOD .ctor RETURN System.Void ATTRS Public, HideBySig, SpecialName, RTSpecialName IMPL Runtime
+  PARAM 1 object TYPE System.Object ATTRS None CONSTANT False
+  PARAM 2 method TYPE System.IntPtr ATTRS None CONSTANT False
+  BODY -
+METHOD Invoke RETURN System.Void ATTRS Public, Virtual, HideBySig, VtableLayoutMask IMPL Runtime
+  PARAM 1 sender TYPE System.Object ATTRS None CONSTANT False
+  PARAM 2 e TYPE System.Windows.QueryContinueDragEventArgs ATTRS None CONSTANT False
+  BODY -
+METHOD BeginInvoke RETURN System.IAsyncResult ATTRS Public, Virtual, HideBySig, VtableLayoutMask IMPL Runtime
+  PARAM 1 sender TYPE System.Object ATTRS None CONSTANT False
+  PARAM 2 e TYPE System.Windows.QueryContinueDragEventArgs ATTRS None CONSTANT False
+  PARAM 3 callback TYPE System.AsyncCallback ATTRS None CONSTANT False
+  PARAM 4 object TYPE System.Object ATTRS None CONSTANT False
+  BODY -
+METHOD EndInvoke RETURN System.Void ATTRS Public, Virtual, HideBySig, VtableLayoutMask IMPL Runtime
+  PARAM 1 result TYPE System.IAsyncResult ATTRS None CONSTANT False
+  BODY -
+COUNTS fields=0 properties=0 methods=4 events=0 interfaces=0 nested=0

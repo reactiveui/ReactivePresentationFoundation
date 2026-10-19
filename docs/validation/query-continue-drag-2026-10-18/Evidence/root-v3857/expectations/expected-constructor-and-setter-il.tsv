@@ -1,0 +1,6 @@
+profile	type	method	requirement
+ref	System.Windows.QueryContinueDragEventArgs	.ctor()	Assembly constructor exists only as the zero-parameter reference-assembly placeholder and calls System.Windows.RoutedEventArgs::.ctor().
+runtime,candidate	System.Windows.QueryContinueDragEventArgs	.ctor(System.Boolean,System.Windows.DragDropKeyStates)	The base initialization target is the zero-parameter System.Windows.RoutedEventArgs::.ctor(), before derived field stores; there is no call to the one- or two-parameter routed constructor.
+runtime,candidate	System.Windows.QueryContinueDragEventArgs	.ctor(System.Boolean,System.Windows.DragDropKeyStates)	Undefined DragDropKeyStates bits do not throw, mask, normalize or prevent storing either input; Release IL may omit the source Debug.Fail conditional call.
+runtime,candidate	System.Windows.QueryContinueDragEventArgs	set_Action(System.Windows.DragAction)	Accept exactly numeric 0, 1 and 2; on every other value format DragDrop_DragActionInvalid with the literal argument value and construct ArgumentException(System.String), without a paramName or prior _action store.
+runtime,candidate	System.Windows.QueryContinueDragEventArgs	InvokeEventHandler(System.Delegate,System.Object)	Cast genericHandler to System.Windows.QueryContinueDragEventHandler and invoke it with genericTarget first and this second.

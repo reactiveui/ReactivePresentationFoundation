@@ -1,0 +1,16 @@
+candidate_cross_tfm_event_args=PASS
+candidate_cross_tfm_handler=PASS
+candidate_cross_tfm_resource_helper=PASS
+runtime_candidate_event_args_declared_metadata=PASS
+runtime_candidate_handler_declared_metadata=PASS
+candidate_ctor_base_call=1
+candidate_ctor_input_stores=2
+candidate_invalid_literal=1
+candidate_argument_exception_string_ctor=1
+candidate_typed_cast=1
+candidate_typed_invoke=1
+runtime_base_call=1
+runtime_invalid_literal=1
+runtime_argument_exception_string_ctor=1
+runtime_typed_cast=1
+runtime_typed_invoke=1

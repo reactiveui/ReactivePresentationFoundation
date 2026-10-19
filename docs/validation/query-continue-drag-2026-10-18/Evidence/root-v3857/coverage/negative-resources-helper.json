@@ -1,0 +1,44 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/docs/validation/query-continue-drag-2026-10-18/Evidence/root-v3857/coverage/negative-resources-helper.cobertura.xml",
+  "reportSha256": "9A01D8C1D46D209F2E9FFD7AC1F3AEEBE7FE145B1E8F9BDDC4F47C1A9964BF1C",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 0,
+    "total": 3,
+    "percent": 0
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": false,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/QueryContinueDragEventArgsResources.cs",
+      "sourceSha256": "A32C1A1322E23BC0E5315DB79D429266165A966CDDAFCAFF9AFD130C735836F4",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 18,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 22,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 29,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

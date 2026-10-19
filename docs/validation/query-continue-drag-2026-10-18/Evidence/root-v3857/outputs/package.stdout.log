@@ -1,0 +1,30 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 238 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj (in 270 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Core/RPF.Core.csproj (in 46 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 32 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 16 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 22 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net8.0]
+  SystemWindowsExtensionsOwner -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/SystemWindowsExtensionsOwner/release/RPF.System.Xaml.Build.dll
+  RPF.Core -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Core/release_net8.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.System.Xaml/release_net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.WindowsBase/release_net8.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Input.Manipulations/release_net8.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.PresentationCore/release_net8.0/PresentationCore.dll
+  RPF.Core -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Core/release_net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.System.Xaml/release_net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.WindowsBase/release_net9.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Input.Manipulations/release_net9.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.PresentationCore/release_net9.0/PresentationCore.dll
+  RPF.Core -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Core/release_net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Input.Manipulations/release_net10.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.PresentationCore/release_net10.0/PresentationCore.dll
+  RPF.Core -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Core/release_net11.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.System.Xaml/release_net11.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.WindowsBase/release_net11.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.Input.Manipulations/release_net11.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /workspace/scratch/query-continue-drag-root-v3872/package/bin/RPF.PresentationCore/release_net11.0/PresentationCore.dll
+  Successfully created package '/workspace/scratch/query-continue-drag-root-v3872/package/package/release/RPF.PresentationCore.0.1.0-preview.0.822.nupkg'.
