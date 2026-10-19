@@ -1,0 +1,9 @@
+case	expected_exit	actual_exit	diagnostic
+focused-inherited-target	1	1	"TargetFramework": ""
+focused-library	1	1	"OutputType": "Exe"
+source-library	1	1	"OutputType": "Exe"
+package-library	1	1	"OutputType": "Exe"
+package-cpm-disabled	1	1	"ManagePackageVersionsCentrally": "true"
+package-version-on-reference	1	1	per-reference version forbidden
+source-main-removed	1	1	public static int Main\(\)
+source-observation-drift	1	1	exact observation mismatch

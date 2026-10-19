@@ -1,0 +1,18 @@
+running... 0 completed, 0 failed | active: CompletePositiveAndNegativeSuite
+
+  In process file artifacts produced:
+    - /workspace/scratch/data-format-closure-v3937/evidence/validator/coverage-v15/validator.cobertura.xml
+    - /workspace/scratch/data-format-closure-v3937/evidence/validator/coverage-v15/ValidatorSelfTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/data-format-closure-v3937/repo/validation/DataFormatParityV3881/ValidatorSelfTests/bin/Release/net10.0/ValidatorSelfTests.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 36s 906ms
+
+  Code Coverage Summary:
+    Total - Line: 99.4%
+    Total - Block: N/A
+    DataFormatValidator - Line: 99.4%
+    DataFormatValidator - Block: N/A

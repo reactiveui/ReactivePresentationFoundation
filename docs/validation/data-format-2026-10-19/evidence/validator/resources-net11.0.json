@@ -1,0 +1,133 @@
+{
+  "mainFile": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll",
+  "resources": [
+    {
+      "culture": "neutral",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/PresentationCore.dll",
+      "sha256": "4778d40a249e2b92cab690aea3ad85b22a7208b1fb40e6d39910407477f693ff",
+      "assembly": "PresentationCore|10.0.0.0|neutral",
+      "resource": "System.Windows.DataFormatResources.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "aa21d1573118033a8a2c486f34447bc6b901df8c7ad186440f59bad5936e1ed1"
+    },
+    {
+      "culture": "cs",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/cs/PresentationCore.resources.dll",
+      "sha256": "462dd0bda70eb8e253118ab42f68f03f64dfba276474f45a94ad30633031be43",
+      "assembly": "PresentationCore.resources|10.0.0.0|cs",
+      "resource": "System.Windows.DataFormatResources.cs.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "68f245a0126f9170e7efffbd8f0246b56d11057c8dc9bedaf4e50200a2e662c8"
+    },
+    {
+      "culture": "de",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/de/PresentationCore.resources.dll",
+      "sha256": "b2cc390e167ff1f9117d8dc791f1d4e8758bf34a573af2e2670e040a871a7916",
+      "assembly": "PresentationCore.resources|10.0.0.0|de",
+      "resource": "System.Windows.DataFormatResources.de.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "a356032ab70655814aed2425461b382ab43666165467f47ebfbd7d7ce82d21bf"
+    },
+    {
+      "culture": "es",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/es/PresentationCore.resources.dll",
+      "sha256": "1fc3c253921a563a654177ed5479469847bb9cd9beca09d4d5f23607adda9ac5",
+      "assembly": "PresentationCore.resources|10.0.0.0|es",
+      "resource": "System.Windows.DataFormatResources.es.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "5f0279ff6b7f28ecea1387ff5590399914319c9a10179011f1d7f3161ccb624b"
+    },
+    {
+      "culture": "fr",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/fr/PresentationCore.resources.dll",
+      "sha256": "60bf0ae0394eaff4d27fd7a2c453e2174ad6e89e552cdcfc7fd006539483058d",
+      "assembly": "PresentationCore.resources|10.0.0.0|fr",
+      "resource": "System.Windows.DataFormatResources.fr.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "77027b1f6f30988903ef69b5c2c06410d4ef6032b4a3fa7019a3da49653c7776"
+    },
+    {
+      "culture": "it",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/it/PresentationCore.resources.dll",
+      "sha256": "aa996e1168fd7e08fa493b0c14e9647bf38f96dea5e28ce93a9f20089536a083",
+      "assembly": "PresentationCore.resources|10.0.0.0|it",
+      "resource": "System.Windows.DataFormatResources.it.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "e0bc4b414fd57709183e2f37639069a37b597b800b319d415231e3a10fa724e9"
+    },
+    {
+      "culture": "ja",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/ja/PresentationCore.resources.dll",
+      "sha256": "fea0a6af223e92d2c9dde93c15ef021687b13943caae52a2d66dcb19a5ca1817",
+      "assembly": "PresentationCore.resources|10.0.0.0|ja",
+      "resource": "System.Windows.DataFormatResources.ja.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "ab97f04f416050c78f1acb6ec7c781586941e79504b9b698660cbc732927011f"
+    },
+    {
+      "culture": "ko",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/ko/PresentationCore.resources.dll",
+      "sha256": "b3ec6e33a770bf94bb22141954526021a40a917f74675676be27f819d89a1b50",
+      "assembly": "PresentationCore.resources|10.0.0.0|ko",
+      "resource": "System.Windows.DataFormatResources.ko.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "1ba0469aa56ee5fa996f9938e990e0f713ed94ac0751f6112541bc4ea10243ad"
+    },
+    {
+      "culture": "pl",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/pl/PresentationCore.resources.dll",
+      "sha256": "d7652cba28407abeeb9a675a2c593af989a0a449a650b3274847a1235592659f",
+      "assembly": "PresentationCore.resources|10.0.0.0|pl",
+      "resource": "System.Windows.DataFormatResources.pl.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "44d1b9d7fbc08463926ab9c0da1c376e0ef791498ef6b81fcfa80cb33e5d4aee"
+    },
+    {
+      "culture": "pt-BR",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/pt-BR/PresentationCore.resources.dll",
+      "sha256": "ff1897783f102b5e1241795f3b4cadf38361d290493c77afb1d9fa048c47263d",
+      "assembly": "PresentationCore.resources|10.0.0.0|pt-BR",
+      "resource": "System.Windows.DataFormatResources.pt-BR.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "eaabe4d8cfa0c79c65d19aa4522d919d5159e38488ca359013335a343065536c"
+    },
+    {
+      "culture": "ru",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/ru/PresentationCore.resources.dll",
+      "sha256": "21862698345a2341bafc9ace8056c313dffa2b69f49c477daf63ee1051091b68",
+      "assembly": "PresentationCore.resources|10.0.0.0|ru",
+      "resource": "System.Windows.DataFormatResources.ru.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "8a5b5d41907030aa6ccf616ccf781b066711a2079e6deff60aa716eafd52f85a"
+    },
+    {
+      "culture": "tr",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/tr/PresentationCore.resources.dll",
+      "sha256": "99eb50180718a02563dffe9cb290a0e94f811886481eb4b18b24b1e5775fd91f",
+      "assembly": "PresentationCore.resources|10.0.0.0|tr",
+      "resource": "System.Windows.DataFormatResources.tr.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "952f8ccb709b0a35d2cc1fa6e9ad98c463465eb23044f8d281e51e2df5275a54"
+    },
+    {
+      "culture": "zh-Hans",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/zh-Hans/PresentationCore.resources.dll",
+      "sha256": "22f3edfeb77cb91ff4efa00e46b3a1f6d8e5448ad166f69350907d5ab784842b",
+      "assembly": "PresentationCore.resources|10.0.0.0|zh-Hans",
+      "resource": "System.Windows.DataFormatResources.zh-Hans.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "891b2edd38cc1d7c828ec2dcdc9470fde75a973f2b09ab1ae5af4a591f3dfcc0"
+    },
+    {
+      "culture": "zh-Hant",
+      "file": "/workspace/scratch/data-format-closure-v3937/repo-63f/src/RPF.PresentationCore/bin/Release/net11.0/zh-Hant/PresentationCore.resources.dll",
+      "sha256": "a272262316ec8b0c8108e8205b4d4d903b98161547532b398c9538917d1c6130",
+      "assembly": "PresentationCore.resources|10.0.0.0|zh-Hant",
+      "resource": "System.Windows.DataFormatResources.zh-Hant.resources",
+      "key": "DataObject_EmptyFormatNotAllowed",
+      "valueSha256": "272dbde8feec5c3a80e52d797e91000676e2cc725b3c66b27b9afefdc09167a3"
+    }
+  ],
+  "kind": "resources",
+  "contract": "neutral\tPresentationCore|10.0.0.0|neutral\tSystem.Windows.DataFormatResources.resources\tDataObject_EmptyFormatNotAllowed\taa21d1573118033a8a2c486f34447bc6b901df8c7ad186440f59bad5936e1ed1\ncs\tPresentationCore.resources|10.0.0.0|cs\tSystem.Windows.DataFormatResources.cs.resources\tDataObject_EmptyFormatNotAllowed\t68f245a0126f9170e7efffbd8f0246b56d11057c8dc9bedaf4e50200a2e662c8\nde\tPresentationCore.resources|10.0.0.0|de\tSystem.Windows.DataFormatResources.de.resources\tDataObject_EmptyFormatNotAllowed\ta356032ab70655814aed2425461b382ab43666165467f47ebfbd7d7ce82d21bf\nes\tPresentationCore.resources|10.0.0.0|es\tSystem.Windows.DataFormatResources.es.resources\tDataObject_EmptyFormatNotAllowed\t5f0279ff6b7f28ecea1387ff5590399914319c9a10179011f1d7f3161ccb624b\nfr\tPresentationCore.resources|10.0.0.0|fr\tSystem.Windows.DataFormatResources.fr.resources\tDataObject_EmptyFormatNotAllowed\t77027b1f6f30988903ef69b5c2c06410d4ef6032b4a3fa7019a3da49653c7776\nit\tPresentationCore.resources|10.0.0.0|it\tSystem.Windows.DataFormatResources.it.resources\tDataObject_EmptyFormatNotAllowed\te0bc4b414fd57709183e2f37639069a37b597b800b319d415231e3a10fa724e9\nja\tPresentationCore.resources|10.0.0.0|ja\tSystem.Windows.DataFormatResources.ja.resources\tDataObject_EmptyFormatNotAllowed\tab97f04f416050c78f1acb6ec7c781586941e79504b9b698660cbc732927011f\nko\tPresentationCore.resources|10.0.0.0|ko\tSystem.Windows.DataFormatResources.ko.resources\tDataObject_EmptyFormatNotAllowed\t1ba0469aa56ee5fa996f9938e990e0f713ed94ac0751f6112541bc4ea10243ad\npl\tPresentationCore.resources|10.0.0.0|pl\tSystem.Windows.DataFormatResources.pl.resources\tDataObject_EmptyFormatNotAllowed\t44d1b9d7fbc08463926ab9c0da1c376e0ef791498ef6b81fcfa80cb33e5d4aee\npt-BR\tPresentationCore.resources|10.0.0.0|pt-BR\tSystem.Windows.DataFormatResources.pt-BR.resources\tDataObject_EmptyFormatNotAllowed\teaabe4d8cfa0c79c65d19aa4522d919d5159e38488ca359013335a343065536c\nru\tPresentationCore.resources|10.0.0.0|ru\tSystem.Windows.DataFormatResources.ru.resources\tDataObject_EmptyFormatNotAllowed\t8a5b5d41907030aa6ccf616ccf781b066711a2079e6deff60aa716eafd52f85a\ntr\tPresentationCore.resources|10.0.0.0|tr\tSystem.Windows.DataFormatResources.tr.resources\tDataObject_EmptyFormatNotAllowed\t952f8ccb709b0a35d2cc1fa6e9ad98c463465eb23044f8d281e51e2df5275a54\nzh-Hans\tPresentationCore.resources|10.0.0.0|zh-Hans\tSystem.Windows.DataFormatResources.zh-Hans.resources\tDataObject_EmptyFormatNotAllowed\t891b2edd38cc1d7c828ec2dcdc9470fde75a973f2b09ab1ae5af4a591f3dfcc0\nzh-Hant\tPresentationCore.resources|10.0.0.0|zh-Hant\tSystem.Windows.DataFormatResources.zh-Hant.resources\tDataObject_EmptyFormatNotAllowed\t272dbde8feec5c3a80e52d797e91000676e2cc725b3c66b27b9afefdc09167a3"
+}

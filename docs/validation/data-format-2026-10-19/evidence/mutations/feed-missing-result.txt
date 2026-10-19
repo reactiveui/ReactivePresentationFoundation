@@ -1,0 +1,4 @@
+expected_exit	1
+actual_exit	1
+diagnostic	NU1101 RPF.Core
+package_sha256	07688276b08b743db5b3aab4bd882fc0d27d1d70dd4171679ec019bd7fff5ed0

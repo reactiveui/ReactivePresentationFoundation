@@ -1,0 +1,81 @@
+case	expected_exit	actual_exit	diagnostic
+usage-empty	2	2	Usage: DataFormatValidator metadata <ref|runtime|candidate> <assembly.dll> <expected-raw.tsv> <expected-il.md> <new-receipt.json>\n       DataFormatValidator resources <main.dll> <satellite-root> <resource-values.tsv> <new-receipt.json>\n       DataFormatValidator package <candidate.nupkg> <candidate-version> <expected-raw.tsv> <resource-values.tsv> <new-output-directory>\n       DataFormatValidator compare <left-receipt.json> <right-receipt.json> <new-receipt.json>
+usage-unknown	2	2	Usage: DataFormatValidator metadata <ref|runtime|candidate> <assembly.dll> <expected-raw.tsv> <expected-il.md> <new-receipt.json>\n       DataFormatValidator resources <main.dll> <satellite-root> <resource-values.tsv> <new-receipt.json>\n       DataFormatValidator package <candidate.nupkg> <candidate-version> <expected-raw.tsv> <resource-values.tsv> <new-output-directory>\n       DataFormatValidator compare <left-receipt.json> <right-receipt.json> <new-receipt.json>
+metadata-candidate	0	0	PASS metadata
+metadata-ref	0	0	PASS metadata
+metadata-runtime	0	0	PASS metadata
+metadata-unknown-profile	1	1	CONTRACT: Unknown metadata profile 'other'.
+metadata-malformed-pe	2	2	INPUT: Unknown file format.
+metadata-missing-type	1	1	CONTRACT: Expected exactly one System.Windows.DataFormat TypeDef; observed 0.
+metadata-candidate-as-runtime	1	1	CONTRACT: runtime method count 3; expected 4.
+metadata-runtime-as-candidate	1	1	CONTRACT: candidate method count 4; expected 3.
+metadata-ref-as-candidate	1	1	CONTRACT: candidate field count 0; expected 2.
+metadata-receipt-collision	2	2	INPUT: Receipt/output collision: /workspace/scratch/data-format-closure-v3937/evidence/validator-63f/selftest-temp/candidate.json
+metadata-native-pe	2	2	INPUT: No managed metadata: /workspace/.nuget/packages/microsoft.testing.extensions.codecoverage/18.12.0/runtimes/win-x64/native/covrun64.dll
+metadata-duplicate-type	1	1	CONTRACT: Expected exactly one System.Windows.DataFormat TypeDef; observed 2.
+metadata-unsealed-type	1	1	CONTRACT: DataFormat owner/base/flags/arity mismatch.
+metadata-wrong-base	1	1	CONTRACT: DataFormat owner/base/flags/arity mismatch.
+metadata-public-member	1	1	CONTRACT: candidate field count 3; expected 2.
+metadata-interface	1	1	CONTRACT: candidate interface count 1; expected 0.
+metadata-create	1	1	CONTRACT: candidate method count 4; expected 3.
+metadata-getter-flags	1	1	CONTRACT: candidate getter flags mismatch.
+metadata-parameter-name	1	1	CONTRACT: Constructor parameter names/order/defaults mismatch.
+metadata-parameter-order	1	1	CONTRACT: Constructor signature/flags mismatch.
+metadata-parameter-default	1	1	CONTRACT: Parameter name has a default value.
+metadata-guard-order	1	1	CONTRACT: candidate constructor symbolic IL order mismatch: ldarg.0 | call System.Object::.ctor:System.Void() | ldarg.1 | ldstr string:name | ldarg.1 | callvirt System.String::get_Length:System.Int32() | brtrue.s IL_001e | call System.Windows.DataFormatResources::get_DataObject_EmptyFormatNotAllowed:System.String() | newobj System.ArgumentException::.ctor:System.Void(System.String) | throw | ldarg.0 | ldarg.1 | stfld System.Windows.DataFormat::<Name>k__BackingField:System.String | ldarg.0 | ldarg.2 | stfld System.Windows.DataFormat::<Id>k__BackingField:System.Int32 | ret
+metadata-trim	1	1	CONTRACT: candidate constructor contains forbidden normalization/lookup behavior.
+metadata-intern	1	1	CONTRACT: candidate does not store the exact name argument.
+metadata-id-normalized	1	1	CONTRACT: candidate does not store the exact id argument.
+metadata-early-store	1	1	CONTRACT: candidate stores a field before empty-name validation.
+metadata-exception-overload	1	1	CONTRACT: candidate constructor symbolic IL order mismatch: ldarg.0 | call System.Object::.ctor:System.Void() | ldarg.1 | ldstr string:name | call System.ArgumentNullException::ThrowIfNull:System.Void(System.Object,System.String) | ldarg.1 | callvirt System.String::get_Length:System.Int32() | brtrue.s IL_0024 | call System.Windows.DataFormatResources::get_DataObject_EmptyFormatNotAllowed:System.String() | ldnull | newobj System.ArgumentException::.ctor:System.Void(System.String,System.String) | throw | ldarg.0 | ldarg.1 | stfld System.Windows.DataFormat::<Name>k__BackingField:System.String | ldarg.0 | ldarg.2 | stfld System.Windows.DataFormat::<Id>k__BackingField:System.Int32 | ret
+metadata-hardcoded-message	1	1	CONTRACT: candidate constructor symbolic IL order mismatch: ldarg.0 | call System.Object::.ctor:System.Void() | ldarg.1 | ldstr string:name | call System.ArgumentNullException::ThrowIfNull:System.Void(System.Object,System.String) | ldarg.1 | callvirt System.String::get_Length:System.Int32() | brtrue.s IL_0023 | ldstr string:wrong | newobj System.ArgumentException::.ctor:System.Void(System.String) | throw | ldarg.0 | ldarg.1 | stfld System.Windows.DataFormat::<Name>k__BackingField:System.String | ldarg.0 | ldarg.2 | stfld System.Windows.DataFormat::<Id>k__BackingField:System.Int32 | ret
+metadata-getter-body	1	1	CONTRACT: get_Name symbolic IL length mismatch.
+metadata-to-string	1	1	CONTRACT: candidate method count 4; expected 3.
+metadata-helper-flags	1	1	CONTRACT: Resource helper flags 384; expected 1048960.
+metadata-helper-public-member	1	1	CONTRACT: Resource helper method count mismatch.
+metadata-field-readonly	1	1	CONTRACT: candidate backing-field profile mismatch.
+metadata-owner	1	1	CONTRACT: Assembly identity/public key mismatch.
+metadata-contract-drift	1	1	CONTRACT: Pinned metadata contract hash mismatch.
+symbolic-il-contract-drift	1	1	CONTRACT: Pinned symbolic IL contract hash mismatch.
+resources-candidate	0	0	PASS resources
+resources-receipt-collision	2	2	INPUT: Receipt/output collision: /workspace/scratch/data-format-closure-v3937/evidence/validator-63f/selftest-temp/resources.json
+resources-contract-drift	1	1	CONTRACT: Pinned resource values contract hash mismatch.
+resources-malformed-main	2	2	INPUT: Unknown file format.
+resources-native-pe	2	2	INPUT: No managed metadata/resources: /workspace/.nuget/packages/microsoft.testing.extensions.codecoverage/18.12.0/runtimes/win-x64/native/covrun64.dll
+package-baseline	0	0	PASS package
+package-output-collision	2	2	INPUT: Output collision: /workspace/scratch/data-format-closure-v3937/evidence/validator-63f/selftest-temp/package-ok
+package-wrong-version-argument	1	1	CONTRACT: Nuspec version mismatch.
+archive-missing-entry	1	1	CONTRACT: net8.0 primary assembly count mismatch.
+archive-extra-entry	1	1	CONTRACT: Unexpected package entry.
+archive-duplicate-entry	1	1	CONTRACT: Duplicate archive entry: README.md
+archive-case-collision	1	1	CONTRACT: Case-colliding archive entry: readme.md
+archive-absolute-entry	1	1	CONTRACT: Absolute archive entry: /absolute.bin
+archive-traversal-entry	1	1	CONTRACT: Traversal or empty archive component: ../traversal.bin
+archive-backslash-entry	1	1	CONTRACT: Backslash archive entry: bad\entry.bin
+archive-drive-entry	1	1	CONTRACT: Drive-qualified archive entry: C:drive.bin
+archive-directory-entry	1	1	CONTRACT: Directory archive entry is forbidden: directory/
+package-wrong-tfm	1	1	CONTRACT: net8.0 primary assembly count mismatch.
+package-wrong-culture	1	1	CONTRACT: net8.0/cs satellite count mismatch.
+package-wrong-resource	1	1	CONTRACT: Resource culture mismatch: de != cs.
+package-wrong-id	1	1	CONTRACT: Nuspec package ID mismatch.
+package-wrong-version	1	1	CONTRACT: Nuspec version mismatch.
+package-wrong-dependency	1	1	CONTRACT: Nuspec dependency policy mismatch for RPF.Input.Manipulations.
+package-wrong-readme	1	1	CONTRACT: Nuspec readme mismatch.
+package-wrong-license	1	1	CONTRACT: Nuspec license mismatch.
+package-wrong-icon	1	1	CONTRACT: Nuspec icon mismatch.
+package-missing-metadata	1	1	CONTRACT: Nuspec metadata element count mismatch.
+package-missing-id	1	1	CONTRACT: Nuspec id count mismatch.
+package-duplicate-id	1	1	CONTRACT: Nuspec id count mismatch.
+package-wrong-license-type	1	1	CONTRACT: Nuspec license mismatch.
+package-missing-group-tfm	1	1	CONTRACT: Nuspec dependency TFM groups mismatch.
+package-missing-dependency-id	1	1	CONTRACT: Unexpected nuspec dependency .
+package-wrong-dependency-id	1	1	CONTRACT: Unexpected nuspec dependency Wrong.Dependency.
+package-missing-dependency-exclude	1	1	CONTRACT: Nuspec dependency attributes missing for RPF.Input.Manipulations.
+package-symbol-entry	1	1	CONTRACT: Package symbol/source policy mismatch.
+package-source-profile-drift	1	1	CONTRACT: candidate field count 0; expected 2.
+compare-same	0	0	PASS compare
+compare-receipt-collision	2	2	INPUT: Receipt/output collision: /workspace/scratch/data-format-closure-v3937/evidence/validator-63f/selftest-temp/same-comparison.json
+compare-source-package-drift	1	1	CONTRACT: Normalized metadata/resource contract mismatch.
+compare-wrong-kind	1	1	CONTRACT: Expected metadata receipt kind.
+compare-malformed-json	2	2	INPUT: 'p' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.
+compare-null-json	2	2	INPUT: Receipt is null.

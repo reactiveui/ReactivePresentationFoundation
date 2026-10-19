@@ -96,6 +96,10 @@ The bounded accepted [XamlSourceInfo carrier](xaml-source-info.md) closes the se
 
 The bounded accepted [GestureRecognitionResult carrier](gesture-recognition-result.md) supplies the WPF 10.0.13 `PresentationCore` result surface and matches its selected runtime constructor, fields, getters, and direct-storage IL. The retained packet records strict four-target builds, 7/7 focused tests, complete selected-file line coverage, 12/12 rejected mutations, one genuine reference-compiled caller, and four packaged assemblies that byte-match their strict-build actors. `GestureRecognizer` and its native producer path remain outside the slice. Historical machine-readable snapshots remain unchanged.
 
+### Prepared candidates
+
+The [DataFormat carrier](data-format.md) has an accepted five-row public REF-scoped implementation and an [accepted root validation dossier](validation/data-format-2026-10-19/README.md). Four-target builds/tests, whole-file product/tool coverage, nonloading metadata/IL/resource checks, the normal package, genuine/source/empty-cache callers, mutation controls, evidence tracking, and independent review pass. The inaccessible runtime-only `IDataFormat<DataFormat>` helper remains deliberately omitted.
+
 ### Delivery records
 
 The undated JSON retains the reviewed Events-era metadata snapshot; the [f71c JSON](api-parity-worklist-2026-10-16-f71c.json) preserves `f71c0be1`. The current baseline is linked above. These delivery records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.

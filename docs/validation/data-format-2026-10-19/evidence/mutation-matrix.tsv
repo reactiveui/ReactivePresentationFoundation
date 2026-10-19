@@ -1,0 +1,65 @@
+mutation	actual_control	rejecting_gate	expected_exit	actual_exit
+unseal-class	metadata-unsealed-type	raw owner/type flags	1	1
+remove-beforefieldinit	metadata-helper-flags	resource-helper flags	1	1
+change-owner	metadata-owner	assembly identity/public key	1	1
+change-base	metadata-wrong-base	raw owner/base flags	1	1
+add-public-member	metadata-public-member	raw field/member count	1	1
+add-interface	metadata-interface	zero-interface candidate profile	1	1
+add-private-create	metadata-create	three-method candidate profile	1	1
+runtime-profile-on-candidate	metadata-candidate-as-runtime	runtime method/interface profile	1	1
+candidate-profile-on-runtime	metadata-runtime-as-candidate	candidate method/interface profile	1	1
+getter-flags	metadata-getter-flags	exact getter flags	1	1
+rename-parameter	metadata-parameter-name	raw parameter names/order/defaults	1	1
+reverse-parameter-type	metadata-parameter-order	constructor signature	1	1
+add-parameter-default	metadata-parameter-default	raw default row	1	1
+remove-null-guard	metadata-guard-order	symbolic guard order	1	1
+trim-name	metadata-trim	forbidden normalization call	1	1
+intern-name	metadata-intern	exact name argument store	1	1
+normalize-id	metadata-id-normalized	exact id argument store	1	1
+early-field-store	metadata-early-store	atomic store order	1	1
+argumentexception-overload	metadata-exception-overload	exact constructor call	1	1
+hardcoded-message	metadata-hardcoded-message	resource-call symbolic order	1	1
+transform-getter	metadata-getter-body	direct getter body	1	1
+add-tostring	metadata-to-string	three-method/public-row profile	1	1
+remove-field-readonly	metadata-field-readonly	backing-field profile	1	1
+metadata-contract-drift	metadata-contract-drift	pinned raw contract hash	1	1
+symbolic-contract-drift	symbolic-il-contract-drift	pinned IL contract hash	1	1
+resource-contract-drift	resources-contract-drift	pinned values hash	1	1
+resource-malformed-main	resources-malformed-main	managed PE/resource parser	2	2
+resource-receipt-collision	resources-receipt-collision	create-new receipt	2	2
+archive-missing-entry	archive-missing-entry	exact package inventory	1	1
+archive-extra-entry	archive-extra-entry	exact package inventory	1	1
+archive-duplicate-entry	archive-duplicate-entry	ordinal duplicate guard	1	1
+archive-case-collision	archive-case-collision	case-fold collision guard	1	1
+archive-absolute-entry	archive-absolute-entry	safe archive path	1	1
+archive-traversal-entry	archive-traversal-entry	safe archive path	1	1
+archive-backslash-entry	archive-backslash-entry	safe archive path	1	1
+archive-drive-entry	archive-drive-entry	safe archive path	1	1
+archive-directory-entry	archive-directory-entry	safe archive path	1	1
+drop-package-tfm	package-wrong-tfm	per-TFM primary inventory	1	1
+drop-package-culture	package-wrong-culture	per-culture satellite inventory	1	1
+wrong-package-resource	package-wrong-resource	no-load culture/resource inspection	1	1
+wrong-package-id	package-wrong-id	nuspec identity	1	1
+wrong-package-version	package-wrong-version	nuspec version	1	1
+wrong-package-dependency	package-wrong-dependency	nuspec dependency policy	1	1
+wrong-package-readme	package-wrong-readme	nuspec readme policy	1	1
+wrong-package-license	package-wrong-license	nuspec license policy	1	1
+wrong-package-icon	package-wrong-icon	nuspec icon policy	1	1
+package-symbol-entry	package-symbol-entry	symbol/source policy	1	1
+package-source-profile-drift	package-source-profile-drift	PE profile inside archive	1	1
+source-package-receipt-drift	compare-source-package-drift	normalized contract comparison	1	1
+restore-inherited-target	focused-inherited-target	four-target project evaluation	1	1
+focused-library	focused-library	executable project evaluation	1	1
+source-library	source-library	executable caller evaluation	1	1
+package-library	package-library	executable caller evaluation	1	1
+source-main-removed	source-main-removed	shared entry-point gate	1	1
+source-observation-drift	source-observation-drift	exact caller vector	1	1
+disable-central-management	package-cpm-disabled	central-version evaluation	1	1
+version-on-package-reference	package-version-on-reference	unversioned PackageReference policy	1	1
+remove-feed-dependency	feed-missing-rpf-core	empty-cache local-only restore	1	1
+zero-dataformat-coverage	product-DataFormat-loss	leaf and union coverage gates	1	1
+zero-resource-helper-coverage	product-DataFormatResources-loss	leaf and union coverage gates	1	1
+zero-validator-coverage	validator-loss	leaf and union coverage gates	1	1
+modify-dirty-path	shared-final-guard-control	NUL-safe shared manifest comparison	1	1
+delete-evidence-file	evidence-delete-control	expected evidence manifest	1	1
+zero-evidence-file	evidence-zero-control	nonempty evidence manifest	1	1
