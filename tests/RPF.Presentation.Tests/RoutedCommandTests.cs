@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Reflection;
 using System.Windows.Input;
 
 namespace RPF.Presentation.Tests;
@@ -9,15 +11,36 @@ namespace RPF.Presentation.Tests;
 [NotInParallel]
 public sealed class RoutedCommandTests
 {
+    /// <summary>The repeated command parameter used by routing checks.</summary>
+    private const string Payload = "payload";
+
+    /// <summary>The repeated name used by command identity checks.</summary>
+    private const string RunCommandName = "Run";
+
+    /// <summary>The repeated first command name used by duplicate gesture checks.</summary>
+    private const string FirstCommandName = "First";
+
+    /// <summary>The repeated last command name used by duplicate gesture checks.</summary>
+    private const string LastCommandName = "Last";
+
+    /// <summary>The expected first callback label for duplicate gesture checks.</summary>
+    private const string FirstCall = "first";
+
+    /// <summary>The expected last callback label for duplicate gesture checks.</summary>
+    private const string LastCall = "last";
+
+    /// <summary>The width and height used for command source hit testing.</summary>
+    private const int CommandSourceSize = 40;
+
     /// <summary>Queries tunnel from the root and then bubble from the explicit target.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task CanExecute_ExplicitTarget_PreviewsThenBubbles()
+    public async Task CanExecuteExplicitTargetPreviewsThenBubbles()
     {
         var child = new Button();
         var parent = new StackPanel();
-        parent.Children.Add(child);
-        var command = new RoutedCommand("Run", typeof(RoutedCommandTests));
+        _ = parent.Children.Add(child);
+        var command = new RoutedCommand(RunCommandName, typeof(RoutedCommandTests));
         var calls = new List<string>();
         object? source = null;
         CommandManager.AddPreviewCanExecuteHandler(parent, (_, e) => calls.Add("parent-preview"));
@@ -26,11 +49,11 @@ public sealed class RoutedCommandTests
         CommandManager.AddCanExecuteHandler(parent, (_, e) =>
         {
             calls.Add("parent-query");
-            e.CanExecute = ReferenceEquals(e.Command, command) && Equals(e.Parameter, "payload");
+            e.CanExecute = ReferenceEquals(e.Command, command) && Equals(e.Parameter, Payload);
             source = e.OriginalSource;
         });
 
-        var allowed = command.CanExecute("payload", child);
+        var allowed = command.CanExecute(Payload, child);
 
         await Assert.That(allowed).IsTrue();
         await Assert.That(string.Join(',', calls)).IsEqualTo("parent-preview,child-preview,child-query,parent-query");
@@ -40,15 +63,15 @@ public sealed class RoutedCommandTests
     /// <summary>A handled preview suppresses the bubbling query while handled-event observers still run.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task CanExecute_HandledPreview_SuppressesBubble()
+    public async Task CanExecuteHandledPreviewSuppressesBubble()
     {
         var target = new UIElement();
         var parent = new StackPanel();
-        parent.Children.Add(target);
+        _ = parent.Children.Add(target);
         var command = new RoutedCommand();
         var bubbleCalls = 0;
         var observed = false;
-        CommandManager.AddPreviewCanExecuteHandler(parent, (_, e) => e.Handled = true);
+        CommandManager.AddPreviewCanExecuteHandler(parent, static (_, e) => e.Handled = true);
         CommandManager.AddCanExecuteHandler(target, (_, e) => bubbleCalls++);
         target.AddHandler(CommandManager.PreviewCanExecuteEvent, new CanExecuteRoutedEventHandler((_, e) => observed = e.Handled), true);
 
@@ -62,17 +85,17 @@ public sealed class RoutedCommandTests
     /// <summary>An execution-only binding supplies default eligibility and executes once at an ancestor.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task Execute_AncestorBinding_UsesTargetAndParameter()
+    public async Task ExecuteAncestorBindingUsesTargetAndParameter()
     {
         var target = new UIElement();
         var parent = new StackPanel();
-        parent.Children.Add(target);
+        _ = parent.Children.Add(target);
         var command = new RoutedCommand();
         var count = 0;
         object? source = null;
         object? parameter = null;
         object? sender = null;
-        parent.CommandBindings.Add(new(command, (owner, e) =>
+        _ = parent.CommandBindings.Add(new(command, (owner, e) =>
         {
             count++;
             sender = owner;
@@ -80,25 +103,25 @@ public sealed class RoutedCommandTests
             parameter = e.Parameter;
         }));
 
-        var allowed = command.CanExecute("payload", target);
-        command.Execute("payload", target);
+        var allowed = command.CanExecute(Payload, target);
+        command.Execute(Payload, target);
 
         await Assert.That(allowed).IsTrue();
         await Assert.That(count).IsEqualTo(1);
         await Assert.That(ReferenceEquals(sender, parent)).IsTrue();
         await Assert.That(ReferenceEquals(source, target)).IsTrue();
-        await Assert.That(parameter).IsEqualTo("payload");
+        await Assert.That(parameter).IsEqualTo(Payload);
     }
 
     /// <summary>Execution handlers run only when their own binding permits the command.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task Execute_DeniedBinding_DoesNotExecute()
+    public async Task ExecuteDeniedBindingDoesNotExecute()
     {
         var target = new UIElement();
         var command = new RoutedCommand();
         var count = 0;
-        target.CommandBindings.Add(new(command, (_, e) => count++, (_, e) => e.CanExecute = false));
+        _ = target.CommandBindings.Add(new(command, (_, e) => count++, static (_, e) => e.CanExecute = false));
 
         var allowed = command.CanExecute(null, target);
         command.Execute(null, target);
@@ -110,16 +133,16 @@ public sealed class RoutedCommandTests
     /// <summary>A preview execution binding can claim the command before bubbling execution.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task Execute_PreviewBinding_ClaimsExecution()
+    public async Task ExecutePreviewBindingClaimsExecution()
     {
         var target = new UIElement();
         var parent = new StackPanel();
-        parent.Children.Add(target);
+        _ = parent.Children.Add(target);
         var command = new RoutedCommand();
         var calls = new List<string>();
         var binding = new CommandBinding(command, (_, e) => calls.Add("bubble"));
         binding.PreviewExecuted += (_, e) => calls.Add("preview");
-        parent.CommandBindings.Add(binding);
+        _ = parent.CommandBindings.Add(binding);
         CommandManager.AddExecutedHandler(target, (_, e) => calls.Add("target-bubble"));
 
         command.Execute(null, target);
@@ -130,13 +153,13 @@ public sealed class RoutedCommandTests
     /// <summary>Command identity and an explicit target determine which route can execute.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task CanExecute_UnrelatedCommandAndTarget_AreIgnored()
+    public async Task CanExecuteUnrelatedCommandAndTargetAreIgnored()
     {
         var bound = new UIElement();
         var unbound = new UIElement();
-        var command = new RoutedCommand("Run", typeof(RoutedCommandTests));
-        var different = new RoutedCommand("Run", typeof(RoutedCommandTests));
-        bound.CommandBindings.Add(new(command, static (_, _) => { }));
+        var command = new RoutedCommand(RunCommandName, typeof(RoutedCommandTests));
+        var different = new RoutedCommand(RunCommandName, typeof(RoutedCommandTests));
+        _ = bound.CommandBindings.Add(new(command, static (_, _) => { }));
 
         var matching = command.CanExecute(null, bound);
         var wrongTarget = command.CanExecute(null, unbound);
@@ -150,12 +173,12 @@ public sealed class RoutedCommandTests
     /// <summary>The ICommand contract resolves its route from the current keyboard focus.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task Execute_ICommand_UsesKeyboardFocus()
+    public async Task ExecuteICommandUsesKeyboardFocus()
     {
         var target = new TextBox();
         var command = new RoutedCommand();
         var count = 0;
-        target.CommandBindings.Add(new(command, (_, e) => count++));
+        _ = target.CommandBindings.Add(new(command, (_, e) => count++));
         bool allowed;
         bool focused;
         try
@@ -178,12 +201,12 @@ public sealed class RoutedCommandTests
     /// <summary>Bindings on nonvisual content participate in routed command execution.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task Execute_ContentElement_UsesItsBindings()
+    public async Task ExecuteContentElementUsesItsBindings()
     {
         var target = new ContentElement();
         var command = new RoutedCommand();
         var count = 0;
-        target.CommandBindings.Add(new(command, (_, e) => count++));
+        _ = target.CommandBindings.Add(new(command, (_, e) => count++));
 
         var allowed = command.CanExecute(null, target);
         command.Execute(null, target);
@@ -195,13 +218,13 @@ public sealed class RoutedCommandTests
     /// <summary>Instance bindings take precedence over registrations on the element class.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task Execute_InstanceAndClassBindings_PrefersInstance()
+    public async Task ExecuteInstanceAndClassBindingsPrefersInstance()
     {
         var command = new RoutedCommand();
         var calls = new List<string>();
         CommandManager.RegisterClassCommandBinding(typeof(UIElement), new(command, (_, e) => calls.Add("class")));
         var instance = new UIElement();
-        instance.CommandBindings.Add(new(command, (_, e) => calls.Add("instance")));
+        _ = instance.CommandBindings.Add(new(command, (_, e) => calls.Add("instance")));
         command.Execute(null, instance);
         command.Execute(null, new UIElement());
 
@@ -211,13 +234,13 @@ public sealed class RoutedCommandTests
     /// <summary>Button and menu eligibility and activation follow their explicit command target.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task CommandSources_ExplicitTarget_ControlsEligibilityAndExecution()
+    public async Task CommandSourcesExplicitTargetControlsEligibilityAndExecution()
     {
         var allowedTarget = new UIElement();
         var deniedTarget = new UIElement();
         var command = new RoutedCommand();
         var calls = new List<string>();
-        allowedTarget.CommandBindings.Add(new(command, (_, e) => calls.Add((string)e.Parameter!)));
+        _ = allowedTarget.CommandBindings.Add(new(command, (_, e) => calls.Add((string)e.Parameter!)));
         var button = new Button { CommandTarget = deniedTarget, CommandParameter = "button", Command = command };
         var menu = new MenuItem { CommandTarget = deniedTarget, CommandParameter = "menu", Command = command };
         var denied = !button.IsEnabled && !menu.IsEnabled;
@@ -226,10 +249,10 @@ public sealed class RoutedCommandTests
         var allowed = button.IsEnabled && menu.IsEnabled;
         try
         {
-            button.Arrange(new(0, 0, 40, 40));
+            button.Arrange(new(0, 0, CommandSourceSize, CommandSourceSize));
             button.DispatchPointerPressed(new(1, 1));
             button.DispatchPointerReleased(new(1, 1));
-            menu.Arrange(new(0, 0, 40, 40));
+            menu.Arrange(new(0, 0, CommandSourceSize, CommandSourceSize));
             menu.DispatchPointerPressed(new(1, 1));
             menu.DispatchPointerReleased(new(1, 1));
         }
@@ -248,13 +271,13 @@ public sealed class RoutedCommandTests
     /// <summary>Explicit invalidation coalesces and refreshes attached command sources on their dispatcher.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task InvalidateRequerySuggested_UpdatesCommandSources()
+    public async Task InvalidateRequerySuggestedUpdatesCommandSources()
     {
         var target = new UIElement();
         var allowed = false;
         var queries = 0;
         var command = new RoutedCommand();
-        target.CommandBindings.Add(new(command, static (_, _) => { }, (_, e) =>
+        _ = target.CommandBindings.Add(new(command, static (_, _) => { }, (_, e) =>
         {
             queries++;
             e.CanExecute = allowed;
@@ -278,7 +301,7 @@ public sealed class RoutedCommandTests
     /// <summary>Removing command manager helpers removes the exact typed event registration.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task RemoveExecutedHandler_DetachesTypedHandler()
+    public async Task RemoveExecutedHandlerDetachesTypedHandler()
     {
         var target = new UIElement();
         var count = 0;
@@ -295,7 +318,7 @@ public sealed class RoutedCommandTests
     /// <summary>Command metadata and mutable display text preserve the constructor-supplied gesture collection.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task RoutedUICommand_MetadataAndGestures_PreserveIdentity()
+    public async Task RoutedUICommandMetadataAndGesturesPreserveIdentity()
     {
         var gestures = new InputGestureCollection();
         var command = new RoutedUICommand("Run job", "Run", typeof(RoutedCommandTests), gestures);
@@ -306,22 +329,22 @@ public sealed class RoutedCommandTests
         await Assert.That(command.OwnerType).IsEqualTo(typeof(RoutedCommandTests));
         await Assert.That(ReferenceEquals(command.InputGestures, gestures)).IsTrue();
         await Assert.That(() => command.Text = null!).Throws<ArgumentNullException>();
-        await Assert.That(() => new RoutedCommand("", typeof(RoutedCommandTests))).Throws<ArgumentException>();
+        await Assert.That(static () => new RoutedCommand(string.Empty, typeof(RoutedCommandTests))).Throws<ArgumentException>();
     }
 
     /// <summary>An ancestor KeyBinding defaults its command target to the route element that owns the binding.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task KeyBinding_AncestorInputBinding_ExecutesRoutedCommand()
+    public async Task KeyBindingAncestorInputBindingExecutesRoutedCommand()
     {
         var target = new TextBox();
         var parent = new StackPanel();
-        parent.Children.Add(target);
+        _ = parent.Children.Add(target);
         var command = new RoutedCommand("Save", typeof(RoutedCommandTests));
         object? source = null;
         object? parameter = null;
-        parent.InputBindings.Add(new KeyBinding(command, Key.S, ModifierKeys.Control) { CommandParameter = "shortcut" });
-        parent.CommandBindings.Add(new(command, (_, e) =>
+        _ = parent.InputBindings.Add(new KeyBinding(command, Key.S, ModifierKeys.Control) { CommandParameter = "shortcut" });
+        _ = parent.CommandBindings.Add(new(command, (_, e) =>
         {
             source = e.OriginalSource;
             parameter = e.Parameter;
@@ -338,18 +361,18 @@ public sealed class RoutedCommandTests
     /// <summary>A disabled binding can explicitly continue key routing to a matching ancestor binding.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task KeyBinding_ContinueRouting_AllowsAncestorFallback()
+    public async Task KeyBindingContinueRoutingAllowsAncestorFallback()
     {
         var target = new TextBox();
         var parent = new StackPanel();
-        parent.Children.Add(target);
+        _ = parent.Children.Add(target);
         var denied = new RoutedCommand("Denied", typeof(RoutedCommandTests));
         var fallback = new RoutedCommand("Fallback", typeof(RoutedCommandTests));
         var calls = 0;
-        target.InputBindings.Add(new KeyBinding(denied, Key.K, ModifierKeys.Control));
-        target.CommandBindings.Add(new(denied, static (_, _) => { }, (_, e) => e.ContinueRouting = true));
-        parent.InputBindings.Add(new KeyBinding(fallback, Key.K, ModifierKeys.Control));
-        parent.CommandBindings.Add(new(fallback, (_, e) => calls++));
+        _ = target.InputBindings.Add(new KeyBinding(denied, Key.K, ModifierKeys.Control));
+        _ = target.CommandBindings.Add(new(denied, static (_, _) => { }, static (_, e) => e.ContinueRouting = true));
+        _ = parent.InputBindings.Add(new KeyBinding(fallback, Key.K, ModifierKeys.Control));
+        _ = parent.CommandBindings.Add(new(fallback, (_, e) => calls++));
         var key = new KeyEventArgs(Key.K, ModifierKeys.Control) { RoutedEvent = UIElement.KeyDownEvent };
 
         target.RaiseEvent(key);
@@ -361,55 +384,55 @@ public sealed class RoutedCommandTests
     /// <summary>The most recently declared instance shortcut wins when gestures are duplicated.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task KeyBinding_DuplicateInstanceGestures_PrefersLastRegistration()
+    public async Task KeyBindingDuplicateInstanceGesturesPrefersLastRegistration()
     {
         var target = new UIElement();
-        var first = new RoutedCommand("First", typeof(RoutedCommandTests));
-        var last = new RoutedCommand("Last", typeof(RoutedCommandTests));
+        var first = new RoutedCommand(FirstCommandName, typeof(RoutedCommandTests));
+        var last = new RoutedCommand(LastCommandName, typeof(RoutedCommandTests));
         var calls = new List<string>();
-        target.InputBindings.Add(new KeyBinding(first, Key.F9, ModifierKeys.None));
-        target.InputBindings.Add(new KeyBinding(last, Key.F9, ModifierKeys.None));
-        target.CommandBindings.Add(new(first, (_, _) => calls.Add("first")));
-        target.CommandBindings.Add(new(last, (_, _) => calls.Add("last")));
+        _ = target.InputBindings.Add(new KeyBinding(first, Key.F9, ModifierKeys.None));
+        _ = target.InputBindings.Add(new KeyBinding(last, Key.F9, ModifierKeys.None));
+        _ = target.CommandBindings.Add(new(first, (_, _) => calls.Add(FirstCall)));
+        _ = target.CommandBindings.Add(new(last, (_, _) => calls.Add(LastCall)));
         var key = new KeyEventArgs(Key.F9) { RoutedEvent = UIElement.KeyDownEvent };
 
         target.RaiseEvent(key);
 
         await Assert.That(key.Handled).IsTrue();
-        await Assert.That(string.Join(',', calls)).IsEqualTo("last");
+        await Assert.That(string.Join(',', calls)).IsEqualTo(LastCall);
     }
 
     /// <summary>The most recently declared class shortcut wins within the derived registration group.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task KeyBinding_DuplicateClassGestures_PrefersLastRegistration()
+    public async Task KeyBindingDuplicateClassGesturesPrefersLastRegistration()
     {
-        var first = new RoutedCommand("First", typeof(RoutedCommandTests));
-        var last = new RoutedCommand("Last", typeof(RoutedCommandTests));
+        var first = new RoutedCommand(FirstCommandName, typeof(RoutedCommandTests));
+        var last = new RoutedCommand(LastCommandName, typeof(RoutedCommandTests));
         CommandManager.RegisterClassInputBinding(typeof(DuplicateClassInputTarget), new KeyBinding(first, Key.F10, ModifierKeys.None));
         CommandManager.RegisterClassInputBinding(typeof(DuplicateClassInputTarget), new KeyBinding(last, Key.F10, ModifierKeys.None));
         var target = new DuplicateClassInputTarget();
         var calls = new List<string>();
-        target.CommandBindings.Add(new(first, (_, _) => calls.Add("first")));
-        target.CommandBindings.Add(new(last, (_, _) => calls.Add("last")));
+        _ = target.CommandBindings.Add(new(first, (_, _) => calls.Add(FirstCall)));
+        _ = target.CommandBindings.Add(new(last, (_, _) => calls.Add(LastCall)));
         var key = new KeyEventArgs(Key.F10) { RoutedEvent = UIElement.KeyDownEvent };
 
         target.RaiseEvent(key);
 
         await Assert.That(key.Handled).IsTrue();
-        await Assert.That(string.Join(',', calls)).IsEqualTo("last");
+        await Assert.That(string.Join(',', calls)).IsEqualTo(LastCall);
     }
 
     /// <summary>Default command gestures are discovered through the matching route binding.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task RoutedCommand_DefaultGesture_ExecutesMatchingBinding()
+    public async Task RoutedCommandDefaultGestureExecutesMatchingBinding()
     {
         var gestures = new InputGestureCollection { new KeyGesture(Key.F5) };
         var command = new RoutedCommand("Refresh", typeof(RoutedCommandTests), gestures);
         var target = new UIElement();
         var calls = 0;
-        target.CommandBindings.Add(new(command, (_, e) => calls++));
+        _ = target.CommandBindings.Add(new(command, (_, e) => calls++));
         var key = new KeyEventArgs(Key.F5) { RoutedEvent = UIElement.KeyDownEvent };
 
         target.RaiseEvent(key);
@@ -421,7 +444,7 @@ public sealed class RoutedCommandTests
     /// <summary>KeyGesture validates combinations and KeyBinding synchronizes its WPF projections.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task KeyGesture_ValidationAndProjection_MatchShortcutContract()
+    public async Task KeyGestureValidationAndProjectionMatchShortcutContract()
     {
         var command = new RoutedCommand();
         var binding = new KeyBinding { Command = command, Key = Key.S, Modifiers = ModifierKeys.Control };
@@ -430,12 +453,12 @@ public sealed class RoutedCommandTests
 
         await Assert.That(gesture.Key).IsEqualTo(Key.S);
         await Assert.That(gesture.Modifiers).IsEqualTo(ModifierKeys.Control);
-        await Assert.That(gesture.GetDisplayStringForCulture(System.Globalization.CultureInfo.InvariantCulture)).IsEqualTo("Ctrl+S");
+        await Assert.That(gesture.GetDisplayStringForCulture(CultureInfo.InvariantCulture)).IsEqualTo("Ctrl+S");
         await Assert.That(clone.Key).IsEqualTo(Key.S);
         await Assert.That(clone.Modifiers).IsEqualTo(ModifierKeys.Control);
-        await Assert.That(() => new KeyGesture(Key.S)).Throws<NotSupportedException>();
-        await Assert.That(() => new KeyGesture(Key.A, ModifierKeys.Shift)).Throws<NotSupportedException>();
-        await Assert.That(() => new KeyGesture(Key.LeftCtrl, ModifierKeys.Control)).Throws<NotSupportedException>();
+        await Assert.That(static () => new KeyGesture(Key.S)).Throws<NotSupportedException>();
+        await Assert.That(static () => new KeyGesture(Key.A, ModifierKeys.Shift)).Throws<NotSupportedException>();
+        await Assert.That(static () => new KeyGesture(Key.LeftCtrl, ModifierKeys.Control)).Throws<NotSupportedException>();
         await Assert.That(new KeyGesture(Key.None).Key).IsEqualTo(Key.None);
         await Assert.That(new KeyGesture(Key.Escape).Key).IsEqualTo(Key.Escape);
         await Assert.That(new KeyGesture(Key.Delete).Key).IsEqualTo(Key.Delete);
@@ -445,12 +468,13 @@ public sealed class RoutedCommandTests
     /// <summary>Class-level input registrations become immutable just as they do in WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task RegisterClassInputBinding_FreezesRegisteredBinding()
+    public async Task RegisterClassInputBindingFreezesRegisteredBinding()
     {
         var command = new RoutedCommand();
         var binding = new KeyBinding(command, Key.F12, ModifierKeys.Control);
 
-        CommandManager.RegisterClassInputBinding(typeof(ClassInputTarget), binding);
+        var target = new ClassInputTarget();
+        CommandManager.RegisterClassInputBinding(target.GetType(), binding);
 
         await Assert.That(binding.IsFrozen).IsTrue();
         await Assert.That(() => binding.Modifiers = ModifierKeys.Shift).Throws<InvalidOperationException>();
@@ -459,10 +483,10 @@ public sealed class RoutedCommandTests
     /// <summary>The command event args and input binding expose the same public construction and clone surface as WPF.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task PublicApi_CommandEventArgsAndInputBinding_MatchWpfSurface()
+    public async Task PublicApiCommandEventArgsAndInputBindingMatchWpfSurface()
     {
-        const System.Reflection.BindingFlags publicInstance = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
-        const System.Reflection.BindingFlags declaredPublicInstance = publicInstance | System.Reflection.BindingFlags.DeclaredOnly;
+        const BindingFlags publicInstance = BindingFlags.Public | BindingFlags.Instance;
+        const BindingFlags declaredPublicInstance = publicInstance | BindingFlags.DeclaredOnly;
 
         await Assert.That(typeof(CanExecuteRoutedEventArgs).GetConstructors(publicInstance)).IsEmpty();
         await Assert.That(typeof(ExecutedRoutedEventArgs).GetConstructors(publicInstance)).IsEmpty();

@@ -13,7 +13,7 @@ public sealed class RoutedCommandCompilerTests
     [Test]
     [Arguments("Window")]
     [Arguments("UserControl")]
-    public async Task CommandBindings_OrderedHandlers_EmitCanonicalRegistrations(string owner)
+    public async Task CommandBindingsOrderedHandlersEmitCanonicalRegistrations(string owner)
     {
         var emitter = Emit($$"""
             <{{owner}} xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -42,7 +42,7 @@ public sealed class RoutedCommandCompilerTests
     /// <summary>Creates the complete key gesture before inserting it and preserves literal command parameters.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task InputBindings_CompositeModifiersAndParameters_EmitOrderedKeyBindings()
+    public async Task InputBindingsCompositeModifiersAndParametersEmitOrderedKeyBindings()
     {
         var emitter = Emit("""
             <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -57,10 +57,17 @@ public sealed class RoutedCommandCompilerTests
             """);
 
         var generated = emitter.Statements.ToString();
-        await Assert.That(generated).Contains("new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Save, global::System.Windows.Input.Key.S, global::System.Windows.Input.ModifierKeys.Control | global::System.Windows.Input.ModifierKeys.Shift)");
+        const string saveBinding = "new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Save, "
+            + "global::System.Windows.Input.Key.S, global::System.Windows.Input.ModifierKeys.Control | "
+            + "global::System.Windows.Input.ModifierKeys.Shift)";
+        await Assert.That(generated).Contains(saveBinding);
         await Assert.That(generated).Contains("rpf1.CommandParameter = \"keyboard-save\";");
-        await Assert.That(generated).Contains("new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Clear, global::System.Windows.Input.Key.F8, global::System.Windows.Input.ModifierKeys.None)");
-        await Assert.That(generated).Contains("new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Clear, global::System.Windows.Input.Key.Escape, global::System.Windows.Input.ModifierKeys.None)");
+        const string f8Binding = "new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Clear, "
+            + "global::System.Windows.Input.Key.F8, global::System.Windows.Input.ModifierKeys.None)";
+        const string escapeBinding = "new global::System.Windows.Input.KeyBinding(global::CommandFixture.Commands.Clear, "
+            + "global::System.Windows.Input.Key.Escape, global::System.Windows.Input.ModifierKeys.None)";
+        await Assert.That(generated).Contains(f8Binding);
+        await Assert.That(generated).Contains(escapeBinding);
         var first = generated.IndexOf("rpf0.InputBindings.Add(rpf1);", StringComparison.Ordinal);
         var second = generated.IndexOf("rpf0.InputBindings.Add(rpf2);", StringComparison.Ordinal);
         await Assert.That(first).IsGreaterThan(-1);
@@ -70,7 +77,7 @@ public sealed class RoutedCommandCompilerTests
     /// <summary>Uses explicit canonical collection owners even when a custom control hides the CLR property.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task CanonicalOwner_CustomControl_UsesDeclaredOwnerCast()
+    public async Task CanonicalOwnerCustomControlUsesDeclaredOwnerCast()
     {
         var emitter = Emit("""
             <local:Workspace xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -92,7 +99,7 @@ public sealed class RoutedCommandCompilerTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task StaticCommand_NormalAndTemplateSources_UsesQualifiedMember(bool template)
+    public async Task StaticCommandNormalAndTemplateSourcesUsesQualifiedMember(bool template)
     {
         var emitter = new XamlEmitter(new("RoutedCommands.xaml"));
         var root = Parse("""
@@ -123,7 +130,7 @@ public sealed class RoutedCommandCompilerTests
     [Arguments("f24", "F24")]
     [Arguments("numpad1", "NumPad1")]
     [Arguments("PageDown", "PageDown")]
-    public async Task KeyLiterals_KnownNames_EmitCanonicalFields(string key, string expected)
+    public async Task KeyLiteralsKnownNamesEmitCanonicalFields(string key, string expected)
     {
         var emitter = Emit($$"""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -133,7 +140,9 @@ public sealed class RoutedCommandCompilerTests
             </Grid>
             """);
 
-        await Assert.That(emitter.Statements.ToString()).Contains($"global::System.Windows.Input.Key.{expected}, global::System.Windows.Input.ModifierKeys.Control | global::System.Windows.Input.ModifierKeys.Windows");
+        const string modifiers = "global::System.Windows.Input.ModifierKeys.Control | global::System.Windows.Input.ModifierKeys.Windows";
+        var expectedBinding = $"global::System.Windows.Input.Key.{expected}, {modifiers}";
+        await Assert.That(emitter.Statements.ToString()).Contains(expectedBinding);
     }
 
     /// <summary>Reports malformed collection and command declarations at their source location.</summary>
@@ -154,7 +163,7 @@ public sealed class RoutedCommandCompilerTests
     [Arguments("<Grid.InputBindings><KeyBinding Command=\"{x:Static local:Commands.Save}\" Key=\"UnknownKey\" /></Grid.InputBindings>", "requires a defined keyboard key name")]
     [Arguments("<Grid.InputBindings><KeyBinding Command=\"{x:Static local:Commands.Save}\" Key=\"S\" Modifiers=\"Super\" /></Grid.InputBindings>", "KeyBinding.Modifiers requires")]
     [Arguments("<Grid.CommandBindings><CommandBinding Command=\"{x:Static local:Commands.Save}\"><Button /></CommandBinding></Grid.CommandBindings>", "does not support child elements")]
-    public async Task InvalidCommandTrees_ReportSourceDiagnostics(string content, string detail)
+    public async Task InvalidCommandTreesReportSourceDiagnostics(string content, string detail)
     {
         var root = Parse($$"""
             <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -179,7 +188,7 @@ public sealed class RoutedCommandCompilerTests
     [Arguments("{x:Static missing:Commands.Save}", "Unsupported XML namespace")]
     [Arguments("{local:Static local:Commands.Save}", "must use the XAML language namespace")]
     [Arguments("{x:Static local:Commands.Save, Extra=1}", "requires a Type.Member reference")]
-    public async Task InvalidStaticMarkup_ReportSourceDiagnostics(string value, string detail)
+    public async Task InvalidStaticMarkupReportSourceDiagnostics(string value, string detail)
     {
         var root = Parse($$"""
             <Button xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
