@@ -29,6 +29,7 @@
     <Page Include="../../../samples/CollectionViewWorkspaceSample/NestedGroupingView.xaml" Link="NestedGroupingView.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/MembershipGroupingView.xaml" Link="MembershipGroupingView.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/GroupingWorkspace.xaml" Link="GroupingWorkspace.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/EditableCollectionWorkspace.xaml" Link="EditableCollectionWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/MainWindow.xaml" Link="MainWindow.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">

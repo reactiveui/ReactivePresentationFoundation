@@ -331,7 +331,7 @@ public class TabControl : Primitives.Selector
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || !IsEnabled || Items.Count == 0 || !TryGetNavigation(e, out var start, out var direction, out var wrap))
+        if (e.Handled || !IsEnabled || Items.IsEmpty || !TryGetNavigation(e, out var start, out var direction, out var wrap))
         {
             return;
         }
@@ -760,7 +760,7 @@ public class TabControl : Primitives.Selector
         {
             index = Items.IndexOf(requested);
         }
-        else if (index < 0 && Items.Count > 0)
+        else if (index < 0 && !Items.IsEmpty)
         {
             var start = e.Action == NotifyCollectionChangedAction.Remove ? Math.Max(0, e.OldStartingIndex - 1) : 0;
             index = FindEnabledIndex(start, 1, true);

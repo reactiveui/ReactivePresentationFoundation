@@ -6,13 +6,17 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using System.Reflection;
 
 namespace System.Windows.Data;
 
 /// <summary>Provides filtering, stable sorting, grouping and currency over an <see cref="IList"/>.</summary>
 #nullable disable annotations
-public class ListCollectionView : CollectionView, IComparer
+public class ListCollectionView : CollectionView, IComparer, IEditableCollectionViewAddNewItem
 {
+    /// <summary>Identifies the synthetic placeholder occurrence independently of source items.</summary>
+    private const long PlaceholderIdentity = long.MinValue;
+
     /// <summary>Stores the indexed source collection.</summary>
     private readonly IList _sourceList;
 
@@ -34,6 +38,21 @@ public class ListCollectionView : CollectionView, IComparer
     /// <summary>Stores the active custom comparer.</summary>
     private IComparer _customSort;
 
+    /// <summary>Stores whether an add transaction is active, including when the new item is null.</summary>
+    private bool _isAddingNew;
+
+    /// <summary>Stores the item in the active add transaction.</summary>
+    private object _currentAddItem;
+
+    /// <summary>Stores the source occurrence identity owned by the active add transaction.</summary>
+    private long _newItemIdentity;
+
+    /// <summary>Marks the synchronous source insertion initiated by AddNew or AddNewItem.</summary>
+    private bool _awaitingNewItem;
+
+    /// <summary>Stores the item in the active edit transaction.</summary>
+    private object _currentEditItem;
+
     /// <summary>Initializes a new instance of the <see cref="ListCollectionView"/> class.</summary>
     /// <param name="list">The source list.</param>
     public ListCollectionView(IList list)
@@ -41,7 +60,7 @@ public class ListCollectionView : CollectionView, IComparer
     {
         ArgumentNullException.ThrowIfNull(list);
         _sourceList = list;
-        _grouping = new(RefreshOrDefer);
+        _grouping = new(OnGroupingChanged);
         ((INotifyCollectionChanged)_sortDescriptions).CollectionChanged += OnSortDescriptionsChanged;
         _projection.Reset(list);
         RebuildProjection(new(NotifyCollectionChangedAction.Reset));
@@ -59,6 +78,17 @@ public class ListCollectionView : CollectionView, IComparer
     /// <inheritdoc/>
     public override ReadOnlyObservableCollection<object> Groups => _grouping.Groups;
 
+    /// <inheritdoc/>
+    public override Predicate<object> Filter
+    {
+        get => base.Filter;
+        set
+        {
+            VerifyNoTransaction(nameof(Filter));
+            base.Filter = value;
+        }
+    }
+
     /// <summary>Gets or sets the callback selecting a description for each parent group and level.</summary>
     [DefaultValue(null)]
     public virtual GroupDescriptionSelectorCallback GroupBySelector
@@ -66,6 +96,7 @@ public class ListCollectionView : CollectionView, IComparer
         get => _grouping.Selector;
         set
         {
+            VerifyNoTransaction(nameof(GroupBySelector));
             _grouping.Selector = value;
             RefreshOrDefer();
         }
@@ -83,6 +114,7 @@ public class ListCollectionView : CollectionView, IComparer
         get => _customSort;
         set
         {
+            VerifyNoTransaction(nameof(CustomSort));
             if (ReferenceEquals(_customSort, value))
             {
                 return;
@@ -104,11 +136,61 @@ public class ListCollectionView : CollectionView, IComparer
     /// <inheritdoc/>
     public override IComparer Comparer => _customSort ?? (_sortDescriptions.Count == 0 ? null : this);
 
-    /// <summary>Gets the active comparer for derived implementations.</summary>
-    protected IComparer ActiveComparer => Comparer;
+    /// <summary>Gets or sets the position of the new-item placeholder.</summary>
+    public NewItemPlaceholderPosition NewItemPlaceholderPosition
+    {
+        get;
+        set
+        {
+            VerifyPlaceholderChangeAllowed();
+            if (!Enum.IsDefined(value) || value == field)
+            {
+                return;
+            }
 
-    /// <summary>Gets the active filter for derived implementations.</summary>
-    protected Predicate<object> ActiveFilter => Filter;
+            field = value;
+            RebuildProjectionWithDelta();
+            OnPropertyChanged(new(nameof(NewItemPlaceholderPosition)));
+        }
+    }
+
+    /// <summary>Gets whether the view can construct and add an item.</summary>
+    public bool CanAddNew => !IsEditingItem && CanAddNewItem && ResolveItemConstructor() is not null;
+
+    /// <summary>Gets whether the view can add a caller-supplied item.</summary>
+    public bool CanAddNewItem => !IsEditingItem && !_sourceList.IsFixedSize;
+
+    /// <summary>Gets whether an add transaction is active.</summary>
+    public bool IsAddingNew => _isAddingNew;
+
+    /// <summary>Gets the item in the active add transaction.</summary>
+    public object CurrentAddItem => _currentAddItem;
+
+    /// <summary>Gets whether source items can be removed.</summary>
+    public bool CanRemove => !IsEditingItem && !IsAddingNew && !_sourceList.IsFixedSize;
+
+    /// <summary>Gets whether the current edit transaction can be canceled.</summary>
+    public bool CanCancelEdit => _currentEditItem is IEditableObject;
+
+    /// <summary>Gets whether an edit transaction is active.</summary>
+    public bool IsEditingItem => _currentEditItem is not null;
+
+    /// <summary>Gets the item in the active edit transaction.</summary>
+    public object CurrentEditItem => _currentEditItem;
+
+    /// <summary>Gets or sets the active comparer for derived implementations.</summary>
+    protected IComparer ActiveComparer
+    {
+        get => Comparer;
+        set => _customSort = value;
+    }
+
+    /// <summary>Gets or sets the active filter for derived implementations.</summary>
+    protected Predicate<object> ActiveFilter
+    {
+        get => Filter;
+        set => base.Filter = value;
+    }
 
     /// <summary>Gets the projected list for derived implementations.</summary>
     protected IList InternalList => _viewItems;
@@ -135,6 +217,206 @@ public class ListCollectionView : CollectionView, IComparer
     /// <inheritdoc/>
     public override bool PassesFilter(object item) => ActiveFilter?.Invoke(item) != false;
 
+    /// <summary>Begins an add transaction using the source item type's public parameterless constructor.</summary>
+    /// <returns>The new item.</returns>
+    public object AddNew()
+    {
+        VerifyEditableOperationAllowed(nameof(AddNew), allowActiveTransaction: true);
+        if (IsEditingItem)
+        {
+            CommitEdit();
+        }
+
+        CommitNew();
+        var constructor = ResolveItemConstructor();
+        if (!CanAddNew || constructor is null)
+        {
+            throw new InvalidOperationException("AddNew is not allowed for this view.");
+        }
+
+        return AddNewItemCore(constructor.Invoke(null));
+    }
+
+    /// <summary>Begins an add transaction with a caller-supplied item.</summary>
+    /// <param name="newItem">The item to add.</param>
+    /// <returns>The supplied item.</returns>
+    public object AddNewItem(object newItem)
+    {
+        VerifyEditableOperationAllowed(nameof(AddNewItem), allowActiveTransaction: true);
+        if (IsEditingItem)
+        {
+            CommitEdit();
+        }
+
+        CommitNew();
+        if (!CanAddNewItem)
+        {
+            throw new InvalidOperationException("AddNewItem is not allowed for this view.");
+        }
+
+        return AddNewItemCore(newItem);
+    }
+
+    /// <summary>Commits the active add transaction.</summary>
+    public void CommitNew()
+    {
+        if (IsEditingItem)
+        {
+            throw new InvalidOperationException("CommitNew is not allowed during an EditItem transaction.");
+        }
+
+        VerifyEditableOperationAllowed(nameof(CommitNew), allowActiveTransaction: true);
+        if (!IsAddingNew)
+        {
+            return;
+        }
+
+        var item = _currentAddItem;
+        SetAddItem(false, null);
+        (item as IEditableObject)?.EndEdit();
+        (item as ISupportInitialize)?.EndInit();
+        RebuildProjectionWithDelta();
+    }
+
+    /// <summary>Cancels the active add transaction and removes its source occurrence.</summary>
+    public void CancelNew()
+    {
+        if (IsEditingItem)
+        {
+            throw new InvalidOperationException("CancelNew is not allowed during an EditItem transaction.");
+        }
+
+        VerifyEditableOperationAllowed(nameof(CancelNew), allowActiveTransaction: true);
+        if (!IsAddingNew)
+        {
+            return;
+        }
+
+        var item = _currentAddItem;
+        var identity = _newItemIdentity;
+        SetAddItem(false, null);
+        (item as IEditableObject)?.CancelEdit();
+        (item as ISupportInitialize)?.EndInit();
+        RemoveSourceOccurrence(identity);
+    }
+
+    /// <summary>Removes the item at a view-relative index.</summary>
+    /// <param name="index">The view-relative index.</param>
+    public void RemoveAt(int index)
+    {
+        VerifyRemovalAllowed(nameof(RemoveAt));
+        var entry = _viewEntries[index];
+        if (entry.Identity == PlaceholderIdentity)
+        {
+            throw new InvalidOperationException("Removing the NewItem placeholder is not allowed.");
+        }
+
+        RemoveSourceOccurrence(entry.Identity);
+    }
+
+    /// <summary>Removes the first projected occurrence equal to the supplied item.</summary>
+    /// <param name="item">The item to remove.</param>
+    public void Remove(object item)
+    {
+        VerifyRemovalAllowed(nameof(Remove));
+        var index = InternalIndexOf(item);
+        if (index < 0)
+        {
+            return;
+        }
+
+        RemoveAt(index);
+    }
+
+    /// <summary>Begins an edit transaction for an item.</summary>
+    /// <param name="item">The item to edit.</param>
+    public void EditItem(object item)
+    {
+        VerifyEditableOperationAllowed(nameof(EditItem), allowActiveTransaction: true);
+        if (ReferenceEquals(item, NewItemPlaceholder))
+        {
+            throw new ArgumentException("Editing the NewItem placeholder is not allowed.", nameof(item));
+        }
+
+        if (item is null)
+        {
+            return;
+        }
+
+        if (IsAddingNew)
+        {
+            if (ItemsEqual(item, CurrentAddItem))
+            {
+                return;
+            }
+
+            CommitNew();
+        }
+
+        CommitEdit();
+        SetEditItem(item);
+        (item as IEditableObject)?.BeginEdit();
+    }
+
+    /// <summary>Commits the active edit transaction and reapplies the projection.</summary>
+    public void CommitEdit()
+    {
+        if (IsAddingNew)
+        {
+            throw new InvalidOperationException("CommitEdit is not allowed during an AddNew transaction.");
+        }
+
+        VerifyEditableOperationAllowed(nameof(CommitEdit), allowActiveTransaction: true);
+        if (!IsEditingItem)
+        {
+            return;
+        }
+
+        var item = _currentEditItem;
+        SetEditItem(null);
+        (item as IEditableObject)?.EndEdit();
+        RebuildProjectionWithDelta();
+    }
+
+    /// <summary>Cancels the active edit transaction.</summary>
+    public void CancelEdit()
+    {
+        if (IsAddingNew)
+        {
+            throw new InvalidOperationException("CancelEdit is not allowed during an AddNew transaction.");
+        }
+
+        VerifyEditableOperationAllowed(nameof(CancelEdit), allowActiveTransaction: true);
+        if (!IsEditingItem)
+        {
+            return;
+        }
+
+        var item = _currentEditItem;
+        SetEditItem(null);
+        if (item is IEditableObject editable)
+        {
+            editable.CancelEdit();
+            return;
+        }
+
+        throw new InvalidOperationException("CancelEdit is not supported for the current edit item.");
+    }
+
+    /// <inheritdoc/>
+    public override IDisposable DeferRefresh()
+    {
+        VerifyNoTransaction(nameof(DeferRefresh));
+        return base.DeferRefresh();
+    }
+
+    /// <inheritdoc/>
+    public override void Refresh()
+    {
+        VerifyNoTransaction(nameof(Refresh));
+        base.Refresh();
+    }
+
     /// <inheritdoc/>
     internal override void PrepareProjectionNotifications()
     {
@@ -150,7 +432,7 @@ public class ListCollectionView : CollectionView, IComparer
     /// <param name="left">The left item.</param>
     /// <param name="right">The right item.</param>
     /// <returns>The ordering.</returns>
-    protected int Compare(object left, object right)
+    protected virtual int Compare(object left, object right)
     {
         if (_customSort is not null)
         {
@@ -189,7 +471,7 @@ public class ListCollectionView : CollectionView, IComparer
     {
         for (var index = 0; index < _viewEntries.Count; index++)
         {
-            if (Equals(_viewEntries[index].Item, item))
+            if (ItemsEqual(_viewEntries[index].Item, item))
             {
                 return index;
             }
@@ -210,7 +492,15 @@ public class ListCollectionView : CollectionView, IComparer
     protected override void ProcessCollectionChanged(NotifyCollectionChangedEventArgs args)
     {
         ArgumentNullException.ThrowIfNull(args);
+        ReconcileEditTransactionBeforeSourceChange(args);
         _projection.Apply(args, _sourceList);
+        if (_awaitingNewItem && args.Action == NotifyCollectionChangedAction.Add)
+        {
+            _newItemIdentity = ResolveAddedIdentity(args);
+            _awaitingNewItem = false;
+        }
+
+        ReconcileAddTransactionAfterSourceChange(args);
         if (IsRefreshDeferred)
         {
             RefreshOrDefer();
@@ -228,6 +518,7 @@ public class ListCollectionView : CollectionView, IComparer
     /// <inheritdoc/>
     protected override void RefreshOverride()
     {
+        VerifyNoTransaction(nameof(Refresh));
         _projection.Reset(_sourceList);
         RebuildProjection(new(NotifyCollectionChangedAction.Reset));
     }
@@ -235,6 +526,75 @@ public class ListCollectionView : CollectionView, IComparer
     /// <inheritdoc/>
     int IComparer.Compare(object x, object y)
         => Groups is null ? Compare(x, y) : InternalIndexOf(x).CompareTo(InternalIndexOf(y));
+
+    /// <summary>Checks a source-change item list using WPF's guarded object equality semantics.</summary>
+    /// <param name="items">The changed items.</param>
+    /// <param name="target">The transaction item.</param>
+    /// <returns>Whether an equal target occurs in the item list.</returns>
+    private static bool ContainsEqualItem(IList items, object target)
+    {
+        if (items is null)
+        {
+            return false;
+        }
+
+        foreach (var item in items)
+        {
+            if (ItemsEqual(item, target))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Compares items while tolerating invalid casts in poorly implemented equality overrides, as WPF does.</summary>
+    /// <param name="left">The left item.</param>
+    /// <param name="right">The right item.</param>
+    /// <returns>Whether the items are equal.</returns>
+    private static bool ItemsEqual(object left, object right)
+    {
+        try
+        {
+            return Equals(left, right);
+        }
+        catch (InvalidCastException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Finds an IEnumerable{T} item type on the source type.</summary>
+    /// <param name="sourceType">The concrete source type.</param>
+    /// <returns>The generic item type, or null.</returns>
+    private static Type ResolveGenericItemType(Type sourceType)
+    {
+        if (sourceType.IsGenericType && sourceType.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+        {
+            return NormalizeInferredItemType(sourceType.GetGenericArguments()[0]);
+        }
+
+        foreach (var contract in sourceType.GetInterfaces())
+        {
+            if (contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+            {
+                var inferred = NormalizeInferredItemType(contract.GetGenericArguments()[0]);
+                if (inferred is not null)
+                {
+                    return inferred;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Rejects generic item types for which WPF requires a representative item.</summary>
+    /// <param name="itemType">The inferred generic item type.</param>
+    /// <returns>The usable type, or null.</returns>
+    private static Type NormalizeInferredItemType(Type itemType) =>
+        itemType == typeof(object) || typeof(ICustomTypeProvider).IsAssignableFrom(itemType) ? null : itemType;
 
     /// <summary>Reads a possibly nested property path for declarative sorting.</summary>
     /// <param name="item">The item to inspect.</param>
@@ -301,29 +661,35 @@ public class ListCollectionView : CollectionView, IComparer
         var projected = new List<CollectionViewProjection.Entry>();
         foreach (var entry in _projection.SourceEntries)
         {
+            if (IsAddingNew && entry.Identity == _newItemIdentity)
+            {
+                continue;
+            }
+
             if (PassesFilter(entry.Item))
             {
                 projected.Add(entry);
             }
         }
 
-        if (Comparer is null)
+        if (Comparer is not null)
         {
-            return _grouping.Build(projected, Culture, preserveGroupOrder);
+            var sourcePositions = new Dictionary<long, int>(projected.Count);
+            for (var index = 0; index < projected.Count; index++)
+            {
+                sourcePositions.Add(projected[index].Identity, index);
+            }
+
+            projected.Sort((left, right) =>
+            {
+                var comparison = Compare(left.Item, right.Item);
+                return comparison != 0 ? comparison : sourcePositions[left.Identity].CompareTo(sourcePositions[right.Identity]);
+            });
         }
 
-        var sourcePositions = new Dictionary<long, int>(projected.Count);
-        for (var index = 0; index < projected.Count; index++)
-        {
-            sourcePositions.Add(projected[index].Identity, index);
-        }
-
-        projected.Sort((left, right) =>
-        {
-            var comparison = Compare(left.Item, right.Item);
-            return comparison != 0 ? comparison : sourcePositions[left.Identity].CompareTo(sourcePositions[right.Identity]);
-        });
-        return _grouping.Build(projected, Culture, preserveGroupOrder);
+        projected = _grouping.Build(projected, Culture, preserveGroupOrder);
+        AddTransactionEntries(projected);
+        return projected;
     }
 
     /// <summary>Rebuilds and publishes the occurrence projection.</summary>
@@ -333,6 +699,369 @@ public class ListCollectionView : CollectionView, IComparer
         var oldEntries = _viewEntries;
         var newEntries = CreateProjection();
         PublishEntries(oldEntries, newEntries, change);
+    }
+
+    /// <summary>Rebuilds the projection and publishes its narrowest collection delta.</summary>
+    private void RebuildProjectionWithDelta()
+    {
+        var oldEntries = _viewEntries;
+        var newEntries = CreateProjection();
+        PublishEntries(oldEntries, newEntries, CollectionViewProjectionChange.Describe(oldEntries, newEntries));
+    }
+
+    /// <summary>Adds the placeholder and pending-new-item occurrences around the ordinary projection.</summary>
+    /// <param name="projected">The ordinary filtered, sorted and grouped projection.</param>
+    private void AddTransactionEntries(List<CollectionViewProjection.Entry> projected)
+    {
+        CollectionViewProjection.Entry newEntry = null;
+        if (IsAddingNew)
+        {
+            foreach (var entry in _projection.SourceEntries)
+            {
+                if (entry.Identity == _newItemIdentity)
+                {
+                    newEntry = entry;
+                    break;
+                }
+            }
+        }
+
+        if (NewItemPlaceholderPosition == NewItemPlaceholderPosition.AtBeginning)
+        {
+            projected.Insert(0, new(PlaceholderIdentity, NewItemPlaceholder));
+            if (newEntry is not null)
+            {
+                projected.Insert(1, newEntry);
+            }
+
+            return;
+        }
+
+        if (newEntry is not null)
+        {
+            projected.Add(newEntry);
+        }
+
+        if (NewItemPlaceholderPosition != NewItemPlaceholderPosition.AtEnd)
+        {
+            return;
+        }
+
+        projected.Add(new(PlaceholderIdentity, NewItemPlaceholder));
+    }
+
+    /// <summary>Adds one item to the source and establishes its pending transaction projection.</summary>
+    /// <param name="newItem">The new item, which may be null.</param>
+    /// <returns>The supplied item.</returns>
+    private object AddNewItemCore(object newItem)
+    {
+        _newItemIdentity = 0;
+        _awaitingNewItem = true;
+        SetAddItem(true, newItem);
+        try
+        {
+            var sourceIndex = _sourceList.Add(newItem);
+            if (_awaitingNewItem)
+            {
+                _projection.Reset(_sourceList);
+                if (sourceIndex < 0 || sourceIndex >= _projection.SourceEntries.Count ||
+                    !ItemsEqual(_projection.SourceEntries[sourceIndex].Item, newItem))
+                {
+                    sourceIndex = _sourceList.IndexOf(newItem);
+                }
+
+                if (sourceIndex < 0)
+                {
+                    throw new InvalidOperationException("The item added by AddNew was not found in the source list.");
+                }
+
+                _newItemIdentity = _projection.SourceEntries[sourceIndex].Identity;
+                _awaitingNewItem = false;
+                RebuildProjectionWithDelta();
+            }
+        }
+        catch
+        {
+            _awaitingNewItem = false;
+            SetAddItem(false, null);
+            throw;
+        }
+
+        var position = FindViewIdentity(_newItemIdentity);
+        if (position >= 0)
+        {
+            _ = MoveCurrentToPosition(position);
+        }
+
+        (newItem as ISupportInitialize)?.BeginInit();
+        (newItem as IEditableObject)?.BeginEdit();
+        return newItem;
+    }
+
+    /// <summary>Publishes changes to the active add transaction.</summary>
+    /// <param name="active">Whether the transaction is active.</param>
+    /// <param name="item">The active item.</param>
+    private void SetAddItem(bool active, object item)
+    {
+        _isAddingNew = active;
+        _currentAddItem = item;
+        OnPropertyChanged(new(nameof(CurrentAddItem)));
+        OnPropertyChanged(new(nameof(IsAddingNew)));
+        OnPropertyChanged(new(nameof(CanRemove)));
+    }
+
+    /// <summary>Publishes changes to the active edit transaction.</summary>
+    /// <param name="item">The active item, or null to end the transaction.</param>
+    private void SetEditItem(object item)
+    {
+        if (ItemsEqual(item, _currentEditItem))
+        {
+            return;
+        }
+
+        _currentEditItem = item;
+        OnPropertyChanged(new(nameof(CurrentEditItem)));
+        OnPropertyChanged(new(nameof(IsEditingItem)));
+        OnPropertyChanged(new(nameof(CanCancelEdit)));
+        OnPropertyChanged(new(nameof(CanAddNew)));
+        OnPropertyChanged(new(nameof(CanAddNewItem)));
+        OnPropertyChanged(new(nameof(CanRemove)));
+    }
+
+    /// <summary>Finds the constructor WPF uses for parameterless AddNew.</summary>
+    /// <returns>The public parameterless constructor, or null.</returns>
+    private ConstructorInfo ResolveItemConstructor()
+    {
+        var itemType = ResolveItemType();
+        return itemType?.GetConstructor(Type.EmptyTypes);
+    }
+
+    /// <summary>Resolves the source item type from a generic list contract or an existing item.</summary>
+    /// <returns>The inferred item type, or null.</returns>
+    private Type ResolveItemType()
+    {
+        var sourceType = _sourceList.GetType();
+        var genericType = ResolveGenericItemType(sourceType);
+        if (genericType is not null)
+        {
+            return genericType;
+        }
+
+        foreach (var item in _sourceList)
+        {
+            if (item is not null && !ReferenceEquals(item, NewItemPlaceholder))
+            {
+                return item is ICustomTypeProvider customTypeProvider
+                    ? customTypeProvider.GetCustomType()
+                    : TypeDescriptor.GetReflectionType(item);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Resolves the identity inserted by the source notification caused by AddNew.</summary>
+    /// <param name="args">The source add notification.</param>
+    /// <returns>The inserted occurrence identity.</returns>
+    private long ResolveAddedIdentity(NotifyCollectionChangedEventArgs args)
+    {
+        if (args.NewStartingIndex >= 0 && args.NewStartingIndex < _projection.SourceEntries.Count)
+        {
+            return _projection.SourceEntries[args.NewStartingIndex].Identity;
+        }
+
+        for (var index = _projection.SourceEntries.Count - 1; index >= 0; index--)
+        {
+            if (ItemsEqual(_projection.SourceEntries[index].Item, _currentAddItem))
+            {
+                return _projection.SourceEntries[index].Identity;
+            }
+        }
+
+        throw new InvalidOperationException("The item added by AddNew was not found in the source projection.");
+    }
+
+    /// <summary>Finds a projected occurrence by stable identity.</summary>
+    /// <param name="identity">The occurrence identity.</param>
+    /// <returns>The view position, or -1.</returns>
+    private int FindViewIdentity(long identity)
+    {
+        for (var index = 0; index < _viewEntries.Count; index++)
+        {
+            if (_viewEntries[index].Identity == identity)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Removes a source occurrence selected by its stable projection identity.</summary>
+    /// <param name="identity">The occurrence identity.</param>
+    private void RemoveSourceOccurrence(long identity)
+    {
+        var sourceIndex = -1;
+        for (var index = 0; index < _projection.SourceEntries.Count; index++)
+        {
+            if (_projection.SourceEntries[index].Identity == identity)
+            {
+                sourceIndex = index;
+                break;
+            }
+        }
+
+        if (sourceIndex < 0)
+        {
+            return;
+        }
+
+        _sourceList.RemoveAt(sourceIndex);
+        if (_sourceList is INotifyCollectionChanged)
+        {
+            return;
+        }
+
+        _projection.Reset(_sourceList);
+        RebuildProjectionWithDelta();
+    }
+
+    /// <summary>Cancels an edit transaction invalidated by a reset or external removal.</summary>
+    /// <param name="args">The source change.</param>
+    private void ReconcileEditTransactionBeforeSourceChange(NotifyCollectionChangedEventArgs args)
+    {
+        if (!IsEditingItem)
+        {
+            return;
+        }
+
+        if (args.Action != NotifyCollectionChangedAction.Reset &&
+            (args.Action != NotifyCollectionChangedAction.Remove || !ContainsEqualItem(args.OldItems, _currentEditItem)))
+        {
+            return;
+        }
+
+        ImplicitlyCancelEdit();
+    }
+
+    /// <summary>Ends or relocates an add transaction after an external source change.</summary>
+    /// <param name="args">The source change.</param>
+    private void ReconcileAddTransactionAfterSourceChange(NotifyCollectionChangedEventArgs args)
+    {
+        if (!IsAddingNew || _awaitingNewItem)
+        {
+            return;
+        }
+
+        if (args.Action == NotifyCollectionChangedAction.Reset && TryFindSourceIdentity(_currentAddItem, out var resetIdentity))
+        {
+            _newItemIdentity = resetIdentity;
+            return;
+        }
+
+        foreach (var entry in _projection.SourceEntries)
+        {
+            if (entry.Identity == _newItemIdentity)
+            {
+                return;
+            }
+        }
+
+        var item = _currentAddItem;
+        SetAddItem(false, null);
+        (item as IEditableObject)?.CancelEdit();
+        (item as ISupportInitialize)?.EndInit();
+    }
+
+    /// <summary>Finds the stable source identity for an equal transaction item.</summary>
+    /// <param name="item">The transaction item.</param>
+    /// <param name="identity">The located identity.</param>
+    /// <returns>Whether an occurrence was found.</returns>
+    private bool TryFindSourceIdentity(object item, out long identity)
+    {
+        foreach (var entry in _projection.SourceEntries)
+        {
+            if (ItemsEqual(entry.Item, item))
+            {
+                identity = entry.Identity;
+                return true;
+            }
+        }
+
+        identity = 0;
+        return false;
+    }
+
+    /// <summary>Cancels an active edit without applying the public CancelEdit capability check.</summary>
+    private void ImplicitlyCancelEdit()
+    {
+        var item = _currentEditItem;
+        SetEditItem(null);
+        (item as IEditableObject)?.CancelEdit();
+    }
+
+    /// <summary>Rejects a public operation while projection refresh is deferred.</summary>
+    /// <param name="operation">The operation name.</param>
+    /// <param name="allowActiveTransaction">Whether transaction state is handled by the operation itself.</param>
+    private void VerifyEditableOperationAllowed(string operation, bool allowActiveTransaction)
+    {
+        if (IsRefreshDeferred)
+        {
+            throw new InvalidOperationException($"{operation} is not allowed during a deferred refresh.");
+        }
+
+        if (allowActiveTransaction || (!IsAddingNew && !IsEditingItem))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"{operation} is not allowed during an AddNew or EditItem transaction.");
+    }
+
+    /// <summary>Rejects removal when the source or transaction state does not permit it.</summary>
+    /// <param name="operation">The operation name.</param>
+    private void VerifyRemovalAllowed(string operation)
+    {
+        VerifyEditableOperationAllowed(operation, allowActiveTransaction: true);
+        if (!IsAddingNew && !IsEditingItem)
+        {
+            if (CanRemove)
+            {
+                return;
+            }
+
+            throw new InvalidOperationException($"{operation} is not allowed for this view.");
+        }
+
+        throw new InvalidOperationException($"{operation} is not allowed during an AddNew or EditItem transaction.");
+    }
+
+    /// <summary>Rejects placeholder changes during deferred refresh or an add transaction.</summary>
+    private void VerifyPlaceholderChangeAllowed()
+    {
+        if (IsRefreshDeferred)
+        {
+            throw new InvalidOperationException("NewItemPlaceholderPosition is not allowed during a deferred refresh.");
+        }
+
+        if (!IsAddingNew)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("NewItemPlaceholderPosition is not allowed during an AddNew transaction.");
+    }
+
+    /// <summary>Rejects refresh operations during editable transactions.</summary>
+    /// <param name="operation">The operation name.</param>
+    private void VerifyNoTransaction(string operation)
+    {
+        if (!IsAddingNew && !IsEditingItem)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"{operation} is not allowed during an AddNew or EditItem transaction.");
     }
 
     /// <summary>Publishes projected occurrences and their corresponding item list.</summary>
@@ -403,12 +1132,20 @@ public class ListCollectionView : CollectionView, IComparer
     {
         _ = sender;
         _ = args;
+        VerifyNoTransaction(nameof(SortDescriptions));
         if (_customSort is not null)
         {
             _customSort = null;
             OnPropertyChanged(new(nameof(CustomSort)));
         }
 
+        RefreshOrDefer();
+    }
+
+    /// <summary>Rejects grouping changes during editable transactions and otherwise refreshes.</summary>
+    private void OnGroupingChanged()
+    {
+        VerifyNoTransaction(nameof(GroupDescriptions));
         RefreshOrDefer();
     }
 }

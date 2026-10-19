@@ -839,7 +839,7 @@ public sealed class MenuTests
 
             menu.Measure(new(SurfaceWidth, SurfaceWidth));
             var host = (StackPanel)menu.VisualChildren[0];
-            var retired = menu.Items.Count == 0 && host.Children.Count == 0 && owner.OwnedWindows.Count == 0;
+            var retired = menu.Items.IsEmpty && host.Children.Count == 0 && owner.OwnedWindows.Count == 0;
             owner.Close();
             return (retired, succeeded: observed is null);
         });

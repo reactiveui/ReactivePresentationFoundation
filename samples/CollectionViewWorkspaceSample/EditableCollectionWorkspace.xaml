@@ -1,0 +1,24 @@
+<UserControl x:Class="CollectionViewWorkspaceSample.EditableCollectionWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border BorderBrush="#A0AEC0" BorderThickness="1" Background="White" Padding="10" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock Text="Editable collection transactions" FontSize="20" Foreground="#1A365D" />
+      <TextBlock Text="This ListBox exercises the IEditableCollectionView surface exposed by Items: add, commit, cancel, edit, remove, filtering, sorting, and the new-item placeholder."
+                 TextWrapping="Wrap" Foreground="#4A5568" Margin="0,3,0,7" />
+      <ListBox x:Name="EditableItems" Height="120" />
+      <WrapPanel Margin="0,7,0,4">
+        <Button Content="Add pending" Click="OnAddPending" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Commit new" Click="OnCommitNew" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Cancel new" Click="OnCancelNew" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Edit current" Click="OnEditCurrent" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Commit edit" Click="OnCommitEdit" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Cancel edit" Click="OnCancelEdit" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Remove current" Click="OnRemoveCurrent" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Run editable scenario" Click="OnRunScenario" Padding="7,3" Margin="0,0,5,5" />
+      </WrapPanel>
+      <TextBlock x:Name="TransactionState" Text="No transaction is active." TextWrapping="Wrap" />
+      <TextBlock x:Name="ScenarioStatus" Text="Editable scenario not run." TextWrapping="Wrap" Foreground="#2F855A" Margin="0,4,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>

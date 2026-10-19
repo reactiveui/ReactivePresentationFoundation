@@ -295,7 +295,7 @@ internal sealed class MenuNavigation(ItemsControl owner)
     private void FinishSelection(MenuItem item, bool focus, bool transferOpen, ulong version)
     {
         item.SetHighlight(true);
-        if (transferOpen && version == _version && item.Items.Count > 0)
+        if (transferOpen && version == _version && !item.Items.IsEmpty)
         {
             item.SetCurrentValue(MenuItem.IsSubmenuOpenProperty, true);
         }

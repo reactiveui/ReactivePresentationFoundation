@@ -694,7 +694,7 @@ public partial class ComboBox : Primitives.Selector
     /// <returns>Whether a selection navigation key was handled.</returns>
     private bool TryNavigateItem(Key key)
     {
-        if (Items.Count == 0 || !IsNavigationKey(key))
+        if (Items.IsEmpty || !IsNavigationKey(key))
         {
             return false;
         }

@@ -98,6 +98,9 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
         remove => PropertyChanged -= value;
     }
 
+    /// <summary>Gets the sentinel used by editable views to represent a new-item insertion position.</summary>
+    public static object NewItemPlaceholder { get; } = new();
+
     /// <summary>Gets or sets the culture used for comparisons.</summary>
     public virtual CultureInfo Culture
     {

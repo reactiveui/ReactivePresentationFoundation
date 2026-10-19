@@ -249,7 +249,7 @@ public partial class MenuItem : HeaderedItemsControl
             drawingContext.DrawRectangle(brush, null, new(MarkInset, Math.Max(0, mid - MarkHalfSize), MarkInset, MarkInset));
         }
 
-        if (Items.Count == 0 || ParentMenu?.Owner is Menu)
+        if (Items.IsEmpty || ParentMenu?.Owner is Menu)
         {
             return;
         }
@@ -313,7 +313,7 @@ public partial class MenuItem : HeaderedItemsControl
         }
 
         ParentMenu?.Select(this, true);
-        if (Items.Count == 0)
+        if (Items.IsEmpty)
         {
             return;
         }
@@ -327,7 +327,7 @@ public partial class MenuItem : HeaderedItemsControl
         base.OnPointerReleased(position);
         var held = _pointerHeld;
         _pointerHeld = false;
-        if (!held || !Contains(position) || Items.Count != 0)
+        if (!held || !Contains(position) || !Items.IsEmpty)
         {
             return;
         }
@@ -406,7 +406,7 @@ public partial class MenuItem : HeaderedItemsControl
     protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
     {
         base.OnItemsChanged(e);
-        if (Items.Count != 0 || !IsSubmenuOpen)
+        if (!Items.IsEmpty || !IsSubmenuOpen)
         {
             return;
         }
@@ -658,7 +658,7 @@ public partial class MenuItem : HeaderedItemsControl
             return;
         }
 
-        if (Items.Count != 0)
+        if (!Items.IsEmpty)
         {
             OpenAndFocus();
             return;
@@ -727,7 +727,7 @@ public partial class MenuItem : HeaderedItemsControl
     /// <summary>Opens a header and transfers focus into the first eligible child.</summary>
     private void OpenAndFocus()
     {
-        if (Items.Count == 0)
+        if (Items.IsEmpty)
         {
             return;
         }
@@ -834,7 +834,7 @@ public partial class MenuItem : HeaderedItemsControl
             return;
         }
 
-        if (!CanActivate || Items.Count == 0 || ParentMenu is { IsDismissing: true })
+        if (!CanActivate || Items.IsEmpty || ParentMenu is { IsDismissing: true })
         {
             SetCurrentValue(IsSubmenuOpenProperty, false);
             return;

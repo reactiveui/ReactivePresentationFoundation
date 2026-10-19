@@ -60,6 +60,21 @@ public partial class MainWindow : Window
         return null;
     }
 
+    /// <summary>Gets whether automation should close the window after writing its receipt.</summary>
+    /// <returns>Whether the process should exit after the scenario.</returns>
+    private static bool ShouldExitAfterReceipt()
+    {
+        foreach (var argument in Environment.GetCommandLineArgs())
+        {
+            if (string.Equals(argument, "--exit-after-receipt", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Runs requested deterministic automation once the visual tree is ready.</summary>
     /// <param name="sender">The loaded window.</param>
     /// <param name="args">The routed event.</param>
@@ -91,6 +106,18 @@ public partial class MainWindow : Window
         _running = true;
         var receipt = await CreateReceiptWithFallbackAsync();
         await PublishReceiptAsync(receipt);
+        CloseAfterReceiptIfRequested();
+    }
+
+    /// <summary>Closes the automation window when the caller requested a bounded run.</summary>
+    private void CloseAfterReceiptIfRequested()
+    {
+        if (!ShouldExitAfterReceipt())
+        {
+            return;
+        }
+
+        Close();
     }
 
     /// <summary>Creates the scenario receipt and converts scenario failures into a receipt.</summary>
@@ -133,8 +160,9 @@ public partial class MainWindow : Window
         var classic = await RunClassicWorkspacesAsync();
         var bound = await RunBoundWorkspacesAsync();
         var grouping = await GroupingExamples.RunScenarioAsync();
+        var editable = EditableCollectionExample.RunScenario();
         var passed = classic.Primary && classic.Secondary && classic.Isolated &&
-            bound.Primary && bound.Secondary && bound.Isolated && grouping;
+            bound.Primary && bound.Secondary && bound.Isolated && grouping && editable;
         return string.Join(" | ", new[]
         {
             $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")}",
@@ -145,6 +173,7 @@ public partial class MainWindow : Window
             SecondaryBoundSourceWorkspace.LastReceipt,
             $"bound-isolated={bound.Isolated}",
             GroupingExamples.LastReceipt,
+            EditableCollectionExample.LastReceipt,
         });
     }
 
