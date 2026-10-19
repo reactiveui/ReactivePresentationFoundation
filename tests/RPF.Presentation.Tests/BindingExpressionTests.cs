@@ -166,6 +166,21 @@ public sealed class BindingExpressionTests
         await Assert.That(fallback.Width).IsEqualTo(ConversionFallback);
     }
 
+    /// <summary>Treats a missing source member as unavailable so the binding fallback can apply.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MissingSourceMemberUsesFallback()
+    {
+        var target = new TextBlock();
+        using var expression = target.SetBinding(TextBlock.TextProperty, new Binding("MissingMember")
+        {
+            Source = new NumericModel(),
+            FallbackValue = ChangedText,
+        });
+
+        await Assert.That(target.Text).IsEqualTo(ChangedText);
+    }
+
     /// <summary>Uses custom TypeConverters, preserves null results, and follows EnumConverter contracts.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

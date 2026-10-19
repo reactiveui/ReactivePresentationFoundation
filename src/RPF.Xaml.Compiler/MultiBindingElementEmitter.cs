@@ -183,10 +183,10 @@ internal sealed class MultiBindingElementEmitter
     /// <returns>The generated initializer assignment.</returns>
     private string ReadOption(XAttribute attribute, string resourceLookup) => attribute.Name.LocalName switch
     {
-        "Converter" => $"Converter = (global::System.Windows.Data.IMultiValueConverter){ReadStaticResource(attribute, resourceLookup)}",
+        "Converter" => $"Converter = (global::System.Windows.Data.IMultiValueConverter)({ReadStaticResource(attribute, resourceLookup)})",
         "ConverterParameter" => $"ConverterParameter = {XamlSyntax.Quote(attribute.Value)}",
         "ConverterCulture" => $"ConverterCulture = global::System.Globalization.CultureInfo.GetCultureInfo({XamlSyntax.Quote(attribute.Value)})",
-        "StringFormat" => $"StringFormat = {XamlSyntax.Quote(attribute.Value)}",
+        "StringFormat" => $"StringFormat = {XamlSyntax.QuoteEscapedMarkupString(attribute.Value)}",
         "FallbackValue" => $"FallbackValue = {ReadLiteral(attribute, resourceLookup)}",
         "TargetNullValue" => $"TargetNullValue = {ReadLiteral(attribute, resourceLookup)}",
         "BindingGroupName" => $"BindingGroupName = {XamlSyntax.Quote(attribute.Value)}",

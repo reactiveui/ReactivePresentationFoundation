@@ -30,7 +30,7 @@ public sealed class MultiBindingCompilerTests
         var first = generated.IndexOf("new global::System.Windows.Data.Binding(\"FirstName\")", StringComparison.Ordinal);
         var last = generated.IndexOf("new global::System.Windows.Data.Binding(\"LastName\")", StringComparison.Ordinal);
         await Assert.That(generated).Contains("new global::System.Windows.Data.MultiBinding()");
-        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)rpf0.FindResource(\"NameConverter\")");
+        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)(rpf0.FindResource(\"NameConverter\"))");
         await Assert.That(generated).Contains("ConverterParameter = \"last-first\"");
         await Assert.That(generated).Contains("CultureInfo.GetCultureInfo(\"en-GB\")");
         await Assert.That(generated).Contains("Mode = global::System.Windows.Data.BindingMode.OneWay");
@@ -48,7 +48,7 @@ public sealed class MultiBindingCompilerTests
         var root = Parse("""
             <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
               <TextBlock.Text>
-                <MultiBinding StringFormat="{0} · {1}">
+                <MultiBinding StringFormat="{}{0} · {1}">
                   <MultiBinding.Bindings>
                     <Binding Path="FirstName" />
                     <Binding Path="LastName" />
@@ -65,6 +65,32 @@ public sealed class MultiBindingCompilerTests
         await Assert.That(generated).Contains("StringFormat = \"{0} \\u00B7 {1}\"");
         await Assert.That(generated).Contains("new global::System.Windows.Data.Binding(\"FirstName\")");
         await Assert.That(generated).Contains("new global::System.Windows.Data.Binding(\"LastName\")");
+    }
+
+    /// <summary>Parenthesizes converter lookups that use lexical resource fallback expressions.</summary>
+    /// <returns>The asynchronous assertion task.</returns>
+    [Test]
+    public async Task LexicalConverterLookupPreservesCastPrecedence()
+    {
+        var root = Parse("""
+            <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                         xmlns:local="clr-namespace:MultiBindingFixture">
+              <UserControl.Resources><local:NameConverter x:Key="NameConverter" /></UserControl.Resources>
+              <TextBlock>
+                <TextBlock.Text>
+                  <MultiBinding Converter="{StaticResource NameConverter}"><Binding Path="Name" /></MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
+            </UserControl>
+            """);
+        var emitter = new XamlEmitter(new("LexicalMultiBinding.xaml"));
+
+        _ = emitter.Emit(root, null, false);
+
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)(");
+        await Assert.That(generated).Contains(".Resources.TryGetValue(\"NameConverter\"");
     }
 
     /// <summary>Emits keyed MultiBinding resources using the owning dictionary lookup.</summary>
@@ -90,7 +116,7 @@ public sealed class MultiBindingCompilerTests
         _ = emitter.Emit(root, null, false);
 
         var generated = emitter.Statements.ToString();
-        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)rpf0.Resources[\"NameConverter\"]");
+        await Assert.That(generated).Contains("Converter = (global::System.Windows.Data.IMultiValueConverter)(rpf0.Resources[\"NameConverter\"])");
         await Assert.That(generated).Contains("[\"FullName\"] =");
     }
 

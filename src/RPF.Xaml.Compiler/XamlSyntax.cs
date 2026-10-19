@@ -7,6 +7,9 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Validates XML names and constructs source-located compiler diagnostics.</summary>
 internal sealed class XamlSyntax
 {
+    /// <summary>The XAML prefix that escapes an initial opening brace.</summary>
+    internal const string EscapedMarkupPrefix = "{}";
+
     /// <summary>The XAML language namespace.</summary>
     internal static readonly XNamespace Language = "http://schemas.microsoft.com/winfx/2006/xaml";
 
@@ -42,6 +45,12 @@ internal sealed class XamlSyntax
     /// <param name="value">The literal content.</param>
     /// <returns>The quoted escaped value.</returns>
     internal static string Quote(string value) => JsonSerializer.Serialize(value);
+
+    /// <summary>Removes the canonical XAML escaped-markup prefix and emits the literal string.</summary>
+    /// <param name="value">The possibly escaped attribute value.</param>
+    /// <returns>The quoted escaped value without the XAML escape prefix.</returns>
+    internal static string QuoteEscapedMarkupString(string value) =>
+        Quote(value.StartsWith(EscapedMarkupPrefix, StringComparison.Ordinal) ? value[EscapedMarkupPrefix.Length..] : value);
 
     /// <summary>Requires exactly one child element.</summary>
     /// <param name="element">The containing property or template element.</param>

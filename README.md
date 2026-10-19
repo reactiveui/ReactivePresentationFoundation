@@ -64,6 +64,8 @@ The [manipulation and inertia processor acceptance record](docs/validation/manip
 
 ## Consumer guide map
 
+The shared-source [MultiBinding workspace sample](samples/MultiBindingParitySample/README.md) composes live name editors, summaries and item templates in two independent workspaces. Its [validation routes](validation/MultiBindingParitySample/README.md) cover Windows WPF, Windows Portable, WSL2 X11/Wayland and native Linux with deterministic semantic receipts; the [19 October evidence](docs/validation/multi-binding-parity-2026-10-19/README.md) retains four passing local routes and Windows typed-input parity.
+
 The [WPF enum declaration guide](docs/wpf-enum-contracts.md) lists six WindowsBase enums with exact reference and runtime metadata validation in the [dated evidence](docs/validation/windowsbase-enums-2026-10-18/README.md). Separate guides cover [three Ribbon enums](docs/wpf-ribbon-enum-contracts.md) and [RightsManagementFailureCode's 94 named values](docs/wpf-rights-management-failure-code.md). These are declaration contracts; they do not establish Ribbon control behavior or rights-management services.
 
 The [Binding consumer guide](docs/consumer/controls-and-xaml.md#bindings-resources-and-templates-in-practice) links the [compiler follow-up evidence](docs/validation/binding-compiler-followups-2026-10-18/README.md): duplicate attached-assignment diagnostics and nested converter resource lookup, including generated-consumer compilation and execution. These checks do not expand supported Binding syntax or establish full WPF binding parity.

@@ -212,7 +212,7 @@ internal sealed class BindingElementEmitter
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Security",
         "SES1005",
-        Justification = "These comparisons check public XAML dependency-property names rather than secret authentication material.")]
+        Justification = "Canonical WPF contract: duplicate XAML dependency-property names are public schema identifiers, not authentication material.")]
     private void ValidateSingleAssignment(XElement property, string name)
     {
         var parent = property.Parent ?? throw _syntax.Error(property, "A binding property element requires an owning element.");

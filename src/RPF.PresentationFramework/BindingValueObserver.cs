@@ -274,26 +274,9 @@ internal sealed partial class BindingValueObserver : IDisposable
             }
 
             var name = _segments[index];
-            var property = _pathProperties[index];
-            if (!ReferenceEquals(_owners[index], current))
+            if (!TryResolveSegment(current, name, index, relativeRevision, out var property))
             {
-                ClearSubscriptions(index, relativeRevision);
-                if (!IsCurrentRelativeSource(relativeRevision))
-                {
-                    return DependencyProperty.UnsetValue;
-                }
-
-                var key = (current.GetType(), name);
-                ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
-                resolved ??= key.Item1.GetProperty(name) ?? throw new InvalidOperationException($"Binding path '{_binding.Path.Path}' is not present on {key.Item1.Name}.");
-                property = resolved;
-                _pathProperties[index] = property;
-                _owners[index] = current;
-                Observe(current, name, index, relativeRevision);
-                if (!IsCurrentRelativeSource(relativeRevision))
-                {
-                    return DependencyProperty.UnsetValue;
-                }
+                return DependencyProperty.UnsetValue;
             }
 
             ArgumentNullException.ThrowIfNull(property);
@@ -307,6 +290,43 @@ internal sealed partial class BindingValueObserver : IDisposable
         }
 
         return current;
+    }
+
+    /// <summary>Resolves and observes one path segment while retaining unchanged ownership.</summary>
+    /// <param name="current">The current segment owner.</param>
+    /// <param name="name">The segment name.</param>
+    /// <param name="index">The segment index.</param>
+    /// <param name="relativeRevision">The optional captured relative-context authority.</param>
+    /// <param name="property">The resolved property when available.</param>
+    /// <returns>Whether the property is available and the source request remains current.</returns>
+    private bool TryResolveSegment(object current, string name, int index, ulong? relativeRevision, out Reflection.PropertyInfo? property)
+    {
+        property = _pathProperties[index];
+        if (ReferenceEquals(_owners[index], current))
+        {
+            return property is not null;
+        }
+
+        ClearSubscriptions(index, relativeRevision);
+        if (!IsCurrentRelativeSource(relativeRevision))
+        {
+            return false;
+        }
+
+        var key = (current.GetType(), name);
+        ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
+        resolved ??= key.Item1.GetProperty(name);
+        if (resolved is null)
+        {
+            _ = ClearMissingRelativePath(index, relativeRevision);
+            return false;
+        }
+
+        property = resolved;
+        _pathProperties[index] = property;
+        _owners[index] = current;
+        Observe(current, name, index, relativeRevision);
+        return IsCurrentRelativeSource(relativeRevision);
     }
 
     /// <summary>Retires an unavailable path only while this refresh still owns its slots.</summary>

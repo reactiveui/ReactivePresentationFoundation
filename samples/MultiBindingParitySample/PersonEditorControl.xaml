@@ -1,0 +1,17 @@
+<UserControl x:Class="MultiBindingParitySample.PersonEditorControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Margin="0,6,12,6">
+    <TextBlock Text="Edit the given and family names" FontWeight="Bold" />
+    <TextBox x:Name="FirstNameEditor" Text="{Binding Person.FirstName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,4" />
+    <TextBox x:Name="LastNameEditor" Text="{Binding Person.LastName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,4" />
+    <TextBlock x:Name="ElementPreview">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" StringFormat="{}{0} / {1}">
+          <Binding ElementName="FirstNameEditor" Path="Text" />
+          <Binding ElementName="LastNameEditor" Path="Text" />
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+  </StackPanel>
+</UserControl>

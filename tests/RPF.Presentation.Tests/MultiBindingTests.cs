@@ -28,6 +28,9 @@ public sealed class MultiBindingTests
     /// <summary>The aggregate fallback value.</summary>
     private const string FallbackText = "fallback";
 
+    /// <summary>The ordinary first-name and last-name composite format.</summary>
+    private const string NameFormat = "{0} {1}";
+
     /// <summary>Checks the official sample's ordered converter pattern stays live.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -145,7 +148,7 @@ public sealed class MultiBindingTests
     public async Task DataContextReplacementRefreshesAllChildren()
     {
         var target = new TextBlock { DataContext = new PersonSource { FirstName = InitialFirstName, LastName = InitialLastName } };
-        var definition = new MultiBinding { StringFormat = "{0} {1}" };
+        var definition = new MultiBinding { StringFormat = NameFormat };
         definition.Bindings.Add(new Binding(nameof(PersonSource.FirstName)));
         definition.Bindings.Add(new Binding(nameof(PersonSource.LastName)));
         using var expression = target.SetBinding(TextBlock.TextProperty, definition);
@@ -165,13 +168,29 @@ public sealed class MultiBindingTests
         await Assert.That(target.Text).IsEqualTo(FallbackText);
     }
 
+    /// <summary>Lets a direct missing child member activate the parent aggregate fallback.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task MissingChildMemberUsesParentFallback()
+    {
+        var definition = new MultiBinding { StringFormat = NameFormat, FallbackValue = FallbackText };
+        definition.Bindings.Add(new Binding("MissingName") { Source = new PersonSource() });
+        definition.Bindings.Add(new Binding(nameof(PersonSource.LastName))
+        {
+            Source = new PersonSource { LastName = InitialLastName },
+        });
+        var target = new TextBlock();
+        using var expression = target.SetBinding(TextBlock.TextProperty, definition);
+        await Assert.That(target.Text).IsEqualTo(FallbackText);
+    }
+
     /// <summary>Checks a child one-time binding remains stable until an explicit target refresh.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task ChildOneTimeModeRetainsItsTransferredValue()
     {
         var source = new PersonSource { FirstName = InitialFirstName, LastName = InitialLastName };
-        var definition = new MultiBinding { StringFormat = "{0} {1}" };
+        var definition = new MultiBinding { StringFormat = NameFormat };
         definition.Bindings.Add(new Binding(nameof(PersonSource.FirstName)) { Source = source, Mode = BindingMode.OneTime });
         definition.Bindings.Add(new Binding(nameof(PersonSource.LastName)) { Source = source });
         var target = new TextBlock();
