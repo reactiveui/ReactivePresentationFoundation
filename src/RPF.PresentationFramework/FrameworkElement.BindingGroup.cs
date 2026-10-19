@@ -34,7 +34,7 @@ public partial class FrameworkElement
         }
 
         BindingSnapshot local = default;
-        Span<Data.BindingExpression?> snapshot = _bindings.Count <= BindingSnapshotCapacity ? local : new Data.BindingExpression?[_bindings.Count];
+        Span<Data.BindingExpressionBase?> snapshot = _bindings.Count <= BindingSnapshotCapacity ? local : new Data.BindingExpressionBase?[_bindings.Count];
         var count = 0;
         foreach (var expression in _bindings.Values)
         {

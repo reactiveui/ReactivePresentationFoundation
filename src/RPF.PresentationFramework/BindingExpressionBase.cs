@@ -71,6 +71,15 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <summary>Gets the implementation-specific pending target state.</summary>
     internal virtual bool IsDirtyCore => false;
 
+    /// <summary>Gets whether the expression supplies the parent-template value layer.</summary>
+    internal virtual bool IsTemplate => false;
+
+    /// <summary>Gets or sets whether the compiler lowered a TemplateBinding markup extension.</summary>
+    internal virtual bool IsTemplateBinding { get; set; }
+
+    /// <summary>Gets whether a target assignment keeps this source-writing expression installed.</summary>
+    internal virtual bool PreservesTargetAssignment => false;
+
     /// <summary>Gets whether collection membership must survive inherited-group reevaluation.</summary>
     internal bool HasExplicitBindingGroup => _explicitBindingGroup;
 
@@ -106,6 +115,9 @@ public abstract class BindingExpressionBase : Expression, IWeakEventListener, ID
     /// <param name="observer">The observer forwarding an already resolved source change.</param>
     /// <returns>Whether this expression owns and handled the notification.</returns>
     internal abstract bool ReceiveSourceChange(BindingValueObserver observer);
+
+    /// <summary>Refreshes the complete expression after a source-context or tree change.</summary>
+    internal abstract void RefreshExpression();
 
     /// <summary>Reevaluates inherited group membership for this expression.</summary>
     internal virtual void RefreshBindingGroupMembership()

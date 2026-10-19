@@ -332,6 +332,13 @@ internal sealed partial class XamlEmitter
     internal string EmitBindingResource(XElement binding, string dictionary) =>
         new BindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
 
+    /// <summary>Emits a MultiBinding object used as a keyed resource.</summary>
+    /// <param name="binding">The MultiBinding resource declaration.</param>
+    /// <param name="dictionary">The resource dictionary lookup expression.</param>
+    /// <returns>The generated MultiBinding variable.</returns>
+    internal string EmitMultiBindingResource(XElement binding, string dictionary) =>
+        new MultiBindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
+
     /// <summary>Captures the nearest declared framework resources for a nonvisual grouping object.</summary>
     /// <param name="element">The grouping declaration.</param>
     /// <returns>The dictionary expression used by its resource values.</returns>

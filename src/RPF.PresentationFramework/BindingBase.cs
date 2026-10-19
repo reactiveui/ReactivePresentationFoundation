@@ -74,7 +74,14 @@ public abstract class BindingBase : Markup.MarkupExtension
     /// <param name="property">The receiving dependency property.</param>
     /// <param name="template">Whether the expression supplies the template layer.</param>
     /// <returns>The expression owning the binding's real source observer.</returns>
-    internal abstract BindingExpression CreateExpression(FrameworkElement target, DependencyProperty property, bool template);
+    internal abstract BindingExpressionBase CreateExpression(FrameworkElement target, DependencyProperty property, bool template);
+
+    /// <summary>Validates definition-specific admission before an existing target expression is retired.</summary>
+    /// <param name="target">The receiving element.</param>
+    /// <param name="property">The receiving dependency property.</param>
+    internal virtual void ValidateForTarget(FrameworkElement target, DependencyProperty property)
+    {
+    }
 
     /// <summary>Resolves an unavailable value without reading target metadata on ordinary transfers.</summary>
     /// <param name="property">The target dependency property, when present.</param>

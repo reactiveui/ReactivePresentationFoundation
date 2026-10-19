@@ -187,13 +187,13 @@ public sealed partial class BindingExpression : BindingExpressionBase
     internal override bool HasAcceptedLocalBase => _hasAcceptedLocalBase;
 
     /// <summary>Gets whether the expression supplies a template value.</summary>
-    internal bool IsTemplate => _template;
+    internal override bool IsTemplate => _template;
 
     /// <summary>Gets or sets whether the compiler lowered a TemplateBinding extension into this expression.</summary>
-    internal bool IsTemplateBinding { get; set; }
+    internal override bool IsTemplateBinding { get; set; }
 
     /// <summary>Gets whether a target assignment keeps this source-writing expression.</summary>
-    internal bool PreservesTargetAssignment => !IsDetached && WritesSource;
+    internal override bool PreservesTargetAssignment => !IsDetached && WritesSource;
 
     /// <summary>Gets whether this expression can participate in a group source update.</summary>
     internal bool CanUpdateSource => !IsDetached && WritesSource;
@@ -291,6 +291,9 @@ public sealed partial class BindingExpression : BindingExpressionBase
     }
 
     /// <inheritdoc/>
+    internal override void RefreshExpression() => Refresh();
+
+    /// <inheritdoc/>
     internal override Expression CopyForFreezable(DependencyObject target, DependencyProperty property)
     {
         var path = _nonvisualPath ?? string.Empty;
@@ -353,7 +356,7 @@ public sealed partial class BindingExpression : BindingExpressionBase
     }
 
     /// <inheritdoc/>
-    internal override void InitializeLocalSource() => Refresh();
+    internal override void InitializeLocalSource() => RefreshExpression();
 
     /// <inheritdoc/>
     internal override void ReleaseOwnedResources()

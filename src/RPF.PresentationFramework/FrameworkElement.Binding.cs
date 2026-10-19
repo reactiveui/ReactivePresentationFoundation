@@ -42,7 +42,7 @@ public partial class FrameworkElement
     /// <summary>Retires a failed candidate while retaining the first observable error.</summary>
     /// <param name="expression">The failed candidate.</param>
     /// <param name="failure">The original or first cleanup error.</param>
-    private static void RetireBinding(Data.BindingExpression? expression, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void RetireBinding(Data.BindingExpressionBase? expression, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         try
         {
@@ -84,13 +84,34 @@ public partial class FrameworkElement
         ReserveBinding(key);
         try
         {
-            return AdmitBinding(key, new(this, (Reflection.PropertyInfo)key, binding, template) { IsTemplateBinding = templateBinding });
+            return (Data.BindingExpression)AdmitBinding(
+                key,
+                new Data.BindingExpression(this, (Reflection.PropertyInfo)key, binding, template) { IsTemplateBinding = templateBinding });
         }
         catch
         {
             CancelBindingReservation(key);
             throw;
         }
+    }
+
+    /// <summary>Assigns a binding definition after resolving a named dependency-property target.</summary>
+    /// <param name="property">The CLR property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <param name="template">Whether the expression supplies a template value.</param>
+    /// <returns>The active expression.</returns>
+    private Data.BindingExpressionBase SetNamedBindingBase(string property, Data.BindingBase binding, bool template)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(property);
+        ArgumentNullException.ThrowIfNull(binding);
+        VerifyAccess();
+        var key = ResolveBindingProperty(property);
+        if (key is not DependencyProperty dependencyProperty)
+        {
+            throw new NotSupportedException("Composite bindings require a dependency-property target.");
+        }
+
+        return SetDependencyBinding(dependencyProperty, binding, template);
     }
 
     /// <summary>Assigns a binding while retaining dependency property identity.</summary>
@@ -101,6 +122,18 @@ public partial class FrameworkElement
     /// <returns>The active expression.</returns>
     private Data.BindingExpression SetDependencyBinding(DependencyProperty property, Data.Binding binding, bool template, bool templateBinding = false)
     {
+        var expression = SetDependencyBinding(property, (Data.BindingBase)binding, template);
+        expression.IsTemplateBinding = templateBinding;
+        return (Data.BindingExpression)expression;
+    }
+
+    /// <summary>Assigns a binding definition while retaining dependency property identity.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <param name="template">Whether the expression supplies a template value.</param>
+    /// <returns>The active expression.</returns>
+    private Data.BindingExpressionBase SetDependencyBinding(DependencyProperty property, Data.BindingBase binding, bool template)
+    {
         ArgumentNullException.ThrowIfNull(property);
         ArgumentNullException.ThrowIfNull(binding);
         VerifyAccess();
@@ -109,11 +142,12 @@ public partial class FrameworkElement
             throw new ArgumentException("The target dependency property does not permit data binding.", nameof(property));
         }
 
+        binding.ValidateForTarget(this, property);
+
         ReserveBinding(property);
         try
         {
             var expression = binding.CreateExpression(this, property, template);
-            expression.IsTemplateBinding = templateBinding;
             return AdmitBinding(property, expression);
         }
         catch
@@ -171,7 +205,7 @@ public partial class FrameworkElement
     /// <param name="property">The canonical target identity.</param>
     /// <param name="expression">The real candidate and its owned source observer.</param>
     /// <returns>The attached expression, or its retired candidate when a construction callback superseded it.</returns>
-    private Data.BindingExpression AdmitBinding(object property, Data.BindingExpression expression)
+    private Data.BindingExpressionBase AdmitBinding(object property, Data.BindingExpressionBase expression)
     {
         if (!IsBindingReserved(property))
         {
@@ -182,7 +216,7 @@ public partial class FrameworkElement
         _bindings[property] = expression;
         try
         {
-            expression.Refresh();
+            expression.RefreshExpression();
             expression.RefreshBindingGroupMembership();
         }
         catch (Exception exception)
@@ -256,6 +290,6 @@ public partial class FrameworkElement
     private struct BindingSnapshot
     {
         /// <summary>Gets or sets the first slot supplying the inline array's sole backing field.</summary>
-        internal Data.BindingExpression? First { readonly get; set; }
+        internal Data.BindingExpressionBase? First { readonly get; set; }
     }
 }

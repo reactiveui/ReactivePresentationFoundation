@@ -56,7 +56,11 @@ public static class BindingOperations
     /// <param name="target">The target object.</param>
     /// <param name="dp">The target property.</param>
     /// <returns>The installed expression, if present.</returns>
-    public static BindingExpressionBase? GetBindingExpressionBase(DependencyObject target, DependencyProperty dp) => GetBindingExpression(target, dp);
+    public static BindingExpressionBase? GetBindingExpressionBase(DependencyObject target, DependencyProperty dp)
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        return GetTarget(target) is FrameworkElement element ? element.GetBindingExpressionBase(dp) : target.GetLocalExpression(dp) as BindingExpressionBase;
+    }
 
     /// <summary>Gets the definition retained by an installed expression.</summary>
     /// <param name="target">The target object.</param>
@@ -74,6 +78,18 @@ public static class BindingOperations
         ArgumentNullException.ThrowIfNull(dp);
         return GetBindingBase(target, dp) as Binding;
     }
+
+    /// <summary>Gets the multi-source definition retained by an installed expression.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed multi-source definition, if present.</returns>
+    public static MultiBinding? GetMultiBinding(DependencyObject target, DependencyProperty dp) => GetBindingBase(target, dp) as MultiBinding;
+
+    /// <summary>Gets the multi-source expression installed on a dependency property.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed multi-source expression, if present.</returns>
+    public static MultiBindingExpression? GetMultiBindingExpression(DependencyObject target, DependencyProperty dp) => GetBindingExpressionBase(target, dp) as MultiBindingExpression;
 
     /// <summary>Determines whether a dependency property has an installed binding.</summary>
     /// <param name="target">The target object.</param>

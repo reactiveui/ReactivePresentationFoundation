@@ -50,7 +50,7 @@ internal static class XamlTypes
     private static readonly HashSet<string> DataTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "BindingGroup", "CollectionViewSource", "PropertyGroupDescription", "CollectionViewGroup",
+        "BindingGroup", "MultiBinding", "CollectionViewSource", "PropertyGroupDescription", "CollectionViewGroup",
     ];
 
     /// <summary>Resolves an element type.</summary>

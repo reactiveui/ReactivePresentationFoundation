@@ -50,7 +50,7 @@ public partial class FrameworkElement : UIElement
         new(VerticalAlignment.Stretch));
 
     /// <summary>Stores the bindings.</summary>
-    private readonly Dictionary<object, Data.BindingExpression?> _bindings = [];
+    private readonly Dictionary<object, Data.BindingExpressionBase?> _bindings = [];
 
     /// <summary>Stores dynamic resource expressions.</summary>
     private readonly Dictionary<DependencyProperty, ResourceReferenceExpression> _resourceReferences = [];
@@ -323,12 +323,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dp);
         ArgumentNullException.ThrowIfNull(binding);
         VerifyAccess();
-        if (binding is not Data.Binding single)
-        {
-            throw new NotSupportedException("Only single-source Binding definitions are supported.");
-        }
-
-        return SetDependencyBinding(dp, single, false);
+        return SetDependencyBinding(dp, binding, false);
     }
 
     /// <summary>Attaches a single-source binding using a source property path.</summary>
@@ -336,6 +331,12 @@ public partial class FrameworkElement : UIElement
     /// <param name="path">The source property path.</param>
     /// <returns>The installed single-source expression.</returns>
     public Data.BindingExpression SetBinding(DependencyProperty dp, string path) => SetDependencyBinding(dp, new(path), false);
+
+    /// <summary>Assigns a binding definition after resolving a named dependency-property target.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpressionBase SetBinding(string property, Data.BindingBase binding) => SetNamedBindingBase(property, binding, false);
 
     /// <summary>Assigns a named binding in the parent template attribute layer.</summary>
     /// <param name="property">The property name.</param>
@@ -348,6 +349,18 @@ public partial class FrameworkElement : UIElement
     /// <param name="binding">The binding definition.</param>
     /// <returns>The active expression.</returns>
     public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding) => SetDependencyBinding(property, binding, true);
+
+    /// <summary>Assigns a binding definition in the parent-template attribute layer.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpressionBase SetTemplateBinding(string property, Data.BindingBase binding) => SetNamedBindingBase(property, binding, true);
+
+    /// <summary>Assigns a dependency-property binding definition in the parent-template attribute layer.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpressionBase SetTemplateBinding(DependencyProperty property, Data.BindingBase binding) => SetDependencyBinding(property, binding, true);
 
     /// <summary>Attaches a compiler-lowered template expression while preserving its markup origin. This is an RPF compiler helper.</summary>
     /// <param name="property">The property name.</param>
@@ -388,7 +401,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         var expression = _bindings.GetValueOrDefault(dp);
-        return expression is { IsTemplateBinding: false } ? expression : null;
+        return expression is Data.BindingExpression { IsTemplateBinding: false } single ? single : null;
     }
 
     /// <summary>Removes a binding from a dependency property.</summary>
@@ -428,6 +441,16 @@ public partial class FrameworkElement : UIElement
         failure?.Throw();
     }
 
+    /// <summary>Gets the active expression through its common binding contract.</summary>
+    /// <param name="dp">The property.</param>
+    /// <returns>The expression or null.</returns>
+    internal Data.BindingExpressionBase? GetBindingExpressionBase(DependencyProperty dp)
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        return _bindings.GetValueOrDefault(dp);
+    }
+
     /// <summary>Refreshes measurement resources before cached or collapsed layout.</summary>
     internal override void OnMeasureStarting()
     {
@@ -449,7 +472,7 @@ public partial class FrameworkElement : UIElement
 
         // Refresh invokes application callbacks that can replace or add dictionary entries.
         BindingSnapshot local = default;
-        Span<Data.BindingExpression?> snapshot = _bindings.Count <= BindingSnapshotCapacity ? local : new Data.BindingExpression?[_bindings.Count];
+        Span<Data.BindingExpressionBase?> snapshot = _bindings.Count <= BindingSnapshotCapacity ? local : new Data.BindingExpressionBase?[_bindings.Count];
         var count = 0;
         foreach (var binding in _bindings.Values)
         {
@@ -464,7 +487,7 @@ public partial class FrameworkElement : UIElement
 
         foreach (var binding in snapshot[..count])
         {
-            binding?.Refresh();
+            binding?.RefreshExpression();
         }
     }
 
@@ -494,7 +517,7 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets the binding for a property name.</summary>
     /// <param name="property">The property name.</param>
     /// <returns>The expression or null.</returns>
-    internal Data.BindingExpression? GetBindingExpression(string property) => _bindings.GetValueOrDefault(ResolveBindingProperty(property));
+    internal Data.BindingExpression? GetBindingExpression(string property) => _bindings.GetValueOrDefault(ResolveBindingProperty(property)) as Data.BindingExpression;
 
     /// <summary>Removes a binding from a property name.</summary>
     /// <param name="property">The property name.</param>

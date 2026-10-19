@@ -48,7 +48,7 @@ internal sealed partial class XamlEmitter
             return true;
         }
 
-        if (new BindingElementEmitter(_syntax, this).EmitProperty(child, variable, template))
+        if (EmitBindingProperty(child, variable, template))
         {
             return true;
         }
@@ -63,6 +63,15 @@ internal sealed partial class XamlEmitter
         return (!customOwner && new DocumentEmitter(_syntax, this).EmitProperty(child, variable, template)) ||
             EmitChildProperty(child, variable, template) || EmitContentProperty(child, variable, template);
     }
+
+    /// <summary>Dispatches composite and single binding property elements.</summary>
+    /// <param name="child">The source property element.</param>
+    /// <param name="variable">The receiving object variable.</param>
+    /// <param name="template">Whether the property belongs to template content.</param>
+    /// <returns>Whether a binding property element was emitted.</returns>
+    private bool EmitBindingProperty(XElement child, string variable, bool template) =>
+        new MultiBindingElementEmitter(_syntax, this).EmitProperty(child, variable, template) ||
+        new BindingElementEmitter(_syntax, this).EmitProperty(child, variable, template);
 
     /// <summary>Emits proven markup-interface content in its original XML node order.</summary>
     /// <param name="element">The application type declaration.</param>

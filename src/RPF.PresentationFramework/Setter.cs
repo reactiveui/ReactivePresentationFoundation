@@ -80,7 +80,7 @@ public class Setter : SetterBase
     /// <param name="value">The captured setter value.</param>
     internal static void ValidateExpressionSupport(object? value)
     {
-        if (value is not Data.Binding)
+        if (value is not Data.BindingBase)
         {
             return;
         }

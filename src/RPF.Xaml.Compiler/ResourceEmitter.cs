@@ -167,6 +167,7 @@ internal sealed class ResourceEmitter
                 "Style" => EmitStyle(element, dictionary),
                 "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),
                 "Binding" => _emitter.EmitBindingResource(element, dictionary),
+                "MultiBinding" => _emitter.EmitMultiBindingResource(element, dictionary),
                 "SolidColorBrush" => EmitBrush(element),
                 "LinearGradientBrush" => EmitLinearGradientBrush(element, dictionary),
                 DoubleAnimationName => EmitDoubleAnimation(element),
