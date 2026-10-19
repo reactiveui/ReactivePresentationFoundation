@@ -1,0 +1,7 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 1.65 sec).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 1.65 sec).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj (in 9 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 134 ms).
+  Restored /workspace/ReactivePresentationFoundation/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 3 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Core/RPF.Core.csproj (in 58 ms).

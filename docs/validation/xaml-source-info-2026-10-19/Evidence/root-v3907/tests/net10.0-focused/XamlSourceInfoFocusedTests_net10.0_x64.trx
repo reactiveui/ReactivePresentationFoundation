@@ -1,0 +1,71 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="7b0ef728-c47c-422a-a08f-2219b3dd7e46" name="@12d5e0dfc773 2026-10-19 06:07:08.4509353" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-19T06:07:07.9625397Z" queuing="2026-10-19T06:07:07.9625397Z" start="2026-10-19T06:07:07.9625397Z" finish="2026-10-19T06:07:08.4516518Z" />
+  <TestSettings name="default" id="b4b93523-3b47-4ccc-875a-1d4e82c13561">
+    <Deployment runDeploymentRoot="_12d5e0dfc773_2026-10-19_06_07_08.4509353" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="9fc4b296-fe30-49bb-b28b-8ff38161a6f6" testId="66104791-3b0a-8591-8292-6e63a5dc4549" testName="ConstructorPreservesReferenceAndSignedValues(-1, -2)" computerName="12d5e0dfc773" duration="00:00:00.0304286" startTime="2026-10-19T06:07:08.2189917+00:00" endTime="2026-10-19T06:07:08.2494203+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9fc4b296-fe30-49bb-b28b-8ff38161a6f6" />
+    <UnitTestResult executionId="fa78694c-4b48-4465-9dae-e3375be213a9" testId="1478679f-f27d-c44e-49e5-684168b76a5c" testName="ConstructorPreservesReferenceAndSignedValues(0, 0)" computerName="12d5e0dfc773" duration="00:00:00.0304287" startTime="2026-10-19T06:07:08.2189974+00:00" endTime="2026-10-19T06:07:08.2494261+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fa78694c-4b48-4465-9dae-e3375be213a9" />
+    <UnitTestResult executionId="f56757fa-e27e-4065-a9ff-d8f1c1eda541" testId="73e12df9-d911-da97-c802-9bc41d14ae49" testName="ConstructorPreservesReferenceAndSignedValues(-2147483648, 2147483647)" computerName="12d5e0dfc773" duration="00:00:00.0295311" startTime="2026-10-19T06:07:08.2189375+00:00" endTime="2026-10-19T06:07:08.2484686+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f56757fa-e27e-4065-a9ff-d8f1c1eda541" />
+    <UnitTestResult executionId="3cd1d766-7463-40db-bef6-7cc561fed55f" testId="0a83ce6f-1561-e231-5b1b-dc23212318a7" testName="ConstructorPreservesReferenceAndSignedValues(2147483647, -2147483648)" computerName="12d5e0dfc773" duration="00:00:00.0000448" startTime="2026-10-19T06:07:08.2685071+00:00" endTime="2026-10-19T06:07:08.2685519+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3cd1d766-7463-40db-bef6-7cc561fed55f" />
+    <UnitTestResult executionId="1a3b60c3-2beb-4b5c-b76d-85f12cb408b1" testId="0e07b0d6-08b4-dcd9-f2ce-7b6531b47702" testName="ConstructorAcceptsNullUri" computerName="12d5e0dfc773" duration="00:00:00.0027127" startTime="2026-10-19T06:07:08.2697980+00:00" endTime="2026-10-19T06:07:08.2725107+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1a3b60c3-2beb-4b5c-b76d-85f12cb408b1" />
+    <UnitTestResult executionId="5387f844-c4d2-4a51-9d0b-bb1a65c14da3" testId="6ca34800-e1de-bdc2-9159-5187c453912f" testName="InstancesRetainIndependentValues" computerName="12d5e0dfc773" duration="00:00:00.0011363" startTime="2026-10-19T06:07:08.2727241+00:00" endTime="2026-10-19T06:07:08.2738604+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5387f844-c4d2-4a51-9d0b-bb1a65c14da3" />
+    <UnitTestResult executionId="343696bc-3614-405f-81bc-a259dc6b7f03" testId="3e7de01e-fdbe-f6c6-9e4b-42df357b4695" testName="MatchesRuntimeMetadataShape" computerName="12d5e0dfc773" duration="00:00:00.0641293" startTime="2026-10-19T06:07:08.2740526+00:00" endTime="2026-10-19T06:07:08.3381819+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="343696bc-3614-405f-81bc-a259dc6b7f03" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ConstructorPreservesReferenceAndSignedValues(-1, -2)" storage="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/focusedtests/release_net10.0/xamlsourceinfofocusedtests.dll" id="66104791-3b0a-8591-8292-6e63a5dc4549">
+      <Execution id="9fc4b296-fe30-49bb-b28b-8ff38161a6f6" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.XamlSourceInfoTests" name="ConstructorPreservesReferenceAndSignedValues" />
+    </UnitTest>
+    <UnitTest name="ConstructorPreservesReferenceAndSignedValues(0, 0)" storage="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/focusedtests/release_net10.0/xamlsourceinfofocusedtests.dll" id="1478679f-f27d-c44e-49e5-684168b76a5c">
+      <Execution id="fa78694c-4b48-4465-9dae-e3375be213a9" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.XamlSourceInfoTests" name="ConstructorPreservesReferenceAndSignedValues" />
+    </UnitTest>
+    <UnitTest name="ConstructorPreservesReferenceAndSignedValues(-2147483648, 2147483647)" storage="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/focusedtests/release_net10.0/xamlsourceinfofocusedtests.dll" id="73e12df9-d911-da97-c802-9bc41d14ae49">
+      <Execution id="f56757fa-e27e-4065-a9ff-d8f1c1eda541" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.XamlSourceInfoTests" name="ConstructorPreservesReferenceAndSignedValues" />
+    </UnitTest>
+    <UnitTest name="ConstructorPreservesReferenceAndSignedValues(2147483647, -2147483648)" storage="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/focusedtests/release_net10.0/xamlsourceinfofocusedtests.dll" id="0a83ce6f-1561-e231-5b1b-dc23212318a7">
+      <Execution id="3cd1d766-7463-40db-bef6-7cc561fed55f" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.XamlSourceInfoTests" name="ConstructorPreservesReferenceAndSignedValues" />
+    </UnitTest>
+    <UnitTest name="ConstructorAcceptsNullUri" storage="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/focusedtests/release_net10.0/xamlsourceinfofocusedtests.dll" id="0e07b0d6-08b4-dcd9-f2ce-7b6531b47702">
+      <Execution id="1a3b60c3-2beb-4b5c-b76d-85f12cb408b1" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.XamlSourceInfoTests" name="ConstructorAcceptsNullUri" />
+    </UnitTest>
+    <UnitTest name="InstancesRetainIndependentValues" storage="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/focusedtests/release_net10.0/xamlsourceinfofocusedtests.dll" id="6ca34800-e1de-bdc2-9159-5187c453912f">
+      <Execution id="5387f844-c4d2-4a51-9d0b-bb1a65c14da3" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.XamlSourceInfoTests" name="InstancesRetainIndependentValues" />
+    </UnitTest>
+    <UnitTest name="MatchesRuntimeMetadataShape" storage="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/focusedtests/release_net10.0/xamlsourceinfofocusedtests.dll" id="3e7de01e-fdbe-f6c6-9e4b-42df357b4695">
+      <Execution id="343696bc-3614-405f-81bc-a259dc6b7f03" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.XamlSourceInfoTests" name="MatchesRuntimeMetadataShape" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="66104791-3b0a-8591-8292-6e63a5dc4549" executionId="9fc4b296-fe30-49bb-b28b-8ff38161a6f6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1478679f-f27d-c44e-49e5-684168b76a5c" executionId="fa78694c-4b48-4465-9dae-e3375be213a9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="73e12df9-d911-da97-c802-9bc41d14ae49" executionId="f56757fa-e27e-4065-a9ff-d8f1c1eda541" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0a83ce6f-1561-e231-5b1b-dc23212318a7" executionId="3cd1d766-7463-40db-bef6-7cc561fed55f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0e07b0d6-08b4-dcd9-f2ce-7b6531b47702" executionId="1a3b60c3-2beb-4b5c-b76d-85f12cb408b1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6ca34800-e1de-bdc2-9159-5187c453912f" executionId="5387f844-c4d2-4a51-9d0b-bb1a65c14da3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3e7de01e-fdbe-f6c6-9e4b-42df357b4695" executionId="343696bc-3614-405f-81bc-a259dc6b7f03" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="7" executed="7" passed="7" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="12d5e0dfc773" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="12d5e0dfc773/XamlSourceInfoFocusedTests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,74 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/docs/validation/xaml-source-info-2026-10-19/Evidence/root-v3907/coverage/product-negatives/zero-hits.cobertura.xml",
+  "reportSha256": "133DE15A4D60D0127C3E42C44108E13ADF86C9DE45E8E01E8846D06F37AA2318",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 0,
+    "total": 8,
+    "percent": 0
+  },
+  "branches": {
+    "covered": 0,
+    "total": 0,
+    "percent": null
+  },
+  "passed": false,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Diagnostics/XamlSourceInfo.cs",
+      "sourceSha256": "2488AAF4D1F5EBC00D38DC51711920D1B02B3BDB922AE04333960D413F5704D8",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 21,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 26,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 31,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 39,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 41,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 42,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 43,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 44,
+          "covered": false,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

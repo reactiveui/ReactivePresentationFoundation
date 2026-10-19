@@ -1,0 +1,8 @@
+package=RPF.PresentationCore.0.1.0-preview.0.834.nupkg
+sha256=bf95818331566f491c8e0e0ce643ea58dedae49ccaab0cf5db3e6e258d20cb54
+size=1867607
+entries=67
+lib_assets=60
+primary_dll_xml_assets=8
+satellite_assets=52
+pdb_assets=0

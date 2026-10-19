@@ -1,0 +1,14 @@
+--- /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/canonical.cs	2026-10-19 09:39:36.433773438 +0000
++++ /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/renamed-parameter.cs	2026-10-19 09:39:36.686197865 +0000
+@@ -36,9 +36,9 @@
+     /// <param name="linePosition">The position on the line in the source document where the element is declared.</param>
+     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1201", Justification = "The member order follows the canonical WPF declaration.")]
+     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2241", Justification = "The explicit constructor preserves canonical public construction and assignment order.")]
+-    public XamlSourceInfo(Uri sourceUri, int lineNumber, int linePosition)
++    public XamlSourceInfo(Uri uri, int lineNumber, int linePosition)
+     {
+-        SourceUri = sourceUri;
++        SourceUri = uri;
+         LineNumber = lineNumber;
+         LinePosition = linePosition;
+     }

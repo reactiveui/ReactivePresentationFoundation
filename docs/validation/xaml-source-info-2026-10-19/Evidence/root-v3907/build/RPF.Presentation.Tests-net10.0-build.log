@@ -1,0 +1,14 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj::TargetFramework=net10.0]
+  RPF.Core -> /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/RPF.Core/release_net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/RPF.System.Xaml/release_net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/RPF.WindowsBase/release_net10.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/RPF.Input.Manipulations/release_net10.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/RPF.PresentationCore/release_net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/RPF.PresentationFramework/release_net10.0/PresentationFramework.dll
+  RPF.Presentation.Tests -> /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/RPF.Presentation.Tests/release_net10.0/RPF.Presentation.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:05:27.53

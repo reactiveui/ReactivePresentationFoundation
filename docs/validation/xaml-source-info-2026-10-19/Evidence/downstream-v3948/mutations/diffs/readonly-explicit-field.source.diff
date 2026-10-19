@@ -1,0 +1,22 @@
+--- /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/canonical.cs	2026-10-19 09:39:36.433773438 +0000
++++ /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/readonly-explicit-field.cs	2026-10-19 09:39:38.094183786 +0000
+@@ -28,7 +28,9 @@
+     /// <summary>Gets the position on the line in the source document where the element is declared.</summary>
+     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "RCS1170", Justification = "The canonical private auto-setter and compiler metadata must be preserved.")]
+     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2332", Justification = "The canonical private auto-setter and compiler metadata must be preserved.")]
+-    public int LinePosition { get; private set; }
++    private readonly int _linePosition;
++
++    public int LinePosition => _linePosition;
+ 
+     /// <summary>Initializes a new instance of the <see cref="XamlSourceInfo"/> class.</summary>
+     /// <param name="sourceUri">The URI of the source document where the element is declared.</param>
+@@ -40,7 +42,7 @@
+     {
+         SourceUri = sourceUri;
+         LineNumber = lineNumber;
+-        LinePosition = linePosition;
++        _linePosition = linePosition;
+     }
+ }
+ 

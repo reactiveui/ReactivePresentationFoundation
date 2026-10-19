@@ -1,0 +1,9 @@
+positive-before-zero-hits	0
+zero-hits	1
+positive-after-zero-hits	0
+positive-before-missing-file	0
+missing-file	2
+positive-after-missing-file	0
+positive-before-corrupt-condition	0
+corrupt-condition	2
+positive-after-corrupt-condition	0

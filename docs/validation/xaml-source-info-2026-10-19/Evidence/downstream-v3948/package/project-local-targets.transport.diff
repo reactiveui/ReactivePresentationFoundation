@@ -1,0 +1,13 @@
+diff --git a/src/RPF.PresentationCore/RPF.PresentationCore.csproj b/src/RPF.PresentationCore/RPF.PresentationCore.csproj
+index 2f300ec6..19393532 100644
+--- a/src/RPF.PresentationCore/RPF.PresentationCore.csproj
++++ b/src/RPF.PresentationCore/RPF.PresentationCore.csproj
+@@ -2,6 +2,8 @@
+   <Import Project="../../build/WpfAssemblyIdentity.props" />
+   <Import Project="../../build/PresentationCore.GenericForwarders.props" />
+   <PropertyGroup>
++    <TargetFramework />
++    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+     <GenerateWpfApi>true</GenerateWpfApi>
+     <AssemblyName>PresentationCore</AssemblyName>
+     <PackageId>RPF.PresentationCore</PackageId>

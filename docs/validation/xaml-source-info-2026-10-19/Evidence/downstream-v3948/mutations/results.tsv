@@ -1,0 +1,14 @@
+mutation	build_exit	metadata_exit	ordered_comparison_exit	declaration_comparison_exit	il_comparison_exit	intended_gate
+sealed-type	0	0	1	NA	NA	declaration-or-implementation-metadata
+renamed-parameter	0	0	1	NA	NA	declaration-or-implementation-metadata
+nullable-uri	0	0	1	NA	NA	declaration-or-implementation-metadata
+reject-null	0	0	1	0	1	symbolic-il-only
+clamp-integers	0	0	1	0	1	symbolic-il-only
+swapped-integers	0	0	1	0	1	symbolic-il-only
+explicit-uri-storage	0	0	1	NA	NA	declaration-or-implementation-metadata
+missing-private-setter	0	0	1	NA	NA	declaration-or-implementation-metadata
+readonly-explicit-field	0	0	1	NA	NA	declaration-or-implementation-metadata
+remove-debugger-display	0	0	1	NA	NA	declaration-or-implementation-metadata
+changed-debugger-display	0	0	1	NA	NA	declaration-or-implementation-metadata
+extra-public-member	0	0	1	NA	NA	declaration-or-implementation-metadata
+emitted-suppression	0	0	1	NA	NA	declaration-or-implementation-metadata

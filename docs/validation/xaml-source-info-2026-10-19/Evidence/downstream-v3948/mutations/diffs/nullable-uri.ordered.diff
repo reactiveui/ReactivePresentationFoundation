@@ -1,0 +1,9 @@
+--- /workspace/scratch/xaml-source-info-downstream-v3948/receipts/metadata/runtime.selected-order.txt	2026-10-19 09:39:44.730117258 +0000
++++ /workspace/scratch/xaml-source-info-downstream-v3948/receipts/mutations/selected/nullable-uri.selected-order.txt	2026-10-19 09:41:02.789331166 +0000
+@@ -1,4 +1,6 @@
+ TYPE System.Windows.Diagnostics.XamlSourceInfo ATTRS 1048577 [Public, BeforeFieldInit] BASE System.Runtime:System.Object ARITY 0
++TYPE_ATTRIBUTE System.Runtime.CompilerServices.NullableContextAttribute BLOB[0100020000] CTOR[System.Byte=2] FIELDS[] PROPERTIES[]
++TYPE_ATTRIBUTE System.Runtime.CompilerServices.NullableAttribute BLOB[0100000000] CTOR[System.Byte=0] FIELDS[] PROPERTIES[]
+ TYPE_ATTRIBUTE System.Diagnostics.DebuggerDisplayAttribute BLOB[01003B7B6C696E653D7B4C696E654E756D6265727D2C206F66667365743D7B4C696E65506F736974696F6E7D2C207572693D7B536F757263655572697D7D0000] CTOR[System.String={line={LineNumber}, offset={LinePosition}, uri={SourceUri}}] FIELDS[] PROPERTIES[]
+ FIELD <SourceUri>k__BackingField TYPE System.Runtime:System.Uri ATTRS 1 [Private] CONSTANT False
+   ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]

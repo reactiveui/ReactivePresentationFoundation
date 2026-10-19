@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/xaml-current-main-rebase-v3952/repo/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 2.43 sec).
+  1 of 2 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/scratch/xaml-current-main-rebase-v3952/repo/validation/XamlSourceInfoParityV3899/Tools/MetadataInspector/MetadataInspector.csproj]
+  SystemWindowsExtensionsOwner -> /workspace/scratch/xaml-current-main-rebase-v3952/tool-artifacts-metadata-clean/bin/SystemWindowsExtensionsOwner/release/RPF.System.Xaml.Build.dll
+  MetadataInspector -> /workspace/scratch/xaml-current-main-rebase-v3952/tool-artifacts-metadata-clean/bin/MetadataInspector/release/XamlSourceInfoMetadataInspector.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:08.68

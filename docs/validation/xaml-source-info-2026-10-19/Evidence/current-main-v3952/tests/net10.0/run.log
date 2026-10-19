@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/scratch/xaml-current-main-rebase-v3952/evidence/current-base/tests/net10.0/XamlSourceInfoFocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/xaml-current-main-rebase-v3952/artifacts/matrix/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll (net10.0|x64)
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 1s 732ms
+  Out of process file artifacts produced:
+    - /workspace/scratch/xaml-current-main-rebase-v3952/evidence/current-base/tests/net10.0/xsi-net10.0.trx
+

@@ -1,0 +1,12 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/XamlSourceInfoParityV3899/Tools/SelfTests/ToolSelfTests.csproj]
+  SystemWindowsExtensionsOwner -> /workspace/scratch/xaml-source-info-root-v3943/tool-selftests/bin/SystemWindowsExtensionsOwner/release/RPF.System.Xaml.Build.dll
+  CoverageMutator -> /workspace/scratch/xaml-source-info-root-v3943/tool-selftests/bin/CoverageMutator/release/XamlSourceInfoCoverageMutator.dll
+  MetadataInspector -> /workspace/scratch/xaml-source-info-root-v3943/tool-selftests/bin/MetadataInspector/release/XamlSourceInfoMetadataInspector.dll
+  NegativeControls -> /workspace/scratch/xaml-source-info-root-v3943/tool-selftests/bin/NegativeControls/release/XamlSourceInfoNegativeControls.dll
+  ToolSelfTests -> /workspace/scratch/xaml-source-info-root-v3943/tool-selftests/bin/ToolSelfTests/release/XamlSourceInfoToolSelfTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:04.78

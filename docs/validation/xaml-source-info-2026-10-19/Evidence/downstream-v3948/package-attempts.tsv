@@ -1,0 +1,8 @@
+attempt	exit	disposition
+initial-global-targetframeworks-pack	1	diagnostic only; global framework list leaked into project-reference evaluation
+project-local-targets-pack-before-build-all	1	diagnostic only; satellite build outputs were absent
+satellite-language-pack-retry	1	diagnostic only; did not satisfy the existing satellite output contract
+build-all-without-dotnet-on-child-PATH	1	diagnostic only; child Exec could not locate dotnet
+final-project-local-restore	0	accepted
+final-build-all-with-dotnet-on-PATH	0	accepted; all 13 satellites emitted for every framework
+final-normal-no-build-pack	0	accepted

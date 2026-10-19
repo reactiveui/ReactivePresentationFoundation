@@ -1,0 +1,3 @@
+# Provenance observation only; paths may be external or omitted and are not replayable manifest entries.
+e1927cc02f7e130b87be9b65963d76715228fc6c0e64ed70767b63ffa62ce5c2  /workspace/scratch/xaml-current-main-rebase-v3952/package-caller-stage-clean/net9.0/PackageCaller.dll
+a733ad78abbd70fe6b8a830c9055f0c6f6879756a5f42fdca5028492ebffba73  /workspace/scratch/xaml-current-main-rebase-v3952/package-caller-stage-clean/net9.0/PresentationCore.dll

@@ -1,0 +1,19 @@
+# Root result ledger — accepted
+
+The prepared filename is retained for stable links. Full technical-closure matrix, test, and coverage results are under `Evidence/root-v3907/`. Clean ordered-metadata, mutation, resource, caller, and package closure results are under `Evidence/downstream-v3948/`. The final admission-base recheck is under `Evidence/current-main-v3952/`.
+
+| Gate | State | Receipt-backed result |
+| --- | --- | --- |
+| Exact base, authority, composition, and dirty-state guards | PASS | Full technical carrier evidence base `63f06619edad5abc203ed51082151bf80dc444f0`; final admission base `9e6437862e2ccd993010d917df9a687dec515d72`; official source/REF/runtime pins match; the shared dirty inventory and three protected user-file hashes are unchanged across the private current-base run. |
+| Project evaluation and analyzer closure | PASS | Sixteen owner/main/focused/source-caller evaluations have empty stderr; every final strict Release build records zero warnings and zero errors. See `Evidence/root-v3907/evaluation/` and `Evidence/root-v3907/build/`. |
+| Four-target owner/main/focused/source builds | PASS | The full technical matrix passes all four project scopes. At `9e643786`, strict owner and focused builds pass on all four targets with zero warnings/errors, and four direct-current-actor source-caller builds pass. Current actor hashes are in `Evidence/current-main-v3952/matrix.tsv`. |
+| Main and focused behavior | PASS | Full technical closure retains 56 selected executions. The admission-base focused fixture independently passes 7/7 per target with zero failed or skipped: 28 additional current-base executions. |
+| Genuine-reference caller | PASS | One fresh caller built against only pinned WPF 10.0.13 REF and replays with exit zero against all four current actors; package actors are byte-identical to those actors. Current receipts are under `Evidence/current-main-v3952/callers/`. |
+| Product and tool coverage | PASS | Current-base product 8/8 lines, 0/0 branches N/A. The tool sources are byte-identical to sealed inputs whose complete coverage is 275/275 lines and 116/116 branches; sealed negative controls remain applicable. |
+| Raw metadata and symbolic IL | PASS | The four admission actors each match the exact 65-line official runtime block in emitted field/property/method/parameter/instruction order; block SHA-256 is `7899be105427fb120a4ecb0760b639a3259e532e4e5b75cabf5fe6cd9b3509f7` and all four current diffs are empty. |
+| Thirteen mutation controls | PASS | 13/13 named mutations build, inspect, and fail their intended comparison between exact canonical passes. Null rejection, integer clamping, and swapped integers are symbolic-IL-only controls. See `Evidence/downstream-v3948/mutations/results.tsv`. |
+| Resource nondependency | PASS | Four same-context target resource manifests match the exact-base baseline: 14 embedded resources and 13 satellites per target. This cohort adds no resource source, lookup, or native call. See `Evidence/downstream-v3948/resources/`. |
+| Package and clean-feed callers | PASS | Technical package `0.1.0-preview.0.832` remains sealed. Current package `0.1.0-preview.0.834` has the same 67-entry/60-`lib` shape, SHA-256 `bf95818331566f491c8e0e0ce643ea58dedae49ccaab0cf5db3e6e258d20cb54`; all four DLLs match current actors and all four clean package callers build and run successfully. |
+| Links, evidence, and independent review | PASS | Navigation links and fragments resolve; the 232-row downstream component manifest rehashes exactly; the final self-excluding staged-cohort manifest is independently rehashed; protected dirty hashes match; final independent review decision is `ACCEPT`. |
+
+The result establishes only the bounded carrier contract described in the [dossier](README.md#result-ledger-and-claim-boundary). It does not imply official Windows execution or any source-info producer, parser, attachment, lookup, rendering, or native service.

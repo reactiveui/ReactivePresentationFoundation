@@ -1,0 +1,12 @@
+--- /workspace/scratch/xaml-source-info-downstream-v3948/receipts/mutations/selected/runtime.il-order.txt	2026-10-19 09:41:09.909374001 +0000
++++ /workspace/scratch/xaml-source-info-downstream-v3948/receipts/mutations/selected/clamp-integers.il-order.txt	2026-10-19 09:41:09.912776892 +0000
+@@ -25,7 +25,9 @@
+   IL Ldarg_1
+   IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_SourceUri(System.Uri):System.Void
+   IL Ldarg_0
++  IL Ldc_I4_0
+   IL Ldarg_2
++  IL Call METHOD:System.Math::Max(System.Int32,System.Int32):System.Int32
+   IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LineNumber(System.Int32):System.Void
+   IL Ldarg_0
+   IL Ldarg_3

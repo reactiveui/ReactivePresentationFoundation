@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="a87eb666-94ce-44ea-b5d9-66d0ca918693" name="@12d5e0dfc773 2026-10-19 03:32:02.0468289" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-19T03:31:56.6976447Z" queuing="2026-10-19T03:31:56.6976447Z" start="2026-10-19T03:31:56.6976447Z" finish="2026-10-19T03:32:02.0482789Z" />
+  <TestSettings name="default" id="2ff738ed-6213-4f41-8267-ad15526dabaa">
+    <Deployment runDeploymentRoot="_12d5e0dfc773_2026-10-19_03_32_02.0468289" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="f301c3f2-70a0-4510-ba82-9eaf2c8d9963" testId="0fa2649b-ea5d-ef4d-a648-d657a83a3054" testName="EverySourceMutationIsCreatedExactlyOnce" computerName="12d5e0dfc773" duration="00:00:00.3014133" startTime="2026-10-19T03:31:58.5410297+00:00" endTime="2026-10-19T03:31:58.8424430+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f301c3f2-70a0-4510-ba82-9eaf2c8d9963" />
+    <UnitTestResult executionId="664ae6e1-e2b2-4803-a9dd-ebcaff51be85" testId="80566a85-f71f-674e-b094-9e806ed3b5c7" testName="CoverageMutatorProducesBothNegativeProfiles" computerName="12d5e0dfc773" duration="00:00:00.2978910" startTime="2026-10-19T03:31:58.5426207+00:00" endTime="2026-10-19T03:31:58.8405117+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="664ae6e1-e2b2-4803-a9dd-ebcaff51be85" />
+    <UnitTestResult executionId="0c1001e2-0ade-40af-b7a0-8b9c9c7b2ec1" testId="ff5cce10-0af6-e706-51f1-9430980cb878" testName="MetadataInspectorReadsEveryAuthorityProfileWithoutLoading" computerName="12d5e0dfc773" duration="00:00:02.6466474" startTime="2026-10-19T03:31:58.5447603+00:00" endTime="2026-10-19T03:32:01.1914077+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0c1001e2-0ade-40af-b7a0-8b9c9c7b2ec1" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="EverySourceMutationIsCreatedExactlyOnce" storage="/workspace/scratch/xaml-source-info-root-v3915/artifacts/toolselftests/bin/toolselftests/release/xamlsourceinfotoolselftests.dll" id="0fa2649b-ea5d-ef4d-a648-d657a83a3054">
+      <Execution id="f301c3f2-70a0-4510-ba82-9eaf2c8d9963" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3915/artifacts/ToolSelfTests/bin/ToolSelfTests/release/XamlSourceInfoToolSelfTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="XamlSourceInfoParityV3899.ToolSelfTests.ToolTests" name="EverySourceMutationIsCreatedExactlyOnce" />
+    </UnitTest>
+    <UnitTest name="CoverageMutatorProducesBothNegativeProfiles" storage="/workspace/scratch/xaml-source-info-root-v3915/artifacts/toolselftests/bin/toolselftests/release/xamlsourceinfotoolselftests.dll" id="80566a85-f71f-674e-b094-9e806ed3b5c7">
+      <Execution id="664ae6e1-e2b2-4803-a9dd-ebcaff51be85" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3915/artifacts/ToolSelfTests/bin/ToolSelfTests/release/XamlSourceInfoToolSelfTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="XamlSourceInfoParityV3899.ToolSelfTests.ToolTests" name="CoverageMutatorProducesBothNegativeProfiles" />
+    </UnitTest>
+    <UnitTest name="MetadataInspectorReadsEveryAuthorityProfileWithoutLoading" storage="/workspace/scratch/xaml-source-info-root-v3915/artifacts/toolselftests/bin/toolselftests/release/xamlsourceinfotoolselftests.dll" id="ff5cce10-0af6-e706-51f1-9430980cb878">
+      <Execution id="0c1001e2-0ade-40af-b7a0-8b9c9c7b2ec1" />
+      <TestMethod codeBase="/workspace/scratch/xaml-source-info-root-v3915/artifacts/ToolSelfTests/bin/ToolSelfTests/release/XamlSourceInfoToolSelfTests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="XamlSourceInfoParityV3899.ToolSelfTests.ToolTests" name="MetadataInspectorReadsEveryAuthorityProfileWithoutLoading" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="0fa2649b-ea5d-ef4d-a648-d657a83a3054" executionId="f301c3f2-70a0-4510-ba82-9eaf2c8d9963" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="80566a85-f71f-674e-b094-9e806ed3b5c7" executionId="664ae6e1-e2b2-4803-a9dd-ebcaff51be85" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ff5cce10-0af6-e706-51f1-9430980cb878" executionId="0c1001e2-0ade-40af-b7a0-8b9c9c7b2ec1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="12d5e0dfc773" uri="datacollector://TestingPlatformCoverageDynamicTestSessionLifetimeHandler/1.0.0" collectorDisplayName="Code Coverage Process Monitor">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="12d5e0dfc773/tools.cobertura.xml" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+      <Collector agentName="12d5e0dfc773" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="12d5e0dfc773/XamlSourceInfoToolSelfTests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

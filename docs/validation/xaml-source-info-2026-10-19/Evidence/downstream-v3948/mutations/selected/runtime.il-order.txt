@@ -1,0 +1,33 @@
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<SourceUri>k__BackingField:System.Uri
+  IL Ret
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<SourceUri>k__BackingField:System.Uri
+  IL Ret
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LineNumber>k__BackingField:System.Int32
+  IL Ret
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LineNumber>k__BackingField:System.Int32
+  IL Ret
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LinePosition>k__BackingField:System.Int32
+  IL Ret
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LinePosition>k__BackingField:System.Int32
+  IL Ret
+  IL Ldarg_0
+  IL Call METHOD:System.Object::.ctor():System.Void
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_SourceUri(System.Uri):System.Void
+  IL Ldarg_0
+  IL Ldarg_2
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LineNumber(System.Int32):System.Void
+  IL Ldarg_0
+  IL Ldarg_3
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LinePosition(System.Int32):System.Void
+  IL Ret

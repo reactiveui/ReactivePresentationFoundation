@@ -1,0 +1,4 @@
+MSBuild server unavailable: could not connect to the server within the timeout window; the server may have failed to start. Falling back to an in-process build.
+  Determining projects to restore...
+  Restored /workspace/scratch/xaml-source-info-downstream-v3948/repo/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 5.68 sec).
+  5 of 6 projects are up-to-date for restore.

@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/docs/validation/xaml-source-info-2026-10-19/Evidence/root-v3907/tests/net10.0-focused/XamlSourceInfoFocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/xaml-source-info-root-v3943/net10.0/bin/FocusedTests/release_net10.0/XamlSourceInfoFocusedTests.dll (net10.0|x64)
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 559ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/docs/validation/xaml-source-info-2026-10-19/Evidence/root-v3907/tests/net10.0-focused/XamlSourceInfoFocusedTests_net10.0_x64.trx
+

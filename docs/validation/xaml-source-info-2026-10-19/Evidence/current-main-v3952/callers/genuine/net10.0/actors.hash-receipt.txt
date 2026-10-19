@@ -1,0 +1,4 @@
+# Provenance observation only; paths may be external or omitted and are not replayable manifest entries.
+24d73ffcbadfa3f3ad76256421041b3f9a7c568dc3a8d2fb4129492bbd0233db  /workspace/scratch/xaml-current-main-rebase-v3952/genuine-stage/net10.0/GenuineRef.dll
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  /workspace/scratch/xaml-current-main-rebase-v3952/genuine-stage/net10.0/GenuineRef.runtimeconfig.json
+ca6f95b8f4fd68df2c47348b325ea1d9ee93efd4f1c0c6e9cf46c390e886eef1  /workspace/scratch/xaml-current-main-rebase-v3952/genuine-stage/net10.0/PresentationCore.dll

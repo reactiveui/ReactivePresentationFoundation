@@ -1,0 +1,44 @@
+--- /workspace/scratch/xaml-source-info-downstream-v3948/receipts/metadata/runtime.selected-order.txt	2026-10-19 09:39:44.730117258 +0000
++++ /workspace/scratch/xaml-source-info-downstream-v3948/receipts/mutations/selected/readonly-explicit-field.selected-order.txt	2026-10-19 09:41:36.468975016 +0000
+@@ -4,11 +4,10 @@
+   ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+ FIELD <LineNumber>k__BackingField TYPE System.Runtime:System.Int32 ATTRS 1 [Private] CONSTANT False
+   ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+-FIELD <LinePosition>k__BackingField TYPE System.Runtime:System.Int32 ATTRS 1 [Private] CONSTANT False
+-  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
++FIELD _linePosition TYPE System.Runtime:System.Int32 ATTRS 33 [Private, InitOnly] CONSTANT False
+ PROPERTY SourceUri TYPE System.Runtime:System.Uri ATTRS 0 [None] GET get_SourceUri SET set_SourceUri
+ PROPERTY LineNumber TYPE System.Runtime:System.Int32 ATTRS 0 [None] GET get_LineNumber SET set_LineNumber
+-PROPERTY LinePosition TYPE System.Runtime:System.Int32 ATTRS 0 [None] GET get_LinePosition SET set_LinePosition
++PROPERTY LinePosition TYPE System.Runtime:System.Int32 ATTRS 0 [None] GET get_LinePosition SET -
+ METHOD get_SourceUri RETURN System.Runtime:System.Uri ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+   ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+   IL Ldarg_0
+@@ -34,16 +33,8 @@
+   IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LineNumber>k__BackingField:System.Int32
+   IL Ret
+ METHOD get_LinePosition RETURN System.Runtime:System.Int32 ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+-  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+   IL Ldarg_0
+-  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LinePosition>k__BackingField:System.Int32
+-  IL Ret
+-METHOD set_LinePosition RETURN System.Runtime:System.Void ATTRS 2177 [Private, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 1 [Setter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+-  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+-  PARAM 1 value TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+-  IL Ldarg_0
+-  IL Ldarg_1
+-  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LinePosition>k__BackingField:System.Int32
++  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::_linePosition:System.Int32
+   IL Ret
+ METHOD .ctor RETURN System.Runtime:System.Void ATTRS 6278 [Public, HideBySig, SpecialName, RTSpecialName] IMPL 0 [IL] SEMANTICS 0 [None] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+   PARAM 1 sourceUri TYPE System.Runtime:System.Uri ATTRS 0 [None] CONSTANT False
+@@ -59,7 +50,7 @@
+   IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LineNumber(System.Int32):System.Void
+   IL Ldarg_0
+   IL Ldarg_3
+-  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LinePosition(System.Int32):System.Void
++  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::_linePosition:System.Int32
+   IL Ret
+-COUNTS fields=3 properties=3 methods=7 events=0 interfaces=0 nested=0
++COUNTS fields=3 properties=3 methods=6 events=0 interfaces=0 nested=0
+ BOUNDARY metadata-only; Mono.Cecil read the PE without execution-loading it

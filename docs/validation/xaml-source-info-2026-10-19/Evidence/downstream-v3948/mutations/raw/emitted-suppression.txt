@@ -1,0 +1,79 @@
+PROFILE emitted-suppression
+ASSEMBLY PresentationCore, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+PUBLIC_KEY 
+PUBLIC_KEY_TOKEN 
+MVID 717c8066-9fa7-4b9d-8a95-ed43d9c73431
+MODULE_KIND Dll
+TYPE System.Windows.Diagnostics.XamlSourceInfo ATTRS 1048577 [Public, BeforeFieldInit] BASE System.Runtime:System.Object ARITY 0
+TYPE_ATTRIBUTE System.Diagnostics.DebuggerDisplayAttribute BLOB[01003B7B6C696E653D7B4C696E654E756D6265727D2C206F66667365743D7B4C696E65506F736974696F6E7D2C207572693D7B536F757263655572697D7D0000] CTOR[System.String={line={LineNumber}, offset={LinePosition}, uri={SourceUri}}] FIELDS[] PROPERTIES[]
+FIELD <SourceUri>k__BackingField TYPE System.Runtime:System.Uri ATTRS 1 [Private] CONSTANT False
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+FIELD <LineNumber>k__BackingField TYPE System.Runtime:System.Int32 ATTRS 1 [Private] CONSTANT False
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+FIELD <LinePosition>k__BackingField TYPE System.Runtime:System.Int32 ATTRS 1 [Private] CONSTANT False
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+PROPERTY SourceUri TYPE System.Runtime:System.Uri ATTRS 0 [None] GET get_SourceUri SET set_SourceUri
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507524353313137300100540E0D4A757374696669636174696F6E4A5468652063616E6F6E6963616C2070726976617465206175746F2D73657474657220616E6420636F6D70696C6572206D65746164617461206D757374206265207072657365727665642E] CTOR[System.String=Style,System.String=RCS1170] FIELDS[] PROPERTIES[Justification=The canonical private auto-setter and compiler metadata must be preserved.]
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507535354323333320100540E0D4A757374696669636174696F6E4A5468652063616E6F6E6963616C2070726976617465206175746F2D73657474657220616E6420636F6D70696C6572206D65746164617461206D757374206265207072657365727665642E] CTOR[System.String=Style,System.String=SST2332] FIELDS[] PROPERTIES[Justification=The canonical private auto-setter and compiler metadata must be preserved.]
+PROPERTY LineNumber TYPE System.Runtime:System.Int32 ATTRS 0 [None] GET get_LineNumber SET set_LineNumber
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507524353313137300100540E0D4A757374696669636174696F6E4A5468652063616E6F6E6963616C2070726976617465206175746F2D73657474657220616E6420636F6D70696C6572206D65746164617461206D757374206265207072657365727665642E] CTOR[System.String=Style,System.String=RCS1170] FIELDS[] PROPERTIES[Justification=The canonical private auto-setter and compiler metadata must be preserved.]
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507535354323333320100540E0D4A757374696669636174696F6E4A5468652063616E6F6E6963616C2070726976617465206175746F2D73657474657220616E6420636F6D70696C6572206D65746164617461206D757374206265207072657365727665642E] CTOR[System.String=Style,System.String=SST2332] FIELDS[] PROPERTIES[Justification=The canonical private auto-setter and compiler metadata must be preserved.]
+PROPERTY LinePosition TYPE System.Runtime:System.Int32 ATTRS 0 [None] GET get_LinePosition SET set_LinePosition
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507524353313137300100540E0D4A757374696669636174696F6E4A5468652063616E6F6E6963616C2070726976617465206175746F2D73657474657220616E6420636F6D70696C6572206D65746164617461206D757374206265207072657365727665642E] CTOR[System.String=Style,System.String=RCS1170] FIELDS[] PROPERTIES[Justification=The canonical private auto-setter and compiler metadata must be preserved.]
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507535354323333320100540E0D4A757374696669636174696F6E4A5468652063616E6F6E6963616C2070726976617465206175746F2D73657474657220616E6420636F6D70696C6572206D65746164617461206D757374206265207072657365727665642E] CTOR[System.String=Style,System.String=SST2332] FIELDS[] PROPERTIES[Justification=The canonical private auto-setter and compiler metadata must be preserved.]
+METHOD get_SourceUri RETURN System.Runtime:System.Uri ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<SourceUri>k__BackingField:System.Uri
+  IL Ret
+METHOD set_SourceUri RETURN System.Runtime:System.Void ATTRS 2177 [Private, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 1 [Setter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  PARAM 1 value TYPE System.Runtime:System.Uri ATTRS 0 [None] CONSTANT False
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<SourceUri>k__BackingField:System.Uri
+  IL Ret
+METHOD get_LineNumber RETURN System.Runtime:System.Int32 ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LineNumber>k__BackingField:System.Int32
+  IL Ret
+METHOD set_LineNumber RETURN System.Runtime:System.Void ATTRS 2177 [Private, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 1 [Setter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  PARAM 1 value TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LineNumber>k__BackingField:System.Int32
+  IL Ret
+METHOD get_LinePosition RETURN System.Runtime:System.Int32 ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LinePosition>k__BackingField:System.Int32
+  IL Ret
+METHOD set_LinePosition RETURN System.Runtime:System.Void ATTRS 2177 [Private, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 1 [Setter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  PARAM 1 value TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LinePosition>k__BackingField:System.Int32
+  IL Ret
+METHOD .ctor RETURN System.Runtime:System.Void ATTRS 6278 [Public, HideBySig, SpecialName, RTSpecialName] IMPL 0 [IL] SEMANTICS 0 [None] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507535354313230310100540E0D4A757374696669636174696F6E37546865206D656D626572206F7264657220666F6C6C6F7773207468652063616E6F6E6963616C20575046206465636C61726174696F6E2E] CTOR[System.String=Style,System.String=SST1201] FIELDS[] PROPERTIES[Justification=The member order follows the canonical WPF declaration.]
+  ATTRIBUTE System.Diagnostics.CodeAnalysis.SuppressMessageAttribute BLOB[0100055374796C6507535354323234310100540E0D4A757374696669636174696F6E56546865206578706C6963697420636F6E7374727563746F72207072657365727665732063616E6F6E6963616C207075626C696320636F6E737472756374696F6E20616E642061737369676E6D656E74206F726465722E] CTOR[System.String=Style,System.String=SST2241] FIELDS[] PROPERTIES[Justification=The explicit constructor preserves canonical public construction and assignment order.]
+  PARAM 1 sourceUri TYPE System.Runtime:System.Uri ATTRS 0 [None] CONSTANT False
+  PARAM 2 lineNumber TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+  PARAM 3 linePosition TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+  IL Ldarg_0
+  IL Call METHOD:System.Object::.ctor():System.Void
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_SourceUri(System.Uri):System.Void
+  IL Ldarg_0
+  IL Ldarg_2
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LineNumber(System.Int32):System.Void
+  IL Ldarg_0
+  IL Ldarg_3
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LinePosition(System.Int32):System.Void
+  IL Ret
+COUNTS fields=3 properties=3 methods=7 events=0 interfaces=0 nested=0
+BOUNDARY metadata-only; Mono.Cecil read the PE without execution-loading it

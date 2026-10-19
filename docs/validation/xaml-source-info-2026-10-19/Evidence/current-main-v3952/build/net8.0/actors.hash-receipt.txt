@@ -1,0 +1,3 @@
+# Provenance observation only; paths may be external or omitted and are not replayable manifest entries.
+8eb23d8dd1c0a226860884d10c2502befceb3981200195be66bc197951a45792  /workspace/scratch/xaml-current-main-rebase-v3952/artifacts/net8.0/bin/RPF.PresentationCore/release_net8.0/PresentationCore.dll
+c7a1b03197bef74bbdec496a61449c379d8763c3975f29ef3ea14da61a7275d1  /workspace/scratch/xaml-current-main-rebase-v3952/artifacts/net8.0/bin/FocusedTests/release_net8.0/XamlSourceInfoFocusedTests.dll

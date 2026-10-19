@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/docs/validation/xaml-source-info-2026-10-19/Evidence/root-v3907/tests/net8.0-main/RPF.Presentation.Tests-linux-net8.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/xaml-source-info-root-v3943/net8.0/bin/RPF.Presentation.Tests/release_net8.0/RPF.Presentation.Tests.dll (net8.0|x64)
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 2s 180ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/docs/validation/xaml-source-info-2026-10-19/Evidence/root-v3907/tests/net8.0-main/RPF.Presentation.Tests_net8.0_x64.trx
+

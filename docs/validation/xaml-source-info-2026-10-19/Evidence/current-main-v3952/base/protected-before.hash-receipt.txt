@@ -1,0 +1,4 @@
+# Provenance observation only; paths may be external or omitted and are not replayable manifest entries.
+7a734a6ddce59e2a49aeb6a1acccfdd13b516850ebf50fdc4080a61a97adb6c5  samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj
+308a0a57cbb329068ff139fc56b8eb7540a1a124abfea580c5b0517f7a82dc7f  scripts/DashboardRichTextProbe.cs
+b9551ed7d20f7d01e5de96866e2e34407bc524302e2d66f0c4d8764338e3e803  tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj

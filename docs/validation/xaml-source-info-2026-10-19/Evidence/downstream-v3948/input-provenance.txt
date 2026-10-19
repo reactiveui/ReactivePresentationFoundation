@@ -1,0 +1,10 @@
+base_commit=63f06619edad5abc203ed51082151bf80dc444f0
+source_path=src/RPF.PresentationCore/Diagnostics/XamlSourceInfo.cs
+source_sha256=2488aaf4d1f5ebc00d38dc51711920d1b02b3bdb922ae04333960d413f5704d8
+official_runtime_identity=Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.13/runtimes/win-x64/lib/net10.0/PresentationCore.dll
+official_runtime_sha256=0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31
+official_ref_identity=Microsoft.WindowsDesktop.App.Ref/10.0.13/ref/net10.0/PresentationCore.dll
+official_ref_sha256=bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5
+reviewed_readme_path=src/RPF.PresentationCore/README.md
+reviewed_readme_sha256=2c9df358505489eaabd9676581da37f6051388de1c850e78b89ea4bdca0b3dca
+reviewed_readme_provenance=xaml-source-info-final-docs-review-v3935 reviewed overlay; exact confirmed final bytes copied before pack

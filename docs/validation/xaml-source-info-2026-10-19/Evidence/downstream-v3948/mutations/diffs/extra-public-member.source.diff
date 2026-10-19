@@ -1,0 +1,10 @@
+--- /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/canonical.cs	2026-10-19 09:39:36.433773438 +0000
++++ /workspace/scratch/xaml-source-info-downstream-v3948/work/mutations/extra-public-member.cs	2026-10-19 09:39:38.366181066 +0000
+@@ -15,6 +15,7 @@
+ [DebuggerDisplay("{line={LineNumber}, offset={LinePosition}, uri={SourceUri}}")]
+ public class XamlSourceInfo
+ {
++    public int Extra => 1;
+     /// <summary>Gets the URI of the source document where the element is declared.</summary>
+     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "RCS1170", Justification = "The canonical private auto-setter and compiler metadata must be preserved.")]
+     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST2332", Justification = "The canonical private auto-setter and compiler metadata must be preserved.")]

@@ -1,0 +1,4 @@
+# Provenance observation only; paths may be external or omitted and are not replayable manifest entries.
+24d73ffcbadfa3f3ad76256421041b3f9a7c568dc3a8d2fb4129492bbd0233db  /workspace/scratch/xaml-current-main-rebase-v3952/genuine-artifacts-clean/bin/GenuineRef/release/GenuineRef.dll
+efcae22d7a7187768a671ae833fe5ab8d55f10bcbb8da938f01c177edc47af3c  /workspace/scratch/xaml-current-main-rebase-v3952/repo/validation/XamlSourceInfoParityV3899/Callers/GenuineRef/Program.cs
+e2df8eeb9bbfd22d830c68d77f4d9583e62af7cf21633ee63ac2fabb745a2e29  /workspace/scratch/xaml-current-main-rebase-v3952/repo/validation/XamlSourceInfoParityV3899/Callers/shared/Calls.cs

@@ -1,0 +1,62 @@
+PROFILE readonly-explicit-field
+ASSEMBLY PresentationCore, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+PUBLIC_KEY 
+PUBLIC_KEY_TOKEN 
+MVID cf430686-6569-494d-b3aa-da08b5cbb187
+MODULE_KIND Dll
+TYPE System.Windows.Diagnostics.XamlSourceInfo ATTRS 1048577 [Public, BeforeFieldInit] BASE System.Runtime:System.Object ARITY 0
+TYPE_ATTRIBUTE System.Diagnostics.DebuggerDisplayAttribute BLOB[01003B7B6C696E653D7B4C696E654E756D6265727D2C206F66667365743D7B4C696E65506F736974696F6E7D2C207572693D7B536F757263655572697D7D0000] CTOR[System.String={line={LineNumber}, offset={LinePosition}, uri={SourceUri}}] FIELDS[] PROPERTIES[]
+FIELD <SourceUri>k__BackingField TYPE System.Runtime:System.Uri ATTRS 1 [Private] CONSTANT False
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+FIELD <LineNumber>k__BackingField TYPE System.Runtime:System.Int32 ATTRS 1 [Private] CONSTANT False
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+FIELD _linePosition TYPE System.Runtime:System.Int32 ATTRS 33 [Private, InitOnly] CONSTANT False
+PROPERTY SourceUri TYPE System.Runtime:System.Uri ATTRS 0 [None] GET get_SourceUri SET set_SourceUri
+PROPERTY LineNumber TYPE System.Runtime:System.Int32 ATTRS 0 [None] GET get_LineNumber SET set_LineNumber
+PROPERTY LinePosition TYPE System.Runtime:System.Int32 ATTRS 0 [None] GET get_LinePosition SET -
+METHOD get_SourceUri RETURN System.Runtime:System.Uri ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<SourceUri>k__BackingField:System.Uri
+  IL Ret
+METHOD set_SourceUri RETURN System.Runtime:System.Void ATTRS 2177 [Private, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 1 [Setter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  PARAM 1 value TYPE System.Runtime:System.Uri ATTRS 0 [None] CONSTANT False
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<SourceUri>k__BackingField:System.Uri
+  IL Ret
+METHOD get_LineNumber RETURN System.Runtime:System.Int32 ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LineNumber>k__BackingField:System.Int32
+  IL Ret
+METHOD set_LineNumber RETURN System.Runtime:System.Void ATTRS 2177 [Private, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 1 [Setter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  ATTRIBUTE System.Runtime.CompilerServices.CompilerGeneratedAttribute BLOB[01000000] CTOR[] FIELDS[] PROPERTIES[]
+  PARAM 1 value TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::<LineNumber>k__BackingField:System.Int32
+  IL Ret
+METHOD get_LinePosition RETURN System.Runtime:System.Int32 ATTRS 2182 [Public, HideBySig, SpecialName] IMPL 0 [IL] SEMANTICS 2 [Getter] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  IL Ldarg_0
+  IL Ldfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::_linePosition:System.Int32
+  IL Ret
+METHOD .ctor RETURN System.Runtime:System.Void ATTRS 6278 [Public, HideBySig, SpecialName, RTSpecialName] IMPL 0 [IL] SEMANTICS 0 [None] CALLING Default HAS_THIS True EXPLICIT_THIS False ARITY 0
+  PARAM 1 sourceUri TYPE System.Runtime:System.Uri ATTRS 0 [None] CONSTANT False
+  PARAM 2 lineNumber TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+  PARAM 3 linePosition TYPE System.Runtime:System.Int32 ATTRS 0 [None] CONSTANT False
+  IL Ldarg_0
+  IL Call METHOD:System.Object::.ctor():System.Void
+  IL Ldarg_0
+  IL Ldarg_1
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_SourceUri(System.Uri):System.Void
+  IL Ldarg_0
+  IL Ldarg_2
+  IL Call METHOD:System.Windows.Diagnostics.XamlSourceInfo::set_LineNumber(System.Int32):System.Void
+  IL Ldarg_0
+  IL Ldarg_3
+  IL Stfld FIELD:System.Windows.Diagnostics.XamlSourceInfo::_linePosition:System.Int32
+  IL Ret
+COUNTS fields=3 properties=3 methods=6 events=0 interfaces=0 nested=0
+BOUNDARY metadata-only; Mono.Cecil read the PE without execution-loading it

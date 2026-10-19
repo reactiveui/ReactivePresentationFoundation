@@ -1,0 +1,3 @@
+# Provenance observation only; paths may be external or omitted and are not replayable manifest entries.
+86879213fd8213f0e7a1cb3fb86d98828160ac12ef4239f78fb9374b9ae7fe9d  /workspace/scratch/xaml-current-main-rebase-v3952/repo/validation/XamlSourceInfoParityV3899/Tools/MetadataInspector/MetadataInspectorProgram.cs
+26359888c17f8034f2e33bcdf291a6815ecc2f67e0850d83e0e2a4c503b2be50  /workspace/scratch/xaml-current-main-rebase-v3952/tool-artifacts-metadata-clean/bin/MetadataInspector/release/XamlSourceInfoMetadataInspector.dll
