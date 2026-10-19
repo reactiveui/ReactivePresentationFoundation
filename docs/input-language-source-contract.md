@@ -50,6 +50,8 @@ public sealed class StoredInputLanguages : IInputLanguageSource
 
 Reference preservation, null acceptance and counters are choices in this example, not extra interface guarantees. The example never enumerates the list or reads or changes OS input state. Implementing this interface alone supplies no `InputLanguageManager`, registration, native/Rust OS bridge or language switching implementation.
 
+The separately accepted [input-language event payload family](input-language-event-payloads.md) supplies passive changing/changed carriers and a typed delegate. It does not connect this source declaration to an event producer or add a manager, registration path, or operating-system integration.
+
 The [fixture](../validation/InputLanguageContractParityV1978/README.md) retains the official declaration and license, metadata/PE checks and bounded consumer checks. The [dated dossier](validation/input-language-source-2026-10-18/README.md) records strict product and SDK builds with zero warnings/errors, exact raw metadata equality, five abstract RVA-zero methods, two properties and zero executable production bodies. It preserves the preceding strict member-order failure and scoped Style/SST1201 suppression; SuppressMessage is not emitted. Production line/branch coverage is N/A.
 
 The genuine SDK generic caller checks culture/list identity and null handling, lifecycle dispatch and exact counters without enumeration or OS changes. Fifteen closure negatives and two expected missing-member compiler failures bound that result. The evidence binds all 1,138 product PDB source documents to a retained source closure; it is source-bound, not exact-current-main provenance or Windows WPF execution.
