@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "package": "RPF.System.Printing/10.0.13-passive4000",
+  "dependencyType": "package",
+  "restoredPath": "rpf.system.printing/10.0.13-passive4000",
+  "nupkgSha256": "91fe6d219315c41cfe79922cb4a3df07ffdb44e55824fe83163fe27441c5946e",
+  "nupkgSize": 70376,
+  "assets": {
+    "lib/net8.0/System.Printing.dll": "31c876e97fff0b60104489a3ff159a418df652f3b230f519cea812691793fda4",
+    "lib/net9.0/System.Printing.dll": "d5d076eea7b520ff35f5ee6dcdee67bfe4375f06e8a7f03a0a458aaeed26cb8d",
+    "lib/net10.0/System.Printing.dll": "8f32882466940d65daf799773ff48ef247a0ed1360279a2c3c158d4c615a144d",
+    "lib/net11.0/System.Printing.dll": "6acdf0309a8cdc6c472e45e8010eb32030ddf597056aa912f5f56bfe50e13808"
+  },
+  "assetsMatchTestedBuildOutputs": true,
+  "buildWarnings": 0,
+  "buildErrors": 0,
+  "runsPassed": 4
+}

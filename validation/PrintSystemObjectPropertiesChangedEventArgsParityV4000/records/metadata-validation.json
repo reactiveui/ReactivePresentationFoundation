@@ -1,0 +1,369 @@
+{
+  "status": "PASS",
+  "selectedType": "System.Printing.PrintSystemObjectPropertiesChangedEventArgs",
+  "authority": {
+    "wpfRelease": "v10.0.13",
+    "wpfCommit": "4726a1a94599e1c2aa090f5326e2ca930f016c7d",
+    "reference": {
+      "Path": "/workspace/.nuget/packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Printing.dll",
+      "Sha256": "900ccf8ed04f6b0e492a1317b7917a9c59506509e23b80aa45e711b5502696fa",
+      "Identity": "System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "d9ef8719-2717-41ab-b3e5-178ff41c96ec",
+      "Contract": {
+        "name": "System.Printing.PrintSystemObjectPropertiesChangedEventArgs",
+        "assembly": "System.Printing",
+        "flags": "Public, BeforeFieldInit",
+        "base": "System.EventArgs",
+        "interfaces": [
+          "System.IDisposable"
+        ],
+        "attributes": [],
+        "constructors": [
+          {
+            "Name": ".ctor",
+            "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": null,
+            "parameters": [
+              {
+                "Name": "events",
+                "type": "System.Collections.Specialized.StringCollection",
+                "flags": "None",
+                "attributes": []
+              }
+            ],
+            "attributes": []
+          }
+        ],
+        "methods": [
+          {
+            "Name": "Dispose",
+            "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": "System.Void",
+            "parameters": [],
+            "attributes": []
+          },
+          {
+            "Name": "Dispose",
+            "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": "System.Void",
+            "parameters": [
+              {
+                "Name": "A_0",
+                "type": "System.Boolean",
+                "flags": "None",
+                "attributes": []
+              }
+            ],
+            "attributes": []
+          },
+          {
+            "Name": "get_PropertiesNames",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": "System.Collections.Specialized.StringCollection",
+            "parameters": [],
+            "attributes": []
+          }
+        ],
+        "properties": [
+          {
+            "Name": "PropertiesNames",
+            "type": "System.Collections.Specialized.StringCollection",
+            "flags": "None",
+            "attributes": [],
+            "accessors": [
+              {
+                "Name": "get_PropertiesNames",
+                "flags": "Public, HideBySig, SpecialName",
+                "implementation": "IL",
+                "convention": "Standard, HasThis",
+                "returnType": "System.Collections.Specialized.StringCollection",
+                "parameters": [],
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "publicFields": [],
+        "events": [],
+        "nestedTypes": []
+      },
+      "PrivateShape": [],
+      "Il": {
+        "constructor": "reference assembly stub omitted",
+        "constructorStoredField": "reference assembly stub omitted",
+        "getter": "reference assembly stub omitted",
+        "getterLoadedField": "reference assembly stub omitted",
+        "publicDispose": "reference assembly stub omitted",
+        "publicDisposeCalls": [],
+        "protectedDispose": "reference assembly stub omitted"
+      }
+    },
+    "runtime": {
+      "Path": "/workspace/rpf-print-properties-changed-v4000/.evidence-run/runtime-package/runtimes/win-x64/lib/net10.0/System.Printing.dll",
+      "Sha256": "baec1c6144c22e1caf67143530ee637aa85a87e6922a6d868e61393f211a679f",
+      "Identity": "System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Mvid": "2326eb5e-cac0-489f-85fc-be6cc396f907",
+      "Contract": {
+        "name": "System.Printing.PrintSystemObjectPropertiesChangedEventArgs",
+        "assembly": "System.Printing",
+        "flags": "Public, BeforeFieldInit",
+        "base": "System.EventArgs",
+        "interfaces": [
+          "System.IDisposable"
+        ],
+        "attributes": [],
+        "constructors": [
+          {
+            "Name": ".ctor",
+            "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": null,
+            "parameters": [
+              {
+                "Name": "events",
+                "type": "System.Collections.Specialized.StringCollection",
+                "flags": "None",
+                "attributes": []
+              }
+            ],
+            "attributes": []
+          }
+        ],
+        "methods": [
+          {
+            "Name": "Dispose",
+            "flags": "Public, Final, Virtual, HideBySig",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": "System.Void",
+            "parameters": [],
+            "attributes": []
+          },
+          {
+            "Name": "Dispose",
+            "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": "System.Void",
+            "parameters": [
+              {
+                "Name": "A_0",
+                "type": "System.Boolean",
+                "flags": "HasFieldMarshal",
+                "attributes": [
+                  "System.Runtime.InteropServices.MarshalAsAttribute"
+                ]
+              }
+            ],
+            "attributes": []
+          },
+          {
+            "Name": "get_PropertiesNames",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementation": "IL",
+            "convention": "Standard, HasThis",
+            "returnType": "System.Collections.Specialized.StringCollection",
+            "parameters": [],
+            "attributes": []
+          }
+        ],
+        "properties": [
+          {
+            "Name": "PropertiesNames",
+            "type": "System.Collections.Specialized.StringCollection",
+            "flags": "None",
+            "attributes": [],
+            "accessors": [
+              {
+                "Name": "get_PropertiesNames",
+                "flags": "Public, HideBySig, SpecialName",
+                "implementation": "IL",
+                "convention": "Standard, HasThis",
+                "returnType": "System.Collections.Specialized.StringCollection",
+                "parameters": [],
+                "attributes": []
+              }
+            ]
+          }
+        ],
+        "publicFields": [],
+        "events": [],
+        "nestedTypes": []
+      },
+      "PrivateShape": [
+        {
+          "Name": "propertiesNames",
+          "type": "System.Collections.Specialized.StringCollection",
+          "IsInitOnly": false,
+          "IsStatic": false,
+          "flags": "Private",
+          "attributes": []
+        }
+      ],
+      "Il": {
+        "constructor": "02037D1E03000402288600000A2A",
+        "constructorStoredField": "propertiesNames",
+        "getter": "027B1E0300042A",
+        "getterLoadedField": "propertiesNames",
+        "publicDispose": "02176F8C07000602288300000A02288200000A2A",
+        "publicDisposeCalls": [
+          "Dispose",
+          "SuppressFinalize",
+          "KeepAlive"
+        ],
+        "protectedDispose": "032C0802288A0700062B0602288100000A2A"
+      }
+    }
+  },
+  "candidate": {
+    "Path": "/workspace/rpf-print-properties-changed-v4000/src/RPF.System.Printing/bin/Release/net10.0/System.Printing.dll",
+    "Sha256": "8f32882466940d65daf799773ff48ef247a0ed1360279a2c3c158d4c615a144d",
+    "Identity": "System.Printing, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "Mvid": "5c0c3ec0-8ebe-4fbe-9446-b44fb83bfa94",
+    "Contract": {
+      "name": "System.Printing.PrintSystemObjectPropertiesChangedEventArgs",
+      "assembly": "System.Printing",
+      "flags": "Public, BeforeFieldInit",
+      "base": "System.EventArgs",
+      "interfaces": [
+        "System.IDisposable"
+      ],
+      "attributes": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementation": "IL",
+          "convention": "Standard, HasThis",
+          "returnType": null,
+          "parameters": [
+            {
+              "Name": "events",
+              "type": "System.Collections.Specialized.StringCollection",
+              "flags": "None",
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        }
+      ],
+      "methods": [
+        {
+          "Name": "Dispose",
+          "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "implementation": "IL",
+          "convention": "Standard, HasThis",
+          "returnType": "System.Void",
+          "parameters": [],
+          "attributes": []
+        },
+        {
+          "Name": "Dispose",
+          "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+          "implementation": "IL",
+          "convention": "Standard, HasThis",
+          "returnType": "System.Void",
+          "parameters": [
+            {
+              "Name": "A_0",
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": []
+            }
+          ],
+          "attributes": []
+        },
+        {
+          "Name": "get_PropertiesNames",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "convention": "Standard, HasThis",
+          "returnType": "System.Collections.Specialized.StringCollection",
+          "parameters": [],
+          "attributes": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "PropertiesNames",
+          "type": "System.Collections.Specialized.StringCollection",
+          "flags": "None",
+          "attributes": [],
+          "accessors": [
+            {
+              "Name": "get_PropertiesNames",
+              "flags": "Public, HideBySig, SpecialName",
+              "implementation": "IL",
+              "convention": "Standard, HasThis",
+              "returnType": "System.Collections.Specialized.StringCollection",
+              "parameters": [],
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "publicFields": [],
+      "events": [],
+      "nestedTypes": []
+    },
+    "PrivateShape": [
+      {
+        "Name": "propertiesNames",
+        "type": "System.Collections.Specialized.StringCollection",
+        "IsInitOnly": false,
+        "IsStatic": false,
+        "flags": "Private",
+        "attributes": []
+      }
+    ],
+    "Il": {
+      "constructor": "02281000000A02037D660000042A",
+      "constructorStoredField": "propertiesNames",
+      "getter": "027B660000042A",
+      "getterLoadedField": "propertiesNames",
+      "publicDispose": "02176F0400000602281100000A02281200000A2A",
+      "publicDisposeCalls": [
+        "Dispose",
+        "SuppressFinalize",
+        "KeepAlive"
+      ],
+      "protectedDispose": "2A"
+    }
+  },
+  "comparisons": [
+    "official reference/candidate accessible contract exact",
+    "official runtime/candidate owner, base, interface, constructor, property and private field exact",
+    "official runtime/candidate constructor storage, getter load and public disposal call sequence exact",
+    "candidate protected Dispose(bool) is branch-free and side-effect-free"
+  ],
+  "knownRuntimeProfileDifferences": [
+    "The C\u002B\u002B/CLI runtime has an inaccessible destructor and branch-bearing protected disposal body; the reference contract does not expose the destructor.",
+    "The runtime bool disposal parameter carries a C\u002B\u002B/CLI marshal(unsigned int8) descriptor absent from the reference contract.",
+    "The implementation follows exact reference metadata and preserves the runtime-observable public Dispose call path."
+  ],
+  "mutations": {
+    "rejectedContractLeafMutations": 39
+  },
+  "source": {
+    "path": "/workspace/rpf-print-properties-changed-v4000/src/RPF.System.Printing/PrintSystemObjectPropertiesChangedEventArgs.cs",
+    "sha256": "255965244ff99e2466e0b4ac56568fcd89662b6a412bc0488018e2f3ce837f83"
+  },
+  "coverage": {
+    "Path": "/workspace/rpf-print-properties-changed-v4000/validation/PrintSystemObjectPropertiesChangedEventArgsParityV4000/records/selected-lines.cobertura.xml",
+    "Sha256": "7205996118de174a29448e56b2fba14cd7a84fff1201dc71e251bea0e914fec8",
+    "LinesCovered": 18,
+    "LinesValid": 18,
+    "LinePercent": 100,
+    "BranchPoints": 0,
+    "BranchPercent": "N/A (no branches)"
+  }
+}

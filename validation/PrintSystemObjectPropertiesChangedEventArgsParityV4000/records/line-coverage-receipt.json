@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "selectedType": "System.Printing.PrintSystemObjectPropertiesChangedEventArgs",
+  "source": "src/RPF.System.Printing/PrintSystemObjectPropertiesChangedEventArgs.cs",
+  "report": "selected-lines.cobertura.xml",
+  "reportSha256": "7205996118de174a29448e56b2fba14cd7a84fff1201dc71e251bea0e914fec8",
+  "linesCovered": 9,
+  "linesValid": 9,
+  "linePercent": 100.0,
+  "branchPoints": 0,
+  "branchPercent": "N/A (no executable branches)",
+  "requiredPercent": 98.0
+}

@@ -19,6 +19,7 @@
     <Compile Include="PrintJobType.cs" />
     <Compile Include="PrintSystemDesiredAccess.cs" />
     <Compile Include="PrintSystemObjectLoadMode.cs" />
+    <Compile Include="PrintSystemObjectPropertiesChangedEventArgs.cs" />
     <Compile Include="PrintSystemObjectPropertyChangedEventArgs.cs" />
     <Compile Include="XpsDocumentNotificationLevel.cs" />
     <Compile Include="PrintQueueStringPropertyType.cs" />
