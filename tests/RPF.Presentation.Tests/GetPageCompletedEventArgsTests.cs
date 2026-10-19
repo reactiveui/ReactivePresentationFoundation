@@ -147,7 +147,7 @@ public sealed class GetPageCompletedEventArgsTests
         var type = typeof(GetPageCompletedEventArgs);
         await Assert.That(type.Assembly.GetName().Name).IsEqualTo("PresentationCore");
         await Assert.That(type.Attributes).IsEqualTo(TypeAttributes.Public | TypeAttributes.BeforeFieldInit);
-        await Assert.That(type.BaseType).IsEqualTo(typeof(System.ComponentModel.AsyncCompletedEventArgs));
+        await Assert.That(type.BaseType).IsEqualTo(typeof(AsyncCompletedEventArgs));
         await Assert.That(type.GetCustomAttributesData().Count).IsEqualTo(0);
         await Assert.That(type.GetNestedTypes(DeclaredMembers).Length).IsEqualTo(0);
         await Assert.That(type.GetEvents(DeclaredMembers).Length).IsEqualTo(0);
@@ -259,7 +259,7 @@ public sealed class GetPageCompletedEventArgsTests
         }
     }
 
-    private sealed class CompletionProbe(Exception? error, bool cancelled, object state) : System.ComponentModel.AsyncCompletedEventArgs(error, cancelled, state)
+    private sealed class CompletionProbe(Exception? error, bool cancelled, object state) : AsyncCompletedEventArgs(error, cancelled, state)
     {
         internal void Check() => RaiseExceptionIfNecessary();
     }
