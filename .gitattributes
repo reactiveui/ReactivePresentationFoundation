@@ -254,3 +254,7 @@ docs/validation/ribbon-key-tip-accessed-event-args-2026-10-18/** -text -whitespa
 # Preserve exact GiveFeedback carrier validation inputs and measured evidence bytes.
 validation/GiveFeedbackEventArgsParityV3826/** -text -whitespace
 docs/validation/give-feedback-event-2026-10-18/** -text -whitespace
+
+# Preserve exact SpotLocation authority, fixture, and measured evidence bytes.
+validation/ReachSpotLocationParityV3766/** -text -whitespace
+docs/validation/spot-location-2026-10-18/** -text -whitespace

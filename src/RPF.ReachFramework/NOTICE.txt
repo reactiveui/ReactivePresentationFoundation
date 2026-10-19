@@ -44,6 +44,16 @@ the retained declaration excerpt has SHA-256
 Its source and reference evidence remain retained under
 validation/ReachXpsResourceStreamParityV3757/Guidance.
 
+SpotLocation originates in Packaging/XPSSignatureDefinition.cs at the same
+pinned commit. The complete source file has SHA-256
+223111edd597dca466c07a545b56b1c95df5017ade4f1262697bafcc8664e695;
+the retained complete selected-class excerpt has SHA-256
+ac84b19d8422afa7ec7eed338c5926ca6c13274a2ed5a6397ccd52d4b13a589c.
+Its source, reference, runtime-metadata, license, and review pins are recorded in
+docs/validation/spot-location-2026-10-18/. The proposed adaptation is passive
+mutable storage and imports no XPS package, signature, signing, printing,
+rendering, native, or Windows operation.
+
 The .NET Foundation licenses adapted source under the MIT license. The complete
 upstream license is reproduced in DOTNET-WPF-LICENSE.txt. LICENSE contains the
 complete repository license for RPF contributions. Each adapted product source
