@@ -6,10 +6,37 @@ namespace System.Windows.Shapes;
 /// <summary>Draws an ellipse inscribed in the shape's rendered bounds.</summary>
 public sealed class Ellipse : Shape
 {
+    /// <summary>Gets the geometry that is rendered for this shape.</summary>
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the pinned WPF Shape public override surface.")]
+    public override Geometry RenderedGeometry => base.RenderedGeometry;
+
+    /// <summary>Gets the transformation applied to the defining geometry.</summary>
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the pinned WPF Shape public override surface.")]
+    public override Transform GeometryTransform => base.GeometryTransform;
+
     /// <summary>Gets the ellipse inscribed in the rendered size.</summary>
     protected override Geometry DefiningGeometry => new EllipseGeometry(new Rect(0, 0, RenderSize.Width, RenderSize.Height));
 
     /// <summary>Uses explicit width and height, treating unset dimensions as zero.</summary>
     /// <returns>The explicit natural size.</returns>
     internal override Size GetGeometrySize() => new(double.IsNaN(Width) ? 0 : Width, double.IsNaN(Height) ? 0 : Height);
+
+    /// <summary>Measures the shape using the base shape rules.</summary>
+    /// <param name="constraint">The available size.</param>
+    /// <returns>The desired size.</returns>
+    [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Shape override parameter name.")]
+    [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Shape override parameter name.")]
+    protected override Size MeasureOverride(Size constraint) => base.MeasureOverride(constraint);
+
+    /// <summary>Arranges the shape using the base shape rules.</summary>
+    /// <param name="finalSize">The allocated size.</param>
+    /// <returns>The arranged size.</returns>
+    [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Shape override parameter name.")]
+    [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Shape override parameter name.")]
+    protected override Size ArrangeOverride(Size finalSize) => base.ArrangeOverride(finalSize);
+
+    /// <summary>Renders the shape using the base shape rules.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the pinned WPF Shape override surface.")]
+    protected override void OnRender(DrawingContext drawingContext) => base.OnRender(drawingContext);
 }

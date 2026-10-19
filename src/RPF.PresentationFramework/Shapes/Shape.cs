@@ -122,6 +122,9 @@ public abstract class Shape : FrameworkElement
     /// <summary>Gets the geometry that is rendered for this shape.</summary>
     public virtual Geometry RenderedGeometry => DefiningGeometry;
 
+    /// <summary>Gets the transformation applied to the defining geometry.</summary>
+    public virtual Transform GeometryTransform => Transform.Identity;
+
     /// <summary>Gets a value that indicates whether the shape has geometry to draw.</summary>
     /// <returns>True when the shape has geometry.</returns>
     internal virtual bool HasGeometry => true;
