@@ -13,6 +13,9 @@ internal sealed class AttributeEmitter
     /// <summary>The static resource markup prefix.</summary>
     private const string StaticResourcePrefix = "{StaticResource ";
 
+    /// <summary>The binding markup prefix.</summary>
+    private const string BindingPrefix = "{Binding";
+
     /// <summary>The prefix identifying ToolTipService attached properties.</summary>
     private const string ToolTipServicePrefix = "ToolTipService.";
 
@@ -288,7 +291,8 @@ internal sealed class AttributeEmitter
 
         if (attribute.Name.Namespace != XNamespace.None)
         {
-            throw _syntax.Error(attribute, "Namespaced attributes are not supported.");
+            EmitCustomAttachedProperty(this, attribute, variable, template);
+            return;
         }
 
         if (name == "Name")
@@ -339,6 +343,139 @@ internal sealed class AttributeEmitter
         return template && DependencyProperties.Contains(name)
             ? $"{variable}.SetTemplateValue({type}.{name}Property, {value});"
             : $"{variable}.{name} = {value};";
+    }
+
+    /// <summary>Emits an application-defined attached property from a CLR XML namespace.</summary>
+    /// <param name="emitter">The owning attribute emitter.</param>
+    /// <param name="attribute">The owner-qualified attached attribute.</param>
+    /// <param name="variable">The target object.</param>
+    /// <param name="template">Whether the target belongs to template content.</param>
+    private static void EmitCustomAttachedProperty(AttributeEmitter emitter, XAttribute attribute, string variable, bool template)
+    {
+        if (!attribute.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal))
+        {
+            throw emitter._syntax.Error(attribute, "Namespaced attributes require a CLR namespace.");
+        }
+
+        var name = attribute.Name.LocalName;
+        var separator = name.IndexOf('.', StringComparison.Ordinal);
+        if (separator <= 0 || separator != name.LastIndexOf('.') || separator == name.Length - 1)
+        {
+            throw emitter._syntax.Error(attribute, "Attached property attributes require Owner.Property syntax.");
+        }
+
+        var ownerName = name[..separator];
+        var property = name[(separator + 1)..];
+        if (!XamlSyntax.IsIdentifier(ownerName) || !XamlSyntax.IsIdentifier(property))
+        {
+            throw emitter._syntax.Error(attribute, "Attached property owners and names must be valid identifiers.");
+        }
+
+        var owner = XamlTypes.ResolveAttachedOwner(attribute, ownerName);
+        var target = $"{owner}.{property}Property";
+        if (TryEmitCustomAttachedMarkup(emitter, attribute, variable, template, target, owner, property))
+        {
+            return;
+        }
+
+        EmitCustomAttachedLiteral(emitter, attribute, variable, template, target, owner, property);
+    }
+
+    /// <summary>Emits markup-extension forms of a custom attached property.</summary>
+    /// <param name="emitter">The owning attribute emitter.</param>
+    /// <param name="attribute">The attached attribute.</param>
+    /// <param name="variable">The target object.</param>
+    /// <param name="template">Whether the target belongs to template content.</param>
+    /// <param name="target">The attached dependency-property identity.</param>
+    /// <param name="owner">The attached owner type.</param>
+    /// <param name="property">The attached property name.</param>
+    /// <returns>Whether the attribute was a supported markup extension.</returns>
+    private static bool TryEmitCustomAttachedMarkup(AttributeEmitter emitter, XAttribute attribute, string variable, bool template, string target, string owner, string property)
+    {
+        if (StaticMemberMarkup.TryParse(attribute, emitter._syntax, out var staticMember))
+        {
+            EmitCustomAttachedValue(emitter, variable, template, target, owner, property, staticMember);
+            return true;
+        }
+
+        if (attribute.Value.StartsWith(BindingPrefix, StringComparison.Ordinal))
+        {
+            emitter.EmitBinding(attribute, variable, template, target);
+            return true;
+        }
+
+        const string TemplateBindingPrefix = "{TemplateBinding ";
+        if (attribute.Value.StartsWith(TemplateBindingPrefix, StringComparison.Ordinal))
+        {
+            emitter.EmitTemplateBinding(attribute, variable, template, target);
+            return true;
+        }
+
+        if (attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
+        {
+            var method = template ? "SetTemplateResourceReference" : "SetResourceReference";
+            _ = emitter._statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {XamlSyntax.Quote(emitter.ResourceKey(attribute))});");
+            return true;
+        }
+
+        if (!attribute.Value.StartsWith(StaticResourcePrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        EmitCustomAttachedStaticResource(emitter, attribute, variable, template, target);
+        return true;
+    }
+
+    /// <summary>Emits a typed literal for a custom attached property.</summary>
+    /// <param name="emitter">The owning attribute emitter.</param>
+    /// <param name="attribute">The attached attribute.</param>
+    /// <param name="variable">The target object.</param>
+    /// <param name="template">Whether the target belongs to template content.</param>
+    /// <param name="target">The attached dependency-property identity.</param>
+    /// <param name="owner">The attached owner type.</param>
+    /// <param name="property">The attached property name.</param>
+    private static void EmitCustomAttachedLiteral(AttributeEmitter emitter, XAttribute attribute, string variable, bool template, string target, string owner, string property)
+    {
+        emitter.UsesCustomLiteralConverter = true;
+        var converter = $"global::RPF.Xaml.Generated.XamlLiteralConverter.Convert({variable}, static rpfTarget => {owner}.Get{property}(rpfTarget), " +
+            $"{XamlSyntax.QuoteEscapedMarkupString(attribute.Value)})";
+        var statement = template
+            ? $"{variable}.SetTemplateValue({target}, {converter});"
+            : $"global::RPF.Xaml.Generated.XamlLiteralConverter.Set({variable}, static rpfTarget => {owner}.Get{property}(rpfTarget), " +
+                $"static (rpfTarget, rpfValue) => {owner}.Set{property}(rpfTarget, rpfValue), {XamlSyntax.QuoteEscapedMarkupString(attribute.Value)});";
+        _ = emitter._statements.AppendLine(statement);
+    }
+
+    /// <summary>Emits a custom attached x:Static value with the correct template precedence.</summary>
+    /// <param name="emitter">The owning attribute emitter.</param>
+    /// <param name="variable">The target object.</param>
+    /// <param name="template">Whether the target belongs to template content.</param>
+    /// <param name="target">The attached dependency-property identity.</param>
+    /// <param name="owner">The attached owner type.</param>
+    /// <param name="property">The attached property name.</param>
+    /// <param name="value">The static value expression.</param>
+    private static void EmitCustomAttachedValue(AttributeEmitter emitter, string variable, bool template, string target, string owner, string property, string value)
+    {
+        var statement = template
+            ? $"{variable}.SetTemplateValue({target}, {value});"
+            : $"{owner}.Set{property}({variable}, {value});";
+        _ = emitter._statements.AppendLine(statement);
+    }
+
+    /// <summary>Defers a custom attached static resource until its resource ancestors are available.</summary>
+    /// <param name="emitter">The owning attribute emitter.</param>
+    /// <param name="attribute">The static-resource attribute.</param>
+    /// <param name="variable">The target object.</param>
+    /// <param name="template">Whether the target belongs to template content.</param>
+    /// <param name="target">The attached dependency-property identity.</param>
+    private static void EmitCustomAttachedStaticResource(AttributeEmitter emitter, XAttribute attribute, string variable, bool template, string target)
+    {
+        var key = XamlSyntax.Quote(emitter.ResourceKey(attribute));
+        var lookup = emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : $"{variable}.FindResource({key})";
+        var method = template ? "SetTemplateValue" : "SetValue";
+        var statements = template ? emitter._statements : emitter._deferredStatements;
+        _ = statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {lookup});");
     }
 
     /// <summary>Checks the supported attached panel properties.</summary>
@@ -472,7 +609,7 @@ internal sealed class AttributeEmitter
             return;
         }
 
-        if (!attribute.Value.StartsWith("{Binding", StringComparison.Ordinal) &&
+        if (!attribute.Value.StartsWith(BindingPrefix, StringComparison.Ordinal) &&
             !attribute.Value.StartsWith("{TemplateBinding", StringComparison.Ordinal) &&
             !attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
         {
@@ -541,7 +678,7 @@ internal sealed class AttributeEmitter
             return true;
         }
 
-        if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal))
+        if (attribute.Value.StartsWith(BindingPrefix, StringComparison.Ordinal))
         {
             EmitBinding(attribute, variable, template);
             return true;
@@ -662,7 +799,15 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The binding attribute.</param>
     /// <param name="variable">The target variable.</param>
     /// <param name="template">Whether the attribute belongs to a template.</param>
-    private void EmitTemplateBinding(XAttribute attribute, string variable, bool template)
+    private void EmitTemplateBinding(XAttribute attribute, string variable, bool template) =>
+        EmitTemplateBinding(attribute, variable, template, BindingTarget(attribute.Name.LocalName));
+
+    /// <summary>Emits a property binding to an explicit dependency-property target.</summary>
+    /// <param name="attribute">The binding attribute.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="template">Whether the attribute belongs to a template.</param>
+    /// <param name="target">The dependency-property identity expression.</param>
+    private void EmitTemplateBinding(XAttribute attribute, string variable, bool template, string target)
     {
         const string TemplateBindingPrefix = "{TemplateBinding ";
         if (!template || !attribute.Value.EndsWith('}'))
@@ -678,7 +823,7 @@ internal sealed class AttributeEmitter
 
         _ = _statements.Append(
             CultureInfo.InvariantCulture,
-            $"{variable}.SetTemplateBinding({BindingTarget(attribute.Name.LocalName)}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) ");
+            $"{variable}.SetTemplateBinding({target}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) ");
         _ = _statements.AppendLine("{ RelativeSource = new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.TemplatedParent) }, templateBinding: true);");
     }
 
@@ -916,7 +1061,15 @@ internal sealed class AttributeEmitter
     /// <param name="attribute">The binding attribute.</param>
     /// <param name="variable">The bound visual's variable.</param>
     /// <param name="template">Whether the binding belongs to a template.</param>
-    private void EmitBinding(XAttribute attribute, string variable, bool template)
+    private void EmitBinding(XAttribute attribute, string variable, bool template) =>
+        EmitBinding(attribute, variable, template, BindingTarget(attribute));
+
+    /// <summary>Emits a parsed binding expression for an explicit target identity.</summary>
+    /// <param name="attribute">The binding attribute.</param>
+    /// <param name="variable">The bound visual's variable.</param>
+    /// <param name="template">Whether the binding belongs to template content.</param>
+    /// <param name="target">The dependency-property identity or CLR property name.</param>
+    private void EmitBinding(XAttribute attribute, string variable, bool template, string target)
     {
         var lookup = ResourceLookup is { } dictionary
             ? $"{dictionary}[{{0}}]"
@@ -928,7 +1081,6 @@ internal sealed class AttributeEmitter
         var statements = !template && ResourceLookup is null && attribute.Value.Contains(StaticResourcePrefix, StringComparison.Ordinal)
             ? _deferredStatements
             : _statements;
-        var target = BindingTarget(attribute);
         _ = statements.AppendLine(
             CultureInfo.InvariantCulture,
             $"{variable}.{method}({target}, {binding});");

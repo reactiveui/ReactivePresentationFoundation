@@ -130,11 +130,20 @@ internal static class Compiler
                     global::System.Action<TTarget, TValue> setter,
                     string text)
                 {
+                    setter(target, Convert(target, valueType, text));
+                }
+
+                internal static TValue Convert<TTarget, TValue>(
+                    TTarget target,
+                    global::System.Func<TTarget, TValue> valueType,
+                    string text)
+                {
+                    _ = target;
                     _ = valueType;
                     object? converted = typeof(TValue) == typeof(string) || typeof(TValue) == typeof(object)
                         ? text
                         : global::System.ComponentModel.TypeDescriptor.GetConverter(typeof(TValue)).ConvertFromInvariantString(text);
-                    setter(target, (TValue)converted!);
+                    return (TValue)converted!;
                 }
             }
             """;

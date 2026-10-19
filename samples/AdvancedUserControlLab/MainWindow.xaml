@@ -8,6 +8,7 @@
         Background="#EDF2F7">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel x:Name="WorkspaceRoot"
+                local:AdvancedCard.ScopeLabel="main-scope"
                 Margin="18">
       <TextBlock Text="Advanced UserControl parity lab"
                  FontSize="28"
@@ -46,7 +47,9 @@
                                 Progress="{Binding PrimaryProgress}"
                                 Accent="#3182CE" />
           </Border>
-          <Border x:Name="PrimaryRightHost" Grid.Column="2" />
+          <Border x:Name="PrimaryRightHost"
+                  Grid.Column="2"
+                  local:AdvancedCard.ScopeLabel="alternate-scope" />
         </Grid>
         <local:AdvancedCard x:Name="SecondaryCard"
                             Grid.Column="2"

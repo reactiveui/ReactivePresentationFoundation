@@ -4,7 +4,8 @@ This sample uses the same C# and XAML with genuine WPF and Reactive Presentation
 
 The first feature wave composes two independent reusable `UserControl` instances and verifies:
 
-- ordinary, validated, coerced, read-only, and inherited attached dependency properties;
+- ordinary, validated, coerced, and read-only dependency properties;
+- custom attached-property XAML syntax, live inheritance updates, local shadowing, clear-value restoration, and reparenting to a new scope;
 - `SetCurrentValue` preserving an installed binding;
 - `ElementName` bindings inside an isolated control namescope;
 - local resources shadowed from the host scope;

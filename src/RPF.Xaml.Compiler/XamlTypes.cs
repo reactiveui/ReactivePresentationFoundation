@@ -58,6 +58,12 @@ internal static class XamlTypes
     /// <returns>The qualified C# name.</returns>
     internal static string Resolve(XElement element) => ResolveNamespace(element.Name.NamespaceName, element.Name.LocalName);
 
+    /// <summary>Resolves the owner of an application-defined attached member.</summary>
+    /// <param name="attribute">The attached-member attribute.</param>
+    /// <param name="owner">The unqualified owner name.</param>
+    /// <returns>The qualified C# owner type.</returns>
+    internal static string ResolveAttachedOwner(XAttribute attribute, string owner) => ResolveNamespace(attribute.Name.NamespaceName, owner);
+
     /// <summary>Distinguishes application types from existing framework aliases without loading assemblies.</summary>
     /// <param name="element">The source object declaration.</param>
     /// <returns>Whether content must use the application's declared IAddChild contract.</returns>
