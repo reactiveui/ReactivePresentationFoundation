@@ -105,6 +105,33 @@ public sealed class NativeClientGeometryScaleTests
         await Assert.That(result.HasScreenGeometry).IsEqualTo(screenGeometry);
     }
 
+    /// <summary>Stable native dimensions do not force another managed layout pass.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StableClientGeometrySkipsLayout()
+    {
+        var window = new CountingWindow { Width = ClientWidth, Height = ClientHeight };
+
+        var changed = RustWpfWindow.ApplyClientSize(window, new(ClientWidth, ClientHeight));
+
+        await Assert.That(changed).IsFalse();
+        await Assert.That(window.LayoutCount).IsEqualTo(0);
+    }
+
+    /// <summary>Changed native dimensions update managed layout once.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ChangedClientGeometryUpdatesLayoutOnce()
+    {
+        var window = new CountingWindow { Width = ClientWidth, Height = ClientHeight };
+
+        var changed = RustWpfWindow.ApplyClientSize(window, new(ClientWidth + 1, ClientHeight));
+
+        await Assert.That(changed).IsTrue();
+        await Assert.That(window.LayoutCount).IsEqualTo(1);
+        await Assert.That(window.Width).IsEqualTo(ClientWidth + 1);
+    }
+
     /// <summary>Samples the real native geometry path and completes native ownership synchronously.</summary>
     /// <param name="closeBeforeRefresh">Whether to retire the native identity before refreshing geometry.</param>
     /// <param name="previousScale">The last valid managed scale.</param>
@@ -166,5 +193,15 @@ public sealed class NativeClientGeometryScaleTests
                 }
             }
         }
+    }
+
+    /// <summary>Counts explicit client-layout updates.</summary>
+    private sealed class CountingWindow : Window
+    {
+        /// <summary>Gets the number of requested layout passes.</summary>
+        internal int LayoutCount { get; private set; }
+
+        /// <inheritdoc/>
+        public override void UpdateLayout() => LayoutCount++;
     }
 }

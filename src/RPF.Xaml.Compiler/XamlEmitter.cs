@@ -156,6 +156,11 @@ internal sealed partial class XamlEmitter
     /// <returns>The generated or existing C# variable.</returns>
     internal string Emit(XElement element, string? existing, bool template)
     {
+        if (TryEmitGroupingObject(element, existing, out var groupingObject))
+        {
+            return groupingObject;
+        }
+
         string type;
         try
         {
@@ -278,7 +283,7 @@ internal sealed partial class XamlEmitter
     {
         const string UnsupportedProperty = "Unsupported property element.";
         ValidatePropertyAttributes(child);
-        if (EmitSpecializedProperty(child, variable, template))
+        if (EmitEarlyProperty(child, variable, template))
         {
             return;
         }
@@ -304,43 +309,20 @@ internal sealed partial class XamlEmitter
 
         if (property == "Resources")
         {
-            var resources = new ResourceEmitter(_syntax, this);
-            var lookup = $"{variable}.Resources";
-            if (!ResourceEmitter.HasDictionaryPopulation(child))
-            {
-                resources.EmitDictionary(child, lookup);
-                return;
-            }
-
-            // Only population captures this target; deferred and factory resource reads retain their live expression.
-            var target = $"rpfResourceTarget{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
-            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {target} = {lookup};");
-            var initialization = BeginInitialization(target);
-            resources.EmitDictionary(child, target, lookup);
-            EndInitialization(initialization);
+            EmitResourcesProperty(child, variable);
             return;
         }
 
         if (ResourceProperties.Contains(property))
         {
-            var resource = new ResourceEmitter(_syntax, this).EmitValue(_syntax.SingleChild(child, UnsupportedProperty), $"{variable}.Resources");
+            var resource = new ResourceEmitter(_syntax, this).EmitValue(
+                _syntax.SingleChild(child, UnsupportedProperty),
+                $"{variable}.Resources");
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property} = {resource};");
             return;
         }
 
-        if (property != "Template")
-        {
-            throw _syntax.Error(child, UnsupportedProperty);
-        }
-
-        var controlTemplate = _syntax.SingleChild(child, UnsupportedProperty);
-        if (controlTemplate.Name.LocalName != "ControlTemplate")
-        {
-            throw _syntax.Error(child, UnsupportedProperty);
-        }
-
-        var value = new ResourceEmitter(_syntax, this).EmitValue(controlTemplate, $"{variable}.Resources");
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Template = {value};");
+        EmitTemplateProperty(child, variable, property, UnsupportedProperty);
     }
 
     /// <summary>Emits a Binding object used as a keyed resource.</summary>
@@ -349,6 +331,11 @@ internal sealed partial class XamlEmitter
     /// <returns>The generated Binding variable.</returns>
     internal string EmitBindingResource(XElement binding, string dictionary) =>
         new BindingElementEmitter(_syntax, this).EmitObject(binding, $"{dictionary}[{{0}}]", allowKey: true, template: false);
+
+    /// <summary>Captures the nearest declared framework resources for a nonvisual grouping object.</summary>
+    /// <param name="element">The grouping declaration.</param>
+    /// <returns>The dictionary expression used by its resource values.</returns>
+    internal string SceneResourceDictionary(XElement element) => SceneScope(element) is { } scope ? $"{scope}.Resources" : "this.Resources";
 
     /// <summary>Checks content hosts.</summary>
     /// <param name="name">The name value.</param>
@@ -367,6 +354,79 @@ internal sealed partial class XamlEmitter
             "ToolTip" => true,
             _ => false,
         };
+    }
+
+    /// <summary>Emits an eligible nonvisual grouping object.</summary>
+    /// <param name="element">The object declaration.</param>
+    /// <param name="existing">The optional existing object expression.</param>
+    /// <param name="result">The emitted grouping object variable.</param>
+    /// <returns>Whether grouping-object emission handled the declaration.</returns>
+    private bool TryEmitGroupingObject(XElement element, string? existing, out string result)
+    {
+        if (existing is not null || !GroupingElementEmitter.IsObject(element))
+        {
+            result = string.Empty;
+            return false;
+        }
+
+        result = new GroupingElementEmitter(_syntax, this).EmitObject(
+            element,
+            ResourceLookup ?? SceneResourceDictionary(element),
+            allowKey: false,
+            useSceneLookup: ResourceLookup is null);
+        return true;
+    }
+
+    /// <summary>Dispatches specialized property emitters before the general property path.</summary>
+    /// <param name="child">The property declaration.</param>
+    /// <param name="variable">The owning variable.</param>
+    /// <param name="template">Whether emission occurs within a template factory.</param>
+    /// <returns>Whether a specialized emitter handled the property.</returns>
+    private bool EmitEarlyProperty(XElement child, string variable, bool template) =>
+        new GroupingElementEmitter(_syntax, this).EmitProperty(child, variable) ||
+        EmitSpecializedProperty(child, variable, template);
+
+    /// <summary>Emits a resource dictionary property with initialization cleanup when it is populated.</summary>
+    /// <param name="child">The resource property declaration.</param>
+    /// <param name="variable">The owning variable.</param>
+    private void EmitResourcesProperty(XElement child, string variable)
+    {
+        var resources = new ResourceEmitter(_syntax, this);
+        var lookup = $"{variable}.Resources";
+        if (!ResourceEmitter.HasDictionaryPopulation(child))
+        {
+            resources.EmitDictionary(child, lookup);
+            return;
+        }
+
+        // Only population captures this target; deferred and factory resource reads retain their live expression.
+        var target = $"rpfResourceTarget{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {target} = {lookup};");
+        var initialization = BeginInitialization(target);
+        resources.EmitDictionary(child, target, lookup);
+        EndInitialization(initialization);
+    }
+
+    /// <summary>Emits a control-template property after validating its child declaration.</summary>
+    /// <param name="child">The template property declaration.</param>
+    /// <param name="variable">The owning variable.</param>
+    /// <param name="property">The unqualified property name.</param>
+    /// <param name="diagnostic">The diagnostic used for unsupported declarations.</param>
+    private void EmitTemplateProperty(XElement child, string variable, string property, string diagnostic)
+    {
+        if (property != "Template")
+        {
+            throw _syntax.Error(child, diagnostic);
+        }
+
+        var controlTemplate = _syntax.SingleChild(child, diagnostic);
+        if (controlTemplate.Name.LocalName != "ControlTemplate")
+        {
+            throw _syntax.Error(child, diagnostic);
+        }
+
+        var value = new ResourceEmitter(_syntax, this).EmitValue(controlTemplate, $"{variable}.Resources");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Template = {value};");
     }
 
     /// <summary>Rejects property-element writes to the computed header state.</summary>

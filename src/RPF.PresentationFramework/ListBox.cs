@@ -295,9 +295,9 @@ public class ListBox : Primitives.Selector
 
         host.Visibility = Visibility.Visible;
         var desired = base.MeasureCore(availableSize);
-        for (var index = 0; index < _states.Count && index < host.VisualChildren.Count; index++)
+        for (var index = 0; index < _states.Count; index++)
         {
-            _states[index].Container = (ListBoxItem)host.VisualChildren[index];
+            _states[index].Container = ItemContainerFromIndex(index) as ListBoxItem;
         }
 
         SynchronizeContainers();

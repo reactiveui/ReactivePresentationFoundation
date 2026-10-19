@@ -35,6 +35,9 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     /// <summary>Stores whether a deferred refresh is pending.</summary>
     private bool _needsRefresh;
 
+    /// <summary>Serializes refreshes requested from projection publication callbacks.</summary>
+    private bool _isPublishingProjection;
+
     /// <summary>Stores whether source observation has been detached.</summary>
     private bool _detached;
 
@@ -171,7 +174,7 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     public bool NeedsRefresh => _needsRefresh;
 
     /// <summary>Gets whether a refresh is currently deferred.</summary>
-    protected bool IsRefreshDeferred => _deferLevel != 0;
+    protected bool IsRefreshDeferred => _deferLevel != 0 || _isPublishingProjection;
 
     /// <summary>Gets the current immutable projection for derived view implementations.</summary>
     protected IReadOnlyList<object> ViewItems => _items;
@@ -281,6 +284,11 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
         _detached = true;
     }
 
+    /// <summary>Updates composed view state before projection notifications are raised.</summary>
+    internal virtual void PrepareProjectionNotifications()
+    {
+    }
+
     /// <summary>Returns an enumerator over the projected items.</summary>
     /// <returns>The projected enumerator.</returns>
     protected virtual IEnumerator GetEnumerator() => _items.GetEnumerator();
@@ -351,6 +359,51 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     protected void PublishProjection(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change)
     {
         ArgumentNullException.ThrowIfNull(newItems);
+        if (_isPublishingProjection)
+        {
+            _needsRefresh = true;
+            return;
+        }
+
+        _isPublishingProjection = true;
+        try
+        {
+            PublishProjectionCore(newItems, preferredCurrentPosition, change);
+        }
+        finally
+        {
+            _isPublishingProjection = false;
+        }
+
+        if (!_needsRefresh)
+        {
+            return;
+        }
+
+        RefreshOverride();
+    }
+
+    /// <summary>Updates the current item and position without raising events.</summary>
+    /// <param name="newItem">The new current item.</param>
+    /// <param name="newPosition">The new current position.</param>
+    protected void SetCurrent(object newItem, int newPosition) => SetCurrent(newItem, newPosition, Count);
+
+    /// <summary>Updates the current item and position without raising events.</summary>
+    /// <param name="newItem">The new current item.</param>
+    /// <param name="newPosition">The new current position.</param>
+    /// <param name="newCount">The count used to interpret sentinel positions.</param>
+    protected void SetCurrent(object newItem, int newPosition, int newCount)
+    {
+        _currentItem = newPosition >= 0 && newPosition < newCount ? newItem : null;
+        _currentPosition = newPosition;
+    }
+
+    /// <summary>Publishes one projection while nested refresh requests are queued.</summary>
+    /// <param name="newItems">The new ordered items.</param>
+    /// <param name="preferredCurrentPosition">The surviving occurrence, or -1.</param>
+    /// <param name="change">The projected collection change, or null when unchanged.</param>
+    private void PublishProjectionCore(IReadOnlyList<object> newItems, int preferredCurrentPosition, NotifyCollectionChangedEventArgs change)
+    {
         var oldCount = Count;
         var oldEmpty = IsEmpty;
         var oldItem = CurrentItem;
@@ -368,6 +421,7 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
         _items = [.. newItems];
         SetCurrent(newItem, newPosition, _items.Count);
         _needsRefresh = false;
+        PrepareProjectionNotifications();
 
         if (oldCount != Count)
         {
@@ -391,21 +445,6 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
 
         PublishCurrencyProperties(oldItem, oldBefore, oldAfter);
         OnCurrentChanged();
-    }
-
-    /// <summary>Updates the current item and position without raising events.</summary>
-    /// <param name="newItem">The new current item.</param>
-    /// <param name="newPosition">The new current position.</param>
-    protected void SetCurrent(object newItem, int newPosition) => SetCurrent(newItem, newPosition, Count);
-
-    /// <summary>Updates the current item and position without raising events.</summary>
-    /// <param name="newItem">The new current item.</param>
-    /// <param name="newPosition">The new current position.</param>
-    /// <param name="newCount">The count used to interpret sentinel positions.</param>
-    protected void SetCurrent(object newItem, int newPosition, int newCount)
-    {
-        _currentItem = newPosition >= 0 && newPosition < newCount ? newItem : null;
-        _currentPosition = newPosition;
     }
 
     /// <summary>Builds the current filtered projection.</summary>
@@ -464,7 +503,7 @@ public class CollectionView : DispatcherObject, ICollectionView, INotifyProperty
     /// <summary>Rejects operations that require a stable view during refresh deferral.</summary>
     private void VerifyRefreshNotDeferred()
     {
-        if (!IsRefreshDeferred)
+        if (_deferLevel == 0)
         {
             return;
         }

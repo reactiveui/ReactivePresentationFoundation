@@ -2,13 +2,14 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 
 namespace System.Windows.Data;
 
-/// <summary>Provides filtering, stable sorting and currency over an <see cref="IList"/>.</summary>
+/// <summary>Provides filtering, stable sorting, grouping and currency over an <see cref="IList"/>.</summary>
 #nullable disable annotations
 public class ListCollectionView : CollectionView, IComparer
 {
@@ -20,6 +21,9 @@ public class ListCollectionView : CollectionView, IComparer
 
     /// <summary>Stores the active declarative sort criteria.</summary>
     private readonly SortDescriptionCollection _sortDescriptions = [];
+
+    /// <summary>Builds and maintains the observable grouping hierarchy.</summary>
+    private readonly CollectionViewGrouping _grouping;
 
     /// <summary>Stores the projected source occurrences.</summary>
     private List<CollectionViewProjection.Entry> _viewEntries = [];
@@ -37,6 +41,7 @@ public class ListCollectionView : CollectionView, IComparer
     {
         ArgumentNullException.ThrowIfNull(list);
         _sourceList = list;
+        _grouping = new(RefreshOrDefer);
         ((INotifyCollectionChanged)_sortDescriptions).CollectionChanged += OnSortDescriptionsChanged;
         _projection.Reset(list);
         RebuildProjection(new(NotifyCollectionChangedAction.Reset));
@@ -46,7 +51,28 @@ public class ListCollectionView : CollectionView, IComparer
     public override bool CanSort => true;
 
     /// <inheritdoc/>
-    public override bool CanGroup => false;
+    public override bool CanGroup => true;
+
+    /// <inheritdoc/>
+    public override ObservableCollection<GroupDescription> GroupDescriptions => _grouping.Descriptions;
+
+    /// <inheritdoc/>
+    public override ReadOnlyObservableCollection<object> Groups => _grouping.Groups;
+
+    /// <summary>Gets or sets the callback selecting a description for each parent group and level.</summary>
+    [DefaultValue(null)]
+    public virtual GroupDescriptionSelectorCallback GroupBySelector
+    {
+        get => _grouping.Selector;
+        set
+        {
+            _grouping.Selector = value;
+            RefreshOrDefer();
+        }
+    }
+
+    /// <summary>Gets or sets a hint that the filtered and sorted source is already ordered by group.</summary>
+    public bool IsDataInGroupOrder { get; set; }
 
     /// <inheritdoc/>
     public override SortDescriptionCollection SortDescriptions => _sortDescriptions;
@@ -108,6 +134,17 @@ public class ListCollectionView : CollectionView, IComparer
 
     /// <inheritdoc/>
     public override bool PassesFilter(object item) => ActiveFilter?.Invoke(item) != false;
+
+    /// <inheritdoc/>
+    internal override void PrepareProjectionNotifications()
+    {
+        if (!_grouping.Publish())
+        {
+            return;
+        }
+
+        OnPropertyChanged(new(nameof(Groups)));
+    }
 
     /// <summary>Compares two items using the active sort.</summary>
     /// <param name="left">The left item.</param>
@@ -181,16 +218,23 @@ public class ListCollectionView : CollectionView, IComparer
         }
 
         var oldEntries = _viewEntries;
-        var newEntries = CreateProjection();
-        var change = CollectionViewProjectionChange.Describe(oldEntries, newEntries);
+        var newEntries = CreateProjection(args.Action != NotifyCollectionChangedAction.Reset);
+        NotifyCollectionChangedEventArgs change = args.Action == NotifyCollectionChangedAction.Reset
+            ? new(NotifyCollectionChangedAction.Reset)
+            : CollectionViewProjectionChange.Describe(oldEntries, newEntries);
         PublishEntries(oldEntries, newEntries, change);
     }
 
     /// <inheritdoc/>
-    protected override void RefreshOverride() => RebuildProjection(new(NotifyCollectionChangedAction.Reset));
+    protected override void RefreshOverride()
+    {
+        _projection.Reset(_sourceList);
+        RebuildProjection(new(NotifyCollectionChangedAction.Reset));
+    }
 
     /// <inheritdoc/>
-    int IComparer.Compare(object x, object y) => Compare(x, y);
+    int IComparer.Compare(object x, object y)
+        => Groups is null ? Compare(x, y) : InternalIndexOf(x).CompareTo(InternalIndexOf(y));
 
     /// <summary>Reads a possibly nested property path for declarative sorting.</summary>
     /// <param name="item">The item to inspect.</param>
@@ -250,8 +294,9 @@ public class ListCollectionView : CollectionView, IComparer
     }
 
     /// <summary>Creates the filtered and stably sorted occurrence projection.</summary>
+    /// <param name="preserveGroupOrder">Whether surviving groups retain their established order.</param>
     /// <returns>The projected occurrences.</returns>
-    private List<CollectionViewProjection.Entry> CreateProjection()
+    private List<CollectionViewProjection.Entry> CreateProjection(bool preserveGroupOrder = false)
     {
         var projected = new List<CollectionViewProjection.Entry>();
         foreach (var entry in _projection.SourceEntries)
@@ -264,7 +309,7 @@ public class ListCollectionView : CollectionView, IComparer
 
         if (Comparer is null)
         {
-            return projected;
+            return _grouping.Build(projected, Culture, preserveGroupOrder);
         }
 
         var sourcePositions = new Dictionary<long, int>(projected.Count);
@@ -278,7 +323,7 @@ public class ListCollectionView : CollectionView, IComparer
             var comparison = Compare(left.Item, right.Item);
             return comparison != 0 ? comparison : sourcePositions[left.Identity].CompareTo(sourcePositions[right.Identity]);
         });
-        return projected;
+        return _grouping.Build(projected, Culture, preserveGroupOrder);
     }
 
     /// <summary>Rebuilds and publishes the occurrence projection.</summary>
@@ -323,11 +368,25 @@ public class ListCollectionView : CollectionView, IComparer
         }
 
         var identity = oldEntries[CurrentPosition].Identity;
+        var occurrence = 0;
+        for (var index = 0; index < CurrentPosition; index++)
+        {
+            if (oldEntries[index].Identity == identity)
+            {
+                occurrence++;
+            }
+        }
+
         for (var index = 0; index < newEntries.Count; index++)
         {
             if (newEntries[index].Identity == identity)
             {
-                return index;
+                if (occurrence == 0)
+                {
+                    return index;
+                }
+
+                occurrence--;
             }
         }
 

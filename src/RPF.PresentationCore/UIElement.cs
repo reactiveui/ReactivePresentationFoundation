@@ -315,7 +315,7 @@ public partial class UIElement : Media.Visual, IInputElement
         {
             if (visual is UIElement parent)
             {
-                if (!parent._measuring)
+                if (!IsAncestorLayoutActive(parent))
                 {
                     parent.InvalidateMeasure();
                 }
@@ -842,6 +842,22 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name="position">The element-local pointer position.</param>
     protected virtual void OnPointerExited(Point position)
     {
+    }
+
+    /// <summary>Determines whether an ancestor is already settling this desired-size change.</summary>
+    /// <param name="ancestor">The first layout ancestor.</param>
+    /// <returns>Whether any connected ancestor is measuring or arranging.</returns>
+    private static bool IsAncestorLayoutActive(UIElement ancestor)
+    {
+        for (Media.Visual? current = ancestor; current is not null; current = current.VisualParent)
+        {
+            if (current is UIElement element && (element._measuring || element._arranging))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Cancels gestures below an element that no longer permits interaction.</summary>

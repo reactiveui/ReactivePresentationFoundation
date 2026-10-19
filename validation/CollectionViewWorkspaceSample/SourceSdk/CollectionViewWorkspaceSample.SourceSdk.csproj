@@ -24,6 +24,10 @@
     <Page Include="../../../samples/CollectionViewWorkspaceSample/CollectionListView.xaml" Link="CollectionListView.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/CurrentItemView.xaml" Link="CurrentItemView.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/CollectionWorkspace.xaml" Link="CollectionWorkspace.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/GroupedCollectionView.xaml" Link="GroupedCollectionView.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/NestedGroupingView.xaml" Link="NestedGroupingView.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/MembershipGroupingView.xaml" Link="MembershipGroupingView.xaml" />
+    <Page Include="../../../samples/CollectionViewWorkspaceSample/GroupingWorkspace.xaml" Link="GroupingWorkspace.xaml" />
     <Page Include="../../../samples/CollectionViewWorkspaceSample/MainWindow.xaml" Link="MainWindow.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">

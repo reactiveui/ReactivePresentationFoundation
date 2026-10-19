@@ -289,6 +289,33 @@ public sealed class FrameworkElementLifecycleTests
         await Assert.That(beforeCloseUnloads).IsEqualTo(0);
     }
 
+    /// <summary>Coalesces sibling attachment loads through one connected-root layout pass.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task QueuedSiblingAttachmentsShareConnectedRootLayout()
+    {
+        var root = new StackPanel();
+        var window = new CountingWindow { Content = root };
+        var first = new Button();
+        var second = new Button();
+        var layoutPasses = 0;
+        var bothLoaded = false;
+        WithHosts(() =>
+        {
+            window.Show();
+            window.ResetLayoutPasses();
+            _ = root.Children.Add(first);
+            _ = root.Children.Add(second);
+            window.Dispatcher.Pump();
+            layoutPasses = window.LayoutPasses;
+            bothLoaded = first.IsLoaded && second.IsLoaded;
+            window.Close();
+            window.Dispatcher.Pump();
+        });
+        await Assert.That(layoutPasses).IsEqualTo(1);
+        await Assert.That(bothLoaded).IsTrue();
+    }
+
     /// <summary>Does not load a new child when it detaches or its source closes before queued layout.</summary>
     /// <param name="detach">Whether the child detaches before closing the window.</param>
     /// <returns>The asynchronous test result.</returns>
@@ -406,6 +433,23 @@ public sealed class FrameworkElementLifecycleTests
 
         /// <inheritdoc/>
         protected override Visual GetVisualChild(int index) => index == 0 && _child is not null ? _child : throw new ArgumentOutOfRangeException(nameof(index));
+    }
+
+    /// <summary>Counts public layout flushes at the connected presentation root.</summary>
+    private sealed class CountingWindow : Window
+    {
+        /// <summary>Gets the number of root layout passes since the last reset.</summary>
+        internal int LayoutPasses { get; private set; }
+
+        /// <inheritdoc/>
+        public override void UpdateLayout()
+        {
+            LayoutPasses++;
+            base.UpdateLayout();
+        }
+
+        /// <summary>Resets the observed layout pass count.</summary>
+        internal void ResetLayoutPasses() => LayoutPasses = 0;
     }
 
     /// <summary>Provides a real nonframework visual ancestor.</summary>

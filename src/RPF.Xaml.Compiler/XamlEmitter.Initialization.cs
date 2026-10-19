@@ -39,6 +39,31 @@ internal sealed partial class XamlEmitter
         }
     }
 
+    /// <summary>Records an acquired phase only after its original BeginInit returns normally.</summary>
+    /// <param name="variable">The constructed or existing object expression.</param>
+    /// <returns>The active-reference local name.</returns>
+    internal string BeginInitialization(string variable)
+    {
+        var site = $"rpfInitialization{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
+        _nextInitializationId++;
+        _initializationSites.Add(site);
+        var pending = $"{site}Pending";
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {pending} = (object){variable} as global::System.ComponentModel.ISupportInitialize;");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{pending}?.BeginInit();");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{site} = {pending};");
+        return site;
+    }
+
+    /// <summary>Releases the generated cleanup obligation before the original completion callback can throw or reenter.</summary>
+    /// <param name="site">The active-reference local for this object.</param>
+    internal void EndInitialization(string site)
+    {
+        var ending = $"{site}Ending";
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {ending} = {site};");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{site} = null;");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{ending}?.EndInit();");
+    }
+
     /// <summary>Wraps flat locals once and settles only acquired, not-yet-completed phases on failure.</summary>
     /// <param name="statements">The existing ordinary construction statements.</param>
     /// <param name="deferred">The assignments that retain their original post-completion timing.</param>
@@ -73,30 +98,5 @@ internal sealed partial class XamlEmitter
 
         _ = source.AppendLine("throw;\n}");
         return source.ToString();
-    }
-
-    /// <summary>Records an acquired phase only after its original BeginInit returns normally.</summary>
-    /// <param name="variable">The constructed or existing object expression.</param>
-    /// <returns>The active-reference local name.</returns>
-    private string BeginInitialization(string variable)
-    {
-        var site = $"rpfInitialization{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
-        _nextInitializationId++;
-        _initializationSites.Add(site);
-        var pending = $"{site}Pending";
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {pending} = (object){variable} as global::System.ComponentModel.ISupportInitialize;");
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{pending}?.BeginInit();");
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{site} = {pending};");
-        return site;
-    }
-
-    /// <summary>Releases the generated cleanup obligation before the original completion callback can throw or reenter.</summary>
-    /// <param name="site">The active-reference local for this object.</param>
-    private void EndInitialization(string site)
-    {
-        var ending = $"{site}Ending";
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {ending} = {site};");
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{site} = null;");
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{ending}?.EndInit();");
     }
 }

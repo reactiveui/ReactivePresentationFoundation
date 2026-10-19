@@ -19,6 +19,9 @@ public partial class ContentControl : Control, Markup.IAddChild
         typeof(DataTemplateSelector),
         typeof(ContentControl));
 
+    /// <summary>Identifies the content string format property.</summary>
+    public static readonly DependencyProperty ContentStringFormatProperty = DependencyProperty.Register(nameof(ContentStringFormat), typeof(string), typeof(ContentControl));
+
     /// <summary>Stores the shared marker for disconnected item content.</summary>
     internal static readonly object DisconnectedItem = new DisconnectedItemValue();
 
@@ -60,6 +63,9 @@ public partial class ContentControl : Control, Markup.IAddChild
 
     /// <summary>Gets or sets the selector used when no explicit content template is supplied.</summary>
     public DataTemplateSelector? ContentTemplateSelector { get => (DataTemplateSelector?)GetValue(ContentTemplateSelectorProperty); set => SetValue(ContentTemplateSelectorProperty, value); }
+
+    /// <summary>Gets or sets the composite format used for textual content.</summary>
+    public string? ContentStringFormat { get => (string?)GetValue(ContentStringFormatProperty); set => SetValue(ContentStringFormatProperty, value); }
 
     /// <summary>Gets or sets whether a derived control composes its own content presenter.</summary>
     internal bool UsesComposedContent { get; set; }
@@ -252,7 +258,7 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="e">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
-        var contentChanged = e.Property == ContentTemplateProperty || e.Property == ContentTemplateSelectorProperty || e.Property == TemplateProperty ||
+        var contentChanged = e.Property == ContentTemplateProperty || e.Property == ContentTemplateSelectorProperty || e.Property == ContentStringFormatProperty || e.Property == TemplateProperty ||
             (e.Property == ContentProperty && ReferenceEquals(e.OldValue, e.NewValue));
         if (contentChanged)
         {
@@ -421,7 +427,15 @@ public partial class ContentControl : Control, Markup.IAddChild
             return visual;
         }
 
-        return content is null || ReferenceEquals(content, DisconnectedItem) ? null : new TextBlock { Text = content.ToString() ?? string.Empty };
+        if (content is null || ReferenceEquals(content, DisconnectedItem))
+        {
+            return null;
+        }
+
+        var text = ContentStringFormat is { } format
+            ? string.Format(Globalization.CultureInfo.CurrentCulture, format, content)
+            : content.ToString() ?? string.Empty;
+        return new TextBlock { Text = text };
     }
 
     /// <summary>Selects explicit, user-selected, or implicit content presentation in WPF precedence order.</summary>

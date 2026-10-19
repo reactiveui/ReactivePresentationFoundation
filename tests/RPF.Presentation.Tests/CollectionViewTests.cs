@@ -54,7 +54,7 @@ public sealed class CollectionViewTests
         await Assert.That(string.Join(",", names)).IsEqualTo("first,second,third");
         await Assert.That(view.CanFilter).IsTrue();
         await Assert.That(view.CanSort).IsTrue();
-        await Assert.That(view.CanGroup).IsFalse();
+        await Assert.That(view.CanGroup).IsTrue();
         await Assert.That(view.Groups).IsNull();
     }
 
@@ -182,6 +182,25 @@ public sealed class CollectionViewTests
 
         await Assert.That(string.Join(",", names)).IsEqualTo("third,first");
         await Assert.That(resetCount).IsEqualTo(1);
+    }
+
+    /// <summary>Collection observers may synchronize currency while a new projection is being published.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task CurrencyCanMoveDuringProjectionNotification()
+    {
+        var source = new ObservableCollection<Row>
+        {
+            new(FirstName, "A", Two),
+            new(SecondName, "B", 1),
+        };
+        var view = new ListCollectionView(source);
+        ((INotifyCollectionChanged)view).CollectionChanged += (_, _) => _ = view.MoveCurrentToLast();
+
+        source.Add(new(ThirdName, "C", 0));
+
+        await Assert.That(view.CurrentPosition).IsEqualTo(Two);
+        await Assert.That(((Row)view.CurrentItem).Name).IsEqualTo(ThirdName);
     }
 
     /// <summary>Default views share dispatcher identity while explicit sources own independent views.</summary>

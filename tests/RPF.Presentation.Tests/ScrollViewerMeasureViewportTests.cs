@@ -83,6 +83,26 @@ public sealed class ScrollViewerMeasureViewportTests
         await Assert.That(viewer.VerticalOffset).IsEqualTo(requestedVerticalOffset);
     }
 
+    /// <summary>An arrange-time remeasure settles inside the active parent layout pass.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ArrangeRemeasureDoesNotReinvalidateViewer()
+    {
+        var child = new WidthConstrainedChild(ContentHeight);
+        var viewer = new ScrollViewer
+        {
+            Content = child,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
+        };
+        viewer.Measure(new(ContentWidth, ViewportHeight));
+        viewer.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
+
+        await Assert.That(viewer.IsMeasureValid).IsTrue();
+        await Assert.That(viewer.IsArrangeValid).IsTrue();
+        await Assert.That(child.IsMeasureValid).IsTrue();
+    }
+
     /// <summary>Measures and arranges the supplied viewer.</summary>
     /// <param name="viewer">The viewer to lay out.</param>
     /// <param name="size">The finite viewport allocation.</param>
@@ -98,5 +118,15 @@ public sealed class ScrollViewerMeasureViewportTests
     {
         /// <inheritdoc/>
         protected override Size MeasureCore(Size availableSize) => size;
+    }
+
+    /// <summary>Models wrapped content whose desired width follows the finite constraint.</summary>
+    /// <param name="height">The fixed desired height.</param>
+    private sealed class WidthConstrainedChild(double height) : UIElement
+    {
+        /// <inheritdoc/>
+        protected override Size MeasureCore(Size availableSize) => new(
+            double.IsFinite(availableSize.Width) ? availableSize.Width : ContentWidth,
+            height);
     }
 }

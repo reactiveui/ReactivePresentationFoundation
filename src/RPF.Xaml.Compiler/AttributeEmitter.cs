@@ -127,6 +127,7 @@ internal sealed class AttributeEmitter
         ["Visibility"] = "global::System.Windows.Visibility",
         ["ItemTemplate"] = "global::System.Windows.DataTemplate",
         ["ItemTemplateSelector"] = "global::System.Windows.Controls.DataTemplateSelector",
+        ["GroupStyleSelector"] = "global::System.Windows.Controls.GroupStyleSelector",
         ["ItemsSource"] = "global::System.Collections.IEnumerable",
         ["DisplayMemberPath"] = "string",
         ["IsTextSearchEnabled"] = "bool",
@@ -810,6 +811,11 @@ internal sealed class AttributeEmitter
         var key = ResourceKey(attribute);
         if (attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
         {
+            if (attribute.Name.LocalName == "GroupStyleSelector")
+            {
+                throw _syntax.Error(attribute, "GroupStyleSelector is a CLR delegate and does not support DynamicResource.");
+            }
+
             if (browserSource)
             {
                 throw _syntax.Error(attribute, "WebBrowser.Source is a CLR property and does not support DynamicResource.");

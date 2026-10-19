@@ -15,12 +15,14 @@ public sealed class WorkItem : INotifyPropertyChanged
     /// <param name="title">The visible title.</param>
     /// <param name="owner">The responsible owner.</param>
     /// <param name="priority">The sortable priority.</param>
-    public WorkItem(int id, string title, string owner, int priority)
+    /// <param name="tags">The group memberships demonstrated by the grouping workspace.</param>
+    public WorkItem(int id, string title, string owner, int priority, params string[] tags)
     {
         Id = id;
         Title = title;
         Owner = owner;
         Priority = priority;
+        Tags = tags;
     }
 
     /// <summary>Notifies bindings when mutable row values change.</summary>
@@ -37,6 +39,9 @@ public sealed class WorkItem : INotifyPropertyChanged
 
     /// <summary>Gets or sets the sortable priority.</summary>
     public int Priority { get; set => Set(ref field, value); }
+
+    /// <summary>Gets the group memberships demonstrated by the grouping workspace.</summary>
+    public string[] Tags { get; }
 
     /// <summary>Returns the display text used by default item presentation.</summary>
     /// <returns>The visible row label.</returns>

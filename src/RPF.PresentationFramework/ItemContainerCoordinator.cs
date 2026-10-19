@@ -123,6 +123,22 @@ internal sealed class ItemContainerCoordinator
         return null;
     }
 
+    /// <summary>Snapshots realized containers in their current flat source occurrence positions.</summary>
+    /// <returns>The source-indexed retained containers, including unrealized positions.</returns>
+    internal UIElement?[] SnapshotContainers()
+    {
+        var result = new UIElement?[_sourceItems.Length];
+        foreach (var entry in _entries)
+        {
+            if (entry.SourceIndex >= 0 && entry.SourceIndex < result.Length)
+            {
+                result[entry.SourceIndex] = entry.Container;
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Maps a realized occurrence through a positional collection change.</summary>
     /// <param name="index">The preceding source position.</param>
     /// <param name="change">The collection change.</param>

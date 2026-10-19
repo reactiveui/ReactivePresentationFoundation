@@ -12,6 +12,9 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
 
+    /// <summary>The maximum logical client-size jitter ignored between native geometry samples.</summary>
+    private const double ClientGeometryTolerance = 0.000001;
+
     /// <summary>The native pointer leave event kind.</summary>
     private const int PointerExited = 6;
 
@@ -65,6 +68,9 @@ public sealed class RustWpfWindow : IPopupWindowHost
 
     /// <summary>Stores the owner thread.</summary>
     private readonly int _ownerThread = Environment.CurrentManagedThreadId;
+
+    /// <summary>Coalesces redraw requests between native event-pump iterations.</summary>
+    private readonly PresentationInvalidationState _presentationInvalidation = new();
 
     /// <summary>Stores the renderer.</summary>
     private readonly SkiaVisualRenderer _renderer = new();
@@ -268,13 +274,28 @@ public sealed class RustWpfWindow : IPopupWindowHost
             return;
         }
 
-        Present(state.Width, state.Height);
+        if (!_presentationInvalidation.TryBegin(state.Width, state.Height))
+        {
+            return;
+        }
+
+        try
+        {
+            Present(state.Width, state.Height);
+            _presentationInvalidation.Complete(state.Width, state.Height);
+        }
+        catch
+        {
+            _presentationInvalidation.Invalidate();
+            throw;
+        }
     }
 
     /// <summary>Performs the invalidate operation.</summary>
     public void Invalidate()
     {
         VerifyAccess();
+        _presentationInvalidation.Invalidate();
     }
 
     /// <summary>Performs the dispose operation.</summary>
@@ -335,6 +356,23 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <returns>The absolute geometry capability and current pixel scale.</returns>
     internal static (bool HasScreenGeometry, double Scale) ResolveClientScale(int status, double nativeScale, double previousScale) =>
         (status == 0, status is 0 or 1 ? nativeScale : previousScale);
+
+    /// <summary>Updates managed layout only when native geometry changes its logical client size.</summary>
+    /// <param name="window">The managed window.</param>
+    /// <param name="size">The sampled logical client size.</param>
+    /// <returns>Whether layout was updated.</returns>
+    internal static bool ApplyClientSize(Window window, Size size)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        if (Math.Abs(window.Width - size.Width) <= ClientGeometryTolerance &&
+            Math.Abs(window.Height - size.Height) <= ClientGeometryTolerance)
+        {
+            return false;
+        }
+
+        window.SetClientSize(size);
+        return true;
+    }
 
     /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
     /// <param name="handle">The native handle detached from this host before cleanup.</param>
@@ -433,7 +471,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
         var status = NativeMethods.GetGeometry(_handle, LocalGeometryVersion, GeometryPacketSize, out var geometry);
         (_hasScreenGeometry, _scale) = ResolveClientScale(status, geometry.Scale, _scale);
 
-        _window.SetClientSize(new(state.Width / _scale, state.Height / _scale));
+        _ = ApplyClientSize(_window, new(state.Width / _scale, state.Height / _scale));
     }
 
     /// <summary>Cancels logical input only when native activation actually leaves the host.</summary>

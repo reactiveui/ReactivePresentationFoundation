@@ -1,0 +1,25 @@
+<UserControl x:Class="CollectionViewWorkspaceSample.GroupingWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CollectionViewWorkspaceSample">
+  <Border BorderBrush="#A0AEC0" BorderThickness="1" Background="White" Padding="10" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock Text="Grouped collection view composition" FontSize="22" Foreground="#1A365D" />
+      <Grid Margin="0,8,0,8">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <local:GroupedCollectionView x:Name="OwnerView" Grid.Column="0" Margin="0,0,10,0" />
+        <local:NestedGroupingView x:Name="NestedView" Grid.Column="1" Margin="0,0,10,0" />
+        <local:MembershipGroupingView x:Name="MembershipView" Grid.Column="2" />
+      </Grid>
+      <WrapPanel>
+        <Button Content="Next grouped item" Click="OnNext" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Add grouped row" Click="OnAdd" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Move source row" Click="OnMove" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Regroup + refresh" Click="OnRegroup" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Remove current" Click="OnRemove" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Reset groups" Click="OnReset" Padding="7,3" Margin="0,0,5,5" />
+      </WrapPanel>
+      <TextBlock x:Name="GroupingStatus" Text="Grouping scenario not run." TextWrapping="Wrap" Foreground="#276749" />
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -34,6 +34,24 @@ internal sealed class ResourceEmitter
     /// <summary>The browser navigation source property name.</summary>
     private const string SourcePropertyName = "Source";
 
+    /// <summary>Resource declarations with compiler-owned construction semantics.</summary>
+    private static readonly HashSet<string> BuiltInResources =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "String",
+        ColorName,
+        "SolidColorBrush",
+        "LinearGradientBrush",
+        DoubleAnimationName,
+        "Style",
+        "ControlTemplate",
+        "DataTemplate",
+        "GroupStyle",
+        "CollectionViewSource",
+        "PropertyGroupDescription",
+        DictionaryElement,
+    ];
+
     /// <summary>The diagnostics.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -133,6 +151,15 @@ internal sealed class ResourceEmitter
         _emitter.PageNameScope = null;
         try
         {
+            if (GroupingElementEmitter.IsObject(element))
+            {
+                return new GroupingElementEmitter(_syntax, _emitter).EmitObject(
+                    element,
+                    dictionary,
+                    allowKey: true,
+                    useSceneLookup: false);
+            }
+
             return SceneTypes.IsScene(element)
                 ? new SceneEmitter(_syntax, _emitter).EmitResource(element, dictionary)
                 : element.Name.LocalName switch
@@ -207,9 +234,7 @@ internal sealed class ResourceEmitter
     /// <summary>Checks resource names whose construction has built-in semantics.</summary>
     /// <param name="name">The declaration name.</param>
     /// <returns>Whether the name has dedicated construction semantics.</returns>
-    private static bool IsBuiltInResource(string name) =>
-        name is "String" or ColorName or "SolidColorBrush" or "LinearGradientBrush" or DoubleAnimationName or
-            "Style" or "ControlTemplate" or "DataTemplate" or DictionaryElement;
+    private static bool IsBuiltInResource(string name) => BuiltInResources.Contains(name);
 
     /// <summary>Compiles a dictionary key.</summary>
     /// <param name="element">The element input.</param>
@@ -813,7 +838,10 @@ internal sealed class ResourceEmitter
     private void ValidateNamespace(XElement element)
     {
         var expected = element.Name.LocalName == "String" ? XamlSyntax.Language.NamespaceName : "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-        if (element.Name.NamespaceName == expected || (element.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal) && !IsBuiltInResource(element.Name.LocalName)))
+        if (element.Name.NamespaceName == expected ||
+            GroupingElementEmitter.IsObject(element) ||
+            (element.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal) &&
+             !IsBuiltInResource(element.Name.LocalName)))
         {
             return;
         }

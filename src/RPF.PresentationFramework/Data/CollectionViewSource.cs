@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Collections;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
@@ -37,6 +38,9 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     /// <summary>Stores the declarative sort configuration.</summary>
     private readonly SortDescriptionCollection _sortDescriptions = [];
 
+    /// <summary>Stores the declarative grouping configuration.</summary>
+    private readonly ObservableCollection<GroupDescription> _groupDescriptions = [];
+
     /// <summary>Stores the configured comparison culture.</summary>
     private CultureInfo _culture;
 
@@ -64,7 +68,11 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
     }
 
     /// <summary>Initializes a new instance of the <see cref="CollectionViewSource"/> class.</summary>
-    public CollectionViewSource() => ((INotifyCollectionChanged)_sortDescriptions).CollectionChanged += OnSortDescriptionsChanged;
+    public CollectionViewSource()
+    {
+        ((INotifyCollectionChanged)_sortDescriptions).CollectionChanged += OnSortDescriptionsChanged;
+        _groupDescriptions.CollectionChanged += OnGroupDescriptionsChanged;
+    }
 
     /// <summary>Occurs for every candidate item when the configured view is filtered.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "RCS1159", Justification = "The canonical WPF contract requires FilterEventHandler.")]
@@ -113,6 +121,9 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
 
     /// <summary>Gets the sort criteria forwarded to the configured view.</summary>
     public SortDescriptionCollection SortDescriptions => _sortDescriptions;
+
+    /// <summary>Gets the group descriptions forwarded to the configured view.</summary>
+    public ObservableCollection<GroupDescription> GroupDescriptions => _groupDescriptions;
 
     /// <summary>Returns the dispatcher-scoped default view for <paramref name="source"/>.</summary>
     /// <param name="source">An enumerable source or an existing view.</param>
@@ -257,22 +268,53 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         {
             view.Culture = _culture ?? CultureInfo.CurrentCulture;
             view.Filter = _filter is null ? null : PassesEventFilter;
-            if (_sortDescriptions.Count != 0 && !view.CanSort)
-            {
-                throw new InvalidOperationException("The configured view does not support sorting.");
-            }
-
-            if (view.CanSort)
-            {
-                view.SortDescriptions.Clear();
-                foreach (var description in _sortDescriptions)
-                {
-                    view.SortDescriptions.Add(description);
-                }
-            }
+            ApplySortDescriptions(view);
+            ApplyGroupDescriptions(view);
         }
 
         _needsApply = false;
+    }
+
+    /// <summary>Copies configured sorting into a supporting view.</summary>
+    /// <param name="view">The configured view.</param>
+    private void ApplySortDescriptions(ICollectionView view)
+    {
+        if (_sortDescriptions.Count != 0 && !view.CanSort)
+        {
+            throw new InvalidOperationException("The configured view does not support sorting.");
+        }
+
+        if (!view.CanSort)
+        {
+            return;
+        }
+
+        view.SortDescriptions.Clear();
+        foreach (var description in _sortDescriptions)
+        {
+            view.SortDescriptions.Add(description);
+        }
+    }
+
+    /// <summary>Copies configured grouping into a supporting view.</summary>
+    /// <param name="view">The configured view.</param>
+    private void ApplyGroupDescriptions(ICollectionView view)
+    {
+        if (_groupDescriptions.Count != 0 && !view.CanGroup)
+        {
+            throw new InvalidOperationException("The configured view does not support grouping.");
+        }
+
+        if (!view.CanGroup)
+        {
+            return;
+        }
+
+        view.GroupDescriptions.Clear();
+        foreach (var description in _groupDescriptions)
+        {
+            view.GroupDescriptions.Add(description);
+        }
     }
 
     /// <summary>Invokes the WPF filter event for a candidate item.</summary>
@@ -294,6 +336,12 @@ public class CollectionViewSource : DependencyObject, ISupportInitialize
         _ = args;
         ApplyOrDefer();
     }
+
+    /// <summary>Applies changed group-description configuration.</summary>
+    /// <param name="sender">The group-description collection.</param>
+    /// <param name="args">The collection change.</param>
+    private void OnGroupDescriptionsChanged(object sender, NotifyCollectionChangedEventArgs args)
+        => OnSortDescriptionsChanged(sender, args);
 
     /// <summary>Ends one nested configuration deferral.</summary>
     private void EndDefer()

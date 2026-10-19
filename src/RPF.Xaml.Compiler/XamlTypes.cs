@@ -18,7 +18,7 @@ internal static class XamlTypes
     [
         with(comparer: StringComparer.Ordinal),
         "Control", "Button", "ContentPresenter", "ItemsPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider", "Validation",
-        "DataErrorValidationRule", "ExceptionValidationRule",
+        "DataErrorValidationRule", "ExceptionValidationRule", "GroupStyle", "GroupItem", "StyleSelector",
         "Menu", "MenuItem",
         "HeaderedContentControl", "HeaderedItemsControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
         "PasswordBox", "MediaElement", "Viewport3D", "GridSplitter", "ToolTip", "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator", "ListBox", "ListBoxItem", "TabControl", "TabItem",
@@ -44,6 +44,13 @@ internal static class XamlTypes
     [
         with(comparer: StringComparer.Ordinal),
         "FocusManager", "KeyboardNavigation",
+    ];
+
+    /// <summary>Presentation types declared in the data namespace.</summary>
+    private static readonly HashSet<string> DataTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "BindingGroup", "CollectionViewSource", "PropertyGroupDescription", "CollectionViewGroup",
     ];
 
     /// <summary>Resolves an element type.</summary>
@@ -108,9 +115,9 @@ internal static class XamlTypes
             return $"global::System.Windows.Input.{name}";
         }
 
-        if (name == "BindingGroup")
+        if (DataTypes.Contains(name))
         {
-            return "global::System.Windows.Data.BindingGroup";
+            return $"global::System.Windows.Data.{name}";
         }
 
         if (IsCore(name))

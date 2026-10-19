@@ -51,6 +51,15 @@ public class ContentPresenter : ContentControl
             return;
         }
 
+        ApplyOwnerContent(content, owner, version);
+    }
+
+    /// <summary>Copies the content contract while the owner request remains current.</summary>
+    /// <param name="content">The content owner.</param>
+    /// <param name="owner">The template owner.</param>
+    /// <param name="version">The captured owner revision.</param>
+    private void ApplyOwnerContent(ContentControl content, Control owner, ulong version)
+    {
         SetTemplateValue(ContentProperty, content.Content);
         if (!IsCurrentOwner(owner, version))
         {
@@ -64,6 +73,12 @@ public class ContentPresenter : ContentControl
         }
 
         SetTemplateValue(ContentTemplateSelectorProperty, content.ContentTemplateSelector);
+        if (!IsCurrentOwner(owner, version))
+        {
+            return;
+        }
+
+        SetTemplateValue(ContentStringFormatProperty, content.ContentStringFormat);
     }
 
     /// <summary>Refreshes appearance delegated by the template to its owner.</summary>

@@ -11,12 +11,6 @@ public partial class TabItem : HeaderedContentControl
         typeof(TabItem),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-    /// <summary>Identifies the selected content's composite string format.</summary>
-    public static readonly DependencyProperty ContentStringFormatProperty = DependencyProperty.Register(
-        nameof(ContentStringFormat),
-        typeof(string),
-        typeof(TabItem));
-
     /// <summary>Identifies the placement inherited from the owning tab control.</summary>
     public static readonly DependencyProperty TabStripPlacementProperty;
 
@@ -53,9 +47,6 @@ public partial class TabItem : HeaderedContentControl
 
     /// <summary>Gets or sets whether this tab is selected.</summary>
     public bool IsSelected { get => (bool)GetValue(IsSelectedProperty)!; set => SetValue(IsSelectedProperty, value); }
-
-    /// <summary>Gets or sets the format applied to textual selected content.</summary>
-    public string? ContentStringFormat { get => (string?)GetValue(ContentStringFormatProperty); set => SetValue(ContentStringFormatProperty, value); }
 
     /// <summary>Gets the placement of the owning tab strip.</summary>
     public Dock TabStripPlacement => (Dock)GetValue(TabStripPlacementProperty)!;

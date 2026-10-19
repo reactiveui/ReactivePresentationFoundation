@@ -9,6 +9,9 @@ public class ItemsPresenter : FrameworkElement
     /// <summary>Stores the item owner currently lending its generated host.</summary>
     private ItemsControl? _owner;
 
+    /// <summary>Stores a group container lending its nested item host.</summary>
+    private GroupItem? _groupOwner;
+
     /// <summary>Connects this presenter to its actual template owner.</summary>
     /// <param name="owner">The templated items control.</param>
     internal void SetTemplateOwner(ItemsControl owner)
@@ -19,7 +22,23 @@ public class ItemsPresenter : FrameworkElement
         }
 
         ClearTemplateOwner(_owner);
+        ClearTemplateOwner(_groupOwner);
         _owner = owner;
+        owner.TransferItemPresentation(this);
+    }
+
+    /// <summary>Connects this presenter to its actual group template owner.</summary>
+    /// <param name="owner">The templated group container.</param>
+    internal void SetTemplateOwner(GroupItem owner)
+    {
+        if (ReferenceEquals(_groupOwner, owner))
+        {
+            return;
+        }
+
+        ClearTemplateOwner(_owner);
+        ClearTemplateOwner(_groupOwner);
+        _groupOwner = owner;
         owner.TransferItemPresentation(this);
     }
 
@@ -27,6 +46,14 @@ public class ItemsPresenter : FrameworkElement
     /// <param name="owner">The retiring template owner.</param>
     internal void ClearTemplateOwner(Control? owner)
     {
+        if (_groupOwner is not null && ReferenceEquals(_groupOwner, owner))
+        {
+            var previousGroup = _groupOwner;
+            _groupOwner = null;
+            previousGroup.ReleaseItemPresentation(this);
+            return;
+        }
+
         if (_owner is null || !ReferenceEquals(_owner, owner))
         {
             return;
@@ -49,7 +76,7 @@ public class ItemsPresenter : FrameworkElement
     protected override Size MeasureCore(Size availableSize)
     {
         _owner?.RefreshItemContainers();
-        var host = _owner?.ItemPresentation;
+        var host = _owner?.ItemPresentation ?? _groupOwner?.ItemsHost;
         host?.Measure(availableSize);
         return host?.DesiredSize ?? default;
     }
@@ -57,6 +84,6 @@ public class ItemsPresenter : FrameworkElement
     /// <inheritdoc/>
     protected override void ArrangeCore(Size finalSize)
     {
-        _owner?.ItemPresentation.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+        (_owner?.ItemPresentation ?? _groupOwner?.ItemsHost)?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
     }
 }

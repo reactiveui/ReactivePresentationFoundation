@@ -28,6 +28,22 @@ internal sealed partial class BindingValueObserver
         _ => null,
     };
 
+    /// <summary>Finds the generated group owning an item host, including templated hosts.</summary>
+    /// <param name="host">The host whose visual ancestors are inspected.</param>
+    /// <returns>The owning items control, or null.</returns>
+    private static ItemsControl? FindGroupOwner(DependencyObject host)
+    {
+        for (var ancestor = RelativeParent(host); ancestor is not null; ancestor = RelativeParent(ancestor))
+        {
+            if (ancestor is GroupItem { Owner: { } owner })
+            {
+                return owner;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Captures relative invalidation authority without adding ordinary observer fields.</summary>
     /// <returns>The tree-dependent revision, or null for other source modes.</returns>
     private ulong? CaptureRelativeSourceRevision() => _target is FrameworkElement && _binding.RelativeSource?.Mode is RelativeSourceMode.FindAncestor or RelativeSourceMode.PreviousData
@@ -95,17 +111,51 @@ internal sealed partial class BindingValueObserver
     {
         for (DependencyObject? container = _target; container is not null; container = RelativeParent(container))
         {
-            if (container is UIElement itemContainer && RelativeParent(container) is { } host && RelativeParent(host) is ItemsControl owner
-                && owner.IsRelativeSourceHost(host))
+            if (TryFindDirectPreviousData(container, out var item) || TryFindGroupedPreviousData(container, out item))
             {
-                SetRelativeItems(owner);
-                _hasPreviousData = owner.TryGetPreviousItem(itemContainer, out var item);
                 return item;
             }
         }
 
         SetRelativeItems(null);
         return null;
+    }
+
+    /// <summary>Resolves an occurrence hosted directly by an items control.</summary>
+    /// <param name="candidate">The possible item container.</param>
+    /// <param name="item">The preceding item, when present.</param>
+    /// <returns>Whether the candidate belongs to a direct items host.</returns>
+    private bool TryFindDirectPreviousData(DependencyObject candidate, out object? item)
+    {
+        item = null;
+        if (candidate is not UIElement itemContainer || RelativeParent(candidate) is not { } host || RelativeParent(host) is not ItemsControl owner
+            || !owner.IsRelativeSourceHost(host))
+        {
+            return false;
+        }
+
+        SetRelativeItems(owner);
+        _hasPreviousData = owner.TryGetPreviousItem(itemContainer, out item);
+        return true;
+    }
+
+    /// <summary>Resolves a group-local occurrence through default or templated group hosts.</summary>
+    /// <param name="candidate">The possible leaf container.</param>
+    /// <param name="item">The preceding item, when present.</param>
+    /// <returns>Whether the candidate belongs to a grouped items host.</returns>
+    private bool TryFindGroupedPreviousData(DependencyObject candidate, out object? item)
+    {
+        item = null;
+        if (candidate is not UIElement groupedContainer || RelativeParent(candidate) is not StackPanel groupHost
+            || FindGroupOwner(groupHost) is not { } owner || owner.RelativeSourceIndexFromContainer(groupedContainer) < 0)
+        {
+            return false;
+        }
+
+        SetRelativeItems(owner);
+        var groupIndex = groupHost.Children.IndexOf(groupedContainer);
+        _hasPreviousData = groupIndex >= 1 && owner.TryGetPreviousItem(groupedContainer, out item);
+        return true;
     }
 
     /// <summary>Retains subscriptions while the selected parent route is unchanged.</summary>

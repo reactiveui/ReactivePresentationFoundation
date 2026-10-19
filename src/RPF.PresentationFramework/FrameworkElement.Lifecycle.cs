@@ -232,16 +232,21 @@ public partial class FrameworkElement
     /// <summary>Determines whether an ancestor provides a connected presentation source.</summary>
     /// <returns>Whether the visual tree is connected.</returns>
     private bool IsConnectedToPresentation()
+        => FindPresentationRoot() is not null;
+
+    /// <summary>Finds the nearest framework element that owns the connected presentation source.</summary>
+    /// <returns>The connected presentation root, or null outside a presentation.</returns>
+    private FrameworkElement? FindPresentationRoot()
     {
         for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
         {
-            if (ancestor is FrameworkElement { _presentationConnected: true })
+            if (ancestor is FrameworkElement { _presentationConnected: true } root)
             {
-                return true;
+                return root;
             }
         }
 
-        return false;
+        return null;
     }
 
     /// <summary>Queues an unload before any later load at the same dispatcher priority.</summary>
@@ -275,13 +280,13 @@ public partial class FrameworkElement
     private void CompleteLoad()
     {
         _pendingLoad = null;
-        if (!IsConnectedToPresentation())
+        if (_isLoaded || FindPresentationRoot() is not { } root)
         {
             return;
         }
 
-        UpdateLayout();
-        BroadcastLifetime(true);
+        root.UpdateLayout();
+        root.BroadcastLifetime(true);
     }
 
     /// <summary>Unloads the subtree after its presentation source or visual parent disappears.</summary>

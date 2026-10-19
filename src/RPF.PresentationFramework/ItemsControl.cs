@@ -51,6 +51,7 @@ public partial class ItemsControl : Control
         Items = ItemCollection.Create(this);
         _collectionChanged = HandleCollectionChanged;
         Items.CollectionChanged += _collectionChanged;
+        GroupStyle.CollectionChanged += GroupStylesChanged;
         AddChildVisual(_itemsHost);
     }
 
@@ -189,9 +190,17 @@ public partial class ItemsControl : Control
         _containers ??= new(_itemsHost, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
         try
         {
+            var revision = _itemPresentationRevision;
+            _groupPresentation?.Flatten(_containers);
             var refresh = _presentationDirty;
             _presentationDirty = false;
             _containers.Update(SnapshotItems(), refresh);
+            if (Items.CollectionView?.Groups is not null)
+            {
+                _groupPresentation ??= new(this);
+            }
+
+            _groupPresentation?.Update(_containers, revision);
         }
         catch
         {
@@ -259,6 +268,11 @@ public partial class ItemsControl : Control
         if (e.Property == ItemsSourceProperty)
         {
             Items.SetItemsSource(ItemsSource);
+        }
+
+        if (e.Property == GroupStyleSelectorProperty)
+        {
+            InvalidateGroupPresentation();
         }
 
         if (e.Property == TemplateProperty && UsesBaseItemPresentationTree)
@@ -374,10 +388,12 @@ public partial class ItemsControl : Control
     /// <param name="e">The collection change.</param>
     private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        UpdateGroupingState();
         InvalidateItems();
         ExceptionDispatchInfo? failure = null;
         try
         {
+            _groupPresentation?.Flatten(_containers);
             _containers?.RemoveMissing(SnapshotItems(), e);
         }
         catch (Exception exception)
@@ -410,6 +426,7 @@ public partial class ItemsControl : Control
     private void InvalidateItems()
     {
         VerifyAccess();
+        _itemPresentationRevision++;
         _itemsDirty = true;
         if (_itemsHost.VisualParent is ItemsPresenter presenter)
         {

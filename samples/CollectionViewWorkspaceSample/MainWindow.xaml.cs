@@ -126,7 +126,8 @@ public partial class MainWindow : Window
         var isolated = primaryUnaffected && secondaryUnaffected &&
             !ReferenceEquals(PrimaryWorkspace.Model.Source, SecondaryWorkspace.Model.Source) &&
             !ReferenceEquals(PrimaryWorkspace.Model.View, SecondaryWorkspace.Model.View);
-        var passed = primary && secondary && isolated;
-        return $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")} | {PrimaryWorkspace.LastReceipt} | {SecondaryWorkspace.LastReceipt} | isolated={isolated}";
+        var grouping = await GroupingExamples.RunScenarioAsync();
+        var passed = primary && secondary && isolated && grouping;
+        return $"RPF_COLLECTION_VIEW_RECEIPT {(passed ? "PASS" : "FAIL")} | {PrimaryWorkspace.LastReceipt} | {SecondaryWorkspace.LastReceipt} | isolated={isolated} | {GroupingExamples.LastReceipt}";
     }
 }
