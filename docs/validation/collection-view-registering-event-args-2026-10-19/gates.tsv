@@ -1,0 +1,41 @@
+gate	target	result	detail
+technical-base	exact-b7d53933	PASS	accepted technical packet; 11-path seal and deterministic archive verified
+successor-base	exact-62c542cc	PASS	HEAD, local main, and origin/main pinned to 62c542ccf637da7caa410dda19e4d562327e834e
+technical-byte-identity	four files	PASS	product source, repository test, focused project, and coverage settings match exact-b7 payload hashes
+interval-overlap	b7d53933..62c542cc	PASS	only README.md and docs/consumer/README.md overlap; exact-current navigation retained
+latest-interval	cb104c24..62c542cc	PASS	19 unrelated paths; zero overlap with 13 overlay paths or direct compile prerequisites
+owner-build	net8.0	PASS	exact-b7: 0 warnings; 0 errors
+owner-build	net9.0	PASS	exact-b7: 0 warnings; 0 errors
+owner-build	net10.0	PASS	exact-b7: 0 warnings; 0 errors
+owner-build	net11.0	PASS	exact-b7: 0 warnings; 0 errors
+focused-build	net8.0	PASS	exact-b7: 0 warnings; 0 errors
+focused-build	net9.0	PASS	exact-b7: 0 warnings; 0 errors
+focused-build	net10.0	PASS	exact-b7: 0 warnings; 0 errors
+focused-build	net11.0	PASS	exact-b7: 0 warnings; 0 errors
+focused-tests	net8.0	PASS	exact-b7: 3 passed; 0 failed; 0 skipped
+focused-tests	net9.0	PASS	exact-b7: 3 passed; 0 failed; 0 skipped
+focused-tests	net10.0	PASS	exact-b7: 3 passed; 0 failed; 0 skipped
+focused-tests	net11.0	PASS	exact-b7: 3 passed; 0 failed; 0 skipped
+successor-owner-build	net8.0	PASS	exact-cb104c24 strict non-incremental build
+successor-owner-build	net9.0	PASS	exact-cb104c24 strict non-incremental build
+successor-owner-build	net10.0	PASS	exact-cb104c24 strict non-incremental build
+successor-owner-build	net11.0	PASS	exact-cb104c24 strict non-incremental build
+successor-focused-build	net8.0	PASS	exact-cb104c24 strict build
+successor-focused-build	net9.0	PASS	exact-cb104c24 strict build
+successor-focused-build	net10.0	PASS	exact-cb104c24 strict build
+successor-focused-build	net11.0	PASS	exact-cb104c24 strict build
+successor-focused-tests	net8.0	PASS	exact-cb104c24: 3 passed; 0 failed; 0 skipped
+successor-focused-tests	net9.0	PASS	exact-cb104c24: 3 passed; 0 failed; 0 skipped
+successor-focused-tests	net10.0	PASS	exact-cb104c24: 3 passed; 0 failed; 0 skipped
+successor-focused-tests	net11.0	PASS	exact-cb104c24: 3 passed; 0 failed; 0 skipped
+coverage	production	PASS	exact-b7: 4/4 lines; 100%; branches N/A; threshold 98%; exact-current refresh retained separately
+metadata	source	PASS	4 public and 4 runtime comparisons exact
+metadata	package	PASS	4 public and 4 runtime comparisons exact
+caller	source	PASS	4/4 returned 0
+caller	official-reference	PASS	4/4 candidate runs returned 0
+caller	extracted-package	PASS	4/4 returned 0
+package	four-target	PASS	supported pack exited 0; all four assets present and byte-matched
+documentation	exact-62c542cc	PASS	fresh review, link/fragment/case/path checks, and separate provenance
+admission	exact-62c542cc	PASS	guarded successor overlay; no shared-checkout write
+root-successor	exact-104471a8	PASS	technical inputs disjoint; three navigation overlaps merged with attached-property cohort
+root-focused	net10.0	PASS	strict build zero warnings/errors; 3/3 focused tests passed
