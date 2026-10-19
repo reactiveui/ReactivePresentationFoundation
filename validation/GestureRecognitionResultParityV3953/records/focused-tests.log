@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/validation/GestureRecognitionResultParityV3953/FocusedTests/bin/Release/net10.0/TestResults/GestureRecognitionResultParity.FocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/validation/GestureRecognitionResultParityV3953/FocusedTests/bin/Release/net10.0/GestureRecognitionResultParity.FocusedTests.dll (net10.0|x64)
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 1s 681ms

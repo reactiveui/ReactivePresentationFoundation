@@ -94,6 +94,8 @@ The [QueryContinueDrag payload slice](query-continue-drag-event.md) is bounded a
 
 The bounded accepted [XamlSourceInfo carrier](xaml-source-info.md) closes the seven selected WPF 10.0.13 `PresentationCore` public rows and matches the pinned source/runtime private auto-property and debugger profile. Its [validation dossier](validation/xaml-source-info-2026-10-19/README.md) retains strict four-target builds, 56 selected test executions, complete product/tool coverage, official metadata and ordered symbolic IL, 13/13 rejected mutations, resource nondependency, four source and four package callers, and the final normal package inventory. Historical machine-readable snapshots remain unchanged.
 
+The bounded accepted [GestureRecognitionResult carrier](gesture-recognition-result.md) supplies the WPF 10.0.13 `PresentationCore` result surface and matches its selected runtime constructor, fields, getters, and direct-storage IL. The retained packet records strict four-target builds, 7/7 focused tests, complete selected-file line coverage, 12/12 rejected mutations, one genuine reference-compiled caller, and four packaged assemblies that byte-match their strict-build actors. `GestureRecognizer` and its native producer path remain outside the slice. Historical machine-readable snapshots remain unchanged.
+
 ### Delivery records
 
 The undated JSON retains the reviewed Events-era metadata snapshot; the [f71c JSON](api-parity-worklist-2026-10-16-f71c.json) preserves `f71c0be1`. The current baseline is linked above. These delivery records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.

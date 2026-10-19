@@ -1,0 +1,20 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 32 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 7 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 5 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj (in 4 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Core/RPF.Core.csproj (in 4 ms).
+  1 of 6 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net8.0]
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.System.Xaml/RPF.System.Xaml.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  RPF.Input.Manipulations -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Input.Manipulations/bin/Release/net8.0/System.Windows.Input.Manipulations.dll
+  RPF.System.Xaml -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.WindowsBase/bin/Release/net8.0/WindowsBase.dll
+  RPF.PresentationCore -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.PresentationCore/bin/Release/net8.0/PresentationCore.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:02:31.69

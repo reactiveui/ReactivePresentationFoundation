@@ -1,0 +1,16 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Determining projects to restore...
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj (in 120 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net9.0]
+  RPF.Core -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Core/bin/Release/net9.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.System.Xaml/bin/Release/net9.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.WindowsBase/bin/Release/net9.0/WindowsBase.dll
+  RPF.Input.Manipulations -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Input.Manipulations/bin/Release/net9.0/System.Windows.Input.Manipulations.dll
+  RPF.PresentationCore -> /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.PresentationCore/bin/Release/net9.0/PresentationCore.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:02:00.99

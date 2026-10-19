@@ -1,0 +1,32 @@
+{
+  "status": "ACCEPT",
+  "baseRevision": "9e6437862e2ccd993010d917df9a687dec515d72",
+  "selectedApi": "System.Windows.Ink.GestureRecognitionResult",
+  "owner": "PresentationCore",
+  "officialWpfVersion": "10.0.13",
+  "officialSourceCommit": "4726a1a94599e1c2aa090f5326e2ca930f016c7d",
+  "dependencyClosure": [
+    "System.Windows.Ink.RecognitionConfidence",
+    "System.Windows.Ink.ApplicationGesture"
+  ],
+  "builds": {
+    "net8.0": { "passed": true, "warnings": 0, "errors": 0 },
+    "net9.0": { "passed": true, "warnings": 0, "errors": 0 },
+    "net10.0": { "passed": true, "warnings": 0, "errors": 0 },
+    "net11.0": { "passed": true, "warnings": 0, "errors": 0 }
+  },
+  "focusedTests": { "passed": 7, "failed": 0, "skipped": 0 },
+  "coverage": {
+    "selectedWholeFileLinesCovered": 12,
+    "selectedWholeFileLinesValid": 12,
+    "selectedWholeFileLineRate": 1.0,
+    "branchPoints": 0,
+    "branchRate": "N/A"
+  },
+  "metadata": "PASS: official REF/runtime/candidate public exact; official runtime/candidate complete selected type exact",
+  "il": "PASS: exact opcode sequence and resolved field targets",
+  "mutations": { "passed": 12, "failed": 0 },
+  "genuineRefCaller": "PASS",
+  "package": "PASS: net8.0/net9.0/net10.0/net11.0 packaged assemblies byte-match strict-build outputs",
+  "resources": "No additions required"
+}

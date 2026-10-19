@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 77 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 84 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Input.Manipulations/RPF.Input.Manipulations.csproj (in 3 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 19 ms).
+  Restored /workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/src/RPF.Core/RPF.Core.csproj (in 6 ms).
+  1 of 6 projects are up-to-date for restore.
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Successfully created package '/workspace/scratch/passive-enum-struct-inventory-9e-v3953/repo/validation/GestureRecognitionResultParityV3953/records/package/RPF.PresentationCore.0.1.0-preview.0.834.nupkg'.

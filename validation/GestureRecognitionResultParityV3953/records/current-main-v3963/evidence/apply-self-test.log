@@ -1,0 +1,6 @@
+PASS: 50-path payload, manifests, evidence, package actors, and optional deterministic archive verify.
+PASS: exact base and all 50 destination preconditions match.
+PASS: 50-path payload, manifests, evidence, package actors, and optional deterministic archive verify.
+PASS: applied exactly 50 paths; nothing was staged, committed, or pushed.
+PASS: applied target has all 50 exact postimages.
+PASS: four navigation diffs contain additions only (2, 2, 1, and 4 added lines).
