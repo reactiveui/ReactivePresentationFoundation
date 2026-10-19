@@ -1,0 +1,5 @@
+guard	expected	observed	result
+parent	24dea60c73b7a6fd519a875f875f30ef1ccf6428	24dea60c73b7a6fd519a875f875f30ef1ccf6428	PASS
+origin/main	24dea60c73b7a6fd519a875f875f30ef1ccf6428	24dea60c73b7a6fd519a875f875f30ef1ccf6428	PASS
+preserved-successors	EditableCollectionView;StylusPoint;StylusPointDescription	EditableCollectionView;StylusPoint;StylusPointDescription	PASS
+composition	private sparse worktree; candidate-owned paths only	private sparse worktree; candidate-owned paths only	PASS

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="CannotBothBeNull" xml:space="preserve"><value>'{0}' e '{1}' não podem ser nulos.</value></data>
+</root>
