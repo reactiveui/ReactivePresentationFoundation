@@ -17,6 +17,21 @@ public sealed partial class NativeWindowInputOrderTests
     /// <summary>The Win32 character-input message.</summary>
     private const uint Character = 0x0102;
 
+    /// <summary>The Win32 physical-key-down message.</summary>
+    private const uint KeyDown = 0x0100;
+
+    /// <summary>The Win32 physical-key-up message.</summary>
+    private const uint KeyUp = 0x0101;
+
+    /// <summary>The Win32 virtual-key identity for Home.</summary>
+    private const uint VirtualKeyHome = 0x24;
+
+    /// <summary>A Home scan code whose extended-key bit was omitted by an input injector.</summary>
+    private const int HomeScanCodeWithoutExtendedBit = 0x00470001;
+
+    /// <summary>The released-key state combined with the same incomplete scan code.</summary>
+    private const uint ReleasedHomeScanCodeWithoutExtendedBit = 0xC0470001;
+
     /// <summary>The left-button state included with a down message.</summary>
     private const int LeftButtonState = 0x0001;
 
@@ -74,6 +89,50 @@ public sealed partial class NativeWindowInputOrderTests
         await Assert.That(result.MessagesPosted).IsTrue();
         await Assert.That(result.EditorFocused).IsTrue();
         await Assert.That(result.Text).IsEqualTo(string.Empty);
+    }
+
+    /// <summary>Restores the extended bit for injected navigation keys that already contain a base scan code.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task PumpHomeWithoutExtendedBitRoutesCanonicalNavigationKey()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Skip.Test("Win32 key-message normalization is exercised through the Windows host.");
+            return;
+        }
+
+        var title = $"RPF extended-key {Guid.NewGuid():N}";
+        var combo = new ComboBox();
+        _ = combo.Items.Add("first");
+        _ = combo.Items.Add("second");
+        combo.SelectedIndex = 1;
+        var observed = Key.None;
+        combo.KeyUp += (_, args) => observed = args.Key;
+        var window = new Window { Title = title, Width = HostWidth, Height = HostHeight, Content = combo };
+        var host = new RustWpfWindow(window);
+        var previousMeasurer = System.Windows.Media.TextServices.Measurer;
+        try
+        {
+            System.Windows.Media.TextServices.Measurer = new RPF.Wpf.Skia.SkiaTextMeasurer();
+            host.Show();
+            _ = combo.Focus();
+            var nativeWindow = NativeWindowMethods.FindWindow(null, title);
+            var downPosted = NativeWindowMethods.PostMessage(nativeWindow, KeyDown, VirtualKeyHome, HomeScanCodeWithoutExtendedBit);
+            var upParameter = unchecked((nint)(int)ReleasedHomeScanCodeWithoutExtendedBit);
+            var upPosted = NativeWindowMethods.PostMessage(nativeWindow, KeyUp, VirtualKeyHome, upParameter);
+            host.Pump();
+            await Assert.That(nativeWindow).IsNotEqualTo(nint.Zero);
+            await Assert.That(downPosted).IsTrue();
+            await Assert.That(upPosted).IsTrue();
+            await Assert.That(observed).IsEqualTo(Key.Home);
+            await Assert.That(combo.SelectedIndex).IsEqualTo(0);
+        }
+        finally
+        {
+            host.Dispose();
+            System.Windows.Media.TextServices.Measurer = previousMeasurer;
+        }
     }
 
     /// <summary>Posts an ordered Win32 input sequence to a uniquely titled native window and pumps it once.</summary>

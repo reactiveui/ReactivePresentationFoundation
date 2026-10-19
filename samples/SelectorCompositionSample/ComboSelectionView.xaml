@@ -1,0 +1,26 @@
+<UserControl x:Class="SelectorCompositionSample.ComboSelectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Margin="6">
+    <TextBlock Text="ComboBox / shared selection" FontSize="17" Foreground="#1A365D" />
+    <ComboBox x:Name="DataSelector" Height="34" Margin="0,6,0,4"
+              ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+              SelectedIndex="{Binding ComboIndex, Mode=TwoWay}" SelectedValuePath="Id"
+              SelectedValue="{Binding ComboValue, Mode=TwoWay}" IsSynchronizedWithCurrentItem="False">
+      <ComboBox.ItemTemplate><DataTemplate>
+        <Border Padding="6,3"><TextBlock Text="{Binding Name}" /></Border>
+      </DataTemplate></ComboBox.ItemTemplate>
+    </ComboBox>
+    <WrapPanel><TextBlock Text="Index: " /><TextBlock Text="{Binding ComboIndex}" /><TextBlock Text="   Value: " /><TextBlock Text="{Binding ComboValue}" /></WrapPanel>
+    <TextBlock Text="Explicit visual content / eligibility" Margin="0,8,0,3" />
+    <ComboBox x:Name="ContainerSelector" Height="34">
+      <ComboBoxItem x:Name="FirstContainer" IsSelected="True"><StackPanel Orientation="Horizontal"><TextBlock Text="Explicit " /><TextBlock Text="first" Foreground="#2B6CB0" /></StackPanel></ComboBoxItem>
+      <ComboBoxItem IsEnabled="False" Content="Disabled item" />
+      <ComboBoxItem Visibility="Collapsed" Content="Collapsed item" />
+      <ComboBoxItem x:Name="LastContainer"><ComboBoxItem.Content><TextBlock Text="Explicit last" /></ComboBoxItem.Content></ComboBoxItem>
+    </ComboBox>
+    <TextBlock Text="Repeated data occurrence" Margin="0,8,0,3" />
+    <ComboBox x:Name="DuplicateSelector" Height="34" DisplayMemberPath="Name" />
+  </StackPanel>
+</UserControl>
+

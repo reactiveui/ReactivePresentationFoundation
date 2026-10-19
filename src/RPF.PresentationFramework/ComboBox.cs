@@ -85,6 +85,9 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Stores the search timeout in milliseconds.</summary>
     private const long SearchTimeout = 1000;
 
+    /// <summary>Stores generated dropdown item padding.</summary>
+    private const double ItemPadding = 6;
+
     /// <summary>Authorizes selected face item updates.</summary>
     private static readonly DependencyPropertyKey SelectionBoxItemPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(SelectionBoxItem), typeof(object), typeof(ComboBox), new(string.Empty));
@@ -103,8 +106,14 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Stores the editable selection text.</summary>
     private readonly TextBox _editor = new();
 
+    /// <summary>Coordinates retained item containers and source occurrences.</summary>
+    private ComboBoxItems? _comboItems;
+
     /// <summary>Stores the popup adapter.</summary>
     private ComboBoxDropDown? _dropDown;
+
+    /// <summary>Retains the selected visual projection across layout passes.</summary>
+    private ComboBoxSelectionVisual? _selectionVisual;
 
     /// <summary>Stores the incremental search text.</summary>
     private string _search = string.Empty;
@@ -128,7 +137,6 @@ public partial class ComboBox : Primitives.Selector
         AddChildVisual(_editor);
         _editor.TextChanged += HandleEditorTextChanged;
         _face.Click += (_, _) => SetCurrentValue(IsDropDownOpenProperty, !IsDropDownOpen);
-        Items.CollectionChanged += (_, _) => _dropDown?.Refresh();
         Unloaded += (_, _) => SetCurrentValue(IsDropDownOpenProperty, false);
     }
 
@@ -158,6 +166,80 @@ public partial class ComboBox : Primitives.Selector
 
     /// <summary>Gets the selected-item string format.</summary>
     public string? SelectionBoxItemStringFormat => (string?)GetValue(SelectionBoxItemStringFormatProperty);
+
+    /// <summary>Gets the owned dropdown item host.</summary>
+    internal StackPanel DropDownItems => ComboItems.Host;
+
+    /// <inheritdoc/>
+    internal override bool UsesBaseItemPresentationTree => false;
+
+    /// <summary>Gets the lazily created retained-item coordinator.</summary>
+    private ComboBoxItems ComboItems => _comboItems ??= CreateComboBoxItems();
+
+    /// <summary>Leaves collection reconciliation to the occurrence-aware combo adapter.</summary>
+    internal override void ReconcileSelectionAfterItemsChanged()
+    {
+    }
+
+    /// <inheritdoc/>
+    internal override int RelativeSourceIndexFromContainer(UIElement container) => ComboItems.IndexFromContainer(container);
+
+    /// <inheritdoc/>
+    internal override bool IsRelativeSourceHost(DependencyObject host) => ReferenceEquals(host, DropDownItems);
+
+    /// <summary>Creates or refreshes the popup's retained containers.</summary>
+    internal void RealizeDropDownItems() => ComboItems.Realize();
+
+    /// <summary>Releases popup containers and generated data contexts.</summary>
+    internal void ReleaseDropDownItems() => ComboItems.ReleaseVisuals();
+
+    /// <summary>Refreshes the face after explicit selected content changes.</summary>
+    internal void RefreshSelectedItem()
+    {
+        SetCurrentValue(TextProperty, GetItemText(SelectedItem));
+        RefreshFace();
+        InvalidateMeasure();
+    }
+
+    /// <summary>Commits direct changes to an explicit or generated selection flag.</summary>
+    /// <param name="container">The changed item.</param>
+    internal void ContainerSelectionChanged(ListBoxItem container)
+    {
+        if (ComboItems.IsSynchronizing)
+        {
+            return;
+        }
+
+        var index = ComboItems.IndexFromContainer(container);
+        if (index < 0 || (!container.IsSelected && SelectedIndex != index))
+        {
+            return;
+        }
+
+        CommitSelectionAtIndex(container.IsSelected ? index : -1);
+        ComboItems.Synchronize();
+    }
+
+    /// <summary>Defers a container event until peer flags have been committed.</summary>
+    /// <param name="container">The changed item.</param>
+    /// <param name="selected">Its new selected flag.</param>
+    /// <returns>Whether the event was deferred.</returns>
+    internal bool DeferContainerEvent(ListBoxItem container, bool selected) => ComboItems.DeferEvent(container, selected);
+
+    /// <summary>Selects a pointer-activated dropdown item and returns focus to its owner.</summary>
+    /// <param name="container">The activated item.</param>
+    internal void ActivateContainer(ListBoxItem container)
+    {
+        var index = ComboItems.IndexFromContainer(container);
+        if (index < 0 || !IsEnabled || !IsEligibleItem(index))
+        {
+            return;
+        }
+
+        SetCurrentValue(SelectedIndexProperty, index);
+        SetCurrentValue(IsDropDownOpenProperty, false);
+        _ = Focus();
+    }
 
     /// <summary>Routes popup key events through the same navigation behavior.</summary>
     /// <param name="e">The key event.</param>
@@ -195,14 +277,89 @@ public partial class ComboBox : Primitives.Selector
             return attachedText;
         }
 
-        var path = TextSearch.GetTextPath(this);
-        return ReadMemberPath(item, path.Length > 0 ? path : DisplayMemberPath)?.ToString() ?? string.Empty;
+        var textPath = GetTextPath();
+        var displayItem = textPath.Length == 0 && item is ComboBoxItem container ? container.Content : item;
+        return displayItem is TextBlock text && textPath.Length == 0
+            ? text.Text
+            : ReadMemberPath(displayItem, textPath)?.ToString() ?? string.Empty;
+    }
+
+    /// <summary>Searches the same item collection for owner and popup text recipients.</summary>
+    /// <param name="e">The committed text event.</param>
+    internal void HandleTextSearch(TextCompositionEventArgs e)
+    {
+        if (e.Handled || !IsEnabled || !IsTextSearchEnabled || string.IsNullOrEmpty(e.Text))
+        {
+            return;
+        }
+
+        var now = Environment.TickCount64;
+        _search = GetSearchText(now, e.Text);
+        _searchTime = now;
+        var comparison = IsTextSearchCaseSensitive ? StringComparison.CurrentCulture : StringComparison.CurrentCultureIgnoreCase;
+        e.Handled = TrySelectText(_search, comparison);
+    }
+
+    /// <inheritdoc/>
+    protected override DependencyObject GetContainerForItemOverride() => new ComboBoxItem();
+
+    /// <inheritdoc/>
+    protected override bool IsItemItsOwnContainerOverride(object item) => item is ComboBoxItem;
+
+    /// <inheritdoc/>
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        if (element is not ComboBoxItem container || container.Owner is not null ||
+            (container.ComboBoxOwner is not null && !ReferenceEquals(container.ComboBoxOwner, this)))
+        {
+            throw new InvalidOperationException("A ComboBox item container must be an unowned ComboBoxItem.");
+        }
+
+        base.PrepareContainerForItemOverride(element, item);
+        container.ComboBoxOwner = this;
+        if (ReferenceEquals(element, item))
+        {
+            return;
+        }
+
+        container.Padding = new(ItemPadding);
+        container.FontSize = FontSize;
+        container.Foreground = Foreground;
+        container.HorizontalAlignment = HorizontalAlignment.Stretch;
+        container.HorizontalContentAlignment = HorizontalContentAlignment;
+        container.VerticalContentAlignment = VerticalContentAlignment;
+    }
+
+    /// <inheritdoc/>
+    protected override void ClearContainerForItemOverride(DependencyObject element, object item)
+    {
+        if (element is ComboBoxItem container && ReferenceEquals(container.ComboBoxOwner, this))
+        {
+            container.SetHighlighted(false);
+            if (!ReferenceEquals(element, item) || !Items.Contains(item))
+            {
+                container.SetCurrentValue(ListBoxItem.IsSelectedProperty, false);
+                container.ComboBoxOwner = null;
+            }
+        }
+
+        base.ClearContainerForItemOverride(element, item);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
+    {
+        base.OnItemsChanged(e);
+        ComboItems.ItemsChanged(e);
+        RefreshSelectedItem();
+        _dropDown?.Refresh();
     }
 
     /// <summary>Updates the text and presentation after selection commits.</summary>
     /// <param name="e">The selection change.</param>
     protected override void OnSelectionChanged(SelectionChangedEventArgs e)
     {
+        ComboItems.Synchronize();
         SetCurrentValue(TextProperty, GetItemText(SelectedItem));
         RefreshFace();
         base.OnSelectionChanged(e);
@@ -254,6 +411,13 @@ public partial class ComboBox : Primitives.Selector
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (_comboItems is not null && !IsSelectionUpdating &&
+            (e.Property == SelectedIndexProperty || e.Property == SelectedItemProperty || e.Property == SelectedValueProperty))
+        {
+            _comboItems.Synchronize();
+            RefreshFace();
+        }
+
         UpdateDropDownIfNeeded(e.Property);
         RefreshSelectionFaceIfNeeded(e.Property);
     }
@@ -271,16 +435,7 @@ public partial class ComboBox : Primitives.Selector
     protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
-        if (e.Handled || !IsEnabled || !IsTextSearchEnabled || string.IsNullOrEmpty(e.Text))
-        {
-            return;
-        }
-
-        var now = Environment.TickCount64;
-        _search = GetSearchText(now, e.Text);
-        _searchTime = now;
-        var comparison = IsTextSearchCaseSensitive ? StringComparison.CurrentCulture : StringComparison.CurrentCultureIgnoreCase;
-        e.Handled = TrySelectText(_search, comparison);
+        HandleTextSearch(e);
     }
 
     /// <summary>Reports whether a property changes the selection face.</summary>
@@ -327,6 +482,25 @@ public partial class ComboBox : Primitives.Selector
     private static bool TogglesDropDown(KeyEventArgs e) =>
         e.Key == Input.Key.F4 || (e.Key is Input.Key.Down or Input.Key.Up && (e.Modifiers & Input.ModifierKeys.Alt) != 0);
 
+    /// <summary>Checks whether a key navigates combo box items.</summary>
+    /// <param name="key">The input key.</param>
+    /// <returns>Whether the key is a supported navigation key.</returns>
+    private static bool IsNavigationKey(Key key) =>
+        key is Input.Key.Up or Input.Key.Down or Input.Key.Home or Input.Key.End;
+
+    /// <summary>Creates the retained-item coordinator after construction has completed.</summary>
+    /// <returns>The retained-item coordinator.</returns>
+    private ComboBoxItems CreateComboBoxItems() =>
+        new(this, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
+
+    /// <summary>Gets the effective searchable member path.</summary>
+    /// <returns>The attached text path or display member path.</returns>
+    private string GetTextPath()
+    {
+        var path = TextSearch.GetTextPath(this);
+        return path.Length > 0 ? path : DisplayMemberPath;
+    }
+
     /// <summary>Gets the accumulated search text for a committed character.</summary>
     /// <param name="now">The current tick count.</param>
     /// <param name="text">The committed text.</param>
@@ -344,7 +518,7 @@ public partial class ComboBox : Primitives.Selector
     {
         for (var index = 0; index < Items.Count; index++)
         {
-            if (!GetItemText(Items[index]).StartsWith(searchText, comparison))
+            if (!IsEligibleItem(index) || !GetItemText(Items[index]).StartsWith(searchText, comparison))
             {
                 continue;
             }
@@ -395,14 +569,16 @@ public partial class ComboBox : Primitives.Selector
             return;
         }
 
-        var content = ItemTemplate is null && DisplayMemberPath.Length > 0
-            ? ReadMemberPath(SelectedItem, DisplayMemberPath)
-            : SelectedItem ?? Text;
-        _face.Content = IsEditable ? null : content;
-        SetValue(SelectionBoxItemPropertyKey, _face.Content ?? string.Empty);
-        SetValue(SelectionBoxItemTemplatePropertyKey, ItemTemplate);
-        _face.ContentTemplate = ItemTemplate;
-        _face.ContentTemplateSelector = ItemTemplateSelector;
+        var content = GetSelectedContent();
+        var template = GetSelectedTemplate();
+        var templateSelector = GetSelectedTemplateSelector();
+        var projectedContent = ProjectSelectionContent(content, template, templateSelector);
+
+        _face.Content = IsEditable ? null : projectedContent;
+        SetValue(SelectionBoxItemPropertyKey, content ?? string.Empty);
+        SetValue(SelectionBoxItemTemplatePropertyKey, template);
+        _face.ContentTemplate = template;
+        _face.ContentTemplateSelector = templateSelector;
         _face.FontSize = FontSize;
         _face.Foreground = Foreground;
         _face.IsEnabled = IsEnabled;
@@ -417,9 +593,67 @@ public partial class ComboBox : Primitives.Selector
         _editor.VerticalContentAlignment = VerticalContentAlignment;
     }
 
+    /// <summary>Gets selected content using explicit-container and display-path precedence.</summary>
+    /// <returns>The selected face content.</returns>
+    private object? GetSelectedContent()
+    {
+        if (ItemTemplate is null && DisplayMemberPath.Length > 0)
+        {
+            return ReadMemberPath(SelectedItem, DisplayMemberPath);
+        }
+
+        return SelectedItem is ComboBoxItem container ? container.Content : SelectedItem ?? Text;
+    }
+
+    /// <summary>Gets the selected item's effective template.</summary>
+    /// <returns>The explicit or owner item template.</returns>
+    private DataTemplate? GetSelectedTemplate() =>
+        SelectedItem is ComboBoxItem container ? container.ContentTemplate : ItemTemplate;
+
+    /// <summary>Gets the selected item's effective template selector.</summary>
+    /// <returns>The explicit or owner item template selector.</returns>
+    private DataTemplateSelector? GetSelectedTemplateSelector() =>
+        SelectedItem is ComboBoxItem container ? container.ContentTemplateSelector : ItemTemplateSelector;
+
+    /// <summary>Projects a selected visual without transferring its visual parent.</summary>
+    /// <param name="content">The selected content.</param>
+    /// <param name="template">The effective content template.</param>
+    /// <param name="templateSelector">The effective template selector.</param>
+    /// <returns>The content displayed by the selection face.</returns>
+    private object? ProjectSelectionContent(object? content, DataTemplate? template, DataTemplateSelector? templateSelector)
+    {
+        if (content is not UIElement visual || template is not null || templateSelector is not null)
+        {
+            _selectionVisual = null;
+            return content;
+        }
+
+        ValidateSelectionVisual(visual);
+        if (!ReferenceEquals(_selectionVisual?.Source, visual))
+        {
+            _selectionVisual = new(visual);
+        }
+
+        return _selectionVisual;
+    }
+
+    /// <summary>Rejects a drawing projection that would recursively draw its own face.</summary>
+    /// <param name="visual">The selected visual.</param>
+    private void ValidateSelectionVisual(UIElement visual)
+    {
+        for (Visual? ancestor = _face; ancestor is not null; ancestor = ancestor.VisualParent)
+        {
+            if (ReferenceEquals(ancestor, visual))
+            {
+                throw new InvalidOperationException("A ComboBox selection cannot contain its own selection face.");
+            }
+        }
+    }
+
     /// <summary>Applies dropdown lifetime and publishes its state.</summary>
     private void UpdateDropDown()
     {
+        ComboItems.Synchronize();
         if (IsDropDownOpen)
         {
             (_dropDown ??= new(this)).Open();
@@ -436,21 +670,43 @@ public partial class ComboBox : Primitives.Selector
     /// <returns>Whether a selection navigation key was handled.</returns>
     private bool TryNavigateItem(Key key)
     {
-        if (Items.Count == 0 || key is not (Input.Key.Up or Input.Key.Down or Input.Key.Home or Input.Key.End))
+        if (Items.Count == 0 || !IsNavigationKey(key))
         {
             return false;
         }
 
-        var index = key switch
+        var direction = key is Input.Key.Up or Input.Key.End ? -1 : 1;
+        var index = GetNavigationStartIndex(key);
+        while (index >= 0 && index < Items.Count && !IsEligibleItem(index))
         {
-            Input.Key.Home => 0,
-            Input.Key.End => Items.Count - 1,
-            Input.Key.Up => Math.Max(0, SelectedIndex - 1),
-            _ => Math.Min(Items.Count - 1, SelectedIndex + 1),
-        };
+            index += direction;
+        }
+
+        if (index < 0 || index >= Items.Count)
+        {
+            return true;
+        }
+
         SetCurrentValue(SelectedIndexProperty, index);
         return true;
     }
+
+    /// <summary>Gets the first candidate index for a navigation key.</summary>
+    /// <param name="key">The navigation key.</param>
+    /// <returns>The first candidate index.</returns>
+    private int GetNavigationStartIndex(Key key) => key switch
+    {
+        Input.Key.Home => 0,
+        Input.Key.End => Items.Count - 1,
+        Input.Key.Up => SelectedIndex < 0 ? Items.Count - 1 : SelectedIndex - 1,
+        _ => SelectedIndex + 1,
+    };
+
+    /// <summary>Checks explicit container input eligibility without excluding selectable data values.</summary>
+    /// <param name="index">The source occurrence.</param>
+    /// <returns>Whether input may select this occurrence.</returns>
+    private bool IsEligibleItem(int index) => Items[index] is not ComboBoxItem container ||
+        (container.IsEnabled && container.Visibility == Visibility.Visible && ReferenceEquals(container.ComboBoxOwner, this));
 
     /// <summary>Commits editable text changes.</summary>
     /// <param name="sender">The text editor.</param>

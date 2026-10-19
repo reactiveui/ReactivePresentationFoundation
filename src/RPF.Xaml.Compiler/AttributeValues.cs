@@ -20,7 +20,7 @@ internal sealed class AttributeValues
         with(comparer: StringComparer.Ordinal),
         "IsCheckable", "IsSubmenuOpen", "StaysOpenOnClick", "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused", "HasError",
         "IsDirectionReversed", "IsMoveToPointEnabled", "IsIndeterminate",
-        "IsExpanded", "HasHeader", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "RetainsContent",
+        "IsExpanded", "HasHeader", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "IsSynchronizedWithCurrentItem", "RetainsContent",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
         "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled", "ValidatesOnTargetUpdated",
         "IsTabStop", "KeyboardNavigation.IsTabStop", "FocusManager.IsFocusScope",

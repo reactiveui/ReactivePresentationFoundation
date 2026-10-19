@@ -18,7 +18,7 @@ internal sealed partial class XamlEmitter
     [
         with(comparer: StringComparer.Ordinal),
         "Window", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
-        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "TabItem", "RepeatButton", "ToolTip",
+        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "ComboBoxItem", "TabItem", "RepeatButton", "ToolTip",
     ];
 
     /// <summary>The properties accepting data-template or style resources.</summary>

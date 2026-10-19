@@ -384,9 +384,9 @@ fn pump_pointer_events(host: &mut HostedWindow) {
     // Drain keyboard and pointer messages together to retain their per-window order.
     // minifb otherwise consumes every host's thread queue using scan codes only.
     while unsafe { PeekMessageW(&mut message, handle, WM_KEYFIRST, WM_MOUSELAST, PM_REMOVE) } != 0 {
-        if missing_key_scan_code(message.message, message.wParam, message.lParam) {
+        if normalizable_key_message(message.message, message.wParam) {
             let scan_code = unsafe { MapVirtualKeyW(message.wParam as u32, MAPVK_VK_TO_VSC_EX) };
-            message.lParam = normalize_key_scan_code(message.lParam, scan_code);
+            message.lParam = normalize_key_scan_code(message.lParam, scan_code, message.wParam);
         }
         let event = match message.message {
             WM_MOUSEMOVE => Some((3, 0)),
@@ -455,27 +455,38 @@ fn pump_pointer_events(host: &mut HostedWindow) {
     }
 }
 
-fn missing_key_scan_code(message: u32, virtual_key: usize, lparam: isize) -> bool {
+fn normalizable_key_message(message: u32, virtual_key: usize) -> bool {
     // VK_PACKET carries Unicode text, not a physical key identity.
     matches!(message, 0x0100 | 0x0101 | 0x0104 | 0x0105)
         && (1..=0xFE).contains(&virtual_key)
         && virtual_key != 0xE7
-        && (lparam & 0x00FF_0000) == 0
 }
 
-fn normalize_key_scan_code(lparam: isize, mapped_scan_code: u32) -> isize {
-    if (lparam & 0x00FF_0000) != 0 || mapped_scan_code & 0xFF == 0 {
+fn normalize_key_scan_code(lparam: isize, mapped_scan_code: u32, virtual_key: usize) -> isize {
+    if mapped_scan_code & 0xFF == 0 {
         return lparam;
     }
-    let scan_bits = ((mapped_scan_code & 0xFF) as isize) << 16;
+    let scan_bits = if lparam & 0x00FF_0000 == 0 {
+        ((mapped_scan_code & 0xFF) as isize) << 16
+    } else {
+        0
+    };
     // MAPVK_VK_TO_VSC_EX returns the E0/E1 prefix in its high byte. Only E0
-    // denotes the extended-key flag in a Win32 key-message lParam.
-    let extended_bit = if mapped_scan_code & 0xFF00 == 0xE000 {
+    // denotes the extended-key flag in a Win32 key-message lParam. Restore it
+    // even when an injected message supplied a base scan code without the flag.
+    let extended_bit = if mapped_scan_code & 0xFF00 == 0xE000 || extended_virtual_key(virtual_key) {
         0x0100_0000
     } else {
         0
     };
     lparam | scan_bits | extended_bit
+}
+
+fn extended_virtual_key(virtual_key: usize) -> bool {
+    matches!(
+        virtual_key,
+        0x21..=0x28 | 0x2D | 0x2E | 0x5B | 0x5C | 0x6F | 0x90 | 0xA3 | 0xA5
+    )
 }
 
 /// Normalizes scan-code bits for a physical Win32 keyboard message.
@@ -487,8 +498,8 @@ pub extern "C" fn rpf_window_normalize_key_message(
     lparam: i64,
     mapped_scan_code: u32,
 ) -> i64 {
-    if missing_key_scan_code(message, virtual_key as usize, lparam as isize) {
-        normalize_key_scan_code(lparam as isize, mapped_scan_code) as i64
+    if normalizable_key_message(message, virtual_key as usize) {
+        normalize_key_scan_code(lparam as isize, mapped_scan_code, virtual_key as usize) as i64
     } else {
         lparam
     }

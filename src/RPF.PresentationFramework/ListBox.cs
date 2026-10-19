@@ -556,7 +556,7 @@ public class ListBox : Primitives.Selector
     /// <param name="container">The proposed container.</param>
     private void ValidateContainerOwner(ListBoxItem container)
     {
-        if (container.Owner is null || ReferenceEquals(container.Owner, this))
+        if (container.ComboBoxOwner is null && (container.Owner is null || ReferenceEquals(container.Owner, this)))
         {
             return;
         }
@@ -569,7 +569,7 @@ public class ListBox : Primitives.Selector
     {
         foreach (var state in _states)
         {
-            if (state.Item is ListBoxItem container && (container.Owner is null || ReferenceEquals(container.Owner, this)))
+            if (state.Item is ListBoxItem { ComboBoxOwner: null } container && (container.Owner is null || ReferenceEquals(container.Owner, this)))
             {
                 container.Owner = this;
             }

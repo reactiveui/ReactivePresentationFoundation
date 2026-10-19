@@ -3,24 +3,18 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Controls;
 
-/// <summary>Composes native dropdown lifetime with clickable item buttons.</summary>
+/// <summary>Composes native dropdown lifetime with retained selectable item containers.</summary>
 /// <param name="owner">The combo box owning the dropdown.</param>
 internal sealed class ComboBoxDropDown(ComboBox owner)
 {
     /// <summary>Stores the minimum dropdown width.</summary>
     private const double MinimumWidth = 48;
 
-    /// <summary>Stores the item height padding.</summary>
-    private const double ItemHeightPadding = 12;
-
-    /// <summary>Stores each item button's padding.</summary>
-    private const double ItemPadding = 6;
-
     /// <summary>Stores the owning combo box.</summary>
     private readonly ComboBox _owner = owner;
 
-    /// <summary>Stores the currently open dropdown window.</summary>
-    private Window? _window;
+    /// <summary>Stores the currently open positioned popup.</summary>
+    private Primitives.Popup? _popup;
 
     /// <summary>Stores the current dropdown item host.</summary>
     private StackPanel? _panel;
@@ -28,40 +22,37 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
     /// <summary>Opens an owned dropdown window when the control is presented.</summary>
     internal void Open()
     {
-        if (_window is not null)
+        if (_popup is not null)
         {
             return;
         }
 
-        Window? parent = null;
-        for (Visual? ancestor = _owner; ancestor is not null; ancestor = ancestor.VisualParent)
+        _panel = _owner.DropDownItems;
+        _panel.MinWidth = Math.Max(MinimumWidth, _owner.RenderSize.Width);
+        _panel.MaxHeight = _owner.MaxDropDownHeight;
+        _panel.Background = Brushes.White;
+        _popup = new()
         {
-            if (ancestor is Window candidate)
-            {
-                parent = candidate;
-                break;
-            }
-        }
-
-        if (parent is not { IsVisible: true })
-        {
-            return;
-        }
-
-        _panel = new();
-        _window = new()
-        {
-            Owner = parent,
-            Content = _panel,
-            Title = string.Empty,
-            Width = Math.Max(MinimumWidth, _owner.RenderSize.Width),
-            Height = Math.Min(_owner.MaxDropDownHeight, Math.Max(1, _owner.Items.Count) * (_owner.FontSize + ItemHeightPadding)),
-            Topmost = true,
+            DataContext = _owner.DataContext,
+            Child = _panel,
+            Placement = Primitives.PlacementMode.Bottom,
+            PlacementTarget = _owner,
+            StaysOpen = false,
         };
-        _window.Closed += HandleClosed;
-        _window.KeyDown += (_, e) => _owner.HandleNavigation(e);
-        Refresh();
-        _window.Show();
+        _popup.Closed += HandleClosed;
+        _panel.KeyDown += HandleKeyDown;
+        _panel.TextInput += HandleTextInput;
+        try
+        {
+            Refresh();
+            _popup.IsOpen = true;
+        }
+        catch
+        {
+            Close();
+            throw;
+        }
+
         if (_panel.Children.Count == 0)
         {
             return;
@@ -73,19 +64,29 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
     /// <summary>Closes and releases the native dropdown.</summary>
     internal void Close()
     {
-        var window = _window;
-        _window = null;
+        var popup = _popup;
+        var panel = _panel;
+        _popup = null;
         _panel = null;
-        if (window is null)
+        if (popup is null)
         {
             return;
         }
 
-        window.Closed -= HandleClosed;
-        window.Close();
+        popup.Closed -= HandleClosed;
+        RemovePanelHandlers(panel);
+        try
+        {
+            popup.IsOpen = false;
+        }
+        finally
+        {
+            popup.Child = null;
+            _owner.ReleaseDropDownItems();
+        }
     }
 
-    /// <summary>Rebuilds clickable item buttons after collection changes.</summary>
+    /// <summary>Updates retained item containers after collection or presentation changes.</summary>
     internal void Refresh()
     {
         if (_panel is null)
@@ -93,45 +94,51 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
             return;
         }
 
-        _panel.Children.Clear();
-        for (var index = 0; index < _owner.Items.Count; index++)
-        {
-            var selectedIndex = index;
-            var item = _owner.Items[index];
-            var content = _owner.ItemTemplate is null && _owner.DisplayMemberPath.Length > 0 ? Primitives.Selector.ReadMemberPath(item, _owner.DisplayMemberPath) : item;
-            var button = new Button
-            {
-                Content = content,
-                ContentTemplate = _owner.ItemTemplate,
-                ContentTemplateSelector = _owner.ItemTemplateSelector,
-                FontSize = _owner.FontSize,
-                Foreground = _owner.Foreground,
-                Padding = new(ItemPadding),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = _owner.HorizontalContentAlignment,
-                VerticalContentAlignment = _owner.VerticalContentAlignment,
-            };
-            button.Click += (_, _) => SelectItem(selectedIndex);
-            _ = _panel.Children.Add(button);
-        }
-    }
-
-    /// <summary>Commits the clicked item and restores focus.</summary>
-    /// <param name="index">The clicked item index.</param>
-    private void SelectItem(int index)
-    {
-        _owner.SetCurrentValue(Primitives.Selector.SelectedIndexProperty, index);
-        _owner.SetCurrentValue(ComboBox.IsDropDownOpenProperty, false);
-        _ = _owner.Focus();
+        _owner.RealizeDropDownItems();
     }
 
     /// <summary>Synchronizes the open state after native close or owner shutdown.</summary>
-    /// <param name="sender">The closed dropdown window.</param>
+    /// <param name="sender">The closed dropdown popup.</param>
     /// <param name="args">The close event.</param>
     private void HandleClosed(object? sender, EventArgs args)
     {
-        _window = null;
+        var popup = sender as Primitives.Popup ?? _popup;
+        var panel = _panel;
+        _popup = null;
         _panel = null;
-        _owner.SetCurrentValue(ComboBox.IsDropDownOpenProperty, false);
+        popup?.Closed -= HandleClosed;
+        RemovePanelHandlers(panel);
+        try
+        {
+            popup?.SetCurrentValue(Primitives.Popup.ChildProperty, null);
+        }
+        finally
+        {
+            _owner.ReleaseDropDownItems();
+            _owner.SetCurrentValue(ComboBox.IsDropDownOpenProperty, false);
+        }
+    }
+
+    /// <summary>Routes dropdown navigation through the owning combo box.</summary>
+    /// <param name="sender">The dropdown item route.</param>
+    /// <param name="args">The keyboard event.</param>
+    private void HandleKeyDown(object sender, KeyEventArgs args) => _owner.HandleNavigation(args);
+
+    /// <summary>Routes dropdown text search through the owning combo box.</summary>
+    /// <param name="sender">The dropdown item route.</param>
+    /// <param name="args">The text input event.</param>
+    private void HandleTextInput(object sender, TextCompositionEventArgs args) => _owner.HandleTextSearch(args);
+
+    /// <summary>Removes routed input handlers from the detached dropdown host.</summary>
+    /// <param name="panel">The panel to detach.</param>
+    private void RemovePanelHandlers(StackPanel? panel)
+    {
+        if (panel is null)
+        {
+            return;
+        }
+
+        panel.KeyDown -= HandleKeyDown;
+        panel.TextInput -= HandleTextInput;
     }
 }

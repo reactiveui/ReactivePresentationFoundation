@@ -38,21 +38,21 @@ public sealed class ComboBoxRenderingTests
             face.RaiseEvent(new(ButtonBase.ClickEvent));
             var popup = factory.Windows[^1];
             var panel = (StackPanel)popup.Content!;
-            var second = (Button)panel.Children[1];
+            var second = (ComboBoxItem)panel.Children[1];
             var point = new Point(panel.Bounds.X + second.Bounds.X + 1, panel.Bounds.Y + second.Bounds.Y + 1);
             var hit = VisualHitTester.HitTest(popup, point);
-            ButtonBase? target = null;
+            ComboBoxItem? target = null;
             for (var visual = hit; visual is not null; visual = visual.VisualParent)
             {
-                if (visual is ButtonBase button)
+                if (visual is ComboBoxItem item)
                 {
-                    target = button;
+                    target = item;
                     break;
                 }
             }
 
             var ownsPopup = ReferenceEquals(popup.Owner, parent);
-            target?.RaiseEvent(new(ButtonBase.ClickEvent));
+            target?.DispatchPointerPressed(new(1, 1));
             var popupClosed = !popup.IsVisible;
             var selection = combo.SelectedItem;
             var open = combo.IsDropDownOpen;
@@ -62,6 +62,59 @@ public sealed class ComboBoxRenderingTests
             await Assert.That(popupClosed).IsTrue();
             await Assert.That(selection).IsEqualTo("second");
             await Assert.That(open).IsFalse();
+        }
+        finally
+        {
+            parent.Close();
+            PresentationRuntime.HostFactory = previous;
+            TextServices.Measurer = previousMeasurer;
+        }
+    }
+
+    /// <summary>Closing a dropdown retires generated context and detaches explicit visuals for reopening.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ClosingAndReopeningRetiresContainersWithoutLosingExplicitSelection()
+    {
+        var previous = PresentationRuntime.HostFactory;
+        var previousMeasurer = TextServices.Measurer;
+        TextServices.Measurer = new SkiaTextMeasurer();
+        var factory = new TestHostFactory();
+        PresentationRuntime.HostFactory = factory;
+        var data = new object();
+        var explicitItem = new ComboBoxItem { Content = "explicit", IsSelected = true };
+        var combo = new ComboBox();
+        _ = combo.Items.Add(data);
+        _ = combo.Items.Add(explicitItem);
+        var parent = new Window { Content = combo };
+        try
+        {
+            parent.Show();
+            combo.IsDropDownOpen = true;
+            var firstPopup = factory.Windows[^1];
+            var firstPanel = (StackPanel)firstPopup.Content!;
+            var generated = (ComboBoxItem)firstPanel.Children[0];
+            var originalContext = generated.DataContext;
+            combo.IsDropDownOpen = false;
+            var releasedContext = !ReferenceEquals(generated.DataContext, data);
+            var explicitDetached = explicitItem.VisualParent is null;
+            var generatedDetached = generated.VisualParent is null;
+            var firstPopupDetached = firstPopup.Content is null;
+            combo.IsDropDownOpen = true;
+            var secondPanel = (StackPanel)factory.Windows[^1].Content!;
+            var regenerated = (ComboBoxItem)secondPanel.Children[0];
+            var explicitReattached = ReferenceEquals(secondPanel.Children[1], explicitItem);
+            await Assert.That(originalContext).IsSameReferenceAs(data);
+            await Assert.That(releasedContext).IsTrue();
+            await Assert.That(explicitDetached).IsTrue();
+            await Assert.That(generatedDetached).IsTrue();
+            await Assert.That(firstPopupDetached).IsTrue();
+            await Assert.That(ReferenceEquals(generated, regenerated)).IsFalse();
+            await Assert.That(regenerated.DataContext).IsSameReferenceAs(data);
+            await Assert.That(explicitReattached).IsTrue();
+            await Assert.That(combo.SelectedItem).IsSameReferenceAs(explicitItem);
+            await Assert.That(explicitItem.IsSelected).IsTrue();
+            await Assert.That(explicitItem.IsHighlighted).IsTrue();
         }
         finally
         {
@@ -107,13 +160,30 @@ public sealed class ComboBoxRenderingTests
     }
 
     /// <summary>Models the host lifecycle without native resources.</summary>
-    private sealed class TestHost : IWindowHost
+    private sealed class TestHost : IPopupWindowHost
     {
+        /// <summary>Defines the deterministic desktop width.</summary>
+        private const int DesktopWidth = 800;
+
+        /// <summary>Defines the deterministic desktop height.</summary>
+        private const int DesktopHeight = 600;
+
         /// <summary>Gets whether the host remains open.</summary>
         public bool IsOpen { get; private set; } = true;
 
         /// <summary>Gets or sets the requested topmost state.</summary>
         public bool Topmost { get; set; }
+
+        /// <summary>Gets the client origin in deterministic screen coordinates.</summary>
+        public Point ClientOrigin { get; private set; }
+
+        /// <summary>Gets the deterministic desktop work area.</summary>
+        public Rect WorkArea => new(0, 0, DesktopWidth, DesktopHeight);
+
+        /// <summary>Positions the transient surface in deterministic screen coordinates.</summary>
+        /// <param name="bounds">The requested popup rectangle.</param>
+        /// <param name="activate">Whether native activation was requested.</param>
+        public void ConfigurePopup(Rect bounds, bool activate) => ClientOrigin = new(bounds.X, bounds.Y);
 
         /// <summary>Closes the test host.</summary>
         public void Dispose() => IsOpen = false;

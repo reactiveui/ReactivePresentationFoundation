@@ -24,6 +24,9 @@ public partial class ListBoxItem : ContentControl
     /// <summary>Gets or sets the list that currently owns this container.</summary>
     internal ListBox? Owner { get; set; }
 
+    /// <summary>Gets or sets the combo box that owns this container.</summary>
+    internal ComboBox? ComboBoxOwner { get; set; }
+
     /// <summary>Publishes an item transition after the owning selection transaction.</summary>
     /// <param name="selected">Whether the item became selected.</param>
     internal void RaiseSelectionEvent(bool selected)
@@ -64,8 +67,9 @@ public partial class ListBoxItem : ContentControl
         }
 
         Owner?.ContainerSelectionChanged(this);
+        ComboBoxOwner?.ContainerSelectionChanged(this);
         var selected = (bool)e.NewValue!;
-        if (Owner?.DeferContainerEvent(this, selected) == true)
+        if (Owner?.DeferContainerEvent(this, selected) == true || ComboBoxOwner?.DeferContainerEvent(this, selected) == true)
         {
             return;
         }
@@ -78,6 +82,7 @@ public partial class ListBoxItem : ContentControl
     {
         base.OnPointerPressed(position);
         Owner?.ActivateContainer(this, Input.Keyboard.Modifiers);
+        ComboBoxOwner?.ActivateContainer(this);
     }
 
     /// <inheritdoc/>
