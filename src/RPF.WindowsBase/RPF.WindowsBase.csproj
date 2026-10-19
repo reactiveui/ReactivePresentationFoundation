@@ -9,6 +9,7 @@
     <!-- These definitions retain their source and now belong to the real WindowsBase implementation. -->
     <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableAttribute.cs" Link="AttachedPropertyBrowsableAttribute.cs" />
     <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableForTypeAttribute.cs" Link="AttachedPropertyBrowsableForTypeAttribute.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableWhenAttributePresentAttribute.cs" Link="AttachedPropertyBrowsableWhenAttributePresentAttribute.cs" />
     <Compile Include="../RPF.WindowsBase.Facade/ICollectionViewFactory.cs" Link="ICollectionViewFactory.cs" />
     <Compile Include="../RPF.WindowsBase.Facade/IEditableCollectionView.cs" Link="IEditableCollectionView.cs" />
     <Compile Include="../RPF.WindowsBase.Facade/IEditableCollectionViewAddNewItem.cs" Link="IEditableCollectionViewAddNewItem.cs" />
