@@ -31,5 +31,5 @@ public sealed class Rectangle : Shape
 
     /// <summary>Uses explicit width and height, treating unset dimensions as zero.</summary>
     /// <returns>The explicit natural size.</returns>
-    internal override Size GetNaturalSize() => new(double.IsNaN(Width) ? 0 : Width, double.IsNaN(Height) ? 0 : Height);
+    internal override Size GetGeometrySize() => new(double.IsNaN(Width) ? 0 : Width, double.IsNaN(Height) ? 0 : Height);
 }

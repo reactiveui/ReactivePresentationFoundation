@@ -122,12 +122,32 @@ public abstract class Shape : FrameworkElement
     /// <summary>Gets the geometry that is rendered for this shape.</summary>
     public virtual Geometry RenderedGeometry => DefiningGeometry;
 
+    /// <summary>Gets a value that indicates whether the shape has geometry to draw.</summary>
+    /// <returns>True when the shape has geometry.</returns>
+    internal virtual bool HasGeometry => true;
+
     /// <summary>Gets the geometry that defines this shape before stroke and stretch.</summary>
     protected abstract Geometry DefiningGeometry { get; }
 
     /// <summary>Gets the natural size of the shape from its defining geometry.</summary>
     /// <returns>The natural size before constraints.</returns>
-    internal virtual Size GetNaturalSize() => DefiningGeometry.Bounds.Size;
+    internal virtual Size GetGeometrySize()
+    {
+        var bounds = DefiningGeometry.Bounds;
+        return new(bounds.Right, bounds.Bottom);
+    }
+
+    /// <summary>Gets the natural size from the explicit dimensions and the geometry, including the stroke-only floor.</summary>
+    /// <returns>The natural size before constraints.</returns>
+    internal Size GetNaturalSize()
+    {
+        var geometry = GetGeometrySize();
+        var width = double.IsNaN(Width) ? geometry.Width : Width;
+        var height = double.IsNaN(Height) ? geometry.Height : Height;
+        return HasGeometry && double.IsNaN(Width) && double.IsNaN(Height) && geometry.Width == 0 && geometry.Height == 0 && Stroke is not null
+            ? new(StrokeThickness, StrokeThickness)
+            : new(width, height);
+    }
 
     /// <summary>Measures the natural size, reduced to the available space in each dimension.</summary>
     /// <param name="constraint">The available size.</param>
@@ -137,10 +157,6 @@ public abstract class Shape : FrameworkElement
     protected override Size MeasureOverride(Size constraint)
     {
         var natural = GetNaturalSize();
-        if (natural.Width == 0 && natural.Height == 0 && Stroke is not null && double.IsNaN(Width) && double.IsNaN(Height))
-        {
-            natural = new(StrokeThickness, StrokeThickness);
-        }
 
         return new(Math.Min(natural.Width, constraint.Width), Math.Min(natural.Height, constraint.Height));
     }
