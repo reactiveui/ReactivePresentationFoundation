@@ -20,6 +20,7 @@ The assembly is `PresentationFramework.dll`. Portable controls, binding and temp
 - [ResourceDictionaryInfo](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/resource-dictionary-info.md)
 - [CalendarDateChangedEventArgs passive carrier and producer boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/calendar-date-changed-event-args.md)
 - [CollectionViewRegisteringEventArgs passive carrier and producer boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/collection-view-registering-event-args.md)
+- [InkCanvasSelectionEditingEventArgs passive carrier and producer boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/ink-canvas-selection-editing-event.md)
 
 - [Resource expression conversion to DynamicResourceExtension](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/resource-reference-expression-converter.md)
 - [Internal accepted property-storage boundary](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/accepted-property-storage.md)
@@ -33,6 +34,10 @@ The assembly is `PresentationFramework.dll`. Portable controls, binding and temp
 - [Component guidance](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/control-compatibility.md)
 
 The package includes the repository MIT LICENSE and the RPF product icon. External runtime dependencies retain their own licenses and deployment requirements.
+
+## Ink-canvas selection-editing event data
+
+`System.Windows.Controls.InkCanvasSelectionEditingEventArgs` retains the original and proposed `Rect` values supplied by its internal constructor. `OldRectangle` is getter-only, `NewRectangle` remains mutable, and inherited `Cancel` state changes independently; `InkCanvasSelectionEditingEventHandler` supplies the nullable-oblivious typed delegate. Strict source and package builds complete with zero warnings and errors on .NET 8–11; four source callers, four package callers, the official-reference-compiled caller, 6/6 focused .NET 10 tests, 7/7 executable lines with zero branch points, exact WPF 10.0.13 public metadata, and exact runtime storage IL pass on technical commit `ccfcefd0`. RPF supplies no `InkCanvas`, selection engine, event producer, input pipeline, rendering, or routed-event behavior. See the [consumer guide](../../docs/ink-canvas-selection-editing-event.md), [dated validation dossier](../../docs/validation/ink-canvas-selection-editing-event-2026-10-20/README.md), and [machine-readable manifest](../../docs/validation/ink-canvas-selection-editing-event-2026-10-20/manifest.json).
 
 
 [Initializing-new-item callbacks](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/ready-delegate-contracts.md) provide `System.Windows.Controls.InitializingNewItemEventHandler` with the existing event-args payload. The linked managed evidence covers sender/item/argument identity and multicast behavior; it does not establish DataGrid item creation or event production.
