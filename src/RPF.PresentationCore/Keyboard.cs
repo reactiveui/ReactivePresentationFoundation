@@ -81,13 +81,21 @@ public static class Keyboard
 #nullable disable annotations
     public static IInputElement Focus(IInputElement element)
 #nullable restore annotations
+        => Focus(element, out _);
+
+    /// <summary>Requests focus and reports whether the target was initially eligible.</summary>
+    /// <param name="element">The requested target, or null to clear focus.</param>
+    /// <param name="accepted">Whether the request passed initial target validation.</param>
+    /// <returns>The focused element after callbacks complete.</returns>
+    internal static IInputElement? Focus(IInputElement? element, out bool accepted)
     {
         if (element is not null)
         {
             element = FocusManager.ResolveFocusTarget(element);
         }
 
-        if (!ValidateFocusTarget(element) || ReferenceEquals(_focusedElement, element))
+        accepted = ValidateFocusTarget(element);
+        if (!accepted || ReferenceEquals(_focusedElement, element))
         {
             return _focusedElement!;
         }
