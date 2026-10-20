@@ -18,3 +18,13 @@ public class KeyboardEventArgs : InputEventArgs
     /// <summary>Gets the keyboard that produced the input.</summary>
     public KeyboardDevice KeyboardDevice { get; }
 }
+
+#nullable disable annotations
+
+/// <summary>Represents a method that handles a keyboard input event.</summary>
+/// <param name="sender">The event sender.</param>
+/// <param name="e">The keyboard event data.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1711", Justification = "Preserves the canonical public WPF KeyboardEventHandler delegate name.")]
+public delegate void KeyboardEventHandler(object sender, KeyboardEventArgs e);
+
+#nullable restore annotations
