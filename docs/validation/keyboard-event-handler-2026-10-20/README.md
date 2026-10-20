@@ -1,10 +1,10 @@
 # KeyboardEventHandler validation — 20 October 2026
 
-Status: **bounded accepted** for the passive `System.Windows.Input.KeyboardEventHandler` delegate on exact technical commit `501d88f679cf7f7083fbc7560fa3ef2695030f90`. The [consumer guide](../../keyboard-event-handler.md) describes the usable contract and behavior boundary. The companion [`manifest.json`](manifest.json) is the machine-readable acceptance ledger.
+Status: **bounded accepted** for the passive `System.Windows.Input.KeyboardEventHandler` delegate on original technical commit `501d88f679cf7f7083fbc7560fa3ef2695030f90`, with its analyzer-only focused-test repair recorded at `c297627f93a07296be8112a14cd88c63779b8a9a`. The repair's exact parent is documentation base `58495d1cc1e4a456d663a45085804d05500fbe46`. The [consumer guide](../../keyboard-event-handler.md) describes the usable contract and behavior boundary. The companion [`manifest.json`](manifest.json) is the machine-readable acceptance ledger.
 
-## Exact technical commit
+## Original technical acceptance
 
-The technical commit has tree `bed39afacee452616bbac2c8f674fa20a7843906` and parent `cbe93d96bed098222404bb69543689d095841490`. It changes exactly 15 paths: one existing product source plus a focused test and 13 validation-harness or evidence paths. This documentation follow-up changes no product, test, project, package, or technical-validation byte.
+The original technical commit has tree `bed39afacee452616bbac2c8f674fa20a7843906` and parent `cbe93d96bed098222404bb69543689d095841490`. It changes exactly 15 paths: one existing product source plus a focused test and 13 validation-harness or evidence paths. The following 15 hashes remain pinned to that original commit as historical acceptance evidence; the later analyzer-only repair does not rewrite them.
 
 | Technical path | SHA-256 |
 | --- | --- |
@@ -23,6 +23,21 @@ The technical commit has tree `bed39afacee452616bbac2c8f674fa20a7843906` and par
 | `validation/KeyboardEventHandlerParityV4008/SourceCaller/Program.cs` | `0b7ca1951ca2f13e31d40f6575d51b26e484f2e024ebf99e26efb418d13f37be` |
 | `validation/KeyboardEventHandlerParityV4008/SourceCaller/SourceCaller.csproj` | `38550afc45929959260d649ef840d0c67905aea6ba11ec7e9afd2fb66847abe5` |
 | `validation/KeyboardEventHandlerParityV4008/verification.json` | `52edaf5df4871bbb623b0ef9dc816c2b333a51928398e4ec6605fa68dcbac67e` |
+
+## Analyzer-only technical repair
+
+Technical repair commit `c297627f93a07296be8112a14cd88c63779b8a9a` has tree `af403718d9926ff4f51fcebab89aac6c2302ecb6` and parent `58495d1cc1e4a456d663a45085804d05500fbe46`, the exact documentation base. It changes only the focused [test source](../../../tests/RPF.Presentation.Tests/KeyboardEventHandlerTests.cs): analyzer-facing documentation was added to its assertion helpers, and the parameter-attribute check was expressed with `Array.TrueForAll`. It changes no product, project, validation-harness, package, or retained parity-evidence path. The preimage remained byte-identical from the original technical commit through the repair parent.
+
+| Repaired technical path | Original and repair-parent SHA-256 | Repair SHA-256 |
+| --- | --- | --- |
+| `tests/RPF.Presentation.Tests/KeyboardEventHandlerTests.cs` | `f1bf03e8ce1fd298af66be3f81ce680644f129c4bc363fff871f5be1c282f34e` | `b91574373dfbaa41a78eb71cdfce1d2627c3aeb62b5cc2b209a40486f35542e9` |
+
+| Repair validation gate | Repaired result |
+| --- | --- |
+| Strict default-analyzer build | `net10.0`: 0 warnings, 0 errors; elapsed `3:45.77` |
+| Focused tests | `net10.0`: 2/2 passed, 0 failed, 0 skipped |
+
+The original acceptance results below remain historical evidence for commit `501d88f679cf7f7083fbc7560fa3ef2695030f90`. The two repair gates above bind only the analyzer-only test postimage at `c297627f93a07296be8112a14cd88c63779b8a9a`; they do not claim a package rebuild or a rerun of the other original gates.
 
 ## Evidence lineage and exact-base audit
 
@@ -76,7 +91,9 @@ The `RPF.PresentationCore` package resolves its exact six-package RPF dependency
 | `net10.0` | `8c834ae7e1039edd7e51659b096bf659b4ce7ac29031e744451236f7d337d9c8` |
 | `net11.0` | `0f232b586a2700f3cbf0d8c3d49f383e637beda704a6d5a0c72ce91559b99be1` |
 
-The package audit protects `src/RPF.PresentationCore/README.md` at SHA-256 `ca62c9e5ee260132b02d8e6b9d59a4ce88f7f1203947a84a8a3ddeb8a8080a7f` and `src/RPF.PresentationFramework/README.md` at SHA-256 `14da247e762727055320db938efcf839026f73ac1831bdfa0d4cf92fb23df557` as exact packing inputs. `PresentationCore` assets were built at `a46dd5c9`; `PresentationFramework` build evidence is based at `acb11836`; the zero-overlap audit retains both for the final `cbe` package composition.
+The package audit protects `src/RPF.PresentationCore/README.md` at SHA-256 `ca62c9e5ee260132b02d8e6b9d59a4ce88f7f1203947a84a8a3ddeb8a8080a7f` and `src/RPF.PresentationFramework/README.md` at SHA-256 `14da247e762727055320db938efcf839026f73ac1831bdfa0d4cf92fb23df557` as the historical exact packing inputs for the package evidence at `cbe93d96bed098222404bb69543689d095841490`. `PresentationCore` assets were built at `a46dd5c9`; `PresentationFramework` build evidence is based at `acb11836`; the zero-overlap audit retains both for the final `cbe` package composition.
+
+Documentation commit `58495d1cc1e4a456d663a45085804d05500fbe46` later changed the source copy of the packed `src/RPF.PresentationCore/README.md`; its SHA-256 at the repair commit is `2e1468f908d15866739ec8de7d96ae774f791c3e0b5ea14ad26cc29855c797b3`. No package rebuild followed that documentation-byte drift. The current README hash is therefore recorded as repository state, not substituted for the historical `ca62c9e5...` protected input or claimed as evidence for package `10.0.13-passive4035`.
 
 ## Rejected stale evidence
 

@@ -5,6 +5,40 @@
   "technicalTree": "bed39afacee452616bbac2c8f674fa20a7843906",
   "technicalParent": "cbe93d96bed098222404bb69543689d095841490",
   "technicalPathCount": 15,
+  "technicalPathHashesDisposition": "historical acceptance evidence at the original technical commit",
+  "technicalRepair": {
+    "commit": "c297627f93a07296be8112a14cd88c63779b8a9a",
+    "tree": "af403718d9926ff4f51fcebab89aac6c2302ecb6",
+    "parent": "58495d1cc1e4a456d663a45085804d05500fbe46",
+    "validatedBase": "58495d1cc1e4a456d663a45085804d05500fbe46",
+    "scope": "analyzer-only focused-test repair",
+    "changedPathCount": 1,
+    "changedPaths": {
+      "tests/RPF.Presentation.Tests/KeyboardEventHandlerTests.cs": {
+        "originalTechnicalSha256": "f1bf03e8ce1fd298af66be3f81ce680644f129c4bc363fff871f5be1c282f34e",
+        "repairParentSha256": "f1bf03e8ce1fd298af66be3f81ce680644f129c4bc363fff871f5be1c282f34e",
+        "repairSha256": "b91574373dfbaa41a78eb71cdfce1d2627c3aeb62b5cc2b209a40486f35542e9"
+      }
+    },
+    "nonTestPathsChanged": 0,
+    "productionChanged": false,
+    "packageEvidenceChanged": false,
+    "validation": {
+      "strictDefaultAnalyzerBuild": {
+        "framework": "net10.0",
+        "warnings": 0,
+        "errors": 0,
+        "elapsed": "3:45.77"
+      },
+      "focusedTests": {
+        "framework": "net10.0",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "otherOriginalAcceptanceGatesClaimedByRepair": false
+    }
+  },
   "physicalOwner": "PresentationCore",
   "types": [
     "System.Windows.Input.KeyboardEventHandler"
@@ -162,6 +196,16 @@
     "protectedInputs": {
       "src/RPF.PresentationCore/README.md": "ca62c9e5ee260132b02d8e6b9d59a4ce88f7f1203947a84a8a3ddeb8a8080a7f",
       "src/RPF.PresentationFramework/README.md": "14da247e762727055320db938efcf839026f73ac1831bdfa0d4cf92fb23df557"
+    },
+    "protectedInputsDisposition": "historical exact package-build inputs at the package repository commit",
+    "laterDocumentationByteDrift": {
+      "documentationCommit": "58495d1cc1e4a456d663a45085804d05500fbe46",
+      "observedAtRepairCommit": "c297627f93a07296be8112a14cd88c63779b8a9a",
+      "path": "src/RPF.PresentationCore/README.md",
+      "historicalPackageInputSha256": "ca62c9e5ee260132b02d8e6b9d59a4ce88f7f1203947a84a8a3ddeb8a8080a7f",
+      "currentRepositorySha256": "2e1468f908d15866739ec8de7d96ae774f791c3e0b5ea14ad26cc29855c797b3",
+      "packageRebuiltAfterDrift": false,
+      "currentHashSubstitutesForHistoricalPackageEvidence": false
     }
   },
   "rejectedStaleEvidence": [
