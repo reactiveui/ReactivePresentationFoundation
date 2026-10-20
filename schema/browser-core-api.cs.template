@@ -30,15 +30,6 @@ namespace System.Windows.Interop
     /// <returns>The result returned for the message.</returns>
     public delegate IntPtr HwndSourceHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled);
 }
-namespace System.Windows.Automation.Peers
-{
-    /// <summary>Provides the automation-peer type identity referenced by HWND hosting.</summary>
-    public abstract class AutomationPeer : Threading.DispatcherObject
-    {
-        /// <summary>Initializes an automation peer.</summary>
-        protected AutomationPeer() { }
-    }
-}
 namespace RPF.Presentation
 {
     /// <summary>Creates display-scale notifications for presentation host implementations.</summary>
