@@ -129,7 +129,7 @@ jobs:
         uses: actions/setup-java@v6.1.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '27'
       - name: Setup Certum and Java
         id: signing-tools
         uses: ./.github/actions/setup-ssign
@@ -222,7 +222,7 @@ jobs:
       - uses: actions/setup-java@v6.1.0
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '27'
       - name: Install locked VSCE verifier
         working-directory: Plugins/RPF.VSCode
         run: npm ci
