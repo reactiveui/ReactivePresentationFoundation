@@ -5,6 +5,50 @@
   "technicalTree": "eab5006881caab3cf25f15e94283fe7ff9e3911d",
   "technicalParent": "3d5513effaee6b00b5f4f3b89c4dc99882dbcef0",
   "technicalPathCount": 30,
+  "technicalRepair": {
+    "commit": "acb1183633c2e81e3f34043928c7752241302ca7",
+    "tree": "b3c33f948db00f7afc7e61b62c2aa2960440751e",
+    "parent": "a46dd5c9b9ec95b5a06de2e6790e267c7af1bdc9",
+    "validatedBase": "a46dd5c9b9ec95b5a06de2e6790e267c7af1bdc9",
+    "scope": "analyzer-only focused-test repair and checksum-ledger refresh",
+    "changedPathCount": 2,
+    "changedPaths": {
+      "tests/RPF.Presentation.Tests/InkCanvasSelectionEditingEventArgsTests.cs": "513627600fa8378a14714d46c22d5f897e1ae3d3b17f49c0d59dea91c9355b88",
+      "validation/InkCanvasSelectionEditingEventArgsParityV4007/records/SHA256SUMS": "114ed8adddb45bbf732a44baa6449abc7f93c0309b4282a1b05bc5a9641a6811"
+    },
+    "validation": {
+      "strictIntegratedBuild": {
+        "framework": "net8.0",
+        "warnings": 0,
+        "errors": 0,
+        "elapsed": "28:55.65"
+      },
+      "focusedBuild": {
+        "framework": "net10.0",
+        "warnings": 0,
+        "errors": 0,
+        "elapsed": "10:22.11"
+      },
+      "canonicalFocusedTests": {
+        "framework": "net10.0",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "checksumLedger": {
+        "path": "validation/InkCanvasSelectionEditingEventArgsParityV4007/records/SHA256SUMS",
+        "verified": 29,
+        "total": 29
+      },
+      "retainedCoverage": {
+        "disposition": "retained-from-original-technical-acceptance",
+        "productionChangedByRepair": false,
+        "coveredLines": 7,
+        "validLines": 7,
+        "branchPoints": 0
+      }
+    }
+  },
   "physicalOwner": "PresentationFramework",
   "types": [
     "System.Windows.Controls.InkCanvasSelectionEditingEventArgs",
