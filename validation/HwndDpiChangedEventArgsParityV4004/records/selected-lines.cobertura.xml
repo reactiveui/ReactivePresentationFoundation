@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="1" branch-rate="1" complexity="1" lines-covered="17" lines-valid="17" branches-covered="0" branches-valid="0">
+  <packages>
+    <package line-rate="1" branch-rate="1" complexity="1" name="PresentationCore">
+      <classes>
+        <class line-rate="1" branch-rate="1" complexity="1" name="System.Windows.HwndDpiChangedEventArgs" filename="src/RPF.PresentationCore/HwndDpiChangedEventArgs.cs">
+          <methods>
+            <method line-rate="1" branch-rate="1" complexity="1" name=".ctor" signature="(double, double, double, double, native int)">
+              <lines>
+                <line number="54" hits="1" branch="False" />
+                <line number="56" hits="1" branch="False" />
+                <line number="57" hits="1" branch="False" />
+                <line number="58" hits="1" branch="False" />
+                <line number="59" hits="1" branch="False" />
+                <line number="60" hits="1" branch="False" />
+                <line number="61" hits="1" branch="False" />
+                <line number="62" hits="1" branch="False" />
+                <line number="63" hits="1" branch="False" />
+              </lines>
+            </method>
+            <method line-rate="1" branch-rate="1" complexity="1" name=".ctor" signature="(System.Windows.DpiScale, System.Windows.DpiScale, System.Windows.Rect)">
+              <lines>
+                <line number="71" hits="1" branch="False" />
+                <line number="73" hits="1" branch="False" />
+                <line number="74" hits="1" branch="False" />
+                <line number="75" hits="1" branch="False" />
+                <line number="76" hits="1" branch="False" />
+              </lines>
+            </method>
+            <method line-rate="1" branch-rate="1" complexity="1" name="get_OldDpi" signature="()"><lines><line number="80" hits="1" branch="False" /></lines></method>
+            <method line-rate="1" branch-rate="1" complexity="1" name="get_NewDpi" signature="()"><lines><line number="84" hits="1" branch="False" /></lines></method>
+            <method line-rate="1" branch-rate="1" complexity="1" name="get_SuggestedRect" signature="()"><lines><line number="88" hits="1" branch="False" /></lines></method>
+          </methods>
+          <lines>
+            <line number="54" hits="1" branch="False" />
+            <line number="56" hits="1" branch="False" />
+            <line number="57" hits="1" branch="False" />
+            <line number="58" hits="1" branch="False" />
+            <line number="59" hits="1" branch="False" />
+            <line number="60" hits="1" branch="False" />
+            <line number="61" hits="1" branch="False" />
+            <line number="62" hits="1" branch="False" />
+            <line number="63" hits="1" branch="False" />
+            <line number="71" hits="1" branch="False" />
+            <line number="73" hits="1" branch="False" />
+            <line number="74" hits="1" branch="False" />
+            <line number="75" hits="1" branch="False" />
+            <line number="76" hits="1" branch="False" />
+            <line number="80" hits="1" branch="False" />
+            <line number="84" hits="1" branch="False" />
+            <line number="88" hits="1" branch="False" />
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>

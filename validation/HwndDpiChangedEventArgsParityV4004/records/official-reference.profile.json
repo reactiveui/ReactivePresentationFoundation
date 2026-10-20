@@ -1,0 +1,84 @@
+{
+  "path": "/workspace/toolchains/dotnet-home/.nuget/packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+  "sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+  "mvid": "bdcaeba9-f472-4daf-93fa-96278e75bfdb",
+  "assembly": {
+    "name": "PresentationCore",
+    "version": "10.0.0.0",
+    "culture": "neutral",
+    "publicKey": "0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9"
+  },
+  "type": {
+    "name": "System.Windows.HwndDpiChangedEventArgs",
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "fields": [],
+    "methods": [
+      {
+        "name": ".ctor",
+        "flags": "Assembly, HideBySig, SpecialName, RTSpecialName",
+        "implementation": "IL",
+        "signature": "200001",
+        "parameters": [],
+        "attributes": [],
+        "rva": 9966,
+        "il": "0228A200000A2A"
+      },
+      {
+        "name": "get_NewDpi",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "signature": "20001164",
+        "parameters": [],
+        "attributes": [],
+        "rva": 9974,
+        "il": "147A"
+      },
+      {
+        "name": "get_OldDpi",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "signature": "20001164",
+        "parameters": [],
+        "attributes": [],
+        "rva": 9977,
+        "il": "147A"
+      },
+      {
+        "name": "get_SuggestedRect",
+        "flags": "Public, HideBySig, SpecialName",
+        "implementation": "IL",
+        "signature": "2000118175",
+        "parameters": [],
+        "attributes": [],
+        "rva": 9980,
+        "il": "147A"
+      }
+    ],
+    "properties": [
+      {
+        "name": "NewDpi",
+        "flags": "None",
+        "signature": "28001164",
+        "getter": "get_NewDpi",
+        "setter": null,
+        "attributes": []
+      },
+      {
+        "name": "OldDpi",
+        "flags": "None",
+        "signature": "28001164",
+        "getter": "get_OldDpi",
+        "setter": null,
+        "attributes": []
+      },
+      {
+        "name": "SuggestedRect",
+        "flags": "None",
+        "signature": "2800118175",
+        "getter": "get_SuggestedRect",
+        "setter": null,
+        "attributes": []
+      }
+    ]
+  }
+}

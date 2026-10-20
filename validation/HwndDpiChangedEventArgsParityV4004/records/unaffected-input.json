@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "evidenceCommit": "b855edcdae2238fe316e9d1a75d89213cfb15f47",
+  "sealedCommit": "6b0e329b77e716d429ba9f72ae3d9f26269593e3",
+  "changedPaths": [
+    "src/RPF.PresentationFramework/ToolBarOverflowPanel.cs"
+  ],
+  "auditedInputRoots": [
+    "src/RPF.PresentationCore/",
+    "src/RPF.UIAutomationTypes/",
+    "src/RPF.Core/",
+    "src/RPF.WindowsBase/",
+    "src/RPF.System.Xaml/",
+    "src/RPF.Input.Manipulations/",
+    "build/",
+    "Directory.Build.props",
+    "Directory.Packages.props",
+    "schema/browser-core-api.cs.template",
+    "src/RPF.PresentationCore/HwndDpiChangedEventArgs.cs",
+    "validation/HwndDpiChangedEventArgsParityV4004/"
+  ],
+  "overlappingPaths": [],
+  "candidateSourceSha256": "3a59c95e5f418dbb670dd34ba321cfa3c1785a85eaba91f895575c6c3eba23da",
+  "conclusion": "The sole intervening change is outside the candidate, PresentationCore owner, build, validation, direct dependency and package inputs; exact-b855 evidence remains valid on exact-6b0e329."
+}
