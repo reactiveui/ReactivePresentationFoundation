@@ -1,13 +1,46 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Automation.Peers;
+
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Displays a horizontal strip of <see cref="StatusBarItem"/> entries.</summary>
 public class StatusBar : ItemsControl
 {
+    /// <summary>Identifies the ItemContainerTemplateSelector dependency property.</summary>
+    public static readonly DependencyProperty ItemContainerTemplateSelectorProperty = DependencyProperty.Register(
+        nameof(ItemContainerTemplateSelector),
+        typeof(ItemContainerTemplateSelector),
+        typeof(StatusBar),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+    /// <summary>Identifies the UsesItemContainerTemplate dependency property.</summary>
+    public static readonly DependencyProperty UsesItemContainerTemplateProperty = DependencyProperty.Register(
+        nameof(UsesItemContainerTemplate),
+        typeof(bool),
+        typeof(StatusBar),
+        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     /// <summary>Initializes a new instance of the status bar with horizontal item presentation.</summary>
     public StatusBar() => ItemPresentation.Orientation = Orientation.Horizontal;
+
+    /// <summary>Gets the resource key of the default separator style.</summary>
+    public static ResourceKey SeparatorStyleKey => new ComponentResourceKey(typeof(StatusBar), "SeparatorStyleKey");
+
+    /// <summary>Gets or sets the selector that chooses the template of each item container.</summary>
+    public ItemContainerTemplateSelector? ItemContainerTemplateSelector
+    {
+        get => (ItemContainerTemplateSelector?)GetValue(ItemContainerTemplateSelectorProperty);
+        set => SetValue(ItemContainerTemplateSelectorProperty, value);
+    }
+
+    /// <summary>Gets or sets a value that indicates whether item containers use the item container template.</summary>
+    public bool UsesItemContainerTemplate
+    {
+        get => (bool)GetValue(UsesItemContainerTemplateProperty)!;
+        set => SetValue(UsesItemContainerTemplateProperty, value);
+    }
 
     /// <summary>Creates a status bar item container for each non-container item.</summary>
     /// <returns>A new status bar item container.</returns>
@@ -17,4 +50,20 @@ public class StatusBar : ItemsControl
     /// <param name="item">The item being added.</param>
     /// <returns>True when the item is a status bar item.</returns>
     protected override bool IsItemItsOwnContainerOverride(object item) => item is StatusBarItem;
+
+    /// <summary>Gets a value that indicates whether the container style should be applied to the container.</summary>
+    /// <param name="container">The item container.</param>
+    /// <param name="item">The item.</param>
+    /// <returns>True when the container style should be applied.</returns>
+    protected virtual bool ShouldApplyItemContainerStyle(DependencyObject container, object item) => true;
+
+    /// <summary>Prepares an item container using the status bar presentation.</summary>
+    /// <param name="element">The item container.</param>
+    /// <param name="item">The item.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Retains the WPF StatusBar override surface.")]
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item) => base.PrepareContainerForItemOverride(element, item);
+
+    /// <summary>Creates the automation peer for the status bar.</summary>
+    /// <returns>The automation peer, or null when none is supplied.</returns>
+    protected override AutomationPeer? OnCreateAutomationPeer() => null;
 }
