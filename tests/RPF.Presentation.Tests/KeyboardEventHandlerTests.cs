@@ -86,6 +86,10 @@ public sealed class KeyboardEventHandlerTests
         }
     }
 
+    /// <summary>Verifies a delegate method's return type and runtime implementation.</summary>
+    /// <param name="method">The method to verify.</param>
+    /// <param name="returnType">The expected return type.</param>
+    /// <returns>The assertion task.</returns>
     private static async Task AssertRuntimeMethod(MethodInfo method, Type returnType)
     {
         await Assert.That(method.ReturnType).IsEqualTo(returnType);
@@ -93,11 +97,16 @@ public sealed class KeyboardEventHandlerTests
         await Assert.That(method.GetMethodBody()).IsNull();
     }
 
+    /// <summary>Verifies exact parameter types, names, and attributes.</summary>
+    /// <param name="method">The method or constructor to inspect.</param>
+    /// <param name="types">The expected parameter types in declaration order.</param>
+    /// <param name="names">The expected parameter names in declaration order.</param>
+    /// <returns>The assertion task.</returns>
     private static async Task AssertParameters(MethodBase method, Type[] types, string[] names)
     {
         var parameters = method.GetParameters();
         await Assert.That(parameters.Select(static parameter => parameter.ParameterType)).IsEquivalentTo(types, TUnit.Assertions.Enums.CollectionOrdering.Matching);
         await Assert.That(parameters.Select(static parameter => parameter.Name!)).IsEquivalentTo(names, TUnit.Assertions.Enums.CollectionOrdering.Matching);
-        await Assert.That(parameters.All(static parameter => parameter.Attributes == ParameterAttributes.None)).IsTrue();
+        await Assert.That(Array.TrueForAll(parameters, static parameter => parameter.Attributes == ParameterAttributes.None)).IsTrue();
     }
 }
