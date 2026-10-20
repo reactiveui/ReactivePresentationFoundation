@@ -15,6 +15,10 @@ public abstract class Transform : GeneralTransform
     public static Transform Identity => new MatrixTransform(Matrix.Identity);
 
     /// <summary>Gets the matrix that represents this transformation.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "Naming",
+        "CA1721",
+        Justification = "The canonical WPF contract requires the Transform.Value property name.")]
     public abstract Matrix Value { get; }
 
     /// <summary>Gets the inverse of this transformation, or null when the matrix is singular.</summary>
