@@ -6,8 +6,16 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Arranges overflowed tool bar items in rows that wrap at the wrap width.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "SST1201", Justification = "The static constructor sets the WPF default alignment before the dependency property fields.")]
 public class ToolBarOverflowPanel : Panel
 {
+    /// <summary>Initializes the overflow panel defaults, which centre the panel in its slot as WPF does.</summary>
+    static ToolBarOverflowPanel()
+    {
+        HorizontalAlignmentProperty.OverrideMetadata(typeof(ToolBarOverflowPanel), new FrameworkPropertyMetadata(HorizontalAlignment.Center));
+        VerticalAlignmentProperty.OverrideMetadata(typeof(ToolBarOverflowPanel), new FrameworkPropertyMetadata(VerticalAlignment.Center));
+    }
+
     /// <summary>Identifies the WrapWidth dependency property.</summary>
     public static readonly DependencyProperty WrapWidthProperty = DependencyProperty.Register(
         nameof(WrapWidth),
