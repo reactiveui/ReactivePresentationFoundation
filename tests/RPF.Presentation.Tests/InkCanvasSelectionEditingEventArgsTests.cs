@@ -65,7 +65,7 @@ public sealed class InkCanvasSelectionEditingEventArgsTests
     [Test]
     public void GetterValuesAreStructCopies()
     {
-        var value = Create(new Rect(1, 2, 3, 4), new Rect(5, 6, 7, 8));
+        var value = Create(new(1, 2, 3, 4), new(5, 6, 7, 8));
         var oldCopy = value.OldRectangle;
         var newCopy = value.NewRectangle;
 
@@ -143,7 +143,7 @@ public sealed class InkCanvasSelectionEditingEventArgsTests
         VerifyDelegateMetadata(delegateType);
 
         var sender = new object();
-        var value = Create(Rect.Empty, new Rect(1, 2, 3, 4));
+        var value = Create(Rect.Empty, new(1, 2, 3, 4));
         var calls = new List<int>();
         InkCanvasSelectionEditingEventHandler first = (actualSender, actualValue) =>
         {
@@ -183,11 +183,13 @@ public sealed class InkCanvasSelectionEditingEventArgsTests
         Require(property.GetCustomAttributesData().Count == 0, $"{name} must not gain custom attributes.");
         VerifyAccessor(property.GetMethod!, typeof(Rect), []);
         Require((property.SetMethod is not null) == writable, $"{name} mutability must match.");
-        if (writable)
+        if (!writable)
         {
-            VerifyAccessor(property.SetMethod!, typeof(void), [typeof(Rect)]);
-            Require(property.SetMethod!.GetParameters()[0].Name == "value", $"{name} setter parameter name must match.");
+            return;
         }
+
+        VerifyAccessor(property.SetMethod!, typeof(void), [typeof(Rect)]);
+        Require(property.SetMethod!.GetParameters()[0].Name == "value", $"{name} setter parameter name must match.");
     }
 
     private static void VerifyAccessor(MethodInfo method, Type returnType, Type[] parameterTypes)
@@ -263,9 +265,11 @@ public sealed class InkCanvasSelectionEditingEventArgsTests
 
     private static void Require(bool condition, string message)
     {
-        if (!condition)
+        if (condition)
         {
-            throw new InvalidOperationException(message);
+            return;
         }
+
+        throw new InvalidOperationException(message);
     }
 }
