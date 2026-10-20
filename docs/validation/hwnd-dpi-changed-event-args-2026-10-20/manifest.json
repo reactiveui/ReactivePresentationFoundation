@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "status": "bounded-accepted",
+  "technicalCommit": "cac60baa86f79cbca19242785b76b05e9f490524",
+  "technicalTree": "87ba91d5664d5e06f6ecc517119627acf1cc92c2",
+  "technicalParent": "6b0e329b77e716d429ba9f72ae3d9f26269593e3",
+  "technicalPathCount": 33,
+  "productSource": {
+    "path": "src/RPF.PresentationCore/HwndDpiChangedEventArgs.cs",
+    "sha256": "3a59c95e5f418dbb670dd34ba321cfa3c1785a85eaba91f895575c6c3eba23da"
+  },
+  "wpfAuthority": {
+    "release": "v10.0.13",
+    "commit": "4726a1a94599e1c2aa090f5326e2ca930f016c7d",
+    "referenceAssemblySha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+    "runtimeAssemblySha256": "0e605ccc78d7929eb8da4473cdcb6d7ef79db07b3f69e780745ae1f2aa5a6e31"
+  },
+  "types": [
+    "System.Windows.HwndDpiChangedEventArgs",
+    "System.Windows.HwndDpiChangedEventHandler"
+  ],
+  "results": {
+    "strictOwnerBuilds": {
+      "frameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "warningsPerFramework": 0,
+      "errorsPerFramework": 0
+    },
+    "focusedTests": {
+      "framework": "net10.0",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage": {
+      "scope": "whole changed production file",
+      "coveredLines": 17,
+      "validLines": 17,
+      "branchPoints": 0,
+      "branchCoverage": "N/A"
+    },
+    "referenceMetadata": {
+      "exact": true,
+      "eventArgsScalarLeaves": 130,
+      "delegateScalarLeaves": 159
+    },
+    "runtimePrivateShapeExact": false,
+    "sourceCallersPassed": 4,
+    "genuineReferenceCallerPassed": true,
+    "packageCallersPassed": 4,
+    "packageAssetsExact": 4
+  },
+  "technicalRecords": [
+    "validation/HwndDpiChangedEventArgsParityV4004/records/SHA256SUMS",
+    "validation/HwndDpiChangedEventArgsParityV4004/records/authority.json",
+    "validation/HwndDpiChangedEventArgsParityV4004/records/metadata-validation.json",
+    "validation/HwndDpiChangedEventArgsParityV4004/records/runtime-profile.json",
+    "validation/HwndDpiChangedEventArgsParityV4004/records/selected-lines-receipt.json",
+    "validation/HwndDpiChangedEventArgsParityV4004/records/package-receipt.json",
+    "validation/HwndDpiChangedEventArgsParityV4004/records/verification.json"
+  ],
+  "documentationPaths": [
+    "README.md",
+    "docs/api-parity-worklist.md",
+    "docs/consumer/README.md",
+    "docs/hwnd-dpi-changed-event-args.md",
+    "docs/validation/hwnd-dpi-changed-event-args-2026-10-20/README.md",
+    "docs/validation/hwnd-dpi-changed-event-args-2026-10-20/manifest.json",
+    "src/RPF.PresentationCore/README.md"
+  ],
+  "historicalMachineInventoriesRegenerated": false,
+  "limits": {
+    "fullHwndDpiBehavior": false,
+    "nativeWindowsExecution": false,
+    "eventProducer": false,
+    "nativeMessageDispatch": false
+  }
+}
