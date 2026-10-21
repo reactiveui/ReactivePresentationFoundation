@@ -80,7 +80,7 @@ public sealed partial class SkiaVisualRenderer
             canvas.DrawRoundRect(rect, (float)command.RadiusX, (float)command.RadiusY, fill);
         }
 
-        if (command.Pen is not { } pen)
+        if (command.Pen is not { Brush: { } } pen)
         {
             return;
         }
@@ -109,7 +109,7 @@ public sealed partial class SkiaVisualRenderer
             DrawGeometryShape(canvas, command.Geometry, rectangle, fill);
         }
 
-        if (command.Pen is not { } pen)
+        if (command.Pen is not { Brush: { } } pen)
         {
             return;
         }
