@@ -17,6 +17,35 @@ dotnet run --project samples/WpfSdkSwitch -c Release
 
 Partial packages are for local development on the available architectures and require at least one current-source core/window pair and Servo adapter. Complete distribution packages require all twelve core/window libraries and all six Servo adapters. The separately licensed Servo engine remains an external deployment choice. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](../../samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
 
+### Fedora development host
+
+Install the pinned SDK, the .NET 8–10 runtimes for the sample verification matrix, and Rust stable. On Fedora 45, install the native build, virtual-display and font prerequisites with:
+
+```sh
+sudo dnf install -y gcc gcc-c++ make cmake pkgconf-pkg-config \
+  libX11-devel wayland-devel libxkbcommon-devel libXtst-devel \
+  openssl-devel fontconfig-devel freetype-devel \
+  xorg-x11-server-Xvfb xorg-x11-xauth xdotool \
+  dejavu-sans-fonts dejavu-serif-fonts google-noto-sans-cjk-fonts \
+  google-noto-color-emoji-fonts mesa-vulkan-drivers vulkan-loader
+```
+
+The portable renderer recognizes Fedora's DejaVu, Liberation, Noto CJK and Noto COLRv1 font locations. No Debian font-directory symlinks are required. Explicit `RPF_FONT_PATH`, `RPF_FONT_BOLD_PATH`, `RPF_FONT_ITALIC_PATH` and `RPF_FONT_BOLD_ITALIC_PATH` settings still override the primary font files.
+
+From the repository root, create the local feed directory before restoring, then build native assets and packages using the commands above:
+
+```sh
+mkdir -p artifacts/packages
+dotnet restore RPF.slnx
+dotnet build RPF.slnx -c Release -m:2 --disable-build-servers -nr:false --no-restore
+env -u WAYLAND_DISPLAY xvfb-run -a dotnet run tools/Build.cs -- smoke
+dotnet run --project samples/TaskBoard -c Release -p:RPFBackend=Portable
+```
+
+The smoke command publishes and exercises the SDK-switch fixture, reusable-control application, gallery, task board and dashboard on .NET 8–11. Xvfb supplies X11; it does not verify native Wayland or physical display hardware. Optional Viewport3D and media engines require separate builds and deployment inputs described in [native viewport](../native-viewport.md) and [native media](../native-media.md). Media compilation additionally needs `ffmpeg-free-devel`, `alsa-lib-devel` and `clang-devel` on Fedora.
+
+For persistent machine-local sample settings, `samples/Directory.Build.props` imports an optional, Git-ignored `samples/RPF.LocalDevelopment.props`. After building the optional engines, that file can select `RuntimeIdentifier=linux-x64`, `RPFOptionalNativeAssetsRoot` and `RPFOptionalNativeNoticesRoot` for local portable runs. The asset root must contain `linux-x64/librpf_media.so` and `linux-x64/librpf_viewport_native.so`, with real dependency notices and local build provenance in the notices root. Keep these settings conditional on Linux and the portable backend; exclude `RPFVerificationBackend` runs so the smoke matrix retains its isolated output paths. Local settings survive rebuilding the generated package-version props and should not be committed or treated as portable distribution packages.
+
 For an application outside this repository:
 
 1. Obtain a complete RPF package set or build local packages above.
