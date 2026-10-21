@@ -1,0 +1,163 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+
+namespace Microsoft.Win32;
+
+/// <content>Processes selections before exposing them to the application.</content>
+public abstract partial class FileDialog
+{
+    /// <summary>Validates a tentative selection and rolls it back when rejected or when user code throws.</summary>
+    /// <param name="names">The native selection.</param>
+    /// <param name="filterIndex">The selected one-based filter.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <returns>Whether the selection was accepted.</returns>
+    internal bool TryAccept(string[] names, int filterIndex, Func<string, bool> confirm, Action<string> message)
+    {
+        var previous = Items;
+        var previousFilter = FilterIndex;
+        var accepted = false;
+        try
+        {
+            Items = (string[])names.Clone();
+            FilterIndex = filterIndex;
+            if (names.Length == 0 || (ValidateNames && !ProcessSelection(confirm, message)))
+            {
+                return false;
+            }
+
+            var args = new CancelEventArgs();
+            OnItemOk(args);
+            accepted = !args.Cancel;
+            return accepted;
+        }
+        finally
+        {
+            if (!accepted)
+            {
+                Items = previous;
+                FilterIndex = previousFilter;
+            }
+        }
+    }
+
+    /// <summary>Applies extensions, path validation and save confirmations.</summary>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <returns>Whether every selected path is usable.</returns>
+    private bool ProcessSelection(Func<string, bool> confirm, Action<string> message)
+    {
+        var extensions = GetExtensions();
+        for (var index = 0; index < Items.Length; index++)
+        {
+            if (!PrepareName(index, extensions, message) || !ValidateCommonPath(Items[index], message) || !ValidateSelectedPath(Items[index], confirm, message))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Normalizes a single selected path and applies link and extension preferences.</summary>
+    /// <param name="index">The selected item index.</param>
+    /// <param name="extensions">The extension candidates.</param>
+    /// <param name="message">The error presenter.</param>
+    /// <returns>Whether normalization succeeded.</returns>
+    private bool PrepareName(int index, List<string> extensions, Action<string> message)
+    {
+        string name;
+        try
+        {
+            name = Path.GetFullPath(Items[index]);
+        }
+        catch (ArgumentException)
+        {
+            message("The selected file name is invalid.");
+            return false;
+        }
+
+        if (AddExtension && !Path.HasExtension(name))
+        {
+            name = AppendExtension(name, extensions);
+        }
+
+        if (DereferenceLinks && File.Exists(name))
+        {
+            name = new FileInfo(name).ResolveLinkTarget(true)?.FullName ?? name;
+        }
+
+        Items[index] = name;
+        return true;
+    }
+
+    /// <summary>Checks file and parent-directory existence without changing the file system.</summary>
+    /// <param name="name">The selected path.</param>
+    /// <param name="message">The error presenter.</param>
+    /// <returns>Whether the selection satisfies the configured checks.</returns>
+    private bool ValidateCommonPath(string name, Action<string> message)
+    {
+        if (!Directory.Exists(name) && (!CheckPathExists || Directory.Exists(Path.GetDirectoryName(name))) && (!CheckFileExists || File.Exists(name)))
+        {
+            return true;
+        }
+
+        message($"The selected file or directory is unavailable:\n{name}");
+        return false;
+    }
+
+    /// <summary>Tries extensions in WPF order, preferring DefaultExt to selected filter patterns.</summary>
+    /// <param name="name">The unextended path.</param>
+    /// <param name="extensions">The candidate extensions.</param>
+    /// <returns>The first permitted path, or the unextended original.</returns>
+    private string AppendExtension(string name, List<string> extensions)
+    {
+        foreach (var extension in extensions)
+        {
+            var candidate = extension.Contains('*') || extension.Contains('?') ? name : $"{name}.{extension}";
+            if (!CheckFileExists || File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return name;
+    }
+
+    /// <summary>Gets extension candidates from the current options.</summary>
+    /// <returns>The ordered candidates.</returns>
+    private List<string> GetExtensions()
+    {
+        var result = new List<string>();
+        if (_defaultExtension is not null)
+        {
+            result.Add(_defaultExtension);
+        }
+
+        if (Filter.Length != 0)
+        {
+            var tokens = Filter.Split('|', StringSplitOptions.RemoveEmptyEntries);
+            var index = unchecked((FilterIndex * FilterPairSize) - 1);
+            if (index >= tokens.Length)
+            {
+                throw new InvalidOperationException("The selected filter index is out of range.");
+            }
+
+            if (FilterIndex > 0)
+            {
+                foreach (var pattern in tokens[index].Split(';'))
+                {
+                    var dot = pattern.LastIndexOf('.');
+                    if (dot >= 0)
+                    {
+                        result.Add(pattern[(dot + 1)..]);
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+}

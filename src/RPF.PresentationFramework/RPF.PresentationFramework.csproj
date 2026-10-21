@@ -2,6 +2,7 @@
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup>
     <GenerateWpfApi>true</GenerateWpfApi>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>PresentationFramework</AssemblyName>
     <PackageId>RPF.PresentationFramework</PackageId>
   </PropertyGroup>

@@ -1,0 +1,333 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections.Concurrent;
+using System.IO;
+using System.IO.Enumeration;
+using System.Runtime.InteropServices;
+
+namespace Microsoft.Win32;
+
+/// <summary>Owns a GTK 3 file chooser and its native resource lifetime.</summary>
+internal sealed class GtkFileDialog : IDisposable
+{
+    /// <summary>The affirmative chooser response.</summary>
+    private const int Accept = -3;
+
+    /// <summary>The chooser cancellation response.</summary>
+    private const int Cancel = -6;
+
+    /// <summary>The affirmative confirmation response.</summary>
+    private const int Yes = -8;
+
+    /// <summary>The negative confirmation response.</summary>
+    private const int No = -9;
+
+    /// <summary>The acknowledgement response.</summary>
+    private const int Okay = -5;
+
+    /// <summary>The display-name flag passed to native custom filters.</summary>
+    private const int DisplayNameFlag = 4;
+
+    /// <summary>The token count in one description/pattern pair.</summary>
+    private const int FilterPairSize = 2;
+
+    /// <summary>The pointer-sized offset of GtkFileFilterInfo.display_name.</summary>
+    private const int DisplayNamePointerIndex = 3;
+
+    /// <summary>The GTK recent-file setting.</summary>
+    private const string RecentSetting = "gtk-recent-files-enabled";
+
+    /// <summary>Serializes initialization of the process-global GTK runtime.</summary>
+#if NET9_0_OR_GREATER
+    private static readonly Lock InitializationGate = new();
+#else
+    private static readonly object InitializationGate = new();
+#endif
+
+    /// <summary>Remembers explicit client identifiers within this process.</summary>
+    private static readonly ConcurrentDictionary<Guid, string> Directories = new();
+
+    /// <summary>The GTK owner thread, once initialization succeeds.</summary>
+    private static Thread? _gtkThread;
+
+    /// <summary>The canonical dialog being presented.</summary>
+    private readonly FileDialog _model;
+
+    /// <summary>The filters retained by the native chooser.</summary>
+    private readonly List<nint> _filters = [];
+
+    /// <summary>Keeps managed filter callbacks alive until the chooser is destroyed.</summary>
+    private readonly List<FilterHandler> _handlers = [];
+
+    /// <summary>The GTK settings object.</summary>
+    [SuppressMessage("Design", "SST2317", Justification = "Borrowed GTK settings singleton; it is owned by GTK and must not be released by this dialog.")]
+    private readonly nint _settings;
+
+    /// <summary>The setting restored after the chooser closes.</summary>
+    private readonly int _recent;
+
+    /// <summary>The owned native chooser, or zero after disposal.</summary>
+    private nint _dialog;
+
+    /// <summary>Initializes a new instance of the <see cref="GtkFileDialog"/> class.</summary>
+    /// <param name="model">The managed options.</param>
+    internal GtkFileDialog(FileDialog model)
+    {
+        InitializeGtk();
+        _model = model;
+        _settings = NativeMethods.Settings();
+        NativeMethods.GetBoolean(_settings, RecentSetting, out _recent, 0);
+        var saving = model is SaveFileDialog || (model is OpenFileDialog { CheckFileExists: false, Multiselect: false });
+        _dialog = NativeMethods.CreateFileDialog(model.Title, 0, saving ? 1 : 0, 0);
+        try
+        {
+            Configure(saving);
+            NativeMethods.SetBoolean(_settings, RecentSetting, model.AddToRecent ? _recent : 0, 0);
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>The native filter callback.</summary>
+    /// <param name="info">The native file information.</param>
+    /// <param name="data">The callback data.</param>
+    /// <returns>Whether the file matches.</returns>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate int FilterHandler(nint info, nint data);
+
+    /// <summary>Gets the selected one-based filter index.</summary>
+    internal int FilterIndex => _filters.Count == 0 ? _model.FilterIndex : _filters.IndexOf(NativeMethods.GetFilter(_dialog)) + 1;
+
+    /// <summary>Gets the selected local paths and releases the native list and strings.</summary>
+    internal string[] FileNames
+    {
+        get
+        {
+            var list = NativeMethods.GetFileNames(_dialog);
+            var result = new List<string>();
+            for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+            {
+                var text = Marshal.ReadIntPtr(node);
+                result.Add(Marshal.PtrToStringUTF8(text)!);
+                NativeMethods.Free(text);
+            }
+
+            NativeMethods.FreeList(list);
+            if (_model.ClientGuid is Guid client && result.Count > 0)
+            {
+                Directories[client] = Path.GetDirectoryName(result[0])!;
+            }
+
+            return [.. result];
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        if (_dialog == 0)
+        {
+            return;
+        }
+
+        NativeMethods.Destroy(_dialog);
+        _dialog = 0;
+        NativeMethods.SetBoolean(_settings, RecentSetting, _recent, 0);
+        GC.KeepAlive(_handlers);
+    }
+
+    /// <summary>Shows or resumes the native chooser.</summary>
+    /// <returns>Whether a selection was submitted.</returns>
+    internal bool Show() => GtkDialogLoop.Run(_dialog) == Accept;
+
+    /// <summary>Shows a default-negative creation/replacement confirmation.</summary>
+    /// <param name="message">The text to display.</param>
+    /// <returns>Whether the user confirmed.</returns>
+    internal bool Confirm(string message) => ShowMessage(message, true) == Yes;
+
+    /// <summary>Shows a validation error without dismissing the chooser.</summary>
+    /// <param name="message">The text to display.</param>
+    internal void Message(string message) => _ = ShowMessage(message, false);
+
+    /// <summary>Checks the runtime dependency, display and GTK thread affinity.</summary>
+    private static void InitializeGtk()
+    {
+        lock (InitializationGate)
+        {
+            if (_gtkThread is not null)
+            {
+                if (_gtkThread != Thread.CurrentThread)
+                {
+                    throw new InvalidOperationException("GTK file dialogs must share a UI thread.");
+                }
+
+                return;
+            }
+
+            try
+            {
+                if (NativeMethods.Initialize(0, 0) == 0)
+                {
+                    throw new InvalidOperationException("A graphical X11 or Wayland display is required to show a file dialog.");
+                }
+            }
+            catch (DllNotFoundException exception)
+            {
+                throw new PlatformNotSupportedException("Linux file dialogs require the GTK 3 runtime (libgtk-3.so.0).", exception);
+            }
+
+            _gtkThread = Thread.CurrentThread;
+        }
+    }
+
+    /// <summary>Applies common native options and initial selection.</summary>
+    /// <param name="saving">Whether the chooser accepts a new file name.</param>
+    private void Configure(bool saving)
+    {
+        _ = NativeMethods.AddButton(_dialog, "_Cancel", Cancel);
+        _ = NativeMethods.AddButton(_dialog, _model is SaveFileDialog ? "_Save" : "_Open", Accept);
+        NativeMethods.DefaultResponse(_dialog, Accept);
+        NativeMethods.Modal(_dialog, 1);
+        NativeMethods.LocalOnly(_dialog, 1);
+        NativeMethods.Multiple(_dialog, _model is OpenFileDialog { Multiselect: true } ? 1 : 0);
+        NativeMethods.ShowHidden(_dialog, _model.ShowHiddenItems ? 1 : 0);
+        ConfigureFilters();
+        ConfigureSelection(saving);
+        ConfigurePlaces();
+    }
+
+    /// <summary>Selects the configured initial folder, falling back to remembered state and root hints.</summary>
+    /// <returns>The folder hint, which can be empty or unavailable.</returns>
+    private string ChooseDirectory()
+    {
+        var directory = _model.InitialDirectory;
+        if (directory.Length == 0 && _model.ClientGuid is Guid client)
+        {
+            _ = Directories.TryGetValue(client, out directory);
+        }
+
+        if (string.IsNullOrEmpty(directory))
+        {
+            directory = _model.DefaultDirectory;
+        }
+
+        if (directory.Length == 0)
+        {
+            directory = _model.RootDirectory;
+        }
+
+        return directory;
+    }
+
+    /// <summary>Applies the initial folder and file-name hint.</summary>
+    /// <param name="saving">Whether a new name may be entered.</param>
+    private void ConfigureSelection(bool saving)
+    {
+        var directory = ChooseDirectory();
+        if (Directory.Exists(directory))
+        {
+            _ = NativeMethods.CurrentFolder(_dialog, directory);
+        }
+
+        if (_model.FileName.Length == 0)
+        {
+            return;
+        }
+
+        var path = Path.GetFullPath(_model.FileName, Directory.Exists(directory) ? directory : Environment.CurrentDirectory);
+        if (saving)
+        {
+            _ = NativeMethods.CurrentFolder(_dialog, Path.GetDirectoryName(path)!);
+            NativeMethods.CurrentName(_dialog, Path.GetFileName(path));
+        }
+        else
+        {
+            _ = NativeMethods.SetFileName(_dialog, path);
+        }
+    }
+
+    /// <summary>Adds available custom shortcuts without creating missing directories.</summary>
+    private void ConfigurePlaces()
+    {
+        if (_model.CustomPlaces is not { } places)
+        {
+            return;
+        }
+
+        foreach (var place in places)
+        {
+            var path = GtkKnownFolders.Resolve(place);
+            if (Directory.Exists(path))
+            {
+                _ = NativeMethods.AddShortcut(_dialog, path, 0);
+            }
+        }
+    }
+
+    /// <summary>Creates native filter choices with case-insensitive WPF-style glob matching.</summary>
+    private void ConfigureFilters()
+    {
+        var tokens = _model.Filter.Split('|');
+        for (var index = 0; index + 1 < tokens.Length; index += FilterPairSize)
+        {
+            var filter = NativeMethods.CreateFilter();
+            NativeMethods.FilterName(filter, tokens[index]);
+            var patterns = tokens[index + 1].Split(';');
+            FilterHandler handler = (info, _) =>
+            {
+                var name = Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(info, IntPtr.Size * DisplayNamePointerIndex))!;
+                foreach (var pattern in patterns)
+                {
+                    if (FileSystemName.MatchesSimpleExpression(pattern == "*.*" ? "*" : pattern, name))
+                    {
+                        return 1;
+                    }
+                }
+
+                return 0;
+            };
+            _handlers.Add(handler);
+            NativeMethods.FilterCustom(filter, DisplayNameFlag, Marshal.GetFunctionPointerForDelegate(handler), 0, 0);
+            NativeMethods.AddFilter(_dialog, filter);
+            _filters.Add(filter);
+        }
+
+        if (_filters.Count != 0)
+        {
+            var index = Math.Clamp(_model.FilterIndex - 1L, 0, _filters.Count - 1);
+            NativeMethods.SetFilter(_dialog, _filters[(int)index]);
+        }
+    }
+
+    /// <summary>Runs a child message dialog and releases it even when dispatcher work fails.</summary>
+    /// <param name="message">The literal message, never used as a printf format.</param>
+    /// <param name="confirmation">Whether the message asks for a yes/no decision.</param>
+    /// <returns>The selected native response.</returns>
+    private int ShowMessage(string message, bool confirmation)
+    {
+        var dialog = NativeMethods.CreateMessage(_dialog, 1, 1, 0, "%s", message);
+        try
+        {
+            if (confirmation)
+            {
+                _ = NativeMethods.AddButton(dialog, "_No", No);
+                _ = NativeMethods.AddButton(dialog, "_Yes", Yes);
+                NativeMethods.DefaultResponse(dialog, No);
+            }
+            else
+            {
+                _ = NativeMethods.AddButton(dialog, "_OK", Okay);
+            }
+
+            return GtkDialogLoop.Run(dialog);
+        }
+        finally
+        {
+            NativeMethods.Destroy(dialog);
+        }
+    }
+}

@@ -1,0 +1,137 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.IO;
+
+namespace Microsoft.Win32;
+
+#nullable disable annotations
+/// <summary>Provides the shared open/save file-dialog contract.</summary>
+[SuppressMessage("Design", "SST1496", Justification = "WPF declares FileDialog abstract with assembly-restricted construction.")]
+public abstract partial class FileDialog : CommonItemDialog
+{
+    /// <summary>The number of tokens in a filter description/pattern pair.</summary>
+    private const int FilterPairSize = 2;
+
+    /// <summary>Retains the distinction between an absent and an explicitly empty extension.</summary>
+    private string _defaultExtension;
+
+    /// <summary>Initializes a new instance of the <see cref="FileDialog"/> class.</summary>
+    private protected FileDialog() => Initialize();
+
+    /// <summary>Occurs when a valid selection is about to be accepted.</summary>
+    [SuppressMessage("Design", "RCS1159", Justification = "WPF requires the canonical CancelEventHandler event delegate.")]
+    [SuppressMessage("Design", "SST2304", Justification = "WPF requires the canonical CancelEventHandler event delegate.")]
+    public event CancelEventHandler FileOk;
+
+    /// <summary>Gets the selected file name without its directory.</summary>
+    public string SafeFileName => Path.GetFileName(FileName);
+
+    /// <summary>Gets a defensive copy of the selected names without their directories.</summary>
+    public string[] SafeFileNames => Array.ConvertAll(FileNames, Path.GetFileName);
+
+    /// <summary>Gets or sets the first selected file name.</summary>
+    public string FileName
+    {
+        get => Items is { Length: > 0 } ? Items[0] : string.Empty;
+        set => Items = value is null ? null : [value];
+    }
+
+    /// <summary>Gets a defensive copy of all selected file names.</summary>
+    public string[] FileNames => Items is null ? [] : (string[])Items.Clone();
+
+    /// <summary>Gets or sets whether an omitted extension is appended.</summary>
+    public bool AddExtension { get; set; }
+
+    /// <summary>Gets or sets whether selected files must exist.</summary>
+    public bool CheckFileExists { get; set; }
+
+    /// <summary>Gets or sets whether selected parent directories must exist.</summary>
+    public bool CheckPathExists { get; set; } = true;
+
+    /// <summary>Gets or sets the preferred extension, with one leading period removed.</summary>
+    public string DefaultExt
+    {
+        get => _defaultExtension ?? string.Empty;
+        set
+        {
+            _defaultExtension = string.IsNullOrEmpty(value) ? null : value;
+            if (value?.StartsWith('.') != true)
+            {
+                return;
+            }
+
+            _defaultExtension = value[1..];
+        }
+    }
+
+    /// <summary>Gets or sets description/pattern pairs separated by vertical bars.</summary>
+    public string Filter
+    {
+        get => field ?? string.Empty;
+        set
+        {
+            if (!string.IsNullOrEmpty(value) && value.Split('|').Length % FilterPairSize != 0)
+            {
+                throw new ArgumentException("A filter must contain description and pattern pairs.");
+            }
+
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets the one-based selected filter index.</summary>
+    public int FilterIndex { get; set; }
+
+    /// <summary>Gets or sets whether directory changes should be restored.</summary>
+    public bool RestoreDirectory { get; set; }
+
+    /// <inheritdoc/>
+    public override void Reset()
+    {
+        base.Reset();
+        Initialize();
+    }
+
+    /// <inheritdoc/>
+    [SuppressMessage("Style", "SST2220", Justification = "The explicit base call preserves inherited WPF formatting without recursive interpolation.")]
+    public override string ToString() => $"{base.ToString()}, FileName: {FileName}";
+
+    /// <summary>Applies dialog-specific validation after common checks.</summary>
+    /// <param name="name">The selected path.</param>
+    /// <param name="confirm">The confirmation presenter.</param>
+    /// <param name="message">The validation-error presenter.</param>
+    /// <returns>Whether the concrete dialog accepts the path.</returns>
+    internal virtual bool ValidateSelectedPath(string name, Func<string, bool> confirm, Action<string> message) => true;
+
+    /// <inheritdoc/>
+    protected override void OnItemOk(CancelEventArgs e) => FileOk?.Invoke(this, e);
+
+    /// <inheritdoc/>
+    private protected override bool RunNativeDialog()
+    {
+        using var dialog = new GtkFileDialog(this);
+        while (dialog.Show())
+        {
+            if (TryAccept(dialog.FileNames, dialog.FilterIndex, dialog.Confirm, dialog.Message))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Restores file-specific options, leaving derived reset quirks intact.</summary>
+    private void Initialize()
+    {
+        AddExtension = true;
+        CheckFileExists = false;
+        CheckPathExists = true;
+        DefaultExt = null;
+        Filter = null;
+        FilterIndex = 1;
+        RestoreDirectory = false;
+    }
+}
+#nullable restore annotations

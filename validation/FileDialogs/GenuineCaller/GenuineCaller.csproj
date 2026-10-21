@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <OfficialReferenceRoot Condition="'$(OfficialReferenceRoot)' == ''">$(MSBuildThisFileDirectory)../../../artifacts/verification-packages/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0</OfficialReferenceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="WindowsBase;PresentationCore;PresentationFramework;System.Xaml">
+      <HintPath>$(OfficialReferenceRoot)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="RemoveFrameworkWindowsBase" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RecordReferences" AfterTargets="ResolveReferences">
+    <WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" />
+  </Target>
+</Project>

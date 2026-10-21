@@ -1,0 +1,669 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises real GTK chooser windows on an isolated Linux display.</summary>
+[NotInParallel]
+public sealed partial class FileDialogNativeTests
+{
+    /// <summary>The X11 display environment variable.</summary>
+    private const string XDisplayVariable = "DISPLAY";
+
+    /// <summary>The Wayland display environment variable.</summary>
+    private const string WaylandVariable = "WAYLAND_DISPLAY";
+
+    /// <summary>The native acceptance response.</summary>
+    private const int Accept = -3;
+
+    /// <summary>The native cancellation response.</summary>
+    private const int Cancel = -6;
+
+    /// <summary>The affirmative confirmation response.</summary>
+    private const int Yes = -8;
+
+    /// <summary>The negative confirmation response.</summary>
+    private const int No = -9;
+
+    /// <summary>The acknowledgement response.</summary>
+    private const int Okay = -5;
+
+    /// <summary>The UI automation timer period.</summary>
+    private const int TickMilliseconds = 50;
+
+    /// <summary>The last permitted tick before a diagnostic timeout.</summary>
+    private const int MaximumTicks = 200;
+
+    /// <summary>The GTK loading delay before selection.</summary>
+    private const int SelectionTick = 4;
+
+    /// <summary>The selected filter after a programmatic filter change.</summary>
+    private const int SecondFilter = 2;
+
+    /// <summary>The nonpublic GTK backend type.</summary>
+    private static readonly Type Backend = typeof(FileDialog).Assembly.GetType("Microsoft.Win32.GtkFileDialog", throwOnError: true)!;
+
+    /// <summary>The source-owned thin native ABI declarations.</summary>
+    private static readonly Type Abi = typeof(FileDialog).Assembly.GetType("Microsoft.Win32.NativeMethods", throwOnError: true)!;
+
+    /// <summary>Native acceptance, cancellation, multi-selection and save confirmations operate on this host.</summary>
+    [Test]
+    public void NativeOpenAndSaveOperateCorrectly()
+    {
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("RPF_FILE_DIALOG_NATIVE_TESTS") != "1")
+        {
+            Skip.Test("Run native file-dialog verification on an isolated Linux display with RPF_FILE_DIALOG_NATIVE_TESTS=1.");
+            return;
+        }
+
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                ExecuteNativeScenarios();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        });
+        thread.Start();
+        thread.Join();
+        if (failure is null)
+        {
+            return;
+        }
+
+        ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    /// <summary>Runs every native scenario on one dedicated GTK owner thread.</summary>
+    private static void ExecuteNativeScenarios()
+    {
+        VerifyDependencyFailuresAndRetry();
+        var directory = Directory.CreateTempSubdirectory("rpf-native-file-dialog-");
+        try
+        {
+            var first = Path.Combine(directory.FullName, "one 日本語 100%.TXT");
+            var second = Path.Combine(directory.FullName, "two.txt");
+            File.WriteAllText(first, "first");
+            File.WriteAllText(second, "second");
+            VerifyOpen(first);
+            VerifyMultiple(first, second);
+            VerifyCancellationAndVeto(first);
+            VerifySave(directory.FullName, second);
+            VerifyBackendOptions(directory.FullName, first);
+            VerifyGtkThreadAffinity();
+#if FILE_DIALOG_CALLER_TESTS
+            VerifyOfficialCaller(first, directory.FullName);
+#endif
+#if FILE_DIALOG_PACKAGE_TESTS
+            VerifySdkView(first, directory.FullName);
+#endif
+            VerifyApplicationOwners();
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+#if FILE_DIALOG_CALLER_TESTS
+    /// <summary>Runs the same official-reference-compiled DLL for open, save and cancellation.</summary>
+    /// <param name="file">The existing file.</param>
+    /// <param name="directory">The owned save directory.</param>
+    private static void VerifyOfficialCaller(string file, string directory)
+    {
+        var opened = Drive(() => FileDialogCompatibility.Caller.Run(file, save: false), static (window, _, tick) => RespondWhenLoaded(window, tick));
+        Require(opened == "first:True", "The original WPF binary caller did not open the file.");
+        var path = Path.Combine(directory, "binary.txt");
+        var saved = Drive(() => FileDialogCompatibility.Caller.Run(path, save: true), static (window, _, tick) => RespondWhenLoaded(window, tick));
+        Require(saved == "saved:True" && File.ReadAllText(path) == "binary saved", "The original WPF binary caller did not save the file.");
+        var cancelled = Drive(() => FileDialogCompatibility.Caller.Run(file, save: false), static (window, _, _) => NativeMethods.Respond(window, Cancel));
+        Require(cancelled == "cancel", "The original WPF binary caller did not observe cancellation.");
+    }
+#endif
+
+#if FILE_DIALOG_PACKAGE_TESTS
+    /// <summary>Exercises the packaged SDK's unchanged WPF view through real native dialogs.</summary>
+    /// <param name="file">The existing file.</param>
+    /// <param name="directory">The owned save directory.</param>
+    private static void VerifySdkView(string file, string directory)
+    {
+        var view = new FileDialogSdkSwitch.View { Path = file };
+        Require(view.Path == file, "The SDK view did not initialize its WPF text box.");
+        var opened = Drive(view.Open, static (window, _, tick) => RespondWhenLoaded(window, tick));
+        Require(opened == file, "The SDK view did not open the selected file.");
+        Require(Drive(view.Open, static (window, _, _) => NativeMethods.Respond(window, Cancel)).Length == 0, "The SDK view ignored open cancellation.");
+        var path = Path.Combine(directory, "sdk.txt");
+        view.Path = path;
+        Require(Drive(view.Save, static (window, _, tick) => RespondWhenLoaded(window, tick)) == path, "The SDK view did not save the selected file.");
+        Require(File.ReadAllText(path) == "sdk saved", "The SDK view wrote incorrect content.");
+        Require(Drive(view.Save, static (window, _, _) => NativeMethods.Respond(window, Cancel)).Length == 0, "The SDK view ignored save cancellation.");
+    }
+#endif
+
+    /// <summary>Exercises owner restoration and foreign application dispatchers with native chooser windows.</summary>
+    private static void VerifyApplicationOwners()
+    {
+        FileDialogOwnerTests.WithForeignApplication(() =>
+        {
+            var dialog = new OpenFileDialog { AddToRecent = false };
+            Require(Drive(() => dialog.ShowDialog(), static (window, _, _) => NativeMethods.Respond(window, Cancel)) == false, "Foreign application dispatcher was accessed.");
+        });
+        FileDialogOwnerTests.WithApplicationOwner(owner =>
+        {
+            foreach (var explicitOwner in new[] { false, true })
+            {
+                var dialog = new OpenFileDialog { AddToRecent = false };
+                var result = Drive(() => explicitOwner ? dialog.ShowDialog(owner) : dialog.ShowDialog(), (window, _, tick) =>
+                {
+                    Require(!owner.IsEnabled, "Owner input remained enabled during the native dialog.");
+                    RespondWhenLoaded(window, tick, Cancel);
+                });
+                Require(result == false && owner.IsEnabled, "Native owner state was not restored.");
+            }
+        });
+    }
+
+    /// <summary>Missing GTK and missing display failures permit a later successful retry.</summary>
+    private static void VerifyDependencyFailuresAndRetry()
+    {
+        var reject = true;
+        NativeLibrary.SetDllImportResolver(typeof(FileDialog).Assembly, (name, _, _) =>
+            name == "libgtk-3.so.0" && reject ? throw new DllNotFoundException("test dependency absence") : 0);
+        RequireException<PlatformNotSupportedException>(static () => new OpenFileDialog().ShowDialog());
+        reject = false;
+        var display = Environment.GetEnvironmentVariable(XDisplayVariable)!;
+        var wayland = Environment.GetEnvironmentVariable(WaylandVariable);
+        _ = NativeMethods.UnsetEnvironment(XDisplayVariable);
+        _ = NativeMethods.SetEnvironment(WaylandVariable, "rpf-file-dialog-nonexistent-display", 1);
+        try
+        {
+            RequireException<InvalidOperationException>(static () => new OpenFileDialog().ShowDialog());
+        }
+        finally
+        {
+            _ = NativeMethods.SetEnvironment(XDisplayVariable, display, 1);
+            if (wayland is not null)
+            {
+                _ = NativeMethods.SetEnvironment(WaylandVariable, wayland, 1);
+            }
+            else
+            {
+                _ = NativeMethods.UnsetEnvironment(WaylandVariable);
+            }
+        }
+    }
+
+    /// <summary>Single selection, case-insensitive native filters and defensive file results work.</summary>
+    /// <param name="file">The existing uppercase-extension file.</param>
+    private static void VerifyOpen(string file)
+    {
+        var dialog = new OpenFileDialog { FileName = file, Filter = "Text|*.txt;*.csv|All|*.*", AddToRecent = false, ShowHiddenItems = true };
+        var fired = false;
+        dialog.FileOk += (_, _) => fired = true;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            Require(!message, "Unexpected open validation message.");
+            if (tick < SelectionTick)
+            {
+                return;
+            }
+
+            _ = Call("SetFileName", window, file);
+            var filter = (nint)Call("GetFilter", window)!;
+            Require(FilterMatches(filter, "UPPER.TXT"), "WPF case-insensitive filter failed.");
+            Require(FilterMatches(filter, "data.csv"), "Second semicolon pattern failed.");
+            Require(!FilterMatches(filter, "image.png"), "Filter accepted a nonmatching extension.");
+            NativeMethods.Respond(window, Accept);
+        });
+        Require(result == true && fired && dialog.FileName == file, "Single-file acceptance failed.");
+        using var stream = dialog.OpenFile();
+        Require(stream.CanRead && !stream.CanWrite, "OpenFile stream access is incorrect.");
+    }
+
+    /// <summary>Multiple selected files and the selected filter flow through the public API.</summary>
+    /// <param name="first">The first selected file.</param>
+    /// <param name="second">The second selected file.</param>
+    private static void VerifyMultiple(string first, string second)
+    {
+        var dialog = new OpenFileDialog { Multiselect = true, InitialDirectory = Path.GetDirectoryName(first)!, Filter = "Text|*.txt|All|*.*", AddToRecent = false };
+        var result = Drive(() => dialog.ShowDialog(), static (window, message, tick) =>
+        {
+            Require(!message, "Unexpected multi-select message.");
+            if (tick < SelectionTick)
+            {
+                return;
+            }
+
+            if (tick == SelectionTick)
+            {
+                var filters = NativeMethods.Filters(window);
+                var chosen = Marshal.ReadIntPtr(Marshal.ReadIntPtr(filters, IntPtr.Size));
+                _ = Call("SetFilter", window, chosen);
+                NativeMethods.FreeList(filters);
+            }
+
+            if (tick < SelectionTick * SecondFilter)
+            {
+                return;
+            }
+
+            NativeMethods.SelectAll(window);
+            if (SelectedNames(window).Length != SecondFilter)
+            {
+                return;
+            }
+
+            NativeMethods.Respond(window, Accept);
+        });
+        Require(result == true && dialog.FileNames.Order(StringComparer.Ordinal).SequenceEqual(new[] { first, second }.Order(StringComparer.Ordinal)), "Multiple selection failed.");
+        Require(dialog.FilterIndex == SecondFilter, "Selected filter was not returned.");
+        foreach (var stream in dialog.OpenFiles())
+        {
+            stream.Dispose();
+        }
+    }
+
+    /// <summary>Cancel and FileOk veto leave previous values intact and the dispatcher remains active.</summary>
+    /// <param name="file">The selectable file.</param>
+    private static void VerifyCancellationAndVeto(string file)
+    {
+        var dialog = new OpenFileDialog { FileName = file, AddToRecent = false };
+        var result = Drive(() => dialog.ShowDialog(null), static (window, _, _) => NativeMethods.Respond(window, Cancel));
+        Require(result == false && dialog.FileName == file, "Cancel changed the previous file name.");
+        var vetoes = 0;
+        dialog.FileOk += (_, args) =>
+        {
+            vetoes++;
+            args.Cancel = true;
+            RequireException<InvalidOperationException>(() => dialog.ShowDialog());
+        };
+        result = Drive(() => dialog.ShowDialog(), (window, _, tick) => RespondWhenLoaded(window, tick, vetoes == 0 ? Accept : Cancel));
+        Require(result == false && vetoes == 1 && dialog.FileName == file, "FileOk veto did not preserve the dialog state.");
+        dialog = new OpenFileDialog { FileName = file, AddToRecent = false };
+        dialog.FileOk += static (_, _) => throw new IOException("native FileOk callback failure");
+        RequireException<IOException>(() => Drive(() => dialog.ShowDialog(), static (window, _, tick) => RespondWhenLoaded(window, tick)));
+        Require(dialog.FileName == file, "Throwing FileOk handler did not restore state.");
+    }
+
+    /// <summary>Creation, extension addition, overwrite rejection and confirmation leave files intact until OpenFile.</summary>
+    /// <param name="directory">The save directory.</param>
+    /// <param name="existing">The existing file that must not be truncated by the chooser.</param>
+    private static void VerifySave(string directory, string existing)
+    {
+        var dialog = new SaveFileDialog { InitialDirectory = directory, FileName = "new file", DefaultExt = ".txt", CreatePrompt = true, AddToRecent = false };
+        var confirmations = 0;
+        var result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message)
+            {
+                confirmations++;
+                NativeMethods.Respond(window, Yes);
+            }
+            else if (tick >= SelectionTick)
+            {
+                NativeMethods.Respond(window, Accept);
+            }
+        });
+        Require(result == true && confirmations == 1 && dialog.FileName == Path.Combine(directory, "new file.txt"), "Save creation/extension failed.");
+        Require(!File.Exists(dialog.FileName), "Chooser unexpectedly created the destination file.");
+        using (var writer = new StreamWriter(dialog.OpenFile()))
+        {
+            writer.Write("saved");
+        }
+
+        Require(File.ReadAllText(dialog.FileName) == "saved", "SaveFileDialog.OpenFile did not write the selected target.");
+        dialog = new SaveFileDialog { FileName = existing, AddToRecent = false };
+        confirmations = 0;
+        result = Drive(() => dialog.ShowDialog(), (window, message, tick) =>
+        {
+            if (message)
+            {
+                confirmations++;
+                NativeMethods.Respond(window, confirmations == 1 ? No : Yes);
+            }
+            else if (tick >= SelectionTick)
+            {
+                NativeMethods.Respond(window, Accept);
+            }
+        });
+        Require(result == true && confirmations == SecondFilter && File.ReadAllText(existing) == "second", "Overwrite confirmation truncated or rejected the file incorrectly.");
+        Require(Directory.GetFiles(directory, ".rpf-*").Length == 0, "Save probe leaked a temporary file.");
+    }
+
+    /// <summary>Additional directory/shortcut options, native error messages and deterministic cleanup operate.</summary>
+    /// <param name="directory">An existing shortcut directory.</param>
+    /// <param name="file">An existing selected file.</param>
+    private static void VerifyBackendOptions(string directory, string file)
+    {
+        var client = Guid.NewGuid();
+        var model = new OpenFileDialog { DefaultDirectory = directory, RootDirectory = directory, ClientGuid = client };
+        model.CustomPlaces.Add(new(directory));
+        model.CustomPlaces.Add(new(Path.Combine(directory, "absent")));
+        model.CustomPlaces.Add(FileDialogCustomPlaces.Documents);
+        using (var backend = CreateBackend(model))
+        {
+            var native = (nint)Backend.GetField("_dialog", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend)!;
+            _ = Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend);
+            _ = Call("SetFileName", native, file);
+            var result = Drive(() => (bool)InvokeBackend(backend, "Show")!, static (window, _, tick) => RespondWhenLoaded(window, tick));
+            Require(result, "Direct native chooser did not accept.");
+            _ = Backend.GetProperty("FileNames", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(backend);
+            _ = Drive(() => InvokeBackend(backend, "Message", "Validation message with 100% literal formatting."), static (window, _, _) => NativeMethods.Respond(window, Okay));
+            _ = InvokeBackend(backend, nameof(IDisposable.Dispose));
+        }
+
+        model = new OpenFileDialog { ClientGuid = client, CustomPlaces = null };
+        using (var backend = CreateBackend(model))
+        {
+            _ = Drive(() => InvokeBackend(backend, "Show"), static (window, _, _) => NativeMethods.Respond(window, Cancel));
+        }
+
+        model = new OpenFileDialog { RootDirectory = directory, CheckFileExists = false, FileName = "optional-new-name", AddToRecent = false };
+        var accepted = Drive(() => model.ShowDialog(), static (window, _, tick) => RespondWhenLoaded(window, tick));
+        Require(accepted == true, "OpenFileDialog.CheckFileExists=false rejected a new name.");
+        RequireException<ArgumentException>(static () => new OpenFileDialog { FileName = "bad\0name" }.ShowDialog());
+    }
+
+    /// <summary>A second GTK UI thread is rejected before any cross-thread native access.</summary>
+    private static void VerifyGtkThreadAffinity()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                _ = new OpenFileDialog().ShowDialog();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        });
+        thread.Start();
+        thread.Join();
+        Require(failure is InvalidOperationException, "GTK cross-thread access was not rejected.");
+    }
+
+    /// <summary>Runs one native scenario while manipulating actual visible GTK windows on the dispatcher thread.</summary>
+    /// <typeparam name="T">The scenario result type.</typeparam>
+    /// <param name="show">The blocking WPF operation.</param>
+    /// <param name="step">A GTK automation step.</param>
+    /// <returns>The WPF operation's result.</returns>
+    private static T Drive<T>(Func<T> show, Action<nint, bool, int> step)
+    {
+        var ticks = 0;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(TickMilliseconds) };
+        timer.Tick += (_, _) =>
+        {
+            ticks++;
+            if (ticks > MaximumTicks)
+            {
+                throw new TimeoutException("Native file-dialog automation timed out.");
+            }
+
+            var windows = NativeMethods.Windows();
+            try
+            {
+                var window = FindWindow(windows, message: true);
+                var message = window != 0;
+                window = message ? window : FindWindow(windows, message: false);
+                if (window != 0)
+                {
+                    step(window, message, ticks);
+                }
+            }
+            finally
+            {
+                NativeMethods.FreeWindows(windows);
+            }
+        };
+        timer.Start();
+        try
+        {
+            return show();
+        }
+        finally
+        {
+            timer.Stop();
+        }
+    }
+
+    /// <summary>Finds a visible message or chooser in GTK's actual top-level window list.</summary>
+    /// <param name="list">The native list.</param>
+    /// <param name="message">Whether to select a message dialog.</param>
+    /// <returns>The native window or zero.</returns>
+    private static nint FindWindow(nint list, bool message)
+    {
+        for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+        {
+            var window = Marshal.ReadIntPtr(node);
+            var isMessage = NativeMethods.IsInstance(window, NativeMethods.MessageType()) != 0;
+            if (NativeMethods.Visible(window) != 0 && isMessage == message)
+            {
+                return window;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>Checks the actual native custom filter against a display name.</summary>
+    /// <param name="filter">The GTK filter.</param>
+    /// <param name="name">The proposed display name.</param>
+    /// <returns>Whether GTK accepts the file.</returns>
+    private static bool FilterMatches(nint filter, string name)
+    {
+        const int PointerSlots = 5;
+        const int DisplayNameSlot = 3;
+        const int DisplayNameFlag = 4;
+        var info = Marshal.AllocHGlobal(IntPtr.Size * PointerSlots);
+        var text = Marshal.StringToCoTaskMemUTF8(name);
+        try
+        {
+            Marshal.WriteInt32(info, DisplayNameFlag);
+            Marshal.WriteIntPtr(info, IntPtr.Size * DisplayNameSlot, text);
+            return NativeMethods.Matches(filter, info) != 0;
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(text);
+            Marshal.FreeHGlobal(info);
+        }
+    }
+
+    /// <summary>Reads GTK's selection independently of the WPF property.</summary>
+    /// <param name="window">The chooser.</param>
+    /// <returns>The native selected paths.</returns>
+    private static string[] SelectedNames(nint window)
+    {
+        var list = (nint)Call("GetFileNames", window)!;
+        var values = new List<string>();
+        for (var node = list; node != 0; node = Marshal.ReadIntPtr(node, IntPtr.Size))
+        {
+            var value = Marshal.ReadIntPtr(node);
+            values.Add(Marshal.PtrToStringUTF8(value)!);
+            _ = Call("Free", value);
+        }
+
+        _ = Call("FreeList", list);
+        return [.. values];
+    }
+
+    /// <summary>Creates a real native backend for resource and message-path checks.</summary>
+    /// <param name="model">The public dialog options.</param>
+    /// <returns>The owned backend.</returns>
+    private static IDisposable CreateBackend(FileDialog model) => (IDisposable)Activator.CreateInstance(
+        Backend,
+        BindingFlags.Instance | BindingFlags.NonPublic,
+        binder: null,
+        [model],
+        CultureInfo.InvariantCulture)!;
+
+    /// <summary>Calls a thin source-owned GTK ABI declaration.</summary>
+    /// <param name="name">The declaration name.</param>
+    /// <param name="arguments">The native arguments.</param>
+    /// <returns>The native result.</returns>
+    private static object? Call(string name, params object[] arguments) => Abi.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, arguments);
+
+    /// <summary>Invokes a backend operation while preserving any original exception.</summary>
+    /// <param name="backend">The real backend.</param>
+    /// <param name="name">The method name.</param>
+    /// <param name="arguments">The arguments.</param>
+    /// <returns>The method result.</returns>
+    private static object? InvokeBackend(IDisposable backend, string name, params object[] arguments)
+    {
+        try
+        {
+            return Backend.GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.Invoke(backend, arguments);
+        }
+        catch (TargetInvocationException exception)
+        {
+            ExceptionDispatchInfo.Capture(exception.InnerException!).Throw();
+            throw;
+        }
+    }
+
+    /// <summary>Requires an expected exception from a synchronous native operation.</summary>
+    /// <typeparam name="T">The expected exception type.</typeparam>
+    /// <param name="action">The operation.</param>
+    private static void RequireException<T>(Action action)
+        where T : Exception
+    {
+        try
+        {
+            action();
+        }
+        catch (T)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException($"Expected {typeof(T).Name}.");
+    }
+
+    /// <summary>Submits a response after the native chooser has loaded its directory.</summary>
+    /// <param name="window">The native chooser.</param>
+    /// <param name="tick">The current automation tick.</param>
+    /// <param name="response">The response to submit.</param>
+    private static void RespondWhenLoaded(nint window, int tick, int response = Accept)
+    {
+        if (tick < SelectionTick)
+        {
+            return;
+        }
+
+        NativeMethods.Respond(window, response);
+    }
+
+    /// <summary>Reports a failed native observation.</summary>
+    /// <param name="condition">The observed condition.</param>
+    /// <param name="message">The diagnostic.</param>
+    private static void Require(bool condition, string message)
+    {
+        if (condition)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(message);
+    }
+
+    /// <summary>Declares independent native UI automation APIs.</summary>
+    private static partial class NativeMethods
+    {
+        /// <summary>Calls gtk_dialog_response.</summary>
+        /// <param name="dialog">The native dialog argument.</param>
+        /// <param name="response">The native response argument.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_dialog_response")]
+        internal static partial void Respond(nint dialog, int response);
+
+        /// <summary>Calls gtk_file_chooser_select_all.</summary>
+        /// <param name="dialog">The native dialog argument.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_select_all")]
+        internal static partial void SelectAll(nint dialog);
+
+        /// <summary>Calls gtk_file_chooser_list_filters.</summary>
+        /// <param name="dialog">The native dialog argument.</param>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_chooser_list_filters")]
+        internal static partial nint Filters(nint dialog);
+
+        /// <summary>Calls gtk_window_list_toplevels.</summary>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_window_list_toplevels")]
+        internal static partial nint Windows();
+
+        /// <summary>Calls gtk_widget_get_visible.</summary>
+        /// <param name="widget">The native widget argument.</param>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_widget_get_visible")]
+        internal static partial int Visible(nint widget);
+
+        /// <summary>Calls gtk_message_dialog_get_type.</summary>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_message_dialog_get_type")]
+        internal static partial nint MessageType();
+
+        /// <summary>Calls g_type_check_instance_is_a.</summary>
+        /// <param name="instance">The native instance argument.</param>
+        /// <param name="type">The native type argument.</param>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgobject-2.0.so.0", EntryPoint = "g_type_check_instance_is_a")]
+        internal static partial int IsInstance(nint instance, nint type);
+
+        /// <summary>Calls gtk_file_filter_filter.</summary>
+        /// <param name="filter">The native filter argument.</param>
+        /// <param name="info">The native info argument.</param>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libgtk-3.so.0", EntryPoint = "gtk_file_filter_filter")]
+        internal static partial int Matches(nint filter, nint info);
+
+        /// <summary>Calls g_slist_free.</summary>
+        /// <param name="list">The native list argument.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_slist_free")]
+        internal static partial void FreeList(nint list);
+
+        /// <summary>Calls g_list_free.</summary>
+        /// <param name="list">The native list argument.</param>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libglib-2.0.so.0", EntryPoint = "g_list_free")]
+        internal static partial void FreeWindows(nint list);
+
+        /// <summary>Calls unsetenv.</summary>
+        /// <param name="name">The native name argument.</param>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc.so.6", EntryPoint = "unsetenv", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int UnsetEnvironment(string name);
+
+        /// <summary>Calls setenv.</summary>
+        /// <param name="name">The native name argument.</param>
+        /// <param name="value">The native value argument.</param>
+        /// <param name="replace">The native replace argument.</param>
+        /// <returns>The native result.</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        [LibraryImport("libc.so.6", EntryPoint = "setenv", StringMarshalling = StringMarshalling.Utf8)]
+        internal static partial int SetEnvironment(string name, string value, int replace);
+    }
+}

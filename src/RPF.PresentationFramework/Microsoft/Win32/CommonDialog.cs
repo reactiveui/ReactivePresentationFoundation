@@ -1,0 +1,112 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Threading;
+
+namespace Microsoft.Win32;
+
+#nullable disable annotations
+/// <summary>Provides the canonical base contract for modal system dialogs.</summary>
+public abstract class CommonDialog
+{
+    /// <summary>The thread that constructed this dialog.</summary>
+    private readonly Thread _thread = Thread.CurrentThread;
+
+    /// <summary>Prevents a second presentation of the same dialog during callbacks.</summary>
+    private bool _showing;
+
+    /// <summary>Gets or sets application data attached to this dialog.</summary>
+    public object Tag { get; set; }
+
+    /// <summary>Resets the dialog options.</summary>
+    public abstract void Reset();
+
+    /// <summary>Shows a dialog using the application's main window when available.</summary>
+    /// <returns>True on acceptance; false on cancellation.</returns>
+    public virtual bool? ShowDialog()
+    {
+        CheckPermissionsToShowDialog();
+        var app = Application.CurrentOrNull;
+        var owner = app?.CheckAccess() == true ? app.MainWindow : null;
+        return ShowCore(owner is { IsVisible: true } ? owner : null);
+    }
+
+    /// <summary>Shows a dialog associated with an existing window.</summary>
+    /// <param name="owner">The shown owner, or null to select the default owner.</param>
+    /// <returns>True on acceptance; false on cancellation.</returns>
+    public bool? ShowDialog(Window owner)
+    {
+        CheckPermissionsToShowDialog();
+        if (owner is null)
+        {
+            return ShowDialog();
+        }
+
+        owner.VerifyAccess();
+        if (!owner.IsVisible)
+        {
+            throw new InvalidOperationException("The dialog owner must be shown.");
+        }
+
+        return ShowCore(owner);
+    }
+
+    /// <summary>Provides the legacy common-dialog hook contract.</summary>
+    /// <param name="hwnd">The native dialog handle.</param>
+    /// <param name="msg">The native message identifier.</param>
+    /// <param name="wParam">The first message parameter.</param>
+    /// <param name="lParam">The second message parameter.</param>
+    /// <returns>One for initialization, otherwise zero.</returns>
+    [SuppressMessage("Naming", "SST1305", Justification = "Preserve canonical WPF hook parameter names.")]
+    protected virtual IntPtr HookProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam)
+    {
+        const int InitializeDialog = 0x0110;
+        return msg == InitializeDialog ? new IntPtr(1) : IntPtr.Zero;
+    }
+
+    /// <summary>Runs the platform-specific dialog.</summary>
+    /// <param name="hwndOwner">The platform owner handle.</param>
+    /// <returns>Whether the user accepted the dialog.</returns>
+    protected abstract bool RunDialog(IntPtr hwndOwner);
+
+    /// <summary>Checks that the dialog is presented on its construction thread.</summary>
+    protected virtual void CheckPermissionsToShowDialog()
+    {
+        if (_thread == Thread.CurrentThread)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Show the dialog on its construction thread.");
+    }
+
+    /// <summary>Coordinates owner input and restores it even when user callbacks throw.</summary>
+    /// <param name="owner">The optional managed owner.</param>
+    /// <returns>The platform result.</returns>
+    private bool ShowCore(Window owner)
+    {
+        if (_showing)
+        {
+            throw new InvalidOperationException("The dialog is already showing.");
+        }
+
+        using var lifetime = RPF.Threading.DispatcherLifetime.PreventShutdown(Dispatcher.CurrentDispatcher);
+        var enabled = owner?.IsEnabled ?? false;
+        _showing = true;
+        try
+        {
+            owner?.SetCurrentValue(UIElement.IsEnabledProperty, false);
+            return RunDialog(IntPtr.Zero);
+        }
+        finally
+        {
+            _showing = false;
+            if (owner is not null)
+            {
+                owner.SetCurrentValue(UIElement.IsEnabledProperty, enabled);
+                System.Windows.Data.BindingOperations.GetBindingExpressionBase(owner, UIElement.IsEnabledProperty)?.UpdateTarget();
+            }
+        }
+    }
+}
+#nullable restore annotations

@@ -1,0 +1,66 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Runtime.InteropServices;
+using System.Windows.Threading;
+
+namespace Microsoft.Win32;
+
+/// <summary>Pumps GTK events inside a real nested RPF dispatcher frame.</summary>
+internal static class GtkDialogLoop
+{
+    /// <summary>The maximum native event burst before dispatcher work resumes.</summary>
+    private const int EventBurst = 128;
+
+    /// <summary>The event-pump timer interval in milliseconds.</summary>
+    private const int PumpInterval = 10;
+
+    /// <summary>The native response signal signature.</summary>
+    /// <param name="dialog">The emitting dialog.</param>
+    /// <param name="response">The selected response.</param>
+    /// <param name="data">The callback data.</param>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void ResponseHandler(nint dialog, int response, nint data);
+
+    /// <summary>Shows a GTK dialog without blocking managed timers or window repainting.</summary>
+    /// <param name="dialog">The native dialog.</param>
+    /// <returns>The selected response identifier.</returns>
+    internal static int Run(nint dialog)
+    {
+        var response = 0;
+        var frame = new DispatcherFrame();
+        ResponseHandler handler = (_, value, _) =>
+        {
+            response = value;
+            frame.Continue = false;
+        };
+        var signal = NativeMethods.Connect(dialog, "response", Marshal.GetFunctionPointerForDelegate(handler), 0, 0, 0);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(PumpInterval) };
+        timer.Tick += static (_, _) =>
+        {
+            if (Application.CurrentOrNull is { } app && app.CheckAccess())
+            {
+                app.PumpWindows();
+            }
+
+            for (var count = 0; count < EventBurst && NativeMethods.EventsPending() != 0; count++)
+            {
+                _ = NativeMethods.Iterate(0);
+            }
+        };
+        try
+        {
+            NativeMethods.ShowAll(dialog);
+            NativeMethods.Present(dialog);
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+            return response;
+        }
+        finally
+        {
+            timer.Stop();
+            NativeMethods.Disconnect(dialog, signal);
+            GC.KeepAlive(handler);
+        }
+    }
+}
