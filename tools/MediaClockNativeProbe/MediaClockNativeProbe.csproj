@@ -15,6 +15,7 @@
     <AnalysisMode>Recommended</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <IsPackable>false</IsPackable>
+    <ImportDirectoryBuildTargets Condition="'$(RPFClockRuntimeDirectory)' == ''">true</ImportDirectoryBuildTargets>
     <MediaClockProbeNativeFileName Condition="$([MSBuild]::IsOSPlatform('Linux'))">librpf_media.so</MediaClockProbeNativeFileName>
     <MediaClockProbeNativeFileName Condition="$([MSBuild]::IsOSPlatform('Windows'))">rpf_media.dll</MediaClockProbeNativeFileName>
     <MediaClockProbeNativeFileName Condition="$([MSBuild]::IsOSPlatform('OSX'))">librpf_media.dylib</MediaClockProbeNativeFileName>
@@ -23,7 +24,7 @@
     <ProjectReference Include="../../src/RPF.Media.Rust/RPF.Media.Rust.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFClockRuntimeDirectory)' != ''">
-    <Reference Include="RPF.Core;RPF.WindowsBase;PresentationCore;System.Xaml;RPF.Media.Rust">
+    <Reference Include="RPF.Core;RPF.WindowsBase;WindowsBase;PresentationCore;System.Xaml;RPF.Media.Rust">
       <HintPath>$(RPFClockRuntimeDirectory)/%(Identity).dll</HintPath>
       <Private>true</Private>
     </Reference>
@@ -45,6 +46,11 @@
   </Target>
   <Target Name="RequireCompatibleClockRuntime" BeforeTargets="ResolveReferences" Condition="'$(RPFClockRuntimeDirectory)' != ''">
     <Error Condition="!Exists('$(RPFClockRuntimeDirectory)/RPF.Core.dll') or !Exists('$(RPFClockRuntimeDirectory)/RPF.WindowsBase.dll') or !Exists('$(RPFClockRuntimeDirectory)/PresentationCore.dll') or !Exists('$(RPFClockRuntimeDirectory)/System.Xaml.dll') or !Exists('$(RPFClockRuntimeDirectory)/RPF.Media.Rust.dll')" Text="RPFClockRuntimeDirectory must contain the complete compatible clock-enabled net10 runtime and its actual assets." />
+  </Target>
+  <Target Name="RemoveFrameworkWindowsBase" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" />
+    </ItemGroup>
   </Target>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>

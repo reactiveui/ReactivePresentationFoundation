@@ -17,7 +17,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="RPF.Core;RPF.WindowsBase;PresentationCore;PresentationFramework;System.Xaml;RPF.Media.Rust;RPF.Wpf.Skia;SkiaSharp">
+    <Reference Include="RPF.Core;RPF.WindowsBase;WindowsBase;PresentationCore;PresentationFramework;System.Xaml;RPF.Media.Rust;RPF.Wpf.Skia;SkiaSharp">
       <HintPath>$(RPFClockRuntimeDirectory)/%(Identity).dll</HintPath>
       <Private>true</Private>
     </Reference>
@@ -37,6 +37,11 @@
   <Target Name="RequireCompatibleRuntime" BeforeTargets="ResolveReferences">
     <Error Condition="'$(RPFClockRuntimeDirectory)' == ''" Text="Set RPFClockRuntimeDirectory to the complete, compatible clock-enabled runtime output prepared by the executor." />
     <Error Condition="!Exists('$(RPFClockRuntimeDirectory)/RPF.Media.Rust.dll')" Text="The composed runtime directory must contain RPF.Media.Rust.dll and matching presentation/Skia dependencies." />
+  </Target>
+  <Target Name="RemoveFrameworkWindowsBase" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" />
+    </ItemGroup>
   </Target>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>

@@ -162,7 +162,8 @@ public sealed class SkiaTextMeasurerFontFallbackTests
         }
 
         return OperatingSystem.IsLinux()
-            ? SKTypeface.FromFile("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf") ?? throw new InvalidOperationException("Install fonts-dejavu-core for the native reference.")
+            ? (SKTypeface.FromFile("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+                ?? SKTypeface.FromFile("/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf")) ?? throw new InvalidOperationException("Install DejaVu Sans for the native reference.")
             : SKTypeface.FromFamilyName(PrimaryFamily) ?? throw new InvalidOperationException("The primary native reference font is unavailable.");
     }
 
@@ -180,6 +181,7 @@ public sealed class SkiaTextMeasurerFontFallbackTests
         using var style = new SKFontStyle();
         var fallback = OperatingSystem.IsLinux()
             ? SKTypeface.FromFile("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
+                ?? SKTypeface.FromFile("/usr/share/fonts/google-noto-sans-cjk-fonts/NotoSansCJK-Regular.ttc")
             : SKFontManager.Default.MatchCharacter(PrimaryFamily, style, null, CjkText[0]);
         if (fallback is { } candidate)
         {
@@ -210,6 +212,8 @@ public sealed class SkiaTextMeasurerFontFallbackTests
         using var style = new SKFontStyle();
         var fallback = OperatingSystem.IsLinux()
             ? SKTypeface.FromFile("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")
+                ?? SKTypeface.FromFile("/usr/share/fonts/google-noto-color-emoji-fonts/NotoColorEmoji.ttf")
+                ?? SKTypeface.FromFile("/usr/share/fonts/google-noto-color-emoji-fonts/Noto-COLRv1.ttf")
             : SKFontManager.Default.MatchCharacter(PrimaryFamily, style, null, Woman);
         if (fallback is { } candidate)
         {

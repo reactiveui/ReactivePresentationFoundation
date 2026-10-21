@@ -163,6 +163,7 @@ internal sealed class SampleScene
         /// <summary>Constructs the real branch before its presentation source is shown.</summary>
         internal void Build()
         {
+            Left.DataContext = new object();
             _ = _branch.Children.Add(_leaf);
             _ = Left.Children.Add(_branch);
             _branch.Loaded += (_, _) => { _loads++; Record("branch.Loaded"); };
@@ -219,7 +220,7 @@ internal sealed class SampleScene
         /// <summary>Records genuine nested membership and throws the same retained error.</summary>
         /// <param name="sender">The actual event source.</param>
         /// <param name="args">The actual notification.</param>
-        private void OnDataContextChanged(object? sender, EventArgs args)
+        private void OnDataContextChanged(object? sender, DependencyPropertyChangedEventArgs args)
         {
             Record("branch.DataContextChanged");
             if (_reparent && !_reentered)

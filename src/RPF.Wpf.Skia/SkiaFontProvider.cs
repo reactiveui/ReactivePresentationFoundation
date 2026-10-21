@@ -27,7 +27,7 @@ internal static class SkiaFontProvider
     /// <summary>Retains a bounded set of glyph fallback candidates.</summary>
     private static readonly List<FallbackFace> FallbackFaces = [];
 
-    /// <summary>Lazily stores the five known Linux font files, including absent files.</summary>
+    /// <summary>Lazily stores known Linux fallback font files, including absent files.</summary>
     private static readonly Dictionary<string, SKTypeface?> LinuxFallbackFaces = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Stores the shared plain text font request.</summary>
@@ -222,6 +222,9 @@ internal static class SkiaFontProvider
         [
             $"/usr/share/fonts/opentype/noto/Noto{family}CJK-{variant}.ttc",
             "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+            $"/usr/share/fonts/google-noto-{family.ToLowerInvariant()}-cjk-fonts/Noto{family}CJK-{variant}.ttc",
+            "/usr/share/fonts/google-noto-color-emoji-fonts/NotoColorEmoji.ttf",
+            "/usr/share/fonts/google-noto-color-emoji-fonts/Noto-COLRv1.ttf",
         ];
         foreach (var path in paths)
         {
@@ -325,11 +328,14 @@ internal static class SkiaFontProvider
         var liberation = GetVariant(bold, italic, "Regular", "BoldItalic", "Italic");
         var dejavuFamily = family == "Mono" ? "SansMono" : family;
         var dejavuSuffix = dejavu.Length > 0 ? $"-{dejavu}" : string.Empty;
+        var fedoraFamily = family == "Mono" ? "sans-mono" : family.ToLowerInvariant();
         string[] paths =
         [
             $"/usr/share/fonts/truetype/dejavu/DejaVu{dejavuFamily}{dejavuSuffix}.ttf",
             $"/usr/share/fonts/truetype/liberation2/Liberation{family}-{liberation}.ttf",
             $"/usr/share/fonts/truetype/liberation/Liberation{family}-{liberation}.ttf",
+            $"/usr/share/fonts/dejavu-{fedoraFamily}-fonts/DejaVu{dejavuFamily}{dejavuSuffix}.ttf",
+            $"/usr/share/fonts/liberation-{family.ToLowerInvariant()}-fonts/Liberation{family}-{liberation}.ttf",
         ];
         foreach (var path in paths)
         {

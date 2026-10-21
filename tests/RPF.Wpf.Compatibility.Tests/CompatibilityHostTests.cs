@@ -49,15 +49,15 @@ public sealed class CompatibilityHostTests
         const string FacadeIdentity = "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35";
         var context = AssemblyLoadContext.GetLoadContext(typeof(CompatibilityHostTests).Assembly) ?? throw new InvalidOperationException();
         var facade = context.LoadFromAssemblyName(new(new AssemblyName(FacadeIdentity).Name!));
-        var engine = typeof(System.Windows.DependencyObject).Assembly;
+        var engine = context.LoadFromAssemblyName(new("RPF.WindowsBase"));
         if (facade.FullName != FacadeIdentity)
         {
             throw new InvalidOperationException("WindowsBase does not expose the canonical strong assembly identity.");
         }
 
-        if (engine.GetName().Name != "RPF.WindowsBase")
+        if (typeof(System.Windows.DependencyObject).Assembly != facade)
         {
-            throw new InvalidOperationException("DependencyObject does not belong to the portable base engine.");
+            throw new InvalidOperationException("DependencyObject does not belong to canonical WindowsBase.");
         }
 
         using var facadeStream = File.OpenRead(facade.Location);
@@ -124,9 +124,9 @@ public sealed class CompatibilityHostTests
         }
 
         var property = type.GetField("ProbeProperty")?.GetValue(null);
-        if (property?.GetType().Assembly.GetName().Name != "RPF.WindowsBase")
+        if (property?.GetType().Assembly != typeof(System.Windows.DependencyObject).Assembly)
         {
-            throw new InvalidOperationException("WindowsBase did not forward to the portable runtime.");
+            throw new InvalidOperationException("The dependency property did not bind to canonical WindowsBase.");
         }
 
         VerifyFacade(context, property.GetType().Assembly);
@@ -414,20 +414,38 @@ public sealed class CompatibilityHostTests
         return false;
     }
 
-    /// <summary>Checks that the facade forwards the engine surface, canonical key enum and content metadata.</summary>
+    /// <summary>Checks that the legacy shim forwards its types to the canonical portable owner.</summary>
     /// <param name="context">The compatibility context.</param>
     /// <param name="engine">The dependency property engine assembly.</param>
     private static void VerifyFacade(AssemblyLoadContext context, Assembly engine)
     {
-        var facade = context.LoadFromAssemblyName(new("WindowsBase"));
-        var exportedTypes = new HashSet<Type>(engine.GetExportedTypes());
-        _ = exportedTypes.Add(typeof(System.Windows.Input.Key));
-        _ = exportedTypes.Add(typeof(System.Windows.Markup.ContentPropertyAttribute));
-        if (exportedTypes.SetEquals(facade.GetForwardedTypes()))
+        var shim = context.LoadFromAssemblyName(new("RPF.WindowsBase"));
+        var forwardedTypes = new HashSet<Type>(shim.GetForwardedTypes());
+        foreach (var type in forwardedTypes)
+        {
+            if (!HasCanonicalOwner(type, engine))
+            {
+                throw new InvalidOperationException($"Legacy forwarder {type.FullName} did not resolve to a canonical portable owner.");
+            }
+        }
+
+        if (engine.GetName().Name == "WindowsBase"
+            && shim.GetExportedTypes().Length == 0
+            && forwardedTypes.Contains(typeof(System.Windows.DependencyObject))
+            && forwardedTypes.Contains(typeof(System.Windows.DependencyProperty)))
         {
             return;
         }
 
-        throw new InvalidOperationException("The WindowsBase facade does not forward the complete public type surface.");
+        throw new InvalidOperationException("The legacy WindowsBase shim does not forward to the canonical portable owner.");
     }
+
+    /// <summary>Checks a legacy type against the actual portable owner assemblies in this context.</summary>
+    /// <param name="type">The forwarded type.</param>
+    /// <param name="engine">The canonical dependency property owner.</param>
+    /// <returns>Whether the type has a canonical portable owner.</returns>
+    private static bool HasCanonicalOwner(Type type, Assembly engine) => type.Assembly == engine
+        || type.Assembly == typeof(System.Windows.UIElement).Assembly
+        || type.Assembly == typeof(System.Windows.Window).Assembly
+        || type.Assembly == typeof(System.Windows.Markup.ContentPropertyAttribute).Assembly;
 }

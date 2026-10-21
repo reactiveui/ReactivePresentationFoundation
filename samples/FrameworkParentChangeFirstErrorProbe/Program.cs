@@ -202,6 +202,7 @@ internal static class Program
             PresentationRuntime.HostFactory = _factory;
             try
             {
+                _parent.DataContext = new object();
                 _ = _branch.Children.Add(_leaf);
                 _ = _parent.Children.Add(_branch);
                 _window.Content = _parent;
@@ -268,7 +269,7 @@ internal static class Program
         /// <summary>Retires the actual owner while this detached subtree has no queued unload, then throws the first error.</summary>
         /// <param name="sender">The genuinely detached branch.</param>
         /// <param name="args">The actual context notification.</param>
-        private void OnContextChanged(object? sender, EventArgs args)
+        private void OnContextChanged(object? sender, DependencyPropertyChangedEventArgs args)
         {
             _contextCalls++;
             _committedDetachAtContext = IsCommittedDetachedLoadedSubtree();

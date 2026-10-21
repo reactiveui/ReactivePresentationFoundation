@@ -11,6 +11,8 @@ use std::{
     time::{Duration, Instant},
 };
 pub const TICKS: i64 = 10_000_000;
+// libswscale's stable C ABI flag, exposed as a macro before FFmpeg 9 and an enum since 9.
+const SWS_BILINEAR_FLAG: i32 = 1 << 1;
 pub fn rational_ticks(value: i64, time_base: av::AVRational) -> Option<i64> {
     if time_base.den <= 0 {
         return None;
@@ -280,15 +282,16 @@ impl Decoder {
                 let width = (*decoder.video).width;
                 let height = (*decoder.video).height;
                 decoder.validate_video(width, height)?;
-                let mut side_size = 0usize;
-                let rotation = av::av_stream_get_side_data(
-                    stream,
+                let parameters = (*stream).codecpar;
+                let rotation = av::av_packet_side_data_get(
+                    (*parameters).coded_side_data,
+                    (*parameters).nb_coded_side_data,
                     av::AVPacketSideDataType::AV_PKT_DATA_DISPLAYMATRIX,
-                    &mut side_size,
                 );
                 if !rotation.is_null()
-                    && side_size >= 36
-                    && av::av_display_rotation_get(rotation.cast()).abs() > 0.01
+                    && (*rotation).size >= 36
+                    && !(*rotation).data.is_null()
+                    && av::av_display_rotation_get((*rotation).data.cast()).abs() > 0.01
                 {
                     return Err("Rotated media requires an orientation converter unavailable in provider v1".into());
                 }
@@ -625,7 +628,7 @@ impl Decoder {
             width,
             height,
             av::AVPixelFormat::AV_PIX_FMT_RGBA,
-            av::SWS_BILINEAR,
+            SWS_BILINEAR_FLAG,
             ptr::null_mut(),
             ptr::null_mut(),
             ptr::null(),
@@ -775,7 +778,8 @@ impl Decoder {
         }
         let mut output = vec![0f32; samples as usize * self.output_channels as usize];
         let mut pointer = output.as_mut_ptr().cast::<u8>();
-        let produced = av::swr_convert(self.resampler, &mut pointer, samples, input, count);
+        // Older FFmpeg headers expose a mutable channel-array pointer; newer ones accept const.
+        let produced = av::swr_convert(self.resampler, &raw mut pointer, samples, input, count);
         if produced < 0 {
             return Err("Audio conversion failed".into());
         }

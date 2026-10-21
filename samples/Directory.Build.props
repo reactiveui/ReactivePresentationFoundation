@@ -10,4 +10,5 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
   <Import Project="RPF.PackageVersion.props" Condition="Exists('RPF.PackageVersion.props')" />
+  <Import Project="RPF.LocalDevelopment.props" Condition="Exists('RPF.LocalDevelopment.props')" />
 </Project>

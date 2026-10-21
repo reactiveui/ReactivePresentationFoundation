@@ -79,7 +79,7 @@ public sealed class MediaClockBindingTests
     /// <summary>Clock pause/resume/rate and seeking use public requests while position remains provider-acknowledged until an independent real event is consumed.</summary>
     /// <returns>Completion of actual command and event assertions.</returns>
     [Test]
-    public Task ClockControlsAndSeekPreserveActualAcknowledgedPosition() => Run(static (_, dispatcher) =>
+    public Task ClockControlsAndSeekPreserveActualAcknowledgedPosition() => Run(static (time, dispatcher) =>
     {
         var provider = InstallProvider();
         var clock = CreateClock();
@@ -98,6 +98,8 @@ public sealed class MediaClockBindingTests
         session.PublishAcknowledgement(seek);
         PumpUntil(dispatcher, () => player.Position == target);
         clock.Controller.Resume();
+        Check(session.Last(MediaCommandKind.Transport).Transport == MediaTransport.Pause, "Clock resume must preserve paused transport until its next timing tick.");
+        Advance(time, dispatcher, TimeSpan.FromMilliseconds(TickMilliseconds));
         Check(session.Last(MediaCommandKind.Transport).Transport == MediaTransport.Play, "Clock resume must request actual playback.");
         clock.Controller.Begin();
         var rewind = session.Last(MediaCommandKind.Seek);
