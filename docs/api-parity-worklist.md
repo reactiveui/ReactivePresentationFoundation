@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 The following retained historical material describes earlier snapshots and scoped deliveries; it does not update the frozen v2534 counts.
 
+The [managed InputScope path](input-scope.md) adds the input-hint objects and converters, canonical attached-property storage, inherited visual/document properties, and runtime/compiled XAML forms used by ordinary WPF views. This is a bounded managed compatibility slice; native IME services and the remaining `InputMethod` surface remain open. It does not revise the frozen inventory counts above.
+
 ## Historical reviewed snapshot: f71c0be1
 
 The [2026-10-16 inventory receipt](validation/api-parity-inventory-f71c/README.md) pins six candidate assembly families, eighteen managed product files and the same 22 public reference assemblies. The [root and peer checks](validation/api-parity-inventory-f71c/root-independent/README.md) verify its counts and ordering. The snapshot precedes the notification-parameter delivery recorded below. Later deliveries do not silently change these counts.
