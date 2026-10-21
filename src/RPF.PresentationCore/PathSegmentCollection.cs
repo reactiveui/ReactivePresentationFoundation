@@ -11,7 +11,7 @@ using System.Windows.Media.Animation;
 namespace System.Windows.Media;
 
 /// <summary>Provides an observable, freezable collection of dependency objects.</summary>
-public sealed class PathSegmentCollection : Animatable, IList, IList<PathSegment>, INotifyCollectionChanged, INotifyPropertyChanged
+public sealed class PathSegmentCollection : Animatable, IList, IList<PathSegment>
 {
     /// <summary>Stores the collection entries, including duplicate references.</summary>
     private List<PathSegment> _items = [];
@@ -63,18 +63,6 @@ public sealed class PathSegmentCollection : Animatable, IList, IList<PathSegment
     [SuppressMessage("Roslynator", "RCS1159", Justification = "The notification interface requires its canonical delegate type.")]
     [SuppressMessage("Style", "SST2304", Justification = "The notification interface requires its canonical delegate type.")]
     private event PropertyChangedEventHandler PrivatePropertyChanged;
-
-    event NotifyCollectionChangedEventHandler INotifyCollectionChanged.CollectionChanged
-    {
-        add => CollectionChanged += value;
-        remove => CollectionChanged -= value;
-    }
-
-    event PropertyChangedEventHandler INotifyPropertyChanged.PropertyChanged
-    {
-        add => PrivatePropertyChanged += value;
-        remove => PrivatePropertyChanged -= value;
-    }
 
     /// <summary>Gets the number of entries.</summary>
     public int Count

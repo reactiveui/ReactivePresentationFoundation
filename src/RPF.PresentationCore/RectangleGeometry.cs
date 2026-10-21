@@ -18,16 +18,14 @@ public sealed class RectangleGeometry : Geometry
         nameof(RadiusX),
         typeof(double),
         typeof(RectangleGeometry),
-        new(0.0),
-        IsValidRadius);
+        new(0.0));
 
     /// <summary>Identifies the vertical radius dependency property.</summary>
     public static readonly DependencyProperty RadiusYProperty = DependencyProperty.Register(
         nameof(RadiusY),
         typeof(double),
         typeof(RectangleGeometry),
-        new(0.0),
-        IsValidRadius);
+        new(0.0));
 
     /// <summary>Initializes a new instance of the <see cref="RectangleGeometry"/> class.</summary>
     public RectangleGeometry()
@@ -48,6 +46,14 @@ public sealed class RectangleGeometry : Geometry
         RadiusX = radiusX;
         RadiusY = radiusY;
     }
+
+    /// <summary>Initializes a new instance of the <see cref="RectangleGeometry"/> class with a transform.</summary>
+    /// <param name="rect">The rectangle.</param>
+    /// <param name="radiusX">The horizontal corner radius.</param>
+    /// <param name="radiusY">The vertical corner radius.</param>
+    /// <param name="transform">The transform applied to the geometry.</param>
+    public RectangleGeometry(Rect rect, double radiusX, double radiusY, Transform transform)
+        : this(rect, radiusX, radiusY) => Transform = transform;
 
     /// <summary>Gets or sets the rectangle.</summary>
     public Rect Rect
@@ -76,7 +82,9 @@ public sealed class RectangleGeometry : Geometry
         get
         {
             ReadPreamble();
-            return Rect;
+            var rect = Rect;
+            var transform = Transform;
+            return rect.IsEmpty || transform?.Value.IsIdentity != false ? rect : transform.TransformBounds(rect);
         }
     }
 
@@ -89,10 +97,29 @@ public sealed class RectangleGeometry : Geometry
     public new RectangleGeometry CloneCurrentValue() => (RectangleGeometry)base.CloneCurrentValue();
 
     /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new RectangleGeometry();
+    public override bool IsEmpty() => Rect.IsEmpty;
 
-    /// <summary>Checks a finite nonnegative corner radius.</summary>
-    /// <param name="value">The proposed value.</param>
-    /// <returns>Whether the value is valid.</returns>
-    private static bool IsValidRadius(object? value) => value is double radius && radius >= 0 && double.IsFinite(radius);
+    /// <inheritdoc/>
+    public override bool MayHaveCurves() => RadiusX != 0 && RadiusY != 0;
+
+    /// <inheritdoc/>
+    public override double GetArea(double tolerance, ToleranceType type)
+    {
+        ReadPreamble();
+        var rect = Rect;
+        if (rect.IsEmpty)
+        {
+            return 0;
+        }
+
+        const double CornerCount = 4;
+        const double DiameterScale = 2;
+        var radiusX = Math.Min(Math.Abs(RadiusX), rect.Width / DiameterScale);
+        var radiusY = Math.Min(Math.Abs(RadiusY), rect.Height / DiameterScale);
+        var area = (rect.Width * rect.Height) - ((CornerCount - Math.PI) * radiusX * radiusY);
+        return area * Math.Abs(Transform?.Value.Determinant ?? 1);
+    }
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new RectangleGeometry();
 }

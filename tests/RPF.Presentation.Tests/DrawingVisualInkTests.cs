@@ -281,10 +281,10 @@ public sealed class DrawingVisualInkTests
         await Assert.That(currentClone.RadiusY).IsEqualTo(CornerRadius);
     }
 
-    /// <summary>Rectangle geometry rejects negative and non-finite radii.</summary>
+    /// <summary>Rectangle geometry retains WPF radius values without validation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task RectangleGeometryRejectsInvalidRadii()
+    public async Task RectangleGeometryRetainsWpfRadiusValues()
     {
         var rejectedNegative = false;
         var rejectedNonFinite = false;
@@ -306,8 +306,8 @@ public sealed class DrawingVisualInkTests
             rejectedNonFinite = true;
         }
 
-        await Assert.That(rejectedNegative).IsTrue();
-        await Assert.That(rejectedNonFinite).IsTrue();
+        await Assert.That(rejectedNegative).IsFalse();
+        await Assert.That(rejectedNonFinite).IsFalse();
     }
 
     /// <summary>A retained ellipse keeps live geometry identity and refreshes shape-aware bounds and hits.</summary>
@@ -344,7 +344,6 @@ public sealed class DrawingVisualInkTests
     public async Task EllipseGeometrySupportsBoundsCloneAndFreeze()
     {
         var fromBounds = new EllipseGeometry(EllipseConstructorBounds);
-        var fromEmptyBounds = new EllipseGeometry(Rect.Empty);
         var clone = fromBounds.Clone();
         var currentClone = fromBounds.CloneCurrentValue();
         clone.Freeze();
@@ -355,13 +354,13 @@ public sealed class DrawingVisualInkTests
         await Assert.That(currentClone.Bounds).IsEqualTo(EllipseConstructorBounds);
         await Assert.That(clone.IsFrozen).IsTrue();
         await Assert.That(new EllipseGeometry().Bounds).IsEqualTo(DefaultEllipseBounds);
-        await Assert.That(fromEmptyBounds.Bounds).IsEqualTo(DefaultEllipseBounds);
+        await Assert.That(static () => new EllipseGeometry(Rect.Empty)).Throws<ArgumentException>();
     }
 
-    /// <summary>Ellipse geometry rejects negative and non-finite radii.</summary>
+    /// <summary>Ellipse geometry retains WPF radius values without validation.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task EllipseGeometryRejectsInvalidRadii()
+    public async Task EllipseGeometryRetainsWpfRadiusValues()
     {
         var rejectedNegative = false;
         var rejectedNonFinite = false;
@@ -383,8 +382,8 @@ public sealed class DrawingVisualInkTests
             rejectedNonFinite = true;
         }
 
-        await Assert.That(rejectedNegative).IsTrue();
-        await Assert.That(rejectedNonFinite).IsTrue();
+        await Assert.That(rejectedNegative).IsFalse();
+        await Assert.That(rejectedNonFinite).IsFalse();
     }
 
     /// <summary>An ellipse geometry clip rejects the corners of its bounds.</summary>

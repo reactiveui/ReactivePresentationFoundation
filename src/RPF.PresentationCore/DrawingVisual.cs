@@ -147,7 +147,7 @@ public partial class DrawingVisual : Visual
     private List<Action> StageRetainedInvalidations(
         IReadOnlyList<DrawCommand> commands,
         HashSet<Brush> brushes,
-        HashSet<Geometry> geometries)
+        HashSet<Freezable> geometries)
     {
         List<Action> subscriptions = [];
         HashSet<MediaPlayer> players = [with(comparer: ReferenceEqualityComparer.Instance)];

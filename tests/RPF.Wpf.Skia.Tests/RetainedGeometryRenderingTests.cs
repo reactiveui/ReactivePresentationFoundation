@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Reflection;
+
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Verifies retained primitive geometry rasterization and live mutation.</summary>
@@ -126,20 +128,14 @@ public sealed class RetainedGeometryRenderingTests
         await Assert.That(bitmap.GetPixel(RasterCenter, RasterCenter)).IsEqualTo(SKColors.White);
     }
 
-    /// <summary>An unimplemented custom geometry fails explicitly instead of painting incorrect bounds.</summary>
+    /// <summary>The WPF base geometry contract prevents external custom derivation.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]
-    public async Task UnsupportedGeometryFailsExplicitly()
+    public async Task GeometryHasOnlyInternalConstruction()
     {
-        var visual = new DrawingVisual();
-        using (var drawing = visual.RenderOpen())
-        {
-            drawing.DrawGeometry(Brushes.Red, null, new UnsupportedGeometry());
-        }
-
-        using var bitmap = new SKBitmap(Extent, Extent);
-        using var canvas = new SKCanvas(bitmap);
-        await Assert.That(() => new SkiaVisualRenderer().Render(visual, canvas)).Throws<NotSupportedException>();
+        var constructors = typeof(Geometry).GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        await Assert.That(constructors.Length).IsEqualTo(1);
+        await Assert.That(constructors[0].IsAssembly).IsTrue();
     }
 
     /// <summary>Renders a retained visual to a deterministic opaque-white surface.</summary>
@@ -152,15 +148,5 @@ public sealed class RetainedGeometryRenderingTests
         canvas.Clear(SKColors.White);
         new SkiaVisualRenderer().Render(visual, canvas);
         return bitmap;
-    }
-
-    /// <summary>A deliberate custom geometry used to verify the explicit unsupported path.</summary>
-    private sealed class UnsupportedGeometry : Geometry
-    {
-        /// <inheritdoc/>
-        public override Rect Bounds => RasterEllipseBounds;
-
-        /// <inheritdoc/>
-        protected override Freezable CreateInstanceCore() => new UnsupportedGeometry();
     }
 }

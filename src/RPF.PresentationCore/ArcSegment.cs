@@ -64,6 +64,17 @@ public sealed class ArcSegment : PathSegment
         IsStroked = isStroked;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="ArcSegment"/> class.</summary>
+    /// <param name="point">The endpoint.</param>
+    /// <param name="size">The ellipse radii.</param>
+    /// <param name="rotationAngle">The ellipse rotation in degrees.</param>
+    /// <param name="isLargeArc">Whether to use the larger arc.</param>
+    /// <param name="sweepDirection">The arc sweep direction.</param>
+    /// <param name="isStroked">Whether the segment is stroked.</param>
+    /// <param name="isSmoothJoin">Whether the join to the next segment is smooth.</param>
+    internal ArcSegment(Point point, Size size, double rotationAngle, bool isLargeArc, SweepDirection sweepDirection, bool isStroked, bool isSmoothJoin)
+        : this(point, size, rotationAngle, isLargeArc, sweepDirection, isStroked) => IsSmoothJoin = isSmoothJoin;
+
     /// <summary>Gets or sets the Point value.</summary>
     public Point Point
     {

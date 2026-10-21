@@ -1,11 +1,11 @@
-# Managed path segment data
+# Managed path geometry
 
-`System.Windows.Media.PathSegment` derives from `Animatable`. The managed data model provides `LineSegment`, `BezierSegment`, `QuadraticBezierSegment`, `ArcSegment`, `PolyLineSegment`, `PolyBezierSegment`, and `PolyQuadraticBezierSegment`, with canonical dependency properties, constructors, and typed clone methods.
+`System.Windows.Media.PathSegment` derives from `Animatable`. The managed data model provides `LineSegment`, `BezierSegment`, `QuadraticBezierSegment`, `ArcSegment`, `PolyLineSegment`, `PolyBezierSegment`, and `PolyQuadraticBezierSegment`, with WPF dependency properties, constructors, and typed clone methods.
 
-`PathSegmentCollection` derives directly from `Animatable` and implements generic and non-generic list access. Collection changes and descendant dependency-property changes propagate through the Freezable ownership graph. Cloning deep-copies segments and point collections. Freezing recursively freezes those values, preventing subsequent edits.
+`PathSegmentCollection` and `PathFigureCollection` derive directly from `Animatable` and implement generic and nongeneric list access. Descendant dependency-property changes propagate through the Freezable ownership graph. Cloning deep-copies segments and point collections; freezing recursively freezes those values. The collections expose the WPF interface shape without additional public notification interfaces.
 
-Each poly segment owns a separate default `PointCollection`. Its `Points` property is the XAML content property, so object-element point collections can populate it.
+Each poly segment owns a separate default `PointCollection`. Its `Points` property is the XAML content property. `PathFigure` joins segments with start-point, fill, and closure state. Figure collections support path text parsing and culture-aware formatting.
 
-This slice provides the retained segment data model on Linux. Path figures, path geometries, path markup parsing, flattening, bounds, transforms, and rendering integration are not included in this slice. The existing rectangle and ellipse geometry behavior remains available.
+The [geometry implementation](geometry-compatibility.md) extends this model with line, path, stream, grouped and combined geometries; transforms; adaptive flattening; fill/stroke queries; area and polygon operations; and portable rendering. See that note for the validation scope and remaining differences from WPF's native geometry engine.
 
-Focused checks in `PathSegmentDataTests` cover deep clone independence, descendant change notification, recursive freezing, and arc/stroke constructor values. All three pass on Fedora 45 with strict `net10.0` production and test builds. A declaration audit against Microsoft.WindowsDesktop.App.Ref 10.0.13 matched the nine class owners and class shapes and found no missing or differing accessible method declarations for those types; `PathSegmentCollection` exposes additional notification interfaces.
+The earlier three focused `PathSegmentDataTests` covered deep clone independence, descendant notification, recursive freezing, and arc/stroke constructor values. New figure, primitive, composite, pen, operation and raster tests extend that coverage. The historical [API expansion receipt](api-expansion-2026-10-21.md) remains a record of its earlier source revision rather than a current whole-product parity count.

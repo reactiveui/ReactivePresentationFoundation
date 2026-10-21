@@ -8,6 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Clipper2" />
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
     <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <ProjectReference Include="../RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />

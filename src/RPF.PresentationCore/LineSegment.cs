@@ -28,6 +28,13 @@ public sealed class LineSegment : PathSegment
         IsStroked = isStroked;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="LineSegment"/> class.</summary>
+    /// <param name="point">The endpoint.</param>
+    /// <param name="isStroked">Whether the segment is stroked.</param>
+    /// <param name="isSmoothJoin">Whether the join to the next segment is smooth.</param>
+    internal LineSegment(Point point, bool isStroked, bool isSmoothJoin)
+        : this(point, isStroked) => IsSmoothJoin = isSmoothJoin;
+
     /// <summary>Gets or sets the Point value.</summary>
     public Point Point
     {

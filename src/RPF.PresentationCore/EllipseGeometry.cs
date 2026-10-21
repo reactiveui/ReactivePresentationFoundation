@@ -18,18 +18,16 @@ public sealed class EllipseGeometry : Geometry
         nameof(RadiusX),
         typeof(double),
         typeof(EllipseGeometry),
-        new(0.0),
-        IsValidRadius);
+        new(0.0));
 
     /// <summary>Identifies the vertical radius dependency property.</summary>
     public static readonly DependencyProperty RadiusYProperty = DependencyProperty.Register(
         nameof(RadiusY),
         typeof(double),
         typeof(EllipseGeometry),
-        new(0.0),
-        IsValidRadius);
+        new(0.0));
 
-    /// <summary>The number of radii spanning one diameter.</summary>
+    /// <summary>The number of radii spanning a diameter.</summary>
     private const double DiameterScale = 2;
 
     /// <summary>Initializes a new instance of the <see cref="EllipseGeometry"/> class.</summary>
@@ -43,12 +41,12 @@ public sealed class EllipseGeometry : Geometry
     {
         if (rect.IsEmpty)
         {
-            return;
+            throw new ArgumentException("Rectangle cannot be empty.", nameof(rect));
         }
 
-        Center = new(rect.X + (rect.Width / DiameterScale), rect.Y + (rect.Height / DiameterScale));
-        RadiusX = rect.Width / DiameterScale;
-        RadiusY = rect.Height / DiameterScale;
+        RadiusX = (rect.Right - rect.X) / DiameterScale;
+        RadiusY = (rect.Bottom - rect.Y) / DiameterScale;
+        Center = new(rect.X + RadiusX, rect.Y + RadiusY);
     }
 
     /// <summary>Initializes a new instance of the <see cref="EllipseGeometry"/> class.</summary>
@@ -61,6 +59,14 @@ public sealed class EllipseGeometry : Geometry
         RadiusX = radiusX;
         RadiusY = radiusY;
     }
+
+    /// <summary>Initializes a new instance of the <see cref="EllipseGeometry"/> class with a transform.</summary>
+    /// <param name="center">The ellipse center.</param>
+    /// <param name="radiusX">The horizontal radius.</param>
+    /// <param name="radiusY">The vertical radius.</param>
+    /// <param name="transform">The transform applied to the geometry.</param>
+    public EllipseGeometry(Point center, double radiusX, double radiusY, Transform transform)
+        : this(center, radiusX, radiusY) => Transform = transform;
 
     /// <summary>Gets or sets the ellipse center.</summary>
     public Point Center
@@ -89,7 +95,29 @@ public sealed class EllipseGeometry : Geometry
         get
         {
             ReadPreamble();
-            return new(Center.X - RadiusX, Center.Y - RadiusY, RadiusX * DiameterScale, RadiusY * DiameterScale);
+            var center = Center;
+            var radiusX = Math.Abs(RadiusX);
+            var radiusY = Math.Abs(RadiusY);
+            var transform = Transform;
+            if (transform is null)
+            {
+                return new(center.X - radiusX, center.Y - radiusY, radiusX * DiameterScale, radiusY * DiameterScale);
+            }
+
+            var matrix = transform.Value;
+            if (matrix.IsIdentity)
+            {
+                return new(center.X - radiusX, center.Y - radiusY, radiusX * DiameterScale, radiusY * DiameterScale);
+            }
+
+            center = matrix.Transform(center);
+            var horizontalX = radiusX * matrix.M11;
+            var horizontalY = radiusY * matrix.M21;
+            var verticalX = radiusX * matrix.M12;
+            var verticalY = radiusY * matrix.M22;
+            var extentX = Math.Sqrt((horizontalX * horizontalX) + (horizontalY * horizontalY));
+            var extentY = Math.Sqrt((verticalX * verticalX) + (verticalY * verticalY));
+            return new(center.X - extentX, center.Y - extentY, extentX * DiameterScale, extentY * DiameterScale);
         }
     }
 
@@ -102,10 +130,18 @@ public sealed class EllipseGeometry : Geometry
     public new EllipseGeometry CloneCurrentValue() => (EllipseGeometry)base.CloneCurrentValue();
 
     /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new EllipseGeometry();
+    public override bool IsEmpty() => false;
 
-    /// <summary>Checks a finite nonnegative radius.</summary>
-    /// <param name="value">The proposed value.</param>
-    /// <returns>Whether the value is valid.</returns>
-    private static bool IsValidRadius(object? value) => value is double radius && radius >= 0 && double.IsFinite(radius);
+    /// <inheritdoc/>
+    public override bool MayHaveCurves() => true;
+
+    /// <inheritdoc/>
+    public override double GetArea(double tolerance, ToleranceType type)
+    {
+        ReadPreamble();
+        return Math.Abs(Math.PI * RadiusX * RadiusY * (Transform?.Value.Determinant ?? 1));
+    }
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new EllipseGeometry();
 }

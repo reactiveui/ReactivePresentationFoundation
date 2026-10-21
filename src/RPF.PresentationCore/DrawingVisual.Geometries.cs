@@ -9,9 +9,9 @@ public partial class DrawingVisual
     /// <summary>Collects retained geometry resources once by identity.</summary>
     /// <param name="commands">The retained command list.</param>
     /// <returns>The distinct readable geometries.</returns>
-    private static HashSet<Geometry> CollectRetainedGeometries(IReadOnlyList<DrawCommand> commands)
+    private static HashSet<Freezable> CollectRetainedGeometries(IReadOnlyList<DrawCommand> commands)
     {
-        var geometries = new HashSet<Geometry>(ReferenceEqualityComparer.Instance);
+        var geometries = new HashSet<Freezable>(ReferenceEqualityComparer.Instance);
         foreach (var command in commands)
         {
             if (command is ClipDrawCommand { Geometry: { } geometry })
@@ -24,6 +24,18 @@ public partial class DrawingVisual
                 geometryCommand.Geometry.VerifyAccess();
                 _ = geometries.Add(geometryCommand.Geometry);
             }
+
+            var pen = command switch
+            {
+                GeometryDrawCommand drawing => drawing.Pen,
+                RectangleDrawCommand rectangle => rectangle.Pen,
+                _ => null,
+            };
+            if (pen is not null)
+            {
+                pen.VerifyAccess();
+                _ = geometries.Add(pen);
+            }
         }
 
         return geometries;
@@ -32,7 +44,7 @@ public partial class DrawingVisual
     /// <summary>Stages one weak observer per retained geometry identity.</summary>
     /// <param name="geometries">The validated distinct geometry resources.</param>
     /// <param name="subscriptions">The staged observer removals.</param>
-    private void StageRetainedGeometryInvalidations(HashSet<Geometry> geometries, List<Action> subscriptions)
+    private void StageRetainedGeometryInvalidations(HashSet<Freezable> geometries, List<Action> subscriptions)
     {
         foreach (var geometry in geometries)
         {
@@ -52,12 +64,12 @@ public partial class DrawingVisual
         private readonly WeakReference<DrawingVisual> _owner;
 
         /// <summary>Stores the retained geometry while the command list is active.</summary>
-        private Geometry? _geometry;
+        private Freezable? _geometry;
 
         /// <summary>Initializes a new instance of the <see cref="RetainedGeometrySubscription"/> class.</summary>
         /// <param name="owner">The visual retaining the command list.</param>
         /// <param name="geometry">The mutable geometry resource.</param>
-        internal RetainedGeometrySubscription(DrawingVisual owner, Geometry geometry)
+        internal RetainedGeometrySubscription(DrawingVisual owner, Freezable geometry)
         {
             _owner = new(owner);
             _geometry = geometry;

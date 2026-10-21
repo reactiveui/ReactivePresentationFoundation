@@ -46,6 +46,15 @@ public sealed class BezierSegment : PathSegment
         IsStroked = isStroked;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="BezierSegment"/> class.</summary>
+    /// <param name="point1">The first control point.</param>
+    /// <param name="point2">The second control point.</param>
+    /// <param name="point3">The endpoint.</param>
+    /// <param name="isStroked">Whether the segment is stroked.</param>
+    /// <param name="isSmoothJoin">Whether the join to the next segment is smooth.</param>
+    internal BezierSegment(Point point1, Point point2, Point point3, bool isStroked, bool isSmoothJoin)
+        : this(point1, point2, point3, isStroked) => IsSmoothJoin = isSmoothJoin;
+
     /// <summary>Gets or sets the Point1 value.</summary>
     public Point Point1
     {

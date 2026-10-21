@@ -30,6 +30,13 @@ public sealed class PolyQuadraticBezierSegment : PathSegment
         IsStroked = isStroked;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="PolyQuadraticBezierSegment"/> class.</summary>
+    /// <param name="points">The control points and endpoints.</param>
+    /// <param name="isStroked">Whether the segment is stroked.</param>
+    /// <param name="isSmoothJoin">Whether joins to following segments are smooth.</param>
+    internal PolyQuadraticBezierSegment(IEnumerable<Point> points, bool isStroked, bool isSmoothJoin)
+        : this(points, isStroked) => IsSmoothJoin = isSmoothJoin;
+
     /// <summary>Gets or sets the Points value.</summary>
     public PointCollection Points
     {

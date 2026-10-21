@@ -42,3 +42,7 @@ Changing SDK/backend settings does not certify an arbitrary application or contr
 All four families pass strict integrated `net10.0` production/test builds and ten focused Linux tests in total: 1 CompositeCollection, 3 TreeView, 3 Calendar/DatePicker, and 3 path-segment tests. The full `RPF.slnx` Release build with `TargetFrameworks=net10.0` also passed on Fedora 45 with zero warnings and errors on 21 October 2026 (about 16:52 UTC).
 
 A local declaration audit against Microsoft.WindowsDesktop.App.Ref 10.0.13 matched the new class owners and class shapes. It still reported missing or differing declarations in the control/collection families, including TreeView protected hooks, `TreeViewItem`'s hierarchical-virtualization interface, and extra declared interfaces on `CompositeCollection` and `PathSegmentCollection`. It does not establish exact API parity. Coverage, package consumption, and Windows/macOS runtime behavior have not been established. Extend this note with those gates only after running them against an exact source revision.
+
+## Subsequent geometry expansion
+
+The [managed geometry note](geometry-compatibility.md) records the subsequent geometry family, path markup, Pen/dash contracts and portable renderer integration. Its validation section describes this newer work separately from the four-family baseline above. Historical inventory totals are unchanged; this expansion is not a declaration of complete WPF application compatibility.

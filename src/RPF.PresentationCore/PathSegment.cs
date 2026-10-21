@@ -21,7 +21,7 @@ public abstract class PathSegment : Animatable
         new(false));
 
     /// <summary>Initializes a new instance of the <see cref="PathSegment"/> class.</summary>
-    protected PathSegment()
+    internal PathSegment()
     {
     }
 
