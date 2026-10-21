@@ -7,6 +7,12 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Emits named fields, event adapters, bindings, and scalar assignments.</summary>
 internal sealed class AttributeEmitter
 {
+    /// <summary>The generated local value method.</summary>
+    private const string SetValueMethod = "SetValue";
+
+    /// <summary>The generated template value method.</summary>
+    private const string SetTemplateValueMethod = "SetTemplateValue";
+
     /// <summary>The dynamic resource markup prefix.</summary>
     private const string DynamicResourcePrefix = "{DynamicResource ";
 
@@ -101,7 +107,7 @@ internal sealed class AttributeEmitter
         "PasswordChar", "CaretBrush", "SelectionBrush", "SelectionTextBrush", "SelectionOpacity", "IsInactiveSelectionHighlightEnabled",
         "IsOpen", "StaysOpen", "Placement", "PlacementTarget", "HorizontalOffset", "VerticalOffset", "ToolTip",
         "Source", "Volume", "Balance", "IsMuted", "ScrubbingEnabled", "LoadedBehavior", "UnloadedBehavior", "Stretch", "StretchDirection",
-        "RetainsContent", "TabIndex", "IsTabStop",
+        "RetainsContent", "TabIndex", "IsTabStop", "InputScope",
     ];
 
     /// <summary>The supported resource property cast types.</summary>
@@ -336,7 +342,7 @@ internal sealed class AttributeEmitter
     {
         if (IsAttachedProperty(name))
         {
-            var method = template ? "SetTemplateValue" : "SetValue";
+            var method = template ? SetTemplateValueMethod : SetValueMethod;
             return $"{variable}.{method}({BindingTarget(name)}, {value});";
         }
 
@@ -473,7 +479,7 @@ internal sealed class AttributeEmitter
     {
         var key = XamlSyntax.Quote(emitter.ResourceKey(attribute));
         var lookup = emitter.ResourceLookup is { } dictionary ? $"{dictionary}[{key}]" : $"{variable}.FindResource({key})";
-        var method = template ? "SetTemplateValue" : "SetValue";
+        var method = template ? SetTemplateValueMethod : SetValueMethod;
         var statements = template ? emitter._statements : emitter._deferredStatements;
         _ = statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {lookup});");
     }
@@ -524,9 +530,27 @@ internal sealed class AttributeEmitter
     /// <param name="template">Whether the target belongs to a template.</param>
     /// <returns>Whether an attached property was emitted.</returns>
     private bool EmitAttachedProperty(XAttribute attribute, string variable, bool template) =>
+        EmitInputScope(attribute, variable, template) ||
         EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) ||
         EmitKeyboardNavigation(attribute, variable, template) || EmitFocusManager(attribute, variable, template) ||
         EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template) || EmitToolTipSetting(attribute, variable, template);
+
+    /// <summary>Emits an attached input scope using the same template value layer as its CLR wrapper.</summary>
+    /// <param name="attribute">The attached literal.</param>
+    /// <param name="variable">The target dependency object.</param>
+    /// <param name="template">Whether this value belongs to a template.</param>
+    /// <returns>Whether the attribute specified an input scope.</returns>
+    private bool EmitInputScope(XAttribute attribute, string variable, bool template)
+    {
+        if (attribute.Name.LocalName != "InputMethod.InputScope")
+        {
+            return false;
+        }
+
+        var method = template ? SetTemplateValueMethod : SetValueMethod;
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}(global::System.Windows.Input.InputMethod.InputScopeProperty, {_values.Parse(attribute)});");
+        return true;
+    }
 
     /// <summary>Emits supported logical-focus attached properties.</summary>
     /// <param name="attribute">The attached property.</param>

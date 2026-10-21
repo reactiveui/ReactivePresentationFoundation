@@ -99,6 +99,15 @@ internal sealed class AttributeValues
             ? throw _syntax.Error(attribute, "Unsupported markup extension.")
             : ParseValue(attribute, property);
 
+    /// <summary>Builds a runtime conversion of an input scope category.</summary>
+    /// <param name="attribute">The literal input scope.</param>
+    /// <returns>The generated conversion expression.</returns>
+    private static string InputScopeValue(XAttribute attribute)
+    {
+        const string Converter = "(global::System.Windows.Input.InputScope)new global::System.Windows.Input.InputScopeConverter().ConvertFromInvariantString";
+        return $"{Converter}({XamlSyntax.Quote(attribute.Value)})!";
+    }
+
     /// <summary>Compiles a bitmap URI literal.</summary>
     /// <param name="attribute">The image source attribute.</param>
     /// <returns>The bitmap construction expression.</returns>
@@ -206,6 +215,7 @@ internal sealed class AttributeValues
                 "PasswordChar" => Character(attribute),
                 "FontFamily" => $"new global::System.Windows.Media.FontFamily({XamlSyntax.Quote(attribute.Value)})",
                 "CornerRadius" => Thickness(attribute, "CornerRadius"),
+                "InputScope" or "InputMethod.InputScope" => InputScopeValue(attribute),
                 _ => ParseScalar(attribute, property),
             };
     }

@@ -290,6 +290,14 @@ internal sealed partial class XamlEmitter
 
         var property = child.Name.LocalName.Split('.')[1];
 
+        if (property == "InputScope")
+        {
+            var scope = EmitInputScopeObject(_syntax.SingleChild(child, UnsupportedProperty));
+            var method = template ? "SetTemplateValue" : "SetValue";
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}(global::System.Windows.Input.InputMethod.InputScopeProperty, {scope});");
+            return;
+        }
+
         if (EmitGridDefinitions(child, variable, property, template))
         {
             return;
@@ -344,6 +352,24 @@ internal sealed partial class XamlEmitter
     /// <returns>The dictionary expression used by its resource values.</returns>
     internal string SceneResourceDictionary(XElement element) => SceneScope(element) is { } scope ? $"{scope}.Resources" : "this.Resources";
 
+    /// <summary>Builds a category or phrase value with WPF's distinct text policy.</summary>
+    /// <param name="item">The source item.</param>
+    /// <param name="literal">The explicit property value, if any.</param>
+    /// <param name="names">Whether this item is a category.</param>
+    /// <returns>The generated construction expression.</returns>
+    private static string InputScopeItemValue(XElement item, string? literal, bool names)
+    {
+        if (names)
+        {
+            return literal is null
+                ? "new global::System.Windows.Input.InputScopeName()"
+                : $"new global::System.Windows.Input.InputScopeNameConverter().ConvertFromInvariantString({XamlSyntax.Quote(literal)})!";
+        }
+
+        var text = literal is null && string.IsNullOrWhiteSpace(item.Value) ? "null" : XamlSyntax.Quote(literal ?? item.Value);
+        return $"new global::System.Windows.Input.InputScopePhrase {{ Name = {text} }}";
+    }
+
     /// <summary>Checks content hosts.</summary>
     /// <param name="name">The name value.</param>
     /// <returns>The computed result.</returns>
@@ -361,6 +387,93 @@ internal sealed partial class XamlEmitter
             "ToolTip" => true,
             _ => false,
         };
+    }
+
+    /// <summary>Builds a managed input hint without treating its category and phrase lists as visual children.</summary>
+    /// <param name="element">The input scope object.</param>
+    /// <returns>The generated scope variable.</returns>
+    private string EmitInputScopeObject(XElement element)
+    {
+        if (element.Name != XName.Get("InputScope", XamlTypes.PresentationNamespace))
+        {
+            throw _syntax.Error(element, "Expected an InputScope object.");
+        }
+
+        var scope = NextVariable();
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {scope} = new global::System.Windows.Input.InputScope();");
+        EmitInputScopeAttributes(element, scope);
+        foreach (var collection in element.Elements())
+        {
+            EmitInputScopeCollection(collection, scope);
+        }
+
+        return scope;
+    }
+
+    /// <summary>Emits the two managed pattern hints.</summary>
+    /// <param name="element">The input scope declaration.</param>
+    /// <param name="scope">The generated scope variable.</param>
+    private void EmitInputScopeAttributes(XElement element, string scope)
+    {
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration)
+            {
+                continue;
+            }
+
+            if (attribute.Name.Namespace != XNamespace.None || attribute.Name.LocalName is not ("RegularExpression" or "SrgsMarkup"))
+            {
+                throw _syntax.Error(attribute, "Unsupported InputScope attribute.");
+            }
+
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{scope}.{attribute.Name.LocalName} = {XamlSyntax.Quote(attribute.Value)};");
+        }
+    }
+
+    /// <summary>Emits a category or phrase collection.</summary>
+    /// <param name="collection">The collection declaration.</param>
+    /// <param name="scope">The generated scope variable.</param>
+    private void EmitInputScopeCollection(XElement collection, string scope)
+    {
+        var names = collection.Name == XName.Get("InputScope.Names", XamlTypes.PresentationNamespace);
+        if (!names && collection.Name != XName.Get("InputScope.PhraseList", XamlTypes.PresentationNamespace))
+        {
+            throw _syntax.Error(collection, "Unsupported InputScope collection.");
+        }
+
+        ValidatePropertyAttributes(collection);
+        foreach (var item in collection.Elements())
+        {
+            EmitInputScopeItem(item, scope, names);
+        }
+    }
+
+    /// <summary>Builds one category or phrase in an explicitly declared input scope list.</summary>
+    /// <param name="item">The list item.</param>
+    /// <param name="scope">The owning scope variable.</param>
+    /// <param name="names">Whether this list contains categories.</param>
+    private void EmitInputScopeItem(XElement item, string scope, bool names)
+    {
+        var type = names ? "InputScopeName" : "InputScopePhrase";
+        var property = names ? "NameValue" : "Name";
+        if (item.Name != XName.Get(type, XamlTypes.PresentationNamespace) || item.HasElements)
+        {
+            throw _syntax.Error(item, "Unsupported InputScope item.");
+        }
+
+        foreach (var attribute in item.Attributes())
+        {
+            if (!attribute.IsNamespaceDeclaration && attribute.Name != property)
+            {
+                throw _syntax.Error(attribute, "Unsupported InputScope item attribute.");
+            }
+        }
+
+        var literal = item.Attribute(property)?.Value;
+        var value = InputScopeItemValue(item, literal, names);
+        var collection = names ? "Names" : "PhraseList";
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"_ = {scope}.{collection}.Add({value});");
     }
 
     /// <summary>Emits an eligible nonvisual grouping object.</summary>
