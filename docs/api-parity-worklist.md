@@ -8,7 +8,7 @@ The following retained historical material describes earlier snapshots and scope
 
 The [managed InputScope path](input-scope.md) adds the input-hint objects and converters, canonical attached-property storage, inherited visual/document properties, and runtime/compiled XAML forms used by ordinary WPF views. This is a bounded managed compatibility slice; native IME services and the remaining `InputMethod` surface remain open. It does not revise the frozen inventory counts above.
 
-The [document destination and dialog shortcut contracts](document-and-dialog-contracts.md) add `LinkTarget`, `LinkTargetCollection`, `FileDialogCustomPlace` and the 17-property `FileDialogCustomPlaces` catalog in their canonical owner. Native file dialogs, fixed-document navigation and platform folder resolution remain open; frozen inventory counts are unchanged.
+The [document destination and dialog shortcut contracts](document-and-dialog-contracts.md) add `LinkTarget`, `LinkTargetCollection`, `FileDialogCustomPlace` and the 17-property `FileDialogCustomPlaces` catalog in their canonical owner. Native Linux open/save dialogs are now available; see [file dialogs](file-dialogs.md) for verified behavior and remaining platform limits. Fixed-document navigation remains open; frozen inventory counts are unchanged.
 
 ## Historical reviewed snapshot: f71c0be1
 

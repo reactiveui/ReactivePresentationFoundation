@@ -30,6 +30,8 @@ sudo dnf install -y gcc gcc-c++ make cmake pkgconf-pkg-config \
   google-noto-color-emoji-fonts mesa-vulkan-drivers vulkan-loader
 ```
 
+The Linux open/save dialogs additionally require the GTK 3 runtime (`sudo dnf install gtk3`). See [file dialogs](../file-dialogs.md) for supported behavior and native validation.
+
 The portable renderer recognizes Fedora's DejaVu, Liberation, Noto CJK and Noto COLRv1 font locations. No Debian font-directory symlinks are required. Explicit `RPF_FONT_PATH`, `RPF_FONT_BOLD_PATH`, `RPF_FONT_ITALIC_PATH` and `RPF_FONT_BOLD_ITALIC_PATH` settings still override the primary font files.
 
 From the repository root, create the local feed directory before restoring, then build native assets and packages using the commands above:

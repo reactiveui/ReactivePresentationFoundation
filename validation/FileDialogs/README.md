@@ -1,0 +1,42 @@
+# Linux file-dialog compatibility validation
+
+This fixture covers the canonical WPF `CommonDialog`, `CommonItemDialog`, `FileDialog`, `OpenFileDialog` and `SaveFileDialog` contracts and native GTK 3 operation. Implementation and validation code use C# only. See [behavior and limitations](../../docs/file-dialogs.md).
+
+`FocusedTests` links the three file-dialog test files from `RPF.Presentation.Tests` and references the source framework. Native tests require `RPF_FILE_DIALOG_NATIVE_TESTS=1`; otherwise the native test is explicitly skipped. Build for net8.0, net9.0, net10.0 or net11.0 with the repository SDK. Run each executable with its corresponding runtime. The net10.0 fixture additionally runs the genuine reference caller.
+
+Example after a Release build:
+
+```bash
+env -u WAYLAND_DISPLAY GDK_BACKEND=x11 RPF_FILE_DIALOG_NATIVE_TESTS=1 \
+  XDG_DATA_HOME="$PWD/artifacts/file-dialog-validation/xdg-data" \
+  XDG_CONFIG_HOME="$PWD/artifacts/file-dialog-validation/xdg-config" \
+  XDG_CACHE_HOME="$PWD/artifacts/file-dialog-validation/xdg-cache" \
+  xvfb-run -a dotnet validation/FileDialogs/FocusedTests/bin/Release/net10.0/FocusedTests.dll \
+  --coverage --coverage-output-format cobertura \
+  --coverage-settings "$PWD/validation/FileDialogs/production-coverage.runsettings"
+```
+
+On a real Wayland desktop, use `GDK_BACKEND=wayland` and preserve `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`. Isolate XDG data/config/cache directories to avoid modifying the user's recent-file history. Native automation selects real chooser entries through C# GTK imports; it does not substitute returned filenames. Tests cover accept, cancel, multiselect, Unicode/space/percent paths, filters, validation, veto, exceptions, create/overwrite prompts, owner dispatching and cleanup.
+
+`GenuineCaller` compiles only against official Microsoft.WindowsDesktop.App.Ref 10.0.13 assemblies in `artifacts/verification-packages`. Its resolved-reference receipt is written under `obj/Release/net10.0`. It calls the canonical APIs and executes unchanged against RPF; it has no source-framework project reference.
+
+`SdkSwitch.csproj.before` records the Microsoft.NET.Sdk project. `SdkSwitch.csproj` changes the SDK and adds the RPF backend setting; application C# and XAML remain identical. `PackageTests` references this SDK consumer and the genuine caller, without a source-framework reference. Its native cases exercise both consumer open and save operations, including cancellation.
+
+The local package test uses `NuGet.Config`, an isolated feed/cache and ignored `global.json`. The controlled feed starts with the previously verified SDK/dependency packages at `0.1.0-preview.0.914`; only PresentationFramework is replaced with this change's freshly built four-framework package. This is a local verification feed, not a published release or a claim that every dependency was repacked. Keep the pre-change feed/cache separate: the identical application fails there with missing `OpenFileDialog` and `SaveFileDialog` types.
+
+Evidence is retained locally under ignored `artifacts/file-dialog-validation`. The accepted net10.0 X11 focused run passed 11 tests with zero skips; the desktop Wayland run also passed all 11. Coverage measures complete new executable production files, including error paths, rather than selected methods: nine files have 100% executable-line and branch coverage. `NativeMethods.cs` contains only interop declarations, so original-source executable coverage is not applicable; actual native calls are exercised by the dialog tests. Coverage does not imply equivalent Windows shell behavior. Initial failed automation attempts remain in the evidence folder alongside the accepted runs.
+
+For package reproduction, create the ignored `validation/FileDialogs/global.json` with the repository's pinned .NET SDK and an `msbuild-sdks` entry for `RPF.Sdk` matching the isolated feed (the accepted run used `0.1.0-preview.0.914`). Populate that feed with a coherent SDK/dependency closure before packing the updated owner:
+
+```bash
+dotnet pack src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release \
+  --no-build --no-restore -p:MinVerVersionOverride=0.1.0-preview.0.914 \
+  -o artifacts/file-dialog-validation/feed
+dotnet build validation/FileDialogs/PackageTests/PackageTests.csproj -c Release
+```
+
+Use an empty dedicated package cache when replacing a package with the same verification version. Execute `PackageTests/bin/Release/net10.0/PackageTests.dll` with the same native environment shown above. Check the resolved-reference receipt, package assets and SHA-256 equality of the packaged/deployed owner; a successful build alone does not prove the package boundary.
+
+The accepted package run covered all nine new executable production files (392/392 lines, 226/226 branch paths), `GenuineCaller/Caller.cs` (15/15 lines, 6/6 branch paths), and `SdkSwitch/View.xaml.cs` (13/13 lines, 4/4 branch paths). The generated XAML code is outside this new-source whole-file gate. Public/protected type and method metadata for the five dialog classes matches official WPF 10.0.13; custom attributes and Windows native implementation behavior are outside that metadata check. Native focused tests passed 11/11 with zero skips on each of .NET 8, 9, 10 and 11.
+
+The strict Release solution build passed with zero warnings and errors. The subsequent broad regression run passed 4,794 tests across 16 modules, with zero failures and three existing Windows-only skips. App smoke and the full sample matrix were not rerun for this slice. These Fedora results are local evidence, not Windows/macOS certification.
