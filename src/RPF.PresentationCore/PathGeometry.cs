@@ -79,6 +79,7 @@ public sealed class PathGeometry : Geometry
         {
             null => null!,
             PathGeometry path => path.CloneCurrentValue(),
+            LineGeometry line => CopyLine(line),
             StreamGeometry stream => CopyStream(stream),
             _ => GeometryAlgorithms.Flatten(geometry, StandardFlatteningTolerance, ToleranceType.Absolute),
         };
@@ -175,6 +176,22 @@ public sealed class PathGeometry : Geometry
         var figures = new PathFigureCollection();
         figures.Freeze();
         return figures;
+    }
+
+    /// <summary>Copies a line while preserving its local coordinates and separate transform.</summary>
+    /// <param name="line">The source line.</param>
+    /// <returns>The independent unclosed path.</returns>
+    private static PathGeometry CopyLine(LineGeometry line)
+    {
+        PathGeometry path = new();
+        path.Figures.Add(new(line.StartPoint, [new LineSegment(line.EndPoint, true)], false));
+        Transform? transform = line.Transform;
+        if (transform?.Value.IsIdentity == false)
+        {
+            path.Transform = transform.Clone();
+        }
+
+        return path;
     }
 
     /// <summary>Copies stream figures while retaining curve segment data.</summary>
