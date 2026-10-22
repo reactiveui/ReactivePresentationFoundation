@@ -28,8 +28,8 @@ public partial class Visual : DependencyObject
     public void InvalidateVisual()
     {
         VerifyAccess();
-        Invalidated?.Invoke(this, EventArgs.Empty);
-        VisualParent?.InvalidateVisual();
+        OnRenderInvalidated();
+        NotifyVisualInvalidated();
     }
 
     /// <summary>Performs the render drawing operation.</summary>
@@ -37,6 +37,11 @@ public partial class Visual : DependencyObject
     public virtual void RenderDrawing(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+    }
+
+    /// <summary>Marks local retained rendering dirty without dirtying ancestor content.</summary>
+    internal virtual void OnRenderInvalidated()
+    {
     }
 
     /// <summary>Notifies the visual that its physical parent has changed.</summary>
@@ -142,5 +147,12 @@ public partial class Visual : DependencyObject
     /// <summary>Performs the on visual parent changed operation.</summary>
     protected virtual void OnVisualParentChanged()
     {
+    }
+
+    /// <summary>Propagates presentation invalidation without rebuilding ancestor drawings.</summary>
+    private void NotifyVisualInvalidated()
+    {
+        Invalidated?.Invoke(this, EventArgs.Empty);
+        VisualParent?.NotifyVisualInvalidated();
     }
 }

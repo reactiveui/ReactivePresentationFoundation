@@ -49,7 +49,7 @@ internal static class VisualInkBounds
 
             // A plain DrawingContext owns only commands; unlike a temporary DrawingVisual,
             // closing it never attaches geometry, brush, video, or visual observers.
-            using DrawingContext context = new();
+            using DrawingContext context = new() { IncludeHiddenContent = true };
             visual.RenderDrawing(context);
             var bounds = visual is Media3D.Viewport3DVisual viewport
                 ? viewport.ContentBounds

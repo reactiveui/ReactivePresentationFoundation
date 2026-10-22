@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [retained OnRender delivery](validation/retained-onrender-2026-10-22/README.md) shares completed callback streams between bounds and painting, preserves hidden ink, and handles failure, invalidation and recursive recording. The 136 selected Linux presentation/Skia tests pass. Lazy recording, resource repaint scheduling and complete compositor/platform equivalence remain bounded as documented.
+
 The [vector ImageBrush delivery](validation/image-brush-vector-2026-10-22/README.md) renders live DrawingImage content through the shared bounded vector tile path. Twenty-six selected Linux pixel/regression tests pass with a clean build. Public declarations are unchanged; unsupported drawing composition and full native/binary parity remain open.
 
 The [visual-tile live-frame delivery](validation/visual-tile-live-frames-2026-10-22/README.md) enables viewport and direct/nested video content inside VisualBrush tiles under the outer renderer's provider and ownership scope. Forty selected Linux tests pass, covering pixels/alpha, leases, root omission, failure recovery and reentrant rendering. No public API changes are introduced. Hardware GPU/decoder verification and complete platform/composition parity remain open.

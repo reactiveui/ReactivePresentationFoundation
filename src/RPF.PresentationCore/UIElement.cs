@@ -109,6 +109,18 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Tracks mutations during arrangement.</summary>
     private int _arrangeVersion;
 
+    /// <summary>The last complete OnRender command stream, retaining live resource identities.</summary>
+    private Media.DrawCommand[] _renderCommands = [];
+
+    /// <summary>The local invalidation generation.</summary>
+    private long _renderVersion;
+
+    /// <summary>The generation represented by the retained command stream.</summary>
+    private long _recordedRenderVersion = -1;
+
+    /// <summary>Prevents recursive callbacks from publishing incomplete rendering.</summary>
+    private bool _recordingRender;
+
     /// <summary>Initializes the shared logical-focus property identity.</summary>
     static UIElement() => IsFocusedProperty = IsFocusedPropertyKey.DependencyProperty;
 
@@ -146,7 +158,13 @@ public partial class UIElement : Media.Visual, IInputElement
         set
         {
             VerifyAccess();
+            if (field.Equals(value))
+            {
+                return;
+            }
+
             field = value;
+            InvalidateVisual();
         }
     }
 
@@ -384,13 +402,43 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <param name = "context">The context value.</param>
     public override void RenderDrawing(Media.DrawingContext context)
     {
-        if (Visibility != Visibility.Visible)
+        ArgumentNullException.ThrowIfNull(context);
+        VerifyAccess();
+        if (Visibility != Visibility.Visible && !context.IncludeHiddenContent)
         {
             return;
         }
 
         base.RenderDrawing(context);
-        OnRender(context);
+        if (Visibility == Visibility.Visible && !_recordingRender && _recordedRenderVersion != _renderVersion)
+        {
+            var version = _renderVersion;
+            _recordingRender = true;
+            try
+            {
+                using Media.DrawingContext recording = new();
+                OnRender(recording);
+                recording.Close();
+                var commands = new Media.DrawCommand[recording.Commands.Count];
+                for (var i = 0; i < commands.Length; i++)
+                {
+                    commands[i] = recording.Commands[i];
+                }
+
+                // Keep completed ink while an invalidation requests another recording.
+                _renderCommands = commands;
+                _recordedRenderVersion = version;
+            }
+            finally
+            {
+                _recordingRender = false;
+            }
+        }
+
+        foreach (var command in _renderCommands)
+        {
+            context.Replay(command);
+        }
     }
 
     /// <summary>Performs the add handler operation.</summary>
@@ -600,6 +648,9 @@ public partial class UIElement : Media.Visual, IInputElement
     /// <summary>Prepares keyboard modifiers before content-origin input enters a visual route.</summary>
     /// <param name="e">The routed input.</param>
     internal static void PrepareRoutedInput(RoutedEventArgs e) => UpdateInputModifiers(e);
+
+    /// <summary>Marks only this element's OnRender content dirty.</summary>
+    internal override void OnRenderInvalidated() => _renderVersion++;
 
     /// <summary>Publishes logical focus and its routed notification.</summary>
     /// <param name="focused">The new logical focus state.</param>

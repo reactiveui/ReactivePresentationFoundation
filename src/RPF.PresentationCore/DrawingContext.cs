@@ -30,6 +30,9 @@ public partial class DrawingContext : IDisposable
     /// <summary>Gets the commands.</summary>
     public IReadOnlyList<DrawCommand> Commands => _commands;
 
+    /// <summary>Gets or sets whether geometric queries include previously retained hidden element content.</summary>
+    internal bool IncludeHiddenContent { get; set; }
+
     /// <summary>Performs the close operation.</summary>
     public void Close() => Dispose();
 
