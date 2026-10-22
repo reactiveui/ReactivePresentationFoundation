@@ -44,6 +44,13 @@ public partial class Visual : DependencyObject
     {
     }
 
+    /// <summary>Requests presentation of live resources without replacing retained drawing commands.</summary>
+    internal void InvalidateVisualResource()
+    {
+        VerifyAccess();
+        NotifyVisualInvalidated();
+    }
+
     /// <summary>Notifies the visual that its physical parent has changed.</summary>
     /// <param name="oldParent">The captured previous parent, or null for attachment.</param>
 #nullable disable annotations

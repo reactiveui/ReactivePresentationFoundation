@@ -21,6 +21,13 @@ public partial class UIElement : Media.Visual, IInputElement
         typeof(UIElement),
         new(1.0, static (owner, _) => ((UIElement)owner).InvalidateVisual()));
 
+    /// <summary>Identifies the cache policy applied to this element and its descendants.</summary>
+    public static readonly DependencyProperty CacheModeProperty = DependencyProperty.Register(
+        nameof(CacheMode),
+        typeof(Media.CacheMode),
+        typeof(UIElement),
+        new UIPropertyMetadata(null, static (owner, _) => ((UIElement)owner).InvalidateVisualResource()));
+
     /// <summary>Identifies bubbling wheel input.</summary>
 #nullable disable annotations
     public static readonly RoutedEvent MouseWheelEvent = Input.Mouse.MouseWheelEvent.AddOwner(typeof(UIElement));
@@ -132,6 +139,11 @@ public partial class UIElement : Media.Visual, IInputElement
 
     /// <summary>Gets or sets the opacity applied to this element and its descendants.</summary>
     public double Opacity { get => (double)GetValue(OpacityProperty)!; set => SetValue(OpacityProperty, value); }
+
+    /// <summary>Gets or sets the cache policy applied to this element and its descendants.</summary>
+#nullable disable annotations
+    public Media.CacheMode CacheMode { get => (Media.CacheMode)GetValue(CacheModeProperty); set => SetValue(CacheModeProperty, value); }
+#nullable restore annotations
 
     /// <summary>Gets or sets whether this element accepts keyboard focus.</summary>
     public bool Focusable { get => (bool?)GetValue(FocusableProperty) ?? false; set => SetValue(FocusableProperty, value); }
