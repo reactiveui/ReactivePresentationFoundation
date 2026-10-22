@@ -64,6 +64,13 @@ public abstract partial class TextElement : FrameworkContentElement
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(TextElement));
 
+    /// <summary>Identifies effects applied to the text.</summary>
+    public static readonly DependencyProperty TextEffectsProperty = DependencyProperty.Register(
+        nameof(TextEffects),
+        typeof(TextEffectCollection),
+        typeof(TextElement),
+        CreateTextEffectsMetadata());
+
     /// <summary>Identifies text decoration lines.</summary>
     internal static readonly DependencyProperty TextDecorationsProperty = DependencyProperty.Register(
         nameof(TextDecorations),
@@ -95,6 +102,12 @@ public abstract partial class TextElement : FrameworkContentElement
 
     /// <summary>Identifies the publication depth belonging to a derived formatting refresh.</summary>
     private int _derivedPropertyChangeDepth;
+
+    /// <summary>Gets or sets effects applied to the text.</summary>
+#nullable disable annotations
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF requires a replaceable TextEffects collection.")]
+    public TextEffectCollection TextEffects { get => (TextEffectCollection)GetValue(TextEffectsProperty); set => SetValue(TextEffectsProperty, value); }
+#nullable restore annotations
 
     /// <summary>Gets or sets the font family.</summary>
     public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }
@@ -449,6 +462,15 @@ public abstract partial class TextElement : FrameworkContentElement
         }
 
         NotifyChanged();
+    }
+
+    /// <summary>Creates the render-only metadata with an independent mutable default per owner.</summary>
+    /// <returns>The unsealed effects metadata.</returns>
+    private static FrameworkPropertyMetadata CreateTextEffectsMetadata()
+    {
+        var metadata = new FrameworkPropertyMetadata { AffectsRender = true };
+        metadata.SetDefaultFrom(PropertyMetadata.CreateFreezableDefault(TextEffectCollection.Empty));
+        return metadata;
     }
 
     /// <summary>Refreshes an ownership snapshot while allowing observers to move children.</summary>

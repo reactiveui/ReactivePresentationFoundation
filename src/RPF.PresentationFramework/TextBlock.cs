@@ -31,6 +31,11 @@ public class TextBlock : FrameworkElement
     /// <summary>Identifies the foreground brush.</summary>
     public static readonly DependencyProperty ForegroundProperty = Control.ForegroundProperty.AddOwner(typeof(TextBlock));
 
+    /// <summary>Identifies effects applied to the text.</summary>
+    public static readonly DependencyProperty TextEffectsProperty = Documents.TextElement.TextEffectsProperty.AddOwner(
+        typeof(TextBlock),
+        new FrameworkPropertyMetadata { AffectsRender = true });
+
     /// <summary>Identifies line wrapping.</summary>
     public static readonly DependencyProperty TextWrappingProperty = DependencyProperty.Register(
         nameof(TextWrapping),
@@ -55,6 +60,12 @@ public class TextBlock : FrameworkElement
             InvalidateVisual();
         }
     }
+
+    /// <summary>Gets or sets effects applied to the text.</summary>
+#nullable disable annotations
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF requires a replaceable TextEffects collection.")]
+    public TextEffectCollection TextEffects { get => (TextEffectCollection)GetValue(TextEffectsProperty); set => SetValue(TextEffectsProperty, value); }
+#nullable restore annotations
 
     /// <summary>Gets or sets the font family.</summary>
     public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }

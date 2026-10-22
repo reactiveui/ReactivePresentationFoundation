@@ -6,6 +6,11 @@ namespace System.Windows.Documents;
 /// <summary>Owns editable flow content and publishes document revisions.</summary>
 public class FlowDocument : TextElement
 {
+    /// <summary>Identifies effects applied to the document text.</summary>
+    public static new readonly DependencyProperty TextEffectsProperty = TextElement.TextEffectsProperty.AddOwner(
+        typeof(FlowDocument),
+        new FrameworkPropertyMetadata { AffectsRender = true });
+
     /// <summary>Defines the paragraph separator.</summary>
     private const string ParagraphSeparator = "\r\n";
 
@@ -42,6 +47,12 @@ public class FlowDocument : TextElement
 
     /// <summary>Occurs after document content or formatting changes.</summary>
     public event EventHandler? Changed;
+
+    /// <summary>Gets or sets effects applied to the text.</summary>
+#nullable disable annotations
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2305", Justification = "WPF requires a replaceable TextEffects collection.")]
+    public new TextEffectCollection TextEffects { get => (TextEffectCollection)GetValue(TextEffectsProperty); set => SetValue(TextEffectsProperty, value); }
+#nullable restore annotations
 
     /// <summary>Gets the document blocks.</summary>
     public BlockCollection Blocks => _blocks ??= new(this);

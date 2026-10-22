@@ -441,7 +441,7 @@ public sealed partial class DependencyProperty
         var metadata = attached ? typeMetadata ?? new PropertyMetadata() : new PropertyMetadata();
         if (!attached && typeMetadata is not null && !ReferenceEquals(typeMetadata.DefaultValue, UnsetValue))
         {
-            metadata.DefaultValue = typeMetadata.DefaultValue;
+            metadata.SetDefaultFrom(typeMetadata);
         }
 
         metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
