@@ -1,0 +1,17 @@
+{
+  "scope": "CreateFromGeometry top-level parameter/return nullable annotations and nullable-enabled caller compilation with warnings as errors; excludes raw attribute byte identity and unrelated members",
+  "results": {
+    "candidate": {
+      "parameter": "None",
+      "returned": "None",
+      "callerSuccess": true,
+      "diagnostics": []
+    },
+    "reference": {
+      "parameter": "None",
+      "returned": "None",
+      "callerSuccess": true,
+      "diagnostics": []
+    }
+  }
+}

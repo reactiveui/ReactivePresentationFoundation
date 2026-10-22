@@ -70,6 +70,8 @@ public sealed class PathGeometry : Geometry
         }
     }
 
+#nullable disable annotations
+
     /// <summary>Creates a path geometry with the same shape as the specified geometry.</summary>
     /// <param name="geometry">The source geometry.</param>
     /// <returns>A path geometry representing the source shape, or null for a null source.</returns>
@@ -86,6 +88,8 @@ public sealed class PathGeometry : Geometry
             _ => GeometryAlgorithms.Flatten(geometry, StandardFlatteningTolerance, ToleranceType.Absolute),
         };
     }
+
+#nullable restore annotations
 
     /// <inheritdoc/>
     public override bool IsEmpty()
