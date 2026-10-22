@@ -14,7 +14,7 @@ internal static partial class SkiaBrushPaintFactory
 
     /// <summary>The current thread's active brush path.</summary>
     [ThreadStatic]
-    private static HashSet<DrawingBrush>? _activeDrawingBrushes;
+    private static HashSet<Brush>? _activeDrawingBrushes;
 
     /// <summary>The current thread's live drawing tile pixels.</summary>
     [ThreadStatic]
@@ -95,7 +95,7 @@ internal static partial class SkiaBrushPaintFactory
     /// <param name="drawing">The validated content.</param>
     /// <param name="viewbox">The source rectangle.</param>
     /// <param name="viewport">The target rectangle.</param>
-    private static void PaintDrawingBrushTile(SKBitmap tile, DrawingBrush brush, Drawing drawing, Rect viewbox, Rect viewport)
+    private static void PaintDrawingBrushTile(SKBitmap tile, TileBrush brush, Drawing drawing, Rect viewbox, Rect viewport)
     {
         using var canvas = new SKCanvas(tile);
         canvas.Clear(SKColors.Transparent);

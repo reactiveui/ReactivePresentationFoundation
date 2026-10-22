@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Defines tile content using a visual.</summary>
-/// <remarks>Schedules detached UIElement layout; visual-brush rendering is not implemented.</remarks>
+/// <remarks>Schedules detached UIElement layout; rendering is supplied by the presentation backend.</remarks>
 public sealed class VisualBrush : TileBrush
 {
     /// <summary>Identifies the Visual dependency property.</summary>

@@ -25,30 +25,20 @@ public sealed partial class SkiaVisualRenderer
         ArgumentNullException.ThrowIfNull(visual);
         ArgumentNullException.ThrowIfNull(canvas);
         visual.VerifyAccess();
-        var scope = BeginViewportRender(visual);
-        ExceptionDispatchInfo? failure = null;
+        var previousPath = _activeVisuals;
+        if (_visualBrushDepth == 0)
+        {
+            _activeVisuals = null;
+        }
+
         try
         {
-            RenderVisual(visual, canvas);
-            RenderFocusVisual(this, visual, canvas);
-        }
-        catch (Exception error)
-        {
-            failure = ExceptionDispatchInfo.Capture(error);
+            RenderRootVisual(visual, canvas);
         }
         finally
         {
-            try
-            {
-                CompleteViewportRender(scope);
-            }
-            catch (Exception error)
-            {
-                failure ??= ExceptionDispatchInfo.Capture(error);
-            }
+            _activeVisuals = previousPath;
         }
-
-        failure?.Throw();
     }
 
     /// <summary>Checks whether the visual was already rendered by an embedded command.</summary>
@@ -318,6 +308,11 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="command">The live playback source.</param>
     private static void DrawVideo(SKCanvas canvas, VideoDrawCommand command)
     {
+        if (_visualBrushDepth > 0)
+        {
+            throw new NotSupportedException("VisualBrush video content is not supported by this backend.");
+        }
+
         using var lease = command.AcquireFrame();
         if (lease is null)
         {
@@ -458,16 +453,48 @@ public sealed partial class SkiaVisualRenderer
         }
     }
 
+    /// <summary>Maintains native viewport ownership for one independent root render.</summary>
+    /// <param name="visual">The root visual.</param>
+    /// <param name="canvas">The target canvas.</param>
+    private void RenderRootVisual(Visual visual, SKCanvas canvas)
+    {
+        var scope = BeginViewportRender(visual);
+        ExceptionDispatchInfo? failure = null;
+        try
+        {
+            RenderVisual(visual, canvas);
+            RenderFocusVisual(this, visual, canvas);
+        }
+        catch (Exception error)
+        {
+            failure = ExceptionDispatchInfo.Capture(error);
+        }
+        finally
+        {
+            try
+            {
+                CompleteViewportRender(scope);
+            }
+            catch (Exception error)
+            {
+                failure ??= ExceptionDispatchInfo.Capture(error);
+            }
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Walks one root without creating nested lifetime scopes for ordinary child commands.</summary>
     /// <param name="visual">The owner-thread visual.</param>
     /// <param name="canvas">The target canvas.</param>
     private void RenderVisual(Visual visual, SKCanvas canvas)
     {
-        if (visual is UIElement { Visibility: not Visibility.Visible } or UIElement { Opacity: <= 0 })
+        if (IsUnpaintedVisual(visual))
         {
             return;
         }
 
+        var active = EnterBrushVisualPath(visual);
         var savedState = canvas.Save();
         try
         {
@@ -506,6 +533,7 @@ public sealed partial class SkiaVisualRenderer
         finally
         {
             canvas.RestoreToCount(savedState);
+            _ = active.Remove(visual);
         }
     }
 
@@ -561,6 +589,11 @@ public sealed partial class SkiaVisualRenderer
     /// <returns>Whether a viewport or video command was dispatched.</returns>
     private bool TryDrawNativeFrame(SKCanvas canvas, DrawCommand command)
     {
+        if (_visualBrushDepth > 0 && command is ViewportDrawCommand or VideoDrawCommand)
+        {
+            throw new NotSupportedException("VisualBrush viewport and video content are not supported by this backend.");
+        }
+
         if (command is ViewportDrawCommand viewport)
         {
             DrawViewport(canvas, viewport);

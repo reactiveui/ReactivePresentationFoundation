@@ -30,7 +30,7 @@ internal static partial class SkiaBrushPaintFactory
             return CreateSolid(Colors.Transparent, 1);
         }
 
-        if (source is not System.Windows.Media.Imaging.BitmapSource && source is not RPF.Presentation.RgbaBitmapSource)
+        if (!IsRasterBrushSource(source))
         {
             throw new NotSupportedException($"ImageBrush cannot render {source.GetType().Name}; only raster bitmap sources are supported.");
         }
@@ -47,10 +47,29 @@ internal static partial class SkiaBrushPaintFactory
         var resolution = Math.Min(1, MaximumTileEdge / Math.Max(viewport.Width, viewport.Height));
         var width = Math.Clamp((int)Math.Ceiling(viewport.Width * resolution), 1, MaximumTileEdge);
         var height = Math.Clamp((int)Math.Ceiling(viewport.Height * resolution), 1, MaximumTileEdge);
-        using var tile = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-        DrawImageBrushTile(tile, image, brush, viewbox, viewport, source);
-        return CreateImageBrushPaint(tile, brush, bounds, viewport);
+        var pixels = (long)width * height;
+        if (pixels > MaximumDrawingTilePixels - _activeDrawingTilePixels)
+        {
+            throw new NotSupportedException("Nested tile brushes cannot exceed 16,777,216 live pixels.");
+        }
+
+        _activeDrawingTilePixels += pixels;
+        try
+        {
+            using var tile = new SKBitmap(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
+            DrawImageBrushTile(tile, image, brush, viewbox, viewport, source);
+            return CreateImageBrushPaint(tile, brush, bounds, viewport);
+        }
+        finally
+        {
+            _activeDrawingTilePixels -= pixels;
+        }
     }
+
+    /// <summary>Identifies supported raster brush sources.</summary>
+    /// <param name="source">The live source.</param>
+    /// <returns>Whether the source can be decoded as raster pixels.</returns>
+    private static bool IsRasterBrushSource(ImageSource source) => source is System.Windows.Media.Imaging.BitmapSource or RPF.Presentation.RgbaBitmapSource;
 
     /// <summary>Draws the mapped source into a bounded tile.</summary>
     /// <param name="tile">The destination tile.</param>

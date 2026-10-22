@@ -10,7 +10,7 @@ The typed `Clone()` and `CloneCurrentValue()` methods return mutable, independen
 
 The protected content-bounds hook returns `Rect.Empty` for null or empty content. Otherwise it reads `VisualTreeHelper.GetDescendantBounds` and offsets the result by the root visual's `Bounds` origin. For a plain `DrawingVisual`, this exposes current retained `ContentBounds`, including its nonzero origin. Bounds are limited to the existing managed visual model; they do not imply complete WPF layout or composition behavior.
 
-Visual-brush renderer integration and native composition are not implemented. Assigning a visual, laying it out, and reading bounds does not establish rendered visual-brush output. Presentation-root exclusion uses the actual managed host connection state, including an owned host during reentrant `Show`; arbitrary external HWND detection and 3D visual sources are not implemented.
+Skia provides [bounded VisualBrush raster playback](visual-brush-rendering.md) through the existing visual traversal. This does not implement WPF native composition or all visual effects. Presentation-root exclusion uses the actual managed host connection state, including an owned host during reentrant `Show`; arbitrary external HWND detection and 3D visual sources are not implemented.
 
 The canonical protected `OnPropertyChanged` override now coordinates pending layout. The former SST1181 suppression is removed because the override performs actual work. Internal completion hooks preserve the existing public API; they do not add the separate WPF `LayoutUpdated` event.
 
