@@ -49,7 +49,7 @@ jobs:
         run: dotnet test --project tools/RPF.Signing.Tests/RPF.Signing.Tests.csproj -c Release
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Install locked VSCE manifest generator
         working-directory: Plugins/RPF.VSCode
         run: npm ci
