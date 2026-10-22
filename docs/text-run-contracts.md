@@ -19,6 +19,9 @@ actual scale through the canonical property. These types provide data contracts;
 they do not include a
 text formatter or rendering implementation.
 
+[Desktop-DPI prerequisites](text-source-dpi-prerequisites.md) record the remaining
+initialization gap and the existing Rust/native scale sources.
+
 The API shape and default virtual behavior follow .NET WPF v10.0.13
 [`TextRun.cs`](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/textformatting/TextRun.cs)
 and

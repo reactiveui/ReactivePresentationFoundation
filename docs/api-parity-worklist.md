@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [TextModifier delivery](validation/text-modifier-2026-10-22/README.md) adds canonical abstract modification/direction callbacks and the sealed empty-buffer getter. All 106 selected Linux presentation cases pass; the eight-type declaration cohort has no missing/extra rows. An unchanged WPF-reference library invokes the modifier callback against RPF. [Desktop text-DPI prerequisites](text-source-dpi-prerequisites.md) record the remaining native default-scale dependency; TextSource and the formatter remain outstanding.
+
 The [text control-run delivery](validation/text-control-runs-2026-10-22/README.md) adds TextEndOfLine, TextEndOfParagraph, TextEndOfSegment and TextHidden with exact ancestry, constructor validation and sealed getters. All 102 selected Linux presentation cases pass. The seven-type declaration cohort has no missing/extra rows; all six constructor forms execute through an unchanged WPF-reference library on Linux. Formatting/layout and native text-DPI initialization remain separate work.
 
 The [TextCharacters delivery](validation/text-characters-2026-10-22/README.md) adds all four constructors with buffer-first validation, retained storage, permissive WPF size semantics and canonical sealed getters. All 94 selected Linux presentation cases pass. The three-type declaration cohort has no missing/extra rows, and a WPF-reference-compiled library constructs TextCharacters unchanged on Linux. Desktop-DPI initialization remains an explicit gap; these contracts do not implement TextFormatter.
