@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [text control-run delivery](validation/text-control-runs-2026-10-22/README.md) adds TextEndOfLine, TextEndOfParagraph, TextEndOfSegment and TextHidden with exact ancestry, constructor validation and sealed getters. All 102 selected Linux presentation cases pass. The seven-type declaration cohort has no missing/extra rows; all six constructor forms execute through an unchanged WPF-reference library on Linux. Formatting/layout and native text-DPI initialization remain separate work.
+
 The [TextCharacters delivery](validation/text-characters-2026-10-22/README.md) adds all four constructors with buffer-first validation, retained storage, permissive WPF size semantics and canonical sealed getters. All 94 selected Linux presentation cases pass. The three-type declaration cohort has no missing/extra rows, and a WPF-reference-compiled library constructs TextCharacters unchanged on Linux. Desktop-DPI initialization remains an explicit gap; these contracts do not implement TextFormatter.
 
 The [text-run contract delivery](validation/text-run-contracts-2026-10-22/README.md) adds TextRun and TextRunProperties with canonical abstract/virtual slots and optional defaults. All 82 selected Linux presentation cases pass; both scoped declaration comparisons have zero missing/extra rows. A library compiled against genuine WPF references runs unchanged against RPF with matching PresentationCore identity in this dependency slice. Text layout and glyph/font foundations remain outstanding.
