@@ -98,7 +98,7 @@ public partial class DrawingVisual
             return true;
         }
 
-        if (command is not RPF.Presentation.OpacityDrawCommand)
+        if (command is not (RPF.Presentation.OpacityDrawCommand or RPF.Presentation.EffectDrawCommand))
         {
             return false;
         }

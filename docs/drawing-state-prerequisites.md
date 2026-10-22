@@ -4,7 +4,8 @@ PushTransform and both PushOpacity overloads are now delivered through coordinat
 recording, conversion, bounds, point-hit and playback changes; see
 [drawing state scopes](drawing-state-scopes.md). The original clip-only ink stack
 has been replaced with matrix/clip snapshots for mixed scopes. Remaining mask,
-guideline and legacy-effect operations must preserve this shared stack discipline.
+and guideline operations must preserve this shared stack discipline. Legacy
+effect scopes are now delivered; see [legacy effect scopes](legacy-effect-scopes.md).
 
 The implementation uses shared scope bookkeeping, retains Transform
 identity and opacity clocks, rejects Pop underflow and automatically balances open
@@ -29,7 +30,7 @@ Required tests include mixed clip/transform/opacity nesting, coordinate order,
 rotated/sheared shape and stroke hits, singular matrices, live transforms,
 overlapping translucent children, clock stop/hold, query identity, foreign-thread
 and closed-state ordering, underflow, auto-pop and publication rollback. Opacity
-mask, guidelines and legacy effects remain separate work.
+mask and guidelines remain separate work.
 
 References: [WPF v10.0.13 generated recorder](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/RenderDataDrawingContext.cs),
 [recording closure](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/RenderDataDrawingContext.cs),

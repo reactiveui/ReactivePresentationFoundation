@@ -24,6 +24,10 @@ public partial class DrawingVisual
                 transform.VerifyAccess();
                 _ = geometries.Add(transform);
             }
+            else if (command is RPF.Presentation.EffectDrawCommand effect)
+            {
+                CollectRetainedEffect(effect, geometries);
+            }
             else if (command is ClipDrawCommand { Geometry: { } geometry })
             {
                 geometry.VerifyAccess();
@@ -49,6 +53,21 @@ public partial class DrawingVisual
         }
 
         return geometries;
+    }
+
+    /// <summary>Retains readable legacy resources without executing effect extension hooks.</summary>
+    /// <param name="command">The effect scope.</param>
+    /// <param name="resources">The distinct observed resources.</param>
+    private static void CollectRetainedEffect(RPF.Presentation.EffectDrawCommand command, HashSet<Freezable> resources)
+    {
+        command.Effect?.VerifyAccess();
+        command.EffectInput.VerifyAccess();
+        if (command.Effect is { } effect)
+        {
+            _ = resources.Add(effect);
+        }
+
+        _ = resources.Add(command.EffectInput);
     }
 
     /// <summary>Stages one weak observer per retained geometry identity.</summary>

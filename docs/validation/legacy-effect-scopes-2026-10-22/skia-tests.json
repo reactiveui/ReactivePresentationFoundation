@@ -1,0 +1,119 @@
+{
+  "total": 124,
+  "results": [
+    {
+      "name": "rpf-effect-skia-BitmapCacheBrushHiddenRootTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-BitmapCacheBrushRenderingTests",
+      "total": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-BoundsClippingTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawDrawingRenderingTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawingAnimatedImageRenderingTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawingAnimatedRectangleRenderingTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawingBrushRenderingTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawingImageRenderingTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawingPrimitiveRenderingTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawingStateScopeFailureTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-DrawingStateScopeRenderingTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-ImageBrushVectorTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-LegacyEffectRenderingTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-MediaVideoRenderingTests",
+      "total": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-RetainedGeometryRenderingTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-ViewportEarlyRetirementRenderingTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-ViewportRetirementRenderingTests",
+      "total": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-VisualBrushInkBoundsTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-effect-skia-VisualBrushRenderingTests",
+      "total": 10,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

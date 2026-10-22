@@ -48,7 +48,7 @@ public partial class DrawingRecorder
 
             _stateDepth--;
         }
-        else if (command is ClipDrawCommand or TransformDrawCommand or OpacityDrawCommand)
+        else if (command is ClipDrawCommand or TransformDrawCommand or OpacityDrawCommand or EffectDrawCommand)
         {
             _stateDepth++;
         }

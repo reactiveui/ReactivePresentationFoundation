@@ -85,14 +85,14 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="group">The retained group.</param>
     private static void ValidateDrawingGroup(DrawingGroup group)
     {
-        var unsupported = group.OpacityMask is not null || group.BitmapEffect is not null
+        var unsupported = group.OpacityMask is not null
             || (group.GuidelineSet is { } guidelines && (guidelines.GuidelinesX.Count != 0 || guidelines.GuidelinesY.Count != 0));
         if (!unsupported)
         {
             return;
         }
 
-        throw new NotSupportedException("Drawing-image opacity masks, guidelines and legacy bitmap effects are not supported by this backend.");
+        throw new NotSupportedException("Drawing-image opacity masks and guidelines are not supported by this backend.");
     }
 
     /// <summary>Maps a prevalidated drawing's content bounds to its image destination.</summary>

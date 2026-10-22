@@ -270,6 +270,10 @@ public sealed partial class SkiaVisualRenderer
         {
             PushDrawingOpacity(canvas, opacity);
         }
+        else if (command is EffectDrawCommand)
+        {
+            _ = canvas.Save();
+        }
         else if (command is PopDrawCommand)
         {
             canvas.Restore();
