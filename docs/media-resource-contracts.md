@@ -25,3 +25,9 @@ These types store configuration. Native compositor bitmap caching and visual cac
 `GuidelineSet` owns independent X/Y DoubleCollections by default. A shared frozen metadata prototype creates separate mutable collections for each owner and axis. Array construction copies non-null arrays and accepts all coordinates, including nonfinite values. Both properties remain settable, including direct null assignment, to retain the WPF API. Narrow analyzer suppressions explain those canonical setters.
 
 The implementation follows the [WPF bounds walker](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/BoundsDrawingContextWalker.cs) and guideline resource behavior. `GeometryDrawingGuidelineSetTests` covers visibility, live child mutations, default ownership, copies and freezing. DrawingContext retained-drawing playback and renderer guideline application remain separate work.
+
+## Drawing collections
+
+`DrawingCollection` implements the canonical generic and nongeneric list contracts and nested value-type Enumerator. Duplicate references retain child ownership until every occurrence is removed. Structural mutations invalidate enumeration, including same-value index assignment and empty Clear; child property mutations preserve enumeration. Mutable graph copies duplicate slots independently; frozen copies can retain already-frozen children.
+
+Generic and nongeneric entry validation follow their distinct WPF exception contracts. Copies validate destination bounds, rank and element compatibility. The [official collection implementation](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/DrawingCollection.cs) and pinned reference declarations guide the implementation. `DrawingCollectionTests` covers ownership, cloning, freezing, enumeration and copy validation. Internal native composition callbacks require future compositor consumers.
