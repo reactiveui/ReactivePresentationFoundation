@@ -17,3 +17,11 @@ The contract is checked against the .NET 10 WPF reference assembly and the [offi
 The exact scalar input token is `BitmapCache`. WPF does not support complete scalar output for cache modes: the value serializer refuses these values, while contextless converter output is the full type name and does not roundtrip. These behaviors follow the [official cache-mode converter](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/CacheModeConverter.cs), and are covered by `BitmapCacheTests`.
 
 These types store configuration. Native compositor bitmap caching and visual cache attachment are separate work; these additions do not enable a renderer cache.
+
+## Drawing and guideline resources
+
+`Drawing` supplies the abstract Freezable resource contract and rendered bounds. `GeometryDrawing` retains nullable brush, pen and geometry dependency properties. Empty geometry or absent fill/stroke brushes produces empty bounds. A transparent brush still counts as present; visible content delegates to the existing geometry render-bounds implementation, so its geometric approximation limits also apply here.
+
+`GuidelineSet` owns independent X/Y DoubleCollections by default. A shared frozen metadata prototype creates separate mutable collections for each owner and axis. Array construction copies non-null arrays and accepts all coordinates, including nonfinite values. Both properties remain settable, including direct null assignment, to retain the WPF API. Narrow analyzer suppressions explain those canonical setters.
+
+The implementation follows the [WPF bounds walker](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/BoundsDrawingContextWalker.cs) and guideline resource behavior. `GeometryDrawingGuidelineSetTests` covers visibility, live child mutations, default ownership, copies and freezing. DrawingContext retained-drawing playback and renderer guideline application remain separate work.
