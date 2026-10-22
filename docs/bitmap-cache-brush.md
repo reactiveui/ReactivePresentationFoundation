@@ -19,9 +19,8 @@ parameterless and `Visual` constructors, strongly typed `Clone` and
 The three public static readonly dependency-property identifiers use their
 canonical names. `CreateInstanceCore` supplies the concrete clone instance.
 The canonical protected `OnPropertyChanged` override preserves inherited resource
-notifications. Its forwarding body has a narrow redundant-override suppression
-because removing the declaration changes the WPF surface. Exact opacity coercion
-also has a narrow floating-point comparison suppression: tolerance would admit
+notifications and schedules eligible detached target layout. Exact opacity coercion
+has a narrow floating-point comparison suppression: tolerance would admit
 values WPF rejects, including the representable double immediately below one.
 The target constructor retains the supplied visual; a null target is accepted.
 Inherited `Opacity` remains fixed at `1`; its other valid double values throw
@@ -41,9 +40,19 @@ No new resource graph or public helper API is introduced.
 This change supplies managed state and resource semantics. It does not provide
 bitmap allocation, raster caching, cache invalidation, compositor resources,
 cyclic visual rendering, or backend paint support for this brush.
-`AutoLayoutContent` retains the canonical default and requested state; scheduling
-detached target layout remains separate work. WPF's internal auto-wrapping and
+`AutoLayoutContent` schedules detached UIElement measurement and arrangement as
+described in [BitmapCacheBrush detached layout](bitmap-cache-brush-layout.md). WPF's internal auto-wrapping and
 composition channel machinery are not public managed API and are not emulated.
+
+Backend work must preserve the distinct cache coordinate rules. WPF's
+[native realization](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/resources/BitmapCacheBrush.cpp)
+scales the cache surface to destination sizing width/height without translating
+by the sizing rectangle origin. Its
+[cache traversal](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/WpfGfx/core/uce/drawingcontext.cpp)
+renders target root content directly, bypassing root node properties while
+traversing children normally. A VisualBrush alias would not implement these rules.
+Native filtering, DPI, snapping, ClearType and device allocation policies still
+need separate comparison and verification.
 
 `BitmapCacheBrushTests` covers defaults, direct dependency-property assignment,
 inherited coercion, target identity, independent cloned cache settings, mutable

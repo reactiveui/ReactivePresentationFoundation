@@ -5,7 +5,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Describes a brush whose visual content uses bitmap cache settings.</summary>
-/// <remarks>Rendering and detached target layout require presentation backend support.</remarks>
+/// <remarks>Schedules detached target layout; rendering requires presentation backend support.</remarks>
 public sealed class BitmapCacheBrush : Brush
 {
     /// <summary>Identifies the target visual property.</summary>
@@ -16,6 +16,9 @@ public sealed class BitmapCacheBrush : Brush
 
     /// <summary>Identifies the automatic layout setting.</summary>
     public static readonly DependencyProperty AutoLayoutContentProperty = DependencyProperty.Register(nameof(AutoLayoutContent), typeof(bool), typeof(BitmapCacheBrush), new(true));
+
+    /// <summary>Retains the current one-shot layout request.</summary>
+    private DetachedVisualLayoutRequest? _layoutRequest;
 
     /// <summary>Initializes static members of the <see cref="BitmapCacheBrush"/> class.</summary>
     static BitmapCacheBrush()
@@ -63,6 +66,14 @@ public sealed class BitmapCacheBrush : Brush
     /// <returns>The mutable independent brush.</returns>
     public new BitmapCacheBrush CloneCurrentValue() => (BitmapCacheBrush)base.CloneCurrentValue();
 
+    /// <summary>Checks whether a scheduled request still owns detached content.</summary>
+    /// <param name="request">The request identity.</param>
+    /// <param name="element">The original target.</param>
+    /// <returns>Whether layout is still permitted.</returns>
+    internal bool OwnsLayoutRequest(DetachedVisualLayoutRequest request, UIElement element) =>
+        ReferenceEquals(_layoutRequest, request) && AutoLayoutContent && ReferenceEquals(Target, element)
+        && element.VisualParent is null && !element.IsPresentationRoot && !Dispatcher.HasShutdownStarted;
+
     /// <inheritdoc/>
     internal override string ConvertToString(string? format, IFormatProvider? provider) => GetType().FullName!;
 
@@ -70,8 +81,25 @@ public sealed class BitmapCacheBrush : Brush
     protected override Freezable CreateInstanceCore() => new BitmapCacheBrush();
 
     /// <inheritdoc/>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1181", Justification = "WPF declares this override on BitmapCacheBrush.")]
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e) => base.OnPropertyChanged(e);
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property != TargetProperty && e.Property != AutoLayoutContentProperty)
+        {
+            return;
+        }
+
+        _layoutRequest?.Cancel();
+        _layoutRequest = null;
+        if (!AutoLayoutContent || Target is not UIElement { VisualParent: null, IsPresentationRoot: false } element || Dispatcher.HasShutdownStarted)
+        {
+            return;
+        }
+
+        var request = new DetachedVisualLayoutRequest(this, element);
+        _layoutRequest = request;
+        request.Schedule();
+    }
 
     /// <summary>Enforces the fixed opacity required by the WPF brush contract.</summary>
     /// <param name="owner">The owning brush.</param>

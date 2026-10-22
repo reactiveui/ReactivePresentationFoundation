@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [BitmapCacheBrush detached-layout delivery](validation/bitmap-cache-brush-layout-2026-10-22/README.md) adds one-shot scheduling, cancellation, clone/reentrant handling and presentation-root exclusion through the shared VisualBrush helper. All 82 selected Linux tests pass, including nineteen new cases; the scoped brush declarations retain zero differences. Rendering, cache allocation and complete layout-manager/platform parity remain open.
+
 The [BitmapCacheBrush contract delivery](validation/bitmap-cache-brush-2026-10-22/README.md) adds its canonical sealed type, constructors, dependency properties, typed clones and protected overrides. The scoped comparison reports zero missing/extra declarations; eleven cache/brush tests pass on Linux. Brush rendering, cache allocation and detached target layout remain open.
 
 The [retained OnRender delivery](validation/retained-onrender-2026-10-22/README.md) shares completed callback streams between bounds and painting, preserves hidden ink, and handles failure, invalidation and recursive recording. The 136 selected Linux presentation/Skia tests pass. Lazy recording, resource repaint scheduling and complete compositor/platform equivalence remain bounded as documented.

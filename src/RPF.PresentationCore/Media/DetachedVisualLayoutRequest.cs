@@ -7,7 +7,7 @@ namespace System.Windows.Media;
 internal sealed class DetachedVisualLayoutRequest
 {
     /// <summary>The owning brush.</summary>
-    private readonly VisualBrush _brush;
+    private readonly Brush _brush;
 
     /// <summary>The original detached content.</summary>
     private readonly UIElement _element;
@@ -27,6 +27,15 @@ internal sealed class DetachedVisualLayoutRequest
         _element = element;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="DetachedVisualLayoutRequest"/> class.</summary>
+    /// <param name="brush">The bitmap cache owner.</param>
+    /// <param name="element">The detached content.</param>
+    internal DetachedVisualLayoutRequest(BitmapCacheBrush brush, UIElement element)
+    {
+        _brush = brush;
+        _element = element;
+    }
+
     /// <summary>Publishes both one-shot completion paths with reentrant scheduling protection.</summary>
     internal void Schedule()
     {
@@ -35,7 +44,7 @@ internal sealed class DetachedVisualLayoutRequest
         try
         {
             var operation = _brush.Dispatcher.BeginInvoke(Run, Threading.DispatcherPriority.Normal);
-            if (_completed || !_brush.OwnsLayoutRequest(this, _element))
+            if (_completed || !OwnsLayoutRequest())
             {
                 Cancel();
                 _ = operation.Abort();
@@ -78,6 +87,15 @@ internal sealed class DetachedVisualLayoutRequest
         _ = operation.Abort();
     }
 
+    /// <summary>Checks the owner's current request identity and target eligibility.</summary>
+    /// <returns>Whether the owner still permits layout.</returns>
+    private bool OwnsLayoutRequest() => _brush switch
+    {
+        VisualBrush visual => visual.OwnsLayoutRequest(this, _element),
+        BitmapCacheBrush bitmap => bitmap.OwnsLayoutRequest(this, _element),
+        _ => false,
+    };
+
     /// <summary>Performs one current detached-content layout.</summary>
     private void Run()
     {
@@ -87,13 +105,13 @@ internal sealed class DetachedVisualLayoutRequest
         }
 
         Cancel();
-        if (!_brush.OwnsLayoutRequest(this, _element))
+        if (!OwnsLayoutRequest())
         {
             return;
         }
 
         _element.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-        if (!_brush.OwnsLayoutRequest(this, _element))
+        if (!OwnsLayoutRequest())
         {
             return;
         }
