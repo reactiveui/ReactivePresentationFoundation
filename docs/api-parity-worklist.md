@@ -1,5 +1,11 @@
 # Current WPF API parity worklist
 
+The [path-segment annotation correction](validation/path-segment-nullability-2026-10-22/README.md)
+matches 51 declared top-level reference annotations across eight segment types.
+Null-accepting Points callers now compile against RPF and genuine WPF with warnings
+treated as errors. All 109 selected Linux geometry/drawing cases pass. Recursive
+annotations and complete geometry/platform equivalence remain outstanding.
+
 The [PointCollection parameter correction](validation/point-collection-parameters-2026-10-22/README.md)
 closes the eleven parameter-name pairs recorded in the preceding poly-segment
 section. Scoped declarations now have zero missing/extra rows; the same named
