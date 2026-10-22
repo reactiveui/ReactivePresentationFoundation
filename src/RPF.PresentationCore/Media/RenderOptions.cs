@@ -135,6 +135,7 @@ public static class RenderOptions
     /// <summary>Gets the CachingHint preference from a dependency object.</summary>
     /// <param name="target">The object holding the preference.</param>
     /// <returns>The effective preference.</returns>
+    [AttachedPropertyBrowsableForType(typeof(TileBrush))]
     public static CachingHint GetCachingHint(DependencyObject target)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -153,6 +154,7 @@ public static class RenderOptions
     /// <summary>Gets the CacheInvalidationThresholdMinimum preference from a dependency object.</summary>
     /// <param name="target">The object holding the preference.</param>
     /// <returns>The effective preference.</returns>
+    [AttachedPropertyBrowsableForType(typeof(TileBrush))]
     public static double GetCacheInvalidationThresholdMinimum(DependencyObject target)
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -171,6 +173,7 @@ public static class RenderOptions
     /// <summary>Gets the CacheInvalidationThresholdMaximum preference from a dependency object.</summary>
     /// <param name="target">The object holding the preference.</param>
     /// <returns>The effective preference.</returns>
+    [AttachedPropertyBrowsableForType(typeof(TileBrush))]
     public static double GetCacheInvalidationThresholdMaximum(DependencyObject target)
     {
         ArgumentNullException.ThrowIfNull(target);

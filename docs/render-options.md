@@ -15,6 +15,6 @@ All six use `UIPropertyMetadata` and real dependency-object storage, support `Se
 
 `ProcessRenderMode` starts at `RenderMode.Default`, retains `Default` or `SoftwareOnly` across calls, and rejects other values with `InvalidEnumArgumentException` for parameter `value`. Its storage is process-wide and uses volatile access. This is a managed preference: the current renderer does not consume these settings to select a graphics backend or enforce scaling, antialiasing, ClearType, or caching behavior. The API makes no claim about GPU availability or actual software rendering.
 
-The three general rendering getters carry the canonical `AttachedPropertyBrowsableForType(DependencyObject)` annotation. WPF annotates the three caching getters with `TileBrush`; RPF currently has no `TileBrush` type, so those browsing annotations are omitted. No placeholder brush type is introduced for these annotations.
+The three general rendering getters carry the canonical `AttachedPropertyBrowsableForType(DependencyObject)` annotation. The three caching getters carry the canonical `AttachedPropertyBrowsableForType(TileBrush)` annotation, covered by `RenderOptionsTileBrushMetadataTests`.
 
 `RenderOptionsTests` covers defaults and metadata, independent storage, clearing, valid enum members and invalid values, nonfinite thresholds, null targets, and process preference retention with restoration of global state.
