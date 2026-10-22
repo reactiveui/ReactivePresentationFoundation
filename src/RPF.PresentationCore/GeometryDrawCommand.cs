@@ -7,4 +7,11 @@ namespace System.Windows.Media;
 /// <param name="Brush">The optional fill.</param>
 /// <param name="Pen">The optional stroke.</param>
 /// <param name="Geometry">The live geometry.</param>
-public sealed record GeometryDrawCommand(Brush? Brush, Pen? Pen, Geometry Geometry) : DrawCommand;
+public sealed record GeometryDrawCommand(Brush? Brush, Pen? Pen, Geometry Geometry) : DrawCommand
+{
+    /// <summary>Gets a value indicating whether the geometry represents value-based primitive arguments.</summary>
+    internal bool IsGeneratedPrimitive { get; init; }
+
+    /// <summary>Gets the live clocks to preserve when producing an independent primitive drawing.</summary>
+    internal IReadOnlyList<(DependencyProperty Property, AnimationClock? Clock)>? PrimitiveClocks { get; init; }
+}

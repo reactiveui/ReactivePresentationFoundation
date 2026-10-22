@@ -6,7 +6,7 @@ The query reads the last completed recording from `DrawingVisual.RenderOpen` or 
 
 Each call creates new enclosing nodes and child collections. Editing those new nodes or collections does not replace retained commands. Explicit DrawDrawing commands retain the supplied Drawing object directly, so edits to it remain live. Referenced brushes, pens, geometries, image sources, video players and animation clocks also retain their identities.
 
-The managed conversion currently supports rectangles, rounded rectangles, explicit geometry/drawing resources, images, videos and nested drawing-context clips. Text and RPF visual/viewport extension commands still throw `NotSupportedException` during conversion. This is a remaining limitation, not a WPF behavior claim.
+The managed conversion currently supports rectangles, rounded rectangles, lines, ellipses, explicit geometry/drawing resources, images, videos and nested drawing-context clips. Value-based primitive geometry is copied for queries and keeps its animation clocks; unanimated copies are frozen. Text and RPF visual/viewport extension commands still throw `NotSupportedException` during conversion. This is a remaining limitation, not a WPF behavior claim.
 
 ## Canonical reference
 

@@ -47,11 +47,41 @@ internal static class DrawingGroupRecording
     {
         RPF.Presentation.DrawingResourceDrawCommand resource => resource.Drawing,
         RectangleDrawCommand rectangle => new GeometryDrawing(rectangle.Brush, rectangle.Pen, new RectangleGeometry(rectangle.Rect, rectangle.RadiusX, rectangle.RadiusY)),
-        GeometryDrawCommand geometry => new GeometryDrawing(geometry.Brush, geometry.Pen, geometry.Geometry),
+        GeometryDrawCommand geometry => CreateGeometryDrawing(geometry),
         ImageDrawCommand image => new ImageDrawing(image.ImageSource, image.Rect),
         VideoDrawCommand video => CreateVideoDrawing(video),
         _ => throw new NotSupportedException("This drawing context command cannot yet be represented as a retained drawing resource."),
     };
+
+    /// <summary>Copies value-based primitive geometry while preserving explicit resource identity.</summary>
+    /// <param name="command">The retained geometry command.</param>
+    /// <returns>The drawing resource.</returns>
+    private static GeometryDrawing CreateGeometryDrawing(GeometryDrawCommand command)
+    {
+        if (!command.IsGeneratedPrimitive)
+        {
+            return new(command.Brush, command.Pen, command.Geometry);
+        }
+
+        var geometry = command.Geometry.Clone();
+        if (command.PrimitiveClocks is { } clocks)
+        {
+            foreach (var (property, clock) in clocks)
+            {
+                if (clock is not null)
+                {
+                    geometry.ApplyAnimationClock(property, clock);
+                }
+            }
+        }
+
+        if (geometry.CanFreeze)
+        {
+            geometry.Freeze();
+        }
+
+        return new(command.Brush, command.Pen, geometry);
+    }
 
     /// <summary>Retains video identity and any rectangle animation.</summary>
     /// <param name="command">The recorded video command.</param>

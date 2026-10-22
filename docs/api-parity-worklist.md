@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [line/ellipse command delivery](validation/drawing-primitives-2026-10-22/README.md) adds four callable overloads, typed live geometry clocks and isolated drawing-query conversion, with 60 selected Linux tests passing. Immutable unanimated geometry avoids observer/animation work. One narrow suppression preserves WPF's eight-parameter signature. DrawingContext facade/abstract-slot differences remain explicit.
+
 The [retained DrawDrawing delivery](validation/draw-drawing-2026-10-22/README.md) adds live resource identity, mutable bounds/ownership, cycle/depth guards, conversion and Skia playback, with 83 selected Linux tests passing. Callable signatures match after explicitly normalizing abstract flags; the full DrawingContext facade and composite hit-testing differences remain open.
 
 The [DrawingVisual.Drawing delivery](validation/drawing-visual-drawing-2026-10-22/README.md) adds the canonical completed-content property with a matching scoped declaration and 30 passing Linux tests. The full class hierarchy remains outside this projection. [Glyph prerequisites](glyph-run-prerequisites.md) identify the real font-engine foundation needed for text drawing conversion; no placeholder types are added.
