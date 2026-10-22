@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [BitmapCacheBrush hidden-root delivery](validation/bitmap-cache-brush-hidden-root-2026-10-22/README.md) replays completed hidden/collapsed local content through canonical GetDrawing while retaining ordinary child traversal and failure cleanup. All 63 selected Linux tests pass. Text/extension conversion, persistent caching and full native platform equivalence remain open.
+
 The [BitmapCacheBrush live-frame validation](validation/bitmap-cache-brush-live-frames-2026-10-22/README.md) adds five native-buffer video/viewport cases for pixels, alpha, frame leases, closure, omission, reentrant generations and failure recovery. All 27 selected Linux tests pass. Hardware GPU/decoder/compositor and full platform parity remain unverified.
 
 The [BitmapCacheBrush playback delivery](validation/bitmap-cache-brush-rendering-2026-10-22/README.md) adds bounded Skia snapshots with native coordinate/repeat rules, cache-policy fallback and shared lifetime/recursion/allocation guards. All 86 selected Linux pixel/regression tests pass. Hidden roots, persistent caching, native device policies and complete platform equivalence remain open.

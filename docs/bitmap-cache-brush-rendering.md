@@ -9,9 +9,10 @@ policy; this is not a verified native WPF equivalence claim.
 
 Source ink is normalized by subtracting its local bounds origin. Target root
 position, opacity and renderer clips are bypassed while descendants use ordinary
-traversal. UIElement's hidden-content policy remains active: hidden retained root
-ink is not replayed through this backend. No assembly identities or public helper
-APIs are changed to obtain internal hidden-content access.
+traversal. Hidden and collapsed UIElement roots replay their previously recorded
+local drawing through VisualTreeHelper.GetDrawing, without invoking hidden
+OnRender callbacks. See [hidden root replay](bitmap-cache-brush-hidden-root.md)
+for the supported command subset and recovery behavior.
 
 The cache surface uses the effective raster scale and rounded-up dimensions,
 preserving fractional edge padding. The resulting bitmap maps to destination
@@ -32,7 +33,7 @@ Playback borrows the active renderer and outer-root viewport/video ownership sco
 
 Snapshots observe live source commands, cache settings and target replacement on
 subsequent paints. They are not a persistent compositor cache. Native DPI,
-filtering precision, ClearType, SnapsToDevicePixels, hidden root replay, complete
+filtering precision, ClearType, SnapsToDevicePixels, complete
 visual effects and automatic repaint scheduling for every resource graph remain
 open. No complete WPF runtime or prebuilt-library compatibility claim follows
 from this bounded implementation.

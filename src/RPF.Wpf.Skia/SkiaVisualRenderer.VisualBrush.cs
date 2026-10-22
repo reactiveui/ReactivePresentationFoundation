@@ -47,7 +47,7 @@ public sealed partial class SkiaVisualRenderer
         _visualBrushDepth++;
         try
         {
-            (_activeRenderer ?? new SkiaVisualRenderer()).RenderVisualContent(visual, canvas);
+            (_activeRenderer ?? new SkiaVisualRenderer()).RenderBitmapCacheRoot(visual, canvas);
         }
         finally
         {
