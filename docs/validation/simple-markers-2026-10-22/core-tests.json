@@ -1,0 +1,269 @@
+{
+  "total": 237,
+  "results": [
+    {
+      "name": "rpf-simple-markers-ArcSizeCoercionTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-ArcSweepDirectionTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-CompositeGeometryTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawDrawingTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingAnimatedImageTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingAnimatedRectangleTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingContextFacadeTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingGroupTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingMaskRangeBoundsTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingOpacityMaskTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingStateScopeEdgeTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingStateScopeShapeHitsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingStateScopeTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-DrawingVisualInkTests",
+      "total": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-EllipsePathConversionTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-FrameworkExtensibleLifecycleTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryConverterTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryGroupEmptyTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryGroupNullabilityTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryHitTestParametersTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryHitTestResultTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryOperationsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryPenTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-GeometryPrimitiveParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-LegacyEffectScopeTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-LinePathConversionTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-MutableGeometryValueTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-PathConversionNullabilityTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-PathSegmentNullabilityTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-PointCollectionParameterTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-PolySegmentDefaultTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-RectanglePathConversionTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-RetainedOnRenderTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextBoundsContractTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextCharactersTests",
+      "total": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextCollapsingPropertiesTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextControlRunTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextEmbeddedObjectContractTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextModifierTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextParagraphContractTests",
+      "total": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextRunContractTests",
+      "total": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TextSimpleMarkerPropertiesTests",
+      "total": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-TypefaceValueTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-simple-markers-VisualTreeHelperDrawingTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
