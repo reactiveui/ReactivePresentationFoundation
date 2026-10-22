@@ -12,8 +12,11 @@ foreground and background brushes, culture, and text effects. Its optional
 virtual values default to `BaselineAlignment.Baseline`, `null` typography
 properties, and `null` number substitution.
 
-`PixelsPerDip` is mutable and defaults to `1.0`, corresponding to the standard
-96-DPI scale. These types provide the data contracts only; they do not include a
+`PixelsPerDip` is mutable and currently initializes to the portable `1.0` fallback,
+corresponding to 96 DPI. WPF obtains this initial value from cached desktop DPI;
+native desktop-scale initialization remains parity work. Callers can supply their
+actual scale through the canonical property. These types provide data contracts;
+they do not include a
 text formatter or rendering implementation.
 
 The API shape and default virtual behavior follow .NET WPF v10.0.13

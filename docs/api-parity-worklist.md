@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [TextCharacters delivery](validation/text-characters-2026-10-22/README.md) adds all four constructors with buffer-first validation, retained storage, permissive WPF size semantics and canonical sealed getters. All 94 selected Linux presentation cases pass. The three-type declaration cohort has no missing/extra rows, and a WPF-reference-compiled library constructs TextCharacters unchanged on Linux. Desktop-DPI initialization remains an explicit gap; these contracts do not implement TextFormatter.
+
 The [text-run contract delivery](validation/text-run-contracts-2026-10-22/README.md) adds TextRun and TextRunProperties with canonical abstract/virtual slots and optional defaults. All 82 selected Linux presentation cases pass; both scoped declaration comparisons have zero missing/extra rows. A library compiled against genuine WPF references runs unchanged against RPF with matching PresentationCore identity in this dependency slice. Text layout and glyph/font foundations remain outstanding.
 
 The [native Bezier foundation](validation/native-bezier-paths-2026-10-22/README.md) preserves path/stream cubic and quadratic controls in drawing and clipping, with transformed poly-curves and stroke gaps. All 148 selected Linux Skia cases pass; a fixed-input sample halves managed allocation. Arc-containing paths retain the established fallback. The scoped API report is unchanged; full pen/outline/sampling work still precedes guideline delivery.

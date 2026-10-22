@@ -45,3 +45,9 @@ TextFormatter layout, GlyphTypeface/GlyphRun foundations and full text rendering
 remain separate work. These are real application-extensible data contracts; this
 section does not implement an absent formatting engine. Native Windows/macOS
 behavior and broader WPF binary compatibility are not certified by this Linux gate.
+
+Subsequent source review confirmed that WPF's initial PixelsPerDip comes from
+cached desktop DPI, whereas RPF currently uses a 96-DPI fallback. The default-value
+test verifies that fallback on this machine; it does not certify high-DPI startup
+equivalence. Native-scale initialization remains an explicit parity gap. The
+unchanged-library proof assigns pixel scale explicitly and is unaffected by it.
