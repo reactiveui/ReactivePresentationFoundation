@@ -1,0 +1,89 @@
+{
+  "scope": "Declared accessible type, field, property, event and method symbols plus explicit interface declarations; excludes custom attributes except params/readonly projections, recursive annotations, assembly identity and runtime behavior",
+  "types": [
+    {
+      "name": "System.Windows.Media.TextEffect",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.TextEffectCollection",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.TextEffectCollection\u002BEnumerator",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.PixelFormat",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.PixelFormatConverter",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.PixelFormats",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.PixelFormatChannelMask",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.Imaging.BitmapSizeOptions",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Media.Imaging.Rotation",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Documents.TextElement",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Controls.TextBlock",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "name": "System.Windows.Documents.FlowDocument",
+      "candidatePresent": true,
+      "referencePresent": true,
+      "missing": [],
+      "extra": []
+    }
+  ]
+}

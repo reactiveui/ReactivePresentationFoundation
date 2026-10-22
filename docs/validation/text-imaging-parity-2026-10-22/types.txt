@@ -1,0 +1,12 @@
+System.Windows.Media.TextEffect
+System.Windows.Media.TextEffectCollection
+System.Windows.Media.TextEffectCollection+Enumerator
+System.Windows.Media.PixelFormat
+System.Windows.Media.PixelFormatConverter
+System.Windows.Media.PixelFormats
+System.Windows.Media.PixelFormatChannelMask
+System.Windows.Media.Imaging.BitmapSizeOptions
+System.Windows.Media.Imaging.Rotation
+System.Windows.Documents.TextElement
+System.Windows.Controls.TextBlock
+System.Windows.Documents.FlowDocument

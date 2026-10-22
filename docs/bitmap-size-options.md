@@ -28,7 +28,7 @@ These are options values. Constructing one does not decode, resize, rotate, or r
 
 ## Validation boundary
 
-The 22 October follow-up adds four Linux edge-case tests without changing the implementation. They check factory independence, integer limits, dimension exception details and validation order, ordinal rotation values versus degree numbers, and constructor/property visibility. The existing implementation already provides this API; this follow-up adds no new public types. See `BitmapSizeOptionsTests` and the text/imaging validation dossier for the later receipts.
+The 22 October follow-up adds four Linux edge-case tests without changing the implementation. They check factory independence, integer limits, dimension exception details and validation order, ordinal rotation values versus degree numbers, and constructor/property visibility. The existing implementation already provides this API; this follow-up adds no new public types. See `BitmapSizeOptionsTests` and the [text/imaging validation dossier](validation/text-imaging-parity-2026-10-22/README.md) for the later receipts.
 
 The selected .NET 10 product has exact declared public/protected metadata agreement with the official reference, including effective nullability. Five focused tests pass on .NET 10.0.13. The genuine Windows corpus matches all five availability cases exactly and all 304 behavior cases under one explicit platform projection: CRLF becomes LF only in CoreLib `ArgumentOutOfRangeException` messages. Raw comparison fails on those newlines; other fields, exception sources, and localized rotation messages remain exact.
 
