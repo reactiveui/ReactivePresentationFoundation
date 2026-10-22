@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [BitmapCacheBrush live-frame validation](validation/bitmap-cache-brush-live-frames-2026-10-22/README.md) adds five native-buffer video/viewport cases for pixels, alpha, frame leases, closure, omission, reentrant generations and failure recovery. All 27 selected Linux tests pass. Hardware GPU/decoder/compositor and full platform parity remain unverified.
+
 The [BitmapCacheBrush playback delivery](validation/bitmap-cache-brush-rendering-2026-10-22/README.md) adds bounded Skia snapshots with native coordinate/repeat rules, cache-policy fallback and shared lifetime/recursion/allocation guards. All 86 selected Linux pixel/regression tests pass. Hidden roots, persistent caching, native device policies and complete platform equivalence remain open.
 
 The [VisualTreeHelper.GetDrawing delivery](validation/visual-tree-helper-drawing-2026-10-22/README.md) adds the canonical retained local-content query without render callbacks. All 26 selected Linux tests pass; the scoped declaration matches WPF. Text and RPF visual/viewport command conversion, the remaining helper API and complete platform parity remain open.
