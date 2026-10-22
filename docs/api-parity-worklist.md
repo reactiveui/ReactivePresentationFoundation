@@ -5,6 +5,8 @@ The latest published inventory snapshot is [v2534, 18 October 2026](api-parity-w
 The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9,363 strict declared-row matches among 37,100 reference rows. The [dossier](validation/api-parity-inventory-v2534/README.md) records frozen source/artifact provenance and limitations, including logical owner aliases and unverified physical owner/forwarder identity. WebBrowser and BrowserInteropHelper remain user-owned excluded work.
 
 ## Current bounded work — 22 October 2026
+The [GeometryGroup emptiness correction](validation/geometry-group-empty-2026-10-22/README.md) replaces flattening with canonical child structural queries and early exit. All 82 selected Linux geometry/drawing cases pass; scoped declarations have no missing/extra rows. A fixed-input 256-call probe drops allocation from 10,457,088 bytes to zero with unchanged results. Group curve conversion and full native/API parity remain outstanding.
+
 
 The [path-conversion nullability correction](validation/path-conversion-nullability-2026-10-22/README.md) restores WPF-oblivious return/parameter metadata on CreateFromGeometry. Nullable-enabled null callers compile against RPF and genuine WPF with warnings treated as errors and no diagnostics; the runtime metadata test and all 76 selected Linux geometry/drawing cases pass. Other annotations and complete geometry/platform equivalence remain unverified.
 

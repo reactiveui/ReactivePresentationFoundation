@@ -40,7 +40,21 @@ public sealed class GeometryGroup : Geometry
     public override bool IsEmpty()
     {
         ReadPreamble();
-        return GeometryAlgorithms.Flatten(this, StandardFlatteningTolerance, ToleranceType.Absolute).Figures.Count == 0;
+        var children = Children;
+        if (children is null)
+        {
+            return true;
+        }
+
+        for (var index = 0; index < children.Count; index++)
+        {
+            if (!children[index].IsEmpty())
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <inheritdoc/>

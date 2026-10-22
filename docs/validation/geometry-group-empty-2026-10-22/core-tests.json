@@ -1,0 +1,95 @@
+{
+  "total": 82,
+  "results": [
+    {
+      "name": "rpf-group-empty-core-CompositeGeometryTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-DrawDrawingTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-DrawingVisualInkTests",
+      "total": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-EllipsePathConversionTests",
+      "total": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-GeometryConverterTests",
+      "total": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-GeometryGroupEmptyTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-GeometryHitTestParametersTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-GeometryHitTestResultTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-GeometryOperationsTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-GeometryPenTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-GeometryPrimitiveParityTests",
+      "total": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-LinePathConversionTests",
+      "total": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-MutableGeometryValueTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-PathConversionNullabilityTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-group-empty-core-RectanglePathConversionTests",
+      "total": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
