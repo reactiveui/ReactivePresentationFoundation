@@ -1,0 +1,3 @@
+0adaaddc6b70e7f8c63f2b9d2364995fa3081e7b7acadc022d60fae462fb7baf  src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll
+e9fcca6d2a37ca90555c654833ffb57d27e35cf642a51913d2979c6a50bb3f62  src/RPF.PresentationCore/bin/Debug/net10.0/PresentationCore.dll
+e858a1788db4fb1410829c5e203cc08406fc80ad17a7104237e4f2a4d86c7e8a  tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll
