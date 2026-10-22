@@ -1,0 +1,2 @@
+efa32ef042269810ca5d4cf305ec8ddc152257e082644bff67e018daa5c9c0d0  src/RPF.PresentationCore/bin/Debug/net10.0/PresentationCore.dll
+fb9edc42f149d3757da85f59f768315ebd21bcbce1b60ef7735cd47e225187b4  tests/RPF.Wpf.Skia.Tests/bin/Debug/net10.0/RPF.Wpf.Skia.Tests.dll

@@ -6,6 +6,8 @@ The [current baseline](api-parity-baseline.md) records 9,604 SDK-signature and 9
 
 ## Current bounded work — 22 October 2026
 
+The [image-conversion delivery](validation/image-conversion-parity-2026-10-22/README.md) adds ImageSourceConverter and ImageSourceValueSerializer with the base attributes, local URI/encoded-data conversion and URI-backed markup strings. All three selected declarations match the pinned reference under the scoped comparison; 24 selected Skia tests pass on Linux. Full BitmapFrame/WIC identity, pack/network input and native OLE decoding remain open.
+
 The [drawing, image and decoration resource delivery](validation/drawing-decoration-parity-2026-10-22/README.md) adds retained image/group and legacy bitmap-effect resources, restores the ImageSource Freezable base, and repairs the text-decoration resource family. All eleven selected declarations match the pinned reference under the scoped comparison; 148 selected Linux tests pass, including fourteen RGBA pixel-rendering tests. Drawing-image playback, complete DrawingContext/imaging APIs and custom decoration rendering remain open. Historical inventory totals are unchanged.
 
 The [symbol-pointer delivery](validation/symbol-text-pointers-2026-10-22/README.md) replaces flattened public pointer offsets with structural symbols, adds live anchors and supported pointer edits/layout methods, and supplies TextEffectResolver/Target. Its six selected declarations match the pinned reference under the scoped comparison, with 156 selected Linux tests. Detached containers, full caret/shaping behavior and arbitrary text-container edit equivalence remain open.

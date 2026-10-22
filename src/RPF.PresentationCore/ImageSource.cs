@@ -5,6 +5,8 @@
 namespace System.Windows.Media;
 
 /// <summary>Describes an image in device independent units.</summary>
+[System.ComponentModel.TypeConverter(typeof(ImageSourceConverter))]
+[System.Windows.Markup.ValueSerializer(typeof(ImageSourceValueSerializer))]
 public abstract class ImageSource : Animatable, IFormattable
 {
     /// <summary>The device independent resolution.</summary>
@@ -39,7 +41,7 @@ public abstract class ImageSource : Animatable, IFormattable
     public override string ToString()
     {
         ReadPreamble();
-        return base.ToString()!;
+        return FormatImage();
     }
 
     /// <summary>Formats the image using its object representation.</summary>
@@ -48,7 +50,7 @@ public abstract class ImageSource : Animatable, IFormattable
     public string ToString(IFormatProvider? provider)
     {
         ReadPreamble();
-        return base.ToString()!;
+        return FormatImage();
     }
 
     /// <inheritdoc/>
@@ -56,8 +58,16 @@ public abstract class ImageSource : Animatable, IFormattable
     string IFormattable.ToString(string? format, IFormatProvider? provider)
     {
         ReadPreamble();
-        return base.ToString()!;
+        return FormatImage();
     }
+
+    /// <summary>Reports whether a URI can represent this image.</summary>
+    /// <returns>Whether URI serialization is available.</returns>
+    internal virtual bool CanSerializeImage() => false;
+
+    /// <summary>Formats the image reference or resource identity.</summary>
+    /// <returns>The image representation.</returns>
+    internal virtual string FormatImage() => base.ToString()!;
 
     /// <summary>Converts pixels to device independent units using WPF's single precision calculation.</summary>
     /// <param name="dpi">The resolution in dots per inch.</param>

@@ -133,6 +133,16 @@ public sealed class BitmapImage : BitmapSource, System.ComponentModel.ISupportIn
     }
 
     /// <inheritdoc/>
+    internal override bool CanSerializeImage()
+    {
+        ReadPreamble();
+        return _uriSource is not null;
+    }
+
+    /// <inheritdoc/>
+    internal override string FormatImage() => _uriSource?.ToString() ?? base.FormatImage();
+
+    /// <inheritdoc/>
     protected override Freezable CreateInstanceCore() => new BitmapImage();
 
     /// <inheritdoc/>
