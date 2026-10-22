@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.Windows.Media;
 
 /// <summary>Provides an ordered, freezable collection of text effects.</summary>
+[Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)]
 public sealed class TextEffectCollection : Animatable, IList, IList<TextEffect>
 {
     /// <summary>Stores the immutable prototype for dependency-property defaults.</summary>

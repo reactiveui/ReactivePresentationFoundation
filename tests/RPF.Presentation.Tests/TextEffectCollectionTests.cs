@@ -18,6 +18,16 @@ public sealed class TextEffectCollectionTests
     /// <summary>The larger text effect range length.</summary>
     private const int LargeCount = 20;
 
+    /// <summary>Preserves the declared localization metadata used by WPF tooling.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DeclaresCanonicalLocalizationMetadata()
+    {
+        var attribute = (LocalizabilityAttribute)Attribute.GetCustomAttribute(typeof(TextEffectCollection), typeof(LocalizabilityAttribute), false)!;
+        await Assert.That(attribute.Category).IsEqualTo(LocalizationCategory.None);
+        await Assert.That(attribute.Readability).IsEqualTo(Readability.Unreadable);
+    }
+
     /// <summary>Typed and untyped mutation preserve distinct null contracts and fail-fast enumeration.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

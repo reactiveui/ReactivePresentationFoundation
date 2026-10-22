@@ -12,6 +12,8 @@ The [official constructor](https://github.com/dotnet/wpf/blob/main/src/Microsoft
 
 The internal frozen empty collection serves as a prototype for owner defaults. Generic and nongeneric null/type validation retain their distinct exception contracts. `TextEffectCollectionTests` checks graph copies, freeze, duplicates, array validation, constructor guards and versioned enumeration against the [official generated collection](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/TextEffectCollection.cs).
 
+The collection declares WPF's Localizability attribute with category None and readability Unreadable. A focused reflection test protects that tooling metadata, which is outside the generic declaration probe's scope.
+
 ## Framework owners
 
 TextElement, TextBlock and FlowDocument expose the canonical TextEffects dependency-property field and CLR property. They share the same dependency-property identity, with render-only framework metadata. Effects do not inherit into child text elements. Each owner receives its own mutable default collection; the public metadata default remains a shared frozen empty prototype. Explicit null is accepted, and clearing the local value restores a fresh default.
