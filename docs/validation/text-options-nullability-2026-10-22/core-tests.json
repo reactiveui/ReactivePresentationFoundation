@@ -1,0 +1,23 @@
+{
+  "total": 8,
+  "results": [
+    {
+      "name": "rpf-text-options-RenderTextOptionsXamlTests",
+      "total": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-text-options-TextOptionsContractTests",
+      "total": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rpf-text-options-TextOptionsTests",
+      "total": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}

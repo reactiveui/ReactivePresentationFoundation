@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Media;
 
+#nullable disable annotations
+
 /// <summary>Provides attached properties controlling text formatting, rendering, and hinting.</summary>
 public static class TextOptions
 {
