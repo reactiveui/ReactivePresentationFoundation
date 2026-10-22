@@ -55,7 +55,7 @@ public sealed class TickBarTests
         bar.Measure(new(ProbeWidth, ProbeHeight));
         bar.Arrange(new(0, 0, ProbeWidth, ProbeHeight));
 
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         bar.RenderDrawing(drawing);
 
         await Assert.That(drawing.Commands.Count).IsEqualTo(LastTickIndex + 1);

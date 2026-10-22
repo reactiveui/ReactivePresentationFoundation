@@ -43,7 +43,7 @@ public sealed partial class ContentControlMarkupExecutionTests
             view.Host.Measure(new(180, 60)); view.Host.Arrange(new(0, 0, 180, 60));
             var text = global::System.Windows.Media.VisualTreeHelper.GetChild(view.Host, 0) as global::System.Windows.Controls.TextBlock;
             if (text is null) return false;
-            using var drawing = new global::System.Windows.Media.DrawingContext(); text.RenderDrawing(drawing);
+            using var drawing = new global::RPF.Presentation.DrawingRecorder(); text.RenderDrawing(drawing);
             var drawn = false;
             foreach (var command in drawing.Commands) if (command is global::System.Windows.Media.FormattedTextDrawCommand) drawn = true;
             return Equals(view.Host.Content, "actual text content") && text.Text == "actual text content"

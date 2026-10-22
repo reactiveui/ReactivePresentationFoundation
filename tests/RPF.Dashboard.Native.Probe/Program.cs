@@ -208,13 +208,13 @@ internal static partial class Program
     private static bool BothFailed(MediaViewportLabWindow lab, string source) => lab.LastMediaObservation.Contains("Open requested: " + Path.GetFileName(source), StringComparison.Ordinal) && lab.LastMediaObservation.Contains("Element: MediaFailed:", StringComparison.Ordinal) && lab.LastMediaObservation.Contains("Player: MediaFailed:", StringComparison.Ordinal);
     private static ViewportSceneSource SceneSource(MediaViewportLabWindow lab)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         ((Viewport3DVisual)VisualTreeHelper.GetChild(lab.SceneViewport, 0)).RenderDrawing(drawing);
         return drawing.Commands.OfType<ViewportDrawCommand>().Single().Source;
     }
     private static IMediaFrameLease? ElementFrame(MediaViewportLabWindow lab)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         lab.MediaControl.RenderDrawing(drawing);
         return drawing.Commands.OfType<VideoDrawCommand>().SingleOrDefault()?.AcquireFrame();
     }

@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies visible overlay drawing above a cached browser image.</summary>
@@ -123,7 +124,7 @@ public sealed partial class BrowserOverlayRenderingTests
     /// <param name="commands">The accumulated local drawing commands.</param>
     private static void RecordVisual(Visual visual, List<DrawCommand> commands)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
         commands.AddRange(drawing.Commands);
         foreach (var child in visual.VisualChildren)

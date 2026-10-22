@@ -76,7 +76,7 @@ public sealed class ShapePenParityTests
     /// <returns>The geometry command.</returns>
     private static GeometryDrawCommand Capture(Shape shape)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         shape.RenderDrawing(drawing);
         return (GeometryDrawCommand)drawing.Commands[0];
     }

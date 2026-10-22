@@ -23,7 +23,7 @@ public sealed partial class ContentControlMarkupTests
         ((IAddChild)owner).AddChild(child);
         owner.Measure(Available);
         owner.Arrange(new(default, Available));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         DrawRetainedTree(owner, drawing);
         var contentRetained = ReferenceEquals(owner.Content, child);
         var actualParent = ReferenceEquals(VisualTreeHelper.GetParent(child), owner);

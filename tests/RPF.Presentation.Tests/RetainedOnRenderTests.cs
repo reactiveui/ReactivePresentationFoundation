@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Exercises transactional retained element rendering.</summary>
@@ -31,7 +32,7 @@ public sealed class RetainedOnRenderTests
     {
         var element = new InkElement { RenderSize = new(InitialWidth, InitialHeight) };
         await Assert.That(VisualTreeHelper.GetContentBounds(element)).IsEqualTo(new(0, 0, InitialWidth, InitialHeight));
-        using DrawingContext drawing = new();
+        using DrawingRecorder drawing = new();
         element.RenderDrawing(drawing);
         await Assert.That(drawing.Commands.Count).IsEqualTo(1);
         await Assert.That(element.RenderCount).IsEqualTo(1);
@@ -53,7 +54,7 @@ public sealed class RetainedOnRenderTests
         element.Visibility = Visibility.Hidden;
         element.RenderSize = new(ReplacementWidth, ReplacementHeight);
         await Assert.That(VisualTreeHelper.GetContentBounds(element)).IsEqualTo(new(0, 0, InitialWidth, InitialHeight));
-        using DrawingContext hidden = new();
+        using DrawingRecorder hidden = new();
         element.RenderDrawing(hidden);
         await Assert.That(hidden.Commands.Count).IsEqualTo(0);
         await Assert.That(element.RenderCount).IsEqualTo(1);
@@ -86,10 +87,10 @@ public sealed class RetainedOnRenderTests
     public async Task MutableBrushRemainsLive()
     {
         var element = new InkElement { RenderSize = new(InitialWidth, InitialHeight) };
-        using DrawingContext first = new();
+        using DrawingRecorder first = new();
         element.RenderDrawing(first);
         element.Paint.Color = Colors.Blue;
-        using DrawingContext second = new();
+        using DrawingRecorder second = new();
         element.RenderDrawing(second);
         await Assert.That(ReferenceEquals(first.Commands[0], second.Commands[0])).IsTrue();
         await Assert.That(element.Paint.Color).IsEqualTo(Colors.Blue);
@@ -121,12 +122,12 @@ public sealed class RetainedOnRenderTests
     public async Task ReentrantRecordingUsesPreviousSnapshot()
     {
         var element = new InkElement { RenderSize = new(InitialWidth, InitialHeight) };
-        using DrawingContext original = new();
+        using DrawingRecorder original = new();
         element.RenderDrawing(original);
-        using DrawingContext recursive = new();
+        using DrawingRecorder recursive = new();
         element.AfterDrawing = () => element.RenderDrawing(recursive);
         element.RenderSize = new(ReplacementWidth, ReplacementHeight);
-        using DrawingContext replacement = new();
+        using DrawingRecorder replacement = new();
         element.RenderDrawing(replacement);
         await Assert.That(element.RenderCount).IsEqualTo(ReplacementRenderCount);
         await Assert.That(recursive.Commands.Count).IsEqualTo(1);

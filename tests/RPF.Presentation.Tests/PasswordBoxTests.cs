@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies masked password editing without dependency-property plaintext or export commands.</summary>
@@ -239,7 +240,7 @@ public sealed class PasswordBoxTests
             box.Arrange(new(0, 0, Width, Height));
             _ = box.Focus();
             box.SelectAll();
-            using var context = new DrawingContext();
+            using var context = new DrawingRecorder();
             box.RenderDrawing(context);
             var commands = MaskCommands(context);
             var measured = measurer.Text;
@@ -283,7 +284,7 @@ public sealed class PasswordBoxTests
             };
             box.Measure(new(Width, Height));
             box.Arrange(new(0, 0, Width, Height));
-            using var initialContext = new DrawingContext();
+            using var initialContext = new DrawingRecorder();
             box.RenderDrawing(initialContext);
             var first = MaskCommands(initialContext)[0];
             box.FontFamily = new(ChangedFontFamilyName);
@@ -291,7 +292,7 @@ public sealed class PasswordBoxTests
             box.FontStyle = FontStyles.Normal;
             box.FontStretch = FontStretches.Normal;
             box.Measure(new(Width, Height));
-            using var changedContext = new DrawingContext();
+            using var changedContext = new DrawingRecorder();
             box.RenderDrawing(changedContext);
             var changed = MaskCommands(changedContext)[0];
             var measuredFaces = measurer.Faces;
@@ -337,7 +338,7 @@ public sealed class PasswordBoxTests
     /// <summary>Collects retained formatted mask descriptors without invoking renderer side effects.</summary>
     /// <param name="context">The retained drawing context.</param>
     /// <returns>The formatted mask commands.</returns>
-    private static List<FormattedText> MaskCommands(DrawingContext context)
+    private static List<FormattedText> MaskCommands(DrawingRecorder context)
     {
         var commands = new List<FormattedText>();
         foreach (var command in context.Commands)

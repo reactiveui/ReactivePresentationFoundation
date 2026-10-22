@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
+using RPF.Presentation;
 
 namespace RPF.Wpf.Skia;
 
@@ -15,7 +16,7 @@ public sealed partial class SkiaVisualRenderer
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Media.Imaging.BitmapSource, SKImage> Images = new();
 
     /// <summary>Caches native image handles for the lifetime of each raw pixel snapshot.</summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RPF.Presentation.RgbaBitmapSource, SKImage> RgbaImages = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RgbaBitmapSource, SKImage> RgbaImages = new();
 
     /// <summary>Performs the render operation.</summary>
     /// <param name = "visual">The visual value.</param>
@@ -275,7 +276,7 @@ public sealed partial class SkiaVisualRenderer
         }
 
         SKImage cached;
-        if (command.ImageSource is RPF.Presentation.RgbaBitmapSource rgba)
+        if (command.ImageSource is RgbaBitmapSource rgba)
         {
             cached = RgbaImages.GetValue(rgba, CreateRgbaImage);
         }
@@ -297,7 +298,7 @@ public sealed partial class SkiaVisualRenderer
     /// <summary>Copies a raw snapshot into Skia-owned pixel memory.</summary>
     /// <param name="source">The immutable RGBA8888 snapshot with unpremultiplied alpha.</param>
     /// <returns>The native image retained by the source cache.</returns>
-    private static SKImage CreateRgbaImage(RPF.Presentation.RgbaBitmapSource source)
+    private static SKImage CreateRgbaImage(RgbaBitmapSource source)
     {
         var info = new SKImageInfo(source.PixelWidth, source.PixelHeight, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         using var bitmap = new SKBitmap(info, source.RowBytes);
@@ -432,7 +433,7 @@ public sealed partial class SkiaVisualRenderer
     private static void RenderFocusVisual(SkiaVisualRenderer renderer, Visual root, SKCanvas canvas)
     {
         if (System.Windows.Input.Keyboard.FocusedElement is not Visual focused ||
-            focused is not RPF.Presentation.IFocusVisualProvider provider ||
+            focused is not IFocusVisualProvider provider ||
             provider.CreateFocusVisual() is not { } cue ||
             !TryGetRootOffset(root, focused, out var offset))
         {
@@ -502,7 +503,7 @@ public sealed partial class SkiaVisualRenderer
                 canvas.ClipRect(new(0, 0, (float)clipped.RenderSize.Width, (float)clipped.RenderSize.Height));
             }
 
-            if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
+            if (visual is IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
             {
                 canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
             }
@@ -527,7 +528,7 @@ public sealed partial class SkiaVisualRenderer
     /// <param name="canvas">The target canvas.</param>
     private void RenderVisualContent(Visual visual, SKCanvas canvas)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
         foreach (var command in drawing.Commands)
         {
@@ -596,7 +597,7 @@ public sealed partial class SkiaVisualRenderer
             return true;
         }
 
-        if (command is RPF.Presentation.DrawingResourceDrawCommand resource)
+        if (command is DrawingResourceDrawCommand resource)
         {
             ValidateBrushDrawing(resource.Drawing);
             PaintDrawing(canvas, resource.Drawing);

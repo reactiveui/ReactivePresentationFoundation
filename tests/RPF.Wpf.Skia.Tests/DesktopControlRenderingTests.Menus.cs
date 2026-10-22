@@ -208,7 +208,7 @@ public sealed partial class DesktopControlRenderingTests
         using var snapshot = SKImage.FromBitmap(image);
         using var png = snapshot.Encode(SKEncodedImageFormat.Png, Quality);
         File.WriteAllBytes(Path.Combine(output, $"{name}.png"), png.ToArray());
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         item.RenderDrawing(drawing);
         var commands = new List<string>
         {

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Presentation;
+
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Verifies formatted flow text rendering and hit testing.</summary>
@@ -194,7 +196,7 @@ public sealed class RichTextBoxRenderingTests
             await Assert.That(later.Y).IsGreaterThan(first.Y);
             await Assert.That(editor.HitTestPosition(new(first.X, first.Y))).IsEqualTo(0);
             await Assert.That(editor.HitTestPosition(new(Width - Inset, first.Y))).IsLessThan(run.Text.Length);
-            using var drawing = new DrawingContext();
+            using var drawing = new DrawingRecorder();
             editor.RenderDrawing(drawing);
             var commands = new List<FormattedTextDrawCommand>();
             foreach (var command in drawing.Commands)

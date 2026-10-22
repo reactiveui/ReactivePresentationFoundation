@@ -59,7 +59,7 @@ internal static class ViewportRasterFixture
     /// <returns>The neutral source.</returns>
     internal static ViewportSceneSource Source(Viewport3DVisual visual)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
         return ((ViewportDrawCommand)drawing.Commands[0]).Source;
     }

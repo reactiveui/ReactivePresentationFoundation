@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Exercises derived equality and deterministic drawing cleanup through real callers.</summary>
@@ -142,15 +143,16 @@ public sealed class FrameworkExtensibleLifecycleTests
             visual.Invalidated -= signal.Throw;
         }
 
-        transaction.Close();
+        var closed = CaptureClosedDrawing(transaction);
         ((IDisposable)transaction).Dispose();
-        using var output = new DrawingContext();
+        using var output = new DrawingRecorder();
         visual.RenderDrawing(output);
         var published = output.Commands.Count == 1 && output.Commands[0] is RectangleDrawCommand rectangle &&
             ReferenceEquals(rectangle.Brush, brush);
         await Assert.That(ReferenceEquals(actual, failure)).IsTrue();
         await Assert.That(signal.Calls).IsEqualTo(1);
         await Assert.That(published).IsTrue();
+        await Assert.That(closed).IsTrue();
     }
 
     /// <summary>Attempts a real drawing operation after cleanup.</summary>
@@ -232,7 +234,7 @@ public sealed class FrameworkExtensibleLifecycleTests
     }
 
     /// <summary>Observes the actual disposal flag and optionally injects one pre-base failure.</summary>
-    private sealed class CustomContext : DrawingContext
+    private sealed class CustomContext : DrawingRecorder
     {
         /// <summary>Gets the flags passed to actual virtual cleanup calls.</summary>
         public List<bool> Calls { get; } = [];

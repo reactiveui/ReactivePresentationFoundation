@@ -3,13 +3,14 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
-using RPF.Media;
-using RPF.Media.Rust;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using RPF.Presentation;
+using RPF.Media;
+using RPF.Media.Rust;
 
 namespace MediaClockRasterProbe;
 
@@ -183,7 +184,7 @@ internal sealed class ProbeContext : IDisposable
     /// <summary>Finds only commands emitted by the normal control OnRender path.</summary>
     private VideoDrawCommand Command()
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         _element.RenderDrawing(drawing);
         foreach (var command in drawing.Commands)
         {

@@ -29,7 +29,7 @@ The built-assembly audit compares 14 RPF assemblies with 50 assemblies from the 
 
 These restrictions are removed without adding instance fields or changing constructors or base classes. The associated merged-resource cycle detector uses reference identity at every depth, including its overflow set. Distinct derived dictionaries may override equality without becoming false cycles; genuine reference cycles still fail.
 
-Two existing implementations also needed changes to support derivation safely. `DrawingContext` provides the standard protected virtual `Dispose(bool)` extension; public disposal retains its once-only recording completion and suppresses finalization after successful cleanup. This does not yet implement WPF's abstract `DisposeCore` contract.
+Two existing implementations also needed changes to support derivation safely. The later [DrawingContext facade migration](drawing-context-facade.md) restores its abstract `DisposeCore` contract and moves the RPF protected virtual `Dispose(bool)` extension to `RPF.Presentation.DrawingRecorder`. Recorder disposal retains its once-only recording completion and suppresses finalization after successful cleanup.
 
 `FontFamily` now uses WPF's overridable `Equals(object)` contract. Its RPF-only `IEquatable<FontFamily>` interface and `Equals(FontFamily)` overload are removed. The extra overload changed ordinary WPF source's overload resolution, bypassing derived object equality; forwarding it to virtual equality would also recurse through the common `base.Equals(otherFamily)` override pattern. Code using that additional interface must use object equality instead. Source calls such as `family.Equals(otherFamily)` continue compiling and now bind to the canonical virtual method. Previously compiled RPF-only callers referencing the removed typed signature must be rebuilt. Ordinary family-name equality remains case-insensitive.
 
@@ -49,7 +49,7 @@ RPF's framework specializations and optional custom extensions use protected vir
 
 The audit also records constructor, hierarchy, abstract-class, interface and member-contract differences. Those findings are retained rather than hidden by a sealing-only check. In particular:
 
-- `DrawingContext` still needs its canonical abstract hierarchy and drawing slots; its existing portable recording API remains available.
+- `DrawingContext` now has its canonical abstract hierarchy and implemented drawing slots; additional drawing operations remain outstanding. Its portable recording API is available through `RPF.Presentation.DrawingRecorder`.
 - `DataTemplate` and `ControlTemplate` still need `FrameworkTemplate` ancestry and its operational contracts.
 - `RelativeSource` still needs its canonical markup base, constructors and additional behavior.
 - Input and text-change event arguments still have constructor and base-type gaps.

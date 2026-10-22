@@ -103,7 +103,7 @@ public sealed class PathTests
         path.Measure(new(AvailableSize, AvailableSize));
         path.Arrange(new(0, 0, AvailableSize, AvailableSize));
 
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         path.RenderDrawing(drawing);
 
         await Assert.That(drawing.Commands.Count).IsEqualTo(1);

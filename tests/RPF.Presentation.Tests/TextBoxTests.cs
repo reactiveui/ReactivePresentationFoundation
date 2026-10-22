@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies Unicode-safe editing and selection.</summary>
@@ -307,7 +308,7 @@ public sealed class TextBoxTests
         };
         box.Measure(new(RenderWidth, RenderHeight));
         box.Arrange(new(0, 0, RenderWidth, RenderHeight));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
 
         var top = (RectangleDrawCommand)drawing.Commands[1];
@@ -345,7 +346,7 @@ public sealed class TextBoxTests
         box.Arrange(new(0, 0, ClippedRenderWidth, RenderHeight));
         box.Text = "long editable content";
         box.SelectAll();
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
 
         var clipIndex = FindCommandIndex<ClipDrawCommand>(drawing.Commands);
@@ -415,7 +416,7 @@ public sealed class TextBoxTests
         var wrappedHeight = box.DesiredSize.Height;
         box.Arrange(new(0, 0, Width, RenderHeight));
         box.Select(WrappedSelectionStart, WrappedSelectionLength);
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
         var drawnLines = new List<TextDrawCommand>();
         var rectangleCount = 0;
@@ -463,7 +464,7 @@ public sealed class TextBoxTests
         box.Measure(new(width, RenderHeight));
         box.Arrange(new(0, 0, width, RenderHeight));
         box.Text = "abc";
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
         var drawnLines = new List<TextDrawCommand>();
         foreach (var command in drawing.Commands)
@@ -541,7 +542,7 @@ public sealed class TextBoxTests
     /// <returns>The caret rectangle.</returns>
     private static Rect RenderCaret(TextBox box)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
         var caret = default(Rect);
         foreach (var command in drawing.Commands)

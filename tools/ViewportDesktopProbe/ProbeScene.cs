@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Presentation;
+
 namespace ViewportDesktopProbe;
 
 /// <summary>Creates independently authored overlapping indexed quads inside a real desktop control.</summary>
@@ -133,7 +135,7 @@ internal sealed class ProbeScene
     internal ViewportSceneSource GetSource()
     {
         var bridge = (Viewport3DVisual)VisualTreeHelper.GetChild(Control, 0);
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         bridge.RenderDrawing(drawing);
         ViewportSceneSource? source = null;
         foreach (var command in drawing.Commands)

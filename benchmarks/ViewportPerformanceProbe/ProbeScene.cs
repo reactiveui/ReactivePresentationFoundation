@@ -43,7 +43,7 @@ internal sealed class ProbeScene
         Visual = new Viewport3DVisual { Camera = Camera, Viewport = new(0, 0, Dimension, Dimension) };
         Visual.Children.Add(new ModelVisual3D { Content = new GeometryModel3D(Mesh, material), Transform = Transform });
         Visual.Children.Add(new ModelVisual3D { Content = new GeometryModel3D(Mesh, material), Transform = new TranslateTransform3D(0, 0, -1) });
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         Visual.RenderDrawing(drawing);
         Source = ((ViewportDrawCommand)drawing.Commands[0]).Source;
     }

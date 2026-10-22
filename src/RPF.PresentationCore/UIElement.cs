@@ -431,7 +431,7 @@ public partial class UIElement : Media.Visual, IInputElement
             _recordingRender = true;
             try
             {
-                using Media.DrawingContext recording = new();
+                using RPF.Presentation.DrawingRecorder recording = new();
                 OnRender(recording);
                 recording.Close();
                 var commands = new Media.DrawCommand[recording.Commands.Count];

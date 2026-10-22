@@ -6,7 +6,7 @@ using System.Windows.Media.Media3D;
 namespace System.Windows.Media;
 
 /// <summary>Retains three-dimensional scene commands within ordinary clipping and drawing order.</summary>
-public partial class DrawingContext
+public abstract partial class DrawingContext
 {
     /// <summary>Retains an actor-owned scene source in the current drawing order.</summary>
     /// <param name="viewport">The actor-owned viewport whose scene source is retained.</param>
@@ -15,8 +15,8 @@ public partial class DrawingContext
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1007", Justification = "Retained drawing commands take bounds by value; canonical Rect has mutable accessor metadata.")]
     internal void DrawViewport(Viewport3DVisual viewport, Rect rectangle, double opacity)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        VerifyApiNonstructuralChange();
         ArgumentNullException.ThrowIfNull(viewport);
-        _commands.Add(new ViewportDrawCommand(viewport.SceneSource, rectangle, opacity));
+        Replay(new ViewportDrawCommand(viewport.SceneSource, rectangle, opacity));
     }
 }

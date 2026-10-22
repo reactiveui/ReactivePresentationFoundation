@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.ExceptionServices;
+using RPF.Presentation;
 
 namespace System.Windows.Controls;
 

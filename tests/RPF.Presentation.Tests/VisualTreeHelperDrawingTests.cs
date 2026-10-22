@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks retained visual drawing queries without running render callbacks.</summary>
@@ -63,7 +64,7 @@ public sealed class VisualTreeHelperDrawingTests
         var element = new RetainedElement();
         await Assert.That(VisualTreeHelper.GetDrawing(element)).IsNull();
         await Assert.That(element.RenderCount).IsEqualTo(0);
-        using (DrawingContext context = new())
+        using (DrawingRecorder context = new())
         {
             element.RenderDrawing(context);
         }

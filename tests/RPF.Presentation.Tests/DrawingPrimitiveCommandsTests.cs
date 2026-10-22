@@ -25,7 +25,7 @@ public sealed class DrawingPrimitiveCommandsTests
     [Test]
     public async Task NullResourcesAndClosedValidation()
     {
-        using DrawingContext context = new();
+        using DrawingRecorder context = new();
         var incompatible = new DoubleAnimation().CreateClock();
         context.DrawLine(null, Origin, incompatible, Origin, incompatible);
         context.DrawEllipse(null, null, Origin, incompatible, BaseRadius, incompatible, BaseRadius, incompatible);
@@ -107,7 +107,7 @@ public sealed class DrawingPrimitiveCommandsTests
         var radius = new DoubleAnimation { From = AnimatedRadius, To = AnimatedRadius }.CreateClock();
         radius.Controller!.Begin();
         radius.Controller.SeekAlignedToLastTick(TimeSpan.Zero, TimeSeekOrigin.BeginTime);
-        using DrawingContext context = new();
+        using DrawingRecorder context = new();
         context.DrawEllipse(Brushes.Red, null, Origin, null, BaseRadius, radius, BaseRadius, null);
         var ellipse = (EllipseGeometry)((GeometryDrawCommand)context.Commands[0]).Geometry;
         await Assert.That(ellipse.RadiusX).IsEqualTo(AnimatedRadius);

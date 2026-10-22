@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Exercises real operations on source-derived framework classes.</summary>
@@ -90,7 +91,7 @@ public sealed class FrameworkExtensibleOperationTests
             transaction.DrawRectangle(retainedBrush, null, new(0, 0, OrdinaryWidth, ActiveHeight));
         }
 
-        using var output = new DrawingContext();
+        using var output = new DrawingRecorder();
         Visual baseVisual = visual;
         baseVisual.RenderDrawing(output);
         var commands = output.Commands;

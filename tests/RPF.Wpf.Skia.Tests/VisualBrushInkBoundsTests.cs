@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Presentation;
+
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Checks command ink and independent geometric and playback visibility.</summary>
@@ -194,7 +196,7 @@ public sealed class VisualBrushInkBoundsTests
     }
 
     /// <summary>Provides independent root placement and clipping.</summary>
-    private sealed class PositionedInkVisual : DrawingVisual, RPF.Presentation.IVisualLayoutClipProvider
+    private sealed class PositionedInkVisual : DrawingVisual, IVisualLayoutClipProvider
     {
         /// <summary>Initializes a new instance of the <see cref="PositionedInkVisual"/> class.</summary>
         public PositionedInkVisual() => Bounds = new(ArrangedX, ArrangedY, EmptyExtent, EmptyExtent);

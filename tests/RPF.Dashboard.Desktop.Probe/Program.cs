@@ -5,16 +5,16 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using DesktopControlLab;
-using RPF.Presentation;
-using RPF.Media.Rust;
-using RPF.Sdk.Internal;
-using RPF.Viewport.Rust;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
+using DesktopControlLab;
+using RPF.Presentation;
+using RPF.Media.Rust;
+using RPF.Sdk.Internal;
+using RPF.Viewport.Rust;
 
 /// <summary>Runs genuinely owned scene and public callback cleanup fixtures in a fresh process.</summary>
 internal static class Program
@@ -323,7 +323,7 @@ internal static class Program
     internal static ViewportSceneSnapshot Snapshot(MediaViewportLabWindow lab)
     {
         var bridge = (Viewport3DVisual)VisualTreeHelper.GetChild(lab.SceneViewport, 0);
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         bridge.RenderDrawing(drawing);
         return ((ViewportDrawCommand)drawing.Commands[0]).Source.Prepare(1, 1) ?? throw new InvalidOperationException("Actual lab has no arranged scene.");
     }
@@ -332,7 +332,7 @@ internal static class Program
     internal static ViewportSceneSource Source(MediaViewportLabWindow lab)
     {
         var bridge = (Viewport3DVisual)VisualTreeHelper.GetChild(lab.SceneViewport, 0);
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         bridge.RenderDrawing(drawing);
         return ((ViewportDrawCommand)drawing.Commands[0]).Source;
     }

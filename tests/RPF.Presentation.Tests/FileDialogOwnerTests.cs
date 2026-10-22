@@ -10,7 +10,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using Microsoft.Win32;
-using RPF.Presentation;
 
 namespace RPF.Presentation.Tests;
 

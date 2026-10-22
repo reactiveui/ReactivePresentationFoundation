@@ -8,6 +8,6 @@ DrawingVisual publication validates access and limits active group/vector-image 
 
 The Skia renderer dispatches direct resources through its existing Drawing walker. GeometryDrawing, ImageDrawing, VideoDrawing, and DrawingGroup support includes group transforms, clips, and opacity. Masks, nonempty guidelines, legacy bitmap effects, and unsupported drawing types throw explicitly. Canvas save state is restored on rendering failure.
 
-API scope: upstream DrawingContext is abstract with an abstract DrawDrawing member. This repository already exposes a concrete DrawingContext with concrete drawing members and a public constructor. This addition follows that existing structure; it does not claim to resolve that broader API inheritance difference.
+API scope: DrawingContext now exposes DrawDrawing as an abstract member on its DispatcherObject-based facade. The concrete recorder lives in RPF.Presentation; see [the facade migration](drawing-context-facade.md). Additional WPF drawing operations remain outstanding.
 
 Reference: [WPF v10.0.13 RenderDataDrawingContext generated implementation](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/RenderDataDrawingContext.cs).

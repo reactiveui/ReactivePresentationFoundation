@@ -8,6 +8,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using RPF.Presentation;
 
 namespace RPF.Interaction.Benchmarks;
 
@@ -368,7 +369,7 @@ internal sealed class InteractionSession : IDisposable
     /// <returns>The number of generated commands.</returns>
     private long DrawPassword()
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         _password.RenderDrawing(drawing);
         return drawing.Commands.Count;
     }
@@ -414,7 +415,7 @@ internal sealed class InteractionSession : IDisposable
     {
         using var secure = _password.SecurePassword;
         Require(result == ChangesPerTypingCycle && secure.Length == 0, "Typed packet changes and empty cleared state");
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         _password.RenderDrawing(drawing);
         ValidateConcealedText(drawing.Commands, 0);
     }
@@ -432,7 +433,7 @@ internal sealed class InteractionSession : IDisposable
     /// <param name="result">The measured drawing command count.</param>
     private void ValidateMaskedDrawing(long result)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         _password.RenderDrawing(drawing);
         Require(result == drawing.Commands.Count, "Stable masked drawing command count");
         ValidateConcealedText(drawing.Commands, SyntheticText.Length);

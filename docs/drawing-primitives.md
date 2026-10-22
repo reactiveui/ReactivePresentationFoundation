@@ -26,7 +26,7 @@ Skia playback uses the established geometry pipeline for fill, stroke, clipping 
 transforms. Bounds/hit-test and native device precision retain that pipeline's
 documented limits.
 
-The broader DrawingContext facade still differs from WPF's abstract
-DispatcherObject-based contract. These callable additions do not certify its
-constructor, abstract slots, disposal or complete API. Glyph/font prerequisites
-and remaining drawing operations are tracked separately.
+The [DrawingContext facade](drawing-context-facade.md) now exposes these operations
+as abstract slots on a DispatcherObject-based contract, with recording implemented
+by RPF.Presentation.DrawingRecorder. Glyph/font prerequisites and remaining drawing
+operations are tracked separately; these additions do not establish complete API parity.

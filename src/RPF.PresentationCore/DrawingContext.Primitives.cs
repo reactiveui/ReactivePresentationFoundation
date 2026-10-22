@@ -5,66 +5,42 @@ namespace System.Windows.Media;
 
 #nullable disable annotations
 
-/// <summary>Records line and ellipse drawing primitives as live geometry.</summary>
-public partial class DrawingContext
+/// <summary>Provides retained drawing operations.</summary>
+public abstract partial class DrawingContext
 {
-    /// <summary>Draws a line using the supplied stroke.</summary>
-    /// <param name="pen">The stroke, or null to draw nothing.</param>
-    /// <param name="point0">The start point.</param>
-    /// <param name="point1">The end point.</param>
-    public void DrawLine(Pen pen, Point point0, Point point1) => DrawLine(pen, point0, null, point1, null);
+    /// <summary>Draws a line.</summary>
+    /// <param name="pen">The pen value.</param>
+    /// <param name="point0">The point0 value.</param>
+    /// <param name="point1">The point1 value.</param>
+    public abstract void DrawLine(Pen pen, Point point0, Point point1);
 
-    /// <summary>Draws a line with independently animated endpoints.</summary>
-    /// <param name="pen">The stroke, or null to draw nothing.</param>
-    /// <param name="point0">The base start point.</param>
-    /// <param name="point0Animations">The optional start point clock.</param>
-    /// <param name="point1">The base end point.</param>
-    /// <param name="point1Animations">The optional end point clock.</param>
-    public void DrawLine(Pen pen, Point point0, AnimationClock point0Animations, Point point1, AnimationClock point1Animations)
-    {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
-        if (pen is null)
-        {
-            return;
-        }
+    /// <summary>Draws an animated line.</summary>
+    /// <param name="pen">The pen value.</param>
+    /// <param name="point0">The point0 value.</param>
+    /// <param name="point0Animations">The point0Animations value.</param>
+    /// <param name="point1">The point1 value.</param>
+    /// <param name="point1Animations">The point1Animations value.</param>
+    public abstract void DrawLine(Pen pen, Point point0, AnimationClock point0Animations, Point point1, AnimationClock point1Animations);
 
-        LineGeometry geometry = new(point0, point1);
-        ApplyPrimitiveClock(geometry, LineGeometry.StartPointProperty, point0Animations);
-        ApplyPrimitiveClock(geometry, LineGeometry.EndPointProperty, point1Animations);
-        if (point0Animations is null && point1Animations is null)
-        {
-            geometry.Freeze();
-        }
+    /// <summary>Draws an ellipse.</summary>
+    /// <param name="brush">The brush value.</param>
+    /// <param name="pen">The pen value.</param>
+    /// <param name="center">The center value.</param>
+    /// <param name="radiusX">The radiusX value.</param>
+    /// <param name="radiusY">The radiusY value.</param>
+    public abstract void DrawEllipse(Brush brush, Pen pen, Point center, double radiusX, double radiusY);
 
-        _commands.Add(new GeometryDrawCommand(null, pen, geometry)
-        {
-            IsGeneratedPrimitive = true,
-            PrimitiveClocks = point0Animations is null && point1Animations is null
-                ? null
-                : [(LineGeometry.StartPointProperty, point0Animations), (LineGeometry.EndPointProperty, point1Animations)],
-        });
-    }
-
-    /// <summary>Draws an ellipse using the absolute values of its radii.</summary>
-    /// <param name="brush">The optional fill.</param>
-    /// <param name="pen">The optional stroke.</param>
-    /// <param name="center">The center point.</param>
-    /// <param name="radiusX">The horizontal radius.</param>
-    /// <param name="radiusY">The vertical radius.</param>
-    public void DrawEllipse(Brush brush, Pen pen, Point center, double radiusX, double radiusY) =>
-        DrawEllipse(brush, pen, center, null, radiusX, null, radiusY, null);
-
-    /// <summary>Draws an ellipse with independently animated center and radii.</summary>
-    /// <param name="brush">The optional fill.</param>
-    /// <param name="pen">The optional stroke.</param>
-    /// <param name="center">The base center point.</param>
-    /// <param name="centerAnimations">The optional center point clock.</param>
-    /// <param name="radiusX">The base horizontal radius; its absolute value is drawn.</param>
-    /// <param name="radiusXAnimations">The optional horizontal radius clock.</param>
-    /// <param name="radiusY">The base vertical radius; its absolute value is drawn.</param>
-    /// <param name="radiusYAnimations">The optional vertical radius clock.</param>
+    /// <summary>Draws an animated ellipse.</summary>
+    /// <param name="brush">The brush value.</param>
+    /// <param name="pen">The pen value.</param>
+    /// <param name="center">The center value.</param>
+    /// <param name="centerAnimations">The centerAnimations value.</param>
+    /// <param name="radiusX">The radiusX value.</param>
+    /// <param name="radiusXAnimations">The radiusXAnimations value.</param>
+    /// <param name="radiusY">The radiusY value.</param>
+    /// <param name="radiusYAnimations">The radiusYAnimations value.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST1472", Justification = "WPF declares this eight-parameter animation overload.")]
-    public void DrawEllipse(
+    public abstract void DrawEllipse(
         Brush brush,
         Pen pen,
         Point center,
@@ -72,43 +48,5 @@ public partial class DrawingContext
         double radiusX,
         AnimationClock radiusXAnimations,
         double radiusY,
-        AnimationClock radiusYAnimations)
-    {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
-        if (brush is null && pen is null)
-        {
-            return;
-        }
-
-        EllipseGeometry geometry = new(center, radiusX, radiusY);
-        ApplyPrimitiveClock(geometry, EllipseGeometry.CenterProperty, centerAnimations);
-        ApplyPrimitiveClock(geometry, EllipseGeometry.RadiusXProperty, radiusXAnimations);
-        ApplyPrimitiveClock(geometry, EllipseGeometry.RadiusYProperty, radiusYAnimations);
-        if (centerAnimations is null && radiusXAnimations is null && radiusYAnimations is null)
-        {
-            geometry.Freeze();
-        }
-
-        _commands.Add(new GeometryDrawCommand(brush, pen, geometry)
-        {
-            IsGeneratedPrimitive = true,
-            PrimitiveClocks = centerAnimations is null && radiusXAnimations is null && radiusYAnimations is null
-                ? null
-                : [(EllipseGeometry.CenterProperty, centerAnimations), (EllipseGeometry.RadiusXProperty, radiusXAnimations), (EllipseGeometry.RadiusYProperty, radiusYAnimations)],
-        });
-    }
-
-    /// <summary>Attaches actual clocks without allocating animation state for ordinary primitives.</summary>
-    /// <param name="geometry">The newly recorded geometry.</param>
-    /// <param name="property">The animated property.</param>
-    /// <param name="clock">The optional clock.</param>
-    private static void ApplyPrimitiveClock(Geometry geometry, DependencyProperty property, AnimationClock clock)
-    {
-        if (clock is null)
-        {
-            return;
-        }
-
-        geometry.ApplyAnimationClock(property, clock);
-    }
+        AnimationClock radiusYAnimations);
 }

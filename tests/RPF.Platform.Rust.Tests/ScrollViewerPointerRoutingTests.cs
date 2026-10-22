@@ -26,7 +26,7 @@ public sealed class ScrollViewerPointerRoutingTests
     public async Task GutterWheelAndTrackPressRouteThroughWindowDispatcher()
     {
         var (root, viewer) = CreateWindow();
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         viewer.RenderDrawing(drawing);
         var rectangles = ChromeRectangles(viewer, drawing);
         var track = rectangles.MaxBy(static rectangle => rectangle.Height);
@@ -56,7 +56,7 @@ public sealed class ScrollViewerPointerRoutingTests
     public async Task ThumbDragCapturesOutsideWindowUntilDispatcherRelease()
     {
         var (root, viewer) = CreateWindow();
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         viewer.RenderDrawing(drawing);
         var rectangles = ChromeRectangles(viewer, drawing);
         var thumb = rectangles.MinBy(static rectangle => rectangle.Height);
@@ -97,7 +97,7 @@ public sealed class ScrollViewerPointerRoutingTests
     /// <param name="viewer">The arranged scroll viewer.</param>
     /// <param name="drawing">The recorded drawing commands.</param>
     /// <returns>The vertical scrollbar rectangles.</returns>
-    private static List<Rect> ChromeRectangles(ScrollViewer viewer, DrawingContext drawing)
+    private static List<Rect> ChromeRectangles(ScrollViewer viewer, DrawingRecorder drawing)
     {
         List<Rect> rectangles = [];
         foreach (var command in drawing.Commands)

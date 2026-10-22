@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies the default separator behavior and explicit template handling.</summary>
@@ -41,7 +42,7 @@ public sealed class SeparatorTests
         separator.Measure(new(AvailableWidth, AvailableHeight));
         separator.Arrange(new(0, 0, AvailableWidth, ArrangeHeight));
 
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         separator.RenderDrawing(drawing);
 
         await Assert.That(separator.DesiredSize).IsEqualTo(new(0, LineThickness));
@@ -61,7 +62,7 @@ public sealed class SeparatorTests
         var separator = new Separator { Width = AvailableWidth };
         separator.Measure(new(SlotWidth, AvailableHeight));
         separator.Arrange(new(0, 0, SlotWidth, ArrangeHeight));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         separator.RenderDrawing(drawing);
         await Assert.That(separator.DesiredSize).IsEqualTo(new(AvailableWidth, LineThickness));
         var line = await RequireType<RectangleDrawCommand>(drawing.Commands[0]);
@@ -84,7 +85,7 @@ public sealed class SeparatorTests
 
         separator.Measure(new(AvailableWidth, AvailableHeight));
         separator.Arrange(new(0, 0, AvailableWidth, AvailableHeight));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         separator.RenderDrawing(drawing);
 
         await Assert.That(separator.DesiredSize).IsEqualTo(new(TemplateWidth, TemplateHeight));

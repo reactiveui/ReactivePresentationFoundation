@@ -123,7 +123,7 @@ public sealed class RectangleTests
         rectangle.Measure(new(AvailableSize, AvailableSize));
         rectangle.Arrange(new(0, 0, AvailableSize, AvailableSize));
 
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         rectangle.RenderDrawing(drawing);
 
         await Assert.That(drawing.Commands.Count).IsEqualTo(1);

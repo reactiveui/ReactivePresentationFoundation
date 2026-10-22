@@ -746,7 +746,7 @@ internal static class Program
             base.OnRender(drawingContext);
             Renders++;
             AllCallbacksOnOwner &= Dispatcher.CheckAccess();
-            if (Template is not null || drawingContext.Commands.Count != ChromeCommands || drawingContext.Commands[1] is not RectangleDrawCommand indicator)
+            if (Template is not null || drawingContext is not RPF.Presentation.DrawingRecorder recorder || recorder.Commands.Count != ChromeCommands || recorder.Commands[1] is not RectangleDrawCommand indicator)
             {
                 return;
             }

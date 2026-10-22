@@ -4,6 +4,7 @@ using System.Runtime.Loader;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
+using RPF.Presentation;
 
 internal static class Program
 {
@@ -53,20 +54,20 @@ internal static class Program
                 operation = () => { coherent &= comparer.Equals(family, equal) && !comparer.Equals(family, different) && !comparer.Equals(family, null); _sink = comparer; };
                 break;
             case "drawing-open-empty-dispose":
-                operation = () => { var context = visual.RenderOpen(); coherent &= context.Commands.Count == 0; context.Dispose(); context.Dispose(); _sink = context; };
+                operation = () => { var context = visual.RenderOpen(); coherent &= ((DrawingRecorder)context).Commands.Count == 0; ((IDisposable)context).Dispose(); ((IDisposable)context).Dispose(); _sink = context; };
                 break;
             case "drawing-retained-commit-replay":
                 operation = () =>
                 {
                     var context = visual.RenderOpen();
                     context.DrawRectangle(brush, null, rectangle);
-                    context.Dispose();
-                    context.Dispose();
+                    ((IDisposable)context).Dispose();
+                    ((IDisposable)context).Dispose();
                     var output = replay.RenderOpen();
                     visual.RenderDrawing(output);
-                    coherent &= output.Commands.Count == 1 && output.Commands[0] is RectangleDrawCommand command && ReferenceEquals(command.Brush, brush) && command.Rect == rectangle;
-                    output.Dispose();
-                    output.Dispose();
+                    coherent &= ((DrawingRecorder)output).Commands.Count == 1 && ((DrawingRecorder)output).Commands[0] is RectangleDrawCommand command && ReferenceEquals(command.Brush, brush) && command.Rect == rectangle;
+                    ((IDisposable)output).Dispose();
+                    ((IDisposable)output).Dispose();
                     _sink = output;
                 };
                 break;
@@ -93,7 +94,7 @@ internal static class Program
         {
             using var output = replay.RenderOpen();
             visual.RenderDrawing(output);
-            coherent &= output.Commands.Count == 0;
+            coherent &= ((DrawingRecorder)output).Commands.Count == 0;
         }
         if (name == "allocation-gc-positive-control") coherent &= _sink is byte[] { Length: 65536 } && allocated >= (long)Iterations * 65536 && GC.CollectionCount(0) > gen0;
         Console.WriteLine(JsonSerializer.Serialize(new { name, measured = true, warmup = Warmup, iterations = Iterations, allocatedBytes = allocated, bytesPerOperation = (double)allocated / Iterations, gen0 = GC.CollectionCount(0) - gen0, gen1 = GC.CollectionCount(1) - gen1, gen2 = GC.CollectionCount(2) - gen2, elapsedTicks = ticks, stopwatchFrequency = Stopwatch.Frequency, ownerThread = thread, comparerType = comparer.GetType().FullName, coherent, result = coherent ? 31 : 0 }));

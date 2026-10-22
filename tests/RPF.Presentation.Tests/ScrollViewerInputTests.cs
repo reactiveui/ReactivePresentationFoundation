@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies deferred offset requests and routed scrollbar pointer input.</summary>
@@ -107,7 +108,7 @@ public sealed class ScrollViewerInputTests
     {
         var viewer = Create(ScrollBarVisibility.Visible);
         Layout(viewer);
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         viewer.RenderDrawing(drawing);
         var rectangles = ChromeRectangles(viewer, drawing, vertical);
         var thumb = vertical ? rectangles.MinBy(static rect => rect.Height) : rectangles.MinBy(static rect => rect.Width);
@@ -135,7 +136,7 @@ public sealed class ScrollViewerInputTests
     {
         var viewer = Create(ScrollBarVisibility.Visible);
         Layout(viewer);
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         viewer.RenderDrawing(drawing);
         var rectangles = ChromeRectangles(viewer, drawing, vertical);
         var track = vertical ? rectangles.MaxBy(static rect => rect.Height) : rectangles.MaxBy(static rect => rect.Width);
@@ -178,7 +179,7 @@ public sealed class ScrollViewerInputTests
     /// <param name="drawing">The recorded drawing commands.</param>
     /// <param name="vertical">Whether to select the vertical gutter.</param>
     /// <returns>The scrollbar rectangles.</returns>
-    private static List<Rect> ChromeRectangles(ScrollViewer viewer, DrawingContext drawing, bool vertical)
+    private static List<Rect> ChromeRectangles(ScrollViewer viewer, DrawingRecorder drawing, bool vertical)
     {
         List<Rect> rectangles = [];
         foreach (var command in drawing.Commands)

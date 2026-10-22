@@ -93,8 +93,8 @@ public sealed class PathFigureApiTests
     {
         var interfaces = typeof(PathFigureCollection).GetInterfaces();
 
-        await Assert.That(interfaces.Contains(typeof(INotifyCollectionChanged))).IsFalse();
-        await Assert.That(interfaces.Contains(typeof(INotifyPropertyChanged))).IsFalse();
-        await Assert.That(interfaces.Contains(typeof(IFormattable))).IsTrue();
+        await Assert.That(Array.IndexOf(interfaces, typeof(INotifyCollectionChanged)) >= 0).IsFalse();
+        await Assert.That(Array.IndexOf(interfaces, typeof(INotifyPropertyChanged)) >= 0).IsFalse();
+        await Assert.That(Array.IndexOf(interfaces, typeof(IFormattable)) >= 0).IsTrue();
     }
 }

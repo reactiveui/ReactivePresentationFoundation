@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies document scroll gutter rendering and pointer interaction.</summary>
@@ -375,9 +376,9 @@ public sealed class RichTextBoxScrollBarTests
     /// <summary>Records the editor drawing commands.</summary>
     /// <param name="editor">The editor.</param>
     /// <returns>The recorded drawing context.</returns>
-    private static DrawingContext Draw(RichTextBox editor)
+    private static DrawingRecorder Draw(RichTextBox editor)
     {
-        var drawing = new DrawingContext();
+        var drawing = new DrawingRecorder();
         editor.RenderDrawing(drawing);
         return drawing;
     }
@@ -385,7 +386,7 @@ public sealed class RichTextBoxScrollBarTests
     /// <summary>Finds the inset text clip.</summary>
     /// <param name="drawing">The recorded commands.</param>
     /// <returns>The text viewport rectangle.</returns>
-    private static Rect TextClip(DrawingContext drawing)
+    private static Rect TextClip(DrawingRecorder drawing)
     {
         foreach (var command in drawing.Commands)
         {
@@ -404,7 +405,7 @@ public sealed class RichTextBoxScrollBarTests
     /// <param name="drawing">The recorded commands.</param>
     /// <param name="clip">The text clip.</param>
     /// <returns>The vertical gutter rectangles.</returns>
-    private static List<Rect> VerticalGutterRectangles(DrawingContext drawing, Rect clip)
+    private static List<Rect> VerticalGutterRectangles(DrawingRecorder drawing, Rect clip)
     {
         List<Rect> rectangles = [];
         foreach (var command in drawing.Commands)
@@ -423,7 +424,7 @@ public sealed class RichTextBoxScrollBarTests
     /// <param name="drawing">The recorded commands.</param>
     /// <param name="clip">The text clip.</param>
     /// <returns>The horizontal gutter rectangles.</returns>
-    private static List<Rect> HorizontalGutterRectangles(DrawingContext drawing, Rect clip)
+    private static List<Rect> HorizontalGutterRectangles(DrawingRecorder drawing, Rect clip)
     {
         List<Rect> rectangles = [];
         foreach (var command in drawing.Commands)

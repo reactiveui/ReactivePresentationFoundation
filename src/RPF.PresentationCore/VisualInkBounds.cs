@@ -47,9 +47,9 @@ internal static class VisualInkBounds
                 throw new NotSupportedException("Visual bounds graphs cannot exceed 128 nested visuals.");
             }
 
-            // A plain DrawingContext owns only commands; unlike a temporary DrawingVisual,
+            // A plain DrawingRecorder owns only commands; unlike a temporary DrawingVisual,
             // closing it never attaches geometry, brush, video, or visual observers.
-            using DrawingContext context = new() { IncludeHiddenContent = true };
+            using RPF.Presentation.DrawingRecorder context = new() { IncludeHiddenContent = true };
             visual.RenderDrawing(context);
             var bounds = visual is Media3D.Viewport3DVisual viewport
                 ? viewport.ContentBounds

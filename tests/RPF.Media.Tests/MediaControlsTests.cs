@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
 using System.Windows.Media.Animation;
+using RPF.Presentation;
 
 namespace RPF.Media.Tests;
 
@@ -219,7 +220,7 @@ public sealed class MediaControlsTests
         var probe = InvalidationProbe.ObserveVisual(visual);
         player.Volume = AdjustedVolume;
         Check(probe.Count > 0, "Changing a retained player must invalidate its visual.");
-        using var replay = new DrawingContext();
+        using var replay = new DrawingRecorder();
         visual.RenderDrawing(replay);
         var video = (VideoDrawCommand)replay.Commands[VideoCommandIndex];
         var result = replay.Commands.Count == ExpectedRetainedCommands && replay.Commands[0] is ClipDrawCommand && replay.Commands[PopCommandIndex] is PopDrawCommand
@@ -362,7 +363,7 @@ public sealed class MediaControlsTests
             var before = probe.Count;
             var failure = CaptureFailure(() => replacement.DrawVideo(proposedPlayer, ReplacementRectangle, foreignClock));
             Check(failure is InvalidOperationException, "Recording a foreign rectangle clock must reject its owner access.");
-            Check(replacement.Commands.Count == 0, "A rejected foreign clock must not append a proposed video command.");
+            Check(((DrawingRecorder)replacement).Commands.Count == 0, "A rejected foreign clock must not append a proposed video command.");
             Check(probe.Count == before, "Recording failure must not publish or invalidate a drawing.");
             CheckPublishedVideo(visual, oldPlayer, oldClock, OriginalRectangle);
             CheckOriginalSourcesStillInvalidate(oldPlayer, oldClock, probe);
@@ -410,7 +411,7 @@ public sealed class MediaControlsTests
             Check(probe.Count == before, "Replacement must retire both old player and old clock observers.");
             SeekRectangle(replacementClock, SeekMilliseconds);
             Check(probe.Count > before, "The successfully published rectangle clock must invalidate the visual.");
-            using var replay = new DrawingContext();
+            using var replay = new DrawingRecorder();
             visual.RenderDrawing(replay);
             Check(((VideoDrawCommand)replay.Commands[VideoCommandIndex]).GetRectangle() == ReplacementRectangle, "Retained replay must evaluate the real replacement clock.");
             visual.RenderOpen().Close();
@@ -497,7 +498,7 @@ public sealed class MediaControlsTests
     /// <param name="rectangle">The exactly stored base rectangle.</param>
     private static void CheckPublishedVideo(DrawingVisual visual, MediaPlayer player, AnimationClock clock, Rect rectangle)
     {
-        using var replay = new DrawingContext();
+        using var replay = new DrawingRecorder();
         visual.RenderDrawing(replay);
         Check(replay.Commands.Count == ExpectedRetainedCommands, "The published clip/video/pop commands must survive replacement failure.");
         Check(replay.Commands[0] is ClipDrawCommand clip && clip.Rect == OriginalClip, "The published clip must preserve its rectangle.");

@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using RPF.Presentation;
+
 namespace RPF.Wpf.Skia.Tests;
 
 /// <summary>Checks hidden cache roots replay only previously recorded local ink.</summary>
@@ -80,7 +82,7 @@ public sealed class BitmapCacheBrushHiddenRootTests
     public async Task UnsupportedDrawingRejectsAndSameRootRecovers()
     {
         var source = new InkElement { Extension = true };
-        using DrawingContext recorded = new();
+        using DrawingRecorder recorded = new();
         source.RenderDrawing(recorded);
         source.Visibility = Visibility.Hidden;
         var root = Host(source);

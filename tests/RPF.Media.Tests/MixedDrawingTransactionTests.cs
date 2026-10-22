@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
 using System.Windows.Media.Animation;
+using RPF.Presentation;
 
 namespace RPF.Media.Tests;
 
@@ -24,16 +25,19 @@ public sealed class MixedDrawingTransactionTests
     /// <summary>The one-pixel fixture image dimension.</summary>
     private const int ImageExtent = 1;
 
+    /// <summary>The independently observed shared brush and owning pen.</summary>
+    private const int SharedPaintNotifications = 2;
+
     /// <summary>The finite geometry stored by every fixture command.</summary>
     private static readonly Rect Rectangle = new(0, 0, ImageExtent, ImageExtent);
 
-    /// <summary>A foreign stroke brush rejects the entire mixed proposal before observing any new resource.</summary>
+    /// <summary>A foreign stroke rejects the entire mixed proposal before observing any new resource.</summary>
     [Test]
     public void ForeignStrokeBrushPreservesPublishedMixedDrawing()
     {
         using var original = new Sources();
         using var proposed = new Sources();
-        var foreignBrush = CreateForeignBrush();
+        var foreignPen = CreateForeignPen();
         var visual = new DrawingVisual();
         var probe = new InvalidationProbe(visual);
         try
@@ -41,7 +45,7 @@ public sealed class MixedDrawingTransactionTests
             var published = PublishMixed(visual, original);
             using var replacement = visual.RenderOpen();
             RecordMixed(replacement, proposed);
-            replacement.DrawRectangle(null, new(foreignBrush, 1), Rectangle);
+            replacement.DrawRectangle(null, foreignPen, Rectangle);
             var before = probe.Count;
             var failure = CaptureFailure(replacement.Close);
             Check(failure is InvalidOperationException, "A foreign mutable stroke brush must reject a mixed drawing commit.");
@@ -129,9 +133,9 @@ public sealed class MixedDrawingTransactionTests
         }
     }
 
-    /// <summary>Generic replay retains every command identity while shared fill, stroke and text paint is observed once.</summary>
+    /// <summary>Generic replay retains command identity and observes shared brush and pen identities once each.</summary>
     [Test]
-    public void ReplayPreservesAllCommandsAndDeduplicatesSharedPaint()
+    public void ReplayPreservesAllCommandsAndObservesSharedPaint()
     {
         using var sources = new Sources();
         var visual = new DrawingVisual();
@@ -142,14 +146,14 @@ public sealed class MixedDrawingTransactionTests
             RecordMixed(drawing, sources);
             var formatted = new FormattedText("formatted", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new("fixture"), FontSize, sources.Brush);
             drawing.DrawText(formatted, default);
-            drawing.DrawImage(new RPF.Presentation.RgbaBitmapSource(ImageExtent, ImageExtent, [byte.MaxValue, 0, 0, byte.MaxValue]), Rectangle);
+            drawing.DrawImage(new RgbaBitmapSource(ImageExtent, ImageExtent, [byte.MaxValue, 0, 0, byte.MaxValue]), Rectangle);
             drawing.DrawVisual(new());
             var published = SnapshotCommands(drawing);
             drawing.Close();
             CheckReplayIdentity(visual, published);
             var before = probe.Count;
             sources.Brush.Color = Colors.Blue;
-            Check(probe.Count == before + 1, "A brush shared by fill, stroke, plain text and formatted text must invalidate once.");
+            Check(probe.Count == before + SharedPaintNotifications, "The shared brush and its owning pen must each invalidate once.");
         }
         finally
         {
@@ -185,7 +189,7 @@ public sealed class MixedDrawingTransactionTests
     /// <returns>The command identity snapshot.</returns>
     private static DrawCommand[] SnapshotCommands(DrawingContext drawing)
     {
-        var commands = drawing.Commands;
+        var commands = ((DrawingRecorder)drawing).Commands;
         var snapshot = new DrawCommand[commands.Count];
         for (var index = 0; index < commands.Count; index++)
         {
@@ -200,7 +204,7 @@ public sealed class MixedDrawingTransactionTests
     /// <param name="expected">The successfully published identities.</param>
     private static void CheckReplayIdentity(DrawingVisual visual, DrawCommand[] expected)
     {
-        using var replay = new DrawingContext();
+        using var replay = new DrawingRecorder();
         visual.RenderDrawing(replay);
         Check(replay.Commands.Count == expected.Length, "Replay must retain all published commands.");
         for (var index = 0; index < expected.Length; index++)
@@ -225,7 +229,7 @@ public sealed class MixedDrawingTransactionTests
     {
         var before = probe.Count;
         sources.Brush.Color = Colors.Blue;
-        Check(probe.Count == before + 1, "The current paint observer must remain attached exactly once.");
+        Check(probe.Count == before + SharedPaintNotifications, "The current brush and pen observers must remain attached exactly once each.");
         before = probe.Count;
         sources.Player.Volume = AdjustedVolume;
         Check(probe.Count > before, "The current player observer must remain attached.");
@@ -234,18 +238,18 @@ public sealed class MixedDrawingTransactionTests
         Check(probe.Count > before, "The current rectangle clock observer must remain attached.");
     }
 
-    /// <summary>Creates a genuinely foreign mutable brush and shuts down its creator dispatcher.</summary>
+    /// <summary>Creates a genuinely foreign mutable pen graph and shuts down its creator dispatcher.</summary>
     /// <returns>The inaccessible mutable paint resource.</returns>
-    private static SolidColorBrush CreateForeignBrush()
+    private static Pen CreateForeignPen()
     {
-        SolidColorBrush? brush = null;
+        Pen? pen = null;
         ExceptionDispatchInfo? failure = null;
         var owner = new Thread(() =>
         {
             var dispatcher = Dispatcher.CurrentDispatcher;
             try
             {
-                brush = new(Colors.Red);
+                pen = new(new SolidColorBrush(Colors.Red), 1);
             }
             catch (Exception exception)
             {
@@ -263,7 +267,7 @@ public sealed class MixedDrawingTransactionTests
         }
 
         failure?.Throw();
-        return brush!;
+        return pen!;
     }
 
     /// <summary>Captures the actual public boundary failure.</summary>

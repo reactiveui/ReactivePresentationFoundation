@@ -70,7 +70,7 @@ public sealed class DocumentPageContracts
         Equal(new(61, 73), page.Size);
         Equal(new(0, 0, 61, 73), page.BleedBox);
         Equal(new(0, 0, 61, 73), page.ContentBox);
-        visual.RenderOpen().Dispose();
+        ((IDisposable)visual.RenderOpen()).Dispose();
 
         EmptyState(page);
     }

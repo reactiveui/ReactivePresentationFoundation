@@ -2,12 +2,13 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.ExceptionServices;
-using RPF.Media;
-using RPF.Media.Rust;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using RPF.Presentation;
+using RPF.Media;
+using RPF.Media.Rust;
 
 namespace MediaClockNativeProbe;
 
@@ -103,7 +104,7 @@ internal sealed partial class NativeScenario : IDisposable
             drawing.DrawVideo(player, new Rect(0, 0, 1, 1));
         }
 
-        using var replay = new DrawingContext();
+        using var replay = new DrawingRecorder();
         visual.RenderDrawing(replay);
         ProbeChecks.Require(replay.Commands.Count == 1 && replay.Commands[0] is VideoDrawCommand, "Public retained DrawVideo replay did not expose its real video source.");
         var target = new Target(player, clock, visual, (VideoDrawCommand)replay.Commands[0]);

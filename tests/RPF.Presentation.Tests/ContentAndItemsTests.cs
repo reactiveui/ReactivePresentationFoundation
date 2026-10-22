@@ -104,7 +104,7 @@ public sealed class ContentAndItemsTests
         await Assert.That(box.IsChecked).IsNull();
         box.Measure(new(AvailableExtent, AvailableExtent));
         box.Arrange(new(0, 0, AvailableExtent, BoxHeight));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
         await Assert.That(drawing.Commands.Count).IsEqualTo(PairCount);
         box.RaiseEvent(new(ButtonBase.ClickEvent));
@@ -251,17 +251,17 @@ public sealed class ContentAndItemsTests
         var box = new CheckBox { Template = new ControlTemplate { Factory = static _ => new Border() } };
         box.Measure(new(AvailableExtent, AvailableExtent));
         box.Arrange(new(0, 0, AvailableExtent, BoxHeight));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         box.RenderDrawing(drawing);
         await Assert.That(drawing.Commands.Count).IsEqualTo(0);
         box.Template = null;
         box.Measure(new(AvailableExtent, AvailableExtent));
         box.Arrange(new(0, 0, AvailableExtent, BoxHeight));
-        using var uncheckedDrawing = new DrawingContext();
+        using var uncheckedDrawing = new DrawingRecorder();
         box.RenderDrawing(uncheckedDrawing);
         await Assert.That(uncheckedDrawing.Commands.Count).IsEqualTo(1);
         box.IsChecked = true;
-        using var checkedDrawing = new DrawingContext();
+        using var checkedDrawing = new DrawingRecorder();
         box.RenderDrawing(checkedDrawing);
         await Assert.That(checkedDrawing.Commands.Count).IsEqualTo(CheckedIndicatorCommandCount);
     }

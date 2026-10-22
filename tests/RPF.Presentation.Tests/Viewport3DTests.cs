@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using System.Windows.Media.Media3D;
-using RPF.Presentation;
 
 namespace RPF.Presentation.Tests;
 
@@ -264,7 +263,7 @@ public sealed class Viewport3DTests
         viewport.Viewport = new(0, 0, 0, ViewportHeight);
         await Assert.That(source.Prepare(1, 1) is null).IsTrue();
         await Assert.That(retired).IsEqualTo(1);
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         viewport.RenderDrawing(drawing);
         await Assert.That(drawing.Commands.Count).IsEqualTo(0);
     }
@@ -376,7 +375,7 @@ public sealed class Viewport3DTests
     /// <returns>The actor-owned retained scene source.</returns>
     private static ViewportSceneSource Source(Viewport3DVisual viewport)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         viewport.RenderDrawing(drawing);
         return ((ViewportDrawCommand)drawing.Commands[0]).Source;
     }

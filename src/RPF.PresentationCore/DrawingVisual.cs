@@ -42,7 +42,7 @@ public partial class DrawingVisual : Visual
     public DrawingContext RenderOpen()
     {
         VerifyAccess();
-        return new(CommitDrawing);
+        return new RPF.Presentation.DrawingRecorder(CommitDrawing);
     }
 
     /// <summary>Performs the render drawing operation.</summary>

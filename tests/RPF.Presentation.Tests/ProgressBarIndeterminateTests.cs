@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks actual generic progress drawing, delivered dispatcher ticks and owned presentation lifetime.</summary>
@@ -100,7 +101,7 @@ public sealed class ProgressBarIndeterminateTests
         var foreground = Brushes.White;
         progress.Background = background;
         progress.Foreground = foreground;
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         progress.RenderDrawing(drawing);
         var track = (RectangleDrawCommand)drawing.Commands[0];
         var fill = (RectangleDrawCommand)drawing.Commands[1];
@@ -213,13 +214,13 @@ public sealed class ProgressBarIndeterminateTests
             var calls = 0;
             progress.Invalidated += (_, _) => calls++;
             scope.Advance(TickMilliseconds);
-            using var custom = new DrawingContext();
+            using var custom = new DrawingRecorder();
             progress.RenderDrawing(custom);
             var stopped = calls;
             progress.Template = null;
             calls = 0;
             scope.Advance(TickMilliseconds);
-            using var restored = new DrawingContext();
+            using var restored = new DrawingRecorder();
             progress.RenderDrawing(restored);
             return (Stopped: stopped, Custom: custom.Commands.Count, Restarted: calls, Restored: restored.Commands.Count);
         });
@@ -788,7 +789,7 @@ public sealed class ProgressBarIndeterminateTests
     /// <returns>The drawn indicator bounds.</returns>
     private static Rect ReadIndicator(ProgressBar progress)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         progress.RenderDrawing(drawing);
         if (drawing.Commands.Count != ChromeCommands || drawing.Commands[1] is not RectangleDrawCommand indicator)
         {

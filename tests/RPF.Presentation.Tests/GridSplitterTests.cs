@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies splitter transactions, track constraints, and visual movement.</summary>
@@ -301,7 +302,7 @@ public sealed class GridSplitterTests
             splitter.DispatchPointerMoved(new(Inset + Movement, Inset));
         }
 
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         splitter.RenderDrawing(drawing);
         var grip = (RectangleDrawCommand)drawing.Commands[0];
         var commands = drawing.Commands.Count;
@@ -327,10 +328,10 @@ public sealed class GridSplitterTests
             Factory = static _ => new Border { Background = Brushes.Red, Width = SplitterWidth, Height = GridHeight },
         };
         Arrange(grid);
-        using var fallbackDrawing = new DrawingContext();
+        using var fallbackDrawing = new DrawingRecorder();
         splitter.RenderDrawing(fallbackDrawing);
         var fallbackCommands = fallbackDrawing.Commands.Count;
-        using var templateDrawing = new DrawingContext();
+        using var templateDrawing = new DrawingRecorder();
         splitter.VisualChildren[0].RenderDrawing(templateDrawing);
         var templateGrip = (RectangleDrawCommand)templateDrawing.Commands[0];
         await Assert.That(fallbackCommands).IsEqualTo(0);

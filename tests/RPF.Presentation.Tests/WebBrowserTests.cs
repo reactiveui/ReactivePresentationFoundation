@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies browser frontend ownership, event ordering, cancellation, and input forwarding.</summary>
@@ -231,7 +232,7 @@ public sealed partial class WebBrowserTests
         browser.AttachBackend(backend);
         browser.Measure(new(ViewportWidth, ViewportHeight));
         browser.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
-        using var context = new DrawingContext();
+        using var context = new DrawingRecorder();
         browser.RenderDrawing(context);
         await Assert.That(browser.GetBrowserFrame()).IsSameReferenceAs(backend.Frame);
         await Assert.That(backend.PumpCount).IsEqualTo(0);

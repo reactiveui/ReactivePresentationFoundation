@@ -204,7 +204,7 @@ public sealed class DrawingGroup : Drawing
     /// <summary>Opens a recording without changing the current children until publication.</summary>
     /// <param name="append">Whether publication appends children.</param>
     /// <returns>The recording context.</returns>
-    private DrawingContext CreateRecordingContext(bool append)
+    private RPF.Presentation.DrawingRecorder CreateRecordingContext(bool append)
     {
         WritePreamble();
         if (_open)

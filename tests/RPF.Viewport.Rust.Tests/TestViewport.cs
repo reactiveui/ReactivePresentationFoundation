@@ -87,7 +87,7 @@ internal static class TestViewport
     /// <returns>The actual scene source.</returns>
     internal static ViewportSceneSource Source(Viewport3DVisual viewport)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         viewport.RenderDrawing(drawing);
         return ((ViewportDrawCommand)drawing.Commands[0]).Source;
     }

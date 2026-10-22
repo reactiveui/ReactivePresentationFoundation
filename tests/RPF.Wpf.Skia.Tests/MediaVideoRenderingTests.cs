@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Channels;
 using System.Windows.Threading;
 using RPF.Media;
+using RPF.Presentation;
 #if NET8_0
 using VideoFixtureLock = object;
 #else
@@ -188,7 +189,7 @@ public sealed partial class MediaVideoRenderingTests
             var session = OpenPlayer(player, provider);
             PublishFrame(session);
             var visual = CreateVideoDrawing(player);
-            using var replay = new DrawingContext();
+            using var replay = new DrawingRecorder();
             visual.RenderDrawing(replay);
             var command = (VideoDrawCommand)replay.Commands[0];
             retained = command.AcquireFrame() ?? throw new InvalidOperationException("The published real frame was not available through the public drawing command.");

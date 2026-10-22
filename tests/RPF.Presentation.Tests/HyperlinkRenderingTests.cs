@@ -96,10 +96,10 @@ public sealed class HyperlinkRenderingTests
     /// <summary>Records current drawing commands after pending layout.</summary>
     /// <param name="editor">The editor to draw.</param>
     /// <returns>The caller-owned drawing context.</returns>
-    private static DrawingContext Draw(RichTextBox editor)
+    private static DrawingRecorder Draw(RichTextBox editor)
     {
         editor.UpdateLayout();
-        var drawing = new DrawingContext();
+        var drawing = new DrawingRecorder();
         editor.RenderDrawing(drawing);
         return drawing;
     }
@@ -107,7 +107,7 @@ public sealed class HyperlinkRenderingTests
     /// <summary>Finds the one-pixel text decoration rectangles.</summary>
     /// <param name="drawing">The recorded drawing.</param>
     /// <returns>The decoration bounds.</returns>
-    private static List<Rect> DecorationRectangles(DrawingContext drawing)
+    private static List<Rect> DecorationRectangles(DrawingRecorder drawing)
     {
         List<Rect> rectangles = [];
         foreach (var command in drawing.Commands)

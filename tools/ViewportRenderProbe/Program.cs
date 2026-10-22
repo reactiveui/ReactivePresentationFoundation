@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Diagnostics.CodeAnalysis;
+using RPF.Presentation;
 
 namespace ViewportRenderProbe;
 
@@ -78,7 +79,7 @@ internal static class Program
     {
         using var provider = new RustViewportProvider();
         var visual = CreateScene();
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         visual.RenderDrawing(drawing);
         var source = ((ViewportDrawCommand)drawing.Commands[0]).Source;
         using var first = Acquire(provider, source, 0);

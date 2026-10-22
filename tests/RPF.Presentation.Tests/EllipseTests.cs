@@ -99,7 +99,7 @@ public sealed class EllipseTests
         ellipse.Measure(new(AvailableSize, AvailableSize));
         ellipse.Arrange(new(0, 0, AvailableSize, AvailableSize));
 
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         ellipse.RenderDrawing(drawing);
 
         await Assert.That(drawing.Commands.Count).IsEqualTo(1);

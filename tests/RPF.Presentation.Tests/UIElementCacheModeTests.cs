@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Checks canonical cache policy storage and resource-only repaint notifications.</summary>
@@ -43,14 +44,14 @@ public sealed class UIElementCacheModeTests
         var element = new InkElement();
         element.Measure(new(1, 1));
         element.Arrange(new(0, 0, 1, 1));
-        using DrawingContext first = new();
+        using DrawingRecorder first = new();
         element.RenderDrawing(first);
         var notifications = 0;
         element.Invalidated += (_, _) => notifications++;
         var cache = new BitmapCache();
         element.CacheMode = cache;
         cache.RenderAtScale = CacheScale;
-        using DrawingContext second = new();
+        using DrawingRecorder second = new();
         element.RenderDrawing(second);
         await Assert.That(notifications).IsEqualTo(AssignmentAndMutation);
         await Assert.That(element.Recordings).IsEqualTo(1);

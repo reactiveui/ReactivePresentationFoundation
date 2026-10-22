@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies default range-control chrome and explicit brush behavior.</summary>
@@ -34,7 +35,7 @@ public sealed class RangeControlRenderingTests
     {
         var progress = new ProgressBar { Value = Extent * CompletedFraction };
         progress.Arrange(new(0, 0, Extent, CrossExtent));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         progress.RenderDrawing(drawing);
         await Assert.That(drawing.Commands.Count).IsEqualTo(ChromeCommandCount);
         var track = await RequireType<RectangleDrawCommand>(drawing.Commands[0]);
@@ -56,7 +57,7 @@ public sealed class RangeControlRenderingTests
         var foreground = Brushes.Red;
         var background = Brushes.White;
         var progress = new ProgressBar { Foreground = foreground, Background = background };
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         progress.RenderDrawing(drawing);
         var track = await RequireType<RectangleDrawCommand>(drawing.Commands[0]);
         var indicator = await RequireType<RectangleDrawCommand>(drawing.Commands[1]);
@@ -100,7 +101,7 @@ public sealed class RangeControlRenderingTests
         }
 
         slider.Arrange(new(0, 0, Extent, CrossExtent));
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         slider.RenderDrawing(drawing);
         await Assert.That(drawing.Commands.Count).IsEqualTo(ChromeCommandCount);
         var track = await RequireType<RectangleDrawCommand>(drawing.Commands[0]);
@@ -122,12 +123,12 @@ public sealed class RangeControlRenderingTests
     {
         var background = Brushes.Red;
         var slider = new Slider { Background = background };
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         slider.RenderDrawing(drawing);
         var track = await RequireType<RectangleDrawCommand>(drawing.Commands[0]);
         await Assert.That(track.Brush).IsSameReferenceAs(background);
         slider.Background = null;
-        using var transparentDrawing = new DrawingContext();
+        using var transparentDrawing = new DrawingRecorder();
         slider.RenderDrawing(transparentDrawing);
         var transparentTrack = await RequireType<RectangleDrawCommand>(transparentDrawing.Commands[0]);
         await Assert.That(transparentTrack.Brush).IsNull();
@@ -143,7 +144,7 @@ public sealed class RangeControlRenderingTests
     {
         Control control = isSlider ? new Slider() : new ProgressBar();
         control.Template = new ControlTemplate { Factory = static _ => new Border() };
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         control.RenderDrawing(drawing);
         await Assert.That(drawing.Commands.Count).IsEqualTo(0);
     }

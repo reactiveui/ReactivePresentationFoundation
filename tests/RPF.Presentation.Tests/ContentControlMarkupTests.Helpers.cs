@@ -49,7 +49,7 @@ public sealed partial class ContentControlMarkupTests
     /// <summary>Finds a real emitted rectangle command without assuming unrelated drawing scaffolding counts.</summary>
     /// <param name="drawing">The actual retained drawing output.</param>
     /// <returns>Whether the independently selected brush was drawn.</returns>
-    private static bool HasPaint(DrawingContext drawing)
+    private static bool HasPaint(DrawingRecorder drawing)
     {
         foreach (var command in drawing.Commands)
         {

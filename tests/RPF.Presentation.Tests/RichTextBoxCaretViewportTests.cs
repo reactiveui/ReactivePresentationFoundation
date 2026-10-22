@@ -140,7 +140,7 @@ public sealed class RichTextBoxCaretViewportTests
     /// <returns>The text viewport clip rectangle.</returns>
     private static Rect TextViewport(RichTextBox editor)
     {
-        using var drawing = new DrawingContext();
+        using var drawing = new DrawingRecorder();
         editor.RenderDrawing(drawing);
         foreach (var command in drawing.Commands)
         {
